@@ -1,0 +1,7 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/error.star#assert_small(9)"
+
+[inputs]
+PGM = { "$data-file" = "../generated/error.star.json" }
+ENTRY = "error.star"
+ACTIONS = [{ CallExport = { name = "assert_small", arguments = [9] } }]

@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "result-option-helper-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-helper-record.star" }, entry_path = "result-option-helper-record.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "bare-imported-prelude-helper"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-imported-prelude-helper.star" }, entry_path = "bare-imported-prelude-helper.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "namespace-qualified-prelude-helper"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/namespace-qualified-prelude-helper.star" }, entry_path = "namespace-qualified-prelude-helper.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "nullary-prelude-helper"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nullary-prelude-helper.star" }, entry_path = "nullary-prelude-helper.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "non-prelude-named-record-helper"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/non-prelude-named-record-helper.star" }, entry_path = "non-prelude-named-record-helper.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "wrong-prelude-helper-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-prelude-helper-argument.star" }, entry_path = "wrong-prelude-helper-argument.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "wrong-imported-helper-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-imported-helper-argument.star" }, entry_path = "wrong-imported-helper-argument.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "foreign-structural-record-result-arm"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/foreign-structural-record-result-arm.star" }, entry_path = "foreign-structural-record-result-arm.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "prelude-helper-result-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-prelude-helper-result"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-helper-result-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-prelude-helper-result"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-helper-result-diagnostics", required = false }]
+
+[[check]]
+name = "prelude-helper-result-diagnostics-agree"
+projection = "prelude-helper-result-diagnostics"
+subjects = ["krs-prelude-helper-result", "frozen-prelude-helper-result"]

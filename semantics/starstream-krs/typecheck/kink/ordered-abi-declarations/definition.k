@@ -22,6 +22,7 @@ module STARSTREAM-CHECKED-SYNTAX
   syntax DeclarationId
   syntax DeclarationKind
   syntax EffectIdentity
+  syntax EnumRepresentation
   syntax EnumVariant
   syntax HostFunction
   syntax HostSignature
@@ -81,8 +82,8 @@ module STARSTREAM-CHECKED
   syntax ValueType ::= "#" "anyUtxoType" [symbol(aggregateTypeAnyUtxo), format(%1%2)]
   // KRS starstream-typed-ast/src/value_type.rs: AggregateType::ConcreteToken { declaration }
   syntax ValueType ::= "#" "concreteTokenType" "(" DeclarationId ")" [symbol(aggregateTypeConcreteToken), format(%1%2%3%4%5)]
-  // KRS starstream-typed-ast/src/value_type.rs: AggregateType::Enum { variants }
-  syntax ValueType ::= "#" "enumShape" "(" List ")" [symbol(aggregateTypeEnum), format(%1%2%3%4%5)]
+  // KRS starstream-typed-ast/src/value_type.rs: AggregateType::Enum { representation, variants }
+  syntax ValueType ::= "#" "enumShape" "(" EnumRepresentation "," List ")" [symbol(aggregateTypeEnum), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/value_type.rs: AggregateType::Record { fields }
   syntax ValueType ::= "#" "recordShape" "(" List ")" [symbol(aggregateTypeRecord), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/value_type.rs: AggregateType::Resource { declaration }
@@ -103,8 +104,12 @@ module STARSTREAM-CHECKED
   syntax TypedVariantBinding ::= "#" "typedVariantFieldBinding" "(" Int "," Int "," ValueType ")" [symbol(bindingField), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/aggregate.rs: Binding::NestedVariant { index, ty, tag, bindings }
   syntax TypedVariantBinding ::= "#" "typedNestedVariant" "(" Int "," ValueType "," Int "," List ")" [symbol(bindingNestedVariant), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: BitWidth
+  syntax Int ::= "bitWidth" "(" IntegerType ")" [symbol(bitWidth), function, total]
   // KRS starstream-typed-ast/src/lib.rs: Body::Assign { slot, value, next }
   syntax TypedBody ::= "#" "checkedAssign" "(" Int "," TypedExpression "," TypedBody ")" [symbol(bodyAssign), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typed-ast/src/lib.rs: Body::AssignCapture { slot, value, next }
+  syntax TypedBody ::= "#" "checkedAssignCapture" "(" Int "," TypedExpression "," TypedBody ")" [symbol(bodyAssignCapture), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Call { callee, arguments, result, slot, next }
   syntax TypedBody ::= "#" "typedCall" "(" CallTarget "," List "," CheckedResult "," Int "," TypedBody ")" [symbol(bodyCall), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Discard { value, next }
@@ -131,6 +136,8 @@ module STARSTREAM-CHECKED
   syntax TypedBody ::= "#" "typedTail" "(" TypedExpression ")" [symbol(bodyTail), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/lib.rs: Body::TryWith { subject, handlers, next }
   syntax TypedBody ::= "#" "typedTryWith" "(" TypedBody "," List "," TypedBody ")" [symbol(bodyTryWith), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typed-ast/src/lib.rs: Body::UnreachableSuffix { terminal, suffix }
+  syntax TypedBody ::= "#" "typedUnreachableSuffix" "(" TypedBody "," TypedBody ")" [symbol(bodyUnreachableSuffix), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/lib.rs: Body::While { condition, body, next }
   syntax TypedBody ::= "#" "typedWhile" "(" TypedExpression "," TypedBody "," TypedBody ")" [symbol(bodyWhile), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Yield { abis, next }
@@ -161,8 +168,12 @@ module STARSTREAM-CHECKED
   syntax CaptureSource ::= "#" "captureArgument" "(" Int "," PrimitiveType ")" [symbol(captureArgument), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/effect.rs: Capture::Inherited { slot, ty }
   syntax CaptureSource ::= "#" "captureInheritedArgument" "(" Int "," PrimitiveType ")" [symbol(captureInherited), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/effect.rs: Capture::InheritedPlace { slot, ty }
+  syntax CaptureSource ::= "#" "captureInheritedPlace" "(" Int "," PrimitiveType ")" [symbol(captureInheritedPlace), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/effect.rs: Capture::Local { slot, ty }
   syntax CaptureSource ::= "#" "captureLocal" "(" Int "," PrimitiveType ")" [symbol(captureLocal), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/effect.rs: Capture::LocalPlace { slot, ty }
+  syntax CaptureSource ::= "#" "captureLocalPlace" "(" Int "," PrimitiveType ")" [symbol(captureLocalPlace), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/call.rs: DeclId::AbiEvent { module, abi, name }
   // A source event belongs to the ABI that declares it.
   syntax DeclarationId ::= "#" "declaredAbiEvent" "(" String "," String "," String ")" [symbol(checkedAbiEventDeclaration), format(%1%2%3%4%5 %6%7 %8%9)]
@@ -340,6 +351,12 @@ module STARSTREAM-CHECKED
   syntax Int ::= "modulus" "(" IntegerType ")" [symbol(modulus), function, total]
   // KRS starstream-typed-ast/src/lib.rs: Operation::Add
   syntax TypedOperator ::= "#" "typedAdd" [symbol(operationAdd), format(%1%2)]
+  // KRS starstream-typed-ast/src/lib.rs: Operation::BitAnd
+  syntax TypedOperator ::= "#" "typedBitAnd" [symbol(operationBitAnd), format(%1%2)]
+  // KRS starstream-typed-ast/src/lib.rs: Operation::BitOr
+  syntax TypedOperator ::= "#" "typedBitOr" [symbol(operationBitOr), format(%1%2)]
+  // KRS starstream-typed-ast/src/lib.rs: Operation::BitXor
+  syntax TypedOperator ::= "#" "typedBitXor" [symbol(operationBitXor), format(%1%2)]
   // KRS starstream-typed-ast/src/lib.rs: Operation::Divide
   syntax TypedOperator ::= "#" "typedDivide" [symbol(operationDivide), format(%1%2)]
   // KRS starstream-typed-ast/src/lib.rs: Operation::Equal
@@ -356,6 +373,10 @@ module STARSTREAM-CHECKED
   syntax TypedOperator ::= "#" "typedMultiply" [symbol(operationMultiply), format(%1%2)]
   // KRS starstream-typed-ast/src/lib.rs: Operation::Remainder
   syntax TypedOperator ::= "#" "typedRemainder" [symbol(operationRemainder), format(%1%2)]
+  // KRS starstream-typed-ast/src/lib.rs: Operation::ShiftLeft
+  syntax TypedOperator ::= "#" "typedShiftLeft" [symbol(operationShiftLeft), format(%1%2)]
+  // KRS starstream-typed-ast/src/lib.rs: Operation::ShiftRight
+  syntax TypedOperator ::= "#" "typedShiftRight" [symbol(operationShiftRight), format(%1%2)]
   // KRS starstream-typed-ast/src/lib.rs: Operation::Subtract
   syntax TypedOperator ::= "#" "typedSubtract" [symbol(operationSubtract), format(%1%2)]
   // KRS starstream-typed-ast/src/call.rs: Origin::Span { module, start, end }
@@ -381,14 +402,20 @@ module STARSTREAM-CHECKED
   // Module bodies included in one contract, following dependencies through
   // helper modules. Other declared contracts have their own components.
   syntax Set ::= "reachableFrom" "(" List "," List "," String ")" [symbol(reachableFrom), function]
+  // KRS starstream-typed-ast/src/value_type.rs: Representation::Option
+  syntax EnumRepresentation ::= "#" "optionRepresentation" [symbol(representationOption), format(%1%2)]
+  // KRS starstream-typed-ast/src/value_type.rs: Representation::Result
+  syntax EnumRepresentation ::= "#" "resultRepresentation" [symbol(representationResult), format(%1%2)]
+  // KRS starstream-typed-ast/src/value_type.rs: Representation::Variant
+  syntax EnumRepresentation ::= "#" "variantRepresentation" [symbol(representationVariant), format(%1%2)]
   // KRS starstream-typed-ast/src/utxo.rs: ResourceMethod::Method { name, parameters, result, body }
   syntax TypedResourceMethod ::= "#" "typedResourceMethod" "(" String "," List "," CheckedResult "," TypedBody ")" [symbol(resourceMethodMethod), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typed-ast/src/lib.rs: ResultType::Abi { declaration }
   syntax CheckedResult ::= "#" "checkedAbiResult" "(" DeclarationId ")" [symbol(resultTypeAbi), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/lib.rs: ResultType::AnyUtxo
   syntax CheckedResult ::= "#" "checkedAnyUtxoResult" [symbol(resultTypeAnyUtxo), format(%1%2)]
-  // KRS starstream-typed-ast/src/lib.rs: ResultType::Enum { variants }
-  syntax CheckedResult ::= "#" "checkedEnumResult" "(" List ")" [symbol(resultTypeEnum), format(%1%2%3%4%5)]
+  // KRS starstream-typed-ast/src/lib.rs: ResultType::Enum { representation, variants }
+  syntax CheckedResult ::= "#" "checkedEnumResult" "(" EnumRepresentation "," List ")" [symbol(resultTypeEnum), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/lib.rs: ResultType::Record { fields }
   syntax CheckedResult ::= "#" "checkedRecordResult" "(" List ")" [symbol(resultTypeRecord), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/lib.rs: ResultType::Resource { declaration }
@@ -405,12 +432,24 @@ module STARSTREAM-CHECKED
   syntax HostSignature ::= "#" "witTypeSignature" "(" String "," String "," ValueType ")" [symbol(signatureType), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/utxo.rs: StorageField::Field { name, ty }
   syntax TypedStorageField ::= "#" "typedStorageField" "(" String "," ValueType ")" [symbol(storageFieldField), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralFields
+  syntax List ::= "structuralFields" "(" List ")" [symbol(structuralFields), private, function, total]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralMembers
+  syntax ValueTypes ::= "structuralMembers" "(" ValueTypes ")" [symbol(structuralMembers), private, function, total]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralPayload
+  syntax VariantPayload ::= "structuralPayload" "(" VariantPayload ")" [symbol(structuralPayload), private, function, total]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralType
+  syntax ValueType ::= "structuralType" "(" ValueType ")" [symbol(structuralType), function, total]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralTypes
+  syntax List ::= "structuralTypes" "(" List ")" [symbol(structuralTypes), function, total]
+  // KRS starstream-typed-ast/src/structural_type.rs: StructuralVariants
+  syntax List ::= "structuralVariants" "(" List ")" [symbol(structuralVariants), private, function, total]
   // KRS starstream-typed-ast/src/token.rs: TokenAction::Attach
   syntax TokenOperation ::= "#" "tokenAttach" [symbol(tokenActionAttach), format(%1%2)]
   // KRS starstream-typed-ast/src/token.rs: TokenAction::Detach
   syntax TokenOperation ::= "#" "tokenDetach" [symbol(tokenActionDetach), format(%1%2)]
-  // KRS starstream-typed-ast/src/utxo.rs: UtxoPart::AbiImplementation { abi, methods }
-  syntax TypedUtxoPart ::= "#" "typedAbiImplementation" "(" String "," List ")" [symbol(utxoPartAbiImplementation), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/utxo.rs: UtxoPart::AbiImplementation { abi, methods, method_order }
+  syntax TypedUtxoPart ::= "#" "typedAbiImplementation" "(" DeclarationId "," List "," List ")" [symbol(utxoPartAbiImplementation), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/utxo.rs: UtxoPart::Constructor { name, parameters, body }
   syntax TypedUtxoPart ::= "#" "typedConstructor" "(" String "," List "," TypedBody ")" [symbol(utxoPartConstructor), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/utxo.rs: UtxoPart::PrivateMethod { declaration, method }
@@ -465,34 +504,50 @@ module STARSTREAM-CHECKED
     requires notBool Separator:Bool [label(starstream_checked--effect--with_separator_2)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed8
   rule minimum ( i8 ) => #token("-128","Int")::Int [label(starstream_checked--integer_bounds--signed8)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: signed8_bits
+  rule bitWidth ( i8 ) => #token("8","Int")::Int [label(starstream_checked--integer_bounds--signed8_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed8_modulus
   rule modulus ( i8 ) => #token("256","Int")::Int [label(starstream_checked--integer_bounds--signed8_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed16
   rule minimum ( i16 ) => #token("-32768","Int")::Int [label(starstream_checked--integer_bounds--signed16)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: signed16_bits
+  rule bitWidth ( i16 ) => #token("16","Int")::Int [label(starstream_checked--integer_bounds--signed16_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed16_modulus
   rule modulus ( i16 ) => #token("65536","Int")::Int [label(starstream_checked--integer_bounds--signed16_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed32
   rule minimum ( i32 ) => #token("-2147483648","Int")::Int [label(starstream_checked--integer_bounds--signed32)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: signed32_bits
+  rule bitWidth ( i32 ) => #token("32","Int")::Int [label(starstream_checked--integer_bounds--signed32_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed32_modulus
   rule modulus ( i32 ) => #token("4294967296","Int")::Int [label(starstream_checked--integer_bounds--signed32_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed64
   rule minimum ( i64 ) => #token("-9223372036854775808","Int")::Int [label(starstream_checked--integer_bounds--signed64)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: signed64_bits
+  rule bitWidth ( i64 ) => #token("64","Int")::Int [label(starstream_checked--integer_bounds--signed64_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: signed64_modulus
   rule modulus ( i64 ) => #token("18446744073709551616","Int")::Int [label(starstream_checked--integer_bounds--signed64_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned8
   rule minimum ( u8 ) => #token("0","Int")::Int [label(starstream_checked--integer_bounds--unsigned8)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned8_bits
+  rule bitWidth ( u8 ) => #token("8","Int")::Int [label(starstream_checked--integer_bounds--unsigned8_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned8_modulus
   rule modulus ( u8 ) => #token("256","Int")::Int [label(starstream_checked--integer_bounds--unsigned8_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned16
   rule minimum ( u16 ) => #token("0","Int")::Int [label(starstream_checked--integer_bounds--unsigned16)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned16_bits
+  rule bitWidth ( u16 ) => #token("16","Int")::Int [label(starstream_checked--integer_bounds--unsigned16_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned16_modulus
   rule modulus ( u16 ) => #token("65536","Int")::Int [label(starstream_checked--integer_bounds--unsigned16_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned32
   rule minimum ( u32 ) => #token("0","Int")::Int [label(starstream_checked--integer_bounds--unsigned32)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned32_bits
+  rule bitWidth ( u32 ) => #token("32","Int")::Int [label(starstream_checked--integer_bounds--unsigned32_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned32_modulus
   rule modulus ( u32 ) => #token("4294967296","Int")::Int [label(starstream_checked--integer_bounds--unsigned32_modulus)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned64
   rule minimum ( u64 ) => #token("0","Int")::Int [label(starstream_checked--integer_bounds--unsigned64)]
+  // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned64_bits
+  rule bitWidth ( u64 ) => #token("64","Int")::Int [label(starstream_checked--integer_bounds--unsigned64_bits)]
   // KRS starstream-typed-ast/src/integer_bounds.rs: unsigned64_modulus
   rule modulus ( u64 ) => #token("18446744073709551616","Int")::Int [label(starstream_checked--integer_bounds--unsigned64_modulus)]
   // KRS starstream-typed-ast/src/module_graph.rs: finished_membership
@@ -511,6 +566,36 @@ module STARSTREAM-CHECKED
   // KRS starstream-typed-ast/src/module_graph.rs: visit_importer
   rule visitDependencies ( Modules:List , Index:Int , Reachable:Set , Entries:Set ) => visitDependencies ( Modules:List , Index:Int -Int #token("1","Int")::Int , includeModule ( {Modules:List [ Index:Int ]}:>TypedModule , Reachable:Set , Entries:Set ) , Entries:Set )
     requires Index:Int >=Int #token("0","Int")::Int [label(starstream_checked--module_graph--visit_importer)]
+  // KRS starstream-typed-ast/src/structural_type.rs: leaf
+  rule structuralType ( Ty:ValueType ) => Ty:ValueType [owise, label(starstream_checked--structural_type--leaf)]
+  // KRS starstream-typed-ast/src/structural_type.rs: next_field
+  rule structuralFields ( ListItem(# recordField ( Name:String , Ty:ValueType )) Rest:List ) => ListItem(# recordField ( Name:String , structuralType ( Ty:ValueType ) )) structuralFields ( Rest:List ) [label(starstream_checked--structural_type--next_field)]
+  // KRS starstream-typed-ast/src/structural_type.rs: next_member
+  rule structuralMembers ( memberType ( Head:ValueType , Rest:ValueTypes ) ) => memberType ( structuralType ( Head:ValueType ) , structuralMembers ( Rest:ValueTypes ) ) [label(starstream_checked--structural_type--next_member)]
+  // KRS starstream-typed-ast/src/structural_type.rs: next_type
+  rule structuralTypes ( ListItem(Ty:ValueType) Rest:List ) => ListItem(structuralType ( Ty:ValueType )) structuralTypes ( Rest:List ) [label(starstream_checked--structural_type--next_type)]
+  // KRS starstream-typed-ast/src/structural_type.rs: next_variant
+  rule structuralVariants ( ListItem(# enumVariant ( Name:String , Payload:VariantPayload )) Rest:List ) => ListItem(# enumVariant ( Name:String , structuralPayload ( Payload:VariantPayload ) )) structuralVariants ( Rest:List ) [label(starstream_checked--structural_type--next_variant)]
+  // KRS starstream-typed-ast/src/structural_type.rs: no_fields
+  rule structuralFields ( .List ) => .List [label(starstream_checked--structural_type--no_fields)]
+  // KRS starstream-typed-ast/src/structural_type.rs: no_members
+  rule structuralMembers ( noMemberTypes ) => noMemberTypes [label(starstream_checked--structural_type--no_members)]
+  // KRS starstream-typed-ast/src/structural_type.rs: no_payload
+  rule structuralPayload ( # unitVariantPayload ) => # unitVariantPayload [label(starstream_checked--structural_type--no_payload)]
+  // KRS starstream-typed-ast/src/structural_type.rs: no_types
+  rule structuralTypes ( .List ) => .List [label(starstream_checked--structural_type--no_types)]
+  // KRS starstream-typed-ast/src/structural_type.rs: no_variants
+  rule structuralVariants ( .List ) => .List [label(starstream_checked--structural_type--no_variants)]
+  // KRS starstream-typed-ast/src/structural_type.rs: record_payload
+  rule structuralPayload ( # recordVariantPayload ( Fields:List ) ) => # recordVariantPayload ( structuralFields ( Fields:List ) ) [label(starstream_checked--structural_type--record_payload)]
+  // KRS starstream-typed-ast/src/structural_type.rs: structural_enum
+  rule structuralType ( # enumShape ( _:EnumRepresentation , Variants:List ) ) => # enumShape ( # variantRepresentation , structuralVariants ( Variants:List ) ) [label(starstream_checked--structural_type--structural_enum)]
+  // KRS starstream-typed-ast/src/structural_type.rs: structural_record
+  rule structuralType ( # recordShape ( Fields:List ) ) => # recordShape ( structuralFields ( Fields:List ) ) [label(starstream_checked--structural_type--structural_record)]
+  // KRS starstream-typed-ast/src/structural_type.rs: structural_tuple
+  rule structuralType ( tupleType ( Members:ValueTypes ) ) => tupleType ( structuralMembers ( Members:ValueTypes ) ) [label(starstream_checked--structural_type--structural_tuple)]
+  // KRS starstream-typed-ast/src/structural_type.rs: tuple_payload
+  rule structuralPayload ( # tupleVariantPayload ( Members:ValueTypes ) ) => # tupleVariantPayload ( structuralMembers ( Members:ValueTypes ) ) [label(starstream_checked--structural_type--tuple_payload)]
   // KRS starstream-typed-ast/src/test.rs: anonymous_description
   rule descriptionText ( # anonymousTest ) => #token("\"\"","String")::String [label(starstream_checked--test--anonymous_description)]
   // KRS starstream-typed-ast/src/test.rs: named_description
@@ -553,12 +638,14 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax MatchExpr
   syntax MintKeyword
   syntax ModuleNode
+  syntax OpenGenericElements
   syntax Parameters
   syntax PathImportItem
   syntax PathImportItems
   syntax PatternArguments
   syntax PatternField
   syntax PatternFields
+  syntax PostfixArguments
   syntax PrimitiveType
   syntax PublicParameters
   syntax QualifiedName
@@ -579,6 +666,7 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax TokenPart
   syntax TokenParts
   syntax TryStatement
+  syntax TupleBindingMode
   syntax TupleElements
   syntax TupleExpr
   syntax TuplePattern
@@ -618,6 +706,8 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax AnnotationElements ::= TypeAnnotation "," [symbol(annotationItemsTrailing), group(krsgroup-b25e1b341164082c6b404520), format(%1%2)]
   // KRS starstream-syntax/src/lib.rs: Annotation::Named { name }
   syntax TypeAnnotation ::= SourceIdentifier [symbol(annotationNamed), avoid, format(%1)]
+  // KRS starstream-syntax/src/lib.rs: Annotation::NestedGenericType { name, open }
+  syntax TypeAnnotation ::= ScopedName "<" OpenGenericElements ">>" [symbol(annotationNestedGenericType), format(%1%2%3%4)]
   // KRS starstream-syntax/src/lib.rs: Annotation::QualifiedType { name }
   syntax TypeAnnotation ::= QualifiedName [symbol(annotationQualifiedType), format(%1)]
   // KRS starstream-syntax/src/lib.rs: Annotation::Tuple { first, rest }
@@ -652,18 +742,26 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax Body ::= SourceExpr ";" [symbol(blockDiscardLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1%2)]
   // KRS starstream-syntax/src/lib.rs: Block::Let { name, value, next }
   syntax Body ::= "let" SourceIdentifier "=" SourceExpr ";" Body [symbol(blockLet), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4%5 %6)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetAnnotatedProduct { mode, pattern, ty, value, next }
+  syntax Body ::= TupleBindingMode StructuredBindingPattern ":" TypeAnnotation "=" SourceExpr ";" Body [symbol(blockLetAnnotatedProduct), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2%3 %4 %5 %6%7 %8)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetAnnotatedProductLast { mode, pattern, ty, value }
+  syntax Body ::= TupleBindingMode StructuredBindingPattern ":" TypeAnnotation "=" SourceExpr ";" [symbol(blockLetAnnotatedProductLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2%3 %4 %5 %6%7)]
   // KRS starstream-syntax/src/lib.rs: Block::LetDestructure { pattern, value, next }
   syntax Body ::= "let" StructuredBindingPattern "=" SourceExpr ";" Body [symbol(blockLetDestructure), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4%5 %6)]
   // KRS starstream-syntax/src/lib.rs: Block::LetDestructureLast { pattern, value }
   syntax Body ::= "let" StructuredBindingPattern "=" SourceExpr ";" [symbol(blockLetDestructureLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4%5)]
   // KRS starstream-syntax/src/lib.rs: Block::LetElse { pattern, value, fallback, next }
-  syntax Body ::= "let" ScalarLiteral "=" SourceExpr "else" "{" Body "}" ";" Body [symbol(blockLetElse), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6 %7 %8%9 %10)]
+  syntax Body ::= "let" ScalarLiteral "=" SourceExpr "else" BracedBlock ";" Body [symbol(blockLetElse), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6%7 %8)]
   // KRS starstream-syntax/src/lib.rs: Block::LetElseDestructure { pattern, value, fallback, next }
-  syntax Body ::= "let" DestructuringPattern "=" SourceExpr "else" "{" Body "}" ";" Body [symbol(blockLetElseDestructure), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6 %7 %8%9 %10)]
+  syntax Body ::= "let" DestructuringPattern "=" SourceExpr "else" BracedBlock ";" Body [symbol(blockLetElseDestructure), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6%7 %8)]
   // KRS starstream-syntax/src/lib.rs: Block::LetElseDestructureLast { pattern, value, fallback }
-  syntax Body ::= "let" DestructuringPattern "=" SourceExpr "else" "{" Body "}" ";" [symbol(blockLetElseDestructureLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5 %6 %7 %8%9)]
+  syntax Body ::= "let" DestructuringPattern "=" SourceExpr "else" BracedBlock ";" [symbol(blockLetElseDestructureLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5 %6%7)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetElseLast { pattern, value, fallback }
+  syntax Body ::= "let" ScalarLiteral "=" SourceExpr "else" BracedBlock ";" [symbol(blockLetElseLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5 %6%7)]
   // KRS starstream-syntax/src/lib.rs: Block::LetElseTyped { pattern, ty, value, fallback, next }
-  syntax Body ::= "let" ScalarLiteral ":" TypeAnnotation "=" SourceExpr "else" "{" Body "}" ";" Body [symbol(blockLetElseTyped), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2%3 %4 %5 %6 %7 %8 %9 %10%11 %12)]
+  syntax Body ::= "let" ScalarLiteral ":" TypeAnnotation "=" SourceExpr "else" BracedBlock ";" Body [symbol(blockLetElseTyped), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2%3 %4 %5 %6 %7 %8%9 %10)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetElseTypedLast { pattern, ty, value, fallback }
+  syntax Body ::= "let" ScalarLiteral ":" TypeAnnotation "=" SourceExpr "else" BracedBlock ";" [symbol(blockLetElseTypedLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2%3 %4 %5 %6 %7 %8%9)]
   // KRS starstream-syntax/src/lib.rs: Block::LetLast { name, value }
   syntax Body ::= "let" SourceIdentifier "=" SourceExpr ";" [symbol(blockLetLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4%5)]
   // KRS starstream-syntax/src/lib.rs: Block::LetMutable { name, value, next }
@@ -672,6 +770,8 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax Body ::= "let" "mut" SourceIdentifier "=" SourceExpr ";" [symbol(blockLetMutableLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5%6)]
   // KRS starstream-syntax/src/lib.rs: Block::LetMutableProduct { pattern, value, next }
   syntax Body ::= "let" "mut" TuplePattern "=" SourceExpr ";" Body [symbol(blockLetMutableProduct), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5%6 %7)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetMutableProductLast { pattern, value }
+  syntax Body ::= "let" "mut" TuplePattern "=" SourceExpr ";" [symbol(blockLetMutableProductLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5%6)]
   // KRS starstream-syntax/src/lib.rs: Block::LetMutableTyped { name, ty, value, next }
   syntax Body ::= "let" "mut" SourceIdentifier ":" TypeAnnotation "=" SourceExpr ";" Body [symbol(blockLetMutableTyped), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3%4 %5 %6 %7%8 %9)]
   // KRS starstream-syntax/src/lib.rs: Block::LetMutableTypedLast { name, ty, value }
@@ -684,10 +784,18 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax Body ::= "let" "pub" "mut" SourceIdentifier "=" SourceExpr ";" Body [symbol(blockLetPublicMutable), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6%7 %8)]
   // KRS starstream-syntax/src/lib.rs: Block::LetPublicMutableLast { name, value }
   syntax Body ::= "let" "pub" "mut" SourceIdentifier "=" SourceExpr ";" [symbol(blockLetPublicMutableLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5 %6%7)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetPublicMutableProduct { pattern, value, next }
+  syntax Body ::= "let" "pub" "mut" TuplePattern "=" SourceExpr ";" Body [symbol(blockLetPublicMutableProduct), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5 %6%7 %8)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetPublicMutableProductLast { pattern, value }
+  syntax Body ::= "let" "pub" "mut" TuplePattern "=" SourceExpr ";" [symbol(blockLetPublicMutableProductLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5 %6%7)]
   // KRS starstream-syntax/src/lib.rs: Block::LetPublicMutableTyped { name, ty, value, next }
   syntax Body ::= "let" "pub" "mut" SourceIdentifier ":" TypeAnnotation "=" SourceExpr ";" Body [symbol(blockLetPublicMutableTyped), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4%5 %6 %7 %8%9 %10)]
   // KRS starstream-syntax/src/lib.rs: Block::LetPublicMutableTypedLast { name, ty, value }
   syntax Body ::= "let" "pub" "mut" SourceIdentifier ":" TypeAnnotation "=" SourceExpr ";" [symbol(blockLetPublicMutableTypedLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4%5 %6 %7 %8%9)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetPublicProduct { pattern, value, next }
+  syntax Body ::= "let" "pub" TuplePattern "=" SourceExpr ";" Body [symbol(blockLetPublicProduct), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3 %4 %5%6 %7)]
+  // KRS starstream-syntax/src/lib.rs: Block::LetPublicProductLast { pattern, value }
+  syntax Body ::= "let" "pub" TuplePattern "=" SourceExpr ";" [symbol(blockLetPublicProductLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2 %3 %4 %5%6)]
   // KRS starstream-syntax/src/lib.rs: Block::LetPublicTyped { name, ty, value, next }
   syntax Body ::= "let" "pub" SourceIdentifier ":" TypeAnnotation "=" SourceExpr ";" Body [symbol(blockLetPublicTyped), group(krsgroup-480cc0074f24362169674ea1), format(%1 %2 %3%4 %5 %6 %7%8 %9)]
   // KRS starstream-syntax/src/lib.rs: Block::LetPublicTypedLast { name, ty, value }
@@ -698,6 +806,8 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax Body ::= "let" SourceIdentifier ":" TypeAnnotation "=" SourceExpr ";" [symbol(blockLetTypedLast), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2%3 %4 %5 %6%7)]
   // KRS starstream-syntax/src/lib.rs: Block::Resume
   syntax Body ::= "resume" ";" [symbol(blockResume), group(krsgroup-8cd62439d77d3ab168504107), format(%1%2)]
+  // KRS starstream-syntax/src/lib.rs: Block::ResumeThen { next }
+  syntax Body ::= "resume" ";" Body [symbol(blockResumeThen), group(krsgroup-480cc0074f24362169674ea1), format(%1%2 %3)]
   // KRS starstream-syntax/src/lib.rs: Block::Return { value }
   syntax Body ::= "return" SourceExpr ";" [symbol(blockReturn), group(krsgroup-8cd62439d77d3ab168504107), format(%1 %2%3)]
   // KRS starstream-syntax/src/lib.rs: Block::ReturnThen { value, rest }
@@ -716,6 +826,10 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax BracedBlock ::= "{" Body "}" [symbol(bracedBlockSyntaxBlock), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: BracedBlockSyntax::EmptyBlock
   syntax BracedBlock ::= "{" "}" [symbol(bracedBlockSyntaxEmptyBlock), format(%1%2)]
+  // KRS starstream-syntax/src/lib.rs: CallSuffix::Empty
+  syntax PostfixArguments ::= "(" ")" [symbol(callSuffixEmpty), format(%1%2)]
+  // KRS starstream-syntax/src/lib.rs: CallSuffix::Positional { values }
+  syntax PostfixArguments ::= "(" Arguments ")" [symbol(callSuffixPositional), format(%1%2%3)]
   // KRS starstream-syntax/src/lib.rs: ConditionalSyntax::Conditional { condition, yes, rest }
   syntax ConditionalExpr ::= "if" "(" SourceExpr ")" BracedBlock ElseBranches [symbol(conditionalSyntaxConditional), format(%1 %2%3%4 %5 %6)]
   // KRS starstream-syntax/src/lib.rs: ConditionalSyntax::ConditionalIs { name, abi, yes, rest }
@@ -799,15 +913,21 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   // KRS starstream-syntax/src/lib.rs: Expr::Add { lhs, rhs }
   syntax SourceExpr ::= SourceExpr "+" SourceExpr [symbol(exprAdd), group(krsgroup-32638862ba42de58cb7f934f), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::And { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "&&" SourceExpr [symbol(exprAnd), group(krsgroup-488c717350015b706aa669b0), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "&&" SourceExpr [symbol(exprAnd), group(krsgroup-2e10f0ebcd6e6bd4c8dbfdb2), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: Expr::BitAnd { lhs, rhs }
+  syntax SourceExpr ::= SourceExpr "&" SourceExpr [symbol(exprBitAnd), group(krsgroup-88bda6bb488eacb8df9da1d7), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: Expr::BitOr { lhs, rhs }
+  syntax SourceExpr ::= SourceExpr "|" SourceExpr [symbol(exprBitOr), group(krsgroup-45b0de503d51251d8f01b00c), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: Expr::BitXor { lhs, rhs }
+  syntax SourceExpr ::= SourceExpr "^" SourceExpr [symbol(exprBitXor), group(krsgroup-488c717350015b706aa669b0), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::Call { name, arguments }
-  syntax SourceExpr ::= SourceIdentifier "(" Arguments ")" [symbol(exprCall), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3%4)]
+  syntax SourceExpr ::= SourceIdentifier "(" Arguments ")" [symbol(exprCall), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3%4)]
   // KRS starstream-syntax/src/lib.rs: Expr::CallNoArguments { name }
-  syntax SourceExpr ::= SourceIdentifier "(" ")" [symbol(exprCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3)]
+  syntax SourceExpr ::= SourceIdentifier "(" ")" [symbol(exprCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3)]
   // KRS starstream-syntax/src/lib.rs: Expr::ConstructorCall { utxo, name, arguments }
-  syntax SourceExpr ::= SourceIdentifier "::" SourceIdentifier "(" Arguments ")" [symbol(exprConstructorCall), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3%4%5%6)]
+  syntax SourceExpr ::= SourceIdentifier "::" SourceIdentifier "(" Arguments ")" [symbol(exprConstructorCall), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3%4%5%6)]
   // KRS starstream-syntax/src/lib.rs: Expr::ConstructorCallNoArguments { utxo, name }
-  syntax SourceExpr ::= SourceIdentifier "::" SourceIdentifier "(" ")" [symbol(exprConstructorCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3%4%5)]
+  syntax SourceExpr ::= SourceIdentifier "::" SourceIdentifier "(" ")" [symbol(exprConstructorCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3%4%5)]
   // KRS starstream-syntax/src/lib.rs: Expr::Disclose { operand }
   syntax SourceExpr ::= "disclose" "(" SourceExpr ")" [symbol(exprDisclose), group(krsgroup-4e9b0b96728f009acedf5222), format(%1%2%3%4)]
   // KRS starstream-syntax/src/lib.rs: Expr::Divide { lhs, rhs }
@@ -817,23 +937,23 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   // KRS starstream-syntax/src/lib.rs: Expr::EmitNoArguments { event }
   syntax SourceExpr ::= "emit" SourceIdentifier "(" ")" [symbol(exprEmitNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1 %2%3%4)]
   // KRS starstream-syntax/src/lib.rs: Expr::Equal { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "==" SourceExpr [symbol(exprEqual), group(krsgroup-88bda6bb488eacb8df9da1d7), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "==" SourceExpr [symbol(exprEqual), group(krsgroup-1b207e116277fe468edcfc64), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::Error
   syntax SourceExpr ::= "error" [symbol(exprError), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1)]
   // KRS starstream-syntax/src/lib.rs: Expr::FieldAccess { receiver, name }
   syntax SourceExpr ::= SourceExpr "." SourceIdentifier [symbol(exprFieldAccess), group(krsgroup-6d47741fa35a45c77bc1b1a8), format(%1%2%3)]
   // KRS starstream-syntax/src/lib.rs: Expr::GreaterEqual { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr ">=" SourceExpr [symbol(exprGreaterEqual), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr ">=" SourceExpr [symbol(exprGreaterEqual), group(krsgroup-27658b7dd17aab15427560af), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::GreaterThan { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr ">" SourceExpr [symbol(exprGreaterThan), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr ">" SourceExpr [symbol(exprGreaterThan), group(krsgroup-27658b7dd17aab15427560af), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::LessEqual { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "<=" SourceExpr [symbol(exprLessEqual), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "<=" SourceExpr [symbol(exprLessEqual), group(krsgroup-27658b7dd17aab15427560af), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::LessThan { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "<" SourceExpr [symbol(exprLessThan), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "<" SourceExpr [symbol(exprLessThan), group(krsgroup-27658b7dd17aab15427560af), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::MethodCall { receiver, name, arguments }
-  syntax SourceExpr ::= SourceExpr "." SourceIdentifier "(" Arguments ")" [symbol(exprMethodCall), group(krsgroup-6d47741fa35a45c77bc1b1a8), format(%1%2%3%4%5%6)]
+  syntax SourceExpr ::= SourceExpr "." SourceIdentifier "(" Arguments ")" [symbol(exprMethodCall), group(krsgroup-6d47741fa35a45c77bc1b1a8), prefer, format(%1%2%3%4%5%6)]
   // KRS starstream-syntax/src/lib.rs: Expr::MethodCallNoArguments { receiver, name }
-  syntax SourceExpr ::= SourceExpr "." SourceIdentifier "(" ")" [symbol(exprMethodCallNoArguments), group(krsgroup-6d47741fa35a45c77bc1b1a8), format(%1%2%3%4%5)]
+  syntax SourceExpr ::= SourceExpr "." SourceIdentifier "(" ")" [symbol(exprMethodCallNoArguments), group(krsgroup-6d47741fa35a45c77bc1b1a8), prefer, format(%1%2%3%4%5)]
   // KRS starstream-syntax/src/lib.rs: Expr::Multiply { lhs, rhs }
   syntax SourceExpr ::= SourceExpr "*" SourceExpr [symbol(exprMultiply), group(krsgroup-6affc98133aa9bb0e36d7eca), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::Negate { operand }
@@ -841,13 +961,15 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   // KRS starstream-syntax/src/lib.rs: Expr::Not { operand }
   syntax SourceExpr ::= "!" SourceExpr [symbol(exprNot), group(krsgroup-4e9b0b96728f009acedf5222), format(%1 %2)]
   // KRS starstream-syntax/src/lib.rs: Expr::NotEqual { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "!=" SourceExpr [symbol(exprNotEqual), group(krsgroup-88bda6bb488eacb8df9da1d7), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "!=" SourceExpr [symbol(exprNotEqual), group(krsgroup-1b207e116277fe468edcfc64), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::Or { lhs, rhs }
-  syntax SourceExpr ::= SourceExpr "||" SourceExpr [symbol(exprOr), group(krsgroup-45b0de503d51251d8f01b00c), format(%1 %2 %3)]
+  syntax SourceExpr ::= SourceExpr "||" SourceExpr [symbol(exprOr), group(krsgroup-991e1fa2f17415ae439899ec), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: Expr::PostfixCall { callee, arguments }
+  syntax SourceExpr ::= SourceExpr PostfixArguments [symbol(exprPostfixCall), group(krsgroup-6d47741fa35a45c77bc1b1a8), format(%1%2)]
   // KRS starstream-syntax/src/lib.rs: Expr::QualifiedCall { prefix, rest, arguments }
-  syntax SourceExpr ::= SourceIdentifier "::" QualifiedName "(" Arguments ")" [symbol(exprQualifiedCall), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3%4%5%6)]
+  syntax SourceExpr ::= SourceIdentifier "::" QualifiedName "(" Arguments ")" [symbol(exprQualifiedCall), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3%4%5%6)]
   // KRS starstream-syntax/src/lib.rs: Expr::QualifiedCallNoArguments { prefix, rest }
-  syntax SourceExpr ::= SourceIdentifier "::" QualifiedName "(" ")" [symbol(exprQualifiedCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1%2%3%4%5)]
+  syntax SourceExpr ::= SourceIdentifier "::" QualifiedName "(" ")" [symbol(exprQualifiedCallNoArguments), group(krsgroup-8945dd5ef610e83ea68c1923), prefer, format(%1%2%3%4%5)]
   // KRS starstream-syntax/src/lib.rs: Expr::QualifiedEmit { event, arguments }
   syntax SourceExpr ::= "emit" QualifiedName "(" Arguments ")" [symbol(exprQualifiedEmit), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1 %2%3%4%5)]
   // KRS starstream-syntax/src/lib.rs: Expr::QualifiedEmitNoArguments { event }
@@ -864,6 +986,10 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax SourceExpr ::= "runtime" SourceIdentifier "(" ")" [symbol(exprRuntimeCall), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1 %2%3%4)]
   // KRS starstream-syntax/src/lib.rs: Expr::RuntimeCallWithArguments { name, arguments }
   syntax SourceExpr ::= "runtime" ScopedName "(" Arguments ")" [symbol(exprRuntimeCallWithArguments), group(krsgroup-8945dd5ef610e83ea68c1923), format(%1 %2%3%4%5)]
+  // KRS starstream-syntax/src/lib.rs: Expr::ShiftLeft { lhs, rhs }
+  syntax SourceExpr ::= SourceExpr "<<" SourceExpr [symbol(exprShiftLeft), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: Expr::ShiftRight { lhs, rhs }
+  syntax SourceExpr ::= SourceExpr ">>" SourceExpr [symbol(exprShiftRight), group(krsgroup-a8b3240a081d1a8d8e5b48c9), format(%1 %2 %3)]
   // KRS starstream-syntax/src/lib.rs: Expr::Subtract { lhs, rhs }
   syntax SourceExpr ::= SourceExpr "-" SourceExpr [symbol(exprSubtract), group(krsgroup-32638862ba42de58cb7f934f), format(%1 %2 %3)]
   // KRS starstream-syntax/src/pattern.rs: Field::FieldPattern { name, pattern }
@@ -971,12 +1097,8 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax UtxoMember ::= "impl" SourceIdentifier "{" AbiImplementations "}" [symbol(memberAbiImpl), format(%1 %2 %3 %4 %5)]
   // KRS starstream-syntax/src/utxo.rs: Member::AbiImplEmpty { abi }
   syntax UtxoMember ::= "impl" SourceIdentifier "{" "}" [symbol(memberAbiImplEmpty), format(%1 %2 %3%4)]
-  // KRS starstream-syntax/src/utxo.rs: Member::Constructor { main, name, body }
-  syntax UtxoMember ::= MainKeyword "fn" SourceIdentifier "(" ")" "{" Body "}" [symbol(memberConstructor), format(%1 %2 %3%4%5 %6 %7 %8)]
-  // KRS starstream-syntax/src/utxo.rs: Member::ConstructorWithParameters { main, name, parameters, body }
-  syntax UtxoMember ::= MainKeyword "fn" SourceIdentifier "(" Parameters ")" "{" Body "}" [symbol(memberConstructorWithParameters), format(%1 %2 %3%4%5%6 %7 %8 %9)]
-  // KRS starstream-syntax/src/utxo.rs: Member::ConstructorWithPublicParameters { main, name, parameters, body }
-  syntax UtxoMember ::= MainKeyword "fn" SourceIdentifier "(" PublicParameters ")" "{" Body "}" [symbol(memberConstructorWithPublicParameters), format(%1 %2 %3%4%5%6 %7 %8 %9)]
+  // KRS starstream-syntax/src/utxo.rs: Member::Constructor { main, function }
+  syntax UtxoMember ::= MainKeyword AbiImplementation [symbol(memberConstructor), format(%1 %2)]
   // KRS starstream-syntax/src/utxo.rs: Member::EmptyStorage
   syntax UtxoMember ::= "storage" "{" "}" [symbol(memberEmptyStorage), format(%1 %2%3)]
   // KRS starstream-syntax/src/utxo.rs: Member::Method { name, ty, body }
@@ -1009,6 +1131,10 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax SourceDeclaration ::= "import" "{" PathImportItems "}" "from" SourceIdentifier ":" SourceIdentifier ";" [symbol(moduleDeclarationImportWitPackageNames), format(%1 %2 %3 %4 %5 %6%7%8%9)]
   // KRS starstream-syntax/src/imports.rs: ModuleDeclaration::ImportWitPackageNamespace { alias, namespace, package }
   syntax SourceDeclaration ::= "import" SourceIdentifier "from" SourceIdentifier ":" SourceIdentifier ";" [symbol(moduleDeclarationImportWitPackageNamespace), format(%1 %2 %3 %4%5%6%7)]
+  // KRS starstream-syntax/src/lib.rs: OpenGenericItems::More { element, rest }
+  syntax OpenGenericElements ::= TypeAnnotation "," OpenGenericElements [symbol(openGenericItemsMore), group(krsgroup-ae785f1291a21069c0d5d2c7), format(%1%2 %3)]
+  // KRS starstream-syntax/src/lib.rs: OpenGenericItems::Tail { name, arguments }
+  syntax OpenGenericElements ::= ScopedName "<" AnnotationElements [symbol(openGenericItemsTail), group(krsgroup-1dab1ec93b8e0f42c9baa465), format(%1%2%3)]
   // KRS starstream-syntax/src/lib.rs: Otherwise::Else { body }
   syntax ElseBranches ::= "else" BracedBlock [symbol(otherwiseElse), group(krsgroup-edd40a70f833a3659a612d1a), format(%1 %2)]
   // KRS starstream-syntax/src/lib.rs: Otherwise::ElseIf { condition, yes, rest }
@@ -1097,6 +1223,14 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax SourceDeclaration ::= TokenKeyword SourceIdentifier "{" "}" [symbol(tokenEmptyToken), format(%1 %2 %3%4)]
   // KRS starstream-syntax/src/token.rs: Token::Token { keyword, name, parts }
   syntax SourceDeclaration ::= TokenKeyword SourceIdentifier "{" TokenParts "}" [symbol(tokenToken), format(%1 %2 %3 %4 %5)]
+  // KRS starstream-syntax/src/lib.rs: TupleBinding::PrivateMutableTupleBinding
+  syntax TupleBindingMode ::= "let" "mut" [symbol(tupleBindingPrivateMutableTupleBinding), format(%1 %2)]
+  // KRS starstream-syntax/src/lib.rs: TupleBinding::PrivateTupleBinding
+  syntax TupleBindingMode ::= "let" [symbol(tupleBindingPrivateTupleBinding), format(%1)]
+  // KRS starstream-syntax/src/lib.rs: TupleBinding::PublicMutableTupleBinding
+  syntax TupleBindingMode ::= "let" "pub" "mut" [symbol(tupleBindingPublicMutableTupleBinding), format(%1 %2 %3)]
+  // KRS starstream-syntax/src/lib.rs: TupleBinding::PublicTupleBinding
+  syntax TupleBindingMode ::= "let" "pub" [symbol(tupleBindingPublicTupleBinding), format(%1 %2)]
   // KRS starstream-syntax/src/lib.rs: TupleItems::More { element, rest }
   syntax TupleElements ::= SourceExpr "," TupleElements [symbol(tupleItemsMore), group(krsgroup-00172153cf8a13f2db316dcc), format(%1%2 %3)]
   // KRS starstream-syntax/src/lib.rs: TupleItems::Trailing { element }
@@ -1213,64 +1347,74 @@ module STARSTREAM-SYNTAX-TERMS-SYNTAX
   syntax Fields ::= Field
   syntax Variants ::= Variant
 
-  syntax priority krsgroup-ccd05ec6246de453799bd963 > krsgroup-fb0102816ae551633f47c585
+  syntax priority krsgroup-1dab1ec93b8e0f42c9baa465 > krsgroup-ae785f1291a21069c0d5d2c7
   syntax priority krsgroup-edd40a70f833a3659a612d1a > krsgroup-48fd210e18a9ee007a8cfd4c
-  syntax priority krsgroup-c109349b7f8092b5ca3a24d8 > krsgroup-f36ab6abf6ea8f8017ad3769
-  syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-45b0de503d51251d8f01b00c
-  syntax priority krsgroup-21a41fa3d2dd8ed06c9161fc > krsgroup-00172153cf8a13f2db316dcc
-  syntax priority krsgroup-c69125f451fcbc8e7f01e1b2 > krsgroup-0ed651c1c8faf83510fa1084
-  syntax priority krsgroup-8cd62439d77d3ab168504107 > krsgroup-480cc0074f24362169674ea1
-  syntax priority krsgroup-b25e1b341164082c6b404520 > krsgroup-a99f198195ac6db265568c16
-  syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-88bda6bb488eacb8df9da1d7
-  syntax priority krsgroup-3f436250d3aaee43c41ac802 > krsgroup-2aeb369b6d249c7cfce5beac
+  syntax priority krsgroup-a292ebf73ff9eeb5b27db3e5 > krsgroup-c49c2fe34e910bbba6616d55
   syntax priority krsgroup-029630a0f9cef67d0e5dac90 > krsgroup-3ffa7082b67620c1b8ffe5e9
+  syntax priority krsgroup-6affc98133aa9bb0e36d7eca > krsgroup-32638862ba42de58cb7f934f
+  syntax priority krsgroup-704beb15010b9dc74fbf7f59 > krsgroup-e23ba2d70690f28b40066a8d
+  syntax priority krsgroup-1b207e116277fe468edcfc64 > krsgroup-2e10f0ebcd6e6bd4c8dbfdb2
+  syntax priority krsgroup-ef478ee0b6f89eec823ca086 > krsgroup-7b662911fa71cf828902c0d2
+  syntax priority krsgroup-21a41fa3d2dd8ed06c9161fc > krsgroup-00172153cf8a13f2db316dcc
+  syntax priority krsgroup-6d47741fa35a45c77bc1b1a8 > krsgroup-4e9b0b96728f009acedf5222
+  syntax priority krsgroup-3f436250d3aaee43c41ac802 > krsgroup-2aeb369b6d249c7cfce5beac
+  syntax priority krsgroup-27658b7dd17aab15427560af > krsgroup-1b207e116277fe468edcfc64
+  syntax priority krsgroup-b25e1b341164082c6b404520 > krsgroup-a99f198195ac6db265568c16
+  syntax priority krsgroup-2e10f0ebcd6e6bd4c8dbfdb2 > krsgroup-991e1fa2f17415ae439899ec
   syntax priority krsgroup-565d0566bd8dc0c9a54acef0 > krsgroup-9caeccb36ab86e07f681795c
   syntax priority krsgroup-4e9b0b96728f009acedf5222 > krsgroup-6affc98133aa9bb0e36d7eca
+  syntax priority krsgroup-75481bdae6b5ac440269454f > krsgroup-7e1bc4310b18a6e8344f43be
+  syntax priority krsgroup-3ddcde6a4fb30d8bfe10f51f > krsgroup-10f167c30f08a259d2fd25e5
+  syntax priority krsgroup-1100019d8dcc965ee26aff78 > krsgroup-14bd26a274613e9551400f92
   syntax priority krsgroup-88bda6bb488eacb8df9da1d7 > krsgroup-488c717350015b706aa669b0
   syntax priority krsgroup-32638862ba42de58cb7f934f > krsgroup-a8b3240a081d1a8d8e5b48c9
-  syntax priority krsgroup-3ddcde6a4fb30d8bfe10f51f > krsgroup-10f167c30f08a259d2fd25e5
-  syntax priority krsgroup-ef478ee0b6f89eec823ca086 > krsgroup-7b662911fa71cf828902c0d2
-  syntax priority krsgroup-704beb15010b9dc74fbf7f59 > krsgroup-e23ba2d70690f28b40066a8d
-  syntax priority krsgroup-a292ebf73ff9eeb5b27db3e5 > krsgroup-c49c2fe34e910bbba6616d55
-  syntax priority krsgroup-75481bdae6b5ac440269454f > krsgroup-7e1bc4310b18a6e8344f43be
-  syntax priority krsgroup-1100019d8dcc965ee26aff78 > krsgroup-14bd26a274613e9551400f92
+  syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-45b0de503d51251d8f01b00c
+  syntax priority krsgroup-8cd62439d77d3ab168504107 > krsgroup-480cc0074f24362169674ea1
+  syntax priority krsgroup-ccd05ec6246de453799bd963 > krsgroup-fb0102816ae551633f47c585
+  syntax priority krsgroup-c69125f451fcbc8e7f01e1b2 > krsgroup-0ed651c1c8faf83510fa1084
+  syntax priority krsgroup-45b0de503d51251d8f01b00c > krsgroup-27658b7dd17aab15427560af
+  syntax priority krsgroup-c109349b7f8092b5ca3a24d8 > krsgroup-f36ab6abf6ea8f8017ad3769
   syntax priority krsgroup-8945dd5ef610e83ea68c1923 > krsgroup-6d47741fa35a45c77bc1b1a8
-  syntax priority krsgroup-6affc98133aa9bb0e36d7eca > krsgroup-32638862ba42de58cb7f934f
-  syntax priority krsgroup-6d47741fa35a45c77bc1b1a8 > krsgroup-4e9b0b96728f009acedf5222
+  syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-88bda6bb488eacb8df9da1d7
   syntax priority krsgroup-d4f671e0576ad241ec2be07f > krsgroup-dd6eb4be75e7dcdf07b2b493
 
-  syntax right krsgroup-480cc0074f24362169674ea1
-  syntax right krsgroup-e23ba2d70690f28b40066a8d
-  syntax right krsgroup-3ffa7082b67620c1b8ffe5e9
-  syntax right krsgroup-d6df20fbd1498a3c4f905c97
-  syntax left krsgroup-6affc98133aa9bb0e36d7eca
-  syntax right krsgroup-67209ddb1a16a9d16f05503b
-  syntax left krsgroup-32638862ba42de58cb7f934f
-  syntax right krsgroup-48fd210e18a9ee007a8cfd4c
+  syntax right krsgroup-0ed651c1c8faf83510fa1084
+  syntax right krsgroup-179f8d7822bcec9f4a15da86
   syntax left krsgroup-a8b3240a081d1a8d8e5b48c9
-  syntax right krsgroup-b4d289703ebc70c26148a747
-  syntax right krsgroup-c49c2fe34e910bbba6616d55
   syntax right krsgroup-fb0102816ae551633f47c585
+  syntax right krsgroup-3ffa7082b67620c1b8ffe5e9
+  syntax left krsgroup-2e10f0ebcd6e6bd4c8dbfdb2
+  syntax left krsgroup-32638862ba42de58cb7f934f
+  syntax left krsgroup-6affc98133aa9bb0e36d7eca
   syntax left krsgroup-88bda6bb488eacb8df9da1d7
   syntax right krsgroup-14bd26a274613e9551400f92
-  syntax right krsgroup-0ed651c1c8faf83510fa1084
+  syntax right krsgroup-e23ba2d70690f28b40066a8d
+  syntax right krsgroup-b4d289703ebc70c26148a747
   syntax right krsgroup-2aeb369b6d249c7cfce5beac
   syntax left krsgroup-45b0de503d51251d8f01b00c
-  syntax right krsgroup-10f167c30f08a259d2fd25e5
-  syntax right krsgroup-9caeccb36ab86e07f681795c
-  syntax right krsgroup-7bd7532e8c8b42fc5d4a4e30
-  syntax right krsgroup-179f8d7822bcec9f4a15da86
-  syntax right krsgroup-eb86e8a68731442653c00495
-  syntax right krsgroup-f36ab6abf6ea8f8017ad3769
-  syntax right krsgroup-dd6eb4be75e7dcdf07b2b493
+  syntax right krsgroup-48fd210e18a9ee007a8cfd4c
+  syntax right krsgroup-ae785f1291a21069c0d5d2c7
   syntax right krsgroup-a99f198195ac6db265568c16
-  syntax left krsgroup-488c717350015b706aa669b0
+  syntax right krsgroup-10f167c30f08a259d2fd25e5
+  syntax right krsgroup-480cc0074f24362169674ea1
   syntax left krsgroup-6d47741fa35a45c77bc1b1a8
+  syntax right krsgroup-9caeccb36ab86e07f681795c
+  syntax left krsgroup-991e1fa2f17415ae439899ec
+  syntax right krsgroup-7e1bc4310b18a6e8344f43be
+  syntax right krsgroup-7bd7532e8c8b42fc5d4a4e30
+  syntax right krsgroup-d6df20fbd1498a3c4f905c97
+  syntax right krsgroup-eb86e8a68731442653c00495
+  syntax right krsgroup-7b662911fa71cf828902c0d2
+  syntax right krsgroup-dd6eb4be75e7dcdf07b2b493
+  syntax right krsgroup-f36ab6abf6ea8f8017ad3769
+  syntax left krsgroup-27658b7dd17aab15427560af
+  syntax right krsgroup-c49c2fe34e910bbba6616d55
+  syntax left krsgroup-488c717350015b706aa669b0
+  syntax left krsgroup-1b207e116277fe468edcfc64
   syntax right krsgroup-784ac8f48fd66815598b1ae4
   syntax right krsgroup-419f352826f99e7947c65b14
-  syntax right krsgroup-7e1bc4310b18a6e8344f43be
   syntax right krsgroup-00172153cf8a13f2db316dcc
-  syntax right krsgroup-7b662911fa71cf828902c0d2
+  syntax right krsgroup-67209ddb1a16a9d16f05503b
 endmodule
 
 module STARSTREAM-SYNTAX-TERMS
@@ -1286,6 +1430,11 @@ module STARSTREAM-SYNTAX-TERMS
   syntax Int ::= "digitValue" "(" Int ")" [symbol(digitValue), function, total]
   // KRS starstream-syntax/src/module_graph.rs: Graph::Modules { modules, entries }
   syntax SourceModuleGraph ::= "#" "sourceModuleGraph" "(" List "," List ")" [symbol(graphModules), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-syntax/src/origin.rs: LocatedSourceExpression::At { expression, module, start, end }
+  // The expression's half-open UTF-8 byte range within the source module.
+  syntax SourceExpr ::= "#" "locatedSourceExpression" "(" SourceExpr "," String "," Int "," Int ")" [symbol(locatedSourceExpressionAt), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-syntax/src/origin.rs: LocatedSourceIdentifier::At { name, module, start, end }
+  syntax SourceIdentifier ::= "#" "locatedSourceIdentifier" "(" SourceIdentifier "," String "," Int "," Int ")" [symbol(locatedSourceIdentifierAt), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-syntax/src/module_graph.rs: Module::Module { id, source, imports }
   syntax ModuleNode ::= "#" "parsedModule" "(" String "," SourceProgram "," Map ")" [symbol(moduleModule), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-syntax/src/module_graph.rs: Module::Wasm { id, bytes }
@@ -1337,6 +1486,7 @@ module STARSTREAM-TYPECHECK-SYNTAX
   syntax AggregateMembers
   syntax AggregateRegistry
   syntax AnnotationResolution
+  syntax ArgumentContext
   syntax ArmPlan
   syntax Binding
   syntax BindingName
@@ -1438,16 +1588,20 @@ module STARSTREAM-TYPECHECK
   syntax List ::= "abiEffectDeclarations" "(" AbiSignatures "," String ")" [symbol(abiEffectDeclarations), function]
   // KRS starstream-typecheck/src/resource_scope.rs: AbiEventDefinitions
   syntax List ::= "abiEventDefinitions" "(" AbiSignatures "," String "," String ")" [symbol(abiEventDefinitions), function]
+  // KRS starstream-typecheck/src/utxo.rs: AbiMethodArityProblem
+  syntax CheckProblem ::= "abiMethodArityProblem" "(" DeclarationId "," String "," Int "," Int "," SourceOrigin ")" [symbol(abiMethodArityProblem), private, function, total]
   // KRS starstream-typecheck/src/abi.rs: AbiMethodName
   syntax String ::= "abiMethodName" "(" TypedAbiMethod ")" [symbol(abiMethodName), function, total]
   // KRS starstream-typecheck/src/abi.rs: AbiMethodNames
   syntax List ::= "abiMethodNames" "(" List "," Int ")" [symbol(abiMethodNames), function]
   // KRS starstream-typecheck/src/invoke.rs: AbiMethodResult
   syntax ValueType ::= "abiMethodResult" "(" CheckedResult ")" [symbol(abiMethodResult), function, total]
+  // KRS starstream-typecheck/src/utxo.rs: AbiMethodReturnProblem
+  syntax CheckProblem ::= "abiMethodReturnProblem" "(" DeclarationId "," String "," SourceOrigin ")" [symbol(abiMethodReturnProblem), private, function, total]
   // KRS starstream-typecheck/src/abi.rs: AbiMethodTable
   syntax Map ::= "abiMethodTable" "(" List "," Int "," Map ")" [symbol(abiMethodTable), function]
   // KRS starstream-typecheck/src/plan.rs: AbiYieldIn
-  syntax Plan ::= "abiYieldIn" "(" BodyMode "," YieldAbis "," Plan ")" [symbol(abiYieldIn), function]
+  syntax Plan ::= "abiYieldIn" "(" BodyMode "," YieldAbis "," Map "," Plan ")" [symbol(abiYieldIn), function]
   // KRS starstream-typecheck/src/parameters.rs: AddAnnotatedParameter
   syntax CheckedParameters ::= "addAnnotatedParameter" "(" SourceIdentifier "," AnnotationResolution "," Bool "," CheckedParameters ")" [symbol(addAnnotatedParameter), function]
   // KRS starstream-typecheck/src/effects.rs: AddEffect
@@ -1458,6 +1612,8 @@ module STARSTREAM-TYPECHECK
   syntax Map ::= "addFieldType" "(" RecordField "," Map ")" [symbol(addFieldType), function, total]
   // KRS starstream-typecheck/src/annotations.rs: AddGenericArgument
   syntax GenericArgumentResolution ::= "addGenericArgument" "(" AnnotationResolution "," GenericArgumentResolution ")" [symbol(addGenericArgument), function, total]
+  // KRS starstream-typecheck/src/abi.rs: AddImplementedAbi
+  syntax Set ::= "addImplementedAbi" "(" Binding "," Set ")" [symbol(addImplementedAbi), private, function, total]
   // KRS starstream-typecheck/src/record.rs: AddInitializer
   syntax RecordInitializers ::= "addInitializer" "(" Initializer "," Map "," RecordInitializers ")" [symbol(addInitializer), function, total]
   // KRS starstream-typecheck/src/parameters.rs: AddParameter
@@ -1491,7 +1647,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/aggregate.rs: AppendAggregateField
   syntax AggregateMembers ::= "appendAggregateField" "(" String "," AnnotationResolution "," Set "," List ")" [symbol(appendAggregateField), private, function, total]
   // KRS starstream-typecheck/src/capture.rs: AppendCapture
-  syntax List ::= "appendCapture" "(" List "," Place "," TypeRef ")" [symbol(appendCapture), private, function]
+  syntax List ::= "appendCapture" "(" List "," Place "," TypeRef "," Bool ")" [symbol(appendCapture), private, function]
   // KRS starstream-typecheck/src/aggregate.rs: AppendRecordVariant
   syntax AggregateMembers ::= "appendRecordVariant" "(" AggregateMembers "," String "," Set "," List ")" [symbol(appendRecordVariant), function, total]
   // KRS starstream-typecheck/src/token.rs: AppendTokenMember
@@ -1510,6 +1666,10 @@ module STARSTREAM-TYPECHECK
   syntax AnnotationResolution ::= "applyGenericAnnotation" "(" Binding "," GenericArgumentResolution ")" [symbol(applyGenericAnnotation), function, total]
   // KRS starstream-typecheck/src/invoke.rs: ArgumentCount
   syntax Int ::= "argumentCount" "(" Arguments ")" [symbol(argumentCount), function, total]
+  // KRS starstream-typecheck/src/invoke.rs: ArgumentSite::Target { callee }
+  syntax ArgumentContext ::= "#" "argumentForTarget" "(" CallTarget ")" [symbol(argumentSiteTarget), private, format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/invoke.rs: ArgumentSite::WithoutTarget
+  syntax ArgumentContext ::= "#" "argumentWithoutTarget" [symbol(argumentSiteWithoutTarget), private, format(%1%2)]
   // KRS starstream-typecheck/src/control.rs: ArmsDiverge
   syntax Bool ::= "armsDiverge" "(" ArmPlan ")" [symbol(armsDiverge), function]
   // KRS starstream-typecheck/src/artifact.rs: AsResult
@@ -1520,12 +1680,22 @@ module STARSTREAM-TYPECHECK
   syntax ArmPlan ::= "assembleVariantArm" "(" VariantBindings "," Int "," TypeRef "," Body "," TypeRef "," BodyDestination "," Int "," ArmPlan ")" [symbol(assembleVariantArm), function]
   // KRS starstream-typecheck/src/plan.rs: Assign
   syntax Plan ::= "assign" "(" Binding "," SourceExpr "," Body "," BodyDestination "," Scope "," Int ")" [symbol(assign), function]
+  // KRS starstream-typecheck/src/invoke.rs: AttributeArgumentMismatch
+  syntax Solution ::= "attributeArgumentMismatch" "(" Solution "," Solution "," CallTarget "," Int "," SourceOrigin ")" [symbol(attributeArgumentMismatch), function, total]
+  // KRS starstream-typecheck/src/plan.rs: AttributeExpression
+  syntax Plan ::= "attributeExpression" "(" SourceExpr "," Plan "," SourceOrigin ")" [symbol(attributeExpression), private, function, total]
+  // KRS starstream-typecheck/src/types.rs: AttributeProblem
+  syntax CheckProblem ::= "attributeProblem" "(" CheckProblem "," SourceOrigin ")" [symbol(attributeProblem), function, total]
+  // KRS starstream-typecheck/src/types.rs: AttributeWarning
+  syntax BodyWarning ::= "attributeWarning" "(" BodyWarning "," SourceOrigin ")" [symbol(attributeWarning), function, total]
   // KRS starstream-typecheck/src/plan.rs: BareYieldIn
   syntax Plan ::= "bareYieldIn" "(" BodyMode "," Plan ")" [symbol(bareYieldIn), function, total]
   // KRS starstream-typecheck/src/artifact.rs: BeforeCallValue
   syntax TypedBody ::= "beforeCallValue" "(" Plan "," Substitution "," BodySlots "," TypedBody ")" [symbol(beforeCallValue), function]
   // KRS starstream-typecheck/src/types.rs: Bind
   syntax Solution ::= "bind" "(" Int "," TypeRef "," Substitution "," CheckProgress ")" [symbol(bind), function]
+  // KRS starstream-typecheck/src/resource_scope.rs: BindAbiMembers
+  syntax Map ::= "bindAbiMembers" "(" UtxoMembers "," DeclarationId "," Map ")" [symbol(bindAbiMembers), private, function]
   // KRS starstream-typecheck/src/host.rs: BindAvailableWitName
   syntax WitPackageScope ::= "bindAvailableWitName" "(" String "," HostSignature "," Map ")" [symbol(bindAvailableWitName), private, function, total]
   // KRS starstream-typecheck/src/token.rs: BindBurn
@@ -1555,15 +1725,15 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/token.rs: BindMint
   syntax Map ::= "bindMint" "(" ResourceFunction "," DeclarationId "," Map ")" [symbol(bindMint), function]
   // KRS starstream-typecheck/src/product.rs: BindName
-  syntax PatternState ::= "bindName" "(" SourceIdentifier "," Place "," Bool "," PatternState "," Int ")" [symbol(bindName), function]
+  syntax PatternState ::= "bindName" "(" SourceIdentifier "," Place "," ProductPatternContext "," PatternState "," Int ")" [symbol(bindName), function]
   // KRS starstream-typecheck/src/link.rs: BindNamespace
   syntax ImportCheck ::= "bindNamespace" "(" String "," ModuleDeclarations "," Map "," List ")" [symbol(bindNamespace), function]
   // KRS starstream-typecheck/src/variants.rs: BindNestedFields
-  syntax VariantBindings ::= "bindNestedFields" "(" NestedPattern "," VariantPayload "," Int "," Scope ")" [symbol(bindNestedFields), private, function]
+  syntax VariantBindings ::= "bindNestedFields" "(" NestedPattern "," VariantPayload "," Int "," Scope "," ProductPatternContext ")" [symbol(bindNestedFields), private, function]
   // KRS starstream-typecheck/src/variants.rs: BindNestedPayload
-  syntax VariantBindings ::= "bindNestedPayload" "(" StructuredBindingPattern "," TypeRef "," Int "," Int "," List "," Scope "," Map ")" [symbol(bindNestedPayload), private, function]
+  syntax VariantBindings ::= "bindNestedPayload" "(" StructuredBindingPattern "," TypeRef "," Int "," Int "," List "," Scope "," Map "," ProductPatternContext ")" [symbol(bindNestedPayload), private, function]
   // KRS starstream-typecheck/src/variants.rs: BindNestedVariant
-  syntax VariantBindings ::= "bindNestedVariant" "(" VariantSelection "," NestedPattern "," TypeRef "," Int "," Int "," List "," Scope ")" [symbol(bindNestedVariant), private, function]
+  syntax VariantBindings ::= "bindNestedVariant" "(" VariantSelection "," NestedPattern "," TypeRef "," Int "," Int "," List "," Scope "," ProductPatternContext ")" [symbol(bindNestedVariant), private, function]
   // KRS starstream-typecheck/src/host.rs: BindPackageInterfaces
   syntax Map ::= "bindPackageInterfaces" "(" List "," String "," Map "," Map ")" [symbol(bindPackageInterfaces), private, function]
   // KRS starstream-typecheck/src/invoke.rs: BindPreparedMethod
@@ -1574,6 +1744,10 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "bindReceiver" "(" Plan "," Plan ")" [symbol(bindReceiver), function]
   // KRS starstream-typecheck/src/variants.rs: BindRecordPattern
   syntax VariantBindings ::= "bindRecordPattern" "(" StructuredBindingPattern "," VariantBindings ")" [symbol(bindRecordPattern), function]
+  // KRS starstream-typecheck/src/resource_scope.rs: BindResourceAbiMethod
+  syntax Map ::= "bindResourceAbiMethod" "(" ResourceFunction "," DeclarationId "," Map ")" [symbol(bindResourceAbiMethod), private, function]
+  // KRS starstream-typecheck/src/aggregate.rs: BindResourceMembers
+  syntax AggregateRegistry ::= "bindResourceMembers" "(" SourceProgram "," DeclarationId "," AggregateRegistry ")" [symbol(bindResourceMembers), private, function]
   // KRS starstream-typecheck/src/calls.rs: BindScriptAnnotation
   syntax Map ::= "bindScriptAnnotation" "(" SourceIdentifier "," AnnotationResolution "," Map ")" [symbol(bindScriptAnnotation), function]
   // KRS starstream-typecheck/src/token.rs: BindTokenPart
@@ -1614,6 +1788,8 @@ module STARSTREAM-TYPECHECK
   syntax Place ::= "#" "functionPlace" "(" CallTarget "," List ")" [symbol(bindingPlaceFunction), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: BindingPlace::Local { slot }
   syntax Place ::= "#" "localPlace" "(" Int ")" [symbol(bindingPlaceLocal), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/plan.rs: BindingPlace::MutableAt { handler, origin }
+  syntax Place ::= "#" "captureMutableAt" "(" Int "," Place ")" [symbol(bindingPlaceMutableAt), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: BindingPlace::PublicArgument { slot }
   syntax Place ::= "#" "publicParameterPlace" "(" Int ")" [symbol(bindingPlacePublicArgument), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: BindingPlace::PublicLocal { slot }
@@ -1622,6 +1798,8 @@ module STARSTREAM-TYPECHECK
   syntax Place ::= "#" "storagePlace" "(" String ")" [symbol(bindingPlaceStorage), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: BindingPlace::Type
   syntax Place ::= "#" "typePlace" [symbol(bindingPlaceType), format(%1%2)]
+  // KRS starstream-typecheck/src/plan.rs: BindingPlace::Variant { index, payload }
+  syntax Place ::= "#" "variantPlace" "(" Int "," VariantPayload ")" [symbol(bindingPlaceVariant), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/product.rs: BindingState::Error { reason }
   syntax PatternState ::= "#" "patternError" "(" String ")" [symbol(bindingStateError), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/product.rs: BindingState::Ready { scope, steps }
@@ -1640,6 +1818,8 @@ module STARSTREAM-TYPECHECK
   syntax TypeRefs ::= "bindingTypes" "(" BindingElements "," Int ")" [symbol(bindingTypes), function]
   // KRS starstream-typecheck/src/control.rs: BlockResult
   syntax TypeRef ::= "blockResult" "(" Plan ")" [symbol(blockResult), function]
+  // KRS starstream-typecheck/src/control.rs: BlockTail
+  syntax Plan ::= "blockTail" "(" Plan ")" [symbol(blockTail), function, total]
   // KRS starstream-typecheck/src/artifact.rs: BodyCheck::Ready { result, body }
   syntax CheckedBody ::= "#" "readyTypedBody" "(" CheckedResult "," TypedBody ")" [symbol(bodyCheckReady), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/artifact.rs: BodyCheck::Rejected { reason }
@@ -1652,10 +1832,10 @@ module STARSTREAM-TYPECHECK
   syntax CheckedBodyReport ::= "#" "bodyReport" "(" CheckedBody "," List ")" [symbol(bodyReportChecked), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/variants.rs: BoundFields::Error { reason }
   syntax VariantBindings ::= "#" "variantFieldError" "(" String ")" [symbol(boundFieldsError), format(%1%2%3%4%5)]
-  // KRS starstream-typecheck/src/variants.rs: BoundFields::Positional { bindings, scope }
-  syntax VariantBindings ::= "#" "positionalVariantBindings" "(" List "," Scope ")" [symbol(boundFieldsPositional), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typecheck/src/variants.rs: BoundFields::Ready { pending, seen, bindings, scope }
-  syntax VariantBindings ::= "#" "variantBoundFields" "(" Map "," Set "," List "," Scope ")" [symbol(boundFieldsReady), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-typecheck/src/variants.rs: BoundFields::Positional { bindings, scope, context }
+  syntax VariantBindings ::= "#" "positionalVariantBindings" "(" List "," Scope "," ProductPatternContext ")" [symbol(boundFieldsPositional), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/variants.rs: BoundFields::Ready { pending, seen, bindings, scope, context }
+  syntax VariantBindings ::= "#" "variantBoundFields" "(" Map "," Set "," List "," Scope "," ProductPatternContext ")" [symbol(boundFieldsReady), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-typecheck/src/variants.rs: BoundFields::Unsupported
   syntax VariantBindings ::= "#" "variantFieldUnsupported" [symbol(boundFieldsUnsupported), format(%1%2)]
   // KRS starstream-typecheck/src/plan.rs: BoundName::Bound { place, ty, mutable }
@@ -1684,8 +1864,10 @@ module STARSTREAM-TYPECHECK
   syntax CallableRegistration ::= "#" "registeredCallables" "(" Map "," List "," List ")" [symbol(callablesRegistered), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/token.rs: CallbackKind
   syntax TokenMemberKind ::= "callbackKind" "(" String ")" [symbol(callbackKind), function, total]
+  // KRS starstream-typecheck/src/plan.rs: CalleeResultIsKnown
+  syntax Bool ::= "calleeResultIsKnown" "(" Plan "," Substitution ")" [symbol(calleeResultIsKnown), private, function]
   // KRS starstream-typecheck/src/capture.rs: CaptureFrom
-  syntax CaptureSource ::= "captureFrom" "(" Place "," TypeRef "," Substitution "," BodySlots ")" [symbol(captureFrom), private, function]
+  syntax CaptureSource ::= "captureFrom" "(" Place "," TypeRef "," Bool "," Substitution "," BodySlots ")" [symbol(captureFrom), private, function]
   // KRS starstream-typecheck/src/capture.rs: CaptureOrdinal
   syntax Int ::= "captureOrdinal" "(" List "," Place "," Int ")" [symbol(captureOrdinal), private, function]
   // KRS starstream-typecheck/src/effects.rs: CapturePlace
@@ -1703,7 +1885,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/abi.rs: CheckAbiEventParameters
   syntax CheckedAbiSignatures ::= "checkAbiEventParameters" "(" CheckedParameters ")" [symbol(checkAbiEventParameters), private, function, total]
   // KRS starstream-typecheck/src/utxo.rs: CheckAbiImplementation
-  syntax CheckedParts ::= "checkAbiImplementation" "(" String "," Binding "," AbiImplementations "," Map ")" [symbol(checkAbiImplementation), function]
+  syntax CheckedParts ::= "checkAbiImplementation" "(" SourceIdentifier "," Binding "," UtxoMember "," Map ")" [symbol(checkAbiImplementation), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckAbiMethod
   syntax CheckedMethods ::= "checkAbiMethod" "(" AbiImplementation "," Map ")" [symbol(checkAbiMethod), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckAbiMethods
@@ -1720,18 +1902,24 @@ module STARSTREAM-TYPECHECK
   syntax AggregateMembers ::= "checkAggregateVariants" "(" Variants "," Map "," AggregateMembers ")" [symbol(checkAggregateVariants), function]
   // KRS starstream-typecheck/src/declaration.rs: CheckAnnotatedScript
   syntax DefinitionResult ::= "checkAnnotatedScript" "(" SourceIdentifier "," AnnotationResolution "," Body "," CheckedParameters "," Map ")" [symbol(checkAnnotatedScript), function]
+  // KRS starstream-typecheck/src/control.rs: CheckBindingCoverage
+  syntax Solution ::= "checkBindingCoverage" "(" Bool "," TypeRef "," ArmPlan "," Solution ")" [symbol(checkBindingCoverage), private, function]
   // KRS starstream-typecheck/src/artifact.rs: CheckBody
   syntax CheckedBody ::= "checkBody" "(" Body "," ValueType "," Map ")" [symbol(checkBody), function]
   // KRS starstream-typecheck/src/artifact.rs: CheckBodyIn
   syntax CheckedBody ::= "checkBodyIn" "(" Body "," ValueType "," Map "," BodyMode ")" [symbol(checkBodyIn), function]
   // KRS starstream-typecheck/src/artifact.rs: CheckBodyReportIn
   syntax CheckedBodyReport ::= "checkBodyReportIn" "(" Body "," ValueType "," Map "," BodyMode ")" [symbol(checkBodyReportIn), function]
+  // KRS starstream-typecheck/src/artifact.rs: CheckBracedBodyReportIn
+  syntax CheckedBodyReport ::= "checkBracedBodyReportIn" "(" BracedBlock "," ValueType "," Map "," BodyMode ")" [symbol(checkBracedBodyReportIn), function]
   // KRS starstream-typecheck/src/token.rs: CheckCallbackList
   syntax TokenContents ::= "checkCallbackList" "(" List "," Map "," Set "," TokenContents ")" [symbol(checkCallbackList), function]
+  // KRS starstream-typecheck/src/plan.rs: CheckComputedCallee
+  syntax Solution ::= "checkComputedCallee" "(" Plan "," TypeRef "," Solution ")" [symbol(checkComputedCallee), private, function]
   // KRS starstream-typecheck/src/plan.rs: CheckCondition
   syntax Solution ::= "checkCondition" "(" Solution "," Solution ")" [symbol(checkCondition), function, total]
   // KRS starstream-typecheck/src/utxo.rs: CheckConstructor
-  syntax CheckedParts ::= "checkConstructor" "(" String "," Body "," CheckedParameters "," Map "," Map "," Set ")" [symbol(checkConstructor), function]
+  syntax CheckedParts ::= "checkConstructor" "(" ResourceFunction "," Bool "," Map "," Set ")" [symbol(checkConstructor), function]
   // KRS starstream-typecheck/src/declaration.rs: CheckDeclaration
   syntax DefinitionResult ::= "checkDeclaration" "(" SourceDeclaration "," Map "," Map "," Map "," Map ")" [symbol(checkDeclaration), function]
   // KRS starstream-typecheck/src/invoke.rs: CheckDeferredMethod
@@ -1743,9 +1931,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/declaration.rs: CheckEmptyScript
   syntax DefinitionResult ::= "checkEmptyScript" "(" SourceIdentifier "," ValueType "," CheckedParameters ")" [symbol(checkEmptyScript), function]
   // KRS starstream-typecheck/src/control.rs: CheckEnumArms
-  syntax Solution ::= "checkEnumArms" "(" ArmPlan "," List "," Int "," Solution ")" [symbol(checkEnumArms), function]
+  syntax Solution ::= "checkEnumArms" "(" ArmPlan "," List "," Int "," String "," Solution ")" [symbol(checkEnumArms), function]
   // KRS starstream-typecheck/src/control.rs: CheckEnumCoverage
-  syntax Solution ::= "checkEnumCoverage" "(" TypeRef "," ArmPlan "," Solution ")" [symbol(checkEnumCoverage), function]
+  syntax Solution ::= "checkEnumCoverage" "(" TypeRef "," ArmPlan "," String "," Solution ")" [symbol(checkEnumCoverage), function]
   // KRS starstream-typecheck/src/control.rs: CheckFallback
   syntax Solution ::= "checkFallback" "(" Plan "," Solution ")" [symbol(checkFallback), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckFields
@@ -1763,11 +1951,13 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: CheckOrderedUtxoMember
   syntax UtxoContents ::= "checkOrderedUtxoMember" "(" UtxoMember "," UtxoScope "," UtxoContents ")" [symbol(checkOrderedUtxoMember), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckParameterizedMethod
-  syntax CheckedMethods ::= "checkParameterizedMethod" "(" String "," Body "," ValueType "," CheckedParameters "," Map ")" [symbol(checkParameterizedMethod), function]
+  syntax CheckedMethods ::= "checkParameterizedMethod" "(" SourceIdentifier "," BracedBlock "," ValueType "," CheckedParameters "," Map ")" [symbol(checkParameterizedMethod), function]
   // KRS starstream-typecheck/src/parameters.rs: CheckParameters
   syntax CheckedParameters ::= "checkParameters" "(" Parameters "," CheckedParameters ")" [symbol(checkParameters), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckPart
-  syntax CheckedParts ::= "checkPart" "(" UtxoMember "," Map "," Map "," Set ")" [symbol(checkPart), function]
+  syntax CheckedParts ::= "checkPart" "(" UtxoMember "," Map "," Set ")" [symbol(checkPart), function]
+  // KRS starstream-typecheck/src/control.rs: CheckPatternCoverage
+  syntax Solution ::= "checkPatternCoverage" "(" TypeRef "," ArmPlan "," String "," Solution ")" [symbol(checkPatternCoverage), private, function]
   // KRS starstream-typecheck/src/utxo.rs: CheckPrivateFunction
   syntax UtxoContents ::= "checkPrivateFunction" "(" ResourceFunction "," DeclarationId "," Map "," UtxoContents ")" [symbol(checkPrivateFunction), private, function]
   // KRS starstream-typecheck/src/utxo.rs: CheckPrivateFunctionBody
@@ -1776,12 +1966,22 @@ module STARSTREAM-TYPECHECK
   syntax Solution ::= "checkPublicity" "(" Plan "," String "," Solution ")" [symbol(checkPublicity), function, total]
   // KRS starstream-typecheck/src/record.rs: CheckRecordField
   syntax Solution ::= "checkRecordField" "(" TypeRef "," String "," TypeRef "," Solution ")" [symbol(checkRecordField), function]
+  // KRS starstream-typecheck/src/utxo.rs: CheckResolvedAbiMethod
+  syntax CheckedMethods ::= "checkResolvedAbiMethod" "(" ResourceFunction "," Map ")" [symbol(checkResolvedAbiMethod), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceBinding
+  syntax Bool ::= "checkResourceBinding" "(" String "," List "," Int "," DeclarationId "," TypedExpression "," TypedBody "," Set "," Set ")" [symbol(checkResourceBinding), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceCall
+  syntax Bool ::= "checkResourceCall" "(" Bool "," Bool "," String "," List "," DeclarationId "," DeclarationId "," TypedBody "," Int "," Set "," Set ")" [symbol(checkResourceCall), private, function]
   // KRS starstream-typecheck/src/types.rs: CheckResourceCoercion
   syntax Solution ::= "checkResourceCoercion" "(" TypeRef "," ValueType "," Solution ")" [symbol(checkResourceCoercion), function]
+  // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceDiscard
+  syntax Bool ::= "checkResourceDiscard" "(" String "," List "," TypedExpression "," TypedBody "," Set "," Set ")" [symbol(checkResourceDiscard), private, function]
   // KRS starstream-typecheck/src/utxo.rs: CheckResourceMethod
-  syntax CheckedMethods ::= "checkResourceMethod" "(" String "," Body "," ValueType "," Map ")" [symbol(checkResourceMethod), function]
+  syntax CheckedMethods ::= "checkResourceMethod" "(" SourceIdentifier "," BracedBlock "," ValueType "," Map ")" [symbol(checkResourceMethod), function]
   // KRS starstream-typecheck/src/parameters.rs: CheckResourceParameters
   syntax CheckedParameters ::= "checkResourceParameters" "(" UtxoParameters "," Map "," CheckedParameters ")" [symbol(checkResourceParameters), function]
+  // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceSequence
+  syntax Bool ::= "checkResourceSequence" "(" String "," List "," TypedBody "," Set "," Set ")" [symbol(checkResourceSequence), private, function]
   // KRS starstream-typecheck/src/parameters.rs: CheckScopedParameters
   syntax CheckedParameters ::= "checkScopedParameters" "(" Parameters "," Map "," CheckedParameters ")" [symbol(checkScopedParameters), function]
   // KRS starstream-typecheck/src/declaration.rs: CheckScript
@@ -1807,7 +2007,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: CheckTrySubject
   syntax Solution ::= "checkTrySubject" "(" Plan "," Solution ")" [symbol(checkTrySubject), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckUtxo
-  syntax DefinitionResult ::= "checkUtxo" "(" SourceIdentifier "," UtxoMembers "," Map "," Map ")" [symbol(checkUtxo), function]
+  syntax DefinitionResult ::= "checkUtxo" "(" SourceIdentifier "," UtxoMembers "," Map ")" [symbol(checkUtxo), function]
   // KRS starstream-typecheck/src/utxo.rs: CheckUtxoMembers
   syntax UtxoContents ::= "checkUtxoMembers" "(" UtxoMembers "," UtxoScope "," UtxoContents ")" [symbol(checkUtxoMembers), function]
   // KRS starstream-typecheck/src/plan.rs: CheckWritePublicity
@@ -1824,6 +2024,8 @@ module STARSTREAM-TYPECHECK
   syntax Int ::= "child" "(" Int "," Int ")" [symbol(child), function, total]
   // KRS starstream-typecheck/src/types.rs: ClassifyMismatch
   syntax Solution ::= "classifyMismatch" "(" Solution "," Solution "," String ")" [symbol(classifyMismatch), function, total]
+  // KRS starstream-typecheck/src/annotations.rs: CloseOpenGeneric
+  syntax AnnotationElements ::= "closeOpenGeneric" "(" OpenGenericElements ")" [symbol(closeOpenGeneric), function, total]
   // KRS starstream-typecheck/src/validate.rs: ClosedEnumPayload
   syntax Bool ::= "closedEnumPayload" "(" VariantPayload ")" [symbol(closedEnumPayload), private, function, total]
   // KRS starstream-typecheck/src/validate.rs: ClosedEnumVariants
@@ -1838,6 +2040,8 @@ module STARSTREAM-TYPECHECK
   syntax Solution ::= "collectArms" "(" ArmPlan "," TypeRef "," Solution ")" [symbol(collectArms), function]
   // KRS starstream-typecheck/src/invoke.rs: CollectCallArguments
   syntax Solution ::= "collectCallArguments" "(" List "," Int "," Solution ")" [symbol(collectCallArguments), function]
+  // KRS starstream-typecheck/src/resource_scope.rs: CollectConstructors
+  syntax CallableRegistration ::= "collectConstructors" "(" UtxoMembers "," DeclarationId "," Map "," CallableRegistration ")" [symbol(collectConstructors), private, function]
   // KRS starstream-typecheck/src/product.rs: CollectEachMember
   syntax Solution ::= "collectEachMember" "(" ProductPlan "," Solution ")" [symbol(collectEachMember), function]
   // KRS starstream-typecheck/src/plan.rs: CollectFieldTypes
@@ -1871,7 +2075,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: ConstrainControlResult
   syntax Solution ::= "constrainControlResult" "(" Plan "," ValueType "," String "," Solution ")" [symbol(constrainControlResult), function]
   // KRS starstream-typecheck/src/plan.rs: ConstrainNegation
-  syntax Solution ::= "constrainNegation" "(" TypeRef "," TypeRef "," Solution ")" [symbol(constrainNegation), function]
+  syntax Solution ::= "constrainNegation" "(" TypeRef "," TypeRef "," SourceOrigin "," Solution ")" [symbol(constrainNegation), function]
   // KRS starstream-typecheck/src/record.rs: ConstrainRecordField
   syntax Solution ::= "constrainRecordField" "(" RecordSelection "," TypeRef "," Solution ")" [symbol(constrainRecordField), function]
   // KRS starstream-typecheck/src/record.rs: ConstructRecord
@@ -1886,6 +2090,10 @@ module STARSTREAM-TYPECHECK
   syntax TokenContents ::= "#" "reportedToken" "(" TokenContents "," List ")" [symbol(contentsReported), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/token.rs: Contents::Unsupported { reason }
   syntax TokenContents ::= "#" "unsupportedToken" "(" String ")" [symbol(contentsUnsupported), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/resource_flow.rs: ContinueAfterAllocation
+  syntax Bool ::= "continueAfterAllocation" "(" Bool "," String "," List "," TypedBody "," Int "," Set "," Set ")" [symbol(continueAfterAllocation), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: ContinueAfterDiscard
+  syntax Bool ::= "continueAfterDiscard" "(" Bool "," String "," List "," TypedBody "," Int "," Set "," Set ")" [symbol(continueAfterDiscard), private, function]
   // KRS starstream-typecheck/src/variants.rs: ContinueRecordPattern
   syntax VariantBindings ::= "continueRecordPattern" "(" Map "," Set "," VariantBindings ")" [symbol(continueRecordPattern), function]
   // KRS starstream-typecheck/src/module_graph.rs: Control::Append { result }
@@ -1915,7 +2123,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/link.rs: CopyNominalMembers
   syntax Map ::= "copyNominalMembers" "(" List "," Map "," Map ")" [symbol(copyNominalMembers), private, function]
   // KRS starstream-typecheck/src/control.rs: CoverEnumArm
-  syntax Solution ::= "coverEnumArm" "(" PatternCoverage "," ArmPlan "," Int "," Solution ")" [symbol(coverEnumArm), private, function]
+  syntax Solution ::= "coverEnumArm" "(" PatternCoverage "," ArmPlan "," Int "," String "," Solution ")" [symbol(coverEnumArm), private, function]
   // KRS starstream-typecheck/src/pattern_coverage.rs: Coverage::Remaining { intersects, regions }
   syntax PatternCoverage ::= "#" "patternRemaining" "(" Bool "," List ")" [symbol(coverageRemaining), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/declaration.rs: DeclarationCheck::BodyRejected { reason }
@@ -1938,14 +2146,14 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "declareAnnotatedLast" "(" SourceIdentifier "," AnnotationResolution "," Bool "," Bool "," SourceExpr "," BodyDestination "," Scope "," Int ")" [symbol(declareAnnotatedLast), function]
   // KRS starstream-typecheck/src/plan.rs: DeclareLast
   syntax Plan ::= "declareLast" "(" SourceIdentifier "," TypeRef "," Bool "," Bool "," SourceExpr "," BodyDestination "," Scope "," Int ")" [symbol(declareLast), function]
-  // KRS starstream-typecheck/src/resource_scope.rs: DeclareResourceType
-  syntax Map ::= "declareResourceType" "(" SourceIdentifier "," String "," Map ")" [symbol(declareResourceType), function, total]
   // KRS starstream-typecheck/src/plan.rs: DeclareValue
   syntax Plan ::= "declareValue" "(" SourceIdentifier "," TypeRef "," Bool "," Bool "," Plan "," Body "," BodyDestination "," Scope "," Int ")" [symbol(declareValue), function]
   // KRS starstream-typecheck/src/host.rs: DeclaredWitMembers
   syntax Set ::= "declaredWitMembers" "(" ")" [symbol(declaredWitMembers), private, function, total]
   // KRS starstream-typecheck/src/host.rs: DeclaredWitPackages
   syntax Map ::= "declaredWitPackages" "(" ")" [symbol(declaredWitPackages), private, function, total]
+  // KRS starstream-typecheck/src/resource_flow.rs: DefinitionReusesResource
+  syntax Bool ::= "definitionReusesResource" "(" String "," List "," TypedDefinition ")" [symbol(definitionReusesResource), private, function]
   // KRS starstream-typecheck/src/plan.rs: Destination::Discards { ty, mode }
   syntax BodyDestination ::= "#" "tailDiscarded" "(" ValueType "," BodyMode ")" [symbol(destinationDiscards), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: Destination::Handles { function, result, mode }
@@ -1954,6 +2162,14 @@ module STARSTREAM-TYPECHECK
   syntax BodyDestination ::= "#" "inferBranchTail" "(" ValueType "," BodyMode ")" [symbol(destinationInfersBranch), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: Destination::Returns { ty, mode }
   syntax BodyDestination ::= "#" "tailReturns" "(" ValueType "," BodyMode ")" [symbol(destinationReturns), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::AbiMethodArity { module, abi, method, expected, found }
+  syntax ModuleDiagnostic ::= "#" "moduleAbiMethodArity" "(" String "," DeclarationId "," String "," Int "," Int ")" [symbol(diagnosticAbiMethodArity), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::AbiMethodReturn { module, abi, method }
+  syntax ModuleDiagnostic ::= "#" "moduleAbiMethodReturn" "(" String "," DeclarationId "," String ")" [symbol(diagnosticAbiMethodReturn), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::ArgumentMismatch { module, callee, position }
+  syntax ModuleDiagnostic ::= "#" "moduleArgumentMismatch" "(" String "," CallTarget "," Int ")" [symbol(diagnosticArgumentMismatch), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::At { diagnostic, origin }
+  syntax ModuleDiagnostic ::= "#" "moduleDiagnosticAt" "(" ModuleDiagnostic "," SourceOrigin ")" [symbol(diagnosticAt), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::Body { module, reason }
   syntax ModuleDiagnostic ::= "#" "moduleBodyDiagnostic" "(" String "," String ")" [symbol(diagnosticBody), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/module_graph.rs: Diagnostic::Import { module, issue }
@@ -2022,10 +2238,16 @@ module STARSTREAM-TYPECHECK
   syntax Map ::= "exportCallable" "(" String "," String "," Bool "," Binding "," Map ")" [symbol(exportCallable), function]
   // KRS starstream-typecheck/src/calls.rs: ExportCallableNames
   syntax Map ::= "exportCallableNames" "(" List "," String "," Bool "," Map "," Map ")" [symbol(exportCallableNames), function]
+  // KRS starstream-typecheck/src/calls.rs: ExportLocalMember
+  syntax Map ::= "exportLocalMember" "(" BindingName "," Binding "," String "," Map ")" [symbol(exportLocalMember), private, function, total]
+  // KRS starstream-typecheck/src/calls.rs: ExportLocalMembers
+  syntax Map ::= "exportLocalMembers" "(" List "," String "," Map "," Map ")" [symbol(exportLocalMembers), private, function]
   // KRS starstream-typecheck/src/link.rs: ExportLocalType
   syntax Map ::= "exportLocalType" "(" String "," Map "," Map ")" [symbol(exportLocalType), function]
   // KRS starstream-typecheck/src/link.rs: ExportLocalTypes
   syntax Map ::= "exportLocalTypes" "(" SourceProgram "," Map "," Map ")" [symbol(exportLocalTypes), function]
+  // KRS starstream-typecheck/src/plan.rs: ExpressionOrigin
+  syntax SourceOrigin ::= "expressionOrigin" "(" SourceExpr ")" [symbol(expressionOrigin), function, total]
   // KRS starstream-typecheck/src/link.rs: ExtendNominalMembers
   syntax Map ::= "extendNominalMembers" "(" Map "," Map ")" [symbol(extendNominalMembers), function]
   // KRS starstream-typecheck/src/utxo.rs: ExtendUtxoWarnings
@@ -2072,8 +2294,12 @@ module STARSTREAM-TYPECHECK
   syntax RecordSelection ::= "findRecordField" "(" List "," String "," Int ")" [symbol(findRecordField), function]
   // KRS starstream-typecheck/src/invoke.rs: FindResourceCallable
   syntax Binding ::= "findResourceCallable" "(" Binding "," SourceIdentifier "," Map ")" [symbol(findResourceCallable), function]
+  // KRS starstream-typecheck/src/resource_flow.rs: FindResourceReuse
+  syntax Bool ::= "findResourceReuse" "(" String "," List "," List ")" [symbol(findResourceReuse), private, function]
   // KRS starstream-typecheck/src/invoke.rs: FindTokenOperation
   syntax Binding ::= "findTokenOperation" "(" String ")" [symbol(findTokenOperation), function, total]
+  // KRS starstream-typecheck/src/invoke.rs: FindUtxoConstructor
+  syntax Binding ::= "findUtxoConstructor" "(" Binding "," SourceIdentifier ")" [symbol(findUtxoConstructor), private, function]
   // KRS starstream-typecheck/src/variants.rs: FindVariant
   syntax VariantSelection ::= "findVariant" "(" List "," Int "," String "," ValueType ")" [symbol(findVariant), function]
   // KRS starstream-typecheck/src/variants.rs: FindVariantCase
@@ -2084,16 +2310,19 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "finishConditionalStatement" "(" Plan "," BodyDestination ")" [symbol(finishConditionalStatement), function]
   // KRS starstream-typecheck/src/variants.rs: FinishNestedFields
   syntax VariantBindings ::= "finishNestedFields" "(" VariantBindings "," Int "," TypeRef "," Int "," Int "," List ")" [symbol(finishNestedFields), private, function]
+  // KRS starstream-typecheck/src/aggregate.rs: FinishPublicSignatures
+  syntax AggregateRegistry ::= "finishPublicSignatures" "(" CallableRegistration "," Bool "," SourceProgram "," DeclarationId "," AggregateRegistry ")" [symbol(finishPublicSignatures), private, function]
   // KRS starstream-typecheck/src/control.rs: FirstArmResult
   syntax TypeRef ::= "firstArmResult" "(" ArmPlan ")" [symbol(firstArmResult), function]
   // KRS starstream-typecheck/src/module_graph.rs: FirstModuleDiagnostic
   syntax ModuleDiagnostic ::= "firstModuleDiagnostic" "(" String "," ModuleDiagnostic "," ModuleDiagnostic ")" [symbol(firstModuleDiagnostic), function, total]
   // KRS starstream-typecheck/src/declaration.rs: FirstReason
   syntax String ::= "firstReason" "(" String "," String ")" [symbol(firstReason), function, total]
-  // KRS starstream-typecheck/src/control.rs: FlatVariantBinding
-  syntax ArmPlan ::= "flatVariantBinding" "(" ArmPlan ")" [symbol(flatVariantBinding), private, function, total]
   // KRS starstream-typecheck/src/validate.rs: Follow
   syntax PlanValidity ::= "follow" "(" PlanValidity "," PlanValidity ")" [symbol(follow), function, total]
+  // KRS starstream-typecheck/src/parameters.rs: FormalAnnotationsResolved
+  // A repeated formal name is a lexical binding error after annotation resolution.
+  syntax Bool ::= "formalAnnotationsResolved" "(" CheckedParameters ")" [symbol(formalAnnotationsResolved), function, total]
   // KRS starstream-typecheck/src/capture.rs: ForwardCapture
   syntax Map ::= "forwardCapture" "(" Place "," TypeRef "," Map ")" [symbol(forwardCapture), private, function]
   // KRS starstream-typecheck/src/calls.rs: FunctionNames
@@ -2116,12 +2345,22 @@ module STARSTREAM-TYPECHECK
   syntax HandlerPlan ::= "handlerWithoutParameters" "(" Binding "," Body "," BodyDestination "," Map "," Int ")" [symbol(handlerWithoutParameters), function]
   // KRS starstream-typecheck/src/artifact.rs: HasCatchAllArm
   syntax Bool ::= "hasCatchAllArm" "(" ArmPlan ")" [symbol(hasCatchAllArm), function, total]
+  // KRS starstream-typecheck/src/invoke.rs: HasConstructorNamespace
+  syntax Bool ::= "hasConstructorNamespace" "(" Binding "," Map ")" [symbol(hasConstructorNamespace), private, function, total]
   // KRS starstream-typecheck/src/invoke.rs: HasConstructorOwner
-  syntax Bool ::= "hasConstructorOwner" "(" SourceIdentifier "," Map ")" [symbol(hasConstructorOwner), private, function, total]
-  // KRS starstream-typecheck/src/variants.rs: HasNestedField
-  syntax Bool ::= "hasNestedField" "(" List ")" [symbol(hasNestedField), function, total]
+  syntax Bool ::= "hasConstructorOwner" "(" SourceIdentifier "," Map ")" [symbol(hasConstructorOwner), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: HasDefiniteResourceReuse
+  syntax Bool ::= "hasDefiniteResourceReuse" "(" String "," List ")" [symbol(hasDefiniteResourceReuse), function]
+  // KRS starstream-typecheck/src/resource_flow.rs: HasResumeMethod
+  syntax Bool ::= "hasResumeMethod" "(" List "," String "," String ")" [symbol(hasResumeMethod), private, function]
   // KRS starstream-typecheck/src/utxo.rs: HasStorageField
   syntax Bool ::= "hasStorageField" "(" List "," String ")" [symbol(hasStorageField), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: HasTerminalConstructor
+  syntax Bool ::= "hasTerminalConstructor" "(" List "," String "," String ")" [symbol(hasTerminalConstructor), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: HasWrittenResourceResult
+  syntax Bool ::= "hasWrittenResourceResult" "(" AbiImplementation ")" [symbol(hasWrittenResourceResult), function, total]
+  // KRS starstream-typecheck/src/names.rs: IdentifierOrigin
+  syntax SourceOrigin ::= "identifierOrigin" "(" SourceIdentifier ")" [symbol(identifierOrigin), function, total]
   // KRS starstream-typecheck/src/names.rs: IdentifierText
   syntax String ::= "identifierText" "(" SourceIdentifier ")" [symbol(identifierText), function, total]
   // KRS starstream-typecheck/src/names.rs: IdentifierTokenText
@@ -2129,7 +2368,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/resource_scope.rs: ImplementationNames
   syntax Set ::= "implementationNames" "(" AbiImplementations ")" [symbol(implementationNames), private, function, total]
   // KRS starstream-typecheck/src/abi.rs: ImplementedAbis
-  syntax Set ::= "implementedAbis" "(" UtxoMembers "," Set ")" [symbol(implementedAbis), function, total]
+  syntax Set ::= "implementedAbis" "(" UtxoMembers "," Map "," Set ")" [symbol(implementedAbis), function]
   // KRS starstream-typecheck/src/link.rs: ImportResourceMember
   syntax Map ::= "importResourceMember" "(" BindingName "," DeclarationId "," Map "," Map ")" [symbol(importResourceMember), function]
   // KRS starstream-typecheck/src/link.rs: ImportResourceMembers
@@ -2140,6 +2379,8 @@ module STARSTREAM-TYPECHECK
   syntax BindingName ::= "importedTypeKey" "(" String "," Binding ")" [symbol(importedTypeKey), function, total]
   // KRS starstream-typecheck/src/plan.rs: InferBranchDestination
   syntax BodyDestination ::= "inferBranchDestination" "(" BodyDestination ")" [symbol(inferBranchDestination), function, total]
+  // KRS starstream-typecheck/src/record.rs: InitializeRecordFields
+  syntax Plan ::= "initializeRecordFields" "(" List "," List "," TypeRef "," Int "," Plan ")" [symbol(initializeRecordFields), function]
   // KRS starstream-typecheck/src/record.rs: InitializerState::Error { reason }
   syntax RecordInitializers ::= "#" "recordInitializerError" "(" String ")" [symbol(initializerStateError), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/record.rs: InitializerState::Ready { values }
@@ -2156,6 +2397,8 @@ module STARSTREAM-TYPECHECK
   syntax Bool ::= "isResourceUpcast" "(" ValueType "," ValueType ")" [symbol(isResourceUpcast), function, total]
   // KRS starstream-typecheck/src/host.rs: IsRuntimeCallee
   syntax Bool ::= "isRuntimeCallee" "(" CallTarget ")" [symbol(isRuntimeCallee), function, total]
+  // KRS starstream-typecheck/src/plan.rs: IsValidCalleeResult
+  syntax Bool ::= "isValidCalleeResult" "(" PlanValidity ")" [symbol(isValidCalleeResult), private, function, total]
   // KRS starstream-typecheck/src/abi.rs: JoinAbiMethods
   syntax CheckedAbiSignatures ::= "joinAbiMethods" "(" CheckedAbiSignatures "," CheckedAbiSignatures ")" [symbol(joinAbiMethods), private, function, total]
   // KRS starstream-typecheck/src/types.rs: JoinControlTypes
@@ -2164,6 +2407,10 @@ module STARSTREAM-TYPECHECK
   syntax CheckedMethods ::= "joinMethods" "(" CheckedMethods "," CheckedMethods ")" [symbol(joinMethods), function, total]
   // KRS starstream-typecheck/src/pattern_coverage.rs: KeepComplement
   syntax PatternCoverage ::= "keepComplement" "(" PatternRegion "," List "," PatternCoverage ")" [symbol(keepComplement), private, function, total]
+  // KRS starstream-typecheck/src/resource_flow.rs: KnownResumeMethod
+  syntax Bool ::= "knownResumeMethod" "(" String "," List "," DeclarationId "," DeclarationId ")" [symbol(knownResumeMethod), private, function]
+  // KRS starstream-typecheck/src/resource_flow.rs: KnownTerminalConstructor
+  syntax Bool ::= "knownTerminalConstructor" "(" String "," List "," DeclarationId "," DeclarationId ")" [symbol(knownTerminalConstructor), private, function]
   // KRS starstream-typecheck/src/host.rs: KnownWitImports
   syntax Bool ::= "knownWitImports" "(" PathImportItems "," String ")" [symbol(knownWitImports), function, total]
   // KRS starstream-typecheck/src/host.rs: KnownWitInterface
@@ -2230,10 +2477,14 @@ module STARSTREAM-TYPECHECK
   syntax ImportCheck ::= "#" "invalidImport" "(" ModuleLinkIssue ")" [symbol(linkedRejected), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: LocalPlace
   syntax Place ::= "localPlace" "(" Bool "," Int ")" [symbol(localPlace), function, total]
+  // KRS starstream-typecheck/src/resource_flow.rs: LocalResourceParts
+  syntax List ::= "localResourceParts" "(" Bool "," String "," List ")" [symbol(localResourceParts), private, function]
   // KRS starstream-typecheck/src/capture.rs: LocalSlot
   syntax Int ::= "localSlot" "(" BodySlots "," Int ")" [symbol(localSlot), function]
   // KRS starstream-typecheck/src/plan.rs: LocalTypeHint
   syntax TypeRef ::= "localTypeHint" "(" TypeRef "," Plan ")" [symbol(localTypeHint), function, total]
+  // KRS starstream-typecheck/src/invoke.rs: LocateArgument
+  syntax Plan ::= "locateArgument" "(" Plan "," ArgumentContext "," Int "," SourceOrigin ")" [symbol(locateArgument), private, function, total]
   // KRS starstream-typecheck/src/declaration.rs: LocateReportedDeclaration
   syntax DefinitionResult ::= "locateReportedDeclaration" "(" DefinitionResult "," Int ")" [symbol(locateReportedDeclaration), function, total]
   // KRS starstream-typecheck/src/qualified.rs: Lookup::Callable { binding }
@@ -2247,7 +2498,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: MatchAbiMethod
   syntax Binding ::= "matchAbiMethod" "(" TypedAbiMethod "," List "," Int "," String ")" [symbol(matchAbiMethod), function]
   // KRS starstream-typecheck/src/resource_scope.rs: MemberFunction::Function { name, parameters, result, body }
-  syntax ResourceFunction ::= "#" "sourceResourceFunction" "(" SourceIdentifier "," CheckedParameters "," ValueType "," Body ")" [symbol(memberFunctionFunction), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  syntax ResourceFunction ::= "#" "sourceResourceFunction" "(" SourceIdentifier "," CheckedParameters "," AnnotationResolution "," BracedBlock ")" [symbol(memberFunctionFunction), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/declaration.rs: MemberWarning::AbiMethods { abi, members }
   syntax MemberWarnings ::= "#" "abiMethodWarnings" "(" String "," List ")" [symbol(memberWarningAbiMethods), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/declaration.rs: MemberWarning::Constructor { name, warnings }
@@ -2270,18 +2521,18 @@ module STARSTREAM-TYPECHECK
   syntax PatternCoverage ::= "merge" "(" PatternCoverage "," PatternCoverage ")" [symbol(merge), private, function, total]
   // KRS starstream-typecheck/src/invoke.rs: MethodReceiver
   syntax Plan ::= "methodReceiver" "(" Plan ")" [symbol(methodReceiver), function, total]
-  // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::Ready { methods }
-  syntax CheckedMethods ::= "#" "checkedUtxoMethods" "(" List ")" [symbol(methodsCheckReady), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::BodyRejected { reason }
+  syntax CheckedMethods ::= "#" "rejectedUtxoMethodBody" "(" CheckProblem ")" [symbol(methodsCheckBodyRejected), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::Ready { methods, name_origins }
+  syntax CheckedMethods ::= "#" "checkedUtxoMethods" "(" List "," List ")" [symbol(methodsCheckReady), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::Rejected { reason }
   syntax CheckedMethods ::= "#" "rejectedUtxoMethods" "(" String ")" [symbol(methodsCheckRejected), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::Reported { result, warnings }
   syntax CheckedMethods ::= "#" "reportedUtxoMethods" "(" CheckedMethods "," List ")" [symbol(methodsCheckReported), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/utxo.rs: MethodsCheck::Unsupported { reason }
   syntax CheckedMethods ::= "#" "unsupportedUtxoMethods" "(" String ")" [symbol(methodsCheckUnsupported), format(%1%2%3%4%5)]
-  // KRS starstream-typecheck/src/token.rs: MintHasExplicitResult
-  syntax Bool ::= "mintHasExplicitResult" "(" AbiImplementation ")" [symbol(mintHasExplicitResult), function, total]
-  // KRS starstream-typecheck/src/plan.rs: Mode::Constructor { abis, implemented }
-  syntax BodyMode ::= "#" "utxoConstructorBody" "(" Map "," Set ")" [symbol(modeConstructor), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/plan.rs: Mode::Constructor { implemented }
+  syntax BodyMode ::= "#" "utxoConstructorBody" "(" Set ")" [symbol(modeConstructor), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: Mode::Method
   syntax BodyMode ::= "#" "utxoMethodBody" [symbol(modeMethod), format(%1%2)]
   // KRS starstream-typecheck/src/plan.rs: ModeOf
@@ -2290,6 +2541,8 @@ module STARSTREAM-TYPECHECK
   syntax BodyMode ::= "#" "ordinaryBody" [symbol(modeOrdinary), format(%1%2)]
   // KRS starstream-typecheck/src/calls.rs: ModuleBodyScope
   syntax Map ::= "moduleBodyScope" "(" SourceProgram "," String "," Map ")" [symbol(moduleBodyScope), function]
+  // KRS starstream-typecheck/src/resource_scope.rs: ModuleEvents
+  syntax Map ::= "moduleEvents" "(" SourceProgram "," String "," Map ")" [symbol(moduleEvents), function]
   // KRS starstream-typecheck/src/calls.rs: ModuleExports
   syntax Map ::= "moduleExports" "(" SourceProgram "," String "," Bool "," Map "," List ")" [symbol(moduleExports), function]
   // KRS starstream-typecheck/src/module_graph.rs: ModuleWarning::Reported { module, declaration }
@@ -2390,14 +2643,18 @@ module STARSTREAM-TYPECHECK
   syntax PatternPath ::= "#" "patternVariantField" "(" PatternPath "," Int "," Int ")" [symbol(pathVariantField), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/product.rs: PatternConstraint
   syntax PatternState ::= "patternConstraint" "(" PatternState "," TypeRef "," TypeRef ")" [symbol(patternConstraint), function, total]
-  // KRS starstream-typecheck/src/product.rs: PatternContext::Let { mutable }
-  syntax ProductPatternContext ::= "#" "productLetPattern" "(" Bool ")" [symbol(patternContextLet), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/product.rs: PatternContext::Let { mutable, public }
+  syntax ProductPatternContext ::= "#" "productLetPattern" "(" Bool "," Bool ")" [symbol(patternContextLet), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/product.rs: PatternContext::Match
   syntax ProductPatternContext ::= "#" "productMatchPattern" [symbol(patternContextMatch), format(%1%2)]
   // KRS starstream-typecheck/src/product.rs: PatternMutable
   syntax Bool ::= "patternMutable" "(" ProductPatternContext ")" [symbol(patternMutable), function, total]
+  // KRS starstream-typecheck/src/product.rs: PatternPublic
+  syntax Bool ::= "patternPublic" "(" ProductPatternContext ")" [symbol(patternPublic), function, total]
   // KRS starstream-typecheck/src/plan.rs: Pending::AbiProbe { receiver, receiver_type, methods }
   syntax Plan ::= "#" "plannedAbiProbe" "(" Plan "," TypeRef "," List ")" [symbol(pendingAbiProbe), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::AnnotatedInitializer { value }
+  syntax Plan ::= "#" "planAnnotatedInitializer" "(" Plan ")" [symbol(pendingAnnotatedInitializer), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Arithmetic { operator, ty, expected, left, right }
   syntax Plan ::= "#" "planArithmetic" "(" TypedOperator "," TypeRef "," TypeRef "," Plan "," Plan ")" [symbol(pendingArithmetic), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Binding { name, slot, ty, mutable, value, next }
@@ -2420,6 +2677,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "#" "checkBindingType" "(" TypeRef "," TypeRef "," Plan ")" [symbol(pendingCheckBindingType), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/plan.rs: Pending::CheckRemainder { ret, rest }
   syntax Plan ::= "#" "planCheckRemainder" "(" Plan "," Plan ")" [symbol(pendingCheckRemainder), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::ComputedCall { callee, ty }
+  syntax Plan ::= "#" "plannedComputedCall" "(" Plan "," TypeRef ")" [symbol(pendingComputedCall), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: Pending::ConditionalValue { condition, yes, no, ty }
   syntax Plan ::= "#" "planConditionalValue" "(" Plan "," Plan "," Plan "," TypeRef ")" [symbol(pendingConditionalValue), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::ControlResult { block, expected, reason }
@@ -2428,14 +2687,14 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "#" "deferredMethod" "(" Plan "," TypeRef "," String "," Map "," List "," TypeRef ")" [symbol(pendingDeferredMethod), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Discard { value, next }
   syntax Plan ::= "#" "planDiscard" "(" Plan "," Plan ")" [symbol(pendingDiscard), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typecheck/src/plan.rs: Pending::Disclosed { site, value }
-  syntax Plan ::= "#" "planDisclosed" "(" Int "," Plan ")" [symbol(pendingDisclosed), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::Disclosed { site, origin, value }
+  syntax Plan ::= "#" "planDisclosed" "(" Int "," SourceOrigin "," Plan ")" [symbol(pendingDisclosed), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Emit { event, arguments, expected }
   syntax Plan ::= "#" "plannedEmit" "(" DeclarationId "," List "," TypeRef ")" [symbol(pendingEmit), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Equality { ty, operand_type, left, right }
   syntax Plan ::= "#" "planEquality" "(" TypeRef "," TypeRef "," Plan "," Plan ")" [symbol(pendingEquality), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Error { reason }
-  syntax Plan ::= "#" "planError" "(" String ")" [symbol(pendingError), format(%1%2%3%4%5)]
+  syntax Plan ::= "#" "planError" "(" CheckProblem ")" [symbol(pendingError), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: Pending::FieldRead { receiver, owner, name, expected }
   syntax Plan ::= "#" "plannedFieldRead" "(" Plan "," TypeRef "," String "," TypeRef ")" [symbol(pendingFieldRead), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Group { value }
@@ -2452,6 +2711,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "#" "planJoinValues" "(" Plan "," Plan "," Plan "," TypeRef "," TypeRef "," TypeRef "," CheckProblem ")" [symbol(pendingJoinValues), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15 %16%17)]
   // KRS starstream-typecheck/src/plan.rs: Pending::LetElse { value, pattern, next, fallback }
   syntax Plan ::= "#" "planLetElse" "(" Plan "," Plan "," Plan "," Plan ")" [symbol(pendingLetElse), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::LocatedArgument { value, callee, position, origin }
+  syntax Plan ::= "#" "plannedLocatedArgument" "(" Plan "," CallTarget "," Int "," SourceOrigin ")" [symbol(pendingLocatedArgument), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Loop { condition, body, next }
   syntax Plan ::= "#" "planWhile" "(" Plan "," Plan "," Plan ")" [symbol(pendingLoop), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Match { slot, ty, subject, arms }
@@ -2460,8 +2721,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "#" "plannedMethod" "(" Plan "," CallTarget "," List "," TypeRef "," TypeRef ")" [symbol(pendingMethod), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-typecheck/src/plan.rs: Pending::NarrowedReceiver { place, source_type, actual, expected, site }
   syntax Plan ::= "#" "plannedNarrowedReceiver" "(" Place "," TypeRef "," TypeRef "," TypeRef "," Int ")" [symbol(pendingNarrowedReceiver), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
-  // KRS starstream-typecheck/src/plan.rs: Pending::Negation { ty, expected, value }
-  syntax Plan ::= "#" "planNegate" "(" TypeRef "," TypeRef "," Plan ")" [symbol(pendingNegation), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::Negation { ty, expected, value, origin }
+  syntax Plan ::= "#" "planNegate" "(" TypeRef "," TypeRef "," Plan "," SourceOrigin ")" [symbol(pendingNegation), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::NoElse { condition, yes, fallback }
   syntax Plan ::= "#" "planBranchWithoutElse" "(" Plan "," Plan "," Plan ")" [symbol(pendingNoElse), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Number { value, ty }
@@ -2514,14 +2775,26 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "#" "planYield" "(" List "," Plan ")" [symbol(pendingYield), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/abi.rs: PlanAbiProbe
   syntax Plan ::= "planAbiProbe" "(" Binding "," Binding "," TypeRef ")" [symbol(planAbiProbe), function]
+  // KRS starstream-typecheck/src/control.rs: PlanAnnotatedPattern
+  syntax Plan ::= "planAnnotatedPattern" "(" StructuredBindingPattern "," TypeRef "," ProductPatternContext "," SourceExpr "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planAnnotatedPattern), function]
+  // KRS starstream-typecheck/src/control.rs: PlanAnnotatedRecordPattern
+  syntax Plan ::= "planAnnotatedRecordPattern" "(" ScopedName "," StructuredBindingPattern "," TypeRef "," ProductPatternContext "," Plan "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planAnnotatedRecordPattern), function]
+  // KRS starstream-typecheck/src/product.rs: PlanAnnotatedStructuredBinding
+  syntax Plan ::= "planAnnotatedStructuredBinding" "(" TupleBindingMode "," StructuredBindingPattern "," AnnotationResolution "," SourceExpr "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planAnnotatedStructuredBinding), function]
+  // KRS starstream-typecheck/src/invoke.rs: PlanArgument
+  syntax Plan ::= "planArgument" "(" SourceExpr "," ValueType "," ValueScope "," Int "," ArgumentContext "," Int ")" [symbol(planArgument), private, function]
   // KRS starstream-typecheck/src/control.rs: PlanArm
   syntax ArmPlan ::= "planArm" "(" MatchArm "," Int "," TypeRef "," BodyDestination "," Map "," Int "," ArmPlan ")" [symbol(planArm), function]
   // KRS starstream-typecheck/src/control.rs: PlanArms
   syntax ArmPlan ::= "planArms" "(" MatchArms "," Int "," TypeRef "," BodyDestination "," Map "," Int ")" [symbol(planArms), function]
+  // KRS starstream-typecheck/src/variants.rs: PlanBareTupleConstructor
+  syntax Plan ::= "planBareTupleConstructor" "(" TypeRef ")" [symbol(planBareTupleConstructor), private, function, total]
   // KRS starstream-typecheck/src/plan.rs: PlanBody
   syntax Plan ::= "planBody" "(" Body "," BodyDestination "," Scope "," Int ")" [symbol(planBody), function]
   // KRS starstream-typecheck/src/product.rs: PlanBoundBody
   syntax Plan ::= "planBoundBody" "(" PatternState "," Body "," BodyDestination "," Int ")" [symbol(planBoundBody), function]
+  // KRS starstream-typecheck/src/record.rs: PlanBoundRecord
+  syntax Plan ::= "planBoundRecord" "(" VariantBindings "," List "," TypeRef "," Int "," Body "," BodyDestination "," Int ")" [symbol(planBoundRecord), function]
   // KRS starstream-typecheck/src/control.rs: PlanBranchValue
   syntax Plan ::= "planBranchValue" "(" Body "," TypeRef "," ValueScope "," Int ")" [symbol(planBranchValue), function]
   // KRS starstream-typecheck/src/invoke.rs: PlanCallArguments
@@ -2564,18 +2837,22 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "planFunctionCall" "(" Binding "," Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planFunctionCall), function]
   // KRS starstream-typecheck/src/plan.rs: PlanGroup
   syntax Plan ::= "planGroup" "(" GroupedExpr "," TypeRef "," ValueScope "," Int ")" [symbol(planGroup), function]
+  // KRS starstream-typecheck/src/plan.rs: PlanGroupedPostfixCall
+  syntax Plan ::= "planGroupedPostfixCall" "(" GroupedExpr "," PostfixArguments "," TypeRef "," ValueScope "," Int ")" [symbol(planGroupedPostfixCall), private, function]
   // KRS starstream-typecheck/src/effects.rs: PlanHandler
   syntax HandlerPlan ::= "planHandler" "(" EffectHandler "," BodyDestination "," Map "," Int ")" [symbol(planHandler), function]
   // KRS starstream-typecheck/src/effects.rs: PlanHandlers
   syntax List ::= "planHandlers" "(" Handlers "," BodyDestination "," Map "," Int ")" [symbol(planHandlers), function]
   // KRS starstream-typecheck/src/plan.rs: PlanIntegerPair
   syntax Plan ::= "planIntegerPair" "(" TypedOperator "," SourceExpr "," SourceExpr "," TypeRef "," ValueScope "," Int ")" [symbol(planIntegerPair), function]
+  // KRS starstream-typecheck/src/invoke.rs: PlanInvocationArguments
+  syntax List ::= "planInvocationArguments" "(" Arguments "," List "," ValueScope "," Int "," CallTarget ")" [symbol(planInvocationArguments), function]
   // KRS starstream-typecheck/src/control.rs: PlanLetElse
-  syntax Plan ::= "planLetElse" "(" ScalarLiteral "," TypeRef "," SourceExpr "," Body "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planLetElse), function]
+  syntax Plan ::= "planLetElse" "(" ScalarLiteral "," TypeRef "," SourceExpr "," BracedBlock "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planLetElse), function]
   // KRS starstream-typecheck/src/plan.rs: PlanLoop
   syntax Plan ::= "planLoop" "(" SourceExpr "," BracedBlock "," BodyDestination "," Map "," Int "," Plan ")" [symbol(planLoop), function]
   // KRS starstream-typecheck/src/invoke.rs: PlanMatchedArguments
-  syntax List ::= "planMatchedArguments" "(" Arguments "," List "," Int "," ValueScope "," Int ")" [symbol(planMatchedArguments), function]
+  syntax List ::= "planMatchedArguments" "(" Arguments "," List "," Int "," ValueScope "," Int "," ArgumentContext ")" [symbol(planMatchedArguments), private, function]
   // KRS starstream-typecheck/src/product.rs: PlanMember
   syntax ProductPlan ::= "planMember" "(" SourceExpr "," ProductPlan "," ValueScope "," Int ")" [symbol(planMember), function]
   // KRS starstream-typecheck/src/invoke.rs: PlanMethodCall
@@ -2589,7 +2866,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: PlanNamedVariant
   syntax Plan ::= "planNamedVariant" "(" VariantSelection "," Initializers "," TypeRef "," ValueScope "," Int ")" [symbol(planNamedVariant), function]
   // KRS starstream-typecheck/src/variants.rs: PlanNamedVariantArm
-  syntax ArmPlan ::= "planNamedVariantArm" "(" VariantSelection "," StructuredBindingPattern "," Body "," TypeRef "," BodyDestination "," Map "," Int "," ArmPlan ")" [symbol(planNamedVariantArm), function]
+  syntax ArmPlan ::= "planNamedVariantArm" "(" VariantSelection "," StructuredBindingPattern "," Body "," TypeRef "," BodyDestination "," Scope "," ProductPatternContext "," Int "," ArmPlan ")" [symbol(planNamedVariantArm), function]
   // KRS starstream-typecheck/src/invoke.rs: PlanNoArguments
   syntax Plan ::= "planNoArguments" "(" CallTarget "," List "," TypeRef "," TypeRef ")" [symbol(planNoArguments), function, total]
   // KRS starstream-typecheck/src/invoke.rs: PlanNullaryMethodWithBinding
@@ -2600,6 +2877,8 @@ module STARSTREAM-TYPECHECK
   syntax ArmPlan ::= "planPattern" "(" ScalarPattern "," Body "," Int "," TypeRef "," BodyDestination "," Map "," Int "," ArmPlan ")" [symbol(planPattern), function]
   // KRS starstream-typecheck/src/control.rs: PlanPatternLiteral
   syntax Plan ::= "planPatternLiteral" "(" ScalarLiteral "," TypeRef ")" [symbol(planPatternLiteral), function]
+  // KRS starstream-typecheck/src/plan.rs: PlanPostfixCall
+  syntax Plan ::= "planPostfixCall" "(" SourceExpr "," PostfixArguments "," TypeRef "," ValueScope "," Int ")" [symbol(planPostfixCall), private, function]
   // KRS starstream-typecheck/src/variants.rs: PlanPreludePayload
   syntax Plan ::= "planPreludePayload" "(" Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planPreludePayload), private, function]
   // KRS starstream-typecheck/src/variants.rs: PlanPreludeResultCall
@@ -2609,7 +2888,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/product.rs: PlanProduct
   syntax Plan ::= "planProduct" "(" TupleExpr "," TypeRef "," ValueScope "," Int ")" [symbol(planProduct), function]
   // KRS starstream-typecheck/src/product.rs: PlanProductBinding
-  syntax Plan ::= "planProductBinding" "(" TuplePattern "," Bool "," SourceExpr "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planProductBinding), function]
+  syntax Plan ::= "planProductBinding" "(" TuplePattern "," TypeRef "," ProductPatternContext "," SourceExpr "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planProductBinding), function]
   // KRS starstream-typecheck/src/qualified.rs: PlanQualifiedCall
   syntax Plan ::= "planQualifiedCall" "(" QualifiedLookup "," Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planQualifiedCall), function]
   // KRS starstream-typecheck/src/qualified.rs: PlanQualifiedCallWithoutArguments
@@ -2618,6 +2897,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "planQualifiedRuntime" "(" QualifiedLookup "," TypeRef ")" [symbol(planQualifiedRuntime), function, total]
   // KRS starstream-typecheck/src/qualified.rs: PlanQualifiedRuntimeWithArguments
   syntax Plan ::= "planQualifiedRuntimeWithArguments" "(" QualifiedLookup "," Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planQualifiedRuntimeWithArguments), function]
+  // KRS starstream-typecheck/src/qualified.rs: PlanQualifiedValue
+  syntax Plan ::= "planQualifiedValue" "(" QualifiedLookup "," TypeRef "," Int ")" [symbol(planQualifiedValue), function, total]
   // KRS starstream-typecheck/src/plan.rs: PlanRadix
   syntax Plan ::= "planRadix" "(" String "," TypeRef ")" [symbol(planRadix), function]
   // KRS starstream-typecheck/src/effects.rs: PlanRaise
@@ -2626,6 +2907,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "planRaiseWithoutArguments" "(" Binding "," TypeRef ")" [symbol(planRaiseWithoutArguments), function]
   // KRS starstream-typecheck/src/record.rs: PlanRecord
   syntax Plan ::= "planRecord" "(" ScopedName "," Initializers "," TypeRef "," ValueScope "," Int ")" [symbol(planRecord), function]
+  // KRS starstream-typecheck/src/record.rs: PlanRecordBinding
+  syntax Plan ::= "planRecordBinding" "(" AnnotationResolution "," StructuredBindingPattern "," TypeRef "," ProductPatternContext "," Plan "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planRecordBinding), function]
   // KRS starstream-typecheck/src/record.rs: PlanRecordField
   syntax Plan ::= "planRecordField" "(" RecordField "," Map "," ValueScope "," Int ")" [symbol(planRecordField), function]
   // KRS starstream-typecheck/src/record.rs: PlanRecordFields
@@ -2633,7 +2916,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/record.rs: PlanRecordOf
   syntax Plan ::= "planRecordOf" "(" Binding "," Initializers "," TypeRef "," ValueScope "," Int ")" [symbol(planRecordOf), function]
   // KRS starstream-typecheck/src/variants.rs: PlanResultTupleArm
-  syntax ArmPlan ::= "planResultTupleArm" "(" Int "," BindingPattern "," Body "," TypeRef "," BodyDestination "," Scope "," Int "," ArmPlan ")" [symbol(planResultTupleArm), function]
+  syntax ArmPlan ::= "planResultTupleArm" "(" Int "," BindingPattern "," Body "," TypeRef "," BodyDestination "," Scope "," ProductPatternContext "," Int "," ArmPlan ")" [symbol(planResultTupleArm), function]
   // KRS starstream-typecheck/src/plan.rs: PlanResume
   syntax Plan ::= "planResume" "(" BodyDestination ")" [symbol(planResume), function, total]
   // KRS starstream-typecheck/src/plan.rs: PlanReturn
@@ -2644,6 +2927,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "planRuntimeInvocation" "(" Binding "," Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planRuntimeInvocation), function]
   // KRS starstream-typecheck/src/plan.rs: PlanRuntimeWithArguments
   syntax Plan ::= "planRuntimeWithArguments" "(" ScopedName "," Arguments "," TypeRef "," ValueScope "," Int ")" [symbol(planRuntimeWithArguments), function]
+  // KRS starstream-typecheck/src/plan.rs: PlanScopedValue
+  syntax Plan ::= "planScopedValue" "(" Body "," TypeRef "," ValueScope "," Int ")" [symbol(planScopedValue), function]
   // KRS starstream-typecheck/src/plan.rs: PlanScriptCall
   syntax Plan ::= "planScriptCall" "(" Binding "," TypeRef "," Int ")" [symbol(planScriptCall), function, total]
   // KRS starstream-typecheck/src/effects.rs: PlanTry
@@ -2651,7 +2936,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: PlanTupleTests
   syntax ArmPlan ::= "planTupleTests" "(" ProductTests "," Plan "," ArmPlan ")" [symbol(planTupleTests), function, total]
   // KRS starstream-typecheck/src/variants.rs: PlanTupleVariantArm
-  syntax ArmPlan ::= "planTupleVariantArm" "(" VariantSelection "," List "," Body "," TypeRef "," BodyDestination "," Scope "," Int "," ArmPlan ")" [symbol(planTupleVariantArm), function]
+  syntax ArmPlan ::= "planTupleVariantArm" "(" VariantSelection "," List "," Body "," TypeRef "," BodyDestination "," Scope "," ProductPatternContext "," Int "," ArmPlan ")" [symbol(planTupleVariantArm), function]
   // KRS starstream-typecheck/src/plan.rs: PlanUnitReturn
   syntax Plan ::= "planUnitReturn" "(" ValueType ")" [symbol(planUnitReturn), function, total]
   // KRS starstream-typecheck/src/variants.rs: PlanUnitVariant
@@ -2661,11 +2946,11 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: PlanValue
   syntax Plan ::= "planValue" "(" SourceExpr "," TypeRef "," ValueScope "," Int ")" [symbol(planValue), function]
   // KRS starstream-typecheck/src/control.rs: PlanVariantContinuation
-  syntax ArmPlan ::= "planVariantContinuation" "(" StructuredBindingPattern "," Body "," TypeRef "," BodyDestination "," Scope "," Int ")" [symbol(planVariantContinuation), function]
+  syntax ArmPlan ::= "planVariantContinuation" "(" StructuredBindingPattern "," Body "," TypeRef "," BodyDestination "," Scope "," ProductPatternContext "," Int ")" [symbol(planVariantContinuation), function]
   // KRS starstream-typecheck/src/control.rs: PlanVariantLetElse
-  syntax Plan ::= "planVariantLetElse" "(" DestructuringPattern "," SourceExpr "," Body "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planVariantLetElse), function]
+  syntax Plan ::= "planVariantLetElse" "(" DestructuringPattern "," SourceExpr "," BracedBlock "," Body "," BodyDestination "," Scope "," Int ")" [symbol(planVariantLetElse), function]
   // KRS starstream-typecheck/src/utxo.rs: PlanYield
-  syntax Plan ::= "planYield" "(" YieldAbis "," Map "," Set "," List "," Plan ")" [symbol(planYield), function]
+  syntax Plan ::= "planYield" "(" YieldAbis "," Map "," Set "," Plan ")" [symbol(planYield), function]
   // KRS starstream-typecheck/src/control.rs: PlannedArm::CatchAll { body, rest }
   syntax ArmPlan ::= "#" "armCatchAll" "(" Plan "," ArmPlan ")" [symbol(plannedArmCatchAll), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/control.rs: PlannedArm::End
@@ -2700,8 +2985,12 @@ module STARSTREAM-TYPECHECK
   syntax PreludeEnum ::= "#" "resultScheme" [symbol(preludeResult), format(%1%2)]
   // KRS starstream-typecheck/src/types.rs: PreludeResultType
   syntax ValueType ::= "preludeResultType" "(" ValueType "," ValueType ")" [symbol(preludeResultType), function, total]
+  // KRS starstream-typecheck/src/types.rs: PreludeShape
+  syntax TypeRef ::= "preludeShape" "(" ValueType ")" [symbol(preludeShape), private, function, total]
   // KRS starstream-typecheck/src/calls.rs: PreludeTypeBindings
   syntax Map ::= "preludeTypeBindings" "(" ")" [symbol(preludeTypeBindings), function, total]
+  // KRS starstream-typecheck/src/invoke.rs: PrepareArguments
+  syntax List ::= "prepareArguments" "(" Arguments "," List "," ValueScope "," Int "," ArgumentContext ")" [symbol(prepareArguments), private, function]
   // KRS starstream-typecheck/src/invoke.rs: PrepareMethodArgument
   syntax MethodArgument ::= "prepareMethodArgument" "(" SourceExpr "," ValueScope "," Int ")" [symbol(prepareMethodArgument), private, function]
   // KRS starstream-typecheck/src/invoke.rs: PrepareMethodArguments
@@ -2712,10 +3001,20 @@ module STARSTREAM-TYPECHECK
   syntax CheckedMethods ::= "prependMethodWarnings" "(" CheckedMethods "," List ")" [symbol(prependMethodWarnings), private, function, total]
   // KRS starstream-typecheck/src/token.rs: PrependTokenWarnings
   syntax TokenContents ::= "prependTokenWarnings" "(" TokenContents "," List ")" [symbol(prependTokenWarnings), private, function, total]
+  // KRS starstream-typecheck/src/utxo.rs: PrependYieldAbi
+  syntax Plan ::= "prependYieldAbi" "(" Binding "," Set "," Plan ")" [symbol(prependYieldAbi), private, function]
   // KRS starstream-typecheck/src/abi.rs: ProbeAbi
   syntax Plan ::= "probeAbi" "(" SourceIdentifier "," SourceIdentifier "," Map "," Int ")" [symbol(probeAbi), function]
   // KRS starstream-typecheck/src/abi.rs: ProbeAccepts
   syntax Bool ::= "probeAccepts" "(" TypeRef ")" [symbol(probeAccepts), function, total]
+  // KRS starstream-typecheck/src/types.rs: Problem::AbiMethodArity { abi, method, expected, found }
+  syntax StructuredProblem ::= "#" "abiMethodArityMismatch" "(" DeclarationId "," String "," Int "," Int ")" [symbol(problemAbiMethodArity), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-typecheck/src/types.rs: Problem::AbiMethodReturn { abi, method }
+  syntax StructuredProblem ::= "#" "abiMethodReturnMismatch" "(" DeclarationId "," String ")" [symbol(problemAbiMethodReturn), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/types.rs: Problem::ArgumentMismatch { callee, position }
+  syntax StructuredProblem ::= "#" "argumentTypeMismatch" "(" CallTarget "," Int ")" [symbol(problemArgumentMismatch), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/types.rs: Problem::At { problem, origin }
+  syntax StructuredProblem ::= "#" "checkProblemAt" "(" CheckProblem "," SourceOrigin ")" [symbol(problemAt), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/types.rs: Problem::IfBranchMismatch
   syntax StructuredProblem ::= "#" "ifBranchTypeMismatch" [symbol(problemIfBranchMismatch), format(%1%2)]
   // KRS starstream-typecheck/src/types.rs: Problem::MatchArmMismatch
@@ -2749,7 +3048,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/declaration.rs: PublishAbiDefinition
   syntax DefinitionResult ::= "publishAbiDefinition" "(" String "," Binding ")" [symbol(publishAbiDefinition), private, function, total]
   // KRS starstream-typecheck/src/utxo.rs: PublishAbiImplementation
-  syntax CheckedParts ::= "publishAbiImplementation" "(" String "," List "," CheckedMethods ")" [symbol(publishAbiImplementation), function]
+  syntax CheckedParts ::= "publishAbiImplementation" "(" SourceIdentifier "," DeclarationId "," List "," CheckedMethods ")" [symbol(publishAbiImplementation), function]
   // KRS starstream-typecheck/src/aggregate.rs: PublishAbiType
   syntax AggregateRegistry ::= "publishAbiType" "(" Bool "," String "," String "," List "," Map "," Map "," List "," List ")" [symbol(publishAbiType), private, function, total]
   // KRS starstream-typecheck/src/declaration.rs: PublishAggregate
@@ -2760,14 +3059,16 @@ module STARSTREAM-TYPECHECK
   syntax CheckedParts ::= "publishConstructor" "(" String "," List "," CheckedBody ")" [symbol(publishConstructor), function, total]
   // KRS starstream-typecheck/src/utxo.rs: PublishConstructorReport
   syntax CheckedParts ::= "publishConstructorReport" "(" String "," List "," CheckedBodyReport ")" [symbol(publishConstructorReport), function, total]
+  // KRS starstream-typecheck/src/resource_scope.rs: PublishConstructors
+  syntax CallableRegistration ::= "publishConstructors" "(" CallableRegistration "," DeclarationId "," Map "," List "," List ")" [symbol(publishConstructors), private, function, total]
   // KRS starstream-typecheck/src/effects.rs: PublishHandler
   syntax TypedHandler ::= "publishHandler" "(" EffectIdentity "," List "," ValueType "," List "," TypedBody ")" [symbol(publishHandler), private, function]
   // KRS starstream-typecheck/src/declaration.rs: PublishHelper
   syntax DefinitionResult ::= "publishHelper" "(" DefinitionResult ")" [symbol(publishHelper), function, total]
   // KRS starstream-typecheck/src/utxo.rs: PublishMethod
-  syntax CheckedMethods ::= "publishMethod" "(" String "," List "," CheckedBody ")" [symbol(publishMethod), function, total]
+  syntax CheckedMethods ::= "publishMethod" "(" SourceIdentifier "," List "," CheckedBody ")" [symbol(publishMethod), function, total]
   // KRS starstream-typecheck/src/utxo.rs: PublishMethodReport
-  syntax CheckedMethods ::= "publishMethodReport" "(" String "," List "," CheckedBodyReport ")" [symbol(publishMethodReport), private, function, total]
+  syntax CheckedMethods ::= "publishMethodReport" "(" SourceIdentifier "," List "," CheckedBodyReport ")" [symbol(publishMethodReport), private, function, total]
   // KRS starstream-typecheck/src/module_graph.rs: PublishModule
   syntax TypedModule ::= "publishModule" "(" String "," TypedProgram "," Map "," List ")" [symbol(publishModule), function, total]
   // KRS starstream-typecheck/src/link.rs: PublishNamespaceMember
@@ -2806,8 +3107,12 @@ module STARSTREAM-TYPECHECK
   syntax AnnotationResolution ::= "qualifiedAnnotation" "(" QualifiedName "," Map ")" [symbol(qualifiedAnnotation), function]
   // KRS starstream-typecheck/src/plan.rs: Qualified::Constructor { owner, name }
   syntax BindingName ::= "#" "constructorName" "(" DeclarationId "," String ")" [symbol(qualifiedConstructor), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/plan.rs: Qualified::ConstructorNamespace { owner }
+  syntax BindingName ::= "#" "constructorNamespace" "(" DeclarationId ")" [symbol(qualifiedConstructorNamespace), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: Qualified::Event { name }
   syntax BindingName ::= "#" "eventName" "(" String ")" [symbol(qualifiedEvent), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/qualified.rs: QualifiedKeywordBinding
+  syntax Binding ::= "qualifiedKeywordBinding" "(" QualifiedLookup ")" [symbol(qualifiedKeywordBinding), function, total]
   // KRS starstream-typecheck/src/plan.rs: Qualified::Method { owner, name }
   syntax BindingName ::= "#" "methodName" "(" DeclarationId "," String ")" [symbol(qualifiedMethod), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/plan.rs: Qualified::Namespace { name }
@@ -2821,11 +3126,17 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/resource_scope.rs: ReadResourceFunction
   syntax ResourceFunction ::= "readResourceFunction" "(" AbiImplementation "," Map ")" [symbol(readResourceFunction), function]
   // KRS starstream-typecheck/src/capture.rs: RecordCapture
-  syntax Map ::= "recordCapture" "(" Int "," Place "," TypeRef "," Map ")" [symbol(recordCapture), private, function]
+  syntax Map ::= "recordCapture" "(" Int "," Place "," TypeRef "," Bool "," Map ")" [symbol(recordCapture), private, function]
+  // KRS starstream-typecheck/src/record.rs: RecordFieldName
+  syntax String ::= "recordFieldName" "(" RecordField ")" [symbol(recordFieldName), function, total]
   // KRS starstream-typecheck/src/capture.rs: RecordHere
-  syntax Map ::= "recordHere" "(" Int "," Place "," TypeRef "," Map ")" [symbol(recordHere), private, function]
+  syntax Map ::= "recordHere" "(" Int "," Place "," TypeRef "," Bool "," Map ")" [symbol(recordHere), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: RecordMemberSignatureIssue
+  syntax CallableRegistration ::= "recordMemberSignatureIssue" "(" SourceIdentifier "," String "," CallableRegistration ")" [symbol(recordMemberSignatureIssue), private, function, total]
   // KRS starstream-typecheck/src/abi.rs: RecordNarrowedCall
   syntax Solution ::= "recordNarrowedCall" "(" Plan "," Solution ")" [symbol(recordNarrowedCall), function, total]
+  // KRS starstream-typecheck/src/record.rs: RecordPatternType
+  syntax AnnotationResolution ::= "recordPatternType" "(" ScopedName "," Map ")" [symbol(recordPatternType), function]
   // KRS starstream-typecheck/src/aggregate.rs: RecordTypeFailure
   syntax AggregateRegistry ::= "recordTypeFailure" "(" String "," String "," Map "," Map "," List "," List ")" [symbol(recordTypeFailure), private, function, total]
   // KRS starstream-typecheck/src/module_graph.rs: RecoverableImportIssue
@@ -2846,6 +3157,8 @@ module STARSTREAM-TYPECHECK
   syntax AggregateRegistry ::= "registerAggregates" "(" SourceProgram "," String "," AggregateRegistry ")" [symbol(registerAggregates), function]
   // KRS starstream-typecheck/src/calls.rs: RegisterAnnotatedFunction
   syntax CallableRegistration ::= "registerAnnotatedFunction" "(" String "," CallTarget "," AnnotationResolution "," CheckedParameters "," CallableRegistration ")" [symbol(registerAnnotatedFunction), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: RegisterConstructorSignature
+  syntax CallableRegistration ::= "registerConstructorSignature" "(" ResourceFunction "," DeclarationId "," CallableRegistration ")" [symbol(registerConstructorSignature), private, function]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterEnumShape
   syntax AggregateRegistry ::= "registerEnumShape" "(" String "," List "," Map "," Map "," List "," List ")" [symbol(registerEnumShape), private, function, total]
   // KRS starstream-typecheck/src/resource_scope.rs: RegisterEvents
@@ -2854,12 +3167,22 @@ module STARSTREAM-TYPECHECK
   syntax CallableRegistration ::= "registerFunction" "(" String "," CallTarget "," ValueType "," CheckedParameters "," CallableRegistration ")" [symbol(registerFunction), private, function]
   // KRS starstream-typecheck/src/link.rs: RegisterLinkedSourceType
   syntax Map ::= "registerLinkedSourceType" "(" String "," Binding "," Map ")" [symbol(registerLinkedSourceType), function, total]
+  // KRS starstream-typecheck/src/resource_scope.rs: RegisterMemberAnnotationIssue
+  syntax CallableRegistration ::= "registerMemberAnnotationIssue" "(" SourceIdentifier "," CheckedParameters "," Bool "," AnnotationResolution "," CallableRegistration ")" [symbol(registerMemberAnnotationIssue), private, function, total]
   // KRS starstream-typecheck/src/calls.rs: RegisterModuleCallables
   syntax CallableRegistration ::= "registerModuleCallables" "(" SourceProgram "," String "," CallableRegistration ")" [symbol(registerModuleCallables), function]
+  // KRS starstream-typecheck/src/resource_scope.rs: RegisterPublicMembers
+  syntax CallableRegistration ::= "registerPublicMembers" "(" UtxoMembers "," DeclarationId "," Map "," CallableRegistration ")" [symbol(registerPublicMembers), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: RegisterPublicMethod
+  syntax CallableRegistration ::= "registerPublicMethod" "(" SourceIdentifier "," AnnotationResolution "," CheckedParameters "," DeclarationId "," CallableRegistration ")" [symbol(registerPublicMethod), private, function]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterRemainingDeclaration
   syntax AggregateRegistry ::= "registerRemainingDeclaration" "(" SourceProgram "," String "," AggregateRegistry ")" [symbol(registerRemainingDeclaration), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: RegisterResourceCallables
+  syntax CallableRegistration ::= "registerResourceCallables" "(" SourceProgram "," DeclarationId "," CallableRegistration ")" [symbol(registerResourceCallables), function]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterResourceShape
-  syntax AggregateRegistry ::= "registerResourceShape" "(" String "," ValueType "," Map "," Map "," List "," List ")" [symbol(registerResourceShape), private, function, total]
+  syntax AggregateRegistry ::= "registerResourceShape" "(" SourceProgram "," DeclarationId "," Map "," Map "," List "," List ")" [symbol(registerResourceShape), private, function]
+  // KRS starstream-typecheck/src/aggregate.rs: RegisterResourceType
+  syntax AggregateRegistry ::= "registerResourceType" "(" Bool "," SourceProgram "," DeclarationId "," Map "," AggregateRegistry ")" [symbol(registerResourceType), private, function]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterShape
   syntax AggregateRegistry ::= "registerShape" "(" String "," ValueType "," Map "," Map "," List "," List ")" [symbol(registerShape), function, total]
   // KRS starstream-typecheck/src/calls.rs: RegisterZeroArguments
@@ -2884,8 +3207,12 @@ module STARSTREAM-TYPECHECK
   syntax AggregateRegistry ::= "#" "stopAggregateRegistration" "(" String ")" [symbol(registryStopped), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/types.rs: Reify
   syntax ValueType ::= "reify" "(" TypeRef "," Substitution ")" [symbol(reify), function]
+  // KRS starstream-typecheck/src/plan.rs: RejectCheckedNonCallable
+  syntax Solution ::= "rejectCheckedNonCallable" "(" Bool "," Solution ")" [symbol(rejectCheckedNonCallable), private, function, total]
   // KRS starstream-typecheck/src/variants.rs: RejectEmptyPreludeCall
   syntax Plan ::= "rejectEmptyPreludeCall" "(" VariantSelection ")" [symbol(rejectEmptyPreludeCall), function, total]
+  // KRS starstream-typecheck/src/plan.rs: RejectKnownNonCallable
+  syntax Solution ::= "rejectKnownNonCallable" "(" ValueType "," Plan "," Solution ")" [symbol(rejectKnownNonCallable), private, function]
   // KRS starstream-typecheck/src/invoke.rs: RejectRecordFieldCall
   syntax Plan ::= "rejectRecordFieldCall" "(" RecordSelection ")" [symbol(rejectRecordFieldCall), private, function]
   // KRS starstream-typecheck/src/artifact.rs: ReportBody
@@ -2896,8 +3223,6 @@ module STARSTREAM-TYPECHECK
   syntax Solution ::= "requireExit" "(" Bool "," Solution ")" [symbol(requireExit), function, total]
   // KRS starstream-typecheck/src/types.rs: RequireInteger
   syntax Solution ::= "requireInteger" "(" TypeRef "," Solution ")" [symbol(requireInteger), function]
-  // KRS starstream-typecheck/src/control.rs: RequireIrrefutableVariant
-  syntax Solution ::= "requireIrrefutableVariant" "(" Bool "," TypeRef "," Solution ")" [symbol(requireIrrefutableVariant), function]
   // KRS starstream-typecheck/src/plan.rs: RequirePublic
   syntax Plan ::= "requirePublic" "(" Bool "," Plan ")" [symbol(requirePublic), function, total]
   // KRS starstream-typecheck/src/calls.rs: ReserveCallableNames
@@ -2942,14 +3267,13 @@ module STARSTREAM-TYPECHECK
   syntax ValueTypes ::= "resolvedMembers" "(" TypeRefs "," Substitution ")" [symbol(resolvedMembers), function]
   // KRS starstream-typecheck/src/resource_scope.rs: ResourceAbiMethods
   syntax Map ::= "resourceAbiMethods" "(" AbiImplementations "," DeclarationId "," Map ")" [symbol(resourceAbiMethods), function]
-  // KRS starstream-typecheck/src/resource_scope.rs: ResourceCallables
-  syntax Map ::= "resourceCallables" "(" SourceProgram "," String "," Map ")" [symbol(resourceCallables), function]
   // KRS starstream-typecheck/src/resource_scope.rs: ResourceMemberId
   syntax DeclarationId ::= "resourceMemberId" "(" DeclarationId "," DeclarationKind "," SourceIdentifier ")" [symbol(resourceMemberId), function]
-  // KRS starstream-typecheck/src/resource_scope.rs: ResourceMembers
-  syntax Map ::= "resourceMembers" "(" UtxoMembers "," DeclarationId "," Map ")" [symbol(resourceMembers), function]
-  // KRS starstream-typecheck/src/resource_scope.rs: ResourceNames
-  syntax Map ::= "resourceNames" "(" SourceProgram "," String "," Map ")" [symbol(resourceNames), function, total]
+  // KRS starstream-typecheck/src/resource_flow.rs: ResourceParts
+  syntax List ::= "resourceParts" "(" String "," List ")" [symbol(resourceParts), private, function]
+  // KRS starstream-typecheck/src/resource_scope.rs: ResourcePublicSignatures
+  // Signatures of public methods are resolved before publishing the UTXO type.
+  syntax CallableRegistration ::= "resourcePublicSignatures" "(" SourceProgram "," DeclarationId "," Map ")" [symbol(resourcePublicSignatures), function]
   // KRS starstream-typecheck/src/validate.rs: ScalarPatternKey
   syntax Int ::= "scalarPatternKey" "(" Plan ")" [symbol(scalarPatternKey), function]
   // KRS starstream-typecheck/src/artifact.rs: ScalarType
@@ -3058,6 +3382,8 @@ module STARSTREAM-TYPECHECK
   syntax Bool ::= "supportsWitImports" "(" PathImportItems "," String "," Map ")" [symbol(supportsWitImports), function, total]
   // KRS starstream-typecheck/src/variants.rs: TagNamedVariant
   syntax Plan ::= "tagNamedVariant" "(" Plan "," Int "," ValueType ")" [symbol(tagNamedVariant), function, total]
+  // KRS starstream-typecheck/src/control.rs: TailResult
+  syntax TypeRef ::= "tailResult" "(" Plan ")" [symbol(tailResult), private, function]
   // KRS starstream-typecheck/src/pattern_coverage.rs: Test::Tag { path, tag, count }
   syntax Discriminant ::= "#" "patternTag" "(" PatternPath "," Int "," Int ")" [symbol(testTag), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/token.rs: TokenCallables
@@ -3072,6 +3398,8 @@ module STARSTREAM-TYPECHECK
   syntax Plan ::= "trySubject" "(" Body "," BodyDestination "," Map "," Int ")" [symbol(trySubject), function]
   // KRS starstream-typecheck/src/control.rs: TupleBindingArm
   syntax ArmPlan ::= "tupleBindingArm" "(" PatternState "," Body "," BodyDestination "," Int "," ArmPlan ")" [symbol(tupleBindingArm), function]
+  // KRS starstream-typecheck/src/product.rs: TupleBindingContext
+  syntax ProductPatternContext ::= "tupleBindingContext" "(" TupleBindingMode ")" [symbol(tupleBindingContext), private, function, total]
   // KRS starstream-typecheck/src/variants.rs: TuplePatternFields
   syntax List ::= "tuplePatternFields" "(" PatternArguments ")" [symbol(tuplePatternFields), function]
   // KRS starstream-typecheck/src/annotations.rs: TupleTypes
@@ -3130,6 +3458,8 @@ module STARSTREAM-TYPECHECK
   syntax Solution ::= "unify" "(" TypeRef "," TypeRef "," Substitution "," CheckProgress ")" [symbol(unify), function]
   // KRS starstream-typecheck/src/types.rs: UnifyMembers
   syntax Solution ::= "unifyMembers" "(" TypeRefs "," TypeRefs "," Solution ")" [symbol(unifyMembers), function]
+  // KRS starstream-typecheck/src/types.rs: UnifyWithPreludeShape
+  syntax Solution ::= "unifyWithPreludeShape" "(" TypeRef "," TypeRef "," Substitution "," CheckProgress ")" [symbol(unifyWithPreludeShape), private, function]
   // KRS starstream-typecheck/src/calls.rs: UniqueFunctionNames
   syntax Bool ::= "uniqueFunctionNames" "(" SourceProgram ")" [symbol(uniqueFunctionNames), function, total]
   // KRS starstream-typecheck/src/resource_scope.rs: UniquePublicMethodNames
@@ -3139,8 +3469,10 @@ module STARSTREAM-TYPECHECK
   syntax Bool ::= "unsignedWidth" "(" ValueType ")" [symbol(unsignedWidth), function, total]
   // KRS starstream-typecheck/src/product.rs: UnsupportedBinding
   syntax PatternState ::= "unsupportedBinding" "(" PatternState ")" [symbol(unsupportedBinding), function, total]
-  // KRS starstream-typecheck/src/capture.rs: Use::Binding { origin, ty }
-  syntax CaptureUse ::= "#" "captureUse" "(" Place "," TypeRef ")" [symbol(useBinding), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typecheck/src/capture.rs: Use::Binding { origin, ty, mutable }
+  syntax CaptureUse ::= "#" "captureUse" "(" Place "," TypeRef "," Bool ")" [symbol(useBinding), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/resource_flow.rs: UsesConsumedReceiver
+  syntax Bool ::= "usesConsumedReceiver" "(" TypedExpression "," Set ")" [symbol(usesConsumedReceiver), private, function]
   // KRS starstream-typecheck/src/capture.rs: UsesOrigin
   syntax Bool ::= "usesOrigin" "(" List "," Place ")" [symbol(usesOrigin), private, function]
   // KRS starstream-typecheck/src/utxo.rs: UtxoCheck::BodyRejected { reason }
@@ -3151,10 +3483,12 @@ module STARSTREAM-TYPECHECK
   syntax UtxoContents ::= "#" "rejectedUtxoContents" "(" String ")" [symbol(utxoCheckRejected), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/utxo.rs: UtxoCheck::Reported { result, warnings }
   syntax UtxoContents ::= "#" "reportedUtxo" "(" UtxoContents "," List ")" [symbol(utxoCheckReported), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typecheck/src/utxo.rs: UtxoCheckScope::Context { owner, abis, implemented, outer }
-  syntax UtxoScope ::= "#" "utxoScope" "(" DeclarationId "," Map "," Set "," Map ")" [symbol(utxoCheckScopeContext), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-typecheck/src/utxo.rs: UtxoCheckScope::Context { owner, implemented, outer }
+  syntax UtxoScope ::= "#" "utxoScope" "(" DeclarationId "," Set "," Map ")" [symbol(utxoCheckScopeContext), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typecheck/src/utxo.rs: UtxoCheck::Unsupported { reason }
   syntax UtxoContents ::= "#" "unsupportedUtxoContents" "(" String ")" [symbol(utxoCheckUnsupported), format(%1%2%3%4%5)]
+  // KRS starstream-typecheck/src/invoke.rs: UtxoConstructorNamespace
+  syntax Binding ::= "utxoConstructorNamespace" "(" DeclarationId "," Map ")" [symbol(utxoConstructorNamespace), function]
   // KRS starstream-typecheck/src/validate.rs: Validate
   syntax PlanValidity ::= "validate" "(" Plan "," Substitution ")" [symbol(validate), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateArguments
@@ -3174,7 +3508,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: ValidateMatch
   syntax PlanValidity ::= "validateMatch" "(" ValueType "," ArmPlan "," Substitution ")" [symbol(validateMatch), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateNegation
-  syntax PlanValidity ::= "validateNegation" "(" Plan "," ValueType "," Substitution ")" [symbol(validateNegation), function]
+  syntax PlanValidity ::= "validateNegation" "(" Plan "," ValueType "," Substitution "," SourceOrigin ")" [symbol(validateNegation), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateProductArms
   syntax PlanValidity ::= "validateProductArms" "(" ArmPlan "," Substitution "," List ")" [symbol(validateProductArms), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateProductCoverage
@@ -3184,7 +3518,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: ValidateScalarLiteral
   syntax PlanValidity ::= "validateScalarLiteral" "(" Int "," Plan "," ArmPlan "," Substitution "," Set "," Int ")" [symbol(validateScalarLiteral), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateSigned
-  syntax PlanValidity ::= "validateSigned" "(" Plan "," IntegerType "," Bool "," Substitution ")" [symbol(validateSigned), function]
+  syntax PlanValidity ::= "validateSigned" "(" Plan "," IntegerType "," Bool "," Substitution "," SourceOrigin ")" [symbol(validateSigned), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateTupleMembers
   syntax PlanValidity ::= "validateTupleMembers" "(" ProductPlan "," Substitution ")" [symbol(validateTupleMembers), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateVariantBinding
@@ -3192,7 +3526,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: Validity::CaptureRequired
   syntax PlanValidity ::= "#" "checkedPlanNeedsHandlerCapture" [symbol(validityCaptureRequired), format(%1%2)]
   // KRS starstream-typecheck/src/validate.rs: Validity::Invalid { reason }
-  syntax PlanValidity ::= "#" "invalidCheckedPlan" "(" String ")" [symbol(validityInvalid), format(%1%2%3%4%5)]
+  syntax PlanValidity ::= "#" "invalidCheckedPlan" "(" CheckProblem ")" [symbol(validityInvalid), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/validate.rs: Validity::Ready
   syntax PlanValidity ::= "#" "validCheckedPlan" [symbol(validityReady), format(%1%2)]
   // KRS starstream-typecheck/src/validate.rs: Validity::Unsupported
@@ -3220,15 +3554,17 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: VariantTests
   syntax List ::= "variantTests" "(" PatternPath "," Int "," Int "," List ")" [symbol(variantTests), private, function]
   // KRS starstream-typecheck/src/utxo.rs: VerifyAbiMethodSignature
-  syntax CheckedParts ::= "verifyAbiMethodSignature" "(" TypedResourceMethod "," TypedAbiMethod "," CheckedParts ")" [symbol(verifyAbiMethodSignature), function, total]
+  syntax CheckedParts ::= "verifyAbiMethodSignature" "(" DeclarationId "," SourceOrigin "," TypedResourceMethod "," TypedAbiMethod "," CheckedParts ")" [symbol(verifyAbiMethodSignature), function, total]
   // KRS starstream-typecheck/src/utxo.rs: VerifyAbiMethods
-  syntax CheckedParts ::= "verifyAbiMethods" "(" String "," List "," Int "," Map ")" [symbol(verifyAbiMethods), function]
+  syntax CheckedParts ::= "verifyAbiMethods" "(" DeclarationId "," SourceOrigin "," List "," List "," List "," Int "," Map ")" [symbol(verifyAbiMethods), function]
   // KRS starstream-typecheck/src/utxo.rs: VerifyNextAbiMethod
-  syntax CheckedParts ::= "verifyNextAbiMethod" "(" String "," List "," Int "," Map "," TypedResourceMethod ")" [symbol(verifyNextAbiMethod), function]
+  syntax CheckedParts ::= "verifyNextAbiMethod" "(" DeclarationId "," SourceOrigin "," List "," List "," List "," Int "," Map "," TypedResourceMethod ")" [symbol(verifyNextAbiMethod), function]
   // KRS starstream-typecheck/src/types.rs: Walk
   syntax TypeRef ::= "walk" "(" TypeRef "," Map ")" [symbol(walk), function]
   // KRS starstream-typecheck/src/plan.rs: WarnDisclosure
-  syntax Solution ::= "warnDisclosure" "(" Int "," Plan "," Solution ")" [symbol(warnDisclosure), function, total]
+  syntax Solution ::= "warnDisclosure" "(" Int "," SourceOrigin "," Plan "," Solution ")" [symbol(warnDisclosure), function, total]
+  // KRS starstream-typecheck/src/types.rs: Warning::At { warning, origin }
+  syntax BodyWarning ::= "#" "warningAt" "(" BodyWarning "," SourceOrigin ")" [symbol(warningAt), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/declaration.rs: WarningGroup::Routine { name, warnings }
   syntax DeclarationWarnings ::= "#" "routineWarnings" "(" String "," List ")" [symbol(warningGroupRoutine), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typecheck/src/declaration.rs: WarningGroup::Test { position, description, warnings }
@@ -3463,6 +3799,16 @@ module STARSTREAM-TYPECHECK
     <moduleDiagnostic> ModuleDiagnostic:ModuleDiagnostic => firstModuleDiagnostic ( Reason:String , ModuleDiagnostic:ModuleDiagnostic , # moduleDiagnostic ( Module:String , Issue:ModuleLinkIssue ) ) </moduleDiagnostic>
     <moduleDiagnostics> Diagnostics:List => Diagnostics:List ListItem(# moduleDiagnostic ( Module:String , Issue:ModuleLinkIssue )) </moduleDiagnostics>
     requires recoverableImportIssue ( Issue:ModuleLinkIssue )
+  // KRS starstream-typecheck/src/module_graph.rs: reject_resource_reuse
+  rule [reject-resource-reuse]:
+    <k> # sealTypedModule => # nextSourceModule </k>
+    <moduleId> Id:String </moduleId>
+    <moduleBodyFailed> false </moduleBodyFailed>
+    <definitions> Definitions:List => .List </definitions>
+    <seen> Seen:Set => Seen:Set |Set SetItem(Id:String) </seen>
+    <reason> Reason:String => firstReason ( Reason:String , #token("\"consumed-resource-reuse\"","String")::String ) </reason>
+    <moduleDiagnostics> Diagnostics:List => Diagnostics:List ListItem(# moduleBodyDiagnostic ( Id:String , #token("\"consumed-resource-reuse\"","String")::String )) </moduleDiagnostics>
+    requires hasDefiniteResourceReuse ( Id:String , Definitions:List )
   // KRS starstream-typecheck/src/module_graph.rs: seal_module
   rule [seal-module]:
     <k> # sealTypedModule => # nextSourceModule </k>
@@ -3473,6 +3819,7 @@ module STARSTREAM-TYPECHECK
     <resolvedImports> ResolvedImports:List </resolvedImports>
     <seen> Seen:Set => Seen:Set |Set SetItem(Id:String) </seen>
     <modules> Modules:List => Modules:List ListItem(publishModule ( Id:String , # typedProgram ( Definitions:List ) , Imports:Map , ResolvedImports:List )) </modules>
+    requires notBool hasDefiniteResourceReuse ( Id:String , Definitions:List )
   // KRS starstream-typecheck/src/module_graph.rs: skip_bodies_after_signature_errors
   rule [skip-bodies-after-signature-errors]:
     <k> # checkModuleBodies ( _:SourceProgram , _:Map , ListItem(# callableSignatureError ( Name:String , Error:String )) Rest:List ) => # nextSourceModule </k>
@@ -3508,6 +3855,8 @@ module STARSTREAM-TYPECHECK
   rule checkAbiReceiver ( _:TypeRef , ( # typeError ( _:CheckProblem , _:CheckProgress ) #as Solution:Solution ) ) => Solution:Solution [label(starstream_typecheck--abi--earlier_probe_error)]
   // KRS starstream-typecheck/src/abi.rs: empty_event_signature
   rule checkAbiSignature ( event _:SourceIdentifier ( ) ; , _:Map ) => # checkedAbiSignatures ( .List ) [label(starstream_typecheck--abi--empty_event_signature)]
+  // KRS starstream-typecheck/src/abi.rs: empty_implemented_abi
+  rule implementedAbis ( impl Abi:SourceIdentifier { } , Scope:Map , Abis:Set ) => addImplementedAbi ( findBinding ( Scope:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Abis:Set ) [label(starstream_typecheck--abi--empty_implemented_abi)]
   // KRS starstream-typecheck/src/abi.rs: event_signature
   rule checkAbiSignature ( event _:SourceIdentifier ( Params:Parameters ) ; , _:Map ) => checkAbiEventParameters ( checkParameters ( Params:Parameters , # checkedParameters ( .List , .Map ) ) ) [label(starstream_typecheck--abi--event_signature)]
   // KRS starstream-typecheck/src/abi.rs: first_direct_call
@@ -3516,7 +3865,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/abi.rs: following_signature
   rule joinAbiMethods ( # checkedAbiSignatures ( _:List ) , Rest:CheckedAbiSignatures ) => Rest:CheckedAbiSignatures [owise, label(starstream_typecheck--abi--following_signature)]
   // KRS starstream-typecheck/src/abi.rs: implemented_abi
-  rule implementedAbis ( impl Abi:SourceIdentifier { _:AbiImplementations } , Abis:Set ) => Abis:Set |Set SetItem(identifierText ( Abi:SourceIdentifier )) [label(starstream_typecheck--abi--implemented_abi)]
+  rule implementedAbis ( impl Abi:SourceIdentifier { _:AbiImplementations } , Scope:Map , Abis:Set ) => addImplementedAbi ( findBinding ( Scope:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Abis:Set ) [label(starstream_typecheck--abi--implemented_abi)]
   // KRS starstream-typecheck/src/abi.rs: invalid_parameters
   rule checkAbiEventParameters ( # rejectedParameters ( Reason:String ) ) => # rejectedAbiSignature ( Reason:String ) [label(starstream_typecheck--abi--invalid_parameters)]
   // KRS starstream-typecheck/src/abi.rs: joined_methods
@@ -3573,14 +3922,18 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/abi.rs: repeated_direct_call
   rule recordNarrowedCall ( # plannedNarrowedReceiver ( _:Place , _:TypeRef , _:TypeRef , _:TypeRef , Site:Int ) , # solved ( _:Substitution , ( # bodyCheckProgress ( Used:Set , _:List , _:Map ) #as Progress:CheckProgress ) ) ) => # typeError ( #token("\"linear-abi-method-use\"","String")::String , Progress:CheckProgress )
     requires Site:Int in Used:Set [label(starstream_typecheck--abi--repeated_direct_call)]
+  // KRS starstream-typecheck/src/abi.rs: resolved_implementation
+  rule addImplementedAbi ( # bound ( # abiDeclarationPlace ( _:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , Abis:Set ) => Abis:Set |Set SetItem(Abi:DeclarationId) [label(starstream_typecheck--abi--resolved_implementation)]
   // KRS starstream-typecheck/src/abi.rs: scan_members
-  rule implementedAbis ( Head:UtxoMember Tail:UtxoMembers , Abis:Set ) => implementedAbis ( Tail:UtxoMembers , implementedAbis ( Head:UtxoMember , Abis:Set ) ) [label(starstream_typecheck--abi--scan_members)]
+  rule implementedAbis ( Head:UtxoMember Tail:UtxoMembers , Scope:Map , Abis:Set ) => implementedAbis ( Tail:UtxoMembers , Scope:Map , implementedAbis ( Head:UtxoMember , Scope:Map , Abis:Set ) ) [label(starstream_typecheck--abi--scan_members)]
   // KRS starstream-typecheck/src/abi.rs: unit_effect_signature
   rule checkAbiSignature ( effect _:SourceIdentifier ( ) ; , _:Map ) => # checkedAbiSignatures ( .List ) [label(starstream_typecheck--abi--unit_effect_signature)]
   // KRS starstream-typecheck/src/abi.rs: unit_method
   rule checkAbiSignature ( fn Name:SourceIdentifier ( ) ; , _:Map ) => # checkedAbiSignatures ( ListItem(# typedAbiMethod ( identifierText ( Name:SourceIdentifier ) , .List , asResult ( unitType ) )) ) [label(starstream_typecheck--abi--unit_method)]
   // KRS starstream-typecheck/src/abi.rs: unit_parameterized_method
   rule checkAbiSignature ( fn Name:SourceIdentifier ( Params:Parameters ) ; , Scope:Map ) => resolveAbiMethodSignature ( identifierText ( Name:SourceIdentifier ) , # resolvedAnnotation ( unitType ) , checkScopedParameters ( Params:Parameters , Scope:Map , # checkedParameters ( .List , .Map ) ) ) [label(starstream_typecheck--abi--unit_parameterized_method)]
+  // KRS starstream-typecheck/src/abi.rs: unknown_implementation
+  rule addImplementedAbi ( _:Binding , Abis:Set ) => Abis:Set [owise, label(starstream_typecheck--abi--unknown_implementation)]
   // KRS starstream-typecheck/src/abi.rs: unknown_probe_receiver
   rule planAbiProbe ( # missingBinding , _:Binding , _:TypeRef ) => # planError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--abi--unknown_probe_receiver)]
   // KRS starstream-typecheck/src/abi.rs: unknown_probed_abi
@@ -3588,7 +3941,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/abi.rs: unrelated_declaration
   rule collectAbis ( _:SourceProgram , Abis:Map ) => Abis:Map [owise, label(starstream_typecheck--abi--unrelated_declaration)]
   // KRS starstream-typecheck/src/abi.rs: unrelated_member
-  rule implementedAbis ( _:UtxoMembers , Abis:Set ) => Abis:Set [owise, label(starstream_typecheck--abi--unrelated_member)]
+  rule implementedAbis ( _:UtxoMembers , _:Map , Abis:Set ) => Abis:Set [owise, label(starstream_typecheck--abi--unrelated_member)]
   // KRS starstream-typecheck/src/abi.rs: unresolved_narrowing
   rule narrowAbiBinding ( _:String , _:Binding , _:Binding , Scope:Map , _:Int ) => Scope:Map [owise, label(starstream_typecheck--abi--unresolved_narrowing)]
   // KRS starstream-typecheck/src/abi.rs: unresolved_result
@@ -3623,6 +3976,8 @@ module STARSTREAM-TYPECHECK
   rule checkAggregateVariants ( Variant:Variant , Scope:Map , # aggregateVariants ( Names:Set , Variants:List ) ) => #if variantName ( Variant:Variant ) in Names:Set #then # invalidAggregateMembers ( #token("\"duplicate-enum-variant\"","String")::String ) #else appendVariant ( Variant:Variant , Scope:Map , variantName ( Variant:Variant ) , Names:Set , Variants:List ) #fi [label(starstream_typecheck--aggregate--check_variant)]
   // KRS starstream-typecheck/src/aggregate.rs: checked_abi_name
   rule registerAbiResult ( Name:String , Module:String , # checkedAbiSignatures ( Methods:List ) , Types:Map , Scope:Map , Names:List , Issues:List ) => publishAbiType ( reservedType ( Name:String ) orElseBool typeNameOccupied ( Name:String , Scope:Map ) , Name:String , Module:String , Methods:List , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--checked_abi_name)]
+  // KRS starstream-typecheck/src/aggregate.rs: checked_public_signatures
+  rule finishPublicSignatures ( # registeredCallables ( Methods:Map , _:List , .List ) , Occupied:Bool , Declaration:SourceProgram , Owner:DeclarationId , Registry:AggregateRegistry ) => registerResourceType ( Occupied:Bool , Declaration:SourceProgram , Owner:DeclarationId , Methods:Map , Registry:AggregateRegistry ) [label(starstream_typecheck--aggregate--checked_public_signatures)]
   // KRS starstream-typecheck/src/aggregate.rs: checked_tuple_variant
   rule appendTupleVariant ( # resolvedAnnotation ( tupleType ( Payload:ValueTypes ) ) , Name:String , Names:Set , Variants:List ) => addVariant ( Name:String , # tupleVariantPayload ( Payload:ValueTypes ) , Names:Set , Variants:List ) [label(starstream_typecheck--aggregate--checked_tuple_variant)]
   // KRS starstream-typecheck/src/aggregate.rs: closed_declaration_pass
@@ -3670,12 +4025,18 @@ module STARSTREAM-TYPECHECK
   rule aggregateTypes ( # registeredTypes ( Types:Map , _:Map , _:List , _:List ) ) => Types:Map [label(starstream_typecheck--aggregate--known)]
   // KRS starstream-typecheck/src/aggregate.rs: known_types
   rule aggregateRegistrationError ( # registeredTypes ( _:Map , _:Map , _:List , _:List ) ) => #token("\"\"","String")::String [label(starstream_typecheck--aggregate--known_types)]
+  // KRS starstream-typecheck/src/aggregate.rs: new_token_type
+  rule registerResourceType ( false , Declaration:SourceProgram , ( # declared ( _:String , # declToken , Name:String ) #as Owner:DeclarationId ) , _:Map , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => bindResourceMembers ( Declaration:SourceProgram , Owner:DeclarationId , addTypeShape ( Name:String , # concreteTokenType ( Owner:DeclarationId ) , Types:Map , Scope:Map , Names:List , Issues:List ) ) [label(starstream_typecheck--aggregate--new_token_type)]
+  // KRS starstream-typecheck/src/aggregate.rs: new_utxo_type
+  rule registerResourceType ( false , Declaration:SourceProgram , ( # declared ( _:String , # declUtxo , Name:String ) #as Owner:DeclarationId ) , Methods:Map , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => bindResourceMembers ( Declaration:SourceProgram , Owner:DeclarationId , addTypeShape ( Name:String , # resourceType ( Owner:DeclarationId ) , Types:Map , updateMap(Scope:Map, Methods:Map) , Names:List , Issues:List ) ) [label(starstream_typecheck--aggregate--new_utxo_type)]
   // KRS starstream-typecheck/src/aggregate.rs: next_field
   rule checkAggregateFields ( Field:Field , Rest:Fields , Scope:Map , # aggregateFields ( Names:Set , Fields:List ) ) => checkAggregateFields ( Rest:Fields , Scope:Map , checkAggregateFields ( Field:Field , Scope:Map , # aggregateFields ( Names:Set , Fields:List ) ) ) [label(starstream_typecheck--aggregate--next_field)]
   // KRS starstream-typecheck/src/aggregate.rs: next_variant
   rule checkAggregateVariants ( Variant:Variant , Rest:Variants , Scope:Map , # aggregateVariants ( Names:Set , Variants:List ) ) => checkAggregateVariants ( Rest:Variants , Scope:Map , checkAggregateVariants ( Variant:Variant , Scope:Map , # aggregateVariants ( Names:Set , Variants:List ) ) ) [label(starstream_typecheck--aggregate--next_variant)]
   // KRS starstream-typecheck/src/aggregate.rs: occupied_abi_name
   rule publishAbiType ( true , Name:String , _:String , _:List , Types:Map , Scope:Map , Names:List , Issues:List ) => recordTypeFailure ( Name:String , #token("\"type-already-defined\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--occupied_abi_name)]
+  // KRS starstream-typecheck/src/aggregate.rs: occupied_resource_name
+  rule registerResourceType ( true , _:SourceProgram , # declared ( _:String , _:DeclarationKind , Name:String ) , _:Map , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => recordTypeFailure ( Name:String , #token("\"type-already-defined\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--occupied_resource_name)]
   // KRS starstream-typecheck/src/aggregate.rs: other_registration_status
   rule registrationFailureOutcome ( _:AggregateRegistry ) => #token("\"rejected\"","String")::String [owise, label(starstream_typecheck--aggregate--other_registration_status)]
   // KRS starstream-typecheck/src/aggregate.rs: record
@@ -3692,24 +4053,23 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/aggregate.rs: register_abi
   rule registerAggregates ( abi Name:SourceIdentifier { Signatures:AbiSignatures } , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAbiResult ( identifierText ( Name:SourceIdentifier ) , Module:String , checkAbiSignatures ( Signatures:AbiSignatures , Scope:Map ) , Types:Map , Scope:Map , Names:List , Issues:List )
     requires identifierText ( Name:SourceIdentifier ) =/=String #token("\"Token\"","String")::String [label(starstream_typecheck--aggregate--register_abi)]
+  // KRS starstream-typecheck/src/aggregate.rs: register_empty_abi
+  rule registerAggregates ( abi Name:SourceIdentifier { } , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAbiResult ( identifierText ( Name:SourceIdentifier ) , Module:String , # checkedAbiSignatures ( .List ) , Types:Map , Scope:Map , Names:List , Issues:List )
+    requires identifierText ( Name:SourceIdentifier ) =/=String #token("\"Token\"","String")::String [label(starstream_typecheck--aggregate--register_empty_abi)]
   // KRS starstream-typecheck/src/aggregate.rs: register_empty_enum
   rule registerAggregates ( enum Name:SourceIdentifier { } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAggregate ( Name:SourceIdentifier , # aggregateVariants ( .Set , .List ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_empty_enum)]
   // KRS starstream-typecheck/src/aggregate.rs: register_empty_struct
   rule registerAggregates ( struct Name:SourceIdentifier { } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAggregate ( Name:SourceIdentifier , # aggregateFields ( .Set , .List ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_empty_struct)]
+  // KRS starstream-typecheck/src/aggregate.rs: register_empty_utxo_type
+  rule registerAggregates ( ( utxo Name:SourceIdentifier { } #as Declaration:SourceDeclaration ) , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerResourceShape ( Declaration:SourceDeclaration , # declared ( Module:String , # declUtxo , identifierText ( Name:SourceIdentifier ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_empty_utxo_type)]
   // KRS starstream-typecheck/src/aggregate.rs: register_enum
   rule registerAggregates ( enum Name:SourceIdentifier { Variants:Variants } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAggregate ( Name:SourceIdentifier , checkAggregateVariants ( Variants:Variants , Scope:Map , # aggregateVariants ( .Set , .List ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_enum)]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterEnumShape, branch 1
   rule registerEnumShape ( Name:String , _:List , Types:Map , Scope:Map , Names:List , Issues:List ) => recordTypeFailure ( Name:String , #token("\"duplicate-module-namespace\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List )
     requires ((notBool reservedType ( Name:String )) andThenBool (notBool typeNameOccupied ( Name:String , Scope:Map ))) andThenBool # namespaceName ( Name:String ) in_keys(Scope:Map) [label(starstream_typecheck--aggregate--register_enum_shape_1)]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterEnumShape, branch 2
-  rule registerEnumShape ( Name:String , Variants:List , Types:Map , Scope:Map , Names:List , Issues:List ) => registerShape ( Name:String , # enumShape ( Variants:List ) , Types:Map , Scope:Map , Names:List , Issues:List )
+  rule registerEnumShape ( Name:String , Variants:List , Types:Map , Scope:Map , Names:List , Issues:List ) => registerShape ( Name:String , # enumShape ( # variantRepresentation , Variants:List ) , Types:Map , Scope:Map , Names:List , Issues:List )
     requires notBool (((notBool reservedType ( Name:String )) andThenBool (notBool typeNameOccupied ( Name:String , Scope:Map ))) andThenBool # namespaceName ( Name:String ) in_keys(Scope:Map)) [label(starstream_typecheck--aggregate--register_enum_shape_2)]
-  // KRS starstream-typecheck/src/aggregate.rs: RegisterResourceShape, branch 1
-  rule registerResourceShape ( Name:String , _:ValueType , _:Map , Scope:Map , _:List , _:List ) => # stopAggregateRegistration ( #token("\"type-already-defined\"","String")::String )
-    requires reservedType ( Name:String ) orElseBool typeNameOccupied ( Name:String , Scope:Map ) [label(starstream_typecheck--aggregate--register_resource_shape_1)]
-  // KRS starstream-typecheck/src/aggregate.rs: RegisterResourceShape, branch 2
-  rule registerResourceShape ( Name:String , Shape:ValueType , Types:Map , Scope:Map , Names:List , Issues:List ) => addTypeShape ( Name:String , Shape:ValueType , Types:Map , Scope:Map , Names:List , Issues:List )
-    requires notBool (reservedType ( Name:String ) orElseBool typeNameOccupied ( Name:String , Scope:Map )) [label(starstream_typecheck--aggregate--register_resource_shape_2)]
   // KRS starstream-typecheck/src/aggregate.rs: RegisterShape, branch 1
   rule registerShape ( Name:String , _:ValueType , Types:Map , Scope:Map , Names:List , Issues:List ) => recordTypeFailure ( Name:String , #token("\"type-already-defined\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List )
     requires reservedType ( Name:String ) orElseBool typeNameOccupied ( Name:String , Scope:Map ) [label(starstream_typecheck--aggregate--register_shape_1)]
@@ -3721,19 +4081,23 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/aggregate.rs: register_struct
   rule registerAggregates ( struct Name:SourceIdentifier { Fields:Fields } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerAggregate ( Name:SourceIdentifier , checkAggregateFields ( Fields:Fields , Scope:Map , # aggregateFields ( .Set , .List ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_struct)]
   // KRS starstream-typecheck/src/aggregate.rs: register_token_type
-  rule registerAggregates ( _:TokenKeyword Name:SourceIdentifier { _:TokenParts } , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerResourceShape ( identifierText ( Name:SourceIdentifier ) , # concreteTokenType ( # declared ( Module:String , # declToken , identifierText ( Name:SourceIdentifier ) ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_token_type)]
+  rule registerAggregates ( ( _:TokenKeyword Name:SourceIdentifier { _:TokenParts } #as Declaration:SourceDeclaration ) , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerResourceShape ( Declaration:SourceDeclaration , # declared ( Module:String , # declToken , identifierText ( Name:SourceIdentifier ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_token_type)]
   // KRS starstream-typecheck/src/aggregate.rs: register_utxo_type
-  rule registerAggregates ( utxo Name:SourceIdentifier { _:UtxoMembers } , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerResourceShape ( identifierText ( Name:SourceIdentifier ) , # resourceType ( # declared ( Module:String , # declUtxo , identifierText ( Name:SourceIdentifier ) ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_utxo_type)]
+  rule registerAggregates ( ( utxo Name:SourceIdentifier { _:UtxoMembers } #as Declaration:SourceDeclaration ) , Module:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => registerResourceShape ( Declaration:SourceDeclaration , # declared ( Module:String , # declUtxo , identifierText ( Name:SourceIdentifier ) ) , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--register_utxo_type)]
   // KRS starstream-typecheck/src/aggregate.rs: RegisteredAggregates, branch 1
   rule registeredAggregates ( Source:SourceProgram , Module:String , Scope:Map ) => registerAggregates ( Source:SourceProgram , Module:String , # registeredTypes ( .Map , Scope:Map , .List , .List ) )
     requires uniqueFunctionNames ( Source:SourceProgram ) [label(starstream_typecheck--aggregate--registered_aggregates_1)]
   // KRS starstream-typecheck/src/aggregate.rs: RegisteredAggregates, branch 2
   rule registeredAggregates ( Source:SourceProgram , _:String , _:Map ) => # stopAggregateRegistration ( #token("\"function-already-defined\"","String")::String )
     requires notBool uniqueFunctionNames ( Source:SourceProgram ) [label(starstream_typecheck--aggregate--registered_aggregates_2)]
+  // KRS starstream-typecheck/src/aggregate.rs: registered_resource
+  rule bindResourceMembers ( Declaration:SourceProgram , Owner:DeclarationId , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => finishCallableRegistration ( Types:Map , registerResourceCallables ( Declaration:SourceProgram , Owner:DeclarationId , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) ) [label(starstream_typecheck--aggregate--registered_resource)]
   // KRS starstream-typecheck/src/aggregate.rs: rejected_abi_members
   rule registerAbiResult ( Name:String , _:String , # rejectedAbiSignature ( Reason:String ) , Types:Map , Scope:Map , Names:List , Issues:List ) => recordTypeFailure ( Name:String , Reason:String , Types:Map , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--aggregate--rejected_abi_members)]
   // KRS starstream-typecheck/src/aggregate.rs: rejected_field_type
   rule appendAggregateField ( _:String , # unresolvedAnnotation ( Reason:String ) , _:Set , _:List ) => # invalidAggregateMembers ( Reason:String ) [label(starstream_typecheck--aggregate--rejected_field_type)]
+  // KRS starstream-typecheck/src/aggregate.rs: rejected_public_signatures
+  rule finishPublicSignatures ( # registeredCallables ( _:Map , _:List , ListItem(Issue:SignatureIssue) Rest:List ) , _:Bool , _:SourceProgram , _:DeclarationId , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ListItem(Issue:SignatureIssue) Rest:List ) [label(starstream_typecheck--aggregate--rejected_public_signatures)]
   // KRS starstream-typecheck/src/aggregate.rs: rejected_tuple_variant
   rule appendTupleVariant ( # unresolvedAnnotation ( Reason:String ) , _:String , _:Set , _:List ) => # invalidAggregateMembers ( Reason:String ) [label(starstream_typecheck--aggregate--rejected_tuple_variant)]
   // KRS starstream-typecheck/src/aggregate.rs: remaining_declaration
@@ -3741,10 +4105,15 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/aggregate.rs: reserved_abi
   rule registerAggregates ( abi Name:SourceIdentifier { _:AbiSignatures } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => recordTypeFailure ( identifierText ( Name:SourceIdentifier ) , #token("\"reserved-abi-name\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List )
     requires identifierText ( Name:SourceIdentifier ) ==String #token("\"Token\"","String")::String [label(starstream_typecheck--aggregate--reserved_abi)]
+  // KRS starstream-typecheck/src/aggregate.rs: reserved_empty_abi
+  rule registerAggregates ( abi Name:SourceIdentifier { } , _:String , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) => recordTypeFailure ( identifierText ( Name:SourceIdentifier ) , #token("\"reserved-abi-name\"","String")::String , Types:Map , Scope:Map , Names:List , Issues:List )
+    requires identifierText ( Name:SourceIdentifier ) ==String #token("\"Token\"","String")::String [label(starstream_typecheck--aggregate--reserved_empty_abi)]
   // KRS starstream-typecheck/src/aggregate.rs: ReservedType
   rule reservedType ( Name:String ) => Name:String in List2Set(ListItem(#token("\"bool\"","String")::String) ListItem(#token("\"i8\"","String")::String) ListItem(#token("\"i16\"","String")::String) ListItem(#token("\"i32\"","String")::String) ListItem(#token("\"i64\"","String")::String) ListItem(#token("\"u8\"","String")::String) ListItem(#token("\"u16\"","String")::String) ListItem(#token("\"u32\"","String")::String) ListItem(#token("\"u64\"","String")::String) ListItem(#token("\"Option\"","String")::String) ListItem(#token("\"Result\"","String")::String)) [label(starstream_typecheck--aggregate--reserved_type)]
   // KRS starstream-typecheck/src/aggregate.rs: resolved_field
   rule appendAggregateField ( Name:String , # resolvedAnnotation ( Ty:ValueType ) , Names:Set , Fields:List ) => # aggregateFields ( Names:Set |Set SetItem(Name:String) , Fields:List ListItem(# recordField ( Name:String , Ty:ValueType )) ) [label(starstream_typecheck--aggregate--resolved_field)]
+  // KRS starstream-typecheck/src/aggregate.rs: source_resource
+  rule registerResourceShape ( Declaration:SourceProgram , ( # declared ( _:String , _:DeclarationKind , Name:String ) #as Owner:DeclarationId ) , Types:Map , Scope:Map , Names:List , Issues:List ) => finishPublicSignatures ( resourcePublicSignatures ( Declaration:SourceProgram , Owner:DeclarationId , Scope:Map ) , reservedType ( Name:String ) orElseBool typeNameOccupied ( Name:String , Scope:Map ) , Declaration:SourceProgram , Owner:DeclarationId , # registeredTypes ( Types:Map , Scope:Map , Names:List , Issues:List ) ) [label(starstream_typecheck--aggregate--source_resource)]
   // KRS starstream-typecheck/src/aggregate.rs: trailing_field
   rule checkAggregateFields ( Field:Field , , Scope:Map , # aggregateFields ( Names:Set , Fields:List ) ) => checkAggregateFields ( Field:Field , Scope:Map , # aggregateFields ( Names:Set , Fields:List ) ) [label(starstream_typecheck--aggregate--trailing_field)]
   // KRS starstream-typecheck/src/aggregate.rs: trailing_variant
@@ -3785,6 +4154,10 @@ module STARSTREAM-TYPECHECK
   rule applyGenericAnnotation ( # boundPreludeResult , # genericArguments ( ListItem(Ok:ValueType) ListItem(Err:ValueType) ) ) => # resolvedAnnotation ( preludeResultType ( Ok:ValueType , Err:ValueType ) ) [label(starstream_typecheck--annotations--applied_result)]
   // KRS starstream-typecheck/src/annotations.rs: checked_tuple_type
   rule scopedTupleType ( # genericArguments ( Members:List ) ) => # resolvedAnnotation ( tupleType ( tupleTypes ( Members:List ) ) ) [label(starstream_typecheck--annotations--checked_tuple_type)]
+  // KRS starstream-typecheck/src/annotations.rs: close_more
+  rule closeOpenGeneric ( Element:TypeAnnotation , Rest:OpenGenericElements ) => Element:TypeAnnotation , closeOpenGeneric ( Rest:OpenGenericElements ) [label(starstream_typecheck--annotations--close_more)]
+  // KRS starstream-typecheck/src/annotations.rs: close_tail
+  rule closeOpenGeneric ( Name:ScopedName < Args:AnnotationElements ) => Name:ScopedName < Args:AnnotationElements > [label(starstream_typecheck--annotations--close_tail)]
   // KRS starstream-typecheck/src/annotations.rs: deeper_type_namespace
   rule qualifiedAnnotation ( _:QualifiedName , _:Map ) => # unsupportedAnnotation [owise, label(starstream_typecheck--annotations--deeper_type_namespace)]
   // KRS starstream-typecheck/src/annotations.rs: earlier_bad_argument
@@ -3812,6 +4185,8 @@ module STARSTREAM-TYPECHECK
   rule scopedAnnotation ( Name:SourceIdentifier , Scope:Map ) => annotationBinding ( sourceTypeBinding ( identifierText ( Name:SourceIdentifier ) , Scope:Map ) ) [label(starstream_typecheck--annotations--named_type)]
   // KRS starstream-typecheck/src/annotations.rs: namespace_type
   rule namespaceTypeBinding ( # namespaceBinding ( Exports:Map ) , Name:String ) => sourceTypeBinding ( Name:String , Exports:Map ) [label(starstream_typecheck--annotations--namespace_type)]
+  // KRS starstream-typecheck/src/annotations.rs: nested_generic_type
+  rule scopedAnnotation ( Name:ScopedName < Open:OpenGenericElements >> , Scope:Map ) => scopedGenericAnnotation ( Name:ScopedName , closeOpenGeneric ( Open:OpenGenericElements ) , Scope:Map ) [label(starstream_typecheck--annotations--nested_generic_type)]
   // KRS starstream-typecheck/src/annotations.rs: next_tuple_type
   rule tupleTypes ( ListItem(Head:ValueType) Rest:List ) => memberType ( Head:ValueType , tupleTypes ( Rest:List ) ) [label(starstream_typecheck--annotations--next_tuple_type)]
   // KRS starstream-typecheck/src/annotations.rs: no_such_type
@@ -3885,14 +4260,18 @@ module STARSTREAM-TYPECHECK
   rule asResult ( Ty:PrimitiveType ) => Ty:PrimitiveType [label(starstream_typecheck--artifact--as_scalar_result)]
   // KRS starstream-typecheck/src/artifact.rs: assignment
   rule typedBlockOf ( # planWrite ( Slot:Int , _:Bool , Actual:TypeRef , Expected:TypeRef , Value:Plan , Next:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , # checkedAssign ( localSlot ( Locals:BodySlots , Slot:Int ) , typedResourceCoercion ( typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , resolved ( Actual:TypeRef , Types:Substitution ) , resolved ( Expected:TypeRef , Types:Substitution ) ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) ) ) [label(starstream_typecheck--artifact--assignment)]
+  // KRS starstream-typecheck/src/artifact.rs: before_annotated_initializer
+  rule beforeCallValue ( # planAnnotatedInitializer ( Value:Plan ) , Types:Substitution , Locals:BodySlots , Next:TypedBody ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , Next:TypedBody ) [label(starstream_typecheck--artifact--before_annotated_initializer)]
   // KRS starstream-typecheck/src/artifact.rs: before_coerced_value
   rule beforeCallValue ( # plannedResourceCoercion ( Value:Plan , _:TypeRef , _:ValueType ) , Types:Substitution , Locals:BodySlots , Next:TypedBody ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , Next:TypedBody ) [label(starstream_typecheck--artifact--before_coerced_value)]
+  // KRS starstream-typecheck/src/artifact.rs: before_public_initializer
+  rule beforeCallValue ( # planPublicBindingValue ( Value:Plan ) , Types:Substitution , Locals:BodySlots , Next:TypedBody ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , Next:TypedBody ) [label(starstream_typecheck--artifact--before_public_initializer)]
   // KRS starstream-typecheck/src/artifact.rs: binding
   rule typedBlockOf ( # planBinding ( Name:SourceIdentifier , Slot:Int , Ty:TypeRef , Mutable:Bool , Value:Plan , Next:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , typedBinding ( identifierText ( Name:SourceIdentifier ) , localSlot ( Locals:BodySlots , Slot:Int ) , resolved ( Ty:TypeRef , Types:Substitution ) , Mutable:Bool , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) ) ) [label(starstream_typecheck--artifact--binding)]
   // KRS starstream-typecheck/src/artifact.rs: boolean
   rule typedValueOf ( # planBool ( Value:Bool , _:TypeRef ) , _:Substitution , _:BodySlots ) => # typedBoolean ( Value:Bool ) [label(starstream_typecheck--artifact--boolean)]
   // KRS starstream-typecheck/src/artifact.rs: branch_by_variant
-  rule publishVariantBinding ( # enumShape ( _:List ) , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # typedMatchVariants ( Subject:TypedExpression , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--branch_by_variant)]
+  rule publishVariantBinding ( # enumShape ( _:EnumRepresentation , _:List ) , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # typedMatchVariants ( Subject:TypedExpression , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--branch_by_variant)]
   // KRS starstream-typecheck/src/artifact.rs: call_before_use
   rule beforeCallValue ( # plannedCallValue ( Callee:CallTarget , Ty:TypeRef , _:TypeRef , Site:Int ) , Types:Substitution , Locals:BodySlots , Next:TypedBody ) => # typedCall ( Callee:CallTarget , .List , asResult ( resolved ( Ty:TypeRef , Types:Substitution ) ) , localSlot ( Locals:BodySlots , Site:Int ) , Next:TypedBody ) [label(starstream_typecheck--artifact--call_before_use)]
   // KRS starstream-typecheck/src/artifact.rs: call_result_slot
@@ -3913,6 +4292,10 @@ module STARSTREAM-TYPECHECK
   rule callResultValue ( # resourceType ( Declaration:DeclarationId ) , Slot:Int ) => # typedResourceLocal ( Slot:Int , Declaration:DeclarationId ) [label(starstream_typecheck--artifact--call_returned_utxo)]
   // KRS starstream-typecheck/src/artifact.rs: capture_runtime_undefined
   rule publishBody ( _:ValueType , _:Plan , _:Substitution , # checkedPlanNeedsHandlerCapture , _:Map ) => # unsupportedTypedBody ( #token("\"handler-capture\"","String")::String ) [label(starstream_typecheck--artifact--capture_runtime_undefined)]
+  // KRS starstream-typecheck/src/artifact.rs: captured_assignment
+  rule typedBlockOf ( # planCapturedWrite ( Place:Place , _:TypeRef , _:TypeRef , Value:Plan , Next:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , # checkedAssignCapture ( captureSlot ( Locals:BodySlots , Place:Place ) , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) ) ) [label(starstream_typecheck--artifact--captured_assignment)]
+  // KRS starstream-typecheck/src/artifact.rs: captured_mutable_scalar
+  rule typedValueOf ( # planReference ( ( # captureMutableAt ( _:Int , _:Place ) #as Place:Place ) , Ty:TypeRef , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedCaptureRead ( captureSlot ( Locals:BodySlots , Place:Place ) , scalarType ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--captured_mutable_scalar)]
   // KRS starstream-typecheck/src/artifact.rs: captured_scalar
   rule typedValueOf ( # planReference ( ( # captureAt ( _:Int , _:Place ) #as Place:Place ) , Ty:TypeRef , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedCaptureRead ( captureSlot ( Locals:BodySlots , Place:Place ) , scalarType ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--captured_scalar)]
   // KRS starstream-typecheck/src/artifact.rs: CheckBody
@@ -3923,10 +4306,14 @@ module STARSTREAM-TYPECHECK
   rule checkBodyReportIn ( Body:Body , Result:ValueType , Bindings:Map , Mode:BodyMode ) => solveBodyReport ( Result:ValueType , planBody ( Body:Body , # tailReturns ( Result:ValueType , Mode:BodyMode ) , # scope ( Bindings:Map , .Set ) , #token("1","Int")::Int ) ) [label(starstream_typecheck--artifact--check_body_report_in)]
   // KRS starstream-typecheck/src/artifact.rs: CheckMethodBody
   rule checkMethodBody ( Body:Body , Result:ValueType , Bindings:Map ) => checkBodyIn ( Body:Body , Result:ValueType , Bindings:Map , # utxoMethodBody ) [label(starstream_typecheck--artifact--check_method_body)]
+  // KRS starstream-typecheck/src/artifact.rs: checked_annotated_initializer
+  rule typedValueOf ( # planAnnotatedInitializer ( Value:Plan ) , Types:Substitution , Locals:BodySlots ) => typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) [label(starstream_typecheck--artifact--checked_annotated_initializer)]
   // KRS starstream-typecheck/src/artifact.rs: checked_public_value
   rule typedValueOf ( # planPublicBindingValue ( Value:Plan ) , Types:Substitution , Locals:BodySlots ) => typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) [label(starstream_typecheck--artifact--checked_public_value)]
   // KRS starstream-typecheck/src/artifact.rs: checked_record_field
   rule publishRecordField ( Receiver:TypedExpression , # selectedRecordField ( Index:Int , Ty:ValueType ) ) => # typedRecordField ( Receiver:TypedExpression , Index:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--checked_record_field)]
+  // KRS starstream-typecheck/src/artifact.rs: checked_remainder
+  rule typedBlockOf ( # planCheckRemainder ( Ret:Plan , Rest:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedUnreachableSuffix ( typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Rest:Plan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--checked_remainder)]
   // KRS starstream-typecheck/src/artifact.rs: coerced_value_slot
   rule numberCallValue ( # plannedResourceCoercion ( Value:Plan , _:TypeRef , _:ValueType ) , Locals:Map ) => numberCallValue ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--coerced_value_slot)]
   // KRS starstream-typecheck/src/artifact.rs: compare_field_value
@@ -3960,7 +4347,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: discarded_value_tail
   rule typedBlockOf ( # planUnusedTail ( _:TypeRef , Value:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , # checkedDiscard ( typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , # typedTail ( # checkedUnit ) ) ) [owise, label(starstream_typecheck--artifact--discarded_value_tail)]
   // KRS starstream-typecheck/src/artifact.rs: disclosure
-  rule typedValueOf ( # planDisclosed ( _:Int , Value:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedDisclose ( typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--disclosure)]
+  rule typedValueOf ( # planDisclosed ( _:Int , _:SourceOrigin , Value:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedDisclose ( typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--disclosure)]
   // KRS starstream-typecheck/src/artifact.rs: done_numbering_arms
   rule numberArms ( # endArms , Locals:Map ) => Locals:Map [label(starstream_typecheck--artifact--done_numbering_arms)]
   // KRS starstream-typecheck/src/artifact.rs: done_numbering_fields
@@ -3971,14 +4358,16 @@ module STARSTREAM-TYPECHECK
   rule typedVariantBindings ( .List , _:Substitution , _:BodySlots ) => .List [label(starstream_typecheck--artifact--done_typing_fields)]
   // KRS starstream-typecheck/src/artifact.rs: emit_event
   rule typedValueOf ( # plannedEmit ( Event:DeclarationId , Args:List , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedEmitExpr ( Event:DeclarationId , typedArguments ( Args:List , #token("0","Int")::Int , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--emit_event)]
+  // KRS starstream-typecheck/src/artifact.rs: empty_callable_body
+  rule checkBracedBodyReportIn ( { } , Result:ValueType , _:Map , Mode:BodyMode ) => solveBodyReport ( Result:ValueType , emptyTail ( # tailReturns ( Result:ValueType , Mode:BodyMode ) ) ) [label(starstream_typecheck--artifact--empty_callable_body)]
   // KRS starstream-typecheck/src/artifact.rs: enum_argument
-  rule typedArgumentValue ( Slot:Int , ( # enumShape ( _:List ) #as Ty:ValueType ) ) => # typedValueArgument ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--enum_argument)]
+  rule typedArgumentValue ( Slot:Int , ( # enumShape ( _:EnumRepresentation , _:List ) #as Ty:ValueType ) ) => # typedValueArgument ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--enum_argument)]
   // KRS starstream-typecheck/src/artifact.rs: enum_binding
-  rule typedBinding ( Name:String , Slot:Int , ( # enumShape ( _:List ) #as Ty:ValueType ) , Mutable:Bool , Value:TypedExpression , Next:TypedBody ) => # typedLetValue ( Name:String , Slot:Int , Ty:ValueType , Mutable:Bool , Value:TypedExpression , Next:TypedBody ) [label(starstream_typecheck--artifact--enum_binding)]
+  rule typedBinding ( Name:String , Slot:Int , ( # enumShape ( _:EnumRepresentation , _:List ) #as Ty:ValueType ) , Mutable:Bool , Value:TypedExpression , Next:TypedBody ) => # typedLetValue ( Name:String , Slot:Int , Ty:ValueType , Mutable:Bool , Value:TypedExpression , Next:TypedBody ) [label(starstream_typecheck--artifact--enum_binding)]
   // KRS starstream-typecheck/src/artifact.rs: enum_local
-  rule typedLocalValue ( Slot:Int , ( # enumShape ( _:List ) #as Ty:ValueType ) ) => # typedValueLocal ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--enum_local)]
+  rule typedLocalValue ( Slot:Int , ( # enumShape ( _:EnumRepresentation , _:List ) #as Ty:ValueType ) ) => # typedValueLocal ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--enum_local)]
   // KRS starstream-typecheck/src/artifact.rs: enum_result
-  rule asResult ( # enumShape ( Variants:List ) ) => # checkedEnumResult ( Variants:List ) [label(starstream_typecheck--artifact--enum_result)]
+  rule asResult ( # enumShape ( Representation:EnumRepresentation , Variants:List ) ) => # checkedEnumResult ( Representation:EnumRepresentation , Variants:List ) [label(starstream_typecheck--artifact--enum_result)]
   // KRS starstream-typecheck/src/artifact.rs: equality
   rule typedValueOf ( # planEquality ( _:TypeRef , _:TypeRef , Lhs:Plan , Rhs:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedBinary ( # typedEqual , bool , typedValueOf ( Lhs:Plan , Types:Substitution , Locals:BodySlots ) , typedValueOf ( Rhs:Plan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--equality)]
   // KRS starstream-typecheck/src/artifact.rs: erased_utxo_argument
@@ -4031,6 +4420,8 @@ module STARSTREAM-TYPECHECK
   rule typedBlockOf ( # planLetElse ( Value:Plan , Pattern:Plan , Next:Plan , Fallback:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , # typedIf ( # typedBinary ( # typedEqual , bool , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , typedValueOf ( Pattern:Plan , Types:Substitution , Locals:BodySlots ) ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:BodySlots ) ) ) [label(starstream_typecheck--artifact--literal_let_else)]
   // KRS starstream-typecheck/src/artifact.rs: local
   rule typedValueOf ( # planReference ( # localPlace ( Slot:Int ) , Ty:TypeRef , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => typedLocalValue ( localSlot ( Locals:BodySlots , Slot:Int ) , resolved ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--local)]
+  // KRS starstream-typecheck/src/artifact.rs: located_argument
+  rule typedValueOf ( # plannedLocatedArgument ( Value:Plan , _:CallTarget , _:Int , _:SourceOrigin ) , Types:Substitution , Locals:BodySlots ) => typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) [label(starstream_typecheck--artifact--located_argument)]
   // KRS starstream-typecheck/src/artifact.rs: loop_body
   rule typedBlockOf ( # planWhile ( Condition:Plan , Body:Plan , Next:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedWhile ( typedValueOf ( Condition:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) ) [label(starstream_typecheck--artifact--loop_body)]
   // KRS starstream-typecheck/src/artifact.rs: match_body
@@ -4062,8 +4453,12 @@ module STARSTREAM-TYPECHECK
   rule typedLocalValue ( Slot:Int , ( # abiValueType ( _:DeclarationId ) #as Ty:ValueType ) ) => # typedValueLocal ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--nominal_abi_local)]
   // KRS starstream-typecheck/src/artifact.rs: nominal_abi_result
   rule asResult ( # abiValueType ( Declaration:DeclarationId ) ) => # checkedAbiResult ( Declaration:DeclarationId ) [label(starstream_typecheck--artifact--nominal_abi_result)]
+  // KRS starstream-typecheck/src/artifact.rs: nonempty_callable_body
+  rule checkBracedBodyReportIn ( { Body:Body } , Result:ValueType , Bindings:Map , Mode:BodyMode ) => checkBodyReportIn ( Body:Body , Result:ValueType , Bindings:Map , Mode:BodyMode ) [label(starstream_typecheck--artifact--nonempty_callable_body)]
   // KRS starstream-typecheck/src/artifact.rs: number_after_assignment
   rule numberLocals ( # planWrite ( _:Int , _:Bool , _:TypeRef , _:TypeRef , Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberCallValue ( Value:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_after_assignment)]
+  // KRS starstream-typecheck/src/artifact.rs: number_after_capture_write
+  rule numberLocals ( # planCapturedWrite ( _:Place , _:TypeRef , _:TypeRef , Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberCallValue ( Value:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_after_capture_write)]
   // KRS starstream-typecheck/src/artifact.rs: number_after_discard
   rule numberLocals ( # planDiscard ( Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberCallValue ( Value:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_after_discard)]
   // KRS starstream-typecheck/src/artifact.rs: number_after_pattern_shape
@@ -4072,12 +4467,16 @@ module STARSTREAM-TYPECHECK
   rule numberLocals ( # planStorageWrite ( _:String , _:TypeRef , _:TypeRef , Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberValueBlocks ( Value:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_after_storage_write)]
   // KRS starstream-typecheck/src/artifact.rs: number_after_yield
   rule numberLocals ( # planYield ( _:List , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_after_yield)]
+  // KRS starstream-typecheck/src/artifact.rs: number_annotated_initializer
+  rule numberValueBlocks ( # planAnnotatedInitializer ( Value:Plan ) , Locals:Map ) => numberValueBlocks ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_annotated_initializer)]
   // KRS starstream-typecheck/src/artifact.rs: number_binding
   rule numberLocals ( # planBinding ( _:SourceIdentifier , Slot:Int , _:TypeRef , _:Bool , Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberCallValue ( Value:Plan , Locals:Map [ Slot:Int <- size(Locals:Map) ] ) ) [label(starstream_typecheck--artifact--number_binding)]
   // KRS starstream-typecheck/src/artifact.rs: number_binding_case
   rule numberArms ( # armCatchAll ( Body:Plan , Rest:ArmPlan ) , Locals:Map ) => numberArms ( Rest:ArmPlan , numberLocals ( Body:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_binding_case)]
   // KRS starstream-typecheck/src/artifact.rs: number_branches
   rule numberLocals ( # planBranch ( Condition:Plan , Yes:Plan , No:Plan ) , Locals:Map ) => numberLocals ( No:Plan , numberLocals ( Yes:Plan , numberValueBlocks ( Condition:Plan , Locals:Map ) ) ) [label(starstream_typecheck--artifact--number_branches)]
+  // KRS starstream-typecheck/src/artifact.rs: number_checked_remainder
+  rule numberLocals ( # planCheckRemainder ( Ret:Plan , Rest:Plan ) , Locals:Map ) => numberLocals ( Rest:Plan , numberLocals ( Ret:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_checked_remainder)]
   // KRS starstream-typecheck/src/artifact.rs: number_deferred_method
   rule numberValueBlocks ( # deferredMethod ( Receiver:Plan , _:TypeRef , _:String , _:Map , Arguments:List , _:TypeRef ) , Locals:Map ) => numberMethodArgumentBlocks ( Arguments:List , numberValueBlocks ( Receiver:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_deferred_method)]
   // KRS starstream-typecheck/src/artifact.rs: number_followed_branch
@@ -4092,6 +4491,8 @@ module STARSTREAM-TYPECHECK
   rule numberLocals ( # planLetElse ( Value:Plan , _:Plan , Next:Plan , Fallback:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberLocals ( Fallback:Plan , numberCallValue ( Value:Plan , Locals:Map ) ) ) [label(starstream_typecheck--artifact--number_let_else)]
   // KRS starstream-typecheck/src/artifact.rs: number_literal_case
   rule numberArms ( # armLiteral ( _:Plan , Body:Plan , Rest:ArmPlan ) , Locals:Map ) => numberArms ( Rest:ArmPlan , numberLocals ( Body:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_literal_case)]
+  // KRS starstream-typecheck/src/artifact.rs: number_located_argument
+  rule numberValueBlocks ( # plannedLocatedArgument ( Value:Plan , _:CallTarget , _:Int , _:SourceOrigin ) , Locals:Map ) => numberValueBlocks ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_located_argument)]
   // KRS starstream-typecheck/src/artifact.rs: number_loop
   rule numberLocals ( # planWhile ( Condition:Plan , Body:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberLocals ( Body:Plan , numberValueBlocks ( Condition:Plan , Locals:Map ) ) ) [label(starstream_typecheck--artifact--number_loop)]
   // KRS starstream-typecheck/src/artifact.rs: number_match
@@ -4105,7 +4506,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: number_nested_conditional
   rule numberValueBlocks ( # planConditionalValue ( Condition:Plan , Yes:Plan , No:Plan , _:TypeRef ) , Locals:Map ) => numberValueBlocks ( No:Plan , numberValueBlocks ( Yes:Plan , numberValueBlocks ( Condition:Plan , Locals:Map ) ) ) [label(starstream_typecheck--artifact--number_nested_conditional)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_disclosure
-  rule numberValueBlocks ( # planDisclosed ( _:Int , Value:Plan ) , Locals:Map ) => numberValueBlocks ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_disclosure)]
+  rule numberValueBlocks ( # planDisclosed ( _:Int , _:SourceOrigin , Value:Plan ) , Locals:Map ) => numberValueBlocks ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_disclosure)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_effect
   rule numberValueBlocks ( # plannedRaise ( _:EffectIdentity , Arguments:List , _:TypeRef , _:TypeRef ) , Locals:Map ) => numberValueListBlocks ( Arguments:List , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_effect)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_end
@@ -4117,7 +4518,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: number_nested_grouping
   rule numberValueBlocks ( # planGroup ( Value:Plan ) , Locals:Map ) => numberValueBlocks ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_grouping)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_integer_negation
-  rule numberValueBlocks ( # planNegate ( _:TypeRef , _:TypeRef , Operand:Plan ) , Locals:Map ) => numberValueBlocks ( Operand:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_integer_negation)]
+  rule numberValueBlocks ( # planNegate ( _:TypeRef , _:TypeRef , Operand:Plan , _:SourceOrigin ) , Locals:Map ) => numberValueBlocks ( Operand:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_integer_negation)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_invocation
   rule numberValueBlocks ( # plannedInvoke ( _:CallTarget , Arguments:List , _:TypeRef , _:TypeRef ) , Locals:Map ) => numberValueListBlocks ( Arguments:List , Locals:Map ) [label(starstream_typecheck--artifact--number_nested_invocation)]
   // KRS starstream-typecheck/src/artifact.rs: number_nested_joined
@@ -4156,8 +4557,6 @@ module STARSTREAM-TYPECHECK
   rule numberLocals ( # planInitialize ( Slot:Int , Value:Plan , Next:Plan ) , Locals:Map ) => numberLocals ( Next:Plan , numberCallValue ( Value:Plan , Locals:Map [ Slot:Int <- size(Locals:Map) ] ) ) [label(starstream_typecheck--artifact--number_pattern_slot)]
   // KRS starstream-typecheck/src/artifact.rs: number_product_case
   rule numberArms ( # armProduct ( _:ProductTests , Body:Plan , Rest:ArmPlan ) , Locals:Map ) => numberArms ( Rest:ArmPlan , numberLocals ( Body:Plan , Locals:Map ) ) [label(starstream_typecheck--artifact--number_product_case)]
-  // KRS starstream-typecheck/src/artifact.rs: number_reachable_return
-  rule numberLocals ( # planCheckRemainder ( Ret:Plan , _:Plan ) , Locals:Map ) => numberLocals ( Ret:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_reachable_return)]
   // KRS starstream-typecheck/src/artifact.rs: number_return_value
   rule numberLocals ( # planReturn ( _:ValueType , Value:Plan ) , Locals:Map ) => numberCallValue ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--number_return_value)]
   // KRS starstream-typecheck/src/artifact.rs: number_tail_value
@@ -4193,8 +4592,6 @@ module STARSTREAM-TYPECHECK
     requires supportsResult ( Result:ValueType ) [label(starstream_typecheck--artifact--publish_valid_body)]
   // KRS starstream-typecheck/src/artifact.rs: raise_effect
   rule typedValueOf ( # plannedRaise ( Effect:EffectIdentity , Args:List , Actual:TypeRef , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedRaiseExpr ( Effect:EffectIdentity , typedArguments ( Args:List , #token("0","Int")::Int , Types:Substitution , Locals:BodySlots ) , resolved ( Actual:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--raise_effect)]
-  // KRS starstream-typecheck/src/artifact.rs: reachable_return
-  rule typedBlockOf ( # planCheckRemainder ( Ret:Plan , _:Plan ) , Types:Substitution , Locals:BodySlots ) => typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots ) [label(starstream_typecheck--artifact--reachable_return)]
   // KRS starstream-typecheck/src/artifact.rs: record_argument
   rule typedArgumentValue ( Slot:Int , ( # recordShape ( _:List ) #as Ty:ValueType ) ) => # typedValueArgument ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--record_argument)]
   // KRS starstream-typecheck/src/artifact.rs: record_binding
@@ -4208,7 +4605,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: record_result
   rule asResult ( # recordShape ( Fields:List ) ) => # checkedRecordResult ( Fields:List ) [label(starstream_typecheck--artifact--record_result)]
   // KRS starstream-typecheck/src/artifact.rs: reject_invalid_body
-  rule publishBody ( _:ValueType , _:Plan , _:Substitution , # invalidCheckedPlan ( Reason:String ) , _:Map ) => # rejectedTypedBody ( Reason:String ) [label(starstream_typecheck--artifact--reject_invalid_body)]
+  rule publishBody ( _:ValueType , _:Plan , _:Substitution , # invalidCheckedPlan ( Reason:CheckProblem ) , _:Map ) => # rejectedTypedBody ( Reason:CheckProblem ) [label(starstream_typecheck--artifact--reject_invalid_body)]
   // KRS starstream-typecheck/src/artifact.rs: rejection_warnings
   rule reportBody ( _:ValueType , _:Plan , # typeError ( Reason:CheckProblem , # bodyCheckProgress ( _:Set , Warnings:List , _:Map ) ) ) => # bodyReport ( # rejectedTypedBody ( Reason:CheckProblem ) , Warnings:List ) [label(starstream_typecheck--artifact--rejection_warnings)]
   // KRS starstream-typecheck/src/artifact.rs: remaining_field_tests
@@ -4240,7 +4637,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: scoped_value
   rule typedValueOf ( # plannedBlockValue ( Body:Plan , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedBlockValue ( typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots ) , resolved ( blockResult ( Body:Plan ) , Types:Substitution ) ) [label(starstream_typecheck--artifact--scoped_value)]
   // KRS starstream-typecheck/src/artifact.rs: signed_literal
-  rule typedValueOf ( # planNegate ( Ty:TypeRef , _:TypeRef , # planNumber ( Value:Int , _:TypeRef ) ) , Types:Substitution , _:BodySlots ) => # typedInteger ( #token("0","Int")::Int -Int Value:Int , scalarType ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--signed_literal)]
+  rule typedValueOf ( # planNegate ( Ty:TypeRef , _:TypeRef , # planNumber ( Value:Int , _:TypeRef ) , _:SourceOrigin ) , Types:Substitution , _:BodySlots ) => # typedInteger ( #token("0","Int")::Int -Int Value:Int , scalarType ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--signed_literal)]
   // KRS starstream-typecheck/src/artifact.rs: SolveBody
   rule solveBody ( Result:ValueType , Plan:Plan ) => sealBody ( Result:ValueType , Plan:Plan , collect ( Plan:Plan , empty ( ) ) ) [label(starstream_typecheck--artifact--solve_body)]
   // KRS starstream-typecheck/src/artifact.rs: SolveBodyReport
@@ -4295,11 +4692,13 @@ module STARSTREAM-TYPECHECK
   rule typedResourceCoercion ( Value:TypedExpression , Actual:ValueType , Target:ValueType ) => Value:TypedExpression
     requires notBool isResourceUpcast ( Actual:ValueType , Target:ValueType ) [label(starstream_typecheck--artifact--typed_resource_coercion_2)]
   // KRS starstream-typecheck/src/artifact.rs: unary_minus
-  rule typedValueOf ( # planNegate ( Ty:TypeRef , _:TypeRef , Value:Plan ) , Types:Substitution , Locals:BodySlots ) => # typedNegate ( scalarType ( Ty:TypeRef , Types:Substitution ) , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) ) [owise, label(starstream_typecheck--artifact--unary_minus)]
+  rule typedValueOf ( # planNegate ( Ty:TypeRef , _:TypeRef , Value:Plan , _:SourceOrigin ) , Types:Substitution , Locals:BodySlots ) => # typedNegate ( scalarType ( Ty:TypeRef , Types:Substitution ) , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) ) [owise, label(starstream_typecheck--artifact--unary_minus)]
   // KRS starstream-typecheck/src/artifact.rs: unary_not
   rule typedValueOf ( # planBooleanNot ( Value:Plan , _:TypeRef ) , Types:Substitution , Locals:BodySlots ) => # typedIfExpr ( typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , # typedBoolean ( false ) , # typedBoolean ( true ) , bool ) [label(starstream_typecheck--artifact--unary_not)]
   // KRS starstream-typecheck/src/artifact.rs: unit
   rule typedValueOf ( # planUnit ( _:TypeRef ) , _:Substitution , _:BodySlots ) => # checkedUnit [label(starstream_typecheck--artifact--unit)]
+  // KRS starstream-typecheck/src/artifact.rs: unit_argument
+  rule typedArgumentValue ( Slot:Int , ( unitType #as Ty:ValueType ) ) => # typedValueArgument ( Slot:Int , Ty:ValueType ) [label(starstream_typecheck--artifact--unit_argument)]
   // KRS starstream-typecheck/src/artifact.rs: unit_binding
   rule typedBinding ( Name:String , Slot:Int , ( unitType #as Ty:ValueType ) , false , Value:TypedExpression , Next:TypedBody ) => # typedLetValue ( Name:String , Slot:Int , Ty:ValueType , false , Value:TypedExpression , Next:TypedBody ) [label(starstream_typecheck--artifact--unit_binding)]
   // KRS starstream-typecheck/src/artifact.rs: unit_local
@@ -4318,10 +4717,10 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/artifact.rs: variant_literal
   rule typedValueOf ( # plannedVariant ( Index:Int , Fields:List , Actual:TypeRef , _:TypeRef , _:String ) , Types:Substitution , Locals:BodySlots ) => # typedVariant ( Index:Int , typedArguments ( Fields:List , #token("0","Int")::Int , Types:Substitution , Locals:BodySlots ) , resolved ( Actual:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--artifact--variant_literal)]
   // KRS starstream-typecheck/src/artifact.rs: variant_match
-  rule typedMatch ( # enumShape ( _:List ) , _:Int , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # typedMatchVariants ( Subject:TypedExpression , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) )
+  rule typedMatch ( # enumShape ( _:EnumRepresentation , _:List ) , _:Int , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # typedMatchVariants ( Subject:TypedExpression , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) )
     requires notBool hasCatchAllArm ( Arms:ArmPlan ) [label(starstream_typecheck--artifact--variant_match)]
   // KRS starstream-typecheck/src/artifact.rs: variant_match_with_default
-  rule typedMatch ( ( # enumShape ( _:List ) #as Ty:ValueType ) , Slot:Int , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # checkedAssign ( localSlot ( Locals:BodySlots , Slot:Int ) , Subject:TypedExpression , # typedMatchVariants ( typedLocalValue ( localSlot ( Locals:BodySlots , Slot:Int ) , Ty:ValueType ) , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) ) )
+  rule typedMatch ( ( # enumShape ( _:EnumRepresentation , _:List ) #as Ty:ValueType ) , Slot:Int , Subject:TypedExpression , Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) => # checkedAssign ( localSlot ( Locals:BodySlots , Slot:Int ) , Subject:TypedExpression , # typedMatchVariants ( typedLocalValue ( localSlot ( Locals:BodySlots , Slot:Int ) , Ty:ValueType ) , typedVariantArms ( Arms:ArmPlan , Types:Substitution , Locals:BodySlots ) ) )
     requires hasCatchAllArm ( Arms:ArmPlan ) [label(starstream_typecheck--artifact--variant_match_with_default)]
   // KRS starstream-typecheck/src/artifact.rs: variant_subject
   rule numberMatchLocals ( ( # armVariant ( _:TypeRef , _:TypeRef , _:Int , _:List , _:Plan , _:ArmPlan ) #as Arms:ArmPlan ) , _:Int , Locals:Map ) => numberArms ( Arms:ArmPlan , Locals:Map )
@@ -4334,6 +4733,8 @@ module STARSTREAM-TYPECHECK
   rule abiConstantNames ( _:AbiSignatures ) => .List [owise, label(starstream_typecheck--calls--abi_method_is_not_a_constant)]
   // KRS starstream-typecheck/src/calls.rs: all_local_exports
   rule exportCallableNames ( .List , _:String , _:Bool , _:Map , Exports:Map ) => Exports:Map [label(starstream_typecheck--calls--all_local_exports)]
+  // KRS starstream-typecheck/src/calls.rs: all_scoped_members
+  rule exportLocalMembers ( .List , _:String , _:Map , Exports:Map ) => Exports:Map [label(starstream_typecheck--calls--all_scoped_members)]
   // KRS starstream-typecheck/src/calls.rs: all_types_bound
   rule bindTypeNames ( Names:List , Index:Int , _:Map , Scope:Map ) => Scope:Map
     requires Index:Int ==Int size(Names:List) [label(starstream_typecheck--calls--all_types_bound)]
@@ -4345,6 +4746,8 @@ module STARSTREAM-TYPECHECK
     requires Index:Int <Int size(Names:List) [label(starstream_typecheck--calls--bind_type)]
   // KRS starstream-typecheck/src/calls.rs: BindZeroArgumentFunction
   rule bindZeroArgumentFunction ( Name:BindingName , Target:CallTarget , Result:ValueType , Bindings:Map ) => Bindings:Map [ Name:BindingName <- # bound ( # functionPlace ( Target:CallTarget , .List ) , # fixed ( Result:ValueType ) , false ) ] [label(starstream_typecheck--calls--bind_zero_argument_function)]
+  // KRS starstream-typecheck/src/calls.rs: checked_empty_local_abi
+  rule exportAbiDeclarations ( abi Name:SourceIdentifier { } , Module:String , Scope:Map , Exports:Map ) => exportAbiBinding ( identifierText ( Name:SourceIdentifier ) , Module:String , findBinding ( Scope:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) , Exports:Map ) [label(starstream_typecheck--calls--checked_empty_local_abi)]
   // KRS starstream-typecheck/src/calls.rs: checked_local_abi
   rule exportAbiDeclarations ( abi Name:SourceIdentifier { _:AbiSignatures } , Module:String , Scope:Map , Exports:Map ) => exportAbiBinding ( identifierText ( Name:SourceIdentifier ) , Module:String , findBinding ( Scope:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) , Exports:Map ) [label(starstream_typecheck--calls--checked_local_abi)]
   // KRS starstream-typecheck/src/calls.rs: coordinator_export
@@ -4415,13 +4818,28 @@ module STARSTREAM-TYPECHECK
   rule bindFunction ( _:BindingName , _:CallTarget , _:ValueType , # rejectedParameters ( _:String ) , Bindings:Map ) => Bindings:Map [label(starstream_typecheck--calls--invalid_parameters)]
   // KRS starstream-typecheck/src/calls.rs: local_abi_names
   rule exportAbiDeclarations ( Head:SourceDeclaration Rest:SourceProgram , Module:String , Scope:Map , Exports:Map ) => exportAbiDeclarations ( Rest:SourceProgram , Module:String , Scope:Map , exportAbiDeclarations ( Head:SourceDeclaration , Module:String , Scope:Map , Exports:Map ) ) [label(starstream_typecheck--calls--local_abi_names)]
+  // KRS starstream-typecheck/src/calls.rs: local_constructor
+  rule exportLocalMember ( ( # constructorName ( # declared ( Owner:String , _:DeclarationKind , _:String ) , _:String ) #as Key:BindingName ) , Binding:Binding , Module:String , Exports:Map ) => Exports:Map [ Key:BindingName <- Binding:Binding ]
+    requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_constructor)]
+  // KRS starstream-typecheck/src/calls.rs: local_constructor_namespace
+  rule exportLocalMember ( ( # constructorNamespace ( # declared ( Owner:String , _:DeclarationKind , _:String ) ) #as Key:BindingName ) , Binding:Binding , Module:String , Exports:Map ) => Exports:Map [ Key:BindingName <- Binding:Binding ]
+    requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_constructor_namespace)]
+  // KRS starstream-typecheck/src/calls.rs: local_event
+  rule exportLocalMember ( ( # eventName ( _:String ) #as Key:BindingName ) , ( # bound ( # eventPlace ( # declaredAbiEvent ( Owner:String , _:String , _:String ) , _:List ) , _:TypeRef , _:Bool ) #as Binding:Binding ) , Module:String , Exports:Map ) => Exports:Map [ Key:BindingName <- Binding:Binding ]
+    requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_event)]
   // KRS starstream-typecheck/src/calls.rs: local_helper_export
   rule exportCallable ( Name:String , Module:String , _:Bool , ( # bound ( # functionPlace ( # callLocalTarget ( # declared ( Owner:String , # declHelper , _:String ) ) , _:List ) , _:TypeRef , _:Bool ) #as Binding:Binding ) , Exports:Map ) => Exports:Map [ Name:String <- Binding:Binding ]
     requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_helper_export)]
+  // KRS starstream-typecheck/src/calls.rs: local_token
+  rule exportLocalMember ( ( # typeName ( _:String ) #as Key:BindingName ) , ( # bound ( # typePlace , # fixed ( # concreteTokenType ( # declared ( Owner:String , # declToken , _:String ) ) ) , _:Bool ) #as Binding:Binding ) , Module:String , Exports:Map ) => Exports:Map [ Key:BindingName <- Binding:Binding ]
+    requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_token)]
+  // KRS starstream-typecheck/src/calls.rs: local_utxo
+  rule exportLocalMember ( ( # typeName ( _:String ) #as Key:BindingName ) , ( # bound ( # typePlace , # fixed ( # resourceType ( # declared ( Owner:String , # declUtxo , _:String ) ) ) , _:Bool ) #as Binding:Binding ) , Module:String , Exports:Map ) => Exports:Map [ Key:BindingName <- Binding:Binding ]
+    requires Owner:String ==String Module:String [label(starstream_typecheck--calls--local_utxo)]
   // KRS starstream-typecheck/src/calls.rs: ModuleBodyScope
-  rule moduleBodyScope ( Source:SourceProgram , Module:String , Scope:Map ) => resourceCallables ( Source:SourceProgram , Module:String , effectBindings ( effectDeclarations ( Source:SourceProgram ) , #token("0","Int")::Int , Scope:Map ) ) [label(starstream_typecheck--calls--module_body_scope)]
+  rule moduleBodyScope ( Source:SourceProgram , Module:String , Scope:Map ) => moduleEvents ( Source:SourceProgram , Module:String , effectBindings ( effectDeclarations ( Source:SourceProgram ) , #token("0","Int")::Int , Scope:Map ) ) [label(starstream_typecheck--calls--module_body_scope)]
   // KRS starstream-typecheck/src/calls.rs: ModuleExports
-  rule moduleExports ( Source:SourceProgram , Module:String , SeparateArtifact:Bool , Scope:Map , Names:List ) => exportCallableNames ( Names:List , Module:String , SeparateArtifact:Bool , Scope:Map , extendNominalMembers ( Scope:Map , exportAbiDeclarations ( Source:SourceProgram , Module:String , Scope:Map , resourceCallables ( Source:SourceProgram , Module:String , resourceNames ( Source:SourceProgram , Module:String , effectBindings ( effectDeclarations ( Source:SourceProgram ) , #token("0","Int")::Int , .Map ) ) ) ) ) ) [label(starstream_typecheck--calls--module_exports)]
+  rule moduleExports ( Source:SourceProgram , Module:String , SeparateArtifact:Bool , Scope:Map , Names:List ) => exportCallableNames ( Names:List , Module:String , SeparateArtifact:Bool , Scope:Map , extendNominalMembers ( Scope:Map , exportAbiDeclarations ( Source:SourceProgram , Module:String , Scope:Map , exportLocalMembers ( keys_list(Scope:Map) , Module:String , Scope:Map , effectBindings ( effectDeclarations ( Source:SourceProgram ) , #token("0","Int")::Int , .Map ) ) ) ) ) [label(starstream_typecheck--calls--module_exports)]
   // KRS starstream-typecheck/src/calls.rs: more_abi_constants
   rule abiConstantNames ( Head:AbiSignature Rest:AbiSignatures ) => abiConstantNames ( Head:AbiSignature ) abiConstantNames ( Rest:AbiSignatures ) [label(starstream_typecheck--calls--more_abi_constants)]
   // KRS starstream-typecheck/src/calls.rs: next_callable_export
@@ -4438,6 +4856,8 @@ module STARSTREAM-TYPECHECK
   rule registerModuleCallables ( _:SourceProgram , _:String , Registration:CallableRegistration ) => Registration:CallableRegistration [owise, label(starstream_typecheck--calls--non_callable_declaration)]
   // KRS starstream-typecheck/src/calls.rs: other_declaration
   rule scriptBindings ( _:SourceProgram , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--calls--other_declaration)]
+  // KRS starstream-typecheck/src/calls.rs: other_member
+  rule exportLocalMember ( _:BindingName , _:Binding , _:String , Exports:Map ) => Exports:Map [owise, label(starstream_typecheck--calls--other_member)]
   // KRS starstream-typecheck/src/calls.rs: owned_abi_export
   rule exportAbiBinding ( Name:String , Module:String , ( # bound ( # abiDeclarationPlace ( _:List ) , # fixed ( # abiValueType ( # declared ( Owner:String , # declAbi , _:String ) ) ) , _:Bool ) #as Binding:Binding ) , Exports:Map ) => Exports:Map [ # abiName ( Name:String ) <- Binding:Binding ]
     requires Module:String ==String Owner:String [label(starstream_typecheck--calls--owned_abi_export)]
@@ -4488,6 +4908,8 @@ module STARSTREAM-TYPECHECK
   rule registerModuleCallables ( fn Name:SourceIdentifier ( Params:Parameters ) -> Result:TypeAnnotation { _:Body } , Module:String , ( # registeredCallables ( Bindings:Map , _:List , _:List ) #as Registration:CallableRegistration ) ) => registerAnnotatedFunction ( identifierText ( Name:SourceIdentifier ) , # callLocalTarget ( # declared ( Module:String , # declHelper , identifierText ( Name:SourceIdentifier ) ) ) , scopedAnnotation ( Result:TypeAnnotation , Bindings:Map ) , checkScopedParameters ( Params:Parameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Registration:CallableRegistration ) [label(starstream_typecheck--calls--scalar_helper)]
   // KRS starstream-typecheck/src/calls.rs: scalar_script
   rule scriptBindings ( script fn Name:SourceIdentifier ( ) -> Ty:TypeAnnotation { _:Body } , Bindings:Map ) => bindScriptAnnotation ( Name:SourceIdentifier , scopedAnnotation ( Ty:TypeAnnotation , Bindings:Map ) , Bindings:Map ) [label(starstream_typecheck--calls--scalar_script)]
+  // KRS starstream-typecheck/src/calls.rs: scoped_member
+  rule exportLocalMembers ( ListItem(Key:BindingName) Rest:List , Module:String , Scope:Map , Exports:Map ) => exportLocalMembers ( Rest:List , Module:String , Scope:Map , exportLocalMember ( Key:BindingName , {Scope:Map [ Key:BindingName ]}:>Binding , Module:String , Exports:Map ) ) [label(starstream_typecheck--calls--scoped_member)]
   // KRS starstream-typecheck/src/calls.rs: ScriptBinding
   rule scriptBinding ( Name:SourceIdentifier , Ty:ValueType ) => # bound ( # callablePlace ( # callScriptTarget ( identifierText ( Name:SourceIdentifier ) ) ) , # fixed ( Ty:ValueType ) , false ) [label(starstream_typecheck--calls--script_binding)]
   // KRS starstream-typecheck/src/calls.rs: ScriptTarget
@@ -4529,28 +4951,36 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/capture.rs: all_uses_published
   rule captureSources ( .List , _:Substitution , _:BodySlots ) => .List [label(starstream_typecheck--capture--all_uses_published)]
   // KRS starstream-typecheck/src/capture.rs: AppendCapture, branch 1
-  rule appendCapture ( Uses:List , Origin:Place , _:TypeRef ) => Uses:List
+  rule appendCapture ( Uses:List , Origin:Place , _:TypeRef , _:Bool ) => Uses:List
     requires usesOrigin ( Uses:List , Origin:Place ) [label(starstream_typecheck--capture--append_capture_1)]
   // KRS starstream-typecheck/src/capture.rs: AppendCapture, branch 2
-  rule appendCapture ( Uses:List , Origin:Place , Ty:TypeRef ) => Uses:List ListItem(# captureUse ( Origin:Place , Ty:TypeRef ))
+  rule appendCapture ( Uses:List , Origin:Place , Ty:TypeRef , Mutable:Bool ) => Uses:List ListItem(# captureUse ( Origin:Place , Ty:TypeRef , Mutable:Bool ))
     requires notBool usesOrigin ( Uses:List , Origin:Place ) [label(starstream_typecheck--capture--append_capture_2)]
   // KRS starstream-typecheck/src/capture.rs: argument_source
-  rule captureFrom ( # parameterPlace ( Slot:Int ) , Ty:TypeRef , Types:Substitution , _:BodySlots ) => # captureArgument ( Slot:Int , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--argument_source)]
+  rule captureFrom ( # parameterPlace ( Slot:Int ) , Ty:TypeRef , false , Types:Substitution , _:BodySlots ) => # captureArgument ( Slot:Int , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--argument_source)]
   // KRS starstream-typecheck/src/capture.rs: CaptureUses
   rule captureUses ( Layout:Map , Site:Int ) => {Layout:Map [ Site:Int ] orDefault .List}:>List [label(starstream_typecheck--capture--capture_uses)]
   // KRS starstream-typecheck/src/capture.rs: check_later_capture
-  rule usesOrigin ( ListItem(# captureUse ( Candidate:Place , _:TypeRef )) Rest:List , Origin:Place ) => usesOrigin ( Rest:List , Origin:Place )
+  rule usesOrigin ( ListItem(# captureUse ( Candidate:Place , _:TypeRef , _:Bool )) Rest:List , Origin:Place ) => usesOrigin ( Rest:List , Origin:Place )
     requires notBool (Origin:Place ==K Candidate:Place) [label(starstream_typecheck--capture--check_later_capture)]
   // KRS starstream-typecheck/src/capture.rs: forward_ancestor
-  rule forwardCapture ( # captureAt ( Parent:Int , Origin:Place ) , Ty:TypeRef , Layout:Map ) => recordCapture ( Parent:Int , Origin:Place , Ty:TypeRef , Layout:Map ) [label(starstream_typecheck--capture--forward_ancestor)]
+  rule forwardCapture ( # captureAt ( Parent:Int , Origin:Place ) , Ty:TypeRef , Layout:Map ) => recordCapture ( Parent:Int , Origin:Place , Ty:TypeRef , false , Layout:Map ) [label(starstream_typecheck--capture--forward_ancestor)]
+  // KRS starstream-typecheck/src/capture.rs: forward_mutable_ancestor
+  rule forwardCapture ( # captureMutableAt ( Parent:Int , Origin:Place ) , Ty:TypeRef , Layout:Map ) => recordCapture ( Parent:Int , Origin:Place , Ty:TypeRef , true , Layout:Map ) [label(starstream_typecheck--capture--forward_mutable_ancestor)]
   // KRS starstream-typecheck/src/capture.rs: handler_frame
   rule handlerSlots ( Site:Int , Parameters:Int , Body:Plan , # checkedBodySlots ( _:Map , _:Int , _:Int , _:List , Layout:Map ) ) => # checkedBodySlots ( numberLocals ( Body:Plan , .Map ) , Site:Int , Parameters:Int , captureUses ( Layout:Map , Site:Int ) , Layout:Map ) [label(starstream_typecheck--capture--handler_frame)]
+  // KRS starstream-typecheck/src/capture.rs: inherited_place_source
+  rule captureFrom ( ( # captureMutableAt ( _:Int , _:Place ) #as Origin:Place ) , Ty:TypeRef , true , Types:Substitution , Parent:BodySlots ) => # captureInheritedPlace ( captureSlot ( Parent:BodySlots , Origin:Place ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--inherited_place_source)]
   // KRS starstream-typecheck/src/capture.rs: inherited_source
-  rule captureFrom ( ( # captureAt ( _:Int , _:Place ) #as Origin:Place ) , Ty:TypeRef , Types:Substitution , Parent:BodySlots ) => # captureInheritedArgument ( captureSlot ( Parent:BodySlots , Origin:Place ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--inherited_source)]
+  rule captureFrom ( ( # captureAt ( _:Int , _:Place ) #as Origin:Place ) , Ty:TypeRef , false , Types:Substitution , Parent:BodySlots ) => # captureInheritedArgument ( captureSlot ( Parent:BodySlots , Origin:Place ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--inherited_source)]
   // KRS starstream-typecheck/src/capture.rs: local_source
-  rule captureFrom ( # localPlace ( Site:Int ) , Ty:TypeRef , Types:Substitution , Parent:BodySlots ) => # captureLocal ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--local_source)]
+  rule captureFrom ( # localPlace ( Site:Int ) , Ty:TypeRef , false , Types:Substitution , Parent:BodySlots ) => # captureLocal ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--local_source)]
+  // KRS starstream-typecheck/src/capture.rs: mutable_local_source
+  rule captureFrom ( # localPlace ( Site:Int ) , Ty:TypeRef , true , Types:Substitution , Parent:BodySlots ) => # captureLocalPlace ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--mutable_local_source)]
+  // KRS starstream-typecheck/src/capture.rs: mutable_public_local_source
+  rule captureFrom ( # publicLocalPlace ( Site:Int ) , Ty:TypeRef , true , Types:Substitution , Parent:BodySlots ) => # captureLocalPlace ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--mutable_public_local_source)]
   // KRS starstream-typecheck/src/capture.rs: next_argument_ordinal
-  rule captureOrdinal ( ListItem(# captureUse ( Candidate:Place , _:TypeRef )) Rest:List , Origin:Place , Index:Int ) => captureOrdinal ( Rest:List , Origin:Place , Index:Int +Int #token("1","Int")::Int )
+  rule captureOrdinal ( ListItem(# captureUse ( Candidate:Place , _:TypeRef , _:Bool )) Rest:List , Origin:Place , Index:Int ) => captureOrdinal ( Rest:List , Origin:Place , Index:Int +Int #token("1","Int")::Int )
     requires notBool (Origin:Place ==K Candidate:Place) [label(starstream_typecheck--capture--next_argument_ordinal)]
   // KRS starstream-typecheck/src/capture.rs: no_capture_use
   rule noteCapture ( _:Place , _:TypeRef , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--capture--no_capture_use)]
@@ -4561,27 +4991,31 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/capture.rs: origin_in_parent
   rule forwardCapture ( _:Place , _:TypeRef , Layout:Map ) => Layout:Map [owise, label(starstream_typecheck--capture--origin_in_parent)]
   // KRS starstream-typecheck/src/capture.rs: origin_present
-  rule usesOrigin ( ListItem(# captureUse ( Candidate:Place , _:TypeRef )) _:List , Origin:Place ) => true
+  rule usesOrigin ( ListItem(# captureUse ( Candidate:Place , _:TypeRef , _:Bool )) _:List , Origin:Place ) => true
     requires Origin:Place ==K Candidate:Place [label(starstream_typecheck--capture--origin_present)]
   // KRS starstream-typecheck/src/capture.rs: own_argument_ordinal
-  rule captureOrdinal ( ListItem(# captureUse ( Candidate:Place , _:TypeRef )) _:List , Origin:Place , Index:Int ) => Index:Int
+  rule captureOrdinal ( ListItem(# captureUse ( Candidate:Place , _:TypeRef , _:Bool )) _:List , Origin:Place , Index:Int ) => Index:Int
     requires Origin:Place ==K Candidate:Place [label(starstream_typecheck--capture--own_argument_ordinal)]
   // KRS starstream-typecheck/src/capture.rs: public_argument_source
-  rule captureFrom ( # publicParameterPlace ( Slot:Int ) , Ty:TypeRef , Types:Substitution , _:BodySlots ) => # captureArgument ( Slot:Int , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--public_argument_source)]
+  rule captureFrom ( # publicParameterPlace ( Slot:Int ) , Ty:TypeRef , false , Types:Substitution , _:BodySlots ) => # captureArgument ( Slot:Int , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--public_argument_source)]
   // KRS starstream-typecheck/src/capture.rs: public_local_source
-  rule captureFrom ( # publicLocalPlace ( Site:Int ) , Ty:TypeRef , Types:Substitution , Parent:BodySlots ) => # captureLocal ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--public_local_source)]
+  rule captureFrom ( # publicLocalPlace ( Site:Int ) , Ty:TypeRef , false , Types:Substitution , Parent:BodySlots ) => # captureLocal ( localSlot ( Parent:BodySlots , Site:Int ) , asScalar ( resolved ( Ty:TypeRef , Types:Substitution ) ) ) [label(starstream_typecheck--capture--public_local_source)]
   // KRS starstream-typecheck/src/capture.rs: publish_handler_captures
   rule handlerCaptures ( # checkedBodySlots ( _:Map , _:Int , _:Int , Uses:List , _:Map ) , Types:Substitution , Parent:BodySlots ) => captureSources ( Uses:List , Types:Substitution , Parent:BodySlots ) [label(starstream_typecheck--capture--publish_handler_captures)]
   // KRS starstream-typecheck/src/capture.rs: publish_next_use
-  rule captureSources ( ListItem(# captureUse ( Origin:Place , Ty:TypeRef )) Rest:List , Types:Substitution , Parent:BodySlots ) => ListItem(captureFrom ( Origin:Place , Ty:TypeRef , Types:Substitution , Parent:BodySlots )) captureSources ( Rest:List , Types:Substitution , Parent:BodySlots ) [label(starstream_typecheck--capture--publish_next_use)]
+  rule captureSources ( ListItem(# captureUse ( Origin:Place , Ty:TypeRef , Mutable:Bool )) Rest:List , Types:Substitution , Parent:BodySlots ) => ListItem(captureFrom ( Origin:Place , Ty:TypeRef , Mutable:Bool , Types:Substitution , Parent:BodySlots )) captureSources ( Rest:List , Types:Substitution , Parent:BodySlots ) [label(starstream_typecheck--capture--publish_next_use)]
   // KRS starstream-typecheck/src/capture.rs: RecordCapture
-  rule recordCapture ( Site:Int , Origin:Place , Ty:TypeRef , Layout:Map ) => recordHere ( Site:Int , Origin:Place , Ty:TypeRef , forwardCapture ( Origin:Place , Ty:TypeRef , Layout:Map ) ) [label(starstream_typecheck--capture--record_capture)]
+  rule recordCapture ( Site:Int , Origin:Place , Ty:TypeRef , Mutable:Bool , Layout:Map ) => recordHere ( Site:Int , Origin:Place , Ty:TypeRef , Mutable:Bool , forwardCapture ( Origin:Place , Ty:TypeRef , Layout:Map ) ) [label(starstream_typecheck--capture--record_capture)]
   // KRS starstream-typecheck/src/capture.rs: RecordHere
-  rule recordHere ( Site:Int , Origin:Place , Ty:TypeRef , Layout:Map ) => Layout:Map [ Site:Int <- appendCapture ( captureUses ( Layout:Map , Site:Int ) , Origin:Place , Ty:TypeRef ) ] [label(starstream_typecheck--capture--record_here)]
+  rule recordHere ( Site:Int , Origin:Place , Ty:TypeRef , Mutable:Bool , Layout:Map ) => Layout:Map [ Site:Int <- appendCapture ( captureUses ( Layout:Map , Site:Int ) , Origin:Place , Ty:TypeRef , Mutable:Bool ) ] [label(starstream_typecheck--capture--record_here)]
   // KRS starstream-typecheck/src/capture.rs: same_handler
   rule captureSlot ( # checkedBodySlots ( _:Map , Site:Int , Parameters:Int , Uses:List , _:Map ) , # captureAt ( Site:Int , Origin:Place ) ) => captureOrdinal ( Uses:List , Origin:Place , Parameters:Int ) [label(starstream_typecheck--capture--same_handler)]
+  // KRS starstream-typecheck/src/capture.rs: same_mutable_handler
+  rule captureSlot ( # checkedBodySlots ( _:Map , Site:Int , Parameters:Int , Uses:List , _:Map ) , # captureMutableAt ( Site:Int , Origin:Place ) ) => captureOrdinal ( Uses:List , Origin:Place , Parameters:Int ) [label(starstream_typecheck--capture--same_mutable_handler)]
   // KRS starstream-typecheck/src/capture.rs: used_capture
-  rule noteCapture ( # captureAt ( Site:Int , Origin:Place ) , Ty:TypeRef , # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , Layout:Map ) ) ) => # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , recordCapture ( Site:Int , Origin:Place , Ty:TypeRef , Layout:Map ) ) ) [label(starstream_typecheck--capture--used_capture)]
+  rule noteCapture ( # captureAt ( Site:Int , Origin:Place ) , Ty:TypeRef , # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , Layout:Map ) ) ) => # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , recordCapture ( Site:Int , Origin:Place , Ty:TypeRef , false , Layout:Map ) ) ) [label(starstream_typecheck--capture--used_capture)]
+  // KRS starstream-typecheck/src/capture.rs: used_mutable_capture
+  rule noteCapture ( # captureMutableAt ( Site:Int , Origin:Place ) , Ty:TypeRef , # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , Layout:Map ) ) ) => # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , recordCapture ( Site:Int , Origin:Place , Ty:TypeRef , true , Layout:Map ) ) ) [label(starstream_typecheck--capture--used_mutable_capture)]
   // KRS starstream-typecheck/src/control.rs: abi_branch
   rule planConditionalBody ( if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock Rest:ElseBranches , Result:BodyDestination , Visible:Map , Id:Int ) => applyControlResult ( Result:BodyDestination , # planBranch ( probeAbi ( Name:SourceIdentifier , Abi:SourceIdentifier , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( bracedContents ( Yes:BracedBlock ) , inferBranchDestination ( Result:BodyDestination ) , # scope ( narrowAbiScope ( Name:SourceIdentifier , Abi:SourceIdentifier , Visible:Map , Id:Int ) , .Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , planElse ( Rest:ElseBranches , inferBranchDestination ( Result:BodyDestination ) , Visible:Map , child ( Id:Int , #token("3","Int")::Int ) ) ) ) [label(starstream_typecheck--control--abi_branch)]
   // KRS starstream-typecheck/src/control.rs: abi_branch_value
@@ -4609,17 +5043,17 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: after_loop
   rule diverges ( # planWhile ( _:Plan , _:Plan , Next:Plan ) ) => diverges ( Next:Plan ) [label(starstream_typecheck--control--after_loop)]
   // KRS starstream-typecheck/src/control.rs: after_loop_tail
-  rule blockResult ( # planWhile ( _:Plan , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--after_loop_tail)]
+  rule blockTail ( # planWhile ( _:Plan , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--after_loop_tail)]
   // KRS starstream-typecheck/src/control.rs: after_pattern_check
   rule diverges ( # checkBindingType ( _:TypeRef , _:TypeRef , Next:Plan ) ) => diverges ( Next:Plan ) [label(starstream_typecheck--control--after_pattern_check)]
   // KRS starstream-typecheck/src/control.rs: after_return
-  rule blockResult ( # planCheckRemainder ( _:Plan , Rest:Plan ) ) => blockResult ( Rest:Plan ) [label(starstream_typecheck--control--after_return)]
+  rule blockTail ( # planCheckRemainder ( _:Plan , Rest:Plan ) ) => blockTail ( Rest:Plan ) [label(starstream_typecheck--control--after_return)]
   // KRS starstream-typecheck/src/control.rs: after_storage_write
   rule diverges ( # planStorageWrite ( _:String , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => diverges ( Next:Plan ) [label(starstream_typecheck--control--after_storage_write)]
   // KRS starstream-typecheck/src/control.rs: after_try
   rule diverges ( # planTryWith ( Subject:Plan , _:List , Next:Plan ) ) => diverges ( Subject:Plan ) orElseBool diverges ( Next:Plan ) [label(starstream_typecheck--control--after_try)]
   // KRS starstream-typecheck/src/control.rs: after_try_tail
-  rule blockResult ( # planTryWith ( _:Plan , _:List , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--after_try_tail)]
+  rule blockTail ( # planTryWith ( _:Plan , _:List , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--after_try_tail)]
   // KRS starstream-typecheck/src/control.rs: after_variant_binding
   rule diverges ( # planVariantBinding ( _:TypeRef , _:Plan , Success:ArmPlan ) ) => armsDiverge ( Success:ArmPlan ) [label(starstream_typecheck--control--after_variant_binding)]
   // KRS starstream-typecheck/src/control.rs: after_variant_let_else
@@ -4627,7 +5061,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: after_write
   rule diverges ( # planWrite ( _:Int , _:Bool , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => diverges ( Next:Plan ) [label(starstream_typecheck--control--after_write)]
   // KRS starstream-typecheck/src/control.rs: after_yield_tail
-  rule blockResult ( # planYield ( _:List , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--after_yield_tail)]
+  rule blockTail ( # planYield ( _:List , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--after_yield_tail)]
   // KRS starstream-typecheck/src/control.rs: all_arms_exit
   rule diverges ( # planMatch ( _:Int , _:TypeRef , _:Plan , Arms:ArmPlan ) ) => armsDiverge ( Arms:ArmPlan ) [label(starstream_typecheck--control--all_arms_exit)]
   // KRS starstream-typecheck/src/control.rs: all_catch_all_arms_exit
@@ -4648,13 +5082,25 @@ module STARSTREAM-TYPECHECK
   rule diverges ( # planReturn ( _:ValueType , _:Plan ) ) => true [label(starstream_typecheck--control--always_returns)]
   // KRS starstream-typecheck/src/control.rs: always_traps
   rule diverges ( # plannedErrorExpression ) => true [label(starstream_typecheck--control--always_traps)]
+  // KRS starstream-typecheck/src/control.rs: annotated_anonymous_product
+  rule planAnnotatedPattern ( Pattern:TuplePattern , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--control--annotated_anonymous_product)]
+  // KRS starstream-typecheck/src/control.rs: annotated_empty_record
+  rule planAnnotatedPattern ( ( Name:ScopedName { } #as Pattern:StructuredBindingPattern ) , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planAnnotatedRecordPattern ( Name:ScopedName , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , requirePublic ( patternPublic ( Context:ProductPatternContext ) , # planAnnotatedInitializer ( planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) ) ) , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--control--annotated_empty_record)]
+  // KRS starstream-typecheck/src/control.rs: annotated_record_fields
+  rule planAnnotatedPattern ( ( Name:ScopedName { _:PatternFields } #as Pattern:StructuredBindingPattern ) , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planAnnotatedRecordPattern ( Name:ScopedName , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , requirePublic ( patternPublic ( Context:ProductPatternContext ) , # planAnnotatedInitializer ( planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) ) ) , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--control--annotated_record_fields)]
+  // KRS starstream-typecheck/src/control.rs: annotated_variant_fields
+  rule planAnnotatedPattern ( Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantBinding ( Ty:TypeRef , requirePublic ( patternPublic ( Context:ProductPatternContext ) , # planAnnotatedInitializer ( planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) ) ) , planVariantContinuation ( Pattern:StructuredBindingPattern , Next:Body , Ty:TypeRef , Destination:BodyDestination , Scope:Scope , Context:ProductPatternContext , child ( Id:Int , #token("2","Int")::Int ) ) ) [owise, label(starstream_typecheck--control--annotated_variant_fields)]
   // KRS starstream-typecheck/src/control.rs: arm_body
   rule planArm ( Pat:ScalarPattern => Body:BracedBlock , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planPattern ( Pat:ScalarPattern , Body:BracedBlock , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--arm_body)]
   // KRS starstream-typecheck/src/control.rs: bind_subject
   rule planPattern ( Name:SourceIdentifier , Body:Body , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => # armCatchAll ( planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , .Set ) , Id:Int ) , Rest:ArmPlan )
     requires notBool (identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String) [label(starstream_typecheck--control--bind_subject)]
+  // KRS starstream-typecheck/src/control.rs: binding_handles_failure
+  rule checkBindingCoverage ( false , _:TypeRef , _:ArmPlan , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--binding_handles_failure)]
   // KRS starstream-typecheck/src/control.rs: binding_tail
-  rule blockResult ( # planBinding ( _:SourceIdentifier , _:Int , _:TypeRef , _:Bool , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--binding_tail)]
+  rule blockTail ( # planBinding ( _:SourceIdentifier , _:Int , _:TypeRef , _:Bool , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--binding_tail)]
+  // KRS starstream-typecheck/src/control.rs: BlockResult
+  rule blockResult ( Plan:Plan ) => tailResult ( blockTail ( Plan:Plan ) ) [label(starstream_typecheck--control--block_result)]
   // KRS starstream-typecheck/src/control.rs: boolean_pattern
   rule planPatternLiteral ( Value:Bool , Ty:TypeRef ) => # planBool ( Value:Bool , Ty:TypeRef ) [label(starstream_typecheck--control--boolean_pattern)]
   // KRS starstream-typecheck/src/control.rs: both_branches_exit
@@ -4664,9 +5110,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: braced_statements
   rule bracedContents ( { Body:Body } ) => Body:Body [label(starstream_typecheck--control--braced_statements)]
   // KRS starstream-typecheck/src/control.rs: branch_tail
-  rule blockResult ( # planBranch ( _:Plan , Yes:Plan , _:Plan ) ) => blockResult ( Yes:Plan ) [label(starstream_typecheck--control--branch_tail)]
+  rule tailResult ( # planBranch ( _:Plan , Yes:Plan , _:Plan ) ) => blockResult ( Yes:Plan ) [label(starstream_typecheck--control--branch_tail)]
   // KRS starstream-typecheck/src/control.rs: capture_write_tail
-  rule blockResult ( # planCapturedWrite ( _:Place , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--capture_write_tail)]
+  rule blockTail ( # planCapturedWrite ( _:Place , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--capture_write_tail)]
   // KRS starstream-typecheck/src/control.rs: check_catch_all
   rule collectArms ( # armCatchAll ( Body:Plan , Rest:ArmPlan ) , First:TypeRef , Solution:Solution ) => collectArms ( Rest:ArmPlan , First:TypeRef , collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) ) [label(starstream_typecheck--control--check_catch_all)]
   // KRS starstream-typecheck/src/control.rs: check_exiting_fallback
@@ -4675,6 +5121,8 @@ module STARSTREAM-TYPECHECK
   rule checkFallback ( Fallback:Plan , Solution:Solution ) => requireExit ( diverges ( Fallback:Plan ) , collect ( Fallback:Plan , Solution:Solution ) ) [label(starstream_typecheck--control--check_fallback)]
   // KRS starstream-typecheck/src/control.rs: check_literal_arm
   rule collectArms ( # armLiteral ( Literal:Plan , Body:Plan , Rest:ArmPlan ) , First:TypeRef , Solution:Solution ) => collectArms ( Rest:ArmPlan , First:TypeRef , collectArmResult ( Body:Plan , First:TypeRef , collect ( Literal:Plan , Solution:Solution ) ) ) [label(starstream_typecheck--control--check_literal_arm)]
+  // KRS starstream-typecheck/src/control.rs: CheckMatchCoverage
+  rule checkMatchCoverage ( Subject:TypeRef , Arms:ArmPlan , Solution:Solution ) => checkPatternCoverage ( Subject:TypeRef , Arms:ArmPlan , #token("\"non-exhaustive-match\"","String")::String , Solution:Solution ) [label(starstream_typecheck--control--check_match_coverage)]
   // KRS starstream-typecheck/src/control.rs: check_product_arm
   rule collectArms ( # armProduct ( _:ProductTests , Body:Plan , Rest:ArmPlan ) , First:TypeRef , Solution:Solution ) => collectArms ( Rest:ArmPlan , First:TypeRef , collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) ) [label(starstream_typecheck--control--check_product_arm)]
   // KRS starstream-typecheck/src/control.rs: check_variant_arm
@@ -4686,16 +5134,16 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: CollectArmResult
   rule collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) => joinControlTypes ( First:TypeRef , blockResult ( Body:Plan ) , # matchArmTypeMismatch , collect ( Body:Plan , Solution:Solution ) ) [label(starstream_typecheck--control--collect_arm_result)]
   // KRS starstream-typecheck/src/control.rs: contextual_control_tail
-  rule blockResult ( # planControlResult ( Body:Plan , _:ValueType , _:String ) ) => blockResult ( Body:Plan ) [label(starstream_typecheck--control--contextual_control_tail)]
+  rule blockTail ( # planControlResult ( Body:Plan , _:ValueType , _:String ) ) => blockTail ( Body:Plan ) [label(starstream_typecheck--control--contextual_control_tail)]
   // KRS starstream-typecheck/src/control.rs: control_result_exit
   rule diverges ( # planControlResult ( Body:Plan , _:ValueType , _:String ) ) => diverges ( Body:Plan ) [label(starstream_typecheck--control--control_result_exit)]
   // KRS starstream-typecheck/src/control.rs: decimal_pattern
   rule planPatternLiteral ( Value:Int , Ty:TypeRef ) => # planNumber ( Value:Int , Ty:TypeRef )
     requires Value:Int >=Int #token("0","Int")::Int [label(starstream_typecheck--control--decimal_pattern)]
   // KRS starstream-typecheck/src/control.rs: discard_tail
-  rule blockResult ( # planDiscard ( _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--discard_tail)]
+  rule blockTail ( # planDiscard ( _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--discard_tail)]
   // KRS starstream-typecheck/src/control.rs: earlier_arm_error
-  rule checkMatchCoverage ( _:TypeRef , _:ArmPlan , ( # typeError ( _:CheckProblem , _:CheckProgress ) #as Solution:Solution ) ) => Solution:Solution [label(starstream_typecheck--control--earlier_arm_error)]
+  rule checkPatternCoverage ( _:TypeRef , _:ArmPlan , _:String , ( # typeError ( _:CheckProblem , _:CheckProgress ) #as Solution:Solution ) ) => Solution:Solution [label(starstream_typecheck--control--earlier_arm_error)]
   // KRS starstream-typecheck/src/control.rs: else_block
   rule planElse ( else Body:BracedBlock , Ty:BodyDestination , Visible:Map , Id:Int ) => planBody ( bracedContents ( Body:BracedBlock ) , Ty:BodyDestination , # scope ( Visible:Map , .Set ) , Id:Int ) [label(starstream_typecheck--control--else_block)]
   // KRS starstream-typecheck/src/control.rs: else_if
@@ -4707,15 +5155,15 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: empty_match_result
   rule firstArmResult ( # endArms ) => # fixed ( unitType ) [label(starstream_typecheck--control--empty_match_result)]
   // KRS starstream-typecheck/src/control.rs: empty_named_variant_arm
-  rule planPattern ( ( Name:ScopedName { } #as Pattern:StructuredBindingPattern ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planNamedVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Body:Body , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--empty_named_variant_arm)]
+  rule planPattern ( ( Name:ScopedName { } #as Pattern:StructuredBindingPattern ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planNamedVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , # productMatchPattern , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--empty_named_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: empty_tuple_variant_arm
-  rule planPattern ( Name:ScopedName ( ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , .List , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--empty_tuple_variant_arm)]
+  rule planPattern ( Name:ScopedName ( ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , .List , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , # productMatchPattern , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--empty_tuple_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: empty_variant_continuation
-  rule planVariantContinuation ( Name:ScopedName ( ) , Next:Body , Subject:TypeRef , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , .List , Next:Body , Subject:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , # endArms ) [label(starstream_typecheck--control--empty_variant_continuation)]
+  rule planVariantContinuation ( Name:ScopedName ( ) , Next:Body , Subject:TypeRef , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Context:ProductPatternContext , Id:Int ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , .List , Next:Body , Subject:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , # endArms ) [label(starstream_typecheck--control--empty_variant_continuation)]
   // KRS starstream-typecheck/src/control.rs: enum_domain_covered
-  rule checkEnumArms ( # endArms , .List , _:Int , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--enum_domain_covered)]
+  rule checkEnumArms ( # endArms , .List , _:Int , _:String , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--enum_domain_covered)]
   // KRS starstream-typecheck/src/control.rs: enum_domain_missing
-  rule checkEnumArms ( # endArms , ListItem(_:PatternRegion) _Rest:List , _:Int , Solution:Solution ) => withError ( Solution:Solution , #token("\"non-exhaustive-match\"","String")::String ) [label(starstream_typecheck--control--enum_domain_missing)]
+  rule checkEnumArms ( # endArms , ListItem(_:PatternRegion) _Rest:List , _:Int , Missing:String , Solution:Solution ) => withError ( Solution:Solution , Missing:String ) [label(starstream_typecheck--control--enum_domain_missing)]
   // KRS starstream-typecheck/src/control.rs: expression_branch
   rule planBranchValue ( Value:SourceExpr , Result:TypeRef , Visible:ValueScope , Id:Int ) => planValue ( Value:SourceExpr , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--expression_branch)]
   // KRS starstream-typecheck/src/control.rs: fallback_cases
@@ -4723,23 +5171,21 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: final_else_value
   rule planElseValue ( else Body:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) => planBranchValue ( bracedContents ( Body:BracedBlock ) , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--final_else_value)]
   // KRS starstream-typecheck/src/control.rs: followed_branch_tail
-  rule blockResult ( # planBranchThen ( _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--followed_branch_tail)]
+  rule blockTail ( # planBranchThen ( _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--followed_branch_tail)]
   // KRS starstream-typecheck/src/control.rs: followed_branches
   rule diverges ( # planBranchThen ( Branch:Plan , Next:Plan ) ) => diverges ( Branch:Plan ) orElseBool diverges ( Next:Plan ) [label(starstream_typecheck--control--followed_branches)]
   // KRS starstream-typecheck/src/control.rs: grouped_subject
   rule emptyMatchWithSubject ( Id:Int , # planGroup ( Subject:Plan ) ) => emptyMatchWithSubject ( Id:Int , Subject:Plan ) [label(starstream_typecheck--control--grouped_subject)]
   // KRS starstream-typecheck/src/control.rs: handler_value_tail
-  rule blockResult ( # planHandlerTail ( Ty:ValueType , _:Plan ) ) => # fixed ( Ty:ValueType ) [label(starstream_typecheck--control--handler_value_tail)]
-  // KRS starstream-typecheck/src/control.rs: has_fallback
-  rule requireIrrefutableVariant ( false , _:TypeRef , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--has_fallback)]
+  rule tailResult ( # planHandlerTail ( Ty:ValueType , _:Plan ) ) => # fixed ( Ty:ValueType ) [label(starstream_typecheck--control--handler_value_tail)]
   // KRS starstream-typecheck/src/control.rs: has_fallthrough
   rule diverges ( _:Plan ) => false [owise, label(starstream_typecheck--control--has_fallthrough)]
   // KRS starstream-typecheck/src/control.rs: inferred_branch_tail
-  rule blockResult ( # planInferredBranchTail ( Ty:TypeRef , _:Plan ) ) => Ty:TypeRef [label(starstream_typecheck--control--inferred_branch_tail)]
+  rule tailResult ( # planInferredBranchTail ( Ty:TypeRef , _:Plan ) ) => Ty:TypeRef [label(starstream_typecheck--control--inferred_branch_tail)]
   // KRS starstream-typecheck/src/control.rs: inferred_tail
-  rule blockResult ( # planUnusedTail ( Ty:TypeRef , _:Plan ) ) => Ty:TypeRef [label(starstream_typecheck--control--inferred_tail)]
+  rule tailResult ( # planUnusedTail ( Ty:TypeRef , _:Plan ) ) => Ty:TypeRef [label(starstream_typecheck--control--inferred_tail)]
   // KRS starstream-typecheck/src/control.rs: initialized_local_tail
-  rule blockResult ( # planInitialize ( _:Int , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--initialized_local_tail)]
+  rule blockTail ( # planInitialize ( _:Int , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--initialized_local_tail)]
   // KRS starstream-typecheck/src/control.rs: invalid_arm_result
   rule firstArmResult ( # invalidMatchArm ( _:String ) ) => # fixed ( unitType ) [label(starstream_typecheck--control--invalid_arm_result)]
   // KRS starstream-typecheck/src/control.rs: invalid_variant_arm
@@ -4749,62 +5195,64 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: last_arm
   rule planArms ( Arm:MatchArm , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int ) => planArm ( Arm:MatchArm , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) , # endArms ) [label(starstream_typecheck--control--last_arm)]
   // KRS starstream-typecheck/src/control.rs: let_else_tail
-  rule blockResult ( # planLetElse ( _:Plan , _:Plan , Next:Plan , _:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--let_else_tail)]
+  rule blockTail ( # planLetElse ( _:Plan , _:Plan , Next:Plan , _:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--let_else_tail)]
   // KRS starstream-typecheck/src/control.rs: literal_arm_result
   rule firstArmResult ( # armLiteral ( _:Plan , Body:Plan , _:ArmPlan ) ) => blockResult ( Body:Plan ) [label(starstream_typecheck--control--literal_arm_result)]
   // KRS starstream-typecheck/src/control.rs: literal_let_else
-  rule planLetElse ( Pattern:ScalarLiteral , Ty:TypeRef , Value:SourceExpr , Fallback:Body , Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planLetElse ( planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planPatternLiteral ( Pattern:ScalarLiteral , Ty:TypeRef ) , planBody ( Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( Fallback:Body , discardDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--control--literal_let_else)]
+  rule planLetElse ( Pattern:ScalarLiteral , Ty:TypeRef , Value:SourceExpr , Fallback:BracedBlock , Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planLetElse ( planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planPatternLiteral ( Pattern:ScalarLiteral , Ty:TypeRef ) , planBody ( Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( bracedContents ( Fallback:BracedBlock ) , discardDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--control--literal_let_else)]
   // KRS starstream-typecheck/src/control.rs: literal_pattern
   rule planPattern ( Pat:ScalarLiteral , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => # armLiteral ( planPatternLiteral ( Pat:ScalarLiteral , Ty:TypeRef ) , planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map , .Set ) , Id:Int ) , Rest:ArmPlan ) [label(starstream_typecheck--control--literal_pattern)]
   // KRS starstream-typecheck/src/control.rs: match_tail
-  rule blockResult ( # planMatch ( _:Int , _:TypeRef , _:Plan , Arms:ArmPlan ) ) => firstArmResult ( Arms:ArmPlan ) [label(starstream_typecheck--control--match_tail)]
+  rule tailResult ( # planMatch ( _:Int , _:TypeRef , _:Plan , Arms:ArmPlan ) ) => firstArmResult ( Arms:ArmPlan ) [label(starstream_typecheck--control--match_tail)]
   // KRS starstream-typecheck/src/control.rs: match_then_continue
-  rule collectVariantBinding ( # armVariant ( Subject:TypeRef , Expected:TypeRef , _:Int , _:List , Next:Plan , _:ArmPlan ) , Irrefutable:Bool , Solution:Solution ) => collect ( Next:Plan , requireIrrefutableVariant ( Irrefutable:Bool , Expected:TypeRef , classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , #token("\"enum-scrutinee-mismatch\"","String")::String ) ) ) [label(starstream_typecheck--control--match_then_continue)]
+  rule collectVariantBinding ( ( # armVariant ( Subject:TypeRef , Expected:TypeRef , _:Int , _:List , Next:Plan , _:ArmPlan ) #as Arm:ArmPlan ) , Irrefutable:Bool , Solution:Solution ) => collect ( Next:Plan , checkBindingCoverage ( Irrefutable:Bool , Subject:TypeRef , Arm:ArmPlan , classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , #token("\"enum-scrutinee-mismatch\"","String")::String ) ) ) [label(starstream_typecheck--control--match_then_continue)]
   // KRS starstream-typecheck/src/control.rs: matched_scrutinee
-  rule checkMatchCoverage ( Subject:TypeRef , Arms:ArmPlan , ( # solved ( # substitution ( Bindings:Map , _:Set ) , _:CheckProgress ) #as Solution:Solution ) ) => checkEnumCoverage ( walk ( Subject:TypeRef , Bindings:Map ) , Arms:ArmPlan , Solution:Solution ) [label(starstream_typecheck--control--matched_scrutinee)]
+  rule checkPatternCoverage ( Subject:TypeRef , Arms:ArmPlan , Missing:String , ( # solved ( # substitution ( Bindings:Map , _:Set ) , _:CheckProgress ) #as Solution:Solution ) ) => checkEnumCoverage ( walk ( Subject:TypeRef , Bindings:Map ) , Arms:ArmPlan , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--matched_scrutinee)]
   // KRS starstream-typecheck/src/control.rs: meaningful_arm
-  rule coverEnumArm ( # patternRemaining ( true , Regions:List ) , Rest:ArmPlan , Variants:Int , Solution:Solution ) => checkEnumArms ( Rest:ArmPlan , Regions:List , Variants:Int , Solution:Solution ) [label(starstream_typecheck--control--meaningful_arm)]
+  rule coverEnumArm ( # patternRemaining ( true , Regions:List ) , Rest:ArmPlan , Variants:Int , Missing:String , Solution:Solution ) => checkEnumArms ( Rest:ArmPlan , Regions:List , Variants:Int , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--meaningful_arm)]
   // KRS starstream-typecheck/src/control.rs: missing_else_value
   rule planConditionalExpression ( if ( Condition:SourceExpr ) Yes:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) => # planJoinValues ( planValue ( Condition:SourceExpr , # fixed ( bool ) , Visible:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , planBranchValue ( bracedContents ( Yes:BracedBlock ) , # inferred ( child ( Id:Int , #token("2","Int")::Int ) ) , Visible:ValueScope , child ( Id:Int , #token("2","Int")::Int ) ) , # planUnit ( # fixed ( unitType ) ) , # inferred ( child ( Id:Int , #token("2","Int")::Int ) ) , # fixed ( unitType ) , Result:TypeRef , #token("\"value-in-if-without-else\"","String")::String ) [label(starstream_typecheck--control--missing_else_value)]
   // KRS starstream-typecheck/src/control.rs: more_arms
   rule planArms ( Arm:MatchArm , Rest:MatchArms , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int ) => planArm ( Arm:MatchArm , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) , planArms ( Rest:MatchArms , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--control--more_arms)]
   // KRS starstream-typecheck/src/control.rs: named_variant_arm
-  rule planPattern ( ( Name:ScopedName { _:PatternFields } #as Pattern:StructuredBindingPattern ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planNamedVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Body:Body , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--named_variant_arm)]
+  rule planPattern ( ( Name:ScopedName { _:PatternFields } #as Pattern:StructuredBindingPattern ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planNamedVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , # productMatchPattern , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--named_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: nested_abi_else_value
   rule planElseValue ( else if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock Rest:ElseBranches , Result:TypeRef , Visible:ValueScope , Id:Int ) => planConditionalExpression ( if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock Rest:ElseBranches , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--nested_abi_else_value)]
   // KRS starstream-typecheck/src/control.rs: nested_abi_else_value_without_else
   rule planElseValue ( else if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) => planConditionalExpression ( if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--nested_abi_else_value_without_else)]
-  // KRS starstream-typecheck/src/control.rs: nested_binding_pending
-  rule flatVariantBinding ( # armVariant ( _:TypeRef , _:TypeRef , _:Int , Bindings:List , _:Plan , _:ArmPlan ) ) => # unsupportedMatchArm
-    requires hasNestedField ( Bindings:List ) [label(starstream_typecheck--control--nested_binding_pending)]
   // KRS starstream-typecheck/src/control.rs: nested_else_value
   rule planElseValue ( else if ( Condition:SourceExpr ) Yes:BracedBlock Rest:ElseBranches , Result:TypeRef , Visible:ValueScope , Id:Int ) => planConditionalExpression ( if ( Condition:SourceExpr ) Yes:BracedBlock Rest:ElseBranches , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--nested_else_value)]
   // KRS starstream-typecheck/src/control.rs: nested_else_value_without_else
   rule planElseValue ( else if ( Condition:SourceExpr ) Yes:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) => planConditionalExpression ( if ( Condition:SourceExpr ) Yes:BracedBlock , Result:TypeRef , Visible:ValueScope , Id:Int ) [label(starstream_typecheck--control--nested_else_value_without_else)]
   // KRS starstream-typecheck/src/control.rs: optional_branch_tail
-  rule blockResult ( # planBranchWithoutElse ( _:Plan , _:Plan , Fallback:Plan ) ) => blockResult ( Fallback:Plan ) [label(starstream_typecheck--control--optional_branch_tail)]
+  rule tailResult ( # planBranchWithoutElse ( _:Plan , _:Plan , Fallback:Plan ) ) => blockResult ( Fallback:Plan ) [label(starstream_typecheck--control--optional_branch_tail)]
+  // KRS starstream-typecheck/src/control.rs: ordinary_binding_covers_subject
+  rule checkBindingCoverage ( true , Subject:TypeRef , Arm:ArmPlan , Solution:Solution ) => checkPatternCoverage ( Subject:TypeRef , Arm:ArmPlan , #token("\"refutable-let-pattern\"","String")::String , Solution:Solution ) [label(starstream_typecheck--control--ordinary_binding_covers_subject)]
   // KRS starstream-typecheck/src/control.rs: ordinary_enum
-  rule checkEnumCoverage ( # fixed ( # enumShape ( Variants:List ) ) , Arms:ArmPlan , Solution:Solution ) => checkEnumArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , size(Variants:List) , Solution:Solution ) [label(starstream_typecheck--control--ordinary_enum)]
+  rule checkEnumCoverage ( # fixed ( # enumShape ( _:EnumRepresentation , Variants:List ) ) , Arms:ArmPlan , Missing:String , Solution:Solution ) => checkEnumArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , size(Variants:List) , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--ordinary_enum)]
+  // KRS starstream-typecheck/src/control.rs: ordinary_record_binding
+  rule planAnnotatedRecordPattern ( Name:ScopedName , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , Value:Plan , Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planRecordBinding ( recordPatternType ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , Value:Plan , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [owise, label(starstream_typecheck--control--ordinary_record_binding)]
   // KRS starstream-typecheck/src/control.rs: other_subject
-  rule checkEnumCoverage ( _:TypeRef , _:ArmPlan , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--control--other_subject)]
+  rule checkEnumCoverage ( _:TypeRef , _:ArmPlan , _:String , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--control--other_subject)]
   // KRS starstream-typecheck/src/control.rs: pattern_check_tail
-  rule blockResult ( # checkBindingType ( _:TypeRef , _:TypeRef , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--pattern_check_tail)]
+  rule blockTail ( # checkBindingType ( _:TypeRef , _:TypeRef , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--pattern_check_tail)]
   // KRS starstream-typecheck/src/control.rs: PlanConditional
   rule planConditional ( Condition:SourceExpr , Yes:BracedBlock , Rest:ElseBranches , Result:BodyDestination , Visible:Map , Id:Int ) => applyControlResult ( Result:BodyDestination , # planBranch ( planValue ( Condition:SourceExpr , # fixed ( bool ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( bracedContents ( Yes:BracedBlock ) , inferBranchDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , planElse ( Rest:ElseBranches , inferBranchDestination ( Result:BodyDestination ) , Visible:Map , child ( Id:Int , #token("3","Int")::Int ) ) ) ) [label(starstream_typecheck--control--plan_conditional)]
   // KRS starstream-typecheck/src/control.rs: PlanEmptyMatch
   rule planEmptyMatch ( Subject:SourceExpr , Visible:ValueScope , Id:Int ) => emptyMatchWithSubject ( Id:Int , planValue ( Subject:SourceExpr , # inferred ( Id:Int ) , Visible:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--control--plan_empty_match)]
   // KRS starstream-typecheck/src/control.rs: positional_variant
-  rule planVariantLetElse ( ( _:ScopedName ( _:PatternArguments ) #as Pattern:StructuredBindingPattern ) , Value:SourceExpr , Fallback:Body , Next:Body , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantLetElse ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planVariantContinuation ( Pattern:StructuredBindingPattern , Next:Body , # inferred ( Id:Int ) , Result:BodyDestination , Scope:Scope , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( Fallback:Body , discardDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--control--positional_variant)]
+  rule planVariantLetElse ( ( _:ScopedName ( _:PatternArguments ) #as Pattern:StructuredBindingPattern ) , Value:SourceExpr , Fallback:BracedBlock , Next:Body , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantLetElse ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planVariantContinuation ( Pattern:StructuredBindingPattern , Next:Body , # inferred ( Id:Int ) , Result:BodyDestination , Scope:Scope , # productLetPattern ( false , false ) , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( bracedContents ( Fallback:BracedBlock ) , discardDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--control--positional_variant)]
   // KRS starstream-typecheck/src/control.rs: positional_variant_continuation
-  rule planVariantContinuation ( Name:ScopedName ( Fields:PatternArguments ) , Next:Body , Subject:TypeRef , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => flatVariantBinding ( planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , tuplePatternFields ( Fields:PatternArguments ) , Next:Body , Subject:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , # endArms ) ) [label(starstream_typecheck--control--positional_variant_continuation)]
+  rule planVariantContinuation ( Name:ScopedName ( Fields:PatternArguments ) , Next:Body , Subject:TypeRef , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Context:ProductPatternContext , Id:Int ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , tuplePatternFields ( Fields:PatternArguments ) , Next:Body , Subject:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , # endArms ) [label(starstream_typecheck--control--positional_variant_continuation)]
   // KRS starstream-typecheck/src/control.rs: prelude_enum
-  rule checkEnumCoverage ( # preludeEnum ( _:PreludeEnum , _:TypeRefs ) , Arms:ArmPlan , Solution:Solution ) => checkEnumArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , #token("2","Int")::Int , Solution:Solution ) [label(starstream_typecheck--control--prelude_enum)]
+  rule checkEnumCoverage ( # preludeEnum ( _:PreludeEnum , _:TypeRefs ) , Arms:ArmPlan , Missing:String , Solution:Solution ) => checkEnumArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , #token("2","Int")::Int , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--prelude_enum)]
   // KRS starstream-typecheck/src/control.rs: product_arm_result
   rule firstArmResult ( # armProduct ( _:ProductTests , Body:Plan , _:ArmPlan ) ) => blockResult ( Body:Plan ) [label(starstream_typecheck--control--product_arm_result)]
   // KRS starstream-typecheck/src/control.rs: radix_pattern
   rule planPatternLiteral ( Token:RadixInteger , Ty:TypeRef ) => planRadix ( radixTokenText ( Token:RadixInteger ) , Ty:TypeRef ) [label(starstream_typecheck--control--radix_pattern)]
-  // KRS starstream-typecheck/src/control.rs: refutable_binding_needs_fallback
-  rule requireIrrefutableVariant ( true , _:TypeRef , Solution:Solution ) => withError ( Solution:Solution , #token("\"refutable-let-pattern\"","String")::String ) [owise, label(starstream_typecheck--control--refutable_binding_needs_fallback)]
+  // KRS starstream-typecheck/src/control.rs: record_variant_binding
+  rule planAnnotatedRecordPattern ( Owner:SourceIdentifier :: Member:ScopedName , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , Value:Plan , Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantBinding ( Ty:TypeRef , Value:Plan , planNamedVariantArm ( selectVariant ( Owner:SourceIdentifier :: Member:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Next:Body , Ty:TypeRef , Destination:BodyDestination , Scope:Scope , Context:ProductPatternContext , child ( Id:Int , #token("2","Int")::Int ) , # endArms ) )
+    requires # typeName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Visible:Map) andThenBool (notBool # namespaceName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Visible:Map)) [label(starstream_typecheck--control--record_variant_binding)]
   // KRS starstream-typecheck/src/control.rs: reject_fallthrough_fallback
   rule requireExit ( false , Solution:Solution ) => withError ( Solution:Solution , #token("\"let-else-fallthrough\"","String")::String ) [label(starstream_typecheck--control--reject_fallthrough_fallback)]
   // KRS starstream-typecheck/src/control.rs: rejected_tuple_bindings
@@ -4815,22 +5263,23 @@ module STARSTREAM-TYPECHECK
   rule planPattern ( _:ScalarPattern , _:Body , _:Int , _:TypeRef , _:BodyDestination , _:Map , _:Int , _:ArmPlan ) => # unsupportedMatchArm [owise, label(starstream_typecheck--control--remaining_pattern_forms)]
   // KRS starstream-typecheck/src/control.rs: returns_before_next
   rule diverges ( # planCheckRemainder ( _:Plan , _:Plan ) ) => true [label(starstream_typecheck--control--returns_before_next)]
+  // KRS starstream-typecheck/src/control.rs: scoped_branch
+  rule planBranchValue ( Body:Body , Result:TypeRef , Visible:ValueScope , Id:Int ) => planScopedValue ( Body:Body , Result:TypeRef , Visible:ValueScope , Id:Int ) [owise, label(starstream_typecheck--control--scoped_branch)]
   // KRS starstream-typecheck/src/control.rs: scoped_destructure
-  rule planDestructure ( Pattern:StructuredBindingPattern , Value:SourceExpr , Next:Body , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantBinding ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planVariantContinuation ( Pattern:StructuredBindingPattern , Next:Body , # inferred ( Id:Int ) , Result:BodyDestination , Scope:Scope , child ( Id:Int , #token("2","Int")::Int ) ) ) [owise, label(starstream_typecheck--control--scoped_destructure)]
+  rule planDestructure ( Pattern:StructuredBindingPattern , Value:SourceExpr , Next:Body , Result:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => # planVariantBinding ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planVariantContinuation ( Pattern:StructuredBindingPattern , Next:Body , # inferred ( Id:Int ) , Result:BodyDestination , Scope:Scope , # productLetPattern ( false , false ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [owise, label(starstream_typecheck--control--scoped_destructure)]
   // KRS starstream-typecheck/src/control.rs: signed_decimal_pattern
   rule planPatternLiteral ( Value:Int , _:TypeRef ) => # planError ( #token("\"negative-pattern\"","String")::String )
     requires Value:Int <Int #token("0","Int")::Int [label(starstream_typecheck--control--signed_decimal_pattern)]
-  // KRS starstream-typecheck/src/control.rs: single_variant_covers_type
-  rule requireIrrefutableVariant ( true , # fixed ( # enumShape ( Variants:List ) ) , Solution:Solution ) => Solution:Solution
-    requires size(Variants:List) ==Int #token("1","Int")::Int [label(starstream_typecheck--control--single_variant_covers_type)]
   // KRS starstream-typecheck/src/control.rs: skip_binding_field
   rule variantFieldTests ( ListItem(# plannedVariantField ( _:Int , _:Int , _:TypeRef )) Rest:List , Path:PatternPath , Variant:Int ) => variantFieldTests ( Rest:List , Path:PatternPath , Variant:Int ) [label(starstream_typecheck--control--skip_binding_field)]
   // KRS starstream-typecheck/src/control.rs: storage_write_tail
-  rule blockResult ( # planStorageWrite ( _:String , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--storage_write_tail)]
+  rule blockTail ( # planStorageWrite ( _:String , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--storage_write_tail)]
   // KRS starstream-typecheck/src/control.rs: subtract_catch_all
-  rule checkEnumArms ( # armCatchAll ( _:Plan , Rest:ArmPlan ) , Regions:List , Variants:Int , Solution:Solution ) => coverEnumArm ( subtract ( Regions:List , .List ) , Rest:ArmPlan , Variants:Int , Solution:Solution ) [label(starstream_typecheck--control--subtract_catch_all)]
+  rule checkEnumArms ( # armCatchAll ( _:Plan , Rest:ArmPlan ) , Regions:List , Variants:Int , Missing:String , Solution:Solution ) => coverEnumArm ( subtract ( Regions:List , .List ) , Rest:ArmPlan , Variants:Int , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--subtract_catch_all)]
   // KRS starstream-typecheck/src/control.rs: subtract_variant
-  rule checkEnumArms ( # armVariant ( _:TypeRef , _:TypeRef , Index:Int , Bindings:List , _:Plan , Rest:ArmPlan ) , Regions:List , Variants:Int , Solution:Solution ) => coverEnumArm ( subtract ( Regions:List , variantTests ( # patternSubject , Index:Int , Variants:Int , Bindings:List ) ) , Rest:ArmPlan , Variants:Int , Solution:Solution ) [label(starstream_typecheck--control--subtract_variant)]
+  rule checkEnumArms ( # armVariant ( _:TypeRef , _:TypeRef , Index:Int , Bindings:List , _:Plan , Rest:ArmPlan ) , Regions:List , Variants:Int , Missing:String , Solution:Solution ) => coverEnumArm ( subtract ( Regions:List , variantTests ( # patternSubject , Index:Int , Variants:Int , Bindings:List ) ) , Rest:ArmPlan , Variants:Int , Missing:String , Solution:Solution ) [label(starstream_typecheck--control--subtract_variant)]
+  // KRS starstream-typecheck/src/control.rs: terminal_block_plan
+  rule blockTail ( Plan:Plan ) => Plan:Plan [owise, label(starstream_typecheck--control--terminal_block_plan)]
   // KRS starstream-typecheck/src/control.rs: test_tuple_elements
   rule planTupleTests ( ( # testProductBoolean ( _:Place , _:TypeRef , _:Bool , _:ProductTests ) #as Tests:ProductTests ) , Body:Plan , Rest:ArmPlan ) => # armProduct ( Tests:ProductTests , Body:Plan , Rest:ArmPlan ) [label(starstream_typecheck--control--test_tuple_elements)]
   // KRS starstream-typecheck/src/control.rs: tested_nested_field
@@ -4840,47 +5289,43 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: tuple_binding_arm
   rule planPattern ( Pattern:TuplePattern , Body:Body , Slot:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => tupleBindingArm ( bindProduct ( Pattern:TuplePattern , Ty:TypeRef , # localPlace ( Slot:Int ) , # productMatchPattern , # patternBound ( # scope ( Visible:Map , .Set ) , # noBindingSteps ) , child ( Id:Int , #token("1","Int")::Int ) ) , Body:Body , Result:BodyDestination , child ( Id:Int , #token("2","Int")::Int ) , Rest:ArmPlan ) [label(starstream_typecheck--control--tuple_binding_arm)]
   // KRS starstream-typecheck/src/control.rs: tuple_destructure
-  rule planDestructure ( Pattern:TuplePattern , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , false , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--control--tuple_destructure)]
+  rule planDestructure ( Pattern:TuplePattern , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( false , false ) , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--control--tuple_destructure)]
   // KRS starstream-typecheck/src/control.rs: tuple_match_bindings
   rule tupleBindingArm ( ( # patternBound ( _:Scope , Steps:PatternSteps ) #as Binding:PatternState ) , Body:Body , Result:BodyDestination , Id:Int , Rest:ArmPlan ) => planTupleTests ( extractProductTests ( Steps:PatternSteps , # noProductTests ) , planBoundBody ( Binding:PatternState , Body:Body , Result:BodyDestination , Id:Int ) , Rest:ArmPlan ) [label(starstream_typecheck--control--tuple_match_bindings)]
   // KRS starstream-typecheck/src/control.rs: tuple_variant_arm
-  rule planPattern ( Name:ScopedName ( Fields:PatternArguments ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , tuplePatternFields ( Fields:PatternArguments ) , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--tuple_variant_arm)]
-  // KRS starstream-typecheck/src/control.rs: unchanged_flat_binding
-  rule flatVariantBinding ( Arm:ArmPlan ) => Arm:ArmPlan [owise, label(starstream_typecheck--control--unchanged_flat_binding)]
+  rule planPattern ( Name:ScopedName ( Fields:PatternArguments ) , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planTupleVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , tuplePatternFields ( Fields:PatternArguments ) , Body:Body , Ty:TypeRef , Result:BodyDestination , # scope ( Visible:Map , .Set ) , # productMatchPattern , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--tuple_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: unit_pattern
   rule planPatternLiteral ( Unit:UnitExpr , Ty:TypeRef ) => # planUnit ( Ty:TypeRef ) [label(starstream_typecheck--control--unit_pattern)]
   // KRS starstream-typecheck/src/control.rs: unit_variant_arm
   rule planPattern ( Name:QualifiedName , Body:Body , _:Int , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => planUnitVariantArm ( selectVariant ( Name:QualifiedName , Visible:Map ) , Body:Body , Ty:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--control--unit_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: unreachable_arm
-  rule coverEnumArm ( # patternRemaining ( false , _:List ) , _:ArmPlan , _:Int , Solution:Solution ) => withError ( Solution:Solution , #token("\"unreachable-pattern\"","String")::String ) [label(starstream_typecheck--control--unreachable_arm)]
+  rule coverEnumArm ( # patternRemaining ( false , _:List ) , _:ArmPlan , _:Int , _:String , Solution:Solution ) => withError ( Solution:Solution , #token("\"unreachable-pattern\"","String")::String ) [label(starstream_typecheck--control--unreachable_arm)]
   // KRS starstream-typecheck/src/control.rs: unsupported_arm_result
   rule firstArmResult ( # unsupportedMatchArm ) => # fixed ( unitType ) [label(starstream_typecheck--control--unsupported_arm_result)]
   // KRS starstream-typecheck/src/control.rs: unsupported_let_else_pattern
-  rule planVariantLetElse ( _:DestructuringPattern , _:SourceExpr , _:Body , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [owise, label(starstream_typecheck--control--unsupported_let_else_pattern)]
+  rule planVariantLetElse ( _:DestructuringPattern , _:SourceExpr , _:BracedBlock , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [owise, label(starstream_typecheck--control--unsupported_let_else_pattern)]
   // KRS starstream-typecheck/src/control.rs: unsupported_let_else_variant
   rule collectVariantBinding ( # unsupportedMatchArm , _:Bool , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--unsupported_let_else_variant)]
   // KRS starstream-typecheck/src/control.rs: unsupported_pattern
-  rule checkEnumArms ( _:ArmPlan , _:List , _:Int , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--control--unsupported_pattern)]
+  rule checkEnumArms ( _:ArmPlan , _:List , _:Int , _:String , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--control--unsupported_pattern)]
   // KRS starstream-typecheck/src/control.rs: unsupported_product_pattern
   rule tupleBindingArm ( # unsupportedBindingPattern , _:Body , _:BodyDestination , _:Int , _:ArmPlan ) => # unsupportedMatchArm [label(starstream_typecheck--control--unsupported_product_pattern)]
   // KRS starstream-typecheck/src/control.rs: unsupported_structured_binding
-  rule planVariantContinuation ( _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int ) => # unsupportedMatchArm [owise, label(starstream_typecheck--control--unsupported_structured_binding)]
+  rule planVariantContinuation ( _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int ) => # unsupportedMatchArm [owise, label(starstream_typecheck--control--unsupported_structured_binding)]
   // KRS starstream-typecheck/src/control.rs: unsupported_subject
   rule emptyMatchWithSubject ( _:Int , # planUnsupported ) => # planUnsupported [label(starstream_typecheck--control--unsupported_subject)]
-  // KRS starstream-typecheck/src/control.rs: unsupported_value_block
-  rule planBranchValue ( _:Body , _:TypeRef , _:ValueScope , _:Int ) => # planUnsupported [owise, label(starstream_typecheck--control--unsupported_value_block)]
   // KRS starstream-typecheck/src/control.rs: unsupported_variant_arm
   rule collectArms ( # unsupportedMatchArm , _:TypeRef , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--control--unsupported_variant_arm)]
   // KRS starstream-typecheck/src/control.rs: unsupported_variant_pattern
   rule armsDiverge ( # unsupportedMatchArm ) => false [label(starstream_typecheck--control--unsupported_variant_pattern)]
   // KRS starstream-typecheck/src/control.rs: value_tail
-  rule blockResult ( # planTail ( Ty:ValueType , _:Plan ) ) => # fixed ( Ty:ValueType ) [label(starstream_typecheck--control--value_tail)]
+  rule tailResult ( # planTail ( Ty:ValueType , _:Plan ) ) => # fixed ( Ty:ValueType ) [label(starstream_typecheck--control--value_tail)]
   // KRS starstream-typecheck/src/control.rs: variant_arm_result
   rule firstArmResult ( # armVariant ( _:TypeRef , _:TypeRef , _:Int , _:List , Body:Plan , _:ArmPlan ) ) => blockResult ( Body:Plan ) [label(starstream_typecheck--control--variant_arm_result)]
   // KRS starstream-typecheck/src/control.rs: variant_binding_tail
-  rule blockResult ( # planVariantBinding ( _:TypeRef , _:Plan , Success:ArmPlan ) ) => firstArmResult ( Success:ArmPlan ) [label(starstream_typecheck--control--variant_binding_tail)]
+  rule tailResult ( # planVariantBinding ( _:TypeRef , _:Plan , Success:ArmPlan ) ) => firstArmResult ( Success:ArmPlan ) [label(starstream_typecheck--control--variant_binding_tail)]
   // KRS starstream-typecheck/src/control.rs: variant_let_else_tail
-  rule blockResult ( # planVariantLetElse ( _:TypeRef , _:Plan , Success:ArmPlan , _:Plan ) ) => firstArmResult ( Success:ArmPlan ) [label(starstream_typecheck--control--variant_let_else_tail)]
+  rule tailResult ( # planVariantLetElse ( _:TypeRef , _:Plan , Success:ArmPlan , _:Plan ) ) => firstArmResult ( Success:ArmPlan ) [label(starstream_typecheck--control--variant_let_else_tail)]
   // KRS starstream-typecheck/src/control.rs: variant_pattern_error
   rule armsDiverge ( # invalidMatchArm ( _:String ) ) => false [label(starstream_typecheck--control--variant_pattern_error)]
   // KRS starstream-typecheck/src/control.rs: VariantTests
@@ -4893,9 +5338,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/control.rs: without_else
   rule planConditionalBody ( if ( Condition:SourceExpr ) Yes:BracedBlock , Result:BodyDestination , Visible:Map , Id:Int ) => # planBranchWithoutElse ( planValue ( Condition:SourceExpr , # fixed ( bool ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( bracedContents ( Yes:BracedBlock ) , discardDestination ( Result:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , emptyTail ( Result:BodyDestination ) ) [label(starstream_typecheck--control--without_else)]
   // KRS starstream-typecheck/src/control.rs: without_tail
-  rule blockResult ( _:Plan ) => # fixed ( unitType ) [owise, label(starstream_typecheck--control--without_tail)]
+  rule tailResult ( _:Plan ) => # fixed ( unitType ) [owise, label(starstream_typecheck--control--without_tail)]
   // KRS starstream-typecheck/src/control.rs: write_tail
-  rule blockResult ( # planWrite ( _:Int , _:Bool , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockResult ( Next:Plan ) [label(starstream_typecheck--control--write_tail)]
+  rule blockTail ( # planWrite ( _:Int , _:Bool , _:TypeRef , _:TypeRef , _:Plan , Next:Plan ) ) => blockTail ( Next:Plan ) [label(starstream_typecheck--control--write_tail)]
   // KRS starstream-typecheck/src/declaration.rs: absent_checked_signature
   rule publishAbiDefinition ( _:String , _:Binding ) => # unsupportedDeclaration ( #token("\"abi-signature\"","String")::String ) [owise, label(starstream_typecheck--declaration--absent_checked_signature)]
   // KRS starstream-typecheck/src/declaration.rs: anonymous_test
@@ -4912,6 +5357,8 @@ module STARSTREAM-TYPECHECK
   rule checkScript ( Name:SourceIdentifier , Result:ValueType , Body:Body , # checkedParameters ( Parameters:List , Bindings:Map ) , Runtime:Map ) => publishScriptReport ( identifierText ( Name:SourceIdentifier ) , Parameters:List , checkBodyReportIn ( Body:Body , Result:ValueType , updateMap(Runtime:Map, Bindings:Map) , # ordinaryBody ) ) [label(starstream_typecheck--declaration--check_script_body)]
   // KRS starstream-typecheck/src/declaration.rs: checked_abi_declaration
   rule checkDeclaration ( abi Name:SourceIdentifier { _:AbiSignatures } , _:Map , Scope:Map , _:Map , _:Map ) => publishAbiDefinition ( identifierText ( Name:SourceIdentifier ) , findBinding ( Scope:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) ) [label(starstream_typecheck--declaration--checked_abi_declaration)]
+  // KRS starstream-typecheck/src/declaration.rs: checked_empty_abi_declaration
+  rule checkDeclaration ( abi Name:SourceIdentifier { } , _:Map , Scope:Map , _:Map , _:Map ) => publishAbiDefinition ( identifierText ( Name:SourceIdentifier ) , findBinding ( Scope:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) ) [label(starstream_typecheck--declaration--checked_empty_abi_declaration)]
   // KRS starstream-typecheck/src/declaration.rs: checked_methods
   rule publishAbiDefinition ( Name:String , # bound ( # abiDeclarationPlace ( Methods:List ) , _:TypeRef , _:Bool ) ) => # checkedDeclaration ( # typedAbi ( Name:String , Methods:List ) ) [label(starstream_typecheck--declaration--checked_methods)]
   // KRS starstream-typecheck/src/declaration.rs: checked_result_type
@@ -4951,6 +5398,8 @@ module STARSTREAM-TYPECHECK
   rule checkDeclaration ( struct Name:SourceIdentifier { } , _:Map , _:Map , _:Map , Types:Map ) => publishAggregate ( identifierText ( Name:SourceIdentifier ) , Types:Map ) [label(starstream_typecheck--declaration--empty_struct_artifact)]
   // KRS starstream-typecheck/src/declaration.rs: empty_token
   rule checkDeclaration ( _:TokenKeyword _:SourceIdentifier { } , _:Map , _:Map , _:Map , _:Map ) => # rejectedDeclaration ( #token("\"token-missing-mint\"","String")::String ) [label(starstream_typecheck--declaration--empty_token)]
+  // KRS starstream-typecheck/src/declaration.rs: empty_utxo
+  rule checkDeclaration ( utxo Name:SourceIdentifier { } , _:Map , _:Map , _:Map , _:Map ) => # checkedDeclaration ( # typedUtxo ( identifierText ( Name:SourceIdentifier ) , .List , .List ) ) [label(starstream_typecheck--declaration--empty_utxo)]
   // KRS starstream-typecheck/src/declaration.rs: enum_artifact
   rule checkDeclaration ( enum Name:SourceIdentifier { _:Variants } , _:Map , _:Map , _:Map , Types:Map ) => publishAggregate ( identifierText ( Name:SourceIdentifier ) , Types:Map ) [label(starstream_typecheck--declaration--enum_artifact)]
   // KRS starstream-typecheck/src/declaration.rs: FailureOutcome, branch 1
@@ -4972,7 +5421,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/declaration.rs: named_test
   rule checkDeclaration ( _:TestKeyword Description:String { Body:Body } , _:Map , Runtime:Map , _:Map , _:Map ) => checkEmbeddedTest ( # namedTest ( Description:String ) , Body:Body , Runtime:Map ) [label(starstream_typecheck--declaration--named_test)]
   // KRS starstream-typecheck/src/declaration.rs: ordered_utxo
-  rule checkDeclaration ( utxo Name:SourceIdentifier { Members:UtxoMembers } , Abis:Map , Scope:Map , _:Map , _:Map ) => checkUtxo ( Name:SourceIdentifier , Members:UtxoMembers , Abis:Map , Scope:Map ) [label(starstream_typecheck--declaration--ordered_utxo)]
+  rule checkDeclaration ( utxo Name:SourceIdentifier { Members:UtxoMembers } , _:Map , Scope:Map , _:Map , _:Map ) => checkUtxo ( Name:SourceIdentifier , Members:UtxoMembers , Scope:Map ) [label(starstream_typecheck--declaration--ordered_utxo)]
   // KRS starstream-typecheck/src/declaration.rs: other_declaration
   rule locateReportedDeclaration ( Result:DefinitionResult , _:Int ) => Result:DefinitionResult [owise, label(starstream_typecheck--declaration--other_declaration)]
   // KRS starstream-typecheck/src/declaration.rs: parameterless_helper
@@ -5127,6 +5576,8 @@ module STARSTREAM-TYPECHECK
   rule planHandlers ( Handler:EffectHandler , Function:BodyDestination , Scope:Map , Id:Int ) => ListItem(planHandler ( Handler:EffectHandler , Function:BodyDestination , Scope:Map , Id:Int )) [label(starstream_typecheck--effects--final_handler)]
   // KRS starstream-typecheck/src/effects.rs: forward_immutable_capture
   rule handlerBinding ( # bound ( ( # captureAt ( _:Int , _:Place ) #as Place:Place ) , Ty:TypeRef , false ) , Site:Int ) => # bound ( # captureAt ( Site:Int , Place:Place ) , Ty:TypeRef , false ) [label(starstream_typecheck--effects--forward_immutable_capture)]
+  // KRS starstream-typecheck/src/effects.rs: forward_mutable_capture
+  rule handlerBinding ( # bound ( ( # captureMutableAt ( _:Int , _:Place ) #as Place:Place ) , Ty:TypeRef , true ) , Site:Int ) => # bound ( # captureMutableAt ( Site:Int , Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--forward_mutable_capture)]
   // KRS starstream-typecheck/src/effects.rs: handler_requires_effect
   rule invalidHandler ( # bound ( # functionPlace ( _:CallTarget , _:List ) , _:TypeRef , _:Bool ) ) => # invalidHandler ( #token("\"with-requires-effect\"","String")::String ) [label(starstream_typecheck--effects--handler_requires_effect)]
   // KRS starstream-typecheck/src/effects.rs: handler_target_not_callable
@@ -5179,11 +5630,11 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/effects.rs: more_signatures
   rule abiEffectDeclarations ( Head:AbiSignature Rest:AbiSignatures , Abi:String ) => abiEffectDeclarations ( Head:AbiSignature , Abi:String ) abiEffectDeclarations ( Rest:AbiSignatures , Abi:String ) [label(starstream_typecheck--effects--more_signatures)]
   // KRS starstream-typecheck/src/effects.rs: mutable_local
-  rule handlerBinding ( # bound ( ( # localPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , _:Int ) => # bound ( capturePlace ( Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_local)]
+  rule handlerBinding ( # bound ( ( # localPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , Site:Int ) => # bound ( # captureMutableAt ( Site:Int , Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_local)]
   // KRS starstream-typecheck/src/effects.rs: mutable_parameter
   rule handlerBinding ( # bound ( ( # parameterPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , _:Int ) => # bound ( capturePlace ( Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_parameter)]
   // KRS starstream-typecheck/src/effects.rs: mutable_public_local
-  rule handlerBinding ( # bound ( ( # publicLocalPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , _:Int ) => # bound ( capturePlace ( Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_public_local)]
+  rule handlerBinding ( # bound ( ( # publicLocalPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , Site:Int ) => # bound ( # captureMutableAt ( Site:Int , Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_public_local)]
   // KRS starstream-typecheck/src/effects.rs: mutable_public_parameter
   rule handlerBinding ( # bound ( ( # publicParameterPlace ( _:Int ) #as Place:Place ) , Ty:TypeRef , true ) , _:Int ) => # bound ( capturePlace ( Place:Place ) , Ty:TypeRef , true ) [label(starstream_typecheck--effects--mutable_public_parameter)]
   // KRS starstream-typecheck/src/effects.rs: named_pattern_parameter
@@ -5231,6 +5682,8 @@ module STARSTREAM-TYPECHECK
     requires size(Types:List) ==Int #token("0","Int")::Int [label(starstream_typecheck--effects--prepare_parameterless_handler)]
   // KRS starstream-typecheck/src/effects.rs: protected_body
   rule planTry ( try { Subject:Body } Handlers:Handlers , Next:Plan , Destination:BodyDestination , Scope:Map , Id:Int ) => # planTryWith ( trySubject ( Subject:Body , Destination:BodyDestination , Scope:Map , child ( Id:Int , #token("1","Int")::Int ) ) , planHandlers ( Handlers:Handlers , Destination:BodyDestination , Scope:Map , child ( Id:Int , #token("2","Int")::Int ) ) , Next:Plan ) [label(starstream_typecheck--effects--protected_body)]
+  // KRS starstream-typecheck/src/effects.rs: qualified_effect_name
+  rule findEffect ( Prefix:SourceIdentifier :: Rest:ScopedName , Scope:Map ) => qualifiedKeywordBinding ( resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:ScopedName , Scope:Map ) ) [label(starstream_typecheck--effects--qualified_effect_name)]
   // KRS starstream-typecheck/src/effects.rs: reject_handler
   rule validateHandler ( # invalidHandler ( Reason:String ) , _:Substitution ) => # invalidCheckedPlan ( Reason:String ) [label(starstream_typecheck--effects--reject_handler)]
   // KRS starstream-typecheck/src/effects.rs: remaining_handlers
@@ -5248,6 +5701,10 @@ module STARSTREAM-TYPECHECK
     requires (Index:Int +Int #token("1","Int")::Int) ==Int size(Types:List) [label(starstream_typecheck--effects--trailing_parameter)]
   // KRS starstream-typecheck/src/effects.rs: TrySubject
   rule trySubject ( Body:Body , Destination:BodyDestination , Scope:Map , Id:Int ) => planBody ( Body:Body , discardDestination ( Destination:BodyDestination ) , # scope ( Scope:Map , .Set ) , Id:Int ) [label(starstream_typecheck--effects--try_subject)]
+  // KRS starstream-typecheck/src/effects.rs: tuple_constructor_handler
+  rule invalidHandler ( # bound ( # variantPlace ( _:Int , # tupleVariantPayload ( _:ValueTypes ) ) , _:TypeRef , _:Bool ) ) => # invalidHandler ( #token("\"with-requires-effect\"","String")::String ) [label(starstream_typecheck--effects--tuple_constructor_handler)]
+  // KRS starstream-typecheck/src/effects.rs: tuple_constructor_raise
+  rule invalidRaise ( # bound ( # variantPlace ( _:Int , # tupleVariantPayload ( _:ValueTypes ) ) , _:TypeRef , _:Bool ) ) => # planError ( #token("\"raise-not-required\"","String")::String ) [label(starstream_typecheck--effects--tuple_constructor_raise)]
   // KRS starstream-typecheck/src/effects.rs: typed_handler_body
   rule typedHandlerOf ( # plannedHandler ( Effect:EffectIdentity , Params:List , Result:ValueType , Body:Plan , Site:Int ) , Types:Substitution , Parent:BodySlots ) => typedHandlerIn ( Effect:EffectIdentity , Params:List , Result:ValueType , Body:Plan , Types:Substitution , Parent:BodySlots , handlerSlots ( Site:Int , size(Params:List) , Body:Plan , Parent:BodySlots ) ) [label(starstream_typecheck--effects--typed_handler_body)]
   // KRS starstream-typecheck/src/effects.rs: TypedHandlerIn
@@ -5258,8 +5715,6 @@ module STARSTREAM-TYPECHECK
   rule planTry ( try { Subject:Body } , Next:Plan , Destination:BodyDestination , Scope:Map , Id:Int ) => # planTryWith ( trySubject ( Subject:Body , Destination:BodyDestination , Scope:Map , child ( Id:Int , #token("1","Int")::Int ) ) , .List , Next:Plan ) [label(starstream_typecheck--effects--unhandled_body)]
   // KRS starstream-typecheck/src/effects.rs: unit_effect
   rule abiEffectDeclarations ( effect Name:SourceIdentifier ( ) ; , Abi:String ) => ListItem(# effectDeclaration ( Abi:String , identifierText ( Name:SourceIdentifier ) , .List , unitType )) [label(starstream_typecheck--effects--unit_effect)]
-  // KRS starstream-typecheck/src/effects.rs: unknown_effect_namespace
-  rule findEffect ( _:SourceIdentifier :: _:ScopedName , _:Map ) => # missingNamespaceBinding [label(starstream_typecheck--effects--unknown_effect_namespace)]
   // KRS starstream-typecheck/src/effects.rs: unknown_handler
   rule invalidHandler ( # missingBinding ) => # invalidHandler ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--effects--unknown_handler)]
   // KRS starstream-typecheck/src/effects.rs: unknown_handler_namespace
@@ -5437,6 +5892,8 @@ module STARSTREAM-TYPECHECK
   rule witCollisionReason ( _:HostSignature ) => #token("\"duplicate-import-binding\"","String")::String [owise, label(starstream_typecheck--host--wit_value_collision)]
   // KRS starstream-typecheck/src/host.rs: wit_value_name
   rule witNameOccupied ( Name:String , _:HostSignature , Scope:Map ) => Name:String in_keys(Scope:Map) orElseBool # eventName ( Name:String ) in_keys(Scope:Map) [owise, label(starstream_typecheck--host--wit_value_name)]
+  // KRS starstream-typecheck/src/invoke.rs: absent_constructor_type
+  rule hasConstructorNamespace ( # missingBinding , _:Map ) => false [label(starstream_typecheck--invoke--absent_constructor_type)]
   // KRS starstream-typecheck/src/invoke.rs: accepted_member
   rule checkMethod ( # plannedMethod ( Receiver:Plan , _:CallTarget , Args:List , Actual:TypeRef , Expected:TypeRef ) , Solution:Solution ) => equate ( Actual:TypeRef , Expected:TypeRef , collectCallArguments ( Args:List , #token("0","Int")::Int , recordNarrowedCall ( Receiver:Plan , Solution:Solution ) ) ) [label(starstream_typecheck--invoke--accepted_member)]
   // KRS starstream-typecheck/src/invoke.rs: all_arguments_bound
@@ -5451,13 +5908,15 @@ module STARSTREAM-TYPECHECK
   rule collectCallArguments ( Arguments:List , Index:Int , Solution:Solution ) => collectCallArguments ( Arguments:List , Index:Int +Int #token("1","Int")::Int , classifyMismatch ( Solution:Solution , collect ( {Arguments:List [ Index:Int ]}:>Plan , Solution:Solution ) , #token("\"call-argument-type\"","String")::String ) )
     requires Index:Int <Int size(Arguments:List) [label(starstream_typecheck--invoke--check_argument)]
   // KRS starstream-typecheck/src/invoke.rs: concrete_constructor
-  rule findResourceCallable ( # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , _:Bool ) , Name:SourceIdentifier , Scope:Map ) => findBinding ( Scope:Map , # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) ) [label(starstream_typecheck--invoke--concrete_constructor)]
+  rule findResourceCallable ( # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , _:Bool ) , Name:SourceIdentifier , Scope:Map ) => findUtxoConstructor ( utxoConstructorNamespace ( Owner:DeclarationId , Scope:Map ) , Name:SourceIdentifier ) [label(starstream_typecheck--invoke--concrete_constructor)]
   // KRS starstream-typecheck/src/invoke.rs: concrete_token
   rule findMethodOnType ( # concreteTokenType ( Owner:DeclarationId ) , Name:String , Scope:Map ) => findConcreteTokenMethod ( Owner:DeclarationId , Name:String , Scope:Map ) [label(starstream_typecheck--invoke--concrete_token)]
   // KRS starstream-typecheck/src/invoke.rs: concrete_utxo
   rule findMethodOnType ( # resourceType ( Owner:DeclarationId ) , Name:String , Scope:Map ) => {Scope:Map [ # methodName ( Owner:DeclarationId , Name:String ) ] orDefault # missingAbiMethod}:>Binding [label(starstream_typecheck--invoke--concrete_utxo)]
   // KRS starstream-typecheck/src/invoke.rs: concrete_utxo_abi_result
   rule abiMethodResult ( # checkedResourceResult ( Declaration:DeclarationId ) ) => # resourceType ( Declaration:DeclarationId ) [label(starstream_typecheck--invoke--concrete_utxo_abi_result)]
+  // KRS starstream-typecheck/src/invoke.rs: constructor_name
+  rule findUtxoConstructor ( # namespaceBinding ( Constructors:Map ) , Name:SourceIdentifier ) => findBinding ( Constructors:Map , identifierText ( Name:SourceIdentifier ) ) [label(starstream_typecheck--invoke--constructor_name)]
   // KRS starstream-typecheck/src/invoke.rs: count_final_argument
   rule argumentCount ( _:Arguments ) => #token("1","Int")::Int [owise, label(starstream_typecheck--invoke--count_final_argument)]
   // KRS starstream-typecheck/src/invoke.rs: count_next_argument
@@ -5469,7 +5928,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: emit_without_arguments_resolved_event
   rule emitWithoutArguments ( # bound ( # eventPlace ( Event:DeclarationId , Parameters:List ) , _:TypeRef , _:Bool ) , Expected:TypeRef ) => #if (size(Parameters:List) ==Int #token("0","Int")::Int) #then # plannedEmit ( Event:DeclarationId , .List , Expected:TypeRef ) #else # planError ( #token("\"call-argument-count\"","String")::String ) #fi [label(starstream_typecheck--invoke--emit_without_arguments_resolved_event)]
   // KRS starstream-typecheck/src/invoke.rs: enum_abi_result
-  rule abiMethodResult ( # checkedEnumResult ( Variants:List ) ) => # enumShape ( Variants:List ) [label(starstream_typecheck--invoke--enum_abi_result)]
+  rule abiMethodResult ( # checkedEnumResult ( Representation:EnumRepresentation , Variants:List ) ) => # enumShape ( Representation:EnumRepresentation , Variants:List ) [label(starstream_typecheck--invoke--enum_abi_result)]
   // KRS starstream-typecheck/src/invoke.rs: erased_token
   rule findMethodOnType ( # anyTokenType , Name:String , _:Map ) => findTokenOperation ( Name:String ) [label(starstream_typecheck--invoke--erased_token)]
   // KRS starstream-typecheck/src/invoke.rs: erased_utxo
@@ -5482,7 +5941,7 @@ module STARSTREAM-TYPECHECK
   rule findAbiMethod ( Methods:List , Index:Int , _:String ) => # missingAbiMethod
     requires Index:Int ==Int size(Methods:List) [label(starstream_typecheck--invoke--exhausted_abi_methods)]
   // KRS starstream-typecheck/src/invoke.rs: failed_grouped_receiver
-  rule bindReceiver ( # planGroup ( Receiver:Plan ) , ( # planError ( _:String ) #as Failure:Plan ) ) => bindReceiver ( Receiver:Plan , Failure:Plan ) [label(starstream_typecheck--invoke--failed_grouped_receiver)]
+  rule bindReceiver ( # planGroup ( Receiver:Plan ) , ( # planError ( _:CheckProblem ) #as Failure:Plan ) ) => bindReceiver ( Receiver:Plan , Failure:Plan ) [label(starstream_typecheck--invoke--failed_grouped_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: final_method_argument
   rule prepareMethodArguments ( Value:SourceExpr , Scope:ValueScope , Site:Int ) => ListItem(prepareMethodArgument ( Value:SourceExpr , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) )) [label(starstream_typecheck--invoke--final_method_argument)]
   // KRS starstream-typecheck/src/invoke.rs: FindBinding
@@ -5516,15 +5975,15 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: grouped_receiver
   rule findMethod ( # planGroup ( Receiver:Plan ) , Name:SourceIdentifier , Scope:Map ) => findMethod ( Receiver:Plan , Name:SourceIdentifier , Scope:Map ) [label(starstream_typecheck--invoke--grouped_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: HasConstructorOwner
-  rule hasConstructorOwner ( Owner:SourceIdentifier , Scope:Map ) => # typeName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Scope:Map) [label(starstream_typecheck--invoke--has_constructor_owner)]
+  rule hasConstructorOwner ( Owner:SourceIdentifier , Scope:Map ) => hasConstructorNamespace ( findBinding ( Scope:Map , # typeName ( identifierText ( Owner:SourceIdentifier ) ) ) , Scope:Map ) [label(starstream_typecheck--invoke--has_constructor_owner)]
   // KRS starstream-typecheck/src/invoke.rs: incorrect_arity
-  rule planMatchedArguments ( _:Arguments , _:List , _:Int , _:ValueScope , _:Int ) => ListItem(# planError ( #token("\"call-argument-count\"","String")::String )) [owise, label(starstream_typecheck--invoke--incorrect_arity)]
+  rule planMatchedArguments ( _:Arguments , _:List , _:Int , _:ValueScope , _:Int , _:ArgumentContext ) => ListItem(# planError ( #token("\"call-argument-count\"","String")::String )) [owise, label(starstream_typecheck--invoke--incorrect_arity)]
   // KRS starstream-typecheck/src/invoke.rs: invalid_emit_target
   rule emitWithArguments ( Binding:Binding , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => invalidEmit ( Binding:Binding ) [owise, label(starstream_typecheck--invoke--invalid_emit_target)]
   // KRS starstream-typecheck/src/invoke.rs: invalid_member_receiver
   rule planFunctionCall ( # invalidMemberReceiver , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"field-access-requires-record\"","String")::String ) [label(starstream_typecheck--invoke--invalid_member_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: invalid_method
-  rule bindReceiver ( _:Plan , # planError ( Reason:String ) ) => # planError ( Reason:String ) [owise, label(starstream_typecheck--invoke--invalid_method)]
+  rule bindReceiver ( _:Plan , # planError ( Reason:CheckProblem ) ) => # planError ( Reason:CheckProblem ) [owise, label(starstream_typecheck--invoke--invalid_method)]
   // KRS starstream-typecheck/src/invoke.rs: invalid_nullary_emit_target
   rule emitWithoutArguments ( Binding:Binding , _:TypeRef ) => invalidEmit ( Binding:Binding ) [owise, label(starstream_typecheck--invoke--invalid_nullary_emit_target)]
   // KRS starstream-typecheck/src/invoke.rs: invalid_nullary_receiver
@@ -5543,7 +6002,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: known_nullary_method_signature
   rule planNullaryMethodWithBinding ( ( # bound ( # functionPlace ( _:CallTarget , _:List ) , _:TypeRef , _:Bool ) #as Binding:Binding ) , Receiver:Plan , _:TypeRef , _:SourceIdentifier , Expected:TypeRef , _:Map ) => bindReceiver ( Receiver:Plan , planConstructorWithoutValues ( Binding:Binding , Expected:TypeRef ) ) [label(starstream_typecheck--invoke--known_nullary_method_signature)]
   // KRS starstream-typecheck/src/invoke.rs: last_argument
-  rule planMatchedArguments ( Value:SourceExpr , Parameters:List , Index:Int , Scope:ValueScope , Site:Int ) => ListItem(planCoercibleValue ( Value:SourceExpr , # fixed ( {Parameters:List [ Index:Int ]}:>ValueType ) , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) ))
+  rule planMatchedArguments ( Value:SourceExpr , Parameters:List , Index:Int , Scope:ValueScope , Site:Int , Target:ArgumentContext ) => ListItem(planArgument ( Value:SourceExpr , {Parameters:List [ Index:Int ]}:>ValueType , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) , Target:ArgumentContext , Index:Int +Int #token("1","Int")::Int ))
     requires (Index:Int +Int #token("1","Int")::Int) ==Int size(Parameters:List) [label(starstream_typecheck--invoke--last_argument)]
   // KRS starstream-typecheck/src/invoke.rs: leading_argument
   rule prepareMethodArguments ( Value:SourceExpr , Rest:Arguments , Scope:ValueScope , Site:Int ) => ListItem(prepareMethodArgument ( Value:SourceExpr , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) )) prepareMethodArguments ( Rest:Arguments , Scope:ValueScope , child ( Site:Int , #token("2","Int")::Int ) ) [label(starstream_typecheck--invoke--leading_argument)]
@@ -5555,14 +6014,20 @@ module STARSTREAM-TYPECHECK
   rule planMethodWithBinding ( _:Binding , Receiver:Plan , ReceiverType:TypeRef , Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # deferredMethod ( Receiver:Plan , ReceiverType:TypeRef , identifierText ( Name:SourceIdentifier ) , valueBindings ( Scope:ValueScope ) , prepareMethodArguments ( Args:Arguments , Scope:ValueScope , Site:Int ) , Expected:TypeRef ) [owise, label(starstream_typecheck--invoke--method_requires_receiver_check)]
   // KRS starstream-typecheck/src/invoke.rs: method_result_receiver
   rule findMethod ( # plannedMethod ( _:Plan , _:CallTarget , _:List , # fixed ( Ty:ValueType ) , _:TypeRef ) , Name:SourceIdentifier , Scope:Map ) => findMethodOnType ( Ty:ValueType , identifierText ( Name:SourceIdentifier ) , Scope:Map ) [label(starstream_typecheck--invoke--method_result_receiver)]
+  // KRS starstream-typecheck/src/invoke.rs: mismatched_argument
+  rule attributeArgumentMismatch ( # solved ( _:Substitution , _:CheckProgress ) , # typeError ( #token("\"type-mismatch\"","String")::String , Progress:CheckProgress ) , Callee:CallTarget , Position:Int , Origin:SourceOrigin ) => # typeError ( # checkProblemAt ( # argumentTypeMismatch ( Callee:CallTarget , Position:Int ) , Origin:SourceOrigin ) , Progress:CheckProgress ) [label(starstream_typecheck--invoke--mismatched_argument)]
   // KRS starstream-typecheck/src/invoke.rs: missing_abi_method
   rule planFunctionCall ( # missingAbiMethod , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"abi-method-not-found\"","String")::String ) [label(starstream_typecheck--invoke--missing_abi_method)]
+  // KRS starstream-typecheck/src/invoke.rs: missing_constructor_namespace
+  rule findUtxoConstructor ( # missingBinding , _:SourceIdentifier ) => # missingBinding [label(starstream_typecheck--invoke--missing_constructor_namespace)]
   // KRS starstream-typecheck/src/invoke.rs: missing_constructor_type
   rule findResourceCallable ( # missingBinding , _:SourceIdentifier , _:Map ) => # missingBinding [label(starstream_typecheck--invoke--missing_constructor_type)]
   // KRS starstream-typecheck/src/invoke.rs: missing_emit_keyword
   rule planFunctionCall ( # bound ( # eventPlace ( _:DeclarationId , _:List ) , _:TypeRef , _:Bool ) , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"emit-required\"","String")::String ) [label(starstream_typecheck--invoke--missing_emit_keyword)]
+  // KRS starstream-typecheck/src/invoke.rs: missing_emit_namespace
+  rule invalidEmit ( # missingNamespaceBinding ) => # planError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--invoke--missing_emit_namespace)]
   // KRS starstream-typecheck/src/invoke.rs: missing_member
-  rule checkMethod ( # planError ( Reason:String ) , Solution:Solution ) => withError ( Solution:Solution , Reason:String ) [label(starstream_typecheck--invoke--missing_member)]
+  rule checkMethod ( # planError ( Reason:CheckProblem ) , Solution:Solution ) => withError ( Solution:Solution , Reason:CheckProblem ) [label(starstream_typecheck--invoke--missing_member)]
   // KRS starstream-typecheck/src/invoke.rs: missing_method
   rule bindPreparedMethod ( # missingAbiMethod , _:Plan , _:List , _:TypeRef ) => # planError ( #token("\"abi-method-not-found\"","String")::String ) [label(starstream_typecheck--invoke--missing_method)]
   // KRS starstream-typecheck/src/invoke.rs: missing_nullary_abi_method
@@ -5577,7 +6042,7 @@ module STARSTREAM-TYPECHECK
   rule findAbiMethod ( Methods:List , Index:Int , Name:String ) => matchAbiMethod ( {Methods:List [ Index:Int ]}:>TypedAbiMethod , Methods:List , Index:Int , Name:String )
     requires Index:Int <Int size(Methods:List) [label(starstream_typecheck--invoke--next_abi_method)]
   // KRS starstream-typecheck/src/invoke.rs: next_argument
-  rule planMatchedArguments ( Value:SourceExpr , Rest:Arguments , Parameters:List , Index:Int , Scope:ValueScope , Site:Int ) => ListItem(planCoercibleValue ( Value:SourceExpr , # fixed ( {Parameters:List [ Index:Int ]}:>ValueType ) , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) )) planMatchedArguments ( Rest:Arguments , Parameters:List , Index:Int +Int #token("1","Int")::Int , Scope:ValueScope , child ( Site:Int , #token("2","Int")::Int ) )
+  rule planMatchedArguments ( Value:SourceExpr , Rest:Arguments , Parameters:List , Index:Int , Scope:ValueScope , Site:Int , Target:ArgumentContext ) => ListItem(planArgument ( Value:SourceExpr , {Parameters:List [ Index:Int ]}:>ValueType , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) , Target:ArgumentContext , Index:Int +Int #token("1","Int")::Int )) planMatchedArguments ( Rest:Arguments , Parameters:List , Index:Int +Int #token("1","Int")::Int , Scope:ValueScope , child ( Site:Int , #token("2","Int")::Int ) , Target:ArgumentContext )
     requires Index:Int <Int size(Parameters:List) [label(starstream_typecheck--invoke--next_argument)]
   // KRS starstream-typecheck/src/invoke.rs: no_more_arguments
   rule collectCallArguments ( Arguments:List , Index:Int , Solution:Solution ) => Solution:Solution
@@ -5604,14 +6069,16 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: other_abi_method
   rule matchAbiMethod ( # typedAbiMethod ( Candidate:String , _:List , _:CheckedResult ) , Methods:List , Index:Int , Name:String ) => findAbiMethod ( Methods:List , Index:Int +Int #token("1","Int")::Int , Name:String )
     requires Candidate:String =/=String Name:String [label(starstream_typecheck--invoke--other_abi_method)]
+  // KRS starstream-typecheck/src/invoke.rs: other_argument_result
+  rule attributeArgumentMismatch ( _:Solution , After:Solution , _:CallTarget , _:Int , _:SourceOrigin ) => After:Solution [owise, label(starstream_typecheck--invoke--other_argument_result)]
+  // KRS starstream-typecheck/src/invoke.rs: other_constructor_type
+  rule hasConstructorNamespace ( _:Binding , _:Map ) => true [owise, label(starstream_typecheck--invoke--other_constructor_type)]
   // KRS starstream-typecheck/src/invoke.rs: parameterless_emit_target
   rule invalidEmit ( # bound ( # callablePlace ( # callScriptTarget ( _:String ) ) , _:TypeRef , _:Bool ) ) => # planError ( #token("\"emit-not-required\"","String")::String ) [label(starstream_typecheck--invoke--parameterless_emit_target)]
-  // KRS starstream-typecheck/src/invoke.rs: PlanCallArguments, branch 1
-  rule planCallArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int ) => planMatchedArguments ( Source:Arguments , Parameters:List , #token("0","Int")::Int , Scope:ValueScope , Site:Int )
-    requires argumentCount ( Source:Arguments ) ==Int size(Parameters:List) [label(starstream_typecheck--invoke--plan_call_arguments_1)]
-  // KRS starstream-typecheck/src/invoke.rs: PlanCallArguments, branch 2
-  rule planCallArguments ( Source:Arguments , Parameters:List , _:ValueScope , _:Int ) => ListItem(# planError ( #token("\"call-argument-count\"","String")::String ))
-    requires notBool (argumentCount ( Source:Arguments ) ==Int size(Parameters:List)) [label(starstream_typecheck--invoke--plan_call_arguments_2)]
+  // KRS starstream-typecheck/src/invoke.rs: PlanArgument
+  rule planArgument ( Value:SourceExpr , Ty:ValueType , Scope:ValueScope , Site:Int , Target:ArgumentContext , Position:Int ) => locateArgument ( planCoercibleValue ( Value:SourceExpr , # fixed ( Ty:ValueType ) , Scope:ValueScope , Site:Int ) , Target:ArgumentContext , Position:Int , expressionOrigin ( Value:SourceExpr ) ) [label(starstream_typecheck--invoke--plan_argument)]
+  // KRS starstream-typecheck/src/invoke.rs: PlanCallArguments
+  rule planCallArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int ) => prepareArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int , # argumentWithoutTarget ) [label(starstream_typecheck--invoke--plan_call_arguments)]
   // KRS starstream-typecheck/src/invoke.rs: PlanConstructorCall, branch 1
   rule planConstructorCall ( Utxo:SourceIdentifier , Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => planFunctionCall ( findConstructor ( Utxo:SourceIdentifier , Name:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int )
     requires hasConstructorOwner ( Utxo:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) [label(starstream_typecheck--invoke--plan_constructor_call_1)]
@@ -5628,6 +6095,8 @@ module STARSTREAM-TYPECHECK
   rule planEventCall ( Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => emitWithArguments ( findCallName ( Name:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) [label(starstream_typecheck--invoke--plan_event_call)]
   // KRS starstream-typecheck/src/invoke.rs: PlanEventWithoutArguments
   rule planEventWithoutArguments ( Name:SourceIdentifier , Expected:TypeRef , Scope:Map ) => emitWithoutArguments ( findCallName ( Name:SourceIdentifier , Scope:Map ) , Expected:TypeRef ) [label(starstream_typecheck--invoke--plan_event_without_arguments)]
+  // KRS starstream-typecheck/src/invoke.rs: PlanInvocationArguments
+  rule planInvocationArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int , Callee:CallTarget ) => prepareArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int , # argumentForTarget ( Callee:CallTarget ) ) [label(starstream_typecheck--invoke--plan_invocation_arguments)]
   // KRS starstream-typecheck/src/invoke.rs: PlanMethodCall
   rule planMethodCall ( Receiver:Plan , ReceiverType:TypeRef , Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => planMethodWithBinding ( findMethod ( Receiver:Plan , Name:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Receiver:Plan , ReceiverType:TypeRef , Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) [label(starstream_typecheck--invoke--plan_method_call)]
   // KRS starstream-typecheck/src/invoke.rs: PlanMethodWithoutArguments
@@ -5644,10 +6113,18 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: PlanNoArguments, branch 2
   rule planNoArguments ( Callee:CallTarget , Parameters:List , Actual:TypeRef , Expected:TypeRef ) => # plannedInvoke ( Callee:CallTarget , ListItem(# planError ( #token("\"call-argument-count\"","String")::String )) , Actual:TypeRef , Expected:TypeRef )
     requires notBool (size(Parameters:List) ==Int #token("0","Int")::Int) [label(starstream_typecheck--invoke--plan_no_arguments_2)]
+  // KRS starstream-typecheck/src/invoke.rs: PrepareArguments, branch 1
+  rule prepareArguments ( Source:Arguments , Parameters:List , Scope:ValueScope , Site:Int , Target:ArgumentContext ) => planMatchedArguments ( Source:Arguments , Parameters:List , #token("0","Int")::Int , Scope:ValueScope , Site:Int , Target:ArgumentContext )
+    requires argumentCount ( Source:Arguments ) ==Int size(Parameters:List) [label(starstream_typecheck--invoke--prepare_arguments_1)]
+  // KRS starstream-typecheck/src/invoke.rs: PrepareArguments, branch 2
+  rule prepareArguments ( Source:Arguments , Parameters:List , _:ValueScope , _:Int , _:ArgumentContext ) => ListItem(# planError ( #token("\"call-argument-count\"","String")::String ))
+    requires notBool (argumentCount ( Source:Arguments ) ==Int size(Parameters:List)) [label(starstream_typecheck--invoke--prepare_arguments_2)]
   // KRS starstream-typecheck/src/invoke.rs: PrepareMethodArgument
   rule prepareMethodArgument ( Value:SourceExpr , Scope:ValueScope , Site:Int ) => ( #let Actual:TypeRef = # inferred ( child ( Site:Int , #token("1","Int")::Int ) ) #in # methodArgument ( Actual:TypeRef , planValue ( Value:SourceExpr , Actual:TypeRef , Scope:ValueScope , child ( Site:Int , #token("2","Int")::Int ) ) ) ) [label(starstream_typecheck--invoke--prepare_method_argument)]
   // KRS starstream-typecheck/src/invoke.rs: prepare_trailing_method_argument
   rule prepareMethodArguments ( Value:SourceExpr , , Scope:ValueScope , Site:Int ) => ListItem(prepareMethodArgument ( Value:SourceExpr , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) )) [label(starstream_typecheck--invoke--prepare_trailing_method_argument)]
+  // KRS starstream-typecheck/src/invoke.rs: published_utxo_constructor_namespace
+  rule hasConstructorNamespace ( # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , _:Bool ) , Scope:Map ) => # constructorNamespace ( Owner:DeclarationId ) in_keys(Scope:Map) [label(starstream_typecheck--invoke--published_utxo_constructor_namespace)]
   // KRS starstream-typecheck/src/invoke.rs: receiver_error
   rule checkDeferredMethod ( _:Plan , ( # typeError ( _:CheckProblem , _:CheckProgress ) #as Failure:Solution ) ) => Failure:Solution [label(starstream_typecheck--invoke--receiver_error)]
   // KRS starstream-typecheck/src/invoke.rs: receiver_has_no_members
@@ -5669,7 +6146,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: resolved_event
   rule emitWithArguments ( # bound ( # eventPlace ( Event:DeclarationId , Parameters:List ) , _:TypeRef , _:Bool ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedEmit ( Event:DeclarationId , planCallArguments ( Args:Arguments , Parameters:List , Scope:ValueScope , Site:Int ) , Expected:TypeRef ) [label(starstream_typecheck--invoke--resolved_event)]
   // KRS starstream-typecheck/src/invoke.rs: resolved_function
-  rule planFunctionCall ( # bound ( # functionPlace ( Callee:CallTarget , Parameters:List ) , Actual:TypeRef , _:Bool ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedInvoke ( Callee:CallTarget , planCallArguments ( Args:Arguments , Parameters:List , Scope:ValueScope , Site:Int ) , Actual:TypeRef , Expected:TypeRef )
+  rule planFunctionCall ( # bound ( # functionPlace ( Callee:CallTarget , Parameters:List ) , Actual:TypeRef , _:Bool ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedInvoke ( Callee:CallTarget , planInvocationArguments ( Args:Arguments , Parameters:List , Scope:ValueScope , Site:Int , Callee:CallTarget ) , Actual:TypeRef , Expected:TypeRef )
     requires notBool isRuntimeCallee ( Callee:CallTarget ) [label(starstream_typecheck--invoke--resolved_function)]
   // KRS starstream-typecheck/src/invoke.rs: returned_receiver
   rule findMethod ( # plannedCallValue ( _:CallTarget , # fixed ( Ty:ValueType ) , _:TypeRef , _:Int ) , Name:SourceIdentifier , Scope:Map ) => findMethodOnType ( Ty:ValueType , identifierText ( Name:SourceIdentifier ) , Scope:Map ) [label(starstream_typecheck--invoke--returned_receiver)]
@@ -5679,15 +6156,19 @@ module STARSTREAM-TYPECHECK
   rule abiMethodResult ( Result:PrimitiveType ) => Result:PrimitiveType [label(starstream_typecheck--invoke--scalar_abi_result)]
   // KRS starstream-typecheck/src/invoke.rs: select_receiver_member
   rule resolveReceiverMethod ( Ty:ValueType , Receiver:Plan , Name:String , Scope:Map , Args:List , Expected:TypeRef ) => bindPreparedMethod ( findMethodOnType ( Ty:ValueType , Name:String , Scope:Map ) , Receiver:Plan , Args:List , Expected:TypeRef ) [owise, label(starstream_typecheck--invoke--select_receiver_member)]
+  // KRS starstream-typecheck/src/invoke.rs: source_argument
+  rule locateArgument ( Value:Plan , # argumentForTarget ( Callee:CallTarget ) , Position:Int , ( # sourceSpan ( _:String , _:Int , _:Int ) #as Origin:SourceOrigin ) ) => # plannedLocatedArgument ( Value:Plan , Callee:CallTarget , Position:Int , Origin:SourceOrigin ) [label(starstream_typecheck--invoke--source_argument)]
   // KRS starstream-typecheck/src/invoke.rs: token_mint
   rule findResourceCallable ( # bound ( # typePlace , # fixed ( # concreteTokenType ( Owner:DeclarationId ) ) , _:Bool ) , Name:SourceIdentifier , Scope:Map ) => findBinding ( Scope:Map , # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) ) [label(starstream_typecheck--invoke--token_mint)]
   // KRS starstream-typecheck/src/invoke.rs: TokenOperationBinding
   rule tokenOperationBinding ( Operation:TokenOperation ) => # bound ( # functionPlace ( # callTokenOperation ( Operation:TokenOperation ) , ListItem(# anyUtxoType) ) , # fixed ( unitType ) , false ) [label(starstream_typecheck--invoke--token_operation_binding)]
   // KRS starstream-typecheck/src/invoke.rs: trailing_argument
-  rule planMatchedArguments ( Value:SourceExpr , , Parameters:List , Index:Int , Scope:ValueScope , Site:Int ) => ListItem(planCoercibleValue ( Value:SourceExpr , # fixed ( {Parameters:List [ Index:Int ]}:>ValueType ) , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) ))
+  rule planMatchedArguments ( Value:SourceExpr , , Parameters:List , Index:Int , Scope:ValueScope , Site:Int , Target:ArgumentContext ) => ListItem(planArgument ( Value:SourceExpr , {Parameters:List [ Index:Int ]}:>ValueType , Scope:ValueScope , child ( Site:Int , #token("1","Int")::Int ) , Target:ArgumentContext , Index:Int +Int #token("1","Int")::Int ))
     requires (Index:Int +Int #token("1","Int")::Int) ==Int size(Parameters:List) [label(starstream_typecheck--invoke--trailing_argument)]
   // KRS starstream-typecheck/src/invoke.rs: tuple_abi_result
   rule abiMethodResult ( # checkedTupleResult ( Members:ValueTypes ) ) => tupleType ( Members:ValueTypes ) [label(starstream_typecheck--invoke--tuple_abi_result)]
+  // KRS starstream-typecheck/src/invoke.rs: tuple_constructor_emit
+  rule invalidEmit ( # bound ( # variantPlace ( _:Int , # tupleVariantPayload ( _:ValueTypes ) ) , _:TypeRef , _:Bool ) ) => # planError ( #token("\"emit-not-required\"","String")::String ) [label(starstream_typecheck--invoke--tuple_constructor_emit)]
   // KRS starstream-typecheck/src/invoke.rs: unavailable_abi
   rule resolveAbiMethod ( _:Binding , _:String ) => # missingAbiMethod [owise, label(starstream_typecheck--invoke--unavailable_abi)]
   // KRS starstream-typecheck/src/invoke.rs: unit_abi_result
@@ -5696,12 +6177,16 @@ module STARSTREAM-TYPECHECK
   rule planConstructorWithoutValues ( _:Binding , _:TypeRef ) => # planError ( #token("\"unknown-constructor\"","String")::String ) [owise, label(starstream_typecheck--invoke--unknown_constructor)]
   // KRS starstream-typecheck/src/invoke.rs: unknown_emit_target
   rule invalidEmit ( # missingBinding ) => # planError ( #token("\"unknown-event\"","String")::String ) [label(starstream_typecheck--invoke--unknown_emit_target)]
+  // KRS starstream-typecheck/src/invoke.rs: unlocated_argument
+  rule locateArgument ( Value:Plan , _:ArgumentContext , _:Int , _:SourceOrigin ) => Value:Plan [owise, label(starstream_typecheck--invoke--unlocated_argument)]
   // KRS starstream-typecheck/src/invoke.rs: unrelated_type
   rule findMethodOnType ( _:ValueType , _:String , _:Map ) => # missingBinding [owise, label(starstream_typecheck--invoke--unrelated_type)]
   // KRS starstream-typecheck/src/invoke.rs: unresolved_member
   rule checkMethod ( # planUnsupported , Solution:Solution ) => withError ( Solution:Solution , #token("\"unsupported-deferred-method-receiver\"","String")::String ) [label(starstream_typecheck--invoke--unresolved_member)]
   // KRS starstream-typecheck/src/invoke.rs: unresolved_receiver_namespace
-  rule bindReceiver ( # plannedUnknownNamespace ( Name:String ) , # planError ( _:String ) ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--invoke--unresolved_receiver_namespace)]
+  rule bindReceiver ( # plannedUnknownNamespace ( Name:String ) , # planError ( _:CheckProblem ) ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--invoke--unresolved_receiver_namespace)]
+  // KRS starstream-typecheck/src/invoke.rs: UtxoConstructorNamespace
+  rule utxoConstructorNamespace ( Owner:DeclarationId , Scope:Map ) => findBinding ( Scope:Map , # constructorNamespace ( Owner:DeclarationId ) ) [label(starstream_typecheck--invoke--utxo_constructor_namespace)]
   // KRS starstream-typecheck/src/invoke.rs: wrong_arity
   rule bindPreparedMethod ( # bound ( # functionPlace ( Callee:CallTarget , Parameters:List ) , Actual:TypeRef , _:Bool ) , Receiver:Plan , Args:List , Expected:TypeRef ) => # plannedMethod ( Receiver:Plan , Callee:CallTarget , ListItem(# planError ( #token("\"call-argument-count\"","String")::String )) , Actual:TypeRef , Expected:TypeRef )
     requires size(Args:List) =/=Int size(Parameters:List) [label(starstream_typecheck--invoke--wrong_arity)]
@@ -5793,6 +6278,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/link.rs: import_constructor
   rule importResourceMember ( ( # constructorName ( Candidate:DeclarationId , _:String ) #as Key:BindingName ) , Owner:DeclarationId , Declarations:Map , Scope:Map ) => Scope:Map [ Key:BindingName <- {Declarations:Map [ Key:BindingName ]}:>Binding ]
     requires Candidate:DeclarationId ==K Owner:DeclarationId [label(starstream_typecheck--link--import_constructor)]
+  // KRS starstream-typecheck/src/link.rs: import_constructor_namespace
+  rule importResourceMember ( ( # constructorNamespace ( Candidate:DeclarationId ) #as Key:BindingName ) , Owner:DeclarationId , Declarations:Map , Scope:Map ) => Scope:Map [ Key:BindingName <- {Declarations:Map [ Key:BindingName ]}:>Binding ]
+    requires Candidate:DeclarationId ==K Owner:DeclarationId [label(starstream_typecheck--link--import_constructor_namespace)]
   // KRS starstream-typecheck/src/link.rs: import_method
   rule importResourceMember ( ( # methodName ( Candidate:DeclarationId , _:String ) #as Key:BindingName ) , Owner:DeclarationId , Declarations:Map , Scope:Map ) => Scope:Map [ Key:BindingName <- {Declarations:Map [ Key:BindingName ]}:>Binding ]
     requires Candidate:DeclarationId ==K Owner:DeclarationId [label(starstream_typecheck--link--import_method)]
@@ -5843,8 +6331,14 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/link.rs: named_callable
   rule linkNamedDeclaration ( _:SourceIdentifier , Local:SourceIdentifier , Value:Binding , _:Binding , _:Map , Current:ImportCheck ) => linkImportName ( Local:SourceIdentifier , Value:Binding , Current:ImportCheck ) [owise, label(starstream_typecheck--link--named_callable)]
   // KRS starstream-typecheck/src/link.rs: named_enum
-  rule linkNamedDeclaration ( _:SourceIdentifier , Local:SourceIdentifier , _:Binding , Ty:Binding , _:Map , Current:ImportCheck ) => linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , Current:ImportCheck )
+  rule linkNamedDeclaration ( _:SourceIdentifier , Local:SourceIdentifier , # missingBinding , Ty:Binding , _:Map , Current:ImportCheck ) => linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , Current:ImportCheck )
     requires isEnumType ( Ty:Binding ) [label(starstream_typecheck--link--named_enum)]
+  // KRS starstream-typecheck/src/link.rs: named_enum_and_value
+  rule linkNamedDeclaration ( _:SourceIdentifier , Local:SourceIdentifier , Value:Binding , Ty:Binding , _:Map , ( # linkedImports ( Scope:Map , _:List ) #as Current:ImportCheck ) ) => linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , linkImportName ( Local:SourceIdentifier , Value:Binding , Current:ImportCheck ) )
+    requires (isEnumType ( Ty:Binding ) andThenBool (notBool (Value:Binding ==K # missingBinding))) andThenBool (notBool typeNameOccupied ( identifierText ( Local:SourceIdentifier ) , Scope:Map )) [label(starstream_typecheck--link--named_enum_and_value)]
+  // KRS starstream-typecheck/src/link.rs: named_enum_duplicate_type
+  rule linkNamedDeclaration ( _:SourceIdentifier , Local:SourceIdentifier , Value:Binding , Ty:Binding , _:Map , ( # linkedImports ( Scope:Map , _:List ) #as Current:ImportCheck ) ) => linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , Current:ImportCheck )
+    requires (isEnumType ( Ty:Binding ) andThenBool (notBool (Value:Binding ==K # missingBinding))) andThenBool typeNameOccupied ( identifierText ( Local:SourceIdentifier ) , Scope:Map ) [label(starstream_typecheck--link--named_enum_duplicate_type)]
   // KRS starstream-typecheck/src/link.rs: named_exports
   rule linkNamedImports ( Items:PathImportItems , # moduleDeclarations ( Bindings:Map , _:List ) , # linkedImports ( Scope:Map , Imports:List ) ) => linkImportedNames ( Items:PathImportItems , Bindings:Map , # linkedImports ( extendNominalMembers ( Bindings:Map , Scope:Map ) , Imports:List ) ) [label(starstream_typecheck--link--named_exports)]
   // KRS starstream-typecheck/src/link.rs: named_import
@@ -5941,8 +6435,14 @@ module STARSTREAM-TYPECHECK
   rule linkImports ( import Alias:SourceIdentifier from Namespace:SourceIdentifier : Package:SourceIdentifier / Interface:SourceIdentifier ; , _:Map , _:Map , Catalog:Map , Current:ImportCheck ) => linkWitNamespace ( identifierText ( Alias:SourceIdentifier ) , witInterfaceMembers ( witInterface ( Namespace:SourceIdentifier , Package:SourceIdentifier , Interface:SourceIdentifier ) , Catalog:Map ) , Current:ImportCheck ) [label(starstream_typecheck--link--wit_namespace_import)]
   // KRS starstream-typecheck/src/link.rs: wit_package_namespace_import
   rule linkImports ( import Alias:SourceIdentifier from Namespace:SourceIdentifier : Package:SourceIdentifier ; , _:Map , _:Map , Catalog:Map , Current:ImportCheck ) => linkWitPackageNamespace ( identifierText ( Alias:SourceIdentifier ) , witPackageName ( Namespace:SourceIdentifier , Package:SourceIdentifier ) , Catalog:Map , Current:ImportCheck ) [label(starstream_typecheck--link--wit_package_namespace_import)]
+  // KRS starstream-typecheck/src/module_graph.rs: abi_method_arity_diagnostic
+  rule bodyDiagnostic ( Module:String , # abiMethodArityMismatch ( Abi:DeclarationId , Method:String , Expected:Int , Found:Int ) ) => # moduleAbiMethodArity ( Module:String , Abi:DeclarationId , Method:String , Expected:Int , Found:Int ) [label(starstream_typecheck--module_graph--abi_method_arity_diagnostic)]
+  // KRS starstream-typecheck/src/module_graph.rs: abi_method_return_diagnostic
+  rule bodyDiagnostic ( Module:String , # abiMethodReturnMismatch ( Abi:DeclarationId , Method:String ) ) => # moduleAbiMethodReturn ( Module:String , Abi:DeclarationId , Method:String ) [label(starstream_typecheck--module_graph--abi_method_return_diagnostic)]
   // KRS starstream-typecheck/src/module_graph.rs: all_wasm_exports
   rule publishWasmExports ( _:String , .List , Published:ModuleDeclarations ) => Published:ModuleDeclarations [label(starstream_typecheck--module_graph--all_wasm_exports)]
+  // KRS starstream-typecheck/src/module_graph.rs: argument_mismatch_diagnostic
+  rule bodyDiagnostic ( Module:String , # argumentTypeMismatch ( Callee:CallTarget , Position:Int ) ) => # moduleArgumentMismatch ( Module:String , Callee:CallTarget , Position:Int ) [label(starstream_typecheck--module_graph--argument_mismatch_diagnostic)]
   // KRS starstream-typecheck/src/module_graph.rs: body_reason_diagnostic
   rule bodyDiagnostic ( Module:String , Problem:CheckProblem ) => # moduleBodyDiagnostic ( Module:String , problemReason ( Problem:CheckProblem ) ) [owise, label(starstream_typecheck--module_graph--body_reason_diagnostic)]
   // KRS starstream-typecheck/src/module_graph.rs: check_declaration
@@ -5971,6 +6471,8 @@ module STARSTREAM-TYPECHECK
     requires notBool (Previous:String ==String #token("\"\"","String")::String) [label(starstream_typecheck--module_graph--first_module_diagnostic_2)]
   // KRS starstream-typecheck/src/module_graph.rs: LinkOutcome
   rule linkOutcome ( Reason:String ) => namedWitOutcome ( Reason:String ) [label(starstream_typecheck--module_graph--link_outcome)]
+  // KRS starstream-typecheck/src/module_graph.rs: located_body_diagnostic
+  rule bodyDiagnostic ( Module:String , # checkProblemAt ( Problem:CheckProblem , Origin:SourceOrigin ) ) => # moduleDiagnosticAt ( bodyDiagnostic ( Module:String , Problem:CheckProblem ) , Origin:SourceOrigin ) [label(starstream_typecheck--module_graph--located_body_diagnostic)]
   // KRS starstream-typecheck/src/module_graph.rs: missing_source_export
   rule recoverableImportIssue ( # missingModuleExport ( _:String ) ) => true [label(starstream_typecheck--module_graph--missing_source_export)]
   // KRS starstream-typecheck/src/module_graph.rs: missing_wit_export
@@ -6086,8 +6588,14 @@ module STARSTREAM-TYPECHECK
   rule identifierText ( u64 ) => #token("\"u64\"","String")::String [label(starstream_typecheck--names--contextual_u64)]
   // KRS starstream-typecheck/src/names.rs: contextual_utxo
   rule identifierText ( utxo ) => #token("\"utxo\"","String")::String [label(starstream_typecheck--names--contextual_utxo)]
+  // KRS starstream-typecheck/src/names.rs: located_identifier_origin
+  rule identifierOrigin ( # locatedSourceIdentifier ( _:SourceIdentifier , Module:String , Start:Int , End:Int ) ) => # sourceSpan ( Module:String , Start:Int , End:Int ) [label(starstream_typecheck--names--located_identifier_origin)]
+  // KRS starstream-typecheck/src/names.rs: located_identifier_text
+  rule identifierText ( # locatedSourceIdentifier ( Name:SourceIdentifier , _:String , _:Int , _:Int ) ) => identifierText ( Name:SourceIdentifier ) [label(starstream_typecheck--names--located_identifier_text)]
   // KRS starstream-typecheck/src/names.rs: ordinary_identifier
   rule identifierText ( Name:Id ) => identifierTokenText ( Name:Id ) [label(starstream_typecheck--names--ordinary_identifier)]
+  // KRS starstream-typecheck/src/names.rs: unlocated_identifier_origin
+  rule identifierOrigin ( _:SourceIdentifier ) => # sourceUnlocated [owise, label(starstream_typecheck--names--unlocated_identifier_origin)]
   // KRS starstream-typecheck/src/parameters.rs: AddParameter
   rule addParameter ( Name:SourceIdentifier , Ty:TypeAnnotation , Public:Bool , Scope:Map , Result:CheckedParameters ) => addAnnotatedParameter ( Name:SourceIdentifier , scopedAnnotation ( Ty:TypeAnnotation , Scope:Map ) , Public:Bool , Result:CheckedParameters ) [label(starstream_typecheck--parameters--add_parameter)]
   // KRS starstream-typecheck/src/parameters.rs: aggregate_type
@@ -6099,13 +6607,17 @@ module STARSTREAM-TYPECHECK
   rule addAnnotatedParameter ( Name:SourceIdentifier , # resolvedAnnotation ( Ty:ValueType ) , Public:Bool , Result:CheckedParameters ) => addTypedParameter ( Name:SourceIdentifier , Ty:ValueType , Public:Bool , Result:CheckedParameters ) [label(starstream_typecheck--parameters--bound_type)]
   // KRS starstream-typecheck/src/parameters.rs: CheckParameters
   rule checkParameters ( Source:Parameters , Result:CheckedParameters ) => checkScopedParameters ( Source:Parameters , .Map , Result:CheckedParameters ) [label(starstream_typecheck--parameters--check_parameters)]
+  // KRS starstream-typecheck/src/parameters.rs: checked_formals
+  rule formalAnnotationsResolved ( # checkedParameters ( _:List , _:Map ) ) => true [label(starstream_typecheck--parameters--checked_formals)]
   // KRS starstream-typecheck/src/parameters.rs: concrete_token_parameter
   rule typedParameterOf ( Name:String , Slot:Int , ( # concreteTokenType ( _:DeclarationId ) #as Ty:ValueType ) ) => # typedValueParameter ( Name:String , Slot:Int , Ty:ValueType ) [label(starstream_typecheck--parameters--concrete_token_parameter)]
+  // KRS starstream-typecheck/src/parameters.rs: duplicate_formal_binding
+  rule formalAnnotationsResolved ( # rejectedParameters ( #token("\"duplicate-parameter\"","String")::String ) ) => true [label(starstream_typecheck--parameters--duplicate_formal_binding)]
   // KRS starstream-typecheck/src/parameters.rs: duplicate_parameter
   rule addTypedParameter ( Name:SourceIdentifier , _:ValueType , _:Bool , # checkedParameters ( _:List , Bindings:Map ) ) => # rejectedParameters ( #token("\"duplicate-parameter\"","String")::String )
     requires identifierText ( Name:SourceIdentifier ) in_keys(Bindings:Map) [label(starstream_typecheck--parameters--duplicate_parameter)]
   // KRS starstream-typecheck/src/parameters.rs: enum_parameter
-  rule typedParameterOf ( Name:String , Slot:Int , ( # enumShape ( _:List ) #as Ty:ValueType ) ) => # typedValueParameter ( Name:String , Slot:Int , Ty:ValueType ) [label(starstream_typecheck--parameters--enum_parameter)]
+  rule typedParameterOf ( Name:String , Slot:Int , ( # enumShape ( _:EnumRepresentation , _:List ) #as Ty:ValueType ) ) => # typedValueParameter ( Name:String , Slot:Int , Ty:ValueType ) [label(starstream_typecheck--parameters--enum_parameter)]
   // KRS starstream-typecheck/src/parameters.rs: erased_utxo_parameter
   rule typedParameterOf ( Name:String , Slot:Int , # anyUtxoType ) => # typedValueParameter ( Name:String , Slot:Int , # anyUtxoType ) [label(starstream_typecheck--parameters--erased_utxo_parameter)]
   // KRS starstream-typecheck/src/parameters.rs: last_parameter
@@ -6160,6 +6672,8 @@ module STARSTREAM-TYPECHECK
   rule typedParameterOf ( Name:String , Slot:Int , tupleType ( Members:ValueTypes ) ) => # typedValueParameter ( Name:String , Slot:Int , tupleType ( Members:ValueTypes ) ) [label(starstream_typecheck--parameters--tuple_parameter)]
   // KRS starstream-typecheck/src/parameters.rs: unit_parameter
   rule typedParameterOf ( Name:String , Slot:Int , unitType ) => # typedValueParameter ( Name:String , Slot:Int , unitType ) [label(starstream_typecheck--parameters--unit_parameter)]
+  // KRS starstream-typecheck/src/parameters.rs: unresolved_annotations
+  rule formalAnnotationsResolved ( _:CheckedParameters ) => false [owise, label(starstream_typecheck--parameters--unresolved_annotations)]
   // KRS starstream-typecheck/src/parameters.rs: unsupported_parameter_annotation
   rule addAnnotatedParameter ( _:SourceIdentifier , # unsupportedAnnotation , _:Bool , _:CheckedParameters ) => # unsupportedParameters [label(starstream_typecheck--parameters--unsupported_parameter_annotation)]
   // KRS starstream-typecheck/src/parameters.rs: unsupported_type
@@ -6202,13 +6716,13 @@ module STARSTREAM-TYPECHECK
   rule subtractTag ( # patternExcept ( Tags:Set ) , Limits:Map , Path:PatternPath , Tag:Int , Count:Int , Rest:List ) => keepComplement ( # patternRegion ( Limits:Map ) , exceptTag ( Limits:Map , Path:PatternPath , Tags:Set |Set SetItem(Tag:Int) , Count:Int ) , subtractRegion ( Limits:Map [ Path:PatternPath <- # patternOnly ( Tag:Int ) ] , Rest:List ) )
     requires notBool Tag:Int in Tags:Set [label(starstream_typecheck--pattern_coverage--split_tag)]
   // KRS starstream-typecheck/src/plan.rs: abi_final_yield
-  rule planBody ( yield ( Names:YieldAbis ) ; , Destination:BodyDestination , _:Scope , _:Int ) => abiYieldIn ( modeOf ( Destination:BodyDestination ) , Names:YieldAbis , emptyTail ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--abi_final_yield)]
+  rule planBody ( yield ( Names:YieldAbis ) ; , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , _:Int ) => abiYieldIn ( modeOf ( Destination:BodyDestination ) , Names:YieldAbis , Visible:Map , emptyTail ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--abi_final_yield)]
   // KRS starstream-typecheck/src/plan.rs: abi_probe_receiver
   rule collect ( # plannedAbiProbe ( Receiver:Plan , Ty:TypeRef , _:List ) , Solution:Solution ) => checkAbiReceiver ( Ty:TypeRef , collect ( Receiver:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--abi_probe_receiver)]
   // KRS starstream-typecheck/src/plan.rs: abi_yield_outside_constructor
-  rule abiYieldIn ( _:BodyMode , _:YieldAbis , _:Plan ) => # planError ( #token("\"yield-outside-constructor\"","String")::String ) [owise, label(starstream_typecheck--plan--abi_yield_outside_constructor)]
+  rule abiYieldIn ( _:BodyMode , _:YieldAbis , _:Map , _:Plan ) => # planError ( #token("\"yield-outside-constructor\"","String")::String ) [owise, label(starstream_typecheck--plan--abi_yield_outside_constructor)]
   // KRS starstream-typecheck/src/plan.rs: abi_yield_then
-  rule planBody ( yield ( Names:YieldAbis ) ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => abiYieldIn ( modeOf ( Destination:BodyDestination ) , Names:YieldAbis , planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--abi_yield_then)]
+  rule planBody ( yield ( Names:YieldAbis ) ; Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => abiYieldIn ( modeOf ( Destination:BodyDestination ) , Names:YieldAbis , Visible:Map , planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--abi_yield_then)]
   // KRS starstream-typecheck/src/plan.rs: all_field_publicity
   rule publicExpressionList ( .List ) => true [label(starstream_typecheck--plan--all_field_publicity)]
   // KRS starstream-typecheck/src/plan.rs: all_field_types
@@ -6217,10 +6731,14 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: already_discarding
   rule inferBranchDestination ( ( # tailDiscarded ( _:ValueType , _:BodyMode ) #as Destination:BodyDestination ) ) => Destination:BodyDestination [label(starstream_typecheck--plan--already_discarding)]
   // KRS starstream-typecheck/src/plan.rs: already_unsigned_operand
-  rule constrainNegation ( Ty:TypeRef , _:TypeRef , # solved ( Types:Substitution , Progress:CheckProgress ) ) => # typeError ( #token("\"unsigned-negation\"","String")::String , Progress:CheckProgress )
+  rule constrainNegation ( Ty:TypeRef , _:TypeRef , Origin:SourceOrigin , # solved ( Types:Substitution , Progress:CheckProgress ) ) => # typeError ( attributeProblem ( #token("\"unsigned-negation\"","String")::String , Origin:SourceOrigin ) , Progress:CheckProgress )
     requires unsignedWidth ( resolved ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--plan--already_unsigned_operand)]
+  // KRS starstream-typecheck/src/plan.rs: annotated_initializer_publicity
+  rule publicExpression ( # planAnnotatedInitializer ( Value:Plan ) ) => publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--annotated_initializer_publicity)]
+  // KRS starstream-typecheck/src/plan.rs: annotated_initializer_type
+  rule collect ( # planAnnotatedInitializer ( Value:Plan ) , Solution:Solution ) => classifyMismatch ( Solution:Solution , collect ( Value:Plan , Solution:Solution ) , #token("\"assignment-mismatch\"","String")::String ) [label(starstream_typecheck--plan--annotated_initializer_type)]
   // KRS starstream-typecheck/src/plan.rs: annotated_let_else
-  rule planBody ( let Pattern:ScalarLiteral : Annotation:TypeAnnotation = Value:SourceExpr else { Fallback:Body } ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # fixed ( annotated ( Annotation:TypeAnnotation ) ) , Value:SourceExpr , Fallback:Body , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--annotated_let_else)]
+  rule planBody ( let Pattern:ScalarLiteral : Annotation:TypeAnnotation = Value:SourceExpr else Fallback:BracedBlock ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # fixed ( annotated ( Annotation:TypeAnnotation ) ) , Value:SourceExpr , Fallback:BracedBlock , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--annotated_let_else)]
   // KRS starstream-typecheck/src/plan.rs: arithmetic_publicity
   rule publicExpression ( # planArithmetic ( _:TypedOperator , _:TypeRef , _:TypeRef , Lhs:Plan , Rhs:Plan ) ) => publicExpression ( Lhs:Plan ) andThenBool publicExpression ( Rhs:Plan ) [label(starstream_typecheck--plan--arithmetic_publicity)]
   // KRS starstream-typecheck/src/plan.rs: arithmetic_types
@@ -6238,6 +6756,12 @@ module STARSTREAM-TYPECHECK
     requires notBool identifierText ( Name:SourceIdentifier ) in Declared:Set [label(starstream_typecheck--plan--bind_local)]
   // KRS starstream-typecheck/src/plan.rs: binding_publicity
   rule publicExpression ( # planReference ( Place:Place , _:TypeRef , _:TypeRef ) ) => publicBindingPlace ( Place:Place ) [label(starstream_typecheck--plan--binding_publicity)]
+  // KRS starstream-typecheck/src/plan.rs: bit_and
+  rule planValue ( Lhs:SourceExpr & Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedBitAnd , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--bit_and)]
+  // KRS starstream-typecheck/src/plan.rs: bit_or
+  rule planValue ( Lhs:SourceExpr | Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedBitOr , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--bit_or)]
+  // KRS starstream-typecheck/src/plan.rs: bit_xor
+  rule planValue ( Lhs:SourceExpr ^ Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedBitXor , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--bit_xor)]
   // KRS starstream-typecheck/src/plan.rs: boolean_negation
   rule planValue ( ! Operand:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planBooleanNot ( planValue ( Operand:SourceExpr , # fixed ( bool ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , Ty:TypeRef ) [label(starstream_typecheck--plan--boolean_negation)]
   // KRS starstream-typecheck/src/plan.rs: boolean_not_publicity
@@ -6266,12 +6790,26 @@ module STARSTREAM-TYPECHECK
   rule planValue ( Receiver:SourceExpr . Name:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planMethodWithoutArguments ( planValue ( Receiver:SourceExpr , # inferred ( child ( Id:Int , #token("1","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , # inferred ( child ( Id:Int , #token("1","Int")::Int ) ) , Name:SourceIdentifier , Ty:TypeRef , valueBindings ( Scope:ValueScope ) ) [label(starstream_typecheck--plan--call_zero_argument_method)]
   // KRS starstream-typecheck/src/plan.rs: callable_without_call
   rule read ( # bound ( # callablePlace ( _:CallTarget ) , _:TypeRef , _:Bool ) , _:TypeRef ) => # planUnsupported [label(starstream_typecheck--plan--callable_without_call)]
+  // KRS starstream-typecheck/src/plan.rs: callee_block
+  rule calleeResultIsKnown ( # plannedBlockValue ( Body:Plan , _:TypeRef ) , Types:Substitution ) => calleeResultIsKnown ( blockTail ( Body:Plan ) , Types:Substitution ) [label(starstream_typecheck--plan--callee_block)]
+  // KRS starstream-typecheck/src/plan.rs: callee_branch
+  rule calleeResultIsKnown ( # planBranch ( _:Plan , Yes:Plan , No:Plan ) , Types:Substitution ) => calleeResultIsKnown ( blockTail ( Yes:Plan ) , Types:Substitution ) andThenBool calleeResultIsKnown ( blockTail ( No:Plan ) , Types:Substitution ) [label(starstream_typecheck--plan--callee_branch)]
+  // KRS starstream-typecheck/src/plan.rs: callee_conditional
+  rule calleeResultIsKnown ( # planConditionalValue ( _:Plan , Yes:Plan , No:Plan , _:TypeRef ) , Types:Substitution ) => calleeResultIsKnown ( Yes:Plan , Types:Substitution ) andThenBool calleeResultIsKnown ( No:Plan , Types:Substitution ) [label(starstream_typecheck--plan--callee_conditional)]
+  // KRS starstream-typecheck/src/plan.rs: callee_group
+  rule calleeResultIsKnown ( # planGroup ( Value:Plan ) , Types:Substitution ) => calleeResultIsKnown ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--plan--callee_group)]
+  // KRS starstream-typecheck/src/plan.rs: callee_inferred_tail
+  rule calleeResultIsKnown ( # planInferredBranchTail ( _:TypeRef , Value:Plan ) , Types:Substitution ) => calleeResultIsKnown ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--plan--callee_inferred_tail)]
+  // KRS starstream-typecheck/src/plan.rs: callee_joined_values
+  rule calleeResultIsKnown ( # planJoinValues ( _:Plan , Yes:Plan , No:Plan , _:TypeRef , _:TypeRef , _:TypeRef , _:CheckProblem ) , Types:Substitution ) => calleeResultIsKnown ( Yes:Plan , Types:Substitution ) andThenBool calleeResultIsKnown ( No:Plan , Types:Substitution ) [label(starstream_typecheck--plan--callee_joined_values)]
   // KRS starstream-typecheck/src/plan.rs: capture_write_type
-  rule collect ( # planCapturedWrite ( Target:Place , Actual:TypeRef , Expected:TypeRef , Value:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , classifyMismatch ( Solution:Solution , checkWriteType ( Actual:TypeRef , Expected:TypeRef , checkWritePublicity ( publicBindingPlace ( Target:Place ) , Value:Plan , #token("\"explicit-disclosure-required\"","String")::String , collect ( Value:Plan , Solution:Solution ) ) ) , #token("\"assignment-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--capture_write_type)]
+  rule collect ( # planCapturedWrite ( Target:Place , Actual:TypeRef , Expected:TypeRef , Value:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , classifyMismatch ( Solution:Solution , checkWriteType ( Actual:TypeRef , Expected:TypeRef , checkWritePublicity ( publicBindingPlace ( Target:Place ) , Value:Plan , #token("\"explicit-disclosure-required\"","String")::String , collect ( Value:Plan , noteCapture ( Target:Place , Expected:TypeRef , Solution:Solution ) ) ) ) , #token("\"assignment-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--capture_write_type)]
   // KRS starstream-typecheck/src/plan.rs: captured_assignment
   rule assign ( # bound ( ( # capturedPlace ( _:Place ) #as Target:Place ) , Ty:TypeRef , true ) , Value:SourceExpr , Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planCapturedWrite ( Target:Place , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Value:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--captured_assignment)]
   // KRS starstream-typecheck/src/plan.rs: captured_binding
   rule publicBindingPlace ( # capturedPlace ( Origin:Place ) ) => publicBindingPlace ( Origin:Place ) [label(starstream_typecheck--plan--captured_binding)]
+  // KRS starstream-typecheck/src/plan.rs: captured_local_assignment
+  rule assign ( # bound ( ( # captureMutableAt ( _:Int , _:Place ) #as Target:Place ) , Ty:TypeRef , true ) , Value:SourceExpr , Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planCapturedWrite ( Target:Place , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Value:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--captured_local_assignment)]
   // KRS starstream-typecheck/src/plan.rs: change_local
   rule assign ( # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , true ) , Value:SourceExpr , Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planWrite ( Slot:Int , false , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Value:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( Next:Body , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--change_local)]
   // KRS starstream-typecheck/src/plan.rs: change_public_local
@@ -6302,10 +6840,16 @@ module STARSTREAM-TYPECHECK
     requires notBool Public:Bool [label(starstream_typecheck--plan--check_write_publicity_2)]
   // KRS starstream-typecheck/src/plan.rs: Child
   rule child ( Parent:Int , Offset:Int ) => (#token("4","Int")::Int *Int Parent:Int) +Int Offset:Int [label(starstream_typecheck--plan--child)]
+  // KRS starstream-typecheck/src/plan.rs: classify_callee
+  rule checkComputedCallee ( Callee:Plan , Ty:TypeRef , ( # solved ( Types:Substitution , _:CheckProgress ) #as Solution:Solution ) ) => rejectKnownNonCallable ( resolved ( Ty:TypeRef , Types:Substitution ) , Callee:Plan , Solution:Solution ) [owise, label(starstream_typecheck--plan--classify_callee)]
   // KRS starstream-typecheck/src/plan.rs: collect_deliberate_trap
   rule collect ( # plannedErrorExpression , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--plan--collect_deliberate_trap)]
   // KRS starstream-typecheck/src/plan.rs: CollectLocalWrite
   rule collectLocalWrite ( Actual:TypeRef , Expected:TypeRef , Rhs:Solution ) => classifyMismatch ( Rhs:Solution , checkWriteType ( Actual:TypeRef , Expected:TypeRef , Rhs:Solution ) , #token("\"assignment-mismatch\"","String")::String ) [label(starstream_typecheck--plan--collect_local_write)]
+  // KRS starstream-typecheck/src/plan.rs: computed
+  rule planPostfixCall ( Callee:SourceExpr , _:PostfixArguments , _:TypeRef , Scope:ValueScope , Id:Int ) => # plannedComputedCall ( planValue ( Callee:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) ) [owise, label(starstream_typecheck--plan--computed)]
+  // KRS starstream-typecheck/src/plan.rs: computed_call_callee
+  rule collect ( # plannedComputedCall ( Callee:Plan , Ty:TypeRef ) , Solution:Solution ) => checkComputedCallee ( Callee:Plan , Ty:TypeRef , collect ( Callee:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--computed_call_callee)]
   // KRS starstream-typecheck/src/plan.rs: conditional_join_types
   rule collect ( # planJoinValues ( Condition:Plan , Yes:Plan , No:Plan , YesType:TypeRef , NoType:TypeRef , Expected:TypeRef , Problem:CheckProblem ) , Solution:Solution ) => equate ( YesType:TypeRef , Expected:TypeRef , joinControlTypes ( YesType:TypeRef , NoType:TypeRef , Problem:CheckProblem , collect ( No:Plan , collect ( Yes:Plan , checkCondition ( Solution:Solution , collect ( Condition:Plan , Solution:Solution ) ) ) ) ) ) [label(starstream_typecheck--plan--conditional_join_types)]
   // KRS starstream-typecheck/src/plan.rs: conditional_publicity
@@ -6333,9 +6877,9 @@ module STARSTREAM-TYPECHECK
   rule planValue ( Utxo:SourceIdentifier :: Name:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , _:Int ) => planConstructorWithoutArguments ( Utxo:SourceIdentifier , Name:SourceIdentifier , Ty:TypeRef , valueBindings ( Scope:ValueScope ) )
     requires ((notBool # namespaceName ( identifierText ( Utxo:SourceIdentifier ) ) in_keys(valueBindings ( Scope:ValueScope ))) andThenBool (notBool preludeGenericOwner ( Utxo:SourceIdentifier , valueBindings ( Scope:ValueScope ) ))) andThenBool (notBool isEnumType ( findBinding ( valueBindings ( Scope:ValueScope ) , # typeName ( identifierText ( Utxo:SourceIdentifier ) ) ) )) [label(starstream_typecheck--plan--construct_resource_without_arguments)]
   // KRS starstream-typecheck/src/plan.rs: constructor_abi_yield
-  rule abiYieldIn ( # utxoConstructorBody ( Abis:Map , Implemented:Set ) , Names:YieldAbis , Next:Plan ) => planYield ( Names:YieldAbis , Abis:Map , Implemented:Set , .List , Next:Plan ) [label(starstream_typecheck--plan--constructor_abi_yield)]
+  rule abiYieldIn ( # utxoConstructorBody ( Implemented:Set ) , Names:YieldAbis , Bindings:Map , Next:Plan ) => planYield ( Names:YieldAbis , Bindings:Map , Implemented:Set , Next:Plan ) [label(starstream_typecheck--plan--constructor_abi_yield)]
   // KRS starstream-typecheck/src/plan.rs: constructor_bare_yield
-  rule bareYieldIn ( # utxoConstructorBody ( _:Map , _:Set ) , Next:Plan ) => # planYield ( .List , Next:Plan ) [label(starstream_typecheck--plan--constructor_bare_yield)]
+  rule bareYieldIn ( # utxoConstructorBody ( _:Set ) , Next:Plan ) => # planYield ( .List , Next:Plan ) [label(starstream_typecheck--plan--constructor_bare_yield)]
   // KRS starstream-typecheck/src/plan.rs: containing_branch_return_type
   rule functionType ( # inferBranchTail ( Function:ValueType , _:BodyMode ) ) => Function:ValueType [label(starstream_typecheck--plan--containing_branch_return_type)]
   // KRS starstream-typecheck/src/plan.rs: containing_function_return_type
@@ -6344,6 +6888,8 @@ module STARSTREAM-TYPECHECK
   rule collect ( # plannedResume , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--plan--coroutine_resume)]
   // KRS starstream-typecheck/src/plan.rs: declare_checked_initializer
   rule declareValue ( Name:SourceIdentifier , Ty:TypeRef , Mutable:Bool , Public:Bool , Value:Plan , Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planBinding ( Name:SourceIdentifier , Id:Int , Ty:TypeRef , Mutable:Bool , requirePublic ( Public:Bool , Value:Plan ) , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( localPlace ( Public:Bool , Id:Int ) , localTypeHint ( Ty:TypeRef , Value:Plan ) , Mutable:Bool ) ] , Declared:Set |Set SetItem(identifierText ( Name:SourceIdentifier )) ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--declare_checked_initializer)]
+  // KRS starstream-typecheck/src/plan.rs: deferred_callee
+  rule rejectCheckedNonCallable ( false , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--plan--deferred_callee)]
   // KRS starstream-typecheck/src/plan.rs: deferred_method_type
   rule collect ( ( # deferredMethod ( Receiver:Plan , _:TypeRef , _:String , _:Map , _:List , _:TypeRef ) #as Plan:Plan ) , Solution:Solution ) => checkDeferredMethod ( Plan:Plan , collect ( Receiver:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--deferred_method_type)]
   // KRS starstream-typecheck/src/plan.rs: deliberate_trap
@@ -6367,7 +6913,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: discarding_branch_result
   rule applyControlResult ( # tailDiscarded ( _:ValueType , _:BodyMode ) , Block:Plan ) => Block:Plan [label(starstream_typecheck--plan--discarding_branch_result)]
   // KRS starstream-typecheck/src/plan.rs: disclosed_type
-  rule collect ( # planDisclosed ( Site:Int , Value:Plan ) , Solution:Solution ) => warnDisclosure ( Site:Int , Value:Plan , collect ( Value:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--disclosed_type)]
+  rule collect ( # planDisclosed ( Site:Int , Origin:SourceOrigin , Value:Plan ) , Solution:Solution ) => warnDisclosure ( Site:Int , Origin:SourceOrigin , Value:Plan , collect ( Value:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--disclosed_type)]
+  // KRS starstream-typecheck/src/plan.rs: disclosure_origin
+  rule attributeExpression ( _:SourceExpr , # planDisclosed ( Site:Int , # sourceUnlocated , Value:Plan ) , Origin:SourceOrigin ) => # planDisclosed ( Site:Int , Origin:SourceOrigin , Value:Plan ) [label(starstream_typecheck--plan--disclosure_origin)]
   // KRS starstream-typecheck/src/plan.rs: disjunction
   rule planValue ( Lhs:SourceExpr || Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planConditionalValue ( planValue ( Lhs:SourceExpr , # fixed ( bool ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , # planBool ( true , Ty:TypeRef ) , planValue ( Rhs:SourceExpr , # fixed ( bool ) , Scope:ValueScope , child ( Id:Int , #token("2","Int")::Int ) ) , Ty:TypeRef ) [label(starstream_typecheck--plan--disjunction)]
   // KRS starstream-typecheck/src/plan.rs: division
@@ -6434,13 +6982,17 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: event_runtime_target
   rule planRuntimeCall ( # bound ( # eventPlace ( _:DeclarationId , _:List ) , _:TypeRef , _:Bool ) , _:TypeRef ) => # planError ( #token("\"wrong-call-keyword\"","String")::String ) [label(starstream_typecheck--plan--event_runtime_target)]
   // KRS starstream-typecheck/src/plan.rs: explicit
-  rule publicExpression ( # planDisclosed ( _:Int , _:Plan ) ) => true [label(starstream_typecheck--plan--explicit)]
+  rule publicExpression ( # planDisclosed ( _:Int , _:SourceOrigin , _:Plan ) ) => true [label(starstream_typecheck--plan--explicit)]
   // KRS starstream-typecheck/src/plan.rs: explicit_disclosure
-  rule planValue ( disclose ( Value:SourceExpr ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planDisclosed ( Id:Int , planValue ( Value:SourceExpr , Ty:TypeRef , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--explicit_disclosure)]
+  rule planValue ( disclose ( Value:SourceExpr ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planDisclosed ( Id:Int , # sourceUnlocated , planValue ( Value:SourceExpr , Ty:TypeRef , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--explicit_disclosure)]
   // KRS starstream-typecheck/src/plan.rs: explicit_return
   rule planBody ( return Value:SourceExpr ; , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => planReturn ( Value:SourceExpr , Destination:BodyDestination , Visible:Map , Id:Int ) [label(starstream_typecheck--plan--explicit_return)]
   // KRS starstream-typecheck/src/plan.rs: explicit_unit_return
   rule planBody ( return ; , Destination:BodyDestination , _:Scope , _:Int ) => planUnitReturn ( functionType ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--explicit_unit_return)]
+  // KRS starstream-typecheck/src/plan.rs: final_annotated_let_else
+  rule planBody ( let Pattern:ScalarLiteral : Annotation:TypeAnnotation = Value:SourceExpr else Fallback:BracedBlock ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # fixed ( annotated ( Annotation:TypeAnnotation ) ) , Value:SourceExpr , Fallback:BracedBlock , { } , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_annotated_let_else)]
+  // KRS starstream-typecheck/src/plan.rs: final_annotated_product
+  rule planBody ( Mode:TupleBindingMode Pattern:StructuredBindingPattern : Annotation:TypeAnnotation = Value:SourceExpr ; , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planAnnotatedStructuredBinding ( Mode:TupleBindingMode , Pattern:StructuredBindingPattern , scopedAnnotation ( Annotation:TypeAnnotation , Visible:Map ) , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_annotated_product)]
   // KRS starstream-typecheck/src/plan.rs: final_binding
   rule declareLast ( Name:SourceIdentifier , Ty:TypeRef , Mutable:Bool , Public:Bool , Value:SourceExpr , Result:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planBinding ( Name:SourceIdentifier , Id:Int , Ty:TypeRef , Mutable:Bool , requirePublic ( Public:Bool , planCoercibleValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Result:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) ) , emptyTail ( Result:BodyDestination ) )
     requires notBool identifierText ( Name:SourceIdentifier ) in Declared:Set [label(starstream_typecheck--plan--final_binding)]
@@ -6448,10 +7000,18 @@ module STARSTREAM-TYPECHECK
   rule planBody ( Branch:ConditionalExpr ; , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => finishConditionalStatement ( planConditionalBody ( Branch:ConditionalExpr , discardDestination ( Destination:BodyDestination ) , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) ) , Destination:BodyDestination ) [label(starstream_typecheck--plan--final_conditional_statement)]
   // KRS starstream-typecheck/src/plan.rs: final_destructure
   rule planBody ( let Pattern:StructuredBindingPattern = Value:SourceExpr ; , Destination:BodyDestination , Scope:Scope , Id:Int ) => planDestructure ( Pattern:StructuredBindingPattern , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_destructure)]
+  // KRS starstream-typecheck/src/plan.rs: final_inferred_let_else
+  rule planBody ( let Pattern:ScalarLiteral = Value:SourceExpr else Fallback:BracedBlock ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # inferred ( Id:Int ) , Value:SourceExpr , Fallback:BracedBlock , { } , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_inferred_let_else)]
+  // KRS starstream-typecheck/src/plan.rs: final_mutable_product
+  rule planBody ( let mut Pattern:TuplePattern = Value:SourceExpr ; , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( true , false ) , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_mutable_product)]
+  // KRS starstream-typecheck/src/plan.rs: final_public_mutable_product
+  rule planBody ( let pub mut Pattern:TuplePattern = Value:SourceExpr ; , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( true , true ) , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_public_mutable_product)]
+  // KRS starstream-typecheck/src/plan.rs: final_public_product
+  rule planBody ( let pub Pattern:TuplePattern = Value:SourceExpr ; , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( false , true ) , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_public_product)]
   // KRS starstream-typecheck/src/plan.rs: final_try
   rule planBody ( Subject:TryStatement , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => finalTry ( planTry ( Subject:TryStatement , emptyTail ( Destination:BodyDestination ) , Destination:BodyDestination , Visible:Map , Id:Int ) , Destination:BodyDestination ) [label(starstream_typecheck--plan--final_try)]
   // KRS starstream-typecheck/src/plan.rs: final_variant_let_else
-  rule planBody ( let Pattern:DestructuringPattern = Value:SourceExpr else { Fallback:Body } ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => planVariantLetElse ( Pattern:DestructuringPattern , Value:SourceExpr , Fallback:Body , { } , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_variant_let_else)]
+  rule planBody ( let Pattern:DestructuringPattern = Value:SourceExpr else Fallback:BracedBlock ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => planVariantLetElse ( Pattern:DestructuringPattern , Value:SourceExpr , Fallback:BracedBlock , { } , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--final_variant_let_else)]
   // KRS starstream-typecheck/src/plan.rs: FinishConditionalStatement, branch 1
   rule finishConditionalStatement ( Branch:Plan , Destination:BodyDestination ) => # planBranchThen ( Branch:Plan , emptyTail ( discardDestination ( Destination:BodyDestination ) ) )
     requires diverges ( Branch:Plan ) [label(starstream_typecheck--plan--finish_conditional_statement_1)]
@@ -6465,13 +7025,13 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: followed_conditional
   rule planBody ( Branch:ConditionalExpr Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planBranchThen ( planConditionalBody ( Branch:ConditionalExpr , discardDestination ( Destination:BodyDestination ) , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--followed_conditional)]
   // KRS starstream-typecheck/src/plan.rs: followed_empty_block
-  rule planBody ( { } _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [label(starstream_typecheck--plan--followed_empty_block)]
+  rule planBody ( { } Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--plan--followed_empty_block)]
   // KRS starstream-typecheck/src/plan.rs: followed_empty_match
   rule planBody ( match Subject:SourceExpr { } _:Body , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => planEmptyMatch ( Subject:SourceExpr , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , Id:Int ) [label(starstream_typecheck--plan--followed_empty_match)]
   // KRS starstream-typecheck/src/plan.rs: followed_match
-  rule planBody ( match _:SourceExpr { _:MatchArms } _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [label(starstream_typecheck--plan--followed_match)]
+  rule planBody ( ( match _:SourceExpr { _:MatchArms } #as Block:MatchExpr ) Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planBody ( Block:MatchExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--followed_match)]
   // KRS starstream-typecheck/src/plan.rs: followed_scoped_block
-  rule planBody ( { _:Body } _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [label(starstream_typecheck--plan--followed_scoped_block)]
+  rule planBody ( ( { _:Body } #as Block:BracedBlock ) Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planDiscard ( planValue ( Block:BracedBlock , # inferred ( child ( Id:Int , #token("1","Int")::Int ) ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--plan--followed_scoped_block)]
   // KRS starstream-typecheck/src/plan.rs: followed_try
   rule planBody ( Subject:TryStatement Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => planTry ( Subject:TryStatement , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("3","Int")::Int ) ) , Destination:BodyDestination , Visible:Map , Id:Int ) [label(starstream_typecheck--plan--followed_try)]
   // KRS starstream-typecheck/src/plan.rs: function_result
@@ -6506,6 +7066,8 @@ module STARSTREAM-TYPECHECK
   rule collect ( # planHandlerTail ( _:ValueType , Value:Plan ) , Solution:Solution ) => collect ( Value:Plan , Solution:Solution ) [label(starstream_typecheck--plan--handler_tail_type)]
   // KRS starstream-typecheck/src/plan.rs: immutable_capture
   rule publicBindingPlace ( # captureAt ( _:Int , Origin:Place ) ) => publicBindingPlace ( Origin:Place ) [label(starstream_typecheck--plan--immutable_capture)]
+  // KRS starstream-typecheck/src/plan.rs: implicit_location
+  rule expressionOrigin ( _:SourceExpr ) => # sourceUnlocated [owise, label(starstream_typecheck--plan--implicit_location)]
   // KRS starstream-typecheck/src/plan.rs: imported_runtime_function
   rule planRuntimeCall ( # bound ( # functionPlace ( # callHostTarget ( Function:HostFunction ) , Parameters:List ) , Actual:TypeRef , _:Bool ) , Expected:TypeRef ) => planNoArguments ( # callHostTarget ( Function:HostFunction ) , Parameters:List , Actual:TypeRef , Expected:TypeRef ) [label(starstream_typecheck--plan--imported_runtime_function)]
   // KRS starstream-typecheck/src/plan.rs: in_function_body
@@ -6527,7 +7089,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: inferred_branch_tail_type
   rule collect ( # planInferredBranchTail ( _:TypeRef , Value:Plan ) , Solution:Solution ) => collect ( Value:Plan , Solution:Solution ) [label(starstream_typecheck--plan--inferred_branch_tail_type)]
   // KRS starstream-typecheck/src/plan.rs: inferred_let_else
-  rule planBody ( let Pattern:ScalarLiteral = Value:SourceExpr else { Fallback:Body } ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # inferred ( Id:Int ) , Value:SourceExpr , Fallback:Body , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--inferred_let_else)]
+  rule planBody ( let Pattern:ScalarLiteral = Value:SourceExpr else Fallback:BracedBlock ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planLetElse ( Pattern:ScalarLiteral , # inferred ( Id:Int ) , Value:SourceExpr , Fallback:BracedBlock , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--inferred_let_else)]
   // KRS starstream-typecheck/src/plan.rs: integer_publicity
   rule publicExpression ( # planNumber ( _:Int , _:TypeRef ) ) => true [label(starstream_typecheck--plan--integer_publicity)]
   // KRS starstream-typecheck/src/plan.rs: invalid_last_local_type
@@ -6551,10 +7113,12 @@ module STARSTREAM-TYPECHECK
   rule planValue ( Lhs:SourceExpr < Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planOrderedComparison ( # typedLess , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--less_than)]
   // KRS starstream-typecheck/src/plan.rs: less_than_or_equal
   rule planValue ( Lhs:SourceExpr <= Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planOrderedComparison ( # typedLessEqual , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--less_than_or_equal)]
+  // KRS starstream-typecheck/src/plan.rs: let_annotated_product
+  rule planBody ( Mode:TupleBindingMode Pattern:StructuredBindingPattern : Annotation:TypeAnnotation = Value:SourceExpr ; Next:Body , Destination:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => planAnnotatedStructuredBinding ( Mode:TupleBindingMode , Pattern:StructuredBindingPattern , scopedAnnotation ( Annotation:TypeAnnotation , Visible:Map ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_annotated_product)]
   // KRS starstream-typecheck/src/plan.rs: let_destructure
   rule planBody ( let Pattern:StructuredBindingPattern = Value:SourceExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planDestructure ( Pattern:StructuredBindingPattern , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_destructure)]
   // KRS starstream-typecheck/src/plan.rs: let_else_types
-  rule collect ( # planLetElse ( Value:Plan , Pattern:Plan , Next:Plan , Fallback:Plan ) , Solution:Solution ) => collect ( Next:Plan , checkFallback ( Fallback:Plan , collect ( Pattern:Plan , collect ( Value:Plan , Solution:Solution ) ) ) ) [label(starstream_typecheck--plan--let_else_types)]
+  rule collect ( # planLetElse ( Value:Plan , Pattern:Plan , Next:Plan , Fallback:Plan ) , Solution:Solution ) => collect ( Next:Plan , collect ( Pattern:Plan , checkFallback ( Fallback:Plan , collect ( Value:Plan , Solution:Solution ) ) ) ) [label(starstream_typecheck--plan--let_else_types)]
   // KRS starstream-typecheck/src/plan.rs: let_last
   rule planBody ( let Name:SourceIdentifier = Value:SourceExpr ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => declareLast ( Name:SourceIdentifier , # inferred ( Id:Int ) , false , false , Value:SourceExpr , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_last)]
   // KRS starstream-typecheck/src/plan.rs: let_local
@@ -6564,7 +7128,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: let_mutable_local
   rule planBody ( let mut Name:SourceIdentifier = Value:SourceExpr ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => declare ( Name:SourceIdentifier , # inferred ( Id:Int ) , true , false , Value:SourceExpr , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_mutable_local)]
   // KRS starstream-typecheck/src/plan.rs: let_mutable_product
-  rule planBody ( let mut Pattern:TuplePattern = Value:SourceExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , true , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_mutable_product)]
+  rule planBody ( let mut Pattern:TuplePattern = Value:SourceExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( true , false ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_mutable_product)]
   // KRS starstream-typecheck/src/plan.rs: let_mutable_public_last
   rule planBody ( let pub mut Name:SourceIdentifier = Value:SourceExpr ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => declareLast ( Name:SourceIdentifier , # inferred ( Id:Int ) , true , true , Value:SourceExpr , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_mutable_public_last)]
   // KRS starstream-typecheck/src/plan.rs: let_mutable_public_local
@@ -6577,10 +7141,14 @@ module STARSTREAM-TYPECHECK
   rule planBody ( let pub Name:SourceIdentifier = Value:SourceExpr ; , Ty:BodyDestination , Scope:Scope , Id:Int ) => declareLast ( Name:SourceIdentifier , # inferred ( Id:Int ) , false , true , Value:SourceExpr , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_last)]
   // KRS starstream-typecheck/src/plan.rs: let_public_local
   rule planBody ( let pub Name:SourceIdentifier = Value:SourceExpr ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => declare ( Name:SourceIdentifier , # inferred ( Id:Int ) , false , true , Value:SourceExpr , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_local)]
+  // KRS starstream-typecheck/src/plan.rs: let_public_mutable_product
+  rule planBody ( let pub mut Pattern:TuplePattern = Value:SourceExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( true , true ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_mutable_product)]
   // KRS starstream-typecheck/src/plan.rs: let_public_mutable_typed_last
   rule planBody ( let pub mut Name:SourceIdentifier : Annotation:TypeAnnotation = Value:SourceExpr ; , Ty:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => declareAnnotatedLast ( Name:SourceIdentifier , scopedAnnotation ( Annotation:TypeAnnotation , Visible:Map ) , true , true , Value:SourceExpr , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_mutable_typed_last)]
   // KRS starstream-typecheck/src/plan.rs: let_public_mutable_typed_local
   rule planBody ( let pub mut Name:SourceIdentifier : Annotation:TypeAnnotation = Value:SourceExpr ; Next:Body , Ty:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => declareAnnotated ( Name:SourceIdentifier , scopedAnnotation ( Annotation:TypeAnnotation , Visible:Map ) , true , true , Value:SourceExpr , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_mutable_typed_local)]
+  // KRS starstream-typecheck/src/plan.rs: let_public_product
+  rule planBody ( let pub Pattern:TuplePattern = Value:SourceExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( false , true ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_product)]
   // KRS starstream-typecheck/src/plan.rs: let_public_typed_last
   rule planBody ( let pub Name:SourceIdentifier : Annotation:TypeAnnotation = Value:SourceExpr ; , Ty:BodyDestination , ( # scope ( Visible:Map , _:Set ) #as Scope:Scope ) , Id:Int ) => declareAnnotatedLast ( Name:SourceIdentifier , scopedAnnotation ( Annotation:TypeAnnotation , Visible:Map ) , false , true , Value:SourceExpr , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--let_public_typed_last)]
   // KRS starstream-typecheck/src/plan.rs: let_public_typed_local
@@ -6619,6 +7187,12 @@ module STARSTREAM-TYPECHECK
   rule localTypeHint ( # inferred ( _:Int ) , # plannedInvoke ( _:CallTarget , _:List , ( # fixed ( # concreteTokenType ( _:DeclarationId ) ) #as Actual:TypeRef ) , _:TypeRef ) ) => Actual:TypeRef [label(starstream_typecheck--plan--locally_constructed_token)]
   // KRS starstream-typecheck/src/plan.rs: locally_constructed_utxo
   rule localTypeHint ( # inferred ( _:Int ) , # plannedInvoke ( _:CallTarget , _:List , # fixed ( # resourceType ( Resource:DeclarationId ) ) , _:TypeRef ) ) => # fixed ( # resourceType ( Resource:DeclarationId ) ) [label(starstream_typecheck--plan--locally_constructed_utxo)]
+  // KRS starstream-typecheck/src/plan.rs: located_argument
+  rule publicExpression ( # plannedLocatedArgument ( Value:Plan , _:CallTarget , _:Int , _:SourceOrigin ) ) => publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--located_argument)]
+  // KRS starstream-typecheck/src/plan.rs: located_argument_type
+  rule collect ( # plannedLocatedArgument ( Value:Plan , Callee:CallTarget , Position:Int , Origin:SourceOrigin ) , Solution:Solution ) => attributeArgumentMismatch ( Solution:Solution , collect ( Value:Plan , Solution:Solution ) , Callee:CallTarget , Position:Int , Origin:SourceOrigin ) [label(starstream_typecheck--plan--located_argument_type)]
+  // KRS starstream-typecheck/src/plan.rs: located_unbound_identifier
+  rule attributeExpression ( _Name:SourceIdentifier , # planError ( #token("\"unbound-name\"","String")::String ) , Origin:SourceOrigin ) => # planError ( attributeProblem ( #token("\"unbound-name\"","String")::String , Origin:SourceOrigin ) ) [label(starstream_typecheck--plan--located_unbound_identifier)]
   // KRS starstream-typecheck/src/plan.rs: loop_types
   rule collect ( # planWhile ( Condition:Plan , Body:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , collect ( Body:Plan , checkCondition ( Solution:Solution , collect ( Condition:Plan , Solution:Solution ) ) ) ) [label(starstream_typecheck--plan--loop_types)]
   // KRS starstream-typecheck/src/plan.rs: match_body
@@ -6627,11 +7201,13 @@ module STARSTREAM-TYPECHECK
   rule collect ( # planMatch ( _:Int , Ty:TypeRef , Subject:Plan , Arms:ArmPlan ) , Solution:Solution ) => checkMatchCoverage ( Ty:TypeRef , Arms:ArmPlan , collectArms ( Arms:ArmPlan , firstArmResult ( Arms:ArmPlan ) , collect ( Subject:Plan , Solution:Solution ) ) )
     requires notBool (Arms:ArmPlan ==K # endArms) [label(starstream_typecheck--plan--match_types)]
   // KRS starstream-typecheck/src/plan.rs: match_value
-  rule planValue ( match Subject:SourceExpr { Arms:MatchArms } , Expected:TypeRef , Scope:ValueScope , Id:Int ) => # plannedBlockValue ( planBody ( match Subject:SourceExpr { Arms:MatchArms } , valueBranchDestination ( Scope:ValueScope ) , # scope ( valueBindings ( Scope:ValueScope ) , .Set ) , child ( Id:Int , #token("1","Int")::Int ) ) , Expected:TypeRef ) [label(starstream_typecheck--plan--match_value)]
+  rule planValue ( match Subject:SourceExpr { Arms:MatchArms } , Expected:TypeRef , Scope:ValueScope , Id:Int ) => planScopedValue ( match Subject:SourceExpr { Arms:MatchArms } , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--plan--match_value)]
   // KRS starstream-typecheck/src/plan.rs: matching_destination
   rule checkWriteType ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) => equate ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) [owise, label(starstream_typecheck--plan--matching_destination)]
   // KRS starstream-typecheck/src/plan.rs: method_type
   rule collect ( ( # plannedMethod ( Receiver:Plan , _:CallTarget , _:List , _:TypeRef , _:TypeRef ) #as Plan:Plan ) , Solution:Solution ) => checkMethod ( Plan:Plan , collect ( Receiver:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--method_type)]
+  // KRS starstream-typecheck/src/plan.rs: method_with_arguments
+  rule planPostfixCall ( Receiver:SourceExpr . Member:SourceIdentifier , ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Receiver:SourceExpr . Member:SourceIdentifier ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--method_with_arguments)]
   // KRS starstream-typecheck/src/plan.rs: missing_abi_probe
   rule collect ( # plannedUnresolvedAbiProbe ( Receiver:Plan , Ty:TypeRef ) , Solution:Solution ) => withError ( checkAbiReceiver ( Ty:TypeRef , collect ( Receiver:Plan , Solution:Solution ) ) , #token("\"unknown-abi\"","String")::String ) [label(starstream_typecheck--plan--missing_abi_probe)]
   // KRS starstream-typecheck/src/plan.rs: missing_function
@@ -6642,6 +7218,8 @@ module STARSTREAM-TYPECHECK
   rule read ( # missingBinding , _:TypeRef ) => # planError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--plan--missing_name)]
   // KRS starstream-typecheck/src/plan.rs: missing_qualified_name
   rule read ( # missingNamespaceBinding , _:TypeRef ) => # planError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--plan--missing_qualified_name)]
+  // KRS starstream-typecheck/src/plan.rs: mutable_capture
+  rule publicBindingPlace ( # captureMutableAt ( _:Int , Origin:Place ) ) => publicBindingPlace ( Origin:Place ) [label(starstream_typecheck--plan--mutable_capture)]
   // KRS starstream-typecheck/src/plan.rs: namespace_is_not_a_value
   rule read ( # namespaceBinding ( _:Map ) , _:TypeRef ) => # planError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--plan--namespace_is_not_a_value)]
   // KRS starstream-typecheck/src/plan.rs: narrowed_name
@@ -6649,13 +7227,13 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: narrowed_receiver_type
   rule collect ( # plannedNarrowedReceiver ( _:Place , _:TypeRef , Actual:TypeRef , Expected:TypeRef , _:Int ) , Solution:Solution ) => equate ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) [label(starstream_typecheck--plan--narrowed_receiver_type)]
   // KRS starstream-typecheck/src/plan.rs: negated
-  rule publicExpression ( # planNegate ( _:TypeRef , _:TypeRef , Value:Plan ) ) => publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--negated)]
+  rule publicExpression ( # planNegate ( _:TypeRef , _:TypeRef , Value:Plan , _:SourceOrigin ) ) => publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--negated)]
   // KRS starstream-typecheck/src/plan.rs: negation
-  rule planValue ( - Value:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planNegate ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Value:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--negation)]
+  rule planValue ( - Value:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planNegate ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Value:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , expressionOrigin ( Value:SourceExpr ) ) [label(starstream_typecheck--plan--negation)]
   // KRS starstream-typecheck/src/plan.rs: negation_operand_error
-  rule constrainNegation ( _:TypeRef , _:TypeRef , # typeError ( Reason:CheckProblem , Progress:CheckProgress ) ) => # typeError ( Reason:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--plan--negation_operand_error)]
+  rule constrainNegation ( _:TypeRef , _:TypeRef , _:SourceOrigin , # typeError ( Reason:CheckProblem , Progress:CheckProgress ) ) => # typeError ( Reason:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--plan--negation_operand_error)]
   // KRS starstream-typecheck/src/plan.rs: negation_type
-  rule collect ( # planNegate ( Ty:TypeRef , Expected:TypeRef , Value:Plan ) , Solution:Solution ) => constrainNegation ( Ty:TypeRef , Expected:TypeRef , classifyMismatch ( Solution:Solution , requireInteger ( Ty:TypeRef , collect ( Value:Plan , Solution:Solution ) ) , #token("\"unary-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--negation_type)]
+  rule collect ( # planNegate ( Ty:TypeRef , Expected:TypeRef , Value:Plan , Origin:SourceOrigin ) , Solution:Solution ) => constrainNegation ( Ty:TypeRef , Expected:TypeRef , Origin:SourceOrigin , classifyMismatch ( Solution:Solution , requireInteger ( Ty:TypeRef , collect ( Value:Plan , Solution:Solution ) ) , #token("\"unary-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--negation_type)]
   // KRS starstream-typecheck/src/plan.rs: nested_block
   rule planBody ( { Body:Body } , Ty:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => planBody ( Body:Body , Ty:BodyDestination , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--plan--nested_block)]
   // KRS starstream-typecheck/src/plan.rs: nested_qualified_call
@@ -6669,11 +7247,15 @@ module STARSTREAM-TYPECHECK
     requires Index:Int <Int size(Fields:List) [label(starstream_typecheck--plan--next_field_type)]
   // KRS starstream-typecheck/src/plan.rs: next_member
   rule publicTupleMembers ( # productMember ( _:TypeRef , Value:Plan , Rest:ProductPlan ) ) => publicExpression ( Value:Plan ) andThenBool publicTupleMembers ( Rest:ProductPlan ) [label(starstream_typecheck--plan--next_member)]
+  // KRS starstream-typecheck/src/plan.rs: non_callable_type
+  rule rejectKnownNonCallable ( _:ValueType , _:Plan , Solution:Solution ) => withError ( Solution:Solution , #token("\"not-callable\"","String")::String ) [owise, label(starstream_typecheck--plan--non_callable_type)]
   // KRS starstream-typecheck/src/plan.rs: noninteger_width
   rule unsignedWidth ( _:ValueType ) => false [owise, label(starstream_typecheck--plan--noninteger_width)]
   // KRS starstream-typecheck/src/plan.rs: nonnegative_decimal
   rule planDecimal ( Value:Int , Ty:TypeRef , _:Int ) => # planNumber ( Value:Int , Ty:TypeRef )
     requires Value:Int >=Int #token("0","Int")::Int [label(starstream_typecheck--plan--nonnegative_decimal)]
+  // KRS starstream-typecheck/src/plan.rs: nullary_method
+  rule planPostfixCall ( Receiver:SourceExpr . Member:SourceIdentifier , ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Receiver:SourceExpr . Member:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--nullary_method)]
   // KRS starstream-typecheck/src/plan.rs: omitted_nonunit_return
   rule emptyTail ( _:BodyDestination ) => # planError ( #token("\"missing-return\"","String")::String ) [owise, label(starstream_typecheck--plan--omitted_nonunit_return)]
   // KRS starstream-typecheck/src/plan.rs: omitted_unit_return
@@ -6684,6 +7266,8 @@ module STARSTREAM-TYPECHECK
   rule collect ( # planOrdering ( _:TypedOperator , Ty:TypeRef , OperandType:TypeRef , Left:Plan , Right:Plan ) , Solution:Solution ) => equate ( Ty:TypeRef , # fixed ( bool ) , classifyMismatch ( Solution:Solution , requireComparable ( OperandType:TypeRef , collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) ) ) , #token("\"binary-operand-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--ordered_comparison_types)]
   // KRS starstream-typecheck/src/plan.rs: ordering_publicity
   rule publicExpression ( # planOrdering ( _:TypedOperator , _:TypeRef , _:TypeRef , Lhs:Plan , Rhs:Plan ) ) => publicExpression ( Lhs:Plan ) andThenBool publicExpression ( Rhs:Plan ) [label(starstream_typecheck--plan--ordering_publicity)]
+  // KRS starstream-typecheck/src/plan.rs: ordinary_callee_value
+  rule calleeResultIsKnown ( Callee:Plan , Types:Substitution ) => isValidCalleeResult ( validate ( Callee:Plan , Types:Substitution ) ) [owise, label(starstream_typecheck--plan--ordinary_callee_value)]
   // KRS starstream-typecheck/src/plan.rs: ordinary_runtime_target
   rule planRuntimeCall ( # bound ( # functionPlace ( Callee:CallTarget , _:List ) , _:TypeRef , _:Bool ) , _:TypeRef ) => # planError ( #token("\"runtime-not-required\"","String")::String )
     requires notBool isRuntimeCallee ( Callee:CallTarget ) [label(starstream_typecheck--plan--ordinary_runtime_target)]
@@ -6695,6 +7279,8 @@ module STARSTREAM-TYPECHECK
   rule planRuntimeCall ( # bound ( # callablePlace ( _:CallTarget ) , _:TypeRef , _:Bool ) , _:TypeRef ) => # planError ( #token("\"runtime-not-required\"","String")::String ) [label(starstream_typecheck--plan--parameterless_runtime_target)]
   // KRS starstream-typecheck/src/plan.rs: pattern_local_type
   rule collect ( # planInitialize ( _:Int , Value:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , collect ( Value:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--pattern_local_type)]
+  // KRS starstream-typecheck/src/plan.rs: peel_parentheses
+  rule planGroupedPostfixCall ( ( Callee:SourceExpr ) , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planPostfixCall ( Callee:SourceExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--peel_parentheses)]
   // KRS starstream-typecheck/src/plan.rs: plain_runtime_with_arguments
   rule planRuntimeWithArguments ( Name:SourceIdentifier , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => planRuntimeInvocation ( findCallName ( Name:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) [label(starstream_typecheck--plan--plain_runtime_with_arguments)]
   // KRS starstream-typecheck/src/plan.rs: plan_boolean
@@ -6704,7 +7290,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: plan_discarded_tail
   rule planBody ( Value:SourceExpr , # tailDiscarded ( Function:ValueType , Mode:BodyMode ) , # scope ( Visible:Map , _:Set ) , Id:Int ) => # planUnusedTail ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , # valueScope ( Visible:Map , Function:ValueType , Mode:BodyMode ) , child ( Id:Int , #token("1","Int")::Int ) ) ) [owise, label(starstream_typecheck--plan--plan_discarded_tail)]
   // KRS starstream-typecheck/src/plan.rs: plan_error
-  rule collect ( # planError ( Reason:String ) , Solution:Solution ) => withError ( Solution:Solution , Reason:String ) [label(starstream_typecheck--plan--plan_error)]
+  rule collect ( # planError ( Reason:CheckProblem ) , Solution:Solution ) => withError ( Solution:Solution , Reason:CheckProblem ) [label(starstream_typecheck--plan--plan_error)]
   // KRS starstream-typecheck/src/plan.rs: plan_group
   rule planValue ( Group:GroupedExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planGroup ( Group:GroupedExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--plan_group)]
   // KRS starstream-typecheck/src/plan.rs: plan_handler_tail
@@ -6713,8 +7299,12 @@ module STARSTREAM-TYPECHECK
   rule planBody ( Value:SourceExpr , # inferBranchTail ( Function:ValueType , Mode:BodyMode ) , # scope ( Visible:Map , _:Set ) , Id:Int ) => # planInferredBranchTail ( # inferred ( Id:Int ) , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , # valueScope ( Visible:Map , Function:ValueType , Mode:BodyMode ) , child ( Id:Int , #token("1","Int")::Int ) ) ) [owise, label(starstream_typecheck--plan--plan_inferred_branch_tail)]
   // KRS starstream-typecheck/src/plan.rs: PlanIntegerPair
   rule planIntegerPair ( Op:TypedOperator , Left:SourceExpr , Right:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => # planArithmetic ( Op:TypedOperator , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , planValue ( Left:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) , planValue ( Right:SourceExpr , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Scope:ValueScope , child ( Id:Int , #token("2","Int")::Int ) ) ) [label(starstream_typecheck--plan--plan_integer_pair)]
+  // KRS starstream-typecheck/src/plan.rs: plan_located_expression
+  rule planValue ( # locatedSourceExpression ( Value:SourceExpr , Module:String , Start:Int , End:Int ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => attributeExpression ( Value:SourceExpr , planValue ( Value:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) , # sourceSpan ( Module:String , Start:Int , End:Int ) ) [label(starstream_typecheck--plan--plan_located_expression)]
   // KRS starstream-typecheck/src/plan.rs: PlanLoop
   rule planLoop ( Condition:SourceExpr , Body:BracedBlock , Destination:BodyDestination , Visible:Map , Id:Int , Next:Plan ) => # planWhile ( planValue ( Condition:SourceExpr , # fixed ( bool ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( bracedContents ( Body:BracedBlock ) , discardDestination ( Destination:BodyDestination ) , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , Next:Plan ) [label(starstream_typecheck--plan--plan_loop)]
+  // KRS starstream-typecheck/src/plan.rs: plan_nested_qualified_value
+  rule planValue ( Prefix:SourceIdentifier :: Rest:QualifiedName , Ty:TypeRef , Scope:ValueScope , Site:Int ) => planQualifiedValue ( resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:QualifiedName , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Site:Int ) [label(starstream_typecheck--plan--plan_nested_qualified_value)]
   // KRS starstream-typecheck/src/plan.rs: plan_number
   rule planValue ( Value:Int , Ty:TypeRef , _:ValueScope , Id:Int ) => planDecimal ( Value:Int , Ty:TypeRef , Id:Int ) [label(starstream_typecheck--plan--plan_number)]
   // KRS starstream-typecheck/src/plan.rs: PlanOrderedComparison
@@ -6737,6 +7327,8 @@ module STARSTREAM-TYPECHECK
     requires (notBool (notBool (modeOf ( Destination:BodyDestination ) ==K # utxoMethodBody))) andThenBool (notBool (functionType ( Destination:BodyDestination ) ==K unitType)) [label(starstream_typecheck--plan--plan_resume_3)]
   // KRS starstream-typecheck/src/plan.rs: PlanReturn
   rule planReturn ( Value:SourceExpr , Destination:BodyDestination , Visible:Map , Id:Int ) => ( #let Ty:ValueType = functionType ( Destination:BodyDestination ) #in # planReturn ( Ty:ValueType , planCoercibleValue ( Value:SourceExpr , # fixed ( Ty:ValueType ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , Id:Int ) ) ) [label(starstream_typecheck--plan--plan_return)]
+  // KRS starstream-typecheck/src/plan.rs: PlanScopedValue
+  rule planScopedValue ( Body:Body , Expected:TypeRef , Scope:ValueScope , Id:Int ) => # plannedBlockValue ( planBody ( Body:Body , valueBranchDestination ( Scope:ValueScope ) , # scope ( valueBindings ( Scope:ValueScope ) , .Set ) , Id:Int ) , Expected:TypeRef ) [label(starstream_typecheck--plan--plan_scoped_value)]
   // KRS starstream-typecheck/src/plan.rs: plan_tail
   rule planBody ( Value:SourceExpr , # tailReturns ( Ty:ValueType , Mode:BodyMode ) , # scope ( Visible:Map , _:Set ) , Id:Int ) => # planTail ( Ty:ValueType , planCoercibleValue ( Value:SourceExpr , # fixed ( Ty:ValueType ) , # valueScope ( Visible:Map , Ty:ValueType , Mode:BodyMode ) , Id:Int ) ) [owise, label(starstream_typecheck--plan--plan_tail)]
   // KRS starstream-typecheck/src/plan.rs: plan_tail_conditional
@@ -6748,13 +7340,31 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: PlanUnitReturn
   rule planUnitReturn ( Ty:ValueType ) => # planReturn ( Ty:ValueType , # planUnit ( # fixed ( Ty:ValueType ) ) ) [label(starstream_typecheck--plan--plan_unit_return)]
   // KRS starstream-typecheck/src/plan.rs: plan_unit_variant
-  rule planValue ( Name:QualifiedName , Ty:TypeRef , Scope:ValueScope , Site:Int ) => planUnitVariant ( selectVariant ( Name:QualifiedName , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Site:Int ) [label(starstream_typecheck--plan--plan_unit_variant)]
+  rule planValue ( Owner:SourceIdentifier :: Member:SourceIdentifier , Ty:TypeRef , Scope:ValueScope , Site:Int ) => planUnitVariant ( selectVariant ( Owner:SourceIdentifier :: Member:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Site:Int ) [label(starstream_typecheck--plan--plan_unit_variant)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_call
+  rule planValue ( Callee:SourceExpr Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planPostfixCall ( Callee:SourceExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_call)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_grouped
+  rule planPostfixCall ( Callee:GroupedExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planGroupedPostfixCall ( Callee:GroupedExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_grouped)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_named_with_arguments
+  rule planPostfixCall ( Name:SourceIdentifier , ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Name:SourceIdentifier ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_named_with_arguments)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_named_without_arguments
+  rule planPostfixCall ( Name:SourceIdentifier , ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Name:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_named_without_arguments)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_nested_qualified_with_arguments
+  rule planPostfixCall ( Owner:SourceIdentifier :: Member:QualifiedName , ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Owner:SourceIdentifier :: Member:QualifiedName ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_nested_qualified_with_arguments)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_nested_qualified_without_arguments
+  rule planPostfixCall ( Owner:SourceIdentifier :: Member:QualifiedName , ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Owner:SourceIdentifier :: Member:QualifiedName ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_nested_qualified_without_arguments)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_qualified_with_arguments
+  rule planPostfixCall ( Owner:SourceIdentifier :: Member:SourceIdentifier , ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Owner:SourceIdentifier :: Member:SourceIdentifier ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_qualified_with_arguments)]
+  // KRS starstream-typecheck/src/plan.rs: postfix_qualified_without_arguments
+  rule planPostfixCall ( Owner:SourceIdentifier :: Member:SourceIdentifier , ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planValue ( Owner:SourceIdentifier :: Member:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--postfix_qualified_without_arguments)]
   // KRS starstream-typecheck/src/plan.rs: PreludeGenericOwner
   rule preludeGenericOwner ( Name:SourceIdentifier , Scope:Map ) => ( #let Owner:Binding = findBinding ( Scope:Map , # typeName ( identifierText ( Name:SourceIdentifier ) ) ) #in (Owner:Binding ==K # boundPreludeOption) orElseBool (Owner:Binding ==K # boundPreludeResult) ) [label(starstream_typecheck--plan--prelude_generic_owner)]
   // KRS starstream-typecheck/src/plan.rs: prelude_option_is_not_a_value
   rule read ( # boundPreludeOption , _:TypeRef ) => # planError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--plan--prelude_option_is_not_a_value)]
   // KRS starstream-typecheck/src/plan.rs: prelude_result_is_not_a_value
   rule read ( # boundPreludeResult , _:TypeRef ) => # planError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--plan--prelude_result_is_not_a_value)]
+  // KRS starstream-typecheck/src/plan.rs: preserve_callee_error
+  rule checkComputedCallee ( _:Plan , _:TypeRef , ( # typeError ( _:CheckProblem , _:CheckProgress ) #as Failure:Solution ) ) => Failure:Solution [label(starstream_typecheck--plan--preserve_callee_error)]
   // KRS starstream-typecheck/src/plan.rs: private_binding
   rule publicBindingPlace ( _:Place ) => false [owise, label(starstream_typecheck--plan--private_binding)]
   // KRS starstream-typecheck/src/plan.rs: private_expression
@@ -6767,6 +7377,10 @@ module STARSTREAM-TYPECHECK
   rule publicBindingPlace ( # publicLocalPlace ( _:Int ) ) => true [label(starstream_typecheck--plan--public_local)]
   // KRS starstream-typecheck/src/plan.rs: public_storage
   rule publicBindingPlace ( # storagePlace ( _:String ) ) => true [label(starstream_typecheck--plan--public_storage)]
+  // KRS starstream-typecheck/src/plan.rs: qualified_emit
+  rule planValue ( emit Event:QualifiedName ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => emitWithArguments ( qualifiedKeywordBinding ( resolveQualifiedMember ( Event:QualifiedName , valueBindings ( Scope:ValueScope ) ) ) , Arguments:Arguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--qualified_emit)]
+  // KRS starstream-typecheck/src/plan.rs: qualified_emit_without_arguments
+  rule planValue ( emit Event:QualifiedName ( ) , Ty:TypeRef , Scope:ValueScope , _:Int ) => emitWithoutArguments ( qualifiedKeywordBinding ( resolveQualifiedMember ( Event:QualifiedName , valueBindings ( Scope:ValueScope ) ) ) , Ty:TypeRef ) [label(starstream_typecheck--plan--qualified_emit_without_arguments)]
   // KRS starstream-typecheck/src/plan.rs: qualified_runtime_call
   rule planValue ( runtime Name:QualifiedName ( ) , Ty:TypeRef , Scope:ValueScope , _:Int ) => planQualifiedRuntime ( resolveQualifiedMember ( Name:QualifiedName , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef ) [label(starstream_typecheck--plan--qualified_runtime_call)]
   // KRS starstream-typecheck/src/plan.rs: qualified_runtime_with_arguments
@@ -6792,10 +7406,12 @@ module STARSTREAM-TYPECHECK
   rule publicExpression ( # plannedRecord ( Fields:List , _:ValueType , _:TypeRef ) ) => publicExpressionList ( Fields:List ) [label(starstream_typecheck--plan--record_fields)]
   // KRS starstream-typecheck/src/plan.rs: record_literal
   rule planValue ( Name:ScopedName { Fields:Initializers } , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planRecord ( Name:ScopedName , Fields:Initializers , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--record_literal)]
+  // KRS starstream-typecheck/src/plan.rs: record_pattern_shape_check
+  rule collect ( # checkBindingType ( Actual:TypeRef , ( # fixed ( # recordShape ( _:List ) ) #as Expected:TypeRef ) , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , equate ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) ) [label(starstream_typecheck--plan--record_pattern_shape_check)]
   // KRS starstream-typecheck/src/plan.rs: record_type
   rule collect ( # plannedRecord ( Fields:List , Actual:ValueType , Expected:TypeRef ) , Solution:Solution ) => equate ( # fixed ( Actual:ValueType ) , Expected:TypeRef , collectFieldTypes ( Fields:List , #token("0","Int")::Int , #token("\"record-field-type\"","String")::String , Solution:Solution ) ) [label(starstream_typecheck--plan--record_type)]
   // KRS starstream-typecheck/src/plan.rs: redundant_disclosure
-  rule warnDisclosure ( Site:Int , Value:Plan , # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , Captures:Map ) ) ) => # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List ListItem(# unnecessaryDisclosure ( Site:Int )) , Captures:Map ) )
+  rule warnDisclosure ( Site:Int , Origin:SourceOrigin , Value:Plan , # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List , Captures:Map ) ) ) => # solved ( Types:Substitution , # bodyCheckProgress ( Used:Set , Warnings:List ListItem(attributeWarning ( # unnecessaryDisclosure ( Site:Int ) , Origin:SourceOrigin )) , Captures:Map ) )
     requires publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--redundant_disclosure)]
   // KRS starstream-typecheck/src/plan.rs: reference_type
   rule collect ( # planReference ( Place:Place , Actual:TypeRef , Expected:TypeRef ) , Solution:Solution ) => noteCapture ( Place:Place , Actual:TypeRef , equate ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) ) [label(starstream_typecheck--plan--reference_type)]
@@ -6824,10 +7440,12 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: resource_upcast
   rule publicExpression ( # plannedResourceCoercion ( Value:Plan , _:TypeRef , _:ValueType ) ) => publicExpression ( Value:Plan ) [label(starstream_typecheck--plan--resource_upcast)]
   // KRS starstream-typecheck/src/plan.rs: result_width_constraint
-  rule constrainNegation ( Ty:TypeRef , Expected:TypeRef , # solved ( Types:Substitution , Used:CheckProgress ) ) => equate ( Ty:TypeRef , Expected:TypeRef , # solved ( Types:Substitution , Used:CheckProgress ) )
+  rule constrainNegation ( Ty:TypeRef , Expected:TypeRef , _:SourceOrigin , # solved ( Types:Substitution , Used:CheckProgress ) ) => equate ( Ty:TypeRef , Expected:TypeRef , # solved ( Types:Substitution , Used:CheckProgress ) )
     requires notBool unsignedWidth ( resolved ( Ty:TypeRef , Types:Substitution ) ) [label(starstream_typecheck--plan--result_width_constraint)]
   // KRS starstream-typecheck/src/plan.rs: resume
   rule planBody ( resume ; , Destination:BodyDestination , _:Scope , _:Int ) => planResume ( Destination:BodyDestination ) [label(starstream_typecheck--plan--resume)]
+  // KRS starstream-typecheck/src/plan.rs: resume_then
+  rule planBody ( resume ; Rest:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => # planCheckRemainder ( planResume ( Destination:BodyDestination ) , planBody ( Rest:Body , Destination:BodyDestination , Scope:Scope , child ( Id:Int , #token("1","Int")::Int ) ) ) [label(starstream_typecheck--plan--resume_then)]
   // KRS starstream-typecheck/src/plan.rs: retain_callable
   rule withValueBindings ( # valueScope ( _:Map , Function:ValueType , Mode:BodyMode ) , Visible:Map ) => # valueScope ( Visible:Map , Function:ValueType , Mode:BodyMode ) [label(starstream_typecheck--plan--retain_callable)]
   // KRS starstream-typecheck/src/plan.rs: return_type
@@ -6841,25 +7459,35 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: runtime_call_with_arguments
   rule planValue ( runtime Name:ScopedName ( Arguments:Arguments ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planRuntimeWithArguments ( Name:ScopedName , Arguments:Arguments , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--runtime_call_with_arguments)]
   // KRS starstream-typecheck/src/plan.rs: runtime_invocation
-  rule planRuntimeInvocation ( # bound ( # functionPlace ( # callHostTarget ( Function:HostFunction ) , Parameters:List ) , Actual:TypeRef , _:Bool ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedInvoke ( # callHostTarget ( Function:HostFunction ) , planCallArguments ( Args:Arguments , Parameters:List , Scope:ValueScope , Site:Int ) , Actual:TypeRef , Expected:TypeRef )
+  rule planRuntimeInvocation ( # bound ( # functionPlace ( # callHostTarget ( Function:HostFunction ) , Parameters:List ) , Actual:TypeRef , _:Bool ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedInvoke ( # callHostTarget ( Function:HostFunction ) , planInvocationArguments ( Args:Arguments , Parameters:List , Scope:ValueScope , Site:Int , # callHostTarget ( Function:HostFunction ) ) , Actual:TypeRef , Expected:TypeRef )
     requires argumentCount ( Args:Arguments ) ==Int size(Parameters:List) [label(starstream_typecheck--plan--runtime_invocation)]
   // KRS starstream-typecheck/src/plan.rs: scalar_binding_type
   rule collect ( # planBinding ( _:SourceIdentifier , _:Int , _:TypeRef , _:Bool , Value:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , classifyMismatch ( Solution:Solution , collect ( Value:Plan , Solution:Solution ) , #token("\"assignment-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--scalar_binding_type)]
   // KRS starstream-typecheck/src/plan.rs: scoped_block_value
-  rule planValue ( { _:Body } , _:TypeRef , _:ValueScope , _:Int ) => # planUnsupported [label(starstream_typecheck--plan--scoped_block_value)]
+  rule planValue ( { Body:Body } , Expected:TypeRef , Scope:ValueScope , Id:Int ) => planScopedValue ( Body:Body , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--plan--scoped_block_value)]
   // KRS starstream-typecheck/src/plan.rs: scoped_value
   rule collect ( # plannedBlockValue ( Body:Plan , Expected:TypeRef ) , Solution:Solution ) => equate ( blockResult ( Body:Plan ) , Expected:TypeRef , collect ( Body:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--scoped_value)]
   // KRS starstream-typecheck/src/plan.rs: script_call
   rule planValue ( Name:SourceIdentifier ( ) , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planScriptCall ( findCallName ( Name:SourceIdentifier , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Id:Int ) [label(starstream_typecheck--plan--script_call)]
+  // KRS starstream-typecheck/src/plan.rs: shift_left
+  rule planValue ( Lhs:SourceExpr << Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedShiftLeft , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--shift_left)]
+  // KRS starstream-typecheck/src/plan.rs: shift_right
+  rule planValue ( Lhs:SourceExpr >> Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedShiftRight , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--shift_right)]
   // KRS starstream-typecheck/src/plan.rs: signed_decimal
-  rule planDecimal ( Value:Int , Ty:TypeRef , Id:Int ) => # planNegate ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , # planNumber ( #token("0","Int")::Int -Int Value:Int , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) ) )
+  rule planDecimal ( Value:Int , Ty:TypeRef , Id:Int ) => # planNegate ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , Ty:TypeRef , # planNumber ( #token("0","Int")::Int -Int Value:Int , # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) ) , # sourceUnlocated )
     requires Value:Int <Int #token("0","Int")::Int [label(starstream_typecheck--plan--signed_decimal)]
+  // KRS starstream-typecheck/src/plan.rs: source_location
+  rule expressionOrigin ( # locatedSourceExpression ( _:SourceExpr , Module:String , Start:Int , End:Int ) ) => # sourceSpan ( Module:String , Start:Int , End:Int ) [label(starstream_typecheck--plan--source_location)]
   // KRS starstream-typecheck/src/plan.rs: storage_write_type
   rule collect ( # planStorageWrite ( _:String , Actual:TypeRef , Expected:TypeRef , Value:Plan , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , classifyMismatch ( Solution:Solution , equate ( Actual:TypeRef , Expected:TypeRef , checkPublicity ( Value:Plan , #token("\"explicit-disclosure-required\"","String")::String , collect ( Value:Plan , Solution:Solution ) ) ) , #token("\"assignment-mismatch\"","String")::String ) ) [label(starstream_typecheck--plan--storage_write_type)]
   // KRS starstream-typecheck/src/plan.rs: sum
   rule planValue ( Lhs:SourceExpr + Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) => planIntegerPair ( # typedAdd , Lhs:SourceExpr , Rhs:SourceExpr , Ty:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--plan--sum)]
+  // KRS starstream-typecheck/src/plan.rs: supported_value
+  rule rejectCheckedNonCallable ( true , Solution:Solution ) => withError ( Solution:Solution , #token("\"not-callable\"","String")::String ) [label(starstream_typecheck--plan--supported_value)]
   // KRS starstream-typecheck/src/plan.rs: tail_type
   rule collect ( # planTail ( _:ValueType , Value:Plan ) , Solution:Solution ) => classifyMismatch ( Solution:Solution , collect ( Value:Plan , Solution:Solution ) , #token("\"return-mismatch\"","String")::String ) [label(starstream_typecheck--plan--tail_type)]
+  // KRS starstream-typecheck/src/plan.rs: trap_callee
+  rule checkComputedCallee ( # plannedErrorExpression , _:TypeRef , ( # solved ( _:Substitution , _:CheckProgress ) #as Solution:Solution ) ) => withError ( Solution:Solution , #token("\"not-callable\"","String")::String ) [label(starstream_typecheck--plan--trap_callee)]
   // KRS starstream-typecheck/src/plan.rs: try_types
   rule collect ( # planTryWith ( Subject:Plan , Handlers:List , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , collectHandlers ( Handlers:List , #token("0","Int")::Int , checkTrySubject ( Subject:Plan , collect ( Subject:Plan , Solution:Solution ) ) ) ) [label(starstream_typecheck--plan--try_types)]
   // KRS starstream-typecheck/src/plan.rs: tuple_members
@@ -6872,6 +7500,8 @@ module STARSTREAM-TYPECHECK
   rule declareAnnotatedLast ( Name:SourceIdentifier , # resolvedAnnotation ( Ty:ValueType ) , Mutable:Bool , Public:Bool , Value:SourceExpr , Result:BodyDestination , Scope:Scope , Id:Int ) => declareLast ( Name:SourceIdentifier , # fixed ( Ty:ValueType ) , Mutable:Bool , Public:Bool , Value:SourceExpr , Result:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--typed_last_local)]
   // KRS starstream-typecheck/src/plan.rs: typed_local
   rule declareAnnotated ( Name:SourceIdentifier , # resolvedAnnotation ( Ty:ValueType ) , Mutable:Bool , Public:Bool , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) => declare ( Name:SourceIdentifier , # fixed ( Ty:ValueType ) , Mutable:Bool , Public:Bool , Value:SourceExpr , Next:Body , Result:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--typed_local)]
+  // KRS starstream-typecheck/src/plan.rs: unchanged_expression_plan
+  rule attributeExpression ( _:SourceExpr , Plan:Plan , _:SourceOrigin ) => Plan:Plan [owise, label(starstream_typecheck--plan--unchanged_expression_plan)]
   // KRS starstream-typecheck/src/plan.rs: unit_pattern_member_type_check
   rule collect ( # checkBindingType ( Actual:TypeRef , Expected:TypeRef , Next:Plan ) , Solution:Solution ) => collect ( Next:Plan , classifyMismatch ( Solution:Solution , equate ( Actual:TypeRef , Expected:TypeRef , Solution:Solution ) , #token("\"pattern-literal-type-mismatch\"","String")::String ) ) [owise, label(starstream_typecheck--plan--unit_pattern_member_type_check)]
   // KRS starstream-typecheck/src/plan.rs: unit_publicity
@@ -6888,6 +7518,10 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: unknown_target
   rule planBody ( Name:SourceIdentifier = _:SourceExpr ; _:Body , _:BodyDestination , # scope ( Visible:Map , _:Set ) , _:Int ) => # planError ( #token("\"unbound-name\"","String")::String )
     requires notBool identifierText ( Name:SourceIdentifier ) in_keys(Visible:Map) [label(starstream_typecheck--plan--unknown_target)]
+  // KRS starstream-typecheck/src/plan.rs: unresolved_callee
+  rule rejectKnownNonCallable ( # checkedTypeVariable ( _:Int ) , Callee:Plan , ( # solved ( Types:Substitution , _:CheckProgress ) #as Solution:Solution ) ) => rejectCheckedNonCallable ( calleeResultIsKnown ( Callee:Plan , Types:Substitution ) , Solution:Solution ) [label(starstream_typecheck--plan--unresolved_callee)]
+  // KRS starstream-typecheck/src/plan.rs: unresolved_value
+  rule isValidCalleeResult ( _:PlanValidity ) => false [owise, label(starstream_typecheck--plan--unresolved_value)]
   // KRS starstream-typecheck/src/plan.rs: unsigned_integer_width
   rule unsignedWidth ( Width:IntegerType ) => minimum ( Width:IntegerType ) ==Int #token("0","Int")::Int [label(starstream_typecheck--plan--unsigned_integer_width)]
   // KRS starstream-typecheck/src/plan.rs: unsupported_last_local_type
@@ -6898,12 +7532,14 @@ module STARSTREAM-TYPECHECK
   rule collect ( # planUnsupported , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--plan--unsupported_plan)]
   // KRS starstream-typecheck/src/plan.rs: use_binding_constraint
   rule localTypeHint ( Expected:TypeRef , _:Plan ) => Expected:TypeRef [owise, label(starstream_typecheck--plan--use_binding_constraint)]
+  // KRS starstream-typecheck/src/plan.rs: valid_value
+  rule isValidCalleeResult ( # validCheckedPlan ) => true [label(starstream_typecheck--plan--valid_value)]
   // KRS starstream-typecheck/src/plan.rs: ValueScopeFor
   rule valueScopeFor ( Visible:Map , Destination:BodyDestination ) => # valueScope ( Visible:Map , functionType ( Destination:BodyDestination ) , modeOf ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--value_scope_for)]
   // KRS starstream-typecheck/src/plan.rs: variant_binding_types
   rule collect ( # planVariantBinding ( _:TypeRef , Value:Plan , Success:ArmPlan ) , Solution:Solution ) => collectVariantBinding ( Success:ArmPlan , true , collect ( Value:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--variant_binding_types)]
   // KRS starstream-typecheck/src/plan.rs: variant_let_else
-  rule planBody ( let Pattern:DestructuringPattern = Value:SourceExpr else { Fallback:Body } ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planVariantLetElse ( Pattern:DestructuringPattern , Value:SourceExpr , Fallback:Body , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--variant_let_else)]
+  rule planBody ( let Pattern:DestructuringPattern = Value:SourceExpr else Fallback:BracedBlock ; Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) => planVariantLetElse ( Pattern:DestructuringPattern , Value:SourceExpr , Fallback:BracedBlock , Next:Body , Ty:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--plan--variant_let_else)]
   // KRS starstream-typecheck/src/plan.rs: variant_let_else_types
   rule collect ( # planVariantLetElse ( _:TypeRef , Value:Plan , Success:ArmPlan , Fallback:Plan ) , Solution:Solution ) => collectVariantBinding ( Success:ArmPlan , false , checkFallback ( Fallback:Plan , collect ( Value:Plan , Solution:Solution ) ) ) [label(starstream_typecheck--plan--variant_let_else_types)]
   // KRS starstream-typecheck/src/plan.rs: variant_type
@@ -6911,7 +7547,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: visible_values
   rule valueBindings ( # valueScope ( Visible:Map , _:ValueType , _:BodyMode ) ) => Visible:Map [label(starstream_typecheck--plan--visible_values)]
   // KRS starstream-typecheck/src/plan.rs: warning_not_applicable
-  rule warnDisclosure ( _:Int , _:Plan , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--plan--warning_not_applicable)]
+  rule warnDisclosure ( _:Int , _:SourceOrigin , _:Plan , Solution:Solution ) => Solution:Solution [owise, label(starstream_typecheck--plan--warning_not_applicable)]
   // KRS starstream-typecheck/src/plan.rs: while_last
   rule planBody ( while ( Condition:SourceExpr ) Body:BracedBlock , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , Id:Int ) => planLoop ( Condition:SourceExpr , Body:BracedBlock , Destination:BodyDestination , Visible:Map , Id:Int , emptyTail ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--while_last)]
   // KRS starstream-typecheck/src/plan.rs: while_then
@@ -6922,26 +7558,30 @@ module STARSTREAM-TYPECHECK
   rule applyBindingSteps ( # noBindingSteps , Body:Plan ) => Body:Plan [label(starstream_typecheck--product--all_bindings_ready)]
   // KRS starstream-typecheck/src/product.rs: all_product_tests
   rule extractProductTests ( # noBindingSteps , Tests:ProductTests ) => Tests:ProductTests [label(starstream_typecheck--product--all_product_tests)]
+  // KRS starstream-typecheck/src/product.rs: annotated_pattern
+  rule planAnnotatedStructuredBinding ( Mode:TupleBindingMode , Pattern:StructuredBindingPattern , # resolvedAnnotation ( Ty:ValueType ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => planAnnotatedPattern ( Pattern:StructuredBindingPattern , # fixed ( Ty:ValueType ) , tupleBindingContext ( Mode:TupleBindingMode ) , Value:SourceExpr , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) [label(starstream_typecheck--product--annotated_pattern)]
   // KRS starstream-typecheck/src/product.rs: append_pattern_check
   rule patternConstraint ( # patternBound ( Scope:Scope , Steps:PatternSteps ) , Actual:TypeRef , Expected:TypeRef ) => # patternBound ( Scope:Scope , # patternConstraint ( Actual:TypeRef , Expected:TypeRef , Steps:PatternSteps ) ) [label(starstream_typecheck--product--append_pattern_check)]
   // KRS starstream-typecheck/src/product.rs: bind_last_member
   rule bindChildren ( Member:BindingPattern , Place:Place , Ty:TypeRef , Index:Int , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindChild ( Member:BindingPattern , # memberPlace ( Place:Place , Ty:TypeRef , Index:Int ) , Context:ProductPatternContext , State:PatternState , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--product--bind_last_member)]
   // KRS starstream-typecheck/src/product.rs: bind_named_pattern
-  rule bindChild ( Name:SourceIdentifier , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindName ( Name:SourceIdentifier , Place:Place , patternMutable ( Context:ProductPatternContext ) , State:PatternState , Id:Int )
+  rule bindChild ( Name:SourceIdentifier , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindName ( Name:SourceIdentifier , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int )
     requires notBool (identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String) [label(starstream_typecheck--product--bind_named_pattern)]
   // KRS starstream-typecheck/src/product.rs: bind_nested_tuple
   rule bindChild ( Pattern:TuplePattern , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindProduct ( Pattern:TuplePattern , # inferred ( Id:Int ) , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int ) [label(starstream_typecheck--product--bind_nested_tuple)]
   // KRS starstream-typecheck/src/product.rs: bind_next_member
   rule bindChildren ( Member:BindingPattern , Rest:BindingElements , Place:Place , Ty:TypeRef , Index:Int , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindChildren ( Rest:BindingElements , Place:Place , Ty:TypeRef , Index:Int +Int #token("1","Int")::Int , Context:ProductPatternContext , bindChild ( Member:BindingPattern , # memberPlace ( Place:Place , Ty:TypeRef , Index:Int ) , Context:ProductPatternContext , State:PatternState , child ( Id:Int , #token("1","Int")::Int ) ) , child ( Id:Int , #token("2","Int")::Int ) ) [label(starstream_typecheck--product--bind_next_member)]
   // KRS starstream-typecheck/src/product.rs: bind_projected_member
-  rule bindName ( Name:SourceIdentifier , Place:Place , Mutable:Bool , # patternBound ( # scope ( Visible:Map , Declared:Set ) , Steps:PatternSteps ) , Id:Int ) => # patternBound ( # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Id:Int ) , # inferred ( Id:Int ) , Mutable:Bool ) ] , Declared:Set |Set SetItem(identifierText ( Name:SourceIdentifier )) ) , # patternCopy ( Id:Int , Place:Place , # inferred ( Id:Int ) , Steps:PatternSteps ) )
+  rule bindName ( Name:SourceIdentifier , Place:Place , Context:ProductPatternContext , # patternBound ( # scope ( Visible:Map , Declared:Set ) , Steps:PatternSteps ) , Id:Int ) => # patternBound ( # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( localPlace ( patternPublic ( Context:ProductPatternContext ) , Id:Int ) , # inferred ( Id:Int ) , patternMutable ( Context:ProductPatternContext ) ) ] , Declared:Set |Set SetItem(identifierText ( Name:SourceIdentifier )) ) , # patternCopy ( Id:Int , Place:Place , # inferred ( Id:Int ) , Steps:PatternSteps ) )
     requires notBool identifierText ( Name:SourceIdentifier ) in Declared:Set [label(starstream_typecheck--product--bind_projected_member)]
   // KRS starstream-typecheck/src/product.rs: bind_trailing_member
   rule bindChildren ( Member:BindingPattern , , Place:Place , Ty:TypeRef , Index:Int , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindChild ( Member:BindingPattern , # memberPlace ( Place:Place , Ty:TypeRef , Index:Int ) , Context:ProductPatternContext , State:PatternState , child ( Id:Int , #token("1","Int")::Int ) ) [label(starstream_typecheck--product--bind_trailing_member)]
   // KRS starstream-typecheck/src/product.rs: bind_unit_pattern
   rule bindChild ( Unit:UnitExpr , _:Place , _:ProductPatternContext , State:PatternState , Id:Int ) => patternConstraint ( State:PatternState , # inferred ( Id:Int ) , # fixed ( unitType ) ) [label(starstream_typecheck--product--bind_unit_pattern)]
   // KRS starstream-typecheck/src/product.rs: binding_mutability
-  rule patternMutable ( # productLetPattern ( Mutable:Bool ) ) => Mutable:Bool [label(starstream_typecheck--product--binding_mutability)]
+  rule patternMutable ( # productLetPattern ( Mutable:Bool , _:Bool ) ) => Mutable:Bool [label(starstream_typecheck--product--binding_mutability)]
+  // KRS starstream-typecheck/src/product.rs: binding_visibility
+  rule patternPublic ( # productLetPattern ( _:Bool , Public:Bool ) ) => Public:Bool [label(starstream_typecheck--product--binding_visibility)]
   // KRS starstream-typecheck/src/product.rs: CollectProducts
   rule collectProducts ( Members:ProductPlan , Ty:TypeRef , Solution:Solution ) => equate ( Ty:TypeRef , # product ( productShape ( Members:ProductPlan ) ) , collectEachMember ( Members:ProductPlan , Solution:Solution ) ) [label(starstream_typecheck--product--collect_products)]
   // KRS starstream-typecheck/src/product.rs: constrain_member
@@ -6949,7 +7589,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/product.rs: destructure_product
   rule bindProduct ( ( First:BindingPattern , Rest:BindingElements ) , Ty:TypeRef , Place:Place , Context:ProductPatternContext , State:PatternState , Id:Int ) => bindChildren ( Rest:BindingElements , Place:Place , Ty:TypeRef , #token("1","Int")::Int , Context:ProductPatternContext , bindChild ( First:BindingPattern , # memberPlace ( Place:Place , Ty:TypeRef , #token("0","Int")::Int ) , Context:ProductPatternContext , patternConstraint ( State:PatternState , Ty:TypeRef , # product ( # typeMember ( # inferred ( child ( Id:Int , #token("1","Int")::Int ) ) , bindingTypes ( Rest:BindingElements , child ( Id:Int , #token("2","Int")::Int ) ) ) ) ) , child ( Id:Int , #token("1","Int")::Int ) ) , child ( Id:Int , #token("2","Int")::Int ) ) [label(starstream_typecheck--product--destructure_product)]
   // KRS starstream-typecheck/src/product.rs: duplicate_pattern_binding
-  rule bindName ( Name:SourceIdentifier , _:Place , _:Bool , # patternBound ( # scope ( _:Map , Declared:Set ) , _:PatternSteps ) , _:Int ) => # patternError ( #token("\"duplicate-local\"","String")::String )
+  rule bindName ( Name:SourceIdentifier , _:Place , _:ProductPatternContext , # patternBound ( # scope ( _:Map , Declared:Set ) , _:PatternSteps ) , _:Int ) => # patternError ( #token("\"duplicate-local\"","String")::String )
     requires identifierText ( Name:SourceIdentifier ) in Declared:Set [label(starstream_typecheck--product--duplicate_pattern_binding)]
   // KRS starstream-typecheck/src/product.rs: empty_product_signature
   rule productShape ( # endProduct ) => # endTypeMembers [label(starstream_typecheck--product--empty_product_signature)]
@@ -6962,6 +7602,8 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/product.rs: ignore_pattern_member
   rule bindChild ( Name:SourceIdentifier , _:Place , _:ProductPatternContext , State:PatternState , _:Int ) => State:PatternState
     requires identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String [label(starstream_typecheck--product--ignore_pattern_member)]
+  // KRS starstream-typecheck/src/product.rs: invalid_product_type
+  rule planAnnotatedStructuredBinding ( _:TupleBindingMode , _:StructuredBindingPattern , # unresolvedAnnotation ( Reason:String ) , _:SourceExpr , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planError ( Reason:String ) [label(starstream_typecheck--product--invalid_product_type)]
   // KRS starstream-typecheck/src/product.rs: keep_pattern_error
   rule patternConstraint ( # patternError ( Reason:String ) , _:TypeRef , _:TypeRef ) => # patternError ( Reason:String ) [label(starstream_typecheck--product--keep_pattern_error)]
   // KRS starstream-typecheck/src/product.rs: keep_prior_binding_error
@@ -6981,15 +7623,31 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/product.rs: plan_pattern_continuation
   rule planBoundBody ( # patternBound ( Scope:Scope , Steps:PatternSteps ) , Next:Body , Destination:BodyDestination , Id:Int ) => applyBindingSteps ( Steps:PatternSteps , planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) ) [label(starstream_typecheck--product--plan_pattern_continuation)]
   // KRS starstream-typecheck/src/product.rs: preserve_binding_error
-  rule bindName ( _:SourceIdentifier , _:Place , _:Bool , # patternError ( Reason:String ) , _:Int ) => # patternError ( Reason:String ) [label(starstream_typecheck--product--preserve_binding_error)]
+  rule bindName ( _:SourceIdentifier , _:Place , _:ProductPatternContext , # patternError ( Reason:String ) , _:Int ) => # patternError ( Reason:String ) [label(starstream_typecheck--product--preserve_binding_error)]
   // KRS starstream-typecheck/src/product.rs: preserve_unsupported_binding
-  rule bindName ( _:SourceIdentifier , _:Place , _:Bool , # unsupportedBindingPattern , _:Int ) => # unsupportedBindingPattern [label(starstream_typecheck--product--preserve_unsupported_binding)]
+  rule bindName ( _:SourceIdentifier , _:Place , _:ProductPatternContext , # unsupportedBindingPattern , _:Int ) => # unsupportedBindingPattern [label(starstream_typecheck--product--preserve_unsupported_binding)]
+  // KRS starstream-typecheck/src/product.rs: private_match
+  rule patternPublic ( # productMatchPattern ) => false [label(starstream_typecheck--product--private_match)]
+  // KRS starstream-typecheck/src/product.rs: private_mutable_tuple_mode
+  rule tupleBindingContext ( let mut ) => # productLetPattern ( true , false ) [label(starstream_typecheck--product--private_mutable_tuple_mode)]
+  // KRS starstream-typecheck/src/product.rs: private_tuple_mode
+  rule tupleBindingContext ( let ) => # productLetPattern ( false , false ) [label(starstream_typecheck--product--private_tuple_mode)]
   // KRS starstream-typecheck/src/product.rs: project_binding
   rule applyBindingSteps ( # patternCopy ( Slot:Int , Place:Place , Ty:TypeRef , Previous:PatternSteps ) , Body:Plan ) => applyBindingSteps ( Previous:PatternSteps , # planInitialize ( Slot:Int , # planReference ( Place:Place , Ty:TypeRef , Ty:TypeRef ) , Body:Plan ) ) [label(starstream_typecheck--product--project_binding)]
+  // KRS starstream-typecheck/src/product.rs: public_mutable_tuple_mode
+  rule tupleBindingContext ( let pub mut ) => # productLetPattern ( true , true ) [label(starstream_typecheck--product--public_mutable_tuple_mode)]
+  // KRS starstream-typecheck/src/product.rs: public_tuple_mode
+  rule tupleBindingContext ( let pub ) => # productLetPattern ( false , true ) [label(starstream_typecheck--product--public_tuple_mode)]
   // KRS starstream-typecheck/src/product.rs: readonly_match
   rule patternMutable ( # productMatchPattern ) => false [label(starstream_typecheck--product--readonly_match)]
+  // KRS starstream-typecheck/src/product.rs: reject_boolean_in_irrefutable_tuple
+  rule bindChild ( Value:Bool , _:Place , # productLetPattern ( _:Bool , _:Bool ) , # patternBound ( _:Scope , _:PatternSteps ) , _:Int ) => # patternError ( #token("\"refutable-let-pattern\"","String")::String ) [label(starstream_typecheck--product--reject_boolean_in_irrefutable_tuple)]
+  // KRS starstream-typecheck/src/product.rs: reject_integer_in_irrefutable_tuple
+  rule bindChild ( Value:Int , _:Place , # productLetPattern ( _:Bool , _:Bool ) , # patternBound ( _:Scope , _:PatternSteps ) , _:Int ) => # patternError ( #token("\"refutable-let-pattern\"","String")::String ) [label(starstream_typecheck--product--reject_integer_in_irrefutable_tuple)]
+  // KRS starstream-typecheck/src/product.rs: reject_radix_integer_in_irrefutable_tuple
+  rule bindChild ( Value:RadixInteger , _:Place , # productLetPattern ( _:Bool , _:Bool ) , # patternBound ( _:Scope , _:PatternSteps ) , _:Int ) => # patternError ( #token("\"refutable-let-pattern\"","String")::String ) [label(starstream_typecheck--product--reject_radix_integer_in_irrefutable_tuple)]
   // KRS starstream-typecheck/src/product.rs: save_destructured_value
-  rule planProductBinding ( Pattern:TuplePattern , Mutable:Bool , Value:SourceExpr , Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planInitialize ( Id:Int , planValue ( Value:SourceExpr , # inferred ( Id:Int ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) , planBoundBody ( bindProduct ( Pattern:TuplePattern , # inferred ( Id:Int ) , # localPlace ( Id:Int ) , # productLetPattern ( Mutable:Bool ) , # patternBound ( # scope ( Visible:Map , Declared:Set ) , # noBindingSteps ) , child ( Id:Int , #token("2","Int")::Int ) ) , Next:Body , Destination:BodyDestination , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--product--save_destructured_value)]
+  rule planProductBinding ( Pattern:TuplePattern , Ty:TypeRef , Context:ProductPatternContext , Value:SourceExpr , Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , Id:Int ) => # planInitialize ( Id:Int , requirePublic ( patternPublic ( Context:ProductPatternContext ) , planValue ( Value:SourceExpr , Ty:TypeRef , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("1","Int")::Int ) ) ) , planBoundBody ( bindProduct ( Pattern:TuplePattern , Ty:TypeRef , # localPlace ( Id:Int ) , Context:ProductPatternContext , # patternBound ( # scope ( Visible:Map , Declared:Set ) , # noBindingSteps ) , child ( Id:Int , #token("2","Int")::Int ) ) , Next:Body , Destination:BodyDestination , child ( Id:Int , #token("3","Int")::Int ) ) ) [label(starstream_typecheck--product--save_destructured_value)]
   // KRS starstream-typecheck/src/product.rs: skip_binding_copy
   rule extractProductTests ( # patternCopy ( _:Int , _:Place , _:TypeRef , Previous:PatternSteps ) , Tests:ProductTests ) => extractProductTests ( Previous:PatternSteps , Tests:ProductTests ) [label(starstream_typecheck--product--skip_binding_copy)]
   // KRS starstream-typecheck/src/product.rs: skip_shape_check
@@ -7012,6 +7670,8 @@ module STARSTREAM-TYPECHECK
   rule planBoundBody ( # unsupportedBindingPattern , _:Body , _:BodyDestination , _:Int ) => # planUnsupported [label(starstream_typecheck--product--unsupported_pattern_binding)]
   // KRS starstream-typecheck/src/product.rs: unsupported_pattern_constraint
   rule patternConstraint ( # unsupportedBindingPattern , _:TypeRef , _:TypeRef ) => # unsupportedBindingPattern [label(starstream_typecheck--product--unsupported_pattern_constraint)]
+  // KRS starstream-typecheck/src/product.rs: unsupported_product_type
+  rule planAnnotatedStructuredBinding ( _:TupleBindingMode , _:StructuredBindingPattern , # unsupportedAnnotation , _:SourceExpr , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planUnsupported [label(starstream_typecheck--product--unsupported_product_type)]
   // KRS starstream-typecheck/src/product.rs: validate_binding
   rule applyBindingSteps ( # patternConstraint ( Actual:TypeRef , Expected:TypeRef , Previous:PatternSteps ) , Body:Plan ) => applyBindingSteps ( Previous:PatternSteps , # checkBindingType ( Actual:TypeRef , Expected:TypeRef , Body:Plan ) ) [label(starstream_typecheck--product--validate_binding)]
   // KRS starstream-typecheck/src/product_coverage.rs: element_path
@@ -7027,13 +7687,21 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/qualified.rs: current_enum_namespace
   rule occupiesTypeNamespace ( Binding:Binding ) => isEnumType ( Binding:Binding ) [owise, label(starstream_typecheck--qualified--current_enum_namespace)]
   // KRS starstream-typecheck/src/qualified.rs: enum_defines_namespace
-  rule isEnumType ( # bound ( # typePlace , # fixed ( # enumShape ( _:List ) ) , _:Bool ) ) => true [label(starstream_typecheck--qualified--enum_defines_namespace)]
+  rule isEnumType ( # bound ( # typePlace , # fixed ( # enumShape ( _:EnumRepresentation , _:List ) ) , _:Bool ) ) => true [label(starstream_typecheck--qualified--enum_defines_namespace)]
   // KRS starstream-typecheck/src/qualified.rs: enum_has_no_child_namespace
-  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # enumShape ( _:List ) ) , false ) , _:String , Child:SourceIdentifier :: _:ScopedName , _:Map ) => # missingQualifiedNamespace ( identifierText ( Child:SourceIdentifier ) ) [label(starstream_typecheck--qualified--enum_has_no_child_namespace)]
+  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # enumShape ( _:EnumRepresentation , _:List ) ) , false ) , _:String , Child:SourceIdentifier :: _:ScopedName , _:Map ) => # missingQualifiedNamespace ( identifierText ( Child:SourceIdentifier ) ) [label(starstream_typecheck--qualified--enum_has_no_child_namespace)]
+  // KRS starstream-typecheck/src/qualified.rs: enum_tuple_function
+  rule qualifiedKeywordBinding ( # qualifiedVariant ( # knownVariant ( Index:Int , ( # tupleVariantPayload ( _:ValueTypes ) #as Payload:VariantPayload ) , Ty:ValueType ) ) ) => # bound ( # variantPlace ( Index:Int , Payload:VariantPayload ) , # fixed ( Ty:ValueType ) , false ) [label(starstream_typecheck--qualified--enum_tuple_function)]
+  // KRS starstream-typecheck/src/qualified.rs: enum_unit_value
+  rule qualifiedKeywordBinding ( # qualifiedVariant ( # knownVariant ( Index:Int , ( # unitVariantPayload #as Payload:VariantPayload ) , Ty:ValueType ) ) ) => # bound ( # variantPlace ( Index:Int , Payload:VariantPayload ) , # fixed ( Ty:ValueType ) , false ) [label(starstream_typecheck--qualified--enum_unit_value)]
   // KRS starstream-typecheck/src/qualified.rs: invalid_qualified_call
   rule planQualifiedCall ( _:QualifiedLookup , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"unbound-name\"","String")::String ) [owise, label(starstream_typecheck--qualified--invalid_qualified_call)]
   // KRS starstream-typecheck/src/qualified.rs: invalid_qualified_zero_argument_call
   rule planQualifiedCallWithoutArguments ( _:QualifiedLookup , _:TypeRef , _:Int ) => # planError ( #token("\"unbound-name\"","String")::String ) [owise, label(starstream_typecheck--qualified--invalid_qualified_zero_argument_call)]
+  // KRS starstream-typecheck/src/qualified.rs: missing_enum_value
+  rule qualifiedKeywordBinding ( # qualifiedVariant ( _:VariantSelection ) ) => # missingBinding [owise, label(starstream_typecheck--qualified--missing_enum_value)]
+  // KRS starstream-typecheck/src/qualified.rs: missing_keyword_namespace
+  rule qualifiedKeywordBinding ( # missingQualifiedNamespace ( _:String ) ) => # missingNamespaceBinding [label(starstream_typecheck--qualified--missing_keyword_namespace)]
   // KRS starstream-typecheck/src/qualified.rs: missing_namespace_binding
   rule resolveNamespaceBinding ( _:Binding , _:Binding , Prefix:String , _:ScopedName , _:Map ) => # missingQualifiedNamespace ( Prefix:String ) [owise, label(starstream_typecheck--qualified--missing_namespace_binding)]
   // KRS starstream-typecheck/src/qualified.rs: missing_namespace_for_call
@@ -7042,6 +7710,8 @@ module STARSTREAM-TYPECHECK
   rule planQualifiedRuntime ( # missingQualifiedNamespace ( _:String ) , _:TypeRef ) => # planError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--qualified--missing_namespace_for_runtime)]
   // KRS starstream-typecheck/src/qualified.rs: missing_namespace_for_runtime_invocation
   rule planQualifiedRuntimeWithArguments ( # missingQualifiedNamespace ( _:String ) , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--qualified--missing_namespace_for_runtime_invocation)]
+  // KRS starstream-typecheck/src/qualified.rs: missing_namespace_for_value
+  rule planQualifiedValue ( # missingQualifiedNamespace ( Name:String ) , _:TypeRef , _:Int ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--qualified--missing_namespace_for_value)]
   // KRS starstream-typecheck/src/qualified.rs: missing_namespace_for_zero_argument_call
   rule planQualifiedCallWithoutArguments ( # missingQualifiedNamespace ( Name:String ) , _:TypeRef , _:Int ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--qualified--missing_namespace_for_zero_argument_call)]
   // KRS starstream-typecheck/src/qualified.rs: no_enum_namespace
@@ -7058,6 +7728,8 @@ module STARSTREAM-TYPECHECK
   rule planQualifiedCallWithoutArguments ( # qualifiedVariant ( # knownVariant ( Index:Int , # tupleVariantPayload ( noMemberTypes ) , Ty:ValueType ) ) , Expected:TypeRef , _:Int ) => # plannedVariant ( Index:Int , .List , # fixed ( Ty:ValueType ) , Expected:TypeRef , #token("\"call-argument-type\"","String")::String ) [label(starstream_typecheck--qualified--qualified_empty_tuple_variant)]
   // KRS starstream-typecheck/src/qualified.rs: qualified_function
   rule planQualifiedCall ( # qualifiedCallable ( Binding:Binding ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => planNamedCall ( Binding:Binding , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) [label(starstream_typecheck--qualified--qualified_function)]
+  // KRS starstream-typecheck/src/qualified.rs: qualified_keyword_binding
+  rule qualifiedKeywordBinding ( # qualifiedCallable ( Binding:Binding ) ) => Binding:Binding [label(starstream_typecheck--qualified--qualified_keyword_binding)]
   // KRS starstream-typecheck/src/qualified.rs: qualified_nonempty_tuple_variant
   rule planQualifiedCallWithoutArguments ( # qualifiedVariant ( # knownVariant ( _:Int , # tupleVariantPayload ( memberType ( _:ValueType , _:ValueTypes ) ) , _:ValueType ) ) , _:TypeRef , _:Int ) => # planError ( #token("\"call-argument-count\"","String")::String ) [label(starstream_typecheck--qualified--qualified_nonempty_tuple_variant)]
   // KRS starstream-typecheck/src/qualified.rs: qualified_nullary_unit_variant
@@ -7068,20 +7740,24 @@ module STARSTREAM-TYPECHECK
   rule planQualifiedRuntime ( # qualifiedCallable ( Binding:Binding ) , Expected:TypeRef ) => planRuntimeCall ( Binding:Binding , Expected:TypeRef ) [label(starstream_typecheck--qualified--qualified_runtime_target)]
   // KRS starstream-typecheck/src/qualified.rs: qualified_tuple_variant
   rule planQualifiedCall ( # qualifiedVariant ( # knownVariant ( Index:Int , # tupleVariantPayload ( Members:ValueTypes ) , Ty:ValueType ) ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => # plannedVariant ( Index:Int , planCallArguments ( Args:Arguments , variantParameterTypes ( Members:ValueTypes ) , Scope:ValueScope , Site:Int ) , # fixed ( Ty:ValueType ) , Expected:TypeRef , #token("\"call-argument-type\"","String")::String ) [label(starstream_typecheck--qualified--qualified_tuple_variant)]
+  // KRS starstream-typecheck/src/qualified.rs: qualified_variant_value
+  rule planQualifiedValue ( # qualifiedVariant ( Variant:VariantSelection ) , Expected:TypeRef , Site:Int ) => planUnitVariant ( Variant:VariantSelection , Expected:TypeRef , Site:Int ) [label(starstream_typecheck--qualified--qualified_variant_value)]
   // KRS starstream-typecheck/src/qualified.rs: qualified_zero_argument_function
   rule planQualifiedCallWithoutArguments ( # qualifiedCallable ( Binding:Binding ) , Expected:TypeRef , Site:Int ) => planScriptCall ( Binding:Binding , Expected:TypeRef , Site:Int ) [label(starstream_typecheck--qualified--qualified_zero_argument_function)]
+  // KRS starstream-typecheck/src/qualified.rs: read_qualified_binding
+  rule planQualifiedValue ( # qualifiedCallable ( Binding:Binding ) , Expected:TypeRef , _:Int ) => read ( Binding:Binding , Expected:TypeRef ) [label(starstream_typecheck--qualified--read_qualified_binding)]
   // KRS starstream-typecheck/src/qualified.rs: resolve_child_namespace
   rule resolveNamespaceBinding ( # namespaceBinding ( Exports:Map ) , _:Binding , _:String , Rest:ScopedName , _:Map ) => resolveQualifiedMember ( Rest:ScopedName , Exports:Map ) [label(starstream_typecheck--qualified--resolve_child_namespace)]
   // KRS starstream-typecheck/src/qualified.rs: resolve_enum_variant_member
-  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # enumShape ( Variants:List ) ) , false ) , Prefix:String , Member:SourceIdentifier , Scope:Map ) => # qualifiedVariant ( variantOfType ( # bound ( # typePlace , # fixed ( # enumShape ( Variants:List ) ) , false ) , identifierText ( Member:SourceIdentifier ) ) ) [label(starstream_typecheck--qualified--resolve_enum_variant_member)]
+  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # enumShape ( Representation:EnumRepresentation , Variants:List ) ) , false ) , Prefix:String , Member:SourceIdentifier , Scope:Map ) => # qualifiedVariant ( variantOfType ( # bound ( # typePlace , # fixed ( # enumShape ( Representation:EnumRepresentation , Variants:List ) ) , false ) , identifierText ( Member:SourceIdentifier ) ) ) [label(starstream_typecheck--qualified--resolve_enum_variant_member)]
   // KRS starstream-typecheck/src/qualified.rs: resolve_final_name
-  rule resolveQualifiedMember ( Name:SourceIdentifier , Scope:Map ) => # qualifiedCallable ( findBinding ( Scope:Map , identifierText ( Name:SourceIdentifier ) ) ) [label(starstream_typecheck--qualified--resolve_final_name)]
+  rule resolveQualifiedMember ( Name:SourceIdentifier , Scope:Map ) => # qualifiedCallable ( findCallName ( Name:SourceIdentifier , Scope:Map ) ) [label(starstream_typecheck--qualified--resolve_final_name)]
   // KRS starstream-typecheck/src/qualified.rs: ResolveQualifiedNamespace
   rule resolveQualifiedNamespace ( Prefix:String , Rest:ScopedName , Scope:Map ) => resolveNamespaceBinding ( findBinding ( Scope:Map , # namespaceName ( Prefix:String ) ) , findBinding ( Scope:Map , # typeName ( Prefix:String ) ) , Prefix:String , Rest:ScopedName , Scope:Map ) [label(starstream_typecheck--qualified--resolve_qualified_namespace)]
   // KRS starstream-typecheck/src/qualified.rs: resolve_qualified_part
   rule resolveQualifiedMember ( Prefix:SourceIdentifier :: Rest:ScopedName , Scope:Map ) => resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:ScopedName , Scope:Map ) [label(starstream_typecheck--qualified--resolve_qualified_part)]
   // KRS starstream-typecheck/src/qualified.rs: resolve_qualified_utxo_constructor
-  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , false ) , Prefix:String , Member:SourceIdentifier , Scope:Map ) => # qualifiedCallable ( findBinding ( Scope:Map , # constructorName ( Owner:DeclarationId , identifierText ( Member:SourceIdentifier ) ) ) ) [label(starstream_typecheck--qualified--resolve_qualified_utxo_constructor)]
+  rule resolveNamespaceBinding ( # missingBinding , # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , false ) , Prefix:String , Member:SourceIdentifier , Scope:Map ) => resolveNamespaceBinding ( utxoConstructorNamespace ( Owner:DeclarationId , Scope:Map ) , # missingBinding , Prefix:String , Member:SourceIdentifier , Scope:Map ) [label(starstream_typecheck--qualified--resolve_qualified_utxo_constructor)]
   // KRS starstream-typecheck/src/qualified.rs: runtime_variant_invocation
   rule planQualifiedRuntimeWithArguments ( # qualifiedVariant ( _:VariantSelection ) , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"runtime-not-required\"","String")::String ) [label(starstream_typecheck--qualified--runtime_variant_invocation)]
   // KRS starstream-typecheck/src/qualified.rs: runtime_variant_target
@@ -7098,13 +7774,20 @@ module STARSTREAM-TYPECHECK
   rule readInitializers ( Field:Initializer , Rest:Initializers , Fields:Map , State:RecordInitializers ) => readInitializers ( Rest:Initializers , Fields:Map , addInitializer ( Field:Initializer , Fields:Map , State:RecordInitializers ) ) [label(starstream_typecheck--record--another_initializer)]
   // KRS starstream-typecheck/src/record.rs: bad_initializers
   rule constructRecord ( _:List , # recordInitializerError ( Reason:String ) , _:TypeRef , _:ValueScope , _:Int ) => # planError ( Reason:String ) [label(starstream_typecheck--record--bad_initializers)]
+  // KRS starstream-typecheck/src/record.rs: bind_record_pattern
+  rule planRecordBinding ( # resolvedAnnotation ( ( # recordShape ( Fields:List ) #as Record:ValueType ) ) , Pattern:StructuredBindingPattern , Ty:TypeRef , Context:ProductPatternContext , Value:Plan , Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) => # planInitialize ( Id:Int , Value:Plan , # checkBindingType ( Ty:TypeRef , # fixed ( Record:ValueType ) , planBoundRecord ( bindRecordPattern ( Pattern:StructuredBindingPattern , # variantBoundFields ( variantFieldSlots ( Fields:List , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) ) , .Set , .List , Scope:Scope , Context:ProductPatternContext ) ) , Fields:List , # fixed ( Record:ValueType ) , Id:Int , Next:Body , Destination:BodyDestination , child ( Id:Int , #token("3","Int")::Int ) ) ) ) [label(starstream_typecheck--record--bind_record_pattern)]
   // KRS starstream-typecheck/src/record.rs: check_receiver_field
   rule checkRecordField ( Owner:TypeRef , Name:String , Expected:TypeRef , # solved ( # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) ) => constrainRecordField ( selectRecordField ( walk ( Owner:TypeRef , Bindings:Map ) , Name:String ) , Expected:TypeRef , # solved ( # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) ) [label(starstream_typecheck--record--check_receiver_field)]
   // KRS starstream-typecheck/src/record.rs: checked_field_plan
   rule planRecordField ( # recordField ( Name:String , Ty:ValueType ) , Values:Map , Scope:ValueScope , Id:Int ) => planValue ( {Values:Map [ Name:String ]}:>SourceExpr , # fixed ( Ty:ValueType ) , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--record--checked_field_plan)]
+  // KRS starstream-typecheck/src/record.rs: checked_record_fields
+  rule planBoundRecord ( # variantBoundFields ( Pending:Map , _:Set , Bindings:List , Scope:Scope , _:ProductPatternContext ) , Fields:List , Record:TypeRef , Slot:Int , Next:Body , Destination:BodyDestination , Id:Int ) => initializeRecordFields ( Bindings:List , Fields:List , Record:TypeRef , Slot:Int , planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int ) )
+    requires size(Pending:Map) ==Int #token("0","Int")::Int [label(starstream_typecheck--record--checked_record_fields)]
   // KRS starstream-typecheck/src/record.rs: complete_literal
   rule constructRecord ( Fields:List , # recordInitializers ( Values:Map ) , Expected:TypeRef , Scope:ValueScope , Id:Int ) => # plannedRecord ( planRecordFields ( Fields:List , #token("0","Int")::Int , Values:Map , Scope:ValueScope , Id:Int ) , # recordShape ( Fields:List ) , Expected:TypeRef )
     requires size(Values:Map) ==Int size(Fields:List) [label(starstream_typecheck--record--complete_literal)]
+  // KRS starstream-typecheck/src/record.rs: copy_record_binding
+  rule initializeRecordFields ( ListItem(# plannedVariantField ( Index:Int , Target:Int , Ty:TypeRef )) Rest:List , Fields:List , Record:TypeRef , Slot:Int , Next:Plan ) => # planInitialize ( Target:Int , # plannedFieldRead ( # planReference ( # localPlace ( Slot:Int ) , Record:TypeRef , Record:TypeRef ) , Record:TypeRef , recordFieldName ( {Fields:List [ Index:Int ]}:>RecordField ) , Ty:TypeRef ) , initializeRecordFields ( Rest:List , Fields:List , Record:TypeRef , Slot:Int , Next:Plan ) ) [label(starstream_typecheck--record--copy_record_binding)]
   // KRS starstream-typecheck/src/record.rs: duplicate_initializer
   rule addInitializer ( Name:SourceIdentifier : _:SourceExpr , _:Map , # recordInitializers ( Values:Map ) ) => # recordInitializerError ( #token("\"duplicate-record-initializer\"","String")::String )
     requires identifierText ( Name:SourceIdentifier ) in_keys(Values:Map) [label(starstream_typecheck--record--duplicate_initializer)]
@@ -7117,14 +7800,21 @@ module STARSTREAM-TYPECHECK
   rule selectRecordField ( _:TypeRef , _:String ) => # invalidRecordField ( #token("\"field-access-requires-record\"","String")::String ) [owise, label(starstream_typecheck--record--field_requires_record)]
   // KRS starstream-typecheck/src/record.rs: field_selection_error
   rule constrainRecordField ( # invalidRecordField ( Reason:String ) , _:TypeRef , Solution:Solution ) => withError ( Solution:Solution , Reason:String ) [label(starstream_typecheck--record--field_selection_error)]
+  // KRS starstream-typecheck/src/record.rs: finish_record_binding
+  rule initializeRecordFields ( .List , _:List , _:TypeRef , _:Int , Next:Plan ) => Next:Plan [label(starstream_typecheck--record--finish_record_binding)]
   // KRS starstream-typecheck/src/record.rs: last_initializer
   rule readInitializers ( Field:Initializer , Fields:Map , State:RecordInitializers ) => addInitializer ( Field:Initializer , Fields:Map , State:RecordInitializers ) [label(starstream_typecheck--record--last_initializer)]
+  // KRS starstream-typecheck/src/record.rs: local_record_pattern_type
+  rule recordPatternType ( Name:SourceIdentifier , Visible:Map ) => scopedAnnotation ( Name:SourceIdentifier , Visible:Map ) [label(starstream_typecheck--record--local_record_pattern_type)]
   // KRS starstream-typecheck/src/record.rs: missing_fields
   rule planEmptyRecordOf ( # bound ( # typePlace , # fixed ( # recordShape ( Fields:List ) ) , _:Bool ) , _:TypeRef ) => # planError ( #token("\"missing-record-field\"","String")::String )
     requires size(Fields:List) >Int #token("0","Int")::Int [label(starstream_typecheck--record--missing_fields)]
   // KRS starstream-typecheck/src/record.rs: missing_initializers
   rule constructRecord ( Fields:List , # recordInitializers ( Values:Map ) , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"missing-record-field\"","String")::String )
     requires size(Values:Map) =/=Int size(Fields:List) [label(starstream_typecheck--record--missing_initializers)]
+  // KRS starstream-typecheck/src/record.rs: missing_record_fields
+  rule planBoundRecord ( # variantBoundFields ( Pending:Map , _:Set , _:List , _:Scope , _:ProductPatternContext ) , _:List , _:TypeRef , _:Int , _:Body , _:BodyDestination , _:Int ) => # planError ( #token("\"missing-record-field\"","String")::String )
+    requires size(Pending:Map) >Int #token("0","Int")::Int [label(starstream_typecheck--record--missing_record_fields)]
   // KRS starstream-typecheck/src/record.rs: named_empty_record
   rule planEmptyRecord ( Name:SourceIdentifier , Expected:TypeRef , Scope:Map ) => planEmptyRecordOf ( findBinding ( Scope:Map , # typeName ( identifierText ( Name:SourceIdentifier ) ) ) , Expected:TypeRef ) [label(starstream_typecheck--record--named_empty_record)]
   // KRS starstream-typecheck/src/record.rs: named_record_literal
@@ -7157,12 +7847,18 @@ module STARSTREAM-TYPECHECK
   rule planEmptyRecord ( _:ScopedName , _:TypeRef , _:Map ) => # planUnsupported [owise, label(starstream_typecheck--record--qualified_empty_record)]
   // KRS starstream-typecheck/src/record.rs: qualified_record
   rule planRecord ( _:ScopedName , _:Initializers , _:TypeRef , _:ValueScope , _:Int ) => # planUnsupported [owise, label(starstream_typecheck--record--qualified_record)]
+  // KRS starstream-typecheck/src/record.rs: qualified_record_pattern_type
+  rule recordPatternType ( Name:QualifiedName , Visible:Map ) => qualifiedAnnotation ( Name:QualifiedName , Visible:Map ) [label(starstream_typecheck--record--qualified_record_pattern_type)]
   // KRS starstream-typecheck/src/record.rs: receiver_plan_error
   rule checkRecordField ( _:TypeRef , _:String , _:TypeRef , # typeError ( Reason:CheckProblem , Progress:CheckProgress ) ) => # typeError ( Reason:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--record--receiver_plan_error)]
+  // KRS starstream-typecheck/src/record.rs: record_field_name
+  rule recordFieldName ( # recordField ( Name:String , _:ValueType ) ) => Name:String [label(starstream_typecheck--record--record_field_name)]
   // KRS starstream-typecheck/src/record.rs: record_layout
   rule selectRecordField ( # fixed ( # recordShape ( Fields:List ) ) , Name:String ) => findRecordField ( Fields:List , Name:String , #token("0","Int")::Int ) [label(starstream_typecheck--record--record_layout)]
   // KRS starstream-typecheck/src/record.rs: record_literal
   rule planRecordOf ( # bound ( # typePlace , # fixed ( # recordShape ( Fields:List ) ) , _:Bool ) , Source:Initializers , Expected:TypeRef , Scope:ValueScope , Id:Int ) => constructRecord ( Fields:List , readInitializers ( Source:Initializers , fieldTypes ( Fields:List , #token("0","Int")::Int ) , # recordInitializers ( .Map ) ) , Expected:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--record--record_literal)]
+  // KRS starstream-typecheck/src/record.rs: rejected_record_fields
+  rule planBoundRecord ( # variantFieldError ( Reason:String ) , _:List , _:TypeRef , _:Int , _:Body , _:BodyDestination , _:Int ) => # planError ( Reason:String ) [label(starstream_typecheck--record--rejected_record_fields)]
   // KRS starstream-typecheck/src/record.rs: selected_field_constraint
   rule constrainRecordField ( # selectedRecordField ( _:Int , Ty:ValueType ) , Expected:TypeRef , Solution:Solution ) => equate ( # fixed ( Ty:ValueType ) , Expected:TypeRef , Solution:Solution ) [label(starstream_typecheck--record--selected_field_constraint)]
   // KRS starstream-typecheck/src/record.rs: selected_record_field
@@ -7177,32 +7873,141 @@ module STARSTREAM-TYPECHECK
     requires (notBool identifierText ( Name:SourceIdentifier ) in_keys(Values:Map)) andThenBool (notBool identifierText ( Name:SourceIdentifier ) in_keys(Fields:Map)) [label(starstream_typecheck--record--unknown_field)]
   // KRS starstream-typecheck/src/record.rs: unknown_record
   rule planRecordOf ( _:Binding , _:Initializers , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"unknown-record-constructor\"","String")::String ) [owise, label(starstream_typecheck--record--unknown_record)]
+  // KRS starstream-typecheck/src/record.rs: unknown_record_pattern
+  rule planRecordBinding ( _:AnnotationResolution , _:StructuredBindingPattern , _:TypeRef , _:ProductPatternContext , Value:Plan , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planCheckRemainder ( Value:Plan , # planError ( #token("\"unknown-record-constructor\"","String")::String ) ) [owise, label(starstream_typecheck--record--unknown_record_pattern)]
+  // KRS starstream-typecheck/src/record.rs: unsupported_nested_record_field
+  rule initializeRecordFields ( ListItem(# plannedNestedVariantField ( _:Int , _:TypeRef , _:Int , _:Int , _:List )) _:List , _:List , _:TypeRef , _:Int , _:Plan ) => # planUnsupported [label(starstream_typecheck--record--unsupported_nested_record_field)]
+  // KRS starstream-typecheck/src/record.rs: unsupported_record_fields
+  rule planBoundRecord ( # variantFieldUnsupported , _:List , _:TypeRef , _:Int , _:Body , _:BodyDestination , _:Int ) => # planUnsupported [label(starstream_typecheck--record--unsupported_record_fields)]
+  // KRS starstream-typecheck/src/record.rs: unsupported_record_pattern
+  rule planRecordBinding ( # unsupportedAnnotation , _:StructuredBindingPattern , _:TypeRef , _:ProductPatternContext , Value:Plan , _:Body , _:BodyDestination , _:Scope , _:Int ) => # planCheckRemainder ( Value:Plan , # planUnsupported ) [label(starstream_typecheck--record--unsupported_record_pattern)]
+  // KRS starstream-typecheck/src/resource_flow.rs: absent_utxo
+  rule resourceParts ( _:String , .List ) => .List [label(starstream_typecheck--resource_flow--absent_utxo)]
+  // KRS starstream-typecheck/src/resource_flow.rs: alias
+  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , # typedResourceLocal ( _:Int , _:DeclarationId ) , Next:TypedBody , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--alias)]
+  // KRS starstream-typecheck/src/resource_flow.rs: allocation
+  rule checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , # typedCallExpr ( # callConstructorTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Set , Consumed:Set ) => continueAfterAllocation ( knownTerminalConstructor ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--allocation)]
+  // KRS starstream-typecheck/src/resource_flow.rs: binding
+  rule checkResourceSequence ( Module:String , Definitions:List , # typedResourceLet ( _:String , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody ) , Starts:Set , Consumed:Set ) => checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--binding)]
+  // KRS starstream-typecheck/src/resource_flow.rs: call
+  rule checkResourceDiscard ( Module:String , Definitions:List , # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , Resource:DeclarationId ) , # callMethodTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Set , Consumed:Set ) => checkResourceCall ( Slot:Int in Consumed:Set , Slot:Int in Starts:Set , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--call)]
+  // KRS starstream-typecheck/src/resource_flow.rs: consumed_receiver
+  rule checkResourceCall ( true , _:Bool , _:String , _:List , _:DeclarationId , _:DeclarationId , _:TypedBody , _:Int , _:Set , _:Set ) => true [label(starstream_typecheck--resource_flow--consumed_receiver)]
+  // KRS starstream-typecheck/src/resource_flow.rs: direct_receiver
+  rule usesConsumedReceiver ( # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , _:DeclarationId ) , _:CallTarget , _:List , _:ValueType , _:SourceOrigin ) , Consumed:Set ) => Slot:Int in Consumed:Set [label(starstream_typecheck--resource_flow--direct_receiver)]
+  // KRS starstream-typecheck/src/resource_flow.rs: direct_resume
+  rule hasResumeMethod ( ListItem(# typedPublicMethod ( # typedResourceMethod ( Name:String , .List , _:CheckedResult , # typedResume ) )) Rest:List , Resource:String , Target:String ) => (Target:String ==String (Resource:String +String (#token("\"::\"","String")::String +String Name:String))) orElseBool hasResumeMethod ( Rest:List , Resource:String , Target:String ) [label(starstream_typecheck--resource_flow--direct_resume)]
+  // KRS starstream-typecheck/src/resource_flow.rs: discard
+  rule checkResourceSequence ( Module:String , Definitions:List , # checkedDiscard ( Value:TypedExpression , Next:TypedBody ) , Starts:Set , Consumed:Set ) => checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--discard)]
+  // KRS starstream-typecheck/src/resource_flow.rs: done
+  rule findResourceReuse ( _:String , _:List , .List ) => false [label(starstream_typecheck--resource_flow--done)]
+  // KRS starstream-typecheck/src/resource_flow.rs: HasDefiniteResourceReuse
+  rule hasDefiniteResourceReuse ( Module:String , Definitions:List ) => findResourceReuse ( Module:String , Definitions:List , Definitions:List ) [label(starstream_typecheck--resource_flow--has_definite_resource_reuse)]
+  // KRS starstream-typecheck/src/resource_flow.rs: helper
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedHelper ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--helper)]
+  // KRS starstream-typecheck/src/resource_flow.rs: imported_parts
+  rule localResourceParts ( false , _:String , _:List ) => .List [label(starstream_typecheck--resource_flow--imported_parts)]
+  // KRS starstream-typecheck/src/resource_flow.rs: known_allocation
+  rule continueAfterAllocation ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set |Set SetItem(Slot:Int) , Consumed:Set ) [label(starstream_typecheck--resource_flow--known_allocation)]
+  // KRS starstream-typecheck/src/resource_flow.rs: known_consumption
+  rule continueAfterDiscard ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set -Set SetItem(Slot:Int) , Consumed:Set |Set SetItem(Slot:Int) ) [label(starstream_typecheck--resource_flow--known_consumption)]
+  // KRS starstream-typecheck/src/resource_flow.rs: later_constructor
+  rule hasTerminalConstructor ( ListItem(_:TypedUtxoPart) Rest:List , Resource:String , Target:String ) => hasTerminalConstructor ( Rest:List , Resource:String , Target:String ) [owise, label(starstream_typecheck--resource_flow--later_constructor)]
+  // KRS starstream-typecheck/src/resource_flow.rs: later_method
+  rule hasResumeMethod ( ListItem(_:TypedUtxoPart) Rest:List , Resource:String , Target:String ) => hasResumeMethod ( Rest:List , Resource:String , Target:String ) [owise, label(starstream_typecheck--resource_flow--later_method)]
+  // KRS starstream-typecheck/src/resource_flow.rs: later_utxo
+  rule resourceParts ( Name:String , ListItem(_:TypedDefinition) Rest:List ) => resourceParts ( Name:String , Rest:List ) [owise, label(starstream_typecheck--resource_flow--later_utxo)]
+  // KRS starstream-typecheck/src/resource_flow.rs: local_constructor
+  rule knownTerminalConstructor ( Module:String , Definitions:List , # declared ( Owner:String , # declUtxo , Name:String ) , # declared ( TargetModule:String , # declConstructor , Target:String ) ) => hasTerminalConstructor ( localResourceParts ( (Module:String ==String Owner:String) andThenBool (Module:String ==String TargetModule:String) , Name:String , Definitions:List ) , Name:String , Target:String ) [label(starstream_typecheck--resource_flow--local_constructor)]
+  // KRS starstream-typecheck/src/resource_flow.rs: local_method
+  rule knownResumeMethod ( Module:String , Definitions:List , # declared ( Owner:String , # declUtxo , Name:String ) , # declared ( TargetModule:String , # declMethod , Target:String ) ) => hasResumeMethod ( localResourceParts ( (Module:String ==String Owner:String) andThenBool (Module:String ==String TargetModule:String) , Name:String , Definitions:List ) , Name:String , Target:String ) [label(starstream_typecheck--resource_flow--local_method)]
+  // KRS starstream-typecheck/src/resource_flow.rs: local_parts
+  rule localResourceParts ( true , Name:String , Definitions:List ) => resourceParts ( Name:String , Definitions:List ) [label(starstream_typecheck--resource_flow--local_parts)]
+  // KRS starstream-typecheck/src/resource_flow.rs: matching_utxo
+  rule resourceParts ( Name:String , ListItem(# typedUtxo ( Candidate:String , _:List , Parts:List )) _:List ) => Parts:List
+    requires Name:String ==String Candidate:String [label(starstream_typecheck--resource_flow--matching_utxo)]
+  // KRS starstream-typecheck/src/resource_flow.rs: next_definition
+  rule findResourceReuse ( Module:String , Definitions:List , ListItem(Head:TypedDefinition) Rest:List ) => definitionReusesResource ( Module:String , Definitions:List , Head:TypedDefinition ) orElseBool findResourceReuse ( Module:String , Definitions:List , Rest:List ) [label(starstream_typecheck--resource_flow--next_definition)]
+  // KRS starstream-typecheck/src/resource_flow.rs: no_constructor
+  rule hasTerminalConstructor ( .List , _:String , _:String ) => false [label(starstream_typecheck--resource_flow--no_constructor)]
+  // KRS starstream-typecheck/src/resource_flow.rs: no_method
+  rule hasResumeMethod ( .List , _:String , _:String ) => false [label(starstream_typecheck--resource_flow--no_method)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_body
+  rule checkResourceSequence ( _:String , _:List , _:TypedBody , _:Set , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_body)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_constructor
+  rule knownTerminalConstructor ( _:String , _:List , _:DeclarationId , _:DeclarationId ) => false [owise, label(starstream_typecheck--resource_flow--other_constructor)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_definition
+  rule definitionReusesResource ( _:String , _:List , _:TypedDefinition ) => false [owise, label(starstream_typecheck--resource_flow--other_definition)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_discard
+  rule checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , _:Set , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) orElseBool checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [owise, label(starstream_typecheck--resource_flow--other_discard)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_method
+  rule knownResumeMethod ( _:String , _:List , _:DeclarationId , _:DeclarationId ) => false [owise, label(starstream_typecheck--resource_flow--other_method)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_value
+  rule usesConsumedReceiver ( _:TypedExpression , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_value)]
+  // KRS starstream-typecheck/src/resource_flow.rs: returned
+  rule checkResourceSequence ( _:String , _:List , # typedReturn ( Value:TypedExpression ) , _:Set , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) [label(starstream_typecheck--resource_flow--returned)]
+  // KRS starstream-typecheck/src/resource_flow.rs: script
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedScript ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--script)]
+  // KRS starstream-typecheck/src/resource_flow.rs: tail
+  rule checkResourceSequence ( _:String , _:List , # typedTail ( Value:TypedExpression ) , _:Set , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) [label(starstream_typecheck--resource_flow--tail)]
+  // KRS starstream-typecheck/src/resource_flow.rs: terminal_continuation
+  rule hasTerminalConstructor ( ListItem(# typedConstructor ( Name:String , .List , # typedYield ( _:List , # typedReturn ( # checkedUnit ) ) )) Rest:List , Resource:String , Target:String ) => (Target:String ==String (Resource:String +String (#token("\"::\"","String")::String +String Name:String))) orElseBool hasTerminalConstructor ( Rest:List , Resource:String , Target:String ) [label(starstream_typecheck--resource_flow--terminal_continuation)]
+  // KRS starstream-typecheck/src/resource_flow.rs: test
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedTest ( _:TestDescription , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--test)]
+  // KRS starstream-typecheck/src/resource_flow.rs: tracked_receiver
+  rule checkResourceCall ( false , true , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => continueAfterDiscard ( knownResumeMethod ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--tracked_receiver)]
+  // KRS starstream-typecheck/src/resource_flow.rs: unknown_allocation
+  rule continueAfterAllocation ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--unknown_allocation)]
+  // KRS starstream-typecheck/src/resource_flow.rs: unknown_binding
+  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , _:TypedExpression , Next:TypedBody , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [owise, label(starstream_typecheck--resource_flow--unknown_binding)]
+  // KRS starstream-typecheck/src/resource_flow.rs: unknown_discard
+  rule continueAfterDiscard ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--unknown_discard)]
+  // KRS starstream-typecheck/src/resource_flow.rs: untracked_receiver
+  rule checkResourceCall ( false , false , Module:String , Definitions:List , _:DeclarationId , _:DeclarationId , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--untracked_receiver)]
   // KRS starstream-typecheck/src/resource_scope.rs: abi_event_definitions_event_signature
   rule abiEventDefinitions ( event Name:SourceIdentifier ( Params:Parameters ) ; , Module:String , Abi:String ) => checkedEventDefinition ( # declaredAbiEvent ( Module:String , Abi:String , identifierText ( Name:SourceIdentifier ) ) , checkParameters ( Params:Parameters , # checkedParameters ( .List , .Map ) ) ) [label(starstream_typecheck--resource_scope--abi_event_definitions_event_signature)]
   // KRS starstream-typecheck/src/resource_scope.rs: abi_event_definitions_remaining_signatures
   rule abiEventDefinitions ( Head:AbiSignature Rest:AbiSignatures , Module:String , Abi:String ) => abiEventDefinitions ( Head:AbiSignature , Module:String , Abi:String ) abiEventDefinitions ( Rest:AbiSignatures , Module:String , Abi:String ) [label(starstream_typecheck--resource_scope--abi_event_definitions_remaining_signatures)]
   // KRS starstream-typecheck/src/resource_scope.rs: abi_events
-  rule resourceCallables ( abi Name:SourceIdentifier { Signatures:AbiSignatures } , Module:String , Bindings:Map ) => registerEvents ( Signatures:AbiSignatures , Module:String , identifierText ( Name:SourceIdentifier ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--abi_events)]
+  rule moduleEvents ( abi Name:SourceIdentifier { Signatures:AbiSignatures } , Module:String , Bindings:Map ) => registerEvents ( Signatures:AbiSignatures , Module:String , identifierText ( Name:SourceIdentifier ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--abi_events)]
   // KRS starstream-typecheck/src/resource_scope.rs: abi_implementation
-  rule resourceMembers ( impl _:SourceIdentifier { Methods:AbiImplementations } , Owner:DeclarationId , Bindings:Map ) => resourceAbiMethods ( Methods:AbiImplementations , Owner:DeclarationId , Bindings:Map ) [label(starstream_typecheck--resource_scope--abi_implementation)]
+  rule bindAbiMembers ( impl _:SourceIdentifier { Methods:AbiImplementations } , Owner:DeclarationId , Scope:Map ) => resourceAbiMethods ( Methods:AbiImplementations , Owner:DeclarationId , Scope:Map ) [label(starstream_typecheck--resource_scope--abi_implementation)]
+  // KRS starstream-typecheck/src/resource_scope.rs: after_constructor_signature_failure
+  rule collectConstructors ( _:UtxoMembers , _:DeclarationId , _:Map , ( # registeredCallables ( _:Map , _:List , ListItem(_:SignatureIssue) _:List ) #as Registration:CallableRegistration ) ) => Registration:CallableRegistration [label(starstream_typecheck--resource_scope--after_constructor_signature_failure)]
+  // KRS starstream-typecheck/src/resource_scope.rs: after_public_signature_failure
+  rule registerPublicMembers ( _:UtxoMembers , _:DeclarationId , _:Map , ( # registeredCallables ( _:Map , _:List , ListItem(_:SignatureIssue) _:List ) #as Registration:CallableRegistration ) ) => Registration:CallableRegistration [label(starstream_typecheck--resource_scope--after_public_signature_failure)]
+  // KRS starstream-typecheck/src/resource_scope.rs: callable_constructor
+  rule registerConstructorSignature ( # sourceResourceFunction ( Name:SourceIdentifier , ( # checkedParameters ( _:List , _:Map ) #as Parameters:CheckedParameters ) , # resolvedAnnotation ( _:ValueType ) , _:BracedBlock ) , Owner:DeclarationId , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) => # registeredCallables ( bindFunction ( identifierText ( Name:SourceIdentifier ) , # callConstructorTarget ( resourceMemberId ( Owner:DeclarationId , # declConstructor , Name:SourceIdentifier ) ) , # resourceType ( Owner:DeclarationId ) , Parameters:CheckedParameters , Scope:Map ) , Names:List , Issues:List )
+    requires notBool identifierText ( Name:SourceIdentifier ) in_keys(Scope:Map) [label(starstream_typecheck--resource_scope--callable_constructor)]
   // KRS starstream-typecheck/src/resource_scope.rs: checked_event
   rule checkedEventDefinition ( Declaration:DeclarationId , # checkedParameters ( Parameters:List , _:Map ) ) => ListItem(# typedEvent ( Declaration:DeclarationId , Parameters:List )) [label(starstream_typecheck--resource_scope--checked_event)]
-  // KRS starstream-typecheck/src/resource_scope.rs: concrete_token_type
-  rule resourceNames ( _:TokenKeyword Name:SourceIdentifier { _:TokenParts } , Module:String , Bindings:Map ) => Bindings:Map [ # typeName ( identifierText ( Name:SourceIdentifier ) ) <- # bound ( # typePlace , # fixed ( # concreteTokenType ( # declared ( Module:String , # declToken , identifierText ( Name:SourceIdentifier ) ) ) ) , false ) ] [label(starstream_typecheck--resource_scope--concrete_token_type)]
-  // KRS starstream-typecheck/src/resource_scope.rs: DeclareResourceType
-  rule declareResourceType ( Name:SourceIdentifier , Module:String , Bindings:Map ) => Bindings:Map [ # typeName ( identifierText ( Name:SourceIdentifier ) ) <- # bound ( # typePlace , # fixed ( # resourceType ( # declared ( Module:String , # declUtxo , identifierText ( Name:SourceIdentifier ) ) ) ) , false ) ] [label(starstream_typecheck--resource_scope--declare_resource_type)]
+  // KRS starstream-typecheck/src/resource_scope.rs: checked_public_signature
+  rule registerPublicMethod ( Name:SourceIdentifier , # resolvedAnnotation ( Result:ValueType ) , ( # checkedParameters ( _:List , _:Map ) #as Parameters:CheckedParameters ) , Owner:DeclarationId , # registeredCallables ( Methods:Map , Names:List , Issues:List ) ) => # registeredCallables ( bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , Result:ValueType , Parameters:CheckedParameters , Methods:Map ) , Names:List , Issues:List ) [label(starstream_typecheck--resource_scope--checked_public_signature)]
+  // KRS starstream-typecheck/src/resource_scope.rs: checked_result
+  rule bindResourceAbiMethod ( # sourceResourceFunction ( Name:SourceIdentifier , Parameters:CheckedParameters , # resolvedAnnotation ( Result:ValueType ) , _:BracedBlock ) , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , Result:ValueType , Parameters:CheckedParameters , Bindings:Map ) [label(starstream_typecheck--resource_scope--checked_result)]
+  // KRS starstream-typecheck/src/resource_scope.rs: complete_namespace
+  rule publishConstructors ( # registeredCallables ( Members:Map , _:List , .List ) , Owner:DeclarationId , Scope:Map , Names:List , Issues:List ) => # registeredCallables ( Scope:Map [ # constructorNamespace ( Owner:DeclarationId ) <- # namespaceBinding ( Members:Map ) ] , Names:List , Issues:List ) [label(starstream_typecheck--resource_scope--complete_namespace)]
+  // KRS starstream-typecheck/src/resource_scope.rs: constructor
+  rule collectConstructors ( _:MainKeyword Function:AbiImplementation , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerConstructorSignature ( readResourceFunction ( Function:AbiImplementation , Scope:Map ) , Owner:DeclarationId , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--constructor)]
+  // KRS starstream-typecheck/src/resource_scope.rs: deferred_constructor
+  rule registerConstructorSignature ( # sourceResourceFunction ( Name:SourceIdentifier , Parameters:CheckedParameters , Result:AnnotationResolution , _:BracedBlock ) , _:DeclarationId , Registration:CallableRegistration ) => registerMemberAnnotationIssue ( Name:SourceIdentifier , Parameters:CheckedParameters , formalAnnotationsResolved ( Parameters:CheckedParameters ) , Result:AnnotationResolution , Registration:CallableRegistration ) [owise, label(starstream_typecheck--resource_scope--deferred_constructor)]
+  // KRS starstream-typecheck/src/resource_scope.rs: duplicate_constructor
+  rule registerConstructorSignature ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # resolvedAnnotation ( _:ValueType ) , _:BracedBlock ) , _:DeclarationId , ( # registeredCallables ( Scope:Map , _:List , _:List ) #as Registration:CallableRegistration ) ) => recordMemberSignatureIssue ( Name:SourceIdentifier , #token("\"function-already-defined\"","String")::String , Registration:CallableRegistration )
+    requires identifierText ( Name:SourceIdentifier ) in_keys(Scope:Map) [label(starstream_typecheck--resource_scope--duplicate_constructor)]
   // KRS starstream-typecheck/src/resource_scope.rs: empty_member
-  rule readResourceFunction ( fn Name:SourceIdentifier ( ) { } , Scope:Map ) => readResourceFunction ( fn Name:SourceIdentifier ( ) { ( ) } , Scope:Map ) [label(starstream_typecheck--resource_scope--empty_member)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( ) { } , _:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , # resolvedAnnotation ( unitType ) , { } ) [label(starstream_typecheck--resource_scope--empty_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: empty_member_with_parameters
-  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { } , Scope:Map ) => readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { ( ) } , Scope:Map ) [label(starstream_typecheck--resource_scope--empty_member_with_parameters)]
-  // KRS starstream-typecheck/src/resource_scope.rs: empty_method
-  rule resourceAbiMethods ( fn Name:SourceIdentifier ( ) { } , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , Bindings:Map ) [label(starstream_typecheck--resource_scope--empty_method)]
-  // KRS starstream-typecheck/src/resource_scope.rs: empty_parameterized_method
-  rule resourceAbiMethods ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { } , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--empty_parameterized_method)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , # resolvedAnnotation ( unitType ) , { } ) [label(starstream_typecheck--resource_scope--empty_member_with_parameters)]
+  // KRS starstream-typecheck/src/resource_scope.rs: empty_result
+  rule hasWrittenResourceResult ( fn _:SourceIdentifier ( ) -> _:TypeAnnotation { } ) => true [label(starstream_typecheck--resource_scope--empty_result)]
+  // KRS starstream-typecheck/src/resource_scope.rs: empty_result_with_formals
+  rule hasWrittenResourceResult ( fn _:SourceIdentifier ( _:UtxoParameters ) -> _:TypeAnnotation { } ) => true [label(starstream_typecheck--resource_scope--empty_result_with_formals)]
+  // KRS starstream-typecheck/src/resource_scope.rs: empty_utxo
+  rule registerResourceCallables ( utxo _:SourceIdentifier { } , Owner:DeclarationId , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) => publishConstructors ( # registeredCallables ( .Map , .List , .List ) , Owner:DeclarationId , Scope:Map , Names:List , Issues:List ) [label(starstream_typecheck--resource_scope--empty_utxo)]
   // KRS starstream-typecheck/src/resource_scope.rs: empty_value_member
-  rule readResourceFunction ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { } , Scope:Map ) => readResourceFunction ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { ( ) } , Scope:Map ) [label(starstream_typecheck--resource_scope--empty_value_member)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , { } ) [label(starstream_typecheck--resource_scope--empty_value_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: empty_value_member_with_parameters
-  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation { } , Scope:Map ) => readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation { ( ) } , Scope:Map ) [label(starstream_typecheck--resource_scope--empty_value_member_with_parameters)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation { } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , { } ) [label(starstream_typecheck--resource_scope--empty_value_member_with_parameters)]
   // KRS starstream-typecheck/src/resource_scope.rs: event_definitions_abi_events
   rule eventDefinitions ( abi Name:SourceIdentifier { Signatures:AbiSignatures } , Module:String ) => abiEventDefinitions ( Signatures:AbiSignatures , Module:String , identifierText ( Name:SourceIdentifier ) ) [label(starstream_typecheck--resource_scope--event_definitions_abi_events)]
   // KRS starstream-typecheck/src/resource_scope.rs: event_definitions_remaining_declarations
@@ -7227,46 +8032,58 @@ module STARSTREAM-TYPECHECK
   rule implementationNames ( fn Name:SourceIdentifier ( ) { _:Body } ) => SetItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--implementation_name_unit_method)]
   // KRS starstream-typecheck/src/resource_scope.rs: implementation_name_value_method
   rule implementationNames ( fn Name:SourceIdentifier ( ) -> _:TypeAnnotation { _:Body } ) => SetItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--implementation_name_value_method)]
+  // KRS starstream-typecheck/src/resource_scope.rs: implicit_unit
+  rule hasWrittenResourceResult ( _:AbiImplementation ) => false [owise, label(starstream_typecheck--resource_scope--implicit_unit)]
   // KRS starstream-typecheck/src/resource_scope.rs: invalid_event
   rule checkedEventDefinition ( _:DeclarationId , _:CheckedParameters ) => .List [owise, label(starstream_typecheck--resource_scope--invalid_event)]
+  // KRS starstream-typecheck/src/resource_scope.rs: invalid_namespace
+  rule publishConstructors ( # registeredCallables ( _:Map , _:List , ListItem(Issue:SignatureIssue) Rest:List ) , _:DeclarationId , Scope:Map , Names:List , Issues:List ) => # registeredCallables ( Scope:Map , Names:List , Issues:List ListItem(Issue:SignatureIssue) Rest:List ) [label(starstream_typecheck--resource_scope--invalid_namespace)]
+  // KRS starstream-typecheck/src/resource_scope.rs: invalid_parameter_type
+  rule registerMemberAnnotationIssue ( Name:SourceIdentifier , # rejectedParameters ( Reason:String ) , false , _:AnnotationResolution , Registration:CallableRegistration ) => recordMemberSignatureIssue ( Name:SourceIdentifier , Reason:String , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--invalid_parameter_type)]
+  // KRS starstream-typecheck/src/resource_scope.rs: invalid_result_type
+  rule registerMemberAnnotationIssue ( Name:SourceIdentifier , _:CheckedParameters , true , # unresolvedAnnotation ( Reason:String ) , Registration:CallableRegistration ) => recordMemberSignatureIssue ( Name:SourceIdentifier , Reason:String , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--invalid_result_type)]
+  // KRS starstream-typecheck/src/resource_scope.rs: keep_previous_registration
+  rule recordMemberSignatureIssue ( Name:SourceIdentifier , Reason:String , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) => # registeredCallables ( Scope:Map , Names:List , Issues:List ListItem(# callableSignatureError ( identifierText ( Name:SourceIdentifier ) , Reason:String )) ) [label(starstream_typecheck--resource_scope--keep_previous_registration)]
+  // KRS starstream-typecheck/src/resource_scope.rs: last_resource_abi_method
+  rule resourceAbiMethods ( Method:AbiImplementation , Owner:DeclarationId , Bindings:Map ) => bindResourceAbiMethod ( readResourceFunction ( Method:AbiImplementation , Bindings:Map ) , Owner:DeclarationId , Bindings:Map ) [label(starstream_typecheck--resource_scope--last_resource_abi_method)]
+  // KRS starstream-typecheck/src/resource_scope.rs: module_event_declarations
+  rule moduleEvents ( Head:SourceDeclaration Rest:SourceProgram , Module:String , Bindings:Map ) => moduleEvents ( Rest:SourceProgram , Module:String , moduleEvents ( Head:SourceDeclaration , Module:String , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--module_event_declarations)]
+  // KRS starstream-typecheck/src/resource_scope.rs: no_annotation_issue
+  rule registerMemberAnnotationIssue ( _:SourceIdentifier , _:CheckedParameters , _:Bool , _:AnnotationResolution , Registration:CallableRegistration ) => Registration:CallableRegistration [owise, label(starstream_typecheck--resource_scope--no_annotation_issue)]
   // KRS starstream-typecheck/src/resource_scope.rs: no_event
   rule abiEventDefinitions ( _:AbiSignatures , _:String , _:String ) => .List [owise, label(starstream_typecheck--resource_scope--no_event)]
   // KRS starstream-typecheck/src/resource_scope.rs: no_events
   rule eventDefinitions ( _:SourceProgram , _:String ) => .List [owise, label(starstream_typecheck--resource_scope--no_events)]
+  // KRS starstream-typecheck/src/resource_scope.rs: no_public_signatures
+  rule resourcePublicSignatures ( _:SourceProgram , _:DeclarationId , _:Map ) => # registeredCallables ( .Map , .List , .List ) [owise, label(starstream_typecheck--resource_scope--no_public_signatures)]
+  // KRS starstream-typecheck/src/resource_scope.rs: non_abi_member
+  rule bindAbiMembers ( _:UtxoMembers , _:DeclarationId , Scope:Map ) => Scope:Map [owise, label(starstream_typecheck--resource_scope--non_abi_member)]
+  // KRS starstream-typecheck/src/resource_scope.rs: non_constructor_member
+  rule collectConstructors ( _:UtxoMembers , _:DeclarationId , _:Map , Registration:CallableRegistration ) => Registration:CallableRegistration [owise, label(starstream_typecheck--resource_scope--non_constructor_member)]
+  // KRS starstream-typecheck/src/resource_scope.rs: non_event_declaration
+  rule moduleEvents ( _:SourceProgram , _:String , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--non_event_declaration)]
   // KRS starstream-typecheck/src/resource_scope.rs: non_event_signature
   rule registerEvents ( _:AbiSignatures , _:String , _:String , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--non_event_signature)]
+  // KRS starstream-typecheck/src/resource_scope.rs: non_public_member
+  rule registerPublicMembers ( _:UtxoMembers , _:DeclarationId , _:Map , Registration:CallableRegistration ) => Registration:CallableRegistration [owise, label(starstream_typecheck--resource_scope--non_public_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_abi_implementation
   rule nonPublicMemberNames ( impl _:SourceIdentifier { Methods:AbiImplementations } ) => implementationNames ( Methods:AbiImplementations ) [label(starstream_typecheck--resource_scope--non_public_name_abi_implementation)]
   // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_constructor
-  rule nonPublicMemberNames ( _:MainKeyword fn Name:SourceIdentifier ( ) { _:Body } ) => SetItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--non_public_name_constructor)]
+  rule nonPublicMemberNames ( _:MainKeyword Function:AbiImplementation ) => implementationNames ( Function:AbiImplementation ) [label(starstream_typecheck--resource_scope--non_public_name_constructor)]
   // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_members
   rule nonPublicMemberNames ( Head:UtxoMember Rest:UtxoMembers ) => nonPublicMemberNames ( Head:UtxoMember ) |Set nonPublicMemberNames ( Rest:UtxoMembers ) [label(starstream_typecheck--resource_scope--non_public_name_members)]
   // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_other_member
   rule nonPublicMemberNames ( _:UtxoMembers ) => .Set [owise, label(starstream_typecheck--resource_scope--non_public_name_other_member)]
-  // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_parameterized_constructor
-  rule nonPublicMemberNames ( _:MainKeyword fn Name:SourceIdentifier ( _:Parameters ) { _:Body } ) => SetItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--non_public_name_parameterized_constructor)]
-  // KRS starstream-typecheck/src/resource_scope.rs: non_public_name_public_parameter_constructor
-  rule nonPublicMemberNames ( _:MainKeyword fn Name:SourceIdentifier ( _:PublicParameters ) { _:Body } ) => SetItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--non_public_name_public_parameter_constructor)]
-  // KRS starstream-typecheck/src/resource_scope.rs: non_resource
-  rule resourceNames ( _:SourceProgram , _:String , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--non_resource)]
-  // KRS starstream-typecheck/src/resource_scope.rs: other_member
-  rule resourceMembers ( _:UtxoMembers , _:DeclarationId , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--other_member)]
-  // KRS starstream-typecheck/src/resource_scope.rs: parameterized_constructor
-  rule resourceMembers ( _:MainKeyword fn Name:SourceIdentifier ( Params:Parameters ) { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callConstructorTarget ( resourceMemberId ( Owner:DeclarationId , # declConstructor , Name:SourceIdentifier ) ) , # resourceType ( Owner:DeclarationId ) , checkResourceParameters ( Params:Parameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--parameterized_constructor)]
-  // KRS starstream-typecheck/src/resource_scope.rs: parameterized_method
-  rule resourceAbiMethods ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--parameterized_method)]
   // KRS starstream-typecheck/src/resource_scope.rs: parameterized_unit_method
-  rule resourceMembers ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) _:BracedBlock , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--parameterized_unit_method)]
+  rule registerPublicMembers ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) _:BracedBlock , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerPublicMethod ( Name:SourceIdentifier , # resolvedAnnotation ( unitType ) , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , Owner:DeclarationId , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--parameterized_unit_method)]
   // KRS starstream-typecheck/src/resource_scope.rs: parameterized_value_method
-  rule resourceMembers ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation _:BracedBlock , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , annotated ( Result:TypeAnnotation ) , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--parameterized_value_method)]
+  rule registerPublicMembers ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation _:BracedBlock , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerPublicMethod ( Name:SourceIdentifier , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , Owner:DeclarationId , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--parameterized_value_method)]
   // KRS starstream-typecheck/src/resource_scope.rs: parameterless_event_definition
   rule abiEventDefinitions ( event Name:SourceIdentifier ( ) ; , Module:String , Abi:String ) => checkedEventDefinition ( # declaredAbiEvent ( Module:String , Abi:String , identifierText ( Name:SourceIdentifier ) ) , # checkedParameters ( .List , .Map ) ) [label(starstream_typecheck--resource_scope--parameterless_event_definition)]
   // KRS starstream-typecheck/src/resource_scope.rs: parameterless_event_signature
   rule registerEvents ( event Name:SourceIdentifier ( ) ; , Module:String , Abi:String , Bindings:Map ) => bindEvent ( Name:SourceIdentifier , Module:String , Abi:String , # checkedParameters ( .List , .Map ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--parameterless_event_signature)]
   // KRS starstream-typecheck/src/resource_scope.rs: private_helper_name
   rule nonPublicMemberNames ( Helper:AbiImplementation ) => implementationNames ( Helper:AbiImplementation ) [label(starstream_typecheck--resource_scope--private_helper_name)]
-  // KRS starstream-typecheck/src/resource_scope.rs: public_constructor_parameters
-  rule resourceMembers ( _:MainKeyword fn Name:SourceIdentifier ( Params:PublicParameters ) { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindFunction ( # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callConstructorTarget ( resourceMemberId ( Owner:DeclarationId , # declConstructor , Name:SourceIdentifier ) ) , # resourceType ( Owner:DeclarationId ) , checkResourceParameters ( Params:PublicParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--public_constructor_parameters)]
   // KRS starstream-typecheck/src/resource_scope.rs: public_event_definition
   rule abiEventDefinitions ( event Name:SourceIdentifier ( Params:PublicParameters ) ; , Module:String , Abi:String ) => checkedEventDefinition ( # declaredAbiEvent ( Module:String , Abi:String , identifierText ( Name:SourceIdentifier ) ) , checkResourceParameters ( Params:PublicParameters , .Map , # checkedParameters ( .List , .Map ) ) ) [label(starstream_typecheck--resource_scope--public_event_definition)]
   // KRS starstream-typecheck/src/resource_scope.rs: public_event_signature
@@ -7283,62 +8100,54 @@ module STARSTREAM-TYPECHECK
   rule publicMethodNames ( pub fn Name:SourceIdentifier ( ) _:BracedBlock ) => ListItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--public_name_unit_method)]
   // KRS starstream-typecheck/src/resource_scope.rs: public_name_value_method
   rule publicMethodNames ( pub fn Name:SourceIdentifier ( ) -> _:TypeAnnotation _:BracedBlock ) => ListItem(identifierText ( Name:SourceIdentifier )) [label(starstream_typecheck--resource_scope--public_name_value_method)]
+  // KRS starstream-typecheck/src/resource_scope.rs: public_signature_issue
+  rule registerPublicMethod ( Name:SourceIdentifier , Result:AnnotationResolution , Parameters:CheckedParameters , _:DeclarationId , Registration:CallableRegistration ) => registerMemberAnnotationIssue ( Name:SourceIdentifier , Parameters:CheckedParameters , formalAnnotationsResolved ( Parameters:CheckedParameters ) , Result:AnnotationResolution , Registration:CallableRegistration ) [owise, label(starstream_typecheck--resource_scope--public_signature_issue)]
   // KRS starstream-typecheck/src/resource_scope.rs: qualify_member
   rule resourceMemberId ( # declared ( Module:String , _:DeclarationKind , Resource:String ) , Kind:DeclarationKind , Name:SourceIdentifier ) => # declared ( Module:String , Kind:DeclarationKind , Resource:String +String (#token("\"::\"","String")::String +String identifierText ( Name:SourceIdentifier )) ) [label(starstream_typecheck--resource_scope--qualify_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: registered
   rule bindEvent ( Name:SourceIdentifier , Module:String , Abi:String , # checkedParameters ( Params:List , _:Map ) , Bindings:Map ) => Bindings:Map [ # eventName ( identifierText ( Name:SourceIdentifier ) ) <- # bound ( # eventPlace ( # declaredAbiEvent ( Module:String , Abi:String , identifierText ( Name:SourceIdentifier ) ) , parameterTypes ( Params:List , #token("0","Int")::Int ) ) , # fixed ( unitType ) , false ) ] [label(starstream_typecheck--resource_scope--registered)]
-  // KRS starstream-typecheck/src/resource_scope.rs: remaining_declarations
-  rule resourceNames ( Head:SourceDeclaration Rest:SourceProgram , Module:String , Bindings:Map ) => resourceNames ( Rest:SourceProgram , Module:String , resourceNames ( Head:SourceDeclaration , Module:String , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--remaining_declarations)]
-  // KRS starstream-typecheck/src/resource_scope.rs: remaining_members
-  rule resourceMembers ( Head:UtxoMember Rest:UtxoMembers , Owner:DeclarationId , Bindings:Map ) => resourceMembers ( Rest:UtxoMembers , Owner:DeclarationId , resourceMembers ( Head:UtxoMember , Owner:DeclarationId , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--remaining_members)]
+  // KRS starstream-typecheck/src/resource_scope.rs: remaining_abi_members
+  rule bindAbiMembers ( Head:UtxoMember Rest:UtxoMembers , Owner:DeclarationId , Scope:Map ) => bindAbiMembers ( Rest:UtxoMembers , Owner:DeclarationId , bindAbiMembers ( Head:UtxoMember , Owner:DeclarationId , Scope:Map ) ) [label(starstream_typecheck--resource_scope--remaining_abi_members)]
+  // KRS starstream-typecheck/src/resource_scope.rs: remaining_constructors
+  rule collectConstructors ( Head:UtxoMember Rest:UtxoMembers , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => collectConstructors ( Rest:UtxoMembers , Owner:DeclarationId , Scope:Map , collectConstructors ( Head:UtxoMember , Owner:DeclarationId , Scope:Map , Registration:CallableRegistration ) ) [label(starstream_typecheck--resource_scope--remaining_constructors)]
   // KRS starstream-typecheck/src/resource_scope.rs: remaining_methods
   rule resourceAbiMethods ( Head:AbiImplementation Rest:AbiImplementations , Owner:DeclarationId , Bindings:Map ) => resourceAbiMethods ( Rest:AbiImplementations , Owner:DeclarationId , resourceAbiMethods ( Head:AbiImplementation , Owner:DeclarationId , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--remaining_methods)]
+  // KRS starstream-typecheck/src/resource_scope.rs: remaining_public_members
+  rule registerPublicMembers ( Head:UtxoMember Rest:UtxoMembers , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerPublicMembers ( Rest:UtxoMembers , Owner:DeclarationId , Scope:Map , registerPublicMembers ( Head:UtxoMember , Owner:DeclarationId , Scope:Map , Registration:CallableRegistration ) ) [label(starstream_typecheck--resource_scope--remaining_public_members)]
   // KRS starstream-typecheck/src/resource_scope.rs: remaining_signatures
   rule registerEvents ( Head:AbiSignature Rest:AbiSignatures , Module:String , Abi:String , Bindings:Map ) => registerEvents ( Rest:AbiSignatures , Module:String , Abi:String , registerEvents ( Head:AbiSignature , Module:String , Abi:String , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--remaining_signatures)]
-  // KRS starstream-typecheck/src/resource_scope.rs: resource_abi_methods_unit_method
-  rule resourceAbiMethods ( fn Name:SourceIdentifier ( ) { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , Bindings:Map ) [label(starstream_typecheck--resource_scope--resource_abi_methods_unit_method)]
-  // KRS starstream-typecheck/src/resource_scope.rs: resource_abi_methods_value_method
-  rule resourceAbiMethods ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , annotated ( Result:TypeAnnotation ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--resource_abi_methods_value_method)]
-  // KRS starstream-typecheck/src/resource_scope.rs: resource_callables_non_resource
-  rule resourceCallables ( _:SourceProgram , _:String , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--resource_callables_non_resource)]
-  // KRS starstream-typecheck/src/resource_scope.rs: resource_callables_remaining_declarations
-  rule resourceCallables ( Head:SourceDeclaration Rest:SourceProgram , Module:String , Bindings:Map ) => resourceCallables ( Rest:SourceProgram , Module:String , resourceCallables ( Head:SourceDeclaration , Module:String , Bindings:Map ) ) [label(starstream_typecheck--resource_scope--resource_callables_remaining_declarations)]
-  // KRS starstream-typecheck/src/resource_scope.rs: resource_callables_utxo
-  rule resourceCallables ( utxo Name:SourceIdentifier { Members:UtxoMembers } , Module:String , Bindings:Map ) => resourceMembers ( Members:UtxoMembers , # declared ( Module:String , # declUtxo , identifierText ( Name:SourceIdentifier ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--resource_callables_utxo)]
-  // KRS starstream-typecheck/src/resource_scope.rs: source_token_callables
-  rule resourceCallables ( _:TokenKeyword Name:SourceIdentifier { Parts:TokenParts } , Module:String , Bindings:Map ) => tokenCallables ( Parts:TokenParts , # declared ( Module:String , # declToken , identifierText ( Name:SourceIdentifier ) ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--source_token_callables)]
+  // KRS starstream-typecheck/src/resource_scope.rs: result
+  rule hasWrittenResourceResult ( fn _:SourceIdentifier ( ) -> _:TypeAnnotation { _:Body } ) => true [label(starstream_typecheck--resource_scope--result)]
+  // KRS starstream-typecheck/src/resource_scope.rs: result_with_formals
+  rule hasWrittenResourceResult ( fn _:SourceIdentifier ( _:UtxoParameters ) -> _:TypeAnnotation { _:Body } ) => true [label(starstream_typecheck--resource_scope--result_with_formals)]
+  // KRS starstream-typecheck/src/resource_scope.rs: token_callables
+  rule registerResourceCallables ( _:TokenKeyword _:SourceIdentifier { Parts:TokenParts } , Owner:DeclarationId , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) => # registeredCallables ( tokenCallables ( Parts:TokenParts , Owner:DeclarationId , Scope:Map ) , Names:List , Issues:List ) [label(starstream_typecheck--resource_scope--token_callables)]
   // KRS starstream-typecheck/src/resource_scope.rs: UniquePublicMethodNames
   rule uniquePublicMethodNames ( Members:UtxoMembers ) => size(List2Set(publicMethodNames ( Members:UtxoMembers )) -Set nonPublicMemberNames ( Members:UtxoMembers )) ==Int size(publicMethodNames ( Members:UtxoMembers )) [label(starstream_typecheck--resource_scope--unique_public_method_names)]
   // KRS starstream-typecheck/src/resource_scope.rs: unit_member
-  rule readResourceFunction ( fn Name:SourceIdentifier ( ) { Body:Body } , _:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , unitType , Body:Body ) [label(starstream_typecheck--resource_scope--unit_member)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( ) { Body:Body } , _:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , # resolvedAnnotation ( unitType ) , { Body:Body } ) [label(starstream_typecheck--resource_scope--unit_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: unit_member_with_parameters
-  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { Body:Body } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , unitType , Body:Body ) [label(starstream_typecheck--resource_scope--unit_member_with_parameters)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { Body:Body } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , # resolvedAnnotation ( unitType ) , { Body:Body } ) [label(starstream_typecheck--resource_scope--unit_member_with_parameters)]
   // KRS starstream-typecheck/src/resource_scope.rs: unit_method
-  rule resourceMembers ( pub fn Name:SourceIdentifier ( ) _:BracedBlock , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , unitType , Bindings:Map ) [label(starstream_typecheck--resource_scope--unit_method)]
+  rule registerPublicMembers ( pub fn Name:SourceIdentifier ( ) _:BracedBlock , Owner:DeclarationId , _:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerPublicMethod ( Name:SourceIdentifier , # resolvedAnnotation ( unitType ) , # checkedParameters ( .List , .Map ) , Owner:DeclarationId , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--unit_method)]
+  // KRS starstream-typecheck/src/resource_scope.rs: unresolved_result
+  rule bindResourceAbiMethod ( _:ResourceFunction , _:DeclarationId , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--unresolved_result)]
   // KRS starstream-typecheck/src/resource_scope.rs: unsupported_event
   rule bindEvent ( _:SourceIdentifier , _:String , _:String , _:CheckedParameters , Bindings:Map ) => Bindings:Map [owise, label(starstream_typecheck--resource_scope--unsupported_event)]
-  // KRS starstream-typecheck/src/resource_scope.rs: utxo_resource
-  rule resourceNames ( utxo Name:SourceIdentifier { _:UtxoMembers } , Module:String , Bindings:Map ) => declareResourceType ( Name:SourceIdentifier , Module:String , Bindings:Map ) [label(starstream_typecheck--resource_scope--utxo_resource)]
+  // KRS starstream-typecheck/src/resource_scope.rs: utxo_callables
+  rule registerResourceCallables ( utxo _:SourceIdentifier { Members:UtxoMembers } , Owner:DeclarationId , # registeredCallables ( Scope:Map , Names:List , Issues:List ) ) => publishConstructors ( collectConstructors ( Members:UtxoMembers , Owner:DeclarationId , Scope:Map , # registeredCallables ( .Map , .List , .List ) ) , Owner:DeclarationId , bindAbiMembers ( Members:UtxoMembers , Owner:DeclarationId , Scope:Map ) , Names:List , Issues:List ) [label(starstream_typecheck--resource_scope--utxo_callables)]
+  // KRS starstream-typecheck/src/resource_scope.rs: utxo_public_signatures
+  rule resourcePublicSignatures ( utxo _:SourceIdentifier { Members:UtxoMembers } , Owner:DeclarationId , Scope:Map ) => registerPublicMembers ( Members:UtxoMembers , Owner:DeclarationId , Scope:Map , # registeredCallables ( .Map , .List , .List ) ) [label(starstream_typecheck--resource_scope--utxo_public_signatures)]
   // KRS starstream-typecheck/src/resource_scope.rs: value_member
-  rule readResourceFunction ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { Body:Body } , _:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , annotated ( Result:TypeAnnotation ) , Body:Body ) [label(starstream_typecheck--resource_scope--value_member)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation { Body:Body } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( .List , .Map ) , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , { Body:Body } ) [label(starstream_typecheck--resource_scope--value_member)]
   // KRS starstream-typecheck/src/resource_scope.rs: value_member_with_parameters
-  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation { Body:Body } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , annotated ( Result:TypeAnnotation ) , Body:Body ) [label(starstream_typecheck--resource_scope--value_member_with_parameters)]
+  rule readResourceFunction ( fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Result:TypeAnnotation { Body:Body } , Scope:Map ) => # sourceResourceFunction ( Name:SourceIdentifier , checkResourceParameters ( Params:UtxoParameters , Scope:Map , # checkedParameters ( .List , .Map ) ) , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , { Body:Body } ) [label(starstream_typecheck--resource_scope--value_member_with_parameters)]
   // KRS starstream-typecheck/src/resource_scope.rs: value_method
-  rule resourceMembers ( pub fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation _:BracedBlock , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callMethodTarget ( resourceMemberId ( Owner:DeclarationId , # declMethod , Name:SourceIdentifier ) ) , annotated ( Result:TypeAnnotation ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--value_method)]
-  // KRS starstream-typecheck/src/resource_scope.rs: zero_argument_constructor
-  rule resourceMembers ( _:MainKeyword fn Name:SourceIdentifier ( ) { _:Body } , Owner:DeclarationId , Bindings:Map ) => bindZeroArgumentFunction ( # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callConstructorTarget ( resourceMemberId ( Owner:DeclarationId , # declConstructor , Name:SourceIdentifier ) ) , # resourceType ( Owner:DeclarationId ) , Bindings:Map ) [label(starstream_typecheck--resource_scope--zero_argument_constructor)]
-  // KRS starstream-typecheck/src/token.rs: annotated_empty_mint
-  rule mintHasExplicitResult ( fn _:SourceIdentifier ( ) -> _:TypeAnnotation { } ) => true [label(starstream_typecheck--token--annotated_empty_mint)]
-  // KRS starstream-typecheck/src/token.rs: annotated_empty_mint_with_parameters
-  rule mintHasExplicitResult ( fn _:SourceIdentifier ( _:UtxoParameters ) -> _:TypeAnnotation { } ) => true [label(starstream_typecheck--token--annotated_empty_mint_with_parameters)]
-  // KRS starstream-typecheck/src/token.rs: annotated_mint
-  rule mintHasExplicitResult ( fn _:SourceIdentifier ( ) -> _:TypeAnnotation { _:Body } ) => true [label(starstream_typecheck--token--annotated_mint)]
-  // KRS starstream-typecheck/src/token.rs: annotated_mint_with_parameters
-  rule mintHasExplicitResult ( fn _:SourceIdentifier ( _:UtxoParameters ) -> _:TypeAnnotation { _:Body } ) => true [label(starstream_typecheck--token--annotated_mint_with_parameters)]
+  rule registerPublicMembers ( pub fn Name:SourceIdentifier ( ) -> Result:TypeAnnotation _:BracedBlock , Owner:DeclarationId , Scope:Map , ( # registeredCallables ( _:Map , _:List , .List ) #as Registration:CallableRegistration ) ) => registerPublicMethod ( Name:SourceIdentifier , scopedAnnotation ( Result:TypeAnnotation , Scope:Map ) , # checkedParameters ( .List , .Map ) , Owner:DeclarationId , Registration:CallableRegistration ) [label(starstream_typecheck--resource_scope--value_method)]
   // KRS starstream-typecheck/src/token.rs: burn_body
   rule checkTokenPart ( _:BurnKeyword Function:AbiImplementation , Scope:Map , ( # collectedToken ( _:List , _:List , Storage:Map ) #as Contents:TokenContents ) ) => checkTokenFunction ( # tokenBurnMember , readResourceFunction ( Function:AbiImplementation , Scope:Map ) , updateMap(Scope:Map, Storage:Map) , Contents:TokenContents ) [label(starstream_typecheck--token--burn_body)]
   // KRS starstream-typecheck/src/token.rs: burn_signature
-  rule bindBurn ( # sourceResourceFunction ( Name:SourceIdentifier , Params:CheckedParameters , Result:ValueType , _:Body ) , Owner:DeclarationId , Scope:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callTokenBurn ( resourceMemberId ( Owner:DeclarationId , # declTokenBurn , Name:SourceIdentifier ) ) , Result:ValueType , Params:CheckedParameters , Scope:Map ) [label(starstream_typecheck--token--burn_signature)]
+  rule bindBurn ( # sourceResourceFunction ( Name:SourceIdentifier , Params:CheckedParameters , # resolvedAnnotation ( Result:ValueType ) , _:BracedBlock ) , Owner:DeclarationId , Scope:Map ) => bindFunction ( # methodName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callTokenBurn ( resourceMemberId ( Owner:DeclarationId , # declTokenBurn , Name:SourceIdentifier ) ) , Result:ValueType , Params:CheckedParameters , Scope:Map ) [label(starstream_typecheck--token--burn_signature)]
   // KRS starstream-typecheck/src/token.rs: CallbackKind, branch 1
   rule callbackKind ( Name:String ) => # tokenAttachMember
     requires Name:String ==String #token("\"attach\"","String")::String [label(starstream_typecheck--token--callback_kind_1)]
@@ -7346,11 +8155,17 @@ module STARSTREAM-TYPECHECK
   rule callbackKind ( Name:String ) => # tokenDetachMember
     requires notBool (Name:String ==String #token("\"attach\"","String")::String) [label(starstream_typecheck--token--callback_kind_2)]
   // KRS starstream-typecheck/src/token.rs: callback_parameters_rejected
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( Reason:String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:AnnotationResolution , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( Reason:String )
     requires identifierText ( Name:SourceIdentifier ) in Remaining:Set [label(starstream_typecheck--token--callback_parameters_rejected)]
   // KRS starstream-typecheck/src/token.rs: callback_parameters_unsupported
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # unsupportedParameters , _:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # unsupportedToken ( #token("\"token-parameter-type\"","String")::String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # unsupportedParameters , _:AnnotationResolution , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # unsupportedToken ( #token("\"token-parameter-type\"","String")::String )
     requires identifierText ( Name:SourceIdentifier ) in Remaining:Set [label(starstream_typecheck--token--callback_parameters_unsupported)]
+  // KRS starstream-typecheck/src/token.rs: callback_result_rejected
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unresolvedAnnotation ( Reason:String ) , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( Reason:String )
+    requires identifierText ( Name:SourceIdentifier ) in Remaining:Set [label(starstream_typecheck--token--callback_result_rejected)]
+  // KRS starstream-typecheck/src/token.rs: callback_result_unsupported
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unsupportedAnnotation , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # unsupportedToken ( #token("\"token-result-type\"","String")::String )
+    requires identifierText ( Name:SourceIdentifier ) in Remaining:Set [label(starstream_typecheck--token--callback_result_unsupported)]
   // KRS starstream-typecheck/src/token.rs: callback_source_list
   rule tokenCallbackList ( Head:AbiImplementation Rest:AbiImplementations ) => ListItem(Head:AbiImplementation) tokenCallbackList ( Rest:AbiImplementations ) [label(starstream_typecheck--token--callback_source_list)]
   // KRS starstream-typecheck/src/token.rs: CheckTokenDeclaration
@@ -7358,14 +8173,14 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/token.rs: check_token_helper
   rule checkTokenPart ( Function:AbiImplementation , Scope:Map , ( # collectedToken ( _:List , _:List , Storage:Map ) #as Contents:TokenContents ) ) => checkTokenFunction ( # tokenHelperMember , readResourceFunction ( Function:AbiImplementation , Scope:Map ) , updateMap(Scope:Map, Storage:Map) , Contents:TokenContents ) [label(starstream_typecheck--token--check_token_helper)]
   // KRS starstream-typecheck/src/token.rs: checked_callback_signature
-  rule checkTokenCallback ( ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , unitType , _:Body ) #as Function:ResourceFunction ) , Scope:Map , Remaining:Set , Contents:TokenContents , Rest:List ) => checkCallbackList ( Rest:List , Scope:Map , Remaining:Set -Set SetItem(identifierText ( Name:SourceIdentifier )) , checkTokenFunction ( callbackKind ( identifierText ( Name:SourceIdentifier ) ) , Function:ResourceFunction , Scope:Map , Contents:TokenContents ) )
+  rule checkTokenCallback ( ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , # resolvedAnnotation ( unitType ) , _:BracedBlock ) #as Function:ResourceFunction ) , Scope:Map , Remaining:Set , Contents:TokenContents , Rest:List ) => checkCallbackList ( Rest:List , Scope:Map , Remaining:Set -Set SetItem(identifierText ( Name:SourceIdentifier )) , checkTokenFunction ( callbackKind ( identifierText ( Name:SourceIdentifier ) ) , Function:ResourceFunction , Scope:Map , Contents:TokenContents ) )
     requires (identifierText ( Name:SourceIdentifier ) in Remaining:Set andThenBool (size(Params:List) ==Int #token("1","Int")::Int)) andThenBool (parameterTypes ( Params:List , #token("0","Int")::Int ) ==K ListItem(# anyUtxoType)) [label(starstream_typecheck--token--checked_callback_signature)]
   // KRS starstream-typecheck/src/token.rs: checked_token
   rule publishToken ( Name:String , # collectedToken ( Fields:List , Members:List , _:Map ) ) => # checkedDeclaration ( # typedToken ( Name:String , Fields:List , Members:List ) ) [label(starstream_typecheck--token--checked_token)]
   // KRS starstream-typecheck/src/token.rs: checked_token_body
   rule appendTokenMember ( Kind:TokenMemberKind , Name:String , Params:List , # readyTypedBody ( Result:CheckedResult , Body:TypedBody ) , # collectedToken ( Fields:List , Members:List , Storage:Map ) ) => # collectedToken ( Fields:List , Members:List ListItem(# checkedTokenMember ( Kind:TokenMemberKind , Name:String , Params:List , Result:CheckedResult , Body:TypedBody )) , Storage:Map ) [label(starstream_typecheck--token--checked_token_body)]
   // KRS starstream-typecheck/src/token.rs: checked_token_parameters
-  rule checkTokenFunction ( Kind:TokenMemberKind , # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , Bindings:Map ) , Result:ValueType , Body:Body ) , Scope:Map , Contents:TokenContents ) => appendTokenReport ( Kind:TokenMemberKind , identifierText ( Name:SourceIdentifier ) , Params:List , checkBodyReportIn ( Body:Body , Result:ValueType , updateMap(Scope:Map, Bindings:Map) , # ordinaryBody ) , Contents:TokenContents ) [label(starstream_typecheck--token--checked_token_parameters)]
+  rule checkTokenFunction ( Kind:TokenMemberKind , # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , Bindings:Map ) , # resolvedAnnotation ( Result:ValueType ) , Body:BracedBlock ) , Scope:Map , Contents:TokenContents ) => appendTokenReport ( Kind:TokenMemberKind , identifierText ( Name:SourceIdentifier ) , Params:List , checkBracedBodyReportIn ( Body:BracedBlock , Result:ValueType , updateMap(Scope:Map, Bindings:Map) , # ordinaryBody ) , Contents:TokenContents ) [label(starstream_typecheck--token--checked_token_parameters)]
   // KRS starstream-typecheck/src/token.rs: clean_token_member
   rule appendTokenReport ( Kind:TokenMemberKind , Name:String , Params:List , # bodyReport ( Body:CheckedBody , .List ) , Contents:TokenContents ) => appendTokenMember ( Kind:TokenMemberKind , Name:String , Params:List , Body:CheckedBody , Contents:TokenContents ) [label(starstream_typecheck--token--clean_token_member)]
   // KRS starstream-typecheck/src/token.rs: complete_callbacks
@@ -7375,7 +8190,7 @@ module STARSTREAM-TYPECHECK
   rule addTokenPart ( impl Abi:SourceIdentifier { } , # tokenShape ( HasMint:Bool , TokenImpls:Int , Annotated:Bool ) ) => # tokenShape ( HasMint:Bool , TokenImpls:Int +Int #token("1","Int")::Int , Annotated:Bool )
     requires identifierText ( Abi:SourceIdentifier ) ==String #token("\"Token\"","String")::String [label(starstream_typecheck--token--count_empty_token_impl)]
   // KRS starstream-typecheck/src/token.rs: count_mint
-  rule addTokenPart ( _:MintKeyword Function:AbiImplementation , # tokenShape ( _:Bool , TokenImpls:Int , Annotated:Bool ) ) => # tokenShape ( true , TokenImpls:Int , Annotated:Bool orElseBool mintHasExplicitResult ( Function:AbiImplementation ) ) [label(starstream_typecheck--token--count_mint)]
+  rule addTokenPart ( _:MintKeyword Function:AbiImplementation , # tokenShape ( _:Bool , TokenImpls:Int , Annotated:Bool ) ) => # tokenShape ( true , TokenImpls:Int , Annotated:Bool orElseBool hasWrittenResourceResult ( Function:AbiImplementation ) ) [label(starstream_typecheck--token--count_mint)]
   // KRS starstream-typecheck/src/token.rs: count_token_impl
   rule addTokenPart ( impl Abi:SourceIdentifier { _:AbiImplementations } , # tokenShape ( HasMint:Bool , TokenImpls:Int , Annotated:Bool ) ) => # tokenShape ( HasMint:Bool , TokenImpls:Int +Int #token("1","Int")::Int , Annotated:Bool )
     requires identifierText ( Abi:SourceIdentifier ) ==String #token("\"Token\"","String")::String [label(starstream_typecheck--token--count_token_impl)]
@@ -7398,8 +8213,6 @@ module STARSTREAM-TYPECHECK
   rule addTokenField ( _:String , _:TypeAnnotation , _:Bool , _:Map , # unsupportedToken ( Reason:String ) ) => # unsupportedToken ( Reason:String ) [label(starstream_typecheck--token--field_after_unsupported)]
   // KRS starstream-typecheck/src/token.rs: first_token_warnings
   rule prependTokenWarnings ( Contents:TokenContents , Earlier:List ) => # reportedToken ( Contents:TokenContents , Earlier:List ) [owise, label(starstream_typecheck--token--first_token_warnings)]
-  // KRS starstream-typecheck/src/token.rs: implicit_mint_result
-  rule mintHasExplicitResult ( _:AbiImplementation ) => false [owise, label(starstream_typecheck--token--implicit_mint_result)]
   // KRS starstream-typecheck/src/token.rs: indexed_token_field
   rule checkTokenField ( _:IndexedKeyword let mut Name:SourceIdentifier : Ty:TypeAnnotation ; , Scope:Map , Contents:TokenContents ) => addTokenField ( identifierText ( Name:SourceIdentifier ) , Ty:TypeAnnotation , true , Scope:Map , Contents:TokenContents ) [label(starstream_typecheck--token--indexed_token_field)]
   // KRS starstream-typecheck/src/token.rs: known_token_annotation
@@ -7417,7 +8230,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/token.rs: mint_body
   rule checkTokenPart ( _:MintKeyword Function:AbiImplementation , Scope:Map , ( # collectedToken ( _:List , _:List , Storage:Map ) #as Contents:TokenContents ) ) => checkTokenFunction ( # tokenMintMember , readResourceFunction ( Function:AbiImplementation , Scope:Map ) , updateMap(Scope:Map, Storage:Map) , Contents:TokenContents ) [label(starstream_typecheck--token--mint_body)]
   // KRS starstream-typecheck/src/token.rs: mint_signature
-  rule bindMint ( # sourceResourceFunction ( Name:SourceIdentifier , Params:CheckedParameters , _:ValueType , _:Body ) , Owner:DeclarationId , Scope:Map ) => bindFunction ( # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callTokenMint ( resourceMemberId ( Owner:DeclarationId , # declTokenMint , Name:SourceIdentifier ) ) , # concreteTokenType ( Owner:DeclarationId ) , Params:CheckedParameters , Scope:Map ) [label(starstream_typecheck--token--mint_signature)]
+  rule bindMint ( # sourceResourceFunction ( Name:SourceIdentifier , Params:CheckedParameters , _:AnnotationResolution , _:BracedBlock ) , Owner:DeclarationId , Scope:Map ) => bindFunction ( # constructorName ( Owner:DeclarationId , identifierText ( Name:SourceIdentifier ) ) , # callTokenMint ( resourceMemberId ( Owner:DeclarationId , # declTokenMint , Name:SourceIdentifier ) ) , # concreteTokenType ( Owner:DeclarationId ) , Params:CheckedParameters , Scope:Map ) [label(starstream_typecheck--token--mint_signature)]
   // KRS starstream-typecheck/src/token.rs: missing_callback
   rule checkCallbackList ( .List , _:Map , Remaining:Set , # collectedToken ( _:List , _:List , _:Map ) ) => # rejectedToken ( #token("\"abi-method-not-found\"","String")::String )
     requires size(Remaining:Set) >Int #token("0","Int")::Int [label(starstream_typecheck--token--missing_callback)]
@@ -7447,15 +8260,17 @@ module STARSTREAM-TYPECHECK
   rule bindTokenPart ( _:BurnKeyword Function:AbiImplementation , Owner:DeclarationId , Scope:Map ) => bindBurn ( readResourceFunction ( Function:AbiImplementation , Scope:Map ) , Owner:DeclarationId , Scope:Map ) [label(starstream_typecheck--token--register_burn)]
   // KRS starstream-typecheck/src/token.rs: register_mint
   rule bindTokenPart ( _:MintKeyword Function:AbiImplementation , Owner:DeclarationId , Scope:Map ) => bindMint ( readResourceFunction ( Function:AbiImplementation , Scope:Map ) , Owner:DeclarationId , Scope:Map )
-    requires notBool mintHasExplicitResult ( Function:AbiImplementation ) [label(starstream_typecheck--token--register_mint)]
+    requires notBool hasWrittenResourceResult ( Function:AbiImplementation ) [label(starstream_typecheck--token--register_mint)]
   // KRS starstream-typecheck/src/token.rs: rejected_token
   rule publishToken ( _:String , # rejectedToken ( Reason:String ) ) => # rejectedDeclaration ( Reason:String ) [label(starstream_typecheck--token--rejected_token)]
   // KRS starstream-typecheck/src/token.rs: rejected_token_body
   rule appendTokenMember ( _:TokenMemberKind , _:String , _:List , # rejectedTypedBody ( Reason:CheckProblem ) , _:TokenContents ) => # rejectedToken ( problemReason ( Reason:CheckProblem ) ) [label(starstream_typecheck--token--rejected_token_body)]
   // KRS starstream-typecheck/src/token.rs: rejected_token_parameters
-  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:ValueType , _:Body ) , _:Map , _:TokenContents ) => # rejectedToken ( Reason:String ) [label(starstream_typecheck--token--rejected_token_parameters)]
+  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:AnnotationResolution , _:BracedBlock ) , _:Map , _:TokenContents ) => # rejectedToken ( Reason:String ) [label(starstream_typecheck--token--rejected_token_parameters)]
   // KRS starstream-typecheck/src/token.rs: rejected_token_prefix
   rule checkTokenPart ( _:TokenPart , _:Map , # rejectedToken ( Reason:String ) ) => # rejectedToken ( Reason:String ) [label(starstream_typecheck--token--rejected_token_prefix)]
+  // KRS starstream-typecheck/src/token.rs: rejected_token_result
+  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unresolvedAnnotation ( Reason:String ) , _:BracedBlock ) , _:Map , _:TokenContents ) => # rejectedToken ( Reason:String ) [label(starstream_typecheck--token--rejected_token_result)]
   // KRS starstream-typecheck/src/token.rs: reported_token
   rule publishToken ( Name:String , # reportedToken ( Contents:TokenContents , Warnings:List ) ) => # declarationReport ( publishToken ( Name:String , Contents:TokenContents ) , # tokenWarnings ( Name:String , Warnings:List ) ) [label(starstream_typecheck--token--reported_token)]
   // KRS starstream-typecheck/src/token.rs: resolved_token_field
@@ -7482,6 +8297,8 @@ module STARSTREAM-TYPECHECK
   rule checkTokenParts ( Head:TokenPart Rest:TokenParts , Scope:Map , Contents:TokenContents ) => checkTokenParts ( Rest:TokenParts , Scope:Map , checkTokenPart ( Head:TokenPart , Scope:Map , Contents:TokenContents ) ) [label(starstream_typecheck--token--token_parts_in_source_order)]
   // KRS starstream-typecheck/src/token.rs: token_storage
   rule checkTokenPart ( storage { Fields:TokenFields } , Scope:Map , ( # collectedToken ( _:List , _:List , _:Map ) #as Contents:TokenContents ) ) => checkTokenFields ( Fields:TokenFields , Scope:Map , Contents:TokenContents ) [label(starstream_typecheck--token--token_storage)]
+  // KRS starstream-typecheck/src/token.rs: unresolved_burn_result
+  rule bindBurn ( _:ResourceFunction , _:DeclarationId , Scope:Map ) => Scope:Map [owise, label(starstream_typecheck--token--unresolved_burn_result)]
   // KRS starstream-typecheck/src/token.rs: unsupported_token
   rule publishToken ( _:String , # unsupportedToken ( Reason:String ) ) => # unsupportedDeclaration ( Reason:String ) [label(starstream_typecheck--token--unsupported_token)]
   // KRS starstream-typecheck/src/token.rs: unsupported_token_abi
@@ -7491,25 +8308,31 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/token.rs: unsupported_token_body
   rule appendTokenMember ( _:TokenMemberKind , _:String , _:List , # unsupportedTypedBody ( Reason:String ) , _:TokenContents ) => # unsupportedToken ( Reason:String ) [label(starstream_typecheck--token--unsupported_token_body)]
   // KRS starstream-typecheck/src/token.rs: unsupported_token_parameters
-  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:ValueType , _:Body ) , _:Map , _:TokenContents ) => # unsupportedToken ( #token("\"token-parameter-type\"","String")::String ) [label(starstream_typecheck--token--unsupported_token_parameters)]
+  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:AnnotationResolution , _:BracedBlock ) , _:Map , _:TokenContents ) => # unsupportedToken ( #token("\"token-parameter-type\"","String")::String ) [label(starstream_typecheck--token--unsupported_token_parameters)]
   // KRS starstream-typecheck/src/token.rs: unsupported_token_prefix
   rule checkTokenPart ( _:TokenPart , _:Map , # unsupportedToken ( Reason:String ) ) => # unsupportedToken ( Reason:String ) [label(starstream_typecheck--token--unsupported_token_prefix)]
+  // KRS starstream-typecheck/src/token.rs: unsupported_token_result
+  rule checkTokenFunction ( _:TokenMemberKind , # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unsupportedAnnotation , _:BracedBlock ) , _:Map , _:TokenContents ) => # unsupportedToken ( #token("\"token-result-type\"","String")::String ) [label(starstream_typecheck--token--unsupported_token_result)]
   // KRS starstream-typecheck/src/token.rs: valid_token_shape
   rule checkTokenShape ( # tokenShape ( true , #token("1","Int")::Int , false ) , Name:String , Parts:TokenParts , Scope:Map ) => publishToken ( Name:String , checkTokenParts ( Parts:TokenParts , Scope:Map , # collectedToken ( .List , .List , .Map ) ) ) [label(starstream_typecheck--token--valid_token_shape)]
   // KRS starstream-typecheck/src/token.rs: warned_token_member
   rule appendTokenReport ( Kind:TokenMemberKind , Name:String , Params:List , # bodyReport ( Body:CheckedBody , ListItem(First:BodyWarning) Rest:List ) , Contents:TokenContents ) => # reportedToken ( appendTokenMember ( Kind:TokenMemberKind , Name:String , Params:List , Body:CheckedBody , Contents:TokenContents ) , ListItem(# tokenMemberWarnings ( Kind:TokenMemberKind , Name:String , ListItem(First:BodyWarning) Rest:List )) ) [label(starstream_typecheck--token--warned_token_member)]
   // KRS starstream-typecheck/src/token.rs: wrong_callback_argument
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , _:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"call-argument-type\"","String")::String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , # resolvedAnnotation ( _:ValueType ) , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"call-argument-type\"","String")::String )
     requires (identifierText ( Name:SourceIdentifier ) in Remaining:Set andThenBool (size(Params:List) ==Int #token("1","Int")::Int)) andThenBool (notBool (parameterTypes ( Params:List , #token("0","Int")::Int ) ==K ListItem(# anyUtxoType))) [label(starstream_typecheck--token--wrong_callback_argument)]
   // KRS starstream-typecheck/src/token.rs: wrong_callback_arity
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , _:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"call-argument-count\"","String")::String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , # resolvedAnnotation ( _:ValueType ) , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"call-argument-count\"","String")::String )
     requires identifierText ( Name:SourceIdentifier ) in Remaining:Set andThenBool (size(Params:List) =/=Int #token("1","Int")::Int) [label(starstream_typecheck--token--wrong_callback_arity)]
   // KRS starstream-typecheck/src/token.rs: wrong_callback_name
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , _:CheckedParameters , _:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"abi-method-not-found\"","String")::String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , _:CheckedParameters , _:AnnotationResolution , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"abi-method-not-found\"","String")::String )
     requires notBool identifierText ( Name:SourceIdentifier ) in Remaining:Set [label(starstream_typecheck--token--wrong_callback_name)]
   // KRS starstream-typecheck/src/token.rs: wrong_callback_result
-  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , Result:ValueType , _:Body ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"return-mismatch\"","String")::String )
+  rule checkTokenCallback ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , _:Map ) , # resolvedAnnotation ( Result:ValueType ) , _:BracedBlock ) , _:Map , Remaining:Set , _:TokenContents , _:List ) => # rejectedToken ( #token("\"return-mismatch\"","String")::String )
     requires ((identifierText ( Name:SourceIdentifier ) in Remaining:Set andThenBool (size(Params:List) ==Int #token("1","Int")::Int)) andThenBool (parameterTypes ( Params:List , #token("0","Int")::Int ) ==K ListItem(# anyUtxoType))) andThenBool (notBool (Result:ValueType ==K unitType)) [label(starstream_typecheck--token--wrong_callback_result)]
+  // KRS starstream-typecheck/src/types.rs: abi_method_arity_reason
+  rule problemReason ( # abiMethodArityMismatch ( _:DeclarationId , _:String , _:Int , _:Int ) ) => #token("\"call-argument-count\"","String")::String [label(starstream_typecheck--types--abi_method_arity_reason)]
+  // KRS starstream-typecheck/src/types.rs: abi_method_return_reason
+  rule problemReason ( # abiMethodReturnMismatch ( _:DeclarationId , _:String ) ) => #token("\"return-mismatch\"","String")::String [label(starstream_typecheck--types--abi_method_return_reason)]
   // KRS starstream-typecheck/src/types.rs: all_annotated_members
   rule shape ( noMemberTypes ) => # endTypeMembers [label(starstream_typecheck--types--all_annotated_members)]
   // KRS starstream-typecheck/src/types.rs: all_members_grounded
@@ -7519,14 +8342,16 @@ module STARSTREAM-TYPECHECK
     requires isResourceUpcast ( resolved ( Actual:TypeRef , Types:Substitution ) , Target:ValueType ) [label(starstream_typecheck--types--allowed_resource_upcast)]
   // KRS starstream-typecheck/src/types.rs: already_a_product
   rule walk ( # product ( Members:TypeRefs ) , _:Map ) => # product ( Members:TypeRefs ) [label(starstream_typecheck--types--already_a_product)]
+  // KRS starstream-typecheck/src/types.rs: annotated_builtin_option
+  rule walk ( # fixed ( ( # enumShape ( # optionRepresentation , _:List ) #as Ty:ValueType ) ) , _:Map ) => preludeShape ( Ty:ValueType ) [label(starstream_typecheck--types--annotated_builtin_option)]
+  // KRS starstream-typecheck/src/types.rs: annotated_builtin_result
+  rule walk ( # fixed ( ( # enumShape ( # resultRepresentation , _:List ) #as Ty:ValueType ) ) , _:Map ) => preludeShape ( Ty:ValueType ) [label(starstream_typecheck--types--annotated_builtin_result)]
   // KRS starstream-typecheck/src/types.rs: annotated_member
   rule shape ( memberType ( Head:ValueType , Rest:ValueTypes ) ) => # typeMember ( # fixed ( Head:ValueType ) , shape ( Rest:ValueTypes ) ) [label(starstream_typecheck--types--annotated_member)]
-  // KRS starstream-typecheck/src/types.rs: annotated_option
-  rule walk ( # fixed ( # enumShape ( ListItem(# enumVariant ( #token("\"None\"","String")::String , # unitVariantPayload )) ListItem(# enumVariant ( #token("\"Some\"","String")::String , # tupleVariantPayload ( memberType ( Payload:ValueType , noMemberTypes ) ) )) ) ) , _:Map ) => # preludeEnum ( # optionScheme , # typeMember ( # fixed ( Payload:ValueType ) , # endTypeMembers ) ) [label(starstream_typecheck--types--annotated_option)]
   // KRS starstream-typecheck/src/types.rs: annotated_product
   rule walk ( # fixed ( tupleType ( Members:ValueTypes ) ) , _:Map ) => # product ( shape ( Members:ValueTypes ) ) [label(starstream_typecheck--types--annotated_product)]
-  // KRS starstream-typecheck/src/types.rs: annotated_result
-  rule walk ( # fixed ( # enumShape ( ListItem(# enumVariant ( #token("\"Ok\"","String")::String , # tupleVariantPayload ( memberType ( Ok:ValueType , noMemberTypes ) ) )) ListItem(# enumVariant ( #token("\"Err\"","String")::String , # tupleVariantPayload ( memberType ( Err:ValueType , noMemberTypes ) ) )) ) ) , _:Map ) => # preludeEnum ( # resultScheme , # typeMember ( # fixed ( Ok:ValueType ) , # typeMember ( # fixed ( Err:ValueType ) , # endTypeMembers ) ) ) [label(starstream_typecheck--types--annotated_result)]
+  // KRS starstream-typecheck/src/types.rs: argument_mismatch_reason
+  rule problemReason ( # argumentTypeMismatch ( _:CallTarget , _:Int ) ) => #token("\"call-argument-type\"","String")::String [label(starstream_typecheck--types--argument_mismatch_reason)]
   // KRS starstream-typecheck/src/types.rs: bind_integer_variable
   rule bind ( Id:Int , Ty:TypeRef , # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) => store ( Id:Int , Ty:TypeRef , markInteger ( Ty:TypeRef , # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) )
     requires Id:Int in Integers:Set [label(starstream_typecheck--types--bind_integer_variable)]
@@ -7549,6 +8374,10 @@ module STARSTREAM-TYPECHECK
   rule compareType ( # fixed ( bool ) , Types:Substitution , Used:CheckProgress ) => # solved ( Types:Substitution , Used:CheckProgress ) [label(starstream_typecheck--types--boolean_equality)]
   // KRS starstream-typecheck/src/types.rs: branch_type_conflict
   rule setJoinProblem ( # typeError ( _:CheckProblem , Progress:CheckProgress ) , Problem:CheckProblem ) => # typeError ( Problem:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--types--branch_type_conflict)]
+  // KRS starstream-typecheck/src/types.rs: builtin_left
+  rule unify ( ( # preludeEnum ( _:PreludeEnum , _:TypeRefs ) #as Left:TypeRef ) , # fixed ( Right:ValueType ) , Types:Substitution , Used:CheckProgress ) => unifyWithPreludeShape ( Left:TypeRef , preludeShape ( Right:ValueType ) , Types:Substitution , Used:CheckProgress ) [label(starstream_typecheck--types--builtin_left)]
+  // KRS starstream-typecheck/src/types.rs: builtin_right
+  rule unify ( # fixed ( Left:ValueType ) , ( # preludeEnum ( _:PreludeEnum , _:TypeRefs ) #as Right:TypeRef ) , Types:Substitution , Used:CheckProgress ) => unifyWithPreludeShape ( Right:TypeRef , preludeShape ( Left:ValueType ) , Types:Substitution , Used:CheckProgress ) [label(starstream_typecheck--types--builtin_right)]
   // KRS starstream-typecheck/src/types.rs: check_matching_type
   rule checkResourceCoercion ( Actual:TypeRef , Target:ValueType , Solution:Solution ) => equate ( Actual:TypeRef , # fixed ( Target:ValueType ) , Solution:Solution ) [owise, label(starstream_typecheck--types--check_matching_type)]
   // KRS starstream-typecheck/src/types.rs: check_prelude_enum_arguments
@@ -7579,12 +8408,12 @@ module STARSTREAM-TYPECHECK
   rule store ( _:Int , _:TypeRef , # typeError ( Reason:CheckProblem , Progress:CheckProgress ) ) => # typeError ( Reason:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--types--do_not_bind_invalid_type)]
   // KRS starstream-typecheck/src/types.rs: Empty
   rule empty ( ) => # solved ( # substitution ( .Map , .Set ) , # bodyCheckProgress ( .Set , .List , .Map ) ) [label(starstream_typecheck--types--empty)]
+  // KRS starstream-typecheck/src/types.rs: equal_fixed_shapes
+  rule unify ( # fixed ( Left:ValueType ) , # fixed ( Right:ValueType ) , Types:Substitution , Used:CheckProgress ) => # solved ( Types:Substitution , Used:CheckProgress )
+    requires structuralType ( Left:ValueType ) ==K structuralType ( Right:ValueType ) [label(starstream_typecheck--types--equal_fixed_shapes)]
   // KRS starstream-typecheck/src/types.rs: equal_prelude_enum_shapes
   rule unify ( # preludeEnum ( LeftScheme:PreludeEnum , Left:TypeRefs ) , # preludeEnum ( RightScheme:PreludeEnum , Right:TypeRefs ) , Types:Substitution , Used:CheckProgress ) => unifyMembers ( Left:TypeRefs , Right:TypeRefs , # solved ( Types:Substitution , Used:CheckProgress ) )
     requires LeftScheme:PreludeEnum ==K RightScheme:PreludeEnum [label(starstream_typecheck--types--equal_prelude_enum_shapes)]
-  // KRS starstream-typecheck/src/types.rs: equal_primitives
-  rule unify ( # fixed ( Left:ValueType ) , # fixed ( Right:ValueType ) , Types:Substitution , Used:CheckProgress ) => # solved ( Types:Substitution , Used:CheckProgress )
-    requires Left:ValueType ==K Right:ValueType [label(starstream_typecheck--types--equal_primitives)]
   // KRS starstream-typecheck/src/types.rs: equal_products
   rule unify ( # product ( Left:TypeRefs ) , # product ( Right:TypeRefs ) , Types:Substitution , Used:CheckProgress ) => unifyMembers ( Left:TypeRefs , Right:TypeRefs , # solved ( Types:Substitution , Used:CheckProgress ) ) [label(starstream_typecheck--types--equal_products)]
   // KRS starstream-typecheck/src/types.rs: equal_variables
@@ -7615,6 +8444,8 @@ module STARSTREAM-TYPECHECK
   rule reify ( # product ( Members:TypeRefs ) , Types:Substitution ) => tupleType ( resolvedMembers ( Members:TypeRefs , Types:Substitution ) ) [label(starstream_typecheck--types--ground_tuple)]
   // KRS starstream-typecheck/src/types.rs: if_branch_reason
   rule problemReason ( # ifBranchTypeMismatch ) => #token("\"branch-type-mismatch\"","String")::String [label(starstream_typecheck--types--if_branch_reason)]
+  // KRS starstream-typecheck/src/types.rs: incompatible_prelude_layout
+  rule unifyWithPreludeShape ( _:TypeRef , _:TypeRef , _:Substitution , Used:CheckProgress ) => # typeError ( #token("\"type-mismatch\"","String")::String , Used:CheckProgress ) [owise, label(starstream_typecheck--types--incompatible_prelude_layout)]
   // KRS starstream-typecheck/src/types.rs: incompatible_type_shapes
   rule unify ( _:TypeRef , _:TypeRef , _:Substitution , Progress:CheckProgress ) => # typeError ( #token("\"type-mismatch\"","String")::String , Progress:CheckProgress ) [owise, label(starstream_typecheck--types--incompatible_type_shapes)]
   // KRS starstream-typecheck/src/types.rs: integer_equality
@@ -7627,10 +8458,18 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/types.rs: linked_variable
   rule walk ( # inferred ( Id:Int ) , Bindings:Map ) => walk ( {Bindings:Map [ Id:Int ]}:>TypeRef , Bindings:Map )
     requires Id:Int in_keys(Bindings:Map) [label(starstream_typecheck--types--linked_variable)]
+  // KRS starstream-typecheck/src/types.rs: located_problem
+  rule attributeProblem ( Problem:CheckProblem , ( # sourceSpan ( _:String , _:Int , _:Int ) #as Origin:SourceOrigin ) ) => # checkProblemAt ( Problem:CheckProblem , Origin:SourceOrigin ) [label(starstream_typecheck--types--located_problem)]
+  // KRS starstream-typecheck/src/types.rs: located_reason
+  rule problemReason ( # checkProblemAt ( Problem:CheckProblem , _:SourceOrigin ) ) => problemReason ( Problem:CheckProblem ) [label(starstream_typecheck--types--located_reason)]
+  // KRS starstream-typecheck/src/types.rs: located_warning
+  rule attributeWarning ( Warning:BodyWarning , ( # sourceSpan ( _:String , _:Int , _:Int ) #as Origin:SourceOrigin ) ) => # warningAt ( Warning:BodyWarning , Origin:SourceOrigin ) [label(starstream_typecheck--types--located_warning)]
   // KRS starstream-typecheck/src/types.rs: mark_variable_integer
   rule markInteger ( # inferred ( Id:Int ) , # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) => # solved ( # substitution ( Bindings:Map , Integers:Set |Set SetItem(Id:Int) ) , Used:CheckProgress ) [label(starstream_typecheck--types--mark_variable_integer)]
   // KRS starstream-typecheck/src/types.rs: match_arm_reason
   rule problemReason ( # matchArmTypeMismatch ) => #token("\"match-arm-type-mismatch\"","String")::String [label(starstream_typecheck--types--match_arm_reason)]
+  // KRS starstream-typecheck/src/types.rs: matching_prelude_layout
+  rule unifyWithPreludeShape ( Builtin:TypeRef , ( # preludeEnum ( _:PreludeEnum , _:TypeRefs ) #as Shape:TypeRef ) , Types:Substitution , Used:CheckProgress ) => unify ( Builtin:TypeRef , Shape:TypeRef , Types:Substitution , Used:CheckProgress ) [label(starstream_typecheck--types--matching_prelude_layout)]
   // KRS starstream-typecheck/src/types.rs: namespace_reason
   rule problemReason ( # unknownNamespace ( _:String ) ) => #token("\"unknown-namespace\"","String")::String [label(starstream_typecheck--types--namespace_reason)]
   // KRS starstream-typecheck/src/types.rs: no_more_members
@@ -7639,12 +8478,16 @@ module STARSTREAM-TYPECHECK
   rule occurs ( _:Int , # fixed ( _:ValueType ) , _:Map ) => false [label(starstream_typecheck--types--no_variable_in_primitive)]
   // KRS starstream-typecheck/src/types.rs: non_integer_type
   rule markInteger ( _:TypeRef , _:Substitution , Progress:CheckProgress ) => # typeError ( #token("\"type-mismatch\"","String")::String , Progress:CheckProgress ) [owise, label(starstream_typecheck--types--non_integer_type)]
+  // KRS starstream-typecheck/src/types.rs: option_shape
+  rule preludeShape ( # enumShape ( _:EnumRepresentation , ListItem(# enumVariant ( #token("\"None\"","String")::String , # unitVariantPayload )) ListItem(# enumVariant ( #token("\"Some\"","String")::String , # tupleVariantPayload ( memberType ( Payload:ValueType , noMemberTypes ) ) )) ) ) => # preludeEnum ( # optionScheme , # typeMember ( # fixed ( Payload:ValueType ) , # endTypeMembers ) ) [label(starstream_typecheck--types--option_shape)]
   // KRS starstream-typecheck/src/types.rs: other_resource_cast
   rule isResourceUpcast ( _:ValueType , _:ValueType ) => false [owise, label(starstream_typecheck--types--other_resource_cast)]
+  // KRS starstream-typecheck/src/types.rs: other_shape
+  rule preludeShape ( Ty:ValueType ) => # fixed ( Ty:ValueType ) [owise, label(starstream_typecheck--types--other_shape)]
   // KRS starstream-typecheck/src/types.rs: PreludeOptionType
-  rule preludeOptionType ( Payload:ValueType ) => # enumShape ( ListItem(# enumVariant ( #token("\"None\"","String")::String , # unitVariantPayload )) ListItem(# enumVariant ( #token("\"Some\"","String")::String , # tupleVariantPayload ( memberType ( Payload:ValueType , noMemberTypes ) ) )) ) [label(starstream_typecheck--types--prelude_option_type)]
+  rule preludeOptionType ( Payload:ValueType ) => # enumShape ( # optionRepresentation , ListItem(# enumVariant ( #token("\"None\"","String")::String , # unitVariantPayload )) ListItem(# enumVariant ( #token("\"Some\"","String")::String , # tupleVariantPayload ( memberType ( Payload:ValueType , noMemberTypes ) ) )) ) [label(starstream_typecheck--types--prelude_option_type)]
   // KRS starstream-typecheck/src/types.rs: PreludeResultType
-  rule preludeResultType ( Ok:ValueType , Err:ValueType ) => # enumShape ( ListItem(# enumVariant ( #token("\"Ok\"","String")::String , # tupleVariantPayload ( memberType ( Ok:ValueType , noMemberTypes ) ) )) ListItem(# enumVariant ( #token("\"Err\"","String")::String , # tupleVariantPayload ( memberType ( Err:ValueType , noMemberTypes ) ) )) ) [label(starstream_typecheck--types--prelude_result_type)]
+  rule preludeResultType ( Ok:ValueType , Err:ValueType ) => # enumShape ( # resultRepresentation , ListItem(# enumVariant ( #token("\"Ok\"","String")::String , # tupleVariantPayload ( memberType ( Ok:ValueType , noMemberTypes ) ) )) ListItem(# enumVariant ( #token("\"Err\"","String")::String , # tupleVariantPayload ( memberType ( Err:ValueType , noMemberTypes ) ) )) ) [label(starstream_typecheck--types--prelude_result_type)]
   // KRS starstream-typecheck/src/types.rs: preserve_constraint_error
   rule requireInteger ( _:TypeRef , # typeError ( Reason:CheckProblem , Progress:CheckProgress ) ) => # typeError ( Reason:CheckProblem , Progress:CheckProgress ) [label(starstream_typecheck--types--preserve_constraint_error)]
   // KRS starstream-typecheck/src/types.rs: preserve_equality_error
@@ -7670,6 +8513,8 @@ module STARSTREAM-TYPECHECK
   rule requireInteger ( Ty:TypeRef , # solved ( # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) ) => markInteger ( walk ( Ty:TypeRef , Bindings:Map ) , # substitution ( Bindings:Map , Integers:Set ) , Used:CheckProgress ) [label(starstream_typecheck--types--require_integer_type)]
   // KRS starstream-typecheck/src/types.rs: resolve_outer_type
   rule resolved ( Ty:TypeRef , # substitution ( Bindings:Map , Integers:Set ) ) => reify ( walk ( Ty:TypeRef , Bindings:Map ) , # substitution ( Bindings:Map , Integers:Set ) ) [label(starstream_typecheck--types--resolve_outer_type)]
+  // KRS starstream-typecheck/src/types.rs: result_shape
+  rule preludeShape ( # enumShape ( _:EnumRepresentation , ListItem(# enumVariant ( #token("\"Ok\"","String")::String , # tupleVariantPayload ( memberType ( Ok:ValueType , noMemberTypes ) ) )) ListItem(# enumVariant ( #token("\"Err\"","String")::String , # tupleVariantPayload ( memberType ( Err:ValueType , noMemberTypes ) ) )) ) ) => # preludeEnum ( # resultScheme , # typeMember ( # fixed ( Ok:ValueType ) , # typeMember ( # fixed ( Err:ValueType ) , # endTypeMembers ) ) ) [label(starstream_typecheck--types--result_shape)]
   // KRS starstream-typecheck/src/types.rs: same_arity
   rule unifyMembers ( # endTypeMembers , # endTypeMembers , Solution:Solution ) => Solution:Solution [label(starstream_typecheck--types--same_arity)]
   // KRS starstream-typecheck/src/types.rs: unbound_variable
@@ -7677,60 +8522,57 @@ module STARSTREAM-TYPECHECK
     requires notBool Id:Int in_keys(Bindings:Map) [label(starstream_typecheck--types--unbound_variable)]
   // KRS starstream-typecheck/src/types.rs: unify_members
   rule unifyMembers ( # typeMember ( Left:TypeRef , LeftRest:TypeRefs ) , # typeMember ( Right:TypeRef , RightRest:TypeRefs ) , Solution:Solution ) => unifyMembers ( LeftRest:TypeRefs , RightRest:TypeRefs , equate ( Left:TypeRef , Right:TypeRef , Solution:Solution ) ) [label(starstream_typecheck--types--unify_members)]
+  // KRS starstream-typecheck/src/types.rs: unlocated_problem
+  rule attributeProblem ( Problem:CheckProblem , # sourceUnlocated ) => Problem:CheckProblem [label(starstream_typecheck--types--unlocated_problem)]
+  // KRS starstream-typecheck/src/types.rs: unlocated_warning
+  rule attributeWarning ( Warning:BodyWarning , # sourceUnlocated ) => Warning:BodyWarning [label(starstream_typecheck--types--unlocated_warning)]
   // KRS starstream-typecheck/src/utxo.rs: abi_implementation
-  rule checkPart ( impl Abi:SourceIdentifier { Methods:AbiImplementations } , Storage:Map , _:Map , _:Set ) => checkAbiImplementation ( identifierText ( Abi:SourceIdentifier ) , findBinding ( Storage:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Methods:AbiImplementations , Storage:Map ) [label(starstream_typecheck--utxo--abi_implementation)]
+  rule checkPart ( ( impl Abi:SourceIdentifier { _:AbiImplementations } #as Member:UtxoMember ) , Storage:Map , _:Set ) => checkAbiImplementation ( Abi:SourceIdentifier , findBinding ( Storage:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Member:UtxoMember , Storage:Map ) [label(starstream_typecheck--utxo--abi_implementation)]
   // KRS starstream-typecheck/src/utxo.rs: all_methods
-  rule verifyAbiMethods ( Abi:String , Methods:List , Index:Int , Remaining:Map ) => # checkedUtxoParts ( ListItem(# typedAbiImplementation ( Abi:String , Methods:List )) )
+  rule verifyAbiMethods ( Abi:DeclarationId , _:SourceOrigin , MethodOrder:List , Methods:List , _:List , Index:Int , Remaining:Map ) => # checkedUtxoParts ( ListItem(# typedAbiImplementation ( Abi:DeclarationId , Methods:List , MethodOrder:List )) )
     requires (Index:Int ==Int size(Methods:List)) andThenBool (size(Remaining:Map) ==Int #token("0","Int")::Int) [label(starstream_typecheck--utxo--all_methods)]
-  // KRS starstream-typecheck/src/utxo.rs: append_abi
-  rule planYield ( Name:SourceIdentifier , Rest:YieldAbis , Abis:Map , Implemented:Set , Resolved:List , Next:Plan ) => planYield ( Rest:YieldAbis , Abis:Map , Implemented:Set , Resolved:List ListItem(identifierText ( Name:SourceIdentifier )) , Next:Plan )
-    requires identifierText ( Name:SourceIdentifier ) in_keys(Abis:Map) andThenBool identifierText ( Name:SourceIdentifier ) in Implemented:Set [label(starstream_typecheck--utxo--append_abi)]
   // KRS starstream-typecheck/src/utxo.rs: callable
-  rule checkOrderedUtxoMember ( Member:UtxoMember , # utxoScope ( _:DeclarationId , Abis:Map , Implemented:Set , Outer:Map ) , # utxoContents ( Fields:List , Bindings:Map , Parts:List ) ) => addUtxoParts ( checkPart ( Member:UtxoMember , updateMap(Outer:Map, Bindings:Map) , Abis:Map , Implemented:Set ) , Fields:List , Bindings:Map , Parts:List ) [owise, label(starstream_typecheck--utxo--callable)]
-  // KRS starstream-typecheck/src/utxo.rs: check_abi_method_unit_method
-  rule checkAbiMethod ( fn Name:SourceIdentifier ( ) { Body:Body } , Bindings:Map ) => checkResourceMethod ( identifierText ( Name:SourceIdentifier ) , Body:Body , unitType , Bindings:Map ) [label(starstream_typecheck--utxo--check_abi_method_unit_method)]
-  // KRS starstream-typecheck/src/utxo.rs: check_abi_method_value_method
-  rule checkAbiMethod ( fn Name:SourceIdentifier ( ) -> Ty:TypeAnnotation { Body:Body } , Bindings:Map ) => checkResourceMethod ( identifierText ( Name:SourceIdentifier ) , Body:Body , annotated ( Ty:TypeAnnotation ) , Bindings:Map ) [label(starstream_typecheck--utxo--check_abi_method_value_method)]
+  rule checkOrderedUtxoMember ( Member:UtxoMember , # utxoScope ( _:DeclarationId , Implemented:Set , Outer:Map ) , # utxoContents ( Fields:List , Bindings:Map , Parts:List ) ) => addUtxoParts ( checkPart ( Member:UtxoMember , updateMap(Outer:Map, Bindings:Map) , Implemented:Set ) , Fields:List , Bindings:Map , Parts:List ) [owise, label(starstream_typecheck--utxo--callable)]
+  // KRS starstream-typecheck/src/utxo.rs: CheckAbiMethod
+  rule checkAbiMethod ( Method:AbiImplementation , Bindings:Map ) => checkResolvedAbiMethod ( readResourceFunction ( Method:AbiImplementation , Bindings:Map ) , Bindings:Map ) [label(starstream_typecheck--utxo--check_abi_method)]
   // KRS starstream-typecheck/src/utxo.rs: check_body
-  rule checkConstructor ( Name:String , Body:Body , # checkedParameters ( Params:List , Arguments:Map ) , Storage:Map , Abis:Map , Implemented:Set ) => publishConstructorReport ( Name:String , Params:List , checkBodyReportIn ( Body:Body , unitType , updateMap(Storage:Map, Arguments:Map) , # utxoConstructorBody ( Abis:Map , Implemented:Set ) ) ) [label(starstream_typecheck--utxo--check_body)]
+  rule checkConstructor ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , Arguments:Map ) , # resolvedAnnotation ( _:ValueType ) , Body:BracedBlock ) , false , Storage:Map , Implemented:Set ) => publishConstructorReport ( identifierText ( Name:SourceIdentifier ) , Params:List , checkBracedBodyReportIn ( Body:BracedBlock , unitType , updateMap(Storage:Map, Arguments:Map) , # utxoConstructorBody ( Implemented:Set ) ) ) [label(starstream_typecheck--utxo--check_body)]
   // KRS starstream-typecheck/src/utxo.rs: check_private_utxo_member
-  rule checkOrderedUtxoMember ( Function:AbiImplementation , # utxoScope ( Owner:DeclarationId , _:Map , _:Set , Outer:Map ) , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => checkPrivateFunction ( readResourceFunction ( Function:AbiImplementation , updateMap(Outer:Map, Lexical:Map) ) , # utxoHelperDeclaration ( Owner:DeclarationId , size(Parts:List) ) , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) [label(starstream_typecheck--utxo--check_private_utxo_member)]
+  rule checkOrderedUtxoMember ( Function:AbiImplementation , # utxoScope ( Owner:DeclarationId , _:Set , Outer:Map ) , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => checkPrivateFunction ( readResourceFunction ( Function:AbiImplementation , updateMap(Outer:Map, Lexical:Map) ) , # utxoHelperDeclaration ( Owner:DeclarationId , size(Parts:List) ) , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) [label(starstream_typecheck--utxo--check_private_utxo_member)]
   // KRS starstream-typecheck/src/utxo.rs: CheckUtxo, branch 1
-  rule checkUtxo ( Name:SourceIdentifier , Members:UtxoMembers , Abis:Map , Scope:Map ) => publishUtxo ( identifierText ( Name:SourceIdentifier ) , checkUtxoMembers ( Members:UtxoMembers , # utxoScope ( registeredUtxoIdentity ( findBinding ( Scope:Map , # typeName ( identifierText ( Name:SourceIdentifier ) ) ) ) , Abis:Map , implementedAbis ( Members:UtxoMembers , .Set ) , Scope:Map ) , # utxoContents ( .List , .Map , .List ) ) )
+  rule checkUtxo ( Name:SourceIdentifier , Members:UtxoMembers , Scope:Map ) => publishUtxo ( identifierText ( Name:SourceIdentifier ) , checkUtxoMembers ( Members:UtxoMembers , # utxoScope ( registeredUtxoIdentity ( findBinding ( Scope:Map , # typeName ( identifierText ( Name:SourceIdentifier ) ) ) ) , implementedAbis ( Members:UtxoMembers , Scope:Map , .Set ) , Scope:Map ) , # utxoContents ( .List , .Map , .List ) ) )
     requires uniquePublicMethodNames ( Members:UtxoMembers ) [label(starstream_typecheck--utxo--check_utxo_1)]
   // KRS starstream-typecheck/src/utxo.rs: CheckUtxo, branch 2
-  rule checkUtxo ( _:SourceIdentifier , Members:UtxoMembers , _:Map , _:Map ) => # rejectedDeclaration ( #token("\"utxo-public-method-name-conflict\"","String")::String )
+  rule checkUtxo ( _:SourceIdentifier , Members:UtxoMembers , _:Map ) => # rejectedDeclaration ( #token("\"utxo-public-method-name-conflict\"","String")::String )
     requires notBool uniquePublicMethodNames ( Members:UtxoMembers ) [label(starstream_typecheck--utxo--check_utxo_2)]
   // KRS starstream-typecheck/src/utxo.rs: checked_field_annotation
   rule addField ( Name:SourceIdentifier , Annotation:TypeAnnotation , Scope:Map , # checkedFields ( Fields:List , Bindings:Map ) ) => storeAnnotatedField ( identifierText ( Name:SourceIdentifier ) , scopedAnnotation ( Annotation:TypeAnnotation , Scope:Map ) , Fields:List , Bindings:Map )
     requires notBool hasStorageField ( Fields:List , identifierText ( Name:SourceIdentifier ) ) [label(starstream_typecheck--utxo--checked_field_annotation)]
   // KRS starstream-typecheck/src/utxo.rs: checked_method
-  rule publishMethod ( Name:String , Params:List , # readyTypedBody ( Result:CheckedResult , Body:TypedBody ) ) => # checkedUtxoMethods ( ListItem(# typedResourceMethod ( Name:String , Params:List , Result:CheckedResult , Body:TypedBody )) ) [label(starstream_typecheck--utxo--checked_method)]
+  rule publishMethod ( Name:SourceIdentifier , Params:List , # readyTypedBody ( Result:CheckedResult , Body:TypedBody ) ) => # checkedUtxoMethods ( ListItem(# typedResourceMethod ( identifierText ( Name:SourceIdentifier ) , Params:List , Result:CheckedResult , Body:TypedBody )) , ListItem(identifierOrigin ( Name:SourceIdentifier )) ) [label(starstream_typecheck--utxo--checked_method)]
   // KRS starstream-typecheck/src/utxo.rs: checked_private_body
-  rule checkPrivateFunctionBody ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , Arguments:Map ) , Result:ValueType , Body:Body ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => publishPrivateReport ( Declaration:DeclarationId , identifierText ( Name:SourceIdentifier ) , Params:List , checkBodyReportIn ( Body:Body , Result:ValueType , updateMap(updateMap(Outer:Map, Lexical:Map), Arguments:Map) , # utxoMethodBody ) , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) [label(starstream_typecheck--utxo--checked_private_body)]
+  rule checkPrivateFunctionBody ( # sourceResourceFunction ( Name:SourceIdentifier , # checkedParameters ( Params:List , Arguments:Map ) , # resolvedAnnotation ( Result:ValueType ) , Body:BracedBlock ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => publishPrivateReport ( Declaration:DeclarationId , identifierText ( Name:SourceIdentifier ) , Params:List , checkBracedBodyReportIn ( Body:BracedBlock , Result:ValueType , updateMap(updateMap(Outer:Map, Lexical:Map), Arguments:Map) , # utxoMethodBody ) , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) [label(starstream_typecheck--utxo--checked_private_body)]
   // KRS starstream-typecheck/src/utxo.rs: checked_utxo
   rule publishUtxo ( Name:String , # utxoContents ( Fields:List , _:Map , Parts:List ) ) => # checkedDeclaration ( # typedUtxo ( Name:String , Fields:List , Parts:List ) ) [label(starstream_typecheck--utxo--checked_utxo)]
   // KRS starstream-typecheck/src/utxo.rs: clean_constructor
   rule publishConstructorReport ( Name:String , Params:List , # bodyReport ( Body:CheckedBody , .List ) ) => publishConstructor ( Name:String , Params:List , Body:CheckedBody ) [label(starstream_typecheck--utxo--clean_constructor)]
   // KRS starstream-typecheck/src/utxo.rs: clean_method
-  rule publishMethodReport ( Name:String , Params:List , # bodyReport ( Body:CheckedBody , .List ) ) => publishMethod ( Name:String , Params:List , Body:CheckedBody ) [label(starstream_typecheck--utxo--clean_method)]
+  rule publishMethodReport ( Name:SourceIdentifier , Params:List , # bodyReport ( Body:CheckedBody , .List ) ) => publishMethod ( Name:SourceIdentifier , Params:List , Body:CheckedBody ) [label(starstream_typecheck--utxo--clean_method)]
   // KRS starstream-typecheck/src/utxo.rs: clean_private_method
   rule publishPrivateReport ( Declaration:DeclarationId , Name:String , Params:List , # bodyReport ( Body:CheckedBody , .List ) , Contents:UtxoContents ) => publishPrivateFunction ( Declaration:DeclarationId , Name:String , Params:List , Body:CheckedBody , Contents:UtxoContents ) [label(starstream_typecheck--utxo--clean_private_method)]
   // KRS starstream-typecheck/src/utxo.rs: compare_checked_methods
-  rule checkAbiImplementation ( Abi:String , # bound ( # abiDeclarationPlace ( Declared:List ) , _:TypeRef , _:Bool ) , Methods:AbiImplementations , Bindings:Map ) => publishAbiImplementation ( Abi:String , Declared:List , checkAbiMethods ( Methods:AbiImplementations , Bindings:Map ) ) [label(starstream_typecheck--utxo--compare_checked_methods)]
+  rule checkAbiImplementation ( Name:SourceIdentifier , # bound ( # abiDeclarationPlace ( Declared:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , impl _:SourceIdentifier { Methods:AbiImplementations } , Bindings:Map ) => publishAbiImplementation ( Name:SourceIdentifier , Abi:DeclarationId , Declared:List , checkAbiMethods ( Methods:AbiImplementations , Bindings:Map ) ) [label(starstream_typecheck--utxo--compare_checked_methods)]
+  // KRS starstream-typecheck/src/utxo.rs: compare_empty_implementation
+  rule checkAbiImplementation ( Name:SourceIdentifier , # bound ( # abiDeclarationPlace ( Declared:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , impl _:SourceIdentifier { } , _:Map ) => publishAbiImplementation ( Name:SourceIdentifier , Abi:DeclarationId , Declared:List , # checkedUtxoMethods ( .List , .List ) ) [label(starstream_typecheck--utxo--compare_empty_implementation)]
   // KRS starstream-typecheck/src/utxo.rs: compatible_signature
-  rule verifyAbiMethodSignature ( # typedResourceMethod ( _:String , _:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , _:List , _:CheckedResult ) , Next:CheckedParts ) => Next:CheckedParts [owise, label(starstream_typecheck--utxo--compatible_signature)]
+  rule verifyAbiMethodSignature ( _:DeclarationId , _:SourceOrigin , # typedResourceMethod ( _:String , _:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , _:List , _:CheckedResult ) , Next:CheckedParts ) => Next:CheckedParts [owise, label(starstream_typecheck--utxo--compatible_signature)]
   // KRS starstream-typecheck/src/utxo.rs: constructor
-  rule checkPart ( _:MainKeyword fn Name:SourceIdentifier ( ) { Body:Body } , Storage:Map , Abis:Map , Implemented:Set ) => checkConstructor ( identifierText ( Name:SourceIdentifier ) , Body:Body , # checkedParameters ( .List , .Map ) , Storage:Map , Abis:Map , Implemented:Set ) [label(starstream_typecheck--utxo--constructor)]
-  // KRS starstream-typecheck/src/utxo.rs: constructor_with_public_parameters
-  rule checkPart ( _:MainKeyword fn Name:SourceIdentifier ( Params:PublicParameters ) { Body:Body } , Storage:Map , Abis:Map , Implemented:Set ) => checkConstructor ( identifierText ( Name:SourceIdentifier ) , Body:Body , checkResourceParameters ( Params:PublicParameters , Storage:Map , # checkedParameters ( .List , .Map ) ) , Storage:Map , Abis:Map , Implemented:Set ) [label(starstream_typecheck--utxo--constructor_with_public_parameters)]
+  rule checkPart ( _:MainKeyword Function:AbiImplementation , Storage:Map , Implemented:Set ) => checkConstructor ( readResourceFunction ( Function:AbiImplementation , Storage:Map ) , hasWrittenResourceResult ( Function:AbiImplementation ) , Storage:Map , Implemented:Set ) [label(starstream_typecheck--utxo--constructor)]
   // KRS starstream-typecheck/src/utxo.rs: duplicate_field
   rule addField ( Name:SourceIdentifier , _:TypeAnnotation , _:Map , # checkedFields ( Fields:List , _:Map ) ) => # rejectedFields ( #token("\"duplicate-storage-field\"","String")::String )
     requires hasStorageField ( Fields:List , identifierText ( Name:SourceIdentifier ) ) [label(starstream_typecheck--utxo--duplicate_field)]
-  // KRS starstream-typecheck/src/utxo.rs: empty_method
-  rule checkAbiMethod ( fn Name:SourceIdentifier ( ) { } , _:Map ) => publishMethod ( identifierText ( Name:SourceIdentifier ) , .List , # readyTypedBody ( # checkedUnitType , # typedTail ( # checkedUnit ) ) ) [label(starstream_typecheck--utxo--empty_method)]
-  // KRS starstream-typecheck/src/utxo.rs: empty_parameterized_method
-  rule checkAbiMethod ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { } , Bindings:Map ) => checkParameterizedMethod ( identifierText ( Name:SourceIdentifier ) , return ; , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--utxo--empty_parameterized_method)]
+  // KRS starstream-typecheck/src/utxo.rs: empty_abi_implementation
+  rule checkPart ( ( impl Abi:SourceIdentifier { } #as Member:UtxoMember ) , Storage:Map , _:Set ) => checkAbiImplementation ( Abi:SourceIdentifier , findBinding ( Storage:Map , # abiName ( identifierText ( Abi:SourceIdentifier ) ) ) , Member:UtxoMember , Storage:Map ) [label(starstream_typecheck--utxo--empty_abi_implementation)]
   // KRS starstream-typecheck/src/utxo.rs: empty_storage
   rule checkOrderedUtxoMember ( storage { } , _:UtxoScope , ( # utxoContents ( _:List , _:Map , _:List ) #as Contents:UtxoContents ) ) => Contents:UtxoContents [label(starstream_typecheck--utxo--empty_storage)]
   // KRS starstream-typecheck/src/utxo.rs: fields_checked
@@ -7740,23 +8582,30 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: first_warnings
   rule extendUtxoWarnings ( Contents:UtxoContents , Earlier:List ) => # reportedUtxo ( Contents:UtxoContents , Earlier:List ) [owise, label(starstream_typecheck--utxo--first_warnings)]
   // KRS starstream-typecheck/src/utxo.rs: implementation
-  rule publishAbiImplementation ( Abi:String , Declared:List , # checkedUtxoMethods ( Methods:List ) ) => verifyAbiMethods ( Abi:String , Methods:List , #token("0","Int")::Int , abiMethodTable ( Declared:List , #token("0","Int")::Int , .Map ) ) [label(starstream_typecheck--utxo--implementation)]
+  rule publishAbiImplementation ( Name:SourceIdentifier , Abi:DeclarationId , Declared:List , # checkedUtxoMethods ( Methods:List , Origins:List ) ) => verifyAbiMethods ( Abi:DeclarationId , identifierOrigin ( Name:SourceIdentifier ) , abiMethodNames ( Declared:List , #token("0","Int")::Int ) , Methods:List , Origins:List , #token("0","Int")::Int , abiMethodTable ( Declared:List , #token("0","Int")::Int , .Map ) ) [label(starstream_typecheck--utxo--implementation)]
+  // KRS starstream-typecheck/src/utxo.rs: implemented_yield_operand
+  rule prependYieldAbi ( # bound ( # abiDeclarationPlace ( _:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , Implemented:Set , # planYield ( Rest:List , Next:Plan ) ) => # planYield ( ListItem(Abi:DeclarationId) Rest:List , Next:Plan )
+    requires Abi:DeclarationId in Implemented:Set [label(starstream_typecheck--utxo--implemented_yield_operand)]
   // KRS starstream-typecheck/src/utxo.rs: join_first_warnings
   rule joinMethods ( # reportedUtxoMethods ( First:CheckedMethods , Warnings:List ) , Rest:CheckedMethods ) => prependMethodWarnings ( joinMethods ( First:CheckedMethods , Rest:CheckedMethods ) , Warnings:List ) [label(starstream_typecheck--utxo--join_first_warnings)]
   // KRS starstream-typecheck/src/utxo.rs: join_later_warnings
-  rule joinMethods ( ( # checkedUtxoMethods ( _:List ) #as First:CheckedMethods ) , # reportedUtxoMethods ( Rest:CheckedMethods , Warnings:List ) ) => prependMethodWarnings ( joinMethods ( First:CheckedMethods , Rest:CheckedMethods ) , Warnings:List ) [label(starstream_typecheck--utxo--join_later_warnings)]
+  rule joinMethods ( ( # checkedUtxoMethods ( _:List , _:List ) #as First:CheckedMethods ) , # reportedUtxoMethods ( Rest:CheckedMethods , Warnings:List ) ) => prependMethodWarnings ( joinMethods ( First:CheckedMethods , Rest:CheckedMethods ) , Warnings:List ) [label(starstream_typecheck--utxo--join_later_warnings)]
+  // KRS starstream-typecheck/src/utxo.rs: join_methods_first_body_rejected
+  rule joinMethods ( # rejectedUtxoMethodBody ( Reason:CheckProblem ) , _:CheckedMethods ) => # rejectedUtxoMethodBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--join_methods_first_body_rejected)]
   // KRS starstream-typecheck/src/utxo.rs: join_methods_first_rejected
   rule joinMethods ( # rejectedUtxoMethods ( Reason:String ) , _:CheckedMethods ) => # rejectedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_first_rejected)]
   // KRS starstream-typecheck/src/utxo.rs: join_methods_first_unsupported
   rule joinMethods ( # unsupportedUtxoMethods ( Reason:String ) , _:CheckedMethods ) => # unsupportedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_first_unsupported)]
   // KRS starstream-typecheck/src/utxo.rs: join_methods_joined
-  rule joinMethods ( # checkedUtxoMethods ( First:List ) , # checkedUtxoMethods ( Rest:List ) ) => # checkedUtxoMethods ( First:List Rest:List ) [label(starstream_typecheck--utxo--join_methods_joined)]
+  rule joinMethods ( # checkedUtxoMethods ( First:List , FirstOrigins:List ) , # checkedUtxoMethods ( Rest:List , RestOrigins:List ) ) => # checkedUtxoMethods ( First:List Rest:List , FirstOrigins:List RestOrigins:List ) [label(starstream_typecheck--utxo--join_methods_joined)]
+  // KRS starstream-typecheck/src/utxo.rs: join_methods_later_body_rejected
+  rule joinMethods ( # checkedUtxoMethods ( _:List , _:List ) , # rejectedUtxoMethodBody ( Reason:CheckProblem ) ) => # rejectedUtxoMethodBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--join_methods_later_body_rejected)]
   // KRS starstream-typecheck/src/utxo.rs: join_methods_later_rejected
-  rule joinMethods ( # checkedUtxoMethods ( _:List ) , # rejectedUtxoMethods ( Reason:String ) ) => # rejectedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_later_rejected)]
+  rule joinMethods ( # checkedUtxoMethods ( _:List , _:List ) , # rejectedUtxoMethods ( Reason:String ) ) => # rejectedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_later_rejected)]
   // KRS starstream-typecheck/src/utxo.rs: join_methods_later_unsupported
-  rule joinMethods ( # checkedUtxoMethods ( _:List ) , # unsupportedUtxoMethods ( Reason:String ) ) => # unsupportedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_later_unsupported)]
+  rule joinMethods ( # checkedUtxoMethods ( _:List , _:List ) , # unsupportedUtxoMethods ( Reason:String ) ) => # unsupportedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--join_methods_later_unsupported)]
   // KRS starstream-typecheck/src/utxo.rs: known_abi_method
-  rule verifyNextAbiMethod ( Abi:String , Methods:List , Index:Int , Remaining:Map , ( # typedResourceMethod ( Name:String , _:List , _:CheckedResult , _:TypedBody ) #as Method:TypedResourceMethod ) ) => verifyAbiMethodSignature ( Method:TypedResourceMethod , {Remaining:Map [ Name:String ]}:>TypedAbiMethod , verifyAbiMethods ( Abi:String , Methods:List , Index:Int +Int #token("1","Int")::Int , Remaining:Map [ Name:String <- undef ] ) )
+  rule verifyNextAbiMethod ( Abi:DeclarationId , ImplementationOrigin:SourceOrigin , MethodOrder:List , Methods:List , Origins:List , Index:Int , Remaining:Map , ( # typedResourceMethod ( Name:String , _:List , _:CheckedResult , _:TypedBody ) #as Method:TypedResourceMethod ) ) => verifyAbiMethodSignature ( Abi:DeclarationId , {Origins:List [ Index:Int ]}:>SourceOrigin , Method:TypedResourceMethod , {Remaining:Map [ Name:String ]}:>TypedAbiMethod , verifyAbiMethods ( Abi:DeclarationId , ImplementationOrigin:SourceOrigin , MethodOrder:List , Methods:List , Origins:List , Index:Int +Int #token("1","Int")::Int , Remaining:Map [ Name:String <- undef ] ) )
     requires Name:String in_keys(Remaining:Map) [label(starstream_typecheck--utxo--known_abi_method)]
   // KRS starstream-typecheck/src/utxo.rs: known_storage_annotation
   rule storeAnnotatedField ( Name:String , # resolvedAnnotation ( Ty:ValueType ) , Fields:List , Bindings:Map ) => storeField ( Name:String , Ty:ValueType , Fields:List , Bindings:Map ) [label(starstream_typecheck--utxo--known_storage_annotation)]
@@ -7764,25 +8613,25 @@ module STARSTREAM-TYPECHECK
   rule checkAbiMethods ( Method:AbiImplementation , Bindings:Map ) => checkAbiMethod ( Method:AbiImplementation , Bindings:Map ) [label(starstream_typecheck--utxo--last_abi_method)]
   // KRS starstream-typecheck/src/utxo.rs: last_field
   rule checkFields ( let mut Name:SourceIdentifier : Ty:TypeAnnotation ; , Scope:Map , Fields:CheckedFields ) => addField ( Name:SourceIdentifier , Ty:TypeAnnotation , Scope:Map , Fields:CheckedFields ) [label(starstream_typecheck--utxo--last_field)]
-  // KRS starstream-typecheck/src/utxo.rs: last_unavailable_abi
-  rule planYield ( Name:SourceIdentifier , Abis:Map , Implemented:Set , _:List , _:Plan ) => # planError ( #token("\"unavailable-yield-abi\"","String")::String )
-    requires (notBool identifierText ( Name:SourceIdentifier ) in_keys(Abis:Map)) orElseBool (notBool identifierText ( Name:SourceIdentifier ) in Implemented:Set) [label(starstream_typecheck--utxo--last_unavailable_abi)]
   // KRS starstream-typecheck/src/utxo.rs: last_utxo_member
   rule checkUtxoMembers ( Member:UtxoMember , Scope:UtxoScope , Contents:UtxoContents ) => checkOrderedUtxoMember ( Member:UtxoMember , Scope:UtxoScope , Contents:UtxoContents ) [label(starstream_typecheck--utxo--last_utxo_member)]
   // KRS starstream-typecheck/src/utxo.rs: last_yielded_abi
-  rule planYield ( Name:SourceIdentifier , Abis:Map , Implemented:Set , Resolved:List , Next:Plan ) => # planYield ( Resolved:List ListItem(identifierText ( Name:SourceIdentifier )) , Next:Plan )
-    requires identifierText ( Name:SourceIdentifier ) in_keys(Abis:Map) andThenBool identifierText ( Name:SourceIdentifier ) in Implemented:Set [label(starstream_typecheck--utxo--last_yielded_abi)]
+  rule planYield ( Name:SourceIdentifier , Bindings:Map , Implemented:Set , Next:Plan ) => prependYieldAbi ( findBinding ( Bindings:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) , Implemented:Set , # planYield ( .List , Next:Plan ) ) [label(starstream_typecheck--utxo--last_yielded_abi)]
   // KRS starstream-typecheck/src/utxo.rs: later_storage_field
   rule hasStorageField ( ListItem(# typedStorageField ( Field:String , _:ValueType )) Rest:List , Name:String ) => hasStorageField ( Rest:List , Name:String )
     requires Name:String =/=String Field:String [label(starstream_typecheck--utxo--later_storage_field)]
   // KRS starstream-typecheck/src/utxo.rs: later_warnings
   rule extendUtxoWarnings ( # reportedUtxo ( Contents:UtxoContents , Newer:List ) , Earlier:List ) => # reportedUtxo ( Contents:UtxoContents , Earlier:List Newer:List ) [label(starstream_typecheck--utxo--later_warnings)]
+  // KRS starstream-typecheck/src/utxo.rs: located_arity_problem
+  rule abiMethodArityProblem ( Abi:DeclarationId , Method:String , Expected:Int , Found:Int , ( # sourceSpan ( _:String , _:Int , _:Int ) #as Origin:SourceOrigin ) ) => attributeProblem ( # abiMethodArityMismatch ( Abi:DeclarationId , Method:String , Expected:Int , Found:Int ) , Origin:SourceOrigin ) [label(starstream_typecheck--utxo--located_arity_problem)]
+  // KRS starstream-typecheck/src/utxo.rs: located_return_problem
+  rule abiMethodReturnProblem ( Abi:DeclarationId , Method:String , # sourceSpan ( _:String , _:Int , _:Int ) ) => # abiMethodReturnMismatch ( Abi:DeclarationId , Method:String ) [label(starstream_typecheck--utxo--located_return_problem)]
   // KRS starstream-typecheck/src/utxo.rs: method_body
-  rule checkResourceMethod ( Name:String , Body:Body , Result:ValueType , Bindings:Map ) => publishMethodReport ( Name:String , .List , checkBodyReportIn ( Body:Body , Result:ValueType , Bindings:Map , # utxoMethodBody ) ) [label(starstream_typecheck--utxo--method_body)]
+  rule checkResourceMethod ( Name:SourceIdentifier , Body:BracedBlock , Result:ValueType , Bindings:Map ) => publishMethodReport ( Name:SourceIdentifier , .List , checkBracedBodyReportIn ( Body:BracedBlock , Result:ValueType , Bindings:Map , # utxoMethodBody ) ) [label(starstream_typecheck--utxo--method_body)]
   // KRS starstream-typecheck/src/utxo.rs: missing_abi_declaration
-  rule checkAbiImplementation ( _:String , _:Binding , _:AbiImplementations , _:Map ) => # rejectedUtxoParts ( #token("\"unknown-abi\"","String")::String ) [owise, label(starstream_typecheck--utxo--missing_abi_declaration)]
+  rule checkAbiImplementation ( _:SourceIdentifier , _:Binding , _:UtxoMember , _:Map ) => # rejectedUtxoParts ( #token("\"unknown-abi\"","String")::String ) [owise, label(starstream_typecheck--utxo--missing_abi_declaration)]
   // KRS starstream-typecheck/src/utxo.rs: missing_method
-  rule verifyAbiMethods ( Abi:String , Methods:List , Index:Int , Remaining:Map ) => # rejectedUtxoParts ( #token("\"abi-method-not-found\"","String")::String )
+  rule verifyAbiMethods ( _:DeclarationId , Origin:SourceOrigin , _:List , Methods:List , _:List , Index:Int , Remaining:Map ) => # rejectedUtxoPartBody ( attributeProblem ( #token("\"abi-method-not-found\"","String")::String , Origin:SourceOrigin ) )
     requires (Index:Int ==Int size(Methods:List)) andThenBool (size(Remaining:Map) >Int #token("0","Int")::Int) [label(starstream_typecheck--utxo--missing_method)]
   // KRS starstream-typecheck/src/utxo.rs: more_methods
   rule checkAbiMethods ( Head:AbiImplementation Rest:AbiImplementations , Bindings:Map ) => joinMethods ( checkAbiMethod ( Head:AbiImplementation , Bindings:Map ) , checkAbiMethods ( Rest:AbiImplementations , Bindings:Map ) ) [label(starstream_typecheck--utxo--more_methods)]
@@ -7791,34 +8640,34 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: next_member
   rule checkUtxoMembers ( Head:UtxoMember Rest:UtxoMembers , Scope:UtxoScope , Contents:UtxoContents ) => checkUtxoMembers ( Rest:UtxoMembers , Scope:UtxoScope , checkOrderedUtxoMember ( Head:UtxoMember , Scope:UtxoScope , Contents:UtxoContents ) ) [label(starstream_typecheck--utxo--next_member)]
   // KRS starstream-typecheck/src/utxo.rs: next_method
-  rule verifyAbiMethods ( Abi:String , Methods:List , Index:Int , Remaining:Map ) => verifyNextAbiMethod ( Abi:String , Methods:List , Index:Int , Remaining:Map , {Methods:List [ Index:Int ]}:>TypedResourceMethod )
+  rule verifyAbiMethods ( Abi:DeclarationId , ImplementationOrigin:SourceOrigin , MethodOrder:List , Methods:List , Origins:List , Index:Int , Remaining:Map ) => verifyNextAbiMethod ( Abi:DeclarationId , ImplementationOrigin:SourceOrigin , MethodOrder:List , Methods:List , Origins:List , Index:Int , Remaining:Map , {Methods:List [ Index:Int ]}:>TypedResourceMethod )
     requires Index:Int <Int size(Methods:List) [label(starstream_typecheck--utxo--next_method)]
   // KRS starstream-typecheck/src/utxo.rs: parameter_count
-  rule verifyAbiMethodSignature ( # typedResourceMethod ( _:String , Implemented:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , Declared:List , _:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoParts ( #token("\"call-argument-count\"","String")::String )
+  rule verifyAbiMethodSignature ( Abi:DeclarationId , Origin:SourceOrigin , # typedResourceMethod ( _:String , Implemented:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( Name:String , Declared:List , _:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoPartBody ( abiMethodArityProblem ( Abi:DeclarationId , Name:String , size(Declared:List) , size(Implemented:List) , Origin:SourceOrigin ) )
     requires size(Implemented:List) =/=Int size(Declared:List) [label(starstream_typecheck--utxo--parameter_count)]
   // KRS starstream-typecheck/src/utxo.rs: parameter_types
-  rule verifyAbiMethodSignature ( # typedResourceMethod ( _:String , Implemented:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , Declared:List , _:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoParts ( #token("\"call-argument-type\"","String")::String )
-    requires (size(Implemented:List) ==Int size(Declared:List)) andThenBool (notBool (parameterTypes ( Implemented:List , #token("0","Int")::Int ) ==K parameterTypes ( Declared:List , #token("0","Int")::Int ))) [label(starstream_typecheck--utxo--parameter_types)]
-  // KRS starstream-typecheck/src/utxo.rs: parameterized_constructor
-  rule checkPart ( _:MainKeyword fn Name:SourceIdentifier ( Params:Parameters ) { Body:Body } , Storage:Map , Abis:Map , Implemented:Set ) => checkConstructor ( identifierText ( Name:SourceIdentifier ) , Body:Body , checkScopedParameters ( Params:Parameters , Storage:Map , # checkedParameters ( .List , .Map ) ) , Storage:Map , Abis:Map , Implemented:Set ) [label(starstream_typecheck--utxo--parameterized_constructor)]
-  // KRS starstream-typecheck/src/utxo.rs: parameterized_method
-  rule checkAbiMethod ( fn Name:SourceIdentifier ( Params:UtxoParameters ) { Body:Body } , Bindings:Map ) => checkParameterizedMethod ( identifierText ( Name:SourceIdentifier ) , Body:Body , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) [label(starstream_typecheck--utxo--parameterized_method)]
+  rule verifyAbiMethodSignature ( _:DeclarationId , _:SourceOrigin , # typedResourceMethod ( _:String , Implemented:List , _:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , Declared:List , _:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoPartBody ( #token("\"call-argument-type\"","String")::String )
+    requires (size(Implemented:List) ==Int size(Declared:List)) andThenBool (notBool (structuralTypes ( parameterTypes ( Implemented:List , #token("0","Int")::Int ) ) ==K structuralTypes ( parameterTypes ( Declared:List , #token("0","Int")::Int ) ))) [label(starstream_typecheck--utxo--parameter_types)]
   // KRS starstream-typecheck/src/utxo.rs: parameterized_unit_method
-  rule checkPart ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) Body:BracedBlock , Bindings:Map , _:Map , _:Set ) => publishPublicMethod ( checkParameterizedMethod ( identifierText ( Name:SourceIdentifier ) , bracedContents ( Body:BracedBlock ) , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) ) [label(starstream_typecheck--utxo--parameterized_unit_method)]
+  rule checkPart ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) Body:BracedBlock , Bindings:Map , _:Set ) => publishPublicMethod ( checkParameterizedMethod ( Name:SourceIdentifier , Body:BracedBlock , unitType , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) ) [label(starstream_typecheck--utxo--parameterized_unit_method)]
   // KRS starstream-typecheck/src/utxo.rs: parameterized_value_method
-  rule checkPart ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Ty:TypeAnnotation Body:BracedBlock , Bindings:Map , _:Map , _:Set ) => publishPublicMethod ( checkParameterizedMethod ( identifierText ( Name:SourceIdentifier ) , bracedContents ( Body:BracedBlock ) , annotated ( Ty:TypeAnnotation ) , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) ) [label(starstream_typecheck--utxo--parameterized_value_method)]
+  rule checkPart ( pub fn Name:SourceIdentifier ( Params:UtxoParameters ) -> Ty:TypeAnnotation Body:BracedBlock , Bindings:Map , _:Set ) => publishPublicMethod ( checkParameterizedMethod ( Name:SourceIdentifier , Body:BracedBlock , annotated ( Ty:TypeAnnotation ) , checkResourceParameters ( Params:UtxoParameters , Bindings:Map , # checkedParameters ( .List , .Map ) ) , Bindings:Map ) ) [label(starstream_typecheck--utxo--parameterized_value_method)]
   // KRS starstream-typecheck/src/utxo.rs: part_checked
   rule addUtxoParts ( # checkedUtxoParts ( Next:List ) , Fields:List , Lexical:Map , Parts:List ) => # utxoContents ( Fields:List , Lexical:Map , Parts:List Next:List ) [label(starstream_typecheck--utxo--part_checked)]
   // KRS starstream-typecheck/src/utxo.rs: part_report
   rule addUtxoParts ( # reportedParts ( Next:CheckedParts , Warnings:List ) , Fields:List , Lexical:Map , Parts:List ) => # reportedUtxo ( addUtxoParts ( Next:CheckedParts , Fields:List , Lexical:Map , Parts:List ) , Warnings:List ) [label(starstream_typecheck--utxo--part_report)]
+  // KRS starstream-typecheck/src/utxo.rs: prepend_yield_operand
+  rule planYield ( Name:SourceIdentifier , Rest:YieldAbis , Bindings:Map , Implemented:Set , Next:Plan ) => prependYieldAbi ( findBinding ( Bindings:Map , # abiName ( identifierText ( Name:SourceIdentifier ) ) ) , Implemented:Set , planYield ( Rest:YieldAbis , Bindings:Map , Implemented:Set , Next:Plan ) ) [label(starstream_typecheck--utxo--prepend_yield_operand)]
   // KRS starstream-typecheck/src/utxo.rs: private_body_ready
   rule publishPrivateFunction ( Declaration:DeclarationId , Name:String , Params:List , # readyTypedBody ( Result:CheckedResult , Body:TypedBody ) , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => # utxoContents ( Fields:List , Lexical:Map , Parts:List ListItem(# typedPrivateMethod ( Declaration:DeclarationId , # typedResourceMethod ( Name:String , Params:List , Result:CheckedResult , Body:TypedBody ) )) ) [label(starstream_typecheck--utxo--private_body_ready)]
   // KRS starstream-typecheck/src/utxo.rs: public_method
-  rule publishPublicMethod ( # checkedUtxoMethods ( Methods:List ) ) => # checkedUtxoParts ( ListItem(# typedPublicMethod ( {Methods:List [ #token("0","Int")::Int ]}:>TypedResourceMethod )) ) [label(starstream_typecheck--utxo--public_method)]
+  rule publishPublicMethod ( # checkedUtxoMethods ( Methods:List , _:List ) ) => # checkedUtxoParts ( ListItem(# typedPublicMethod ( {Methods:List [ #token("0","Int")::Int ]}:>TypedResourceMethod )) ) [label(starstream_typecheck--utxo--public_method)]
   // KRS starstream-typecheck/src/utxo.rs: publish_constructor_constructor
   rule publishConstructor ( Name:String , Params:List , # readyTypedBody ( _:CheckedResult , Body:TypedBody ) ) => # checkedUtxoParts ( ListItem(# typedConstructor ( Name:String , Params:List , Body:TypedBody )) ) [label(starstream_typecheck--utxo--publish_constructor_constructor)]
+  // KRS starstream-typecheck/src/utxo.rs: ready_implementation
+  rule checkResolvedAbiMethod ( # sourceResourceFunction ( Name:SourceIdentifier , ( # checkedParameters ( _:List , _:Map ) #as Parameters:CheckedParameters ) , # resolvedAnnotation ( Result:ValueType ) , Body:BracedBlock ) , Bindings:Map ) => checkParameterizedMethod ( Name:SourceIdentifier , Body:BracedBlock , Result:ValueType , Parameters:CheckedParameters , Bindings:Map ) [label(starstream_typecheck--utxo--ready_implementation)]
   // KRS starstream-typecheck/src/utxo.rs: ready_parameters
-  rule checkParameterizedMethod ( Name:String , Body:Body , Result:ValueType , # checkedParameters ( Params:List , Arguments:Map ) , Bindings:Map ) => publishMethodReport ( Name:String , Params:List , checkBodyReportIn ( Body:Body , Result:ValueType , updateMap(Bindings:Map, Arguments:Map) , # utxoMethodBody ) ) [label(starstream_typecheck--utxo--ready_parameters)]
+  rule checkParameterizedMethod ( Name:SourceIdentifier , Body:BracedBlock , Result:ValueType , # checkedParameters ( Params:List , Arguments:Map ) , Bindings:Map ) => publishMethodReport ( Name:SourceIdentifier , Params:List , checkBracedBodyReportIn ( Body:BracedBlock , Result:ValueType , updateMap(Bindings:Map, Arguments:Map) , # utxoMethodBody ) ) [label(starstream_typecheck--utxo--ready_parameters)]
   // KRS starstream-typecheck/src/utxo.rs: refused_body_prefix
   rule checkOrderedUtxoMember ( _:UtxoMember , _:UtxoScope , # rejectedUtxoBody ( Reason:CheckProblem ) ) => # rejectedUtxoBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--refused_body_prefix)]
   // KRS starstream-typecheck/src/utxo.rs: refused_prefix
@@ -7827,26 +8676,39 @@ module STARSTREAM-TYPECHECK
   rule registeredUtxoIdentity ( # bound ( # typePlace , # fixed ( # resourceType ( Owner:DeclarationId ) ) , _:Bool ) ) => Owner:DeclarationId [label(starstream_typecheck--utxo--registered_utxo)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_body
   rule publishConstructor ( _:String , _:List , # rejectedTypedBody ( Reason:CheckProblem ) ) => # rejectedUtxoPartBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_body)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_constructor_result
+  rule checkConstructor ( # sourceResourceFunction ( _:SourceIdentifier , Parameters:CheckedParameters , # unresolvedAnnotation ( Reason:String ) , _:BracedBlock ) , _:Bool , _:Map , _:Set ) => # rejectedUtxoParts ( Reason:String )
+    requires formalAnnotationsResolved ( Parameters:CheckedParameters ) [label(starstream_typecheck--utxo--rejected_constructor_result)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_field
   rule addField ( _:SourceIdentifier , _:TypeAnnotation , _:Map , # rejectedFields ( Reason:String ) ) => # rejectedFields ( Reason:String ) [label(starstream_typecheck--utxo--rejected_field)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_implementation
-  rule publishAbiImplementation ( _:String , _:List , # rejectedUtxoMethods ( Reason:String ) ) => # rejectedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--rejected_implementation)]
+  rule publishAbiImplementation ( _:SourceIdentifier , _:DeclarationId , _:List , # rejectedUtxoMethods ( Reason:String ) ) => # rejectedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--rejected_implementation)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_implementation_body
+  rule publishAbiImplementation ( _:SourceIdentifier , _:DeclarationId , _:List , # rejectedUtxoMethodBody ( Reason:CheckProblem ) ) => # rejectedUtxoPartBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_implementation_body)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_implementation_parameters
+  rule checkResolvedAbiMethod ( # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:AnnotationResolution , _:BracedBlock ) , _:Map ) => # rejectedUtxoMethodBody ( Reason:String ) [label(starstream_typecheck--utxo--rejected_implementation_parameters)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_member
   rule addUtxoParts ( # rejectedUtxoParts ( Reason:String ) , _:List , _:Map , _:List ) => # rejectedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--rejected_member)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_member_body
   rule addUtxoParts ( # rejectedUtxoPartBody ( Reason:CheckProblem ) , _:List , _:Map , _:List ) => # rejectedUtxoBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_member_body)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_method
-  rule publishMethod ( _:String , _:List , # rejectedTypedBody ( Reason:CheckProblem ) ) => # rejectedUtxoMethods ( problemReason ( Reason:CheckProblem ) ) [label(starstream_typecheck--utxo--rejected_method)]
+  rule publishMethod ( _:SourceIdentifier , _:List , # rejectedTypedBody ( Reason:CheckProblem ) ) => # rejectedUtxoMethodBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_method)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_parameter
-  rule checkConstructor ( _:String , _:Body , # rejectedParameters ( Reason:String ) , _:Map , _:Map , _:Set ) => # rejectedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--rejected_parameter)]
+  rule checkConstructor ( # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:AnnotationResolution , _:BracedBlock ) , _:Bool , _:Map , _:Set ) => # rejectedUtxoParts ( Reason:String ) [owise, label(starstream_typecheck--utxo--rejected_parameter)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_parameters
-  rule checkParameterizedMethod ( _:String , _:Body , _:ValueType , # rejectedParameters ( Reason:String ) , _:Map ) => # rejectedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--rejected_parameters)]
+  rule checkParameterizedMethod ( _:SourceIdentifier , _:BracedBlock , _:ValueType , # rejectedParameters ( Reason:String ) , _:Map ) => # rejectedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--rejected_parameters)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_private_body
   rule publishPrivateFunction ( _:DeclarationId , _:String , _:List , # rejectedTypedBody ( Reason:CheckProblem ) , _:UtxoContents ) => # rejectedUtxoContents ( problemReason ( Reason:CheckProblem ) ) [label(starstream_typecheck--utxo--rejected_private_body)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_private_result
+  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unresolvedAnnotation ( Reason:String ) , _:BracedBlock ) , _:DeclarationId , _:Map , _:UtxoContents ) => # rejectedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--rejected_private_result)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_private_signature
-  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:ValueType , _:Body ) , _:DeclarationId , _:Map , _:UtxoContents ) => # rejectedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--rejected_private_signature)]
+  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # rejectedParameters ( Reason:String ) , _:AnnotationResolution , _:BracedBlock ) , _:DeclarationId , _:Map , _:UtxoContents ) => # rejectedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--rejected_private_signature)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_public_method
   rule publishPublicMethod ( # rejectedUtxoMethods ( Reason:String ) ) => # rejectedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--rejected_public_method)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_public_method_body
+  rule publishPublicMethod ( # rejectedUtxoMethodBody ( Reason:CheckProblem ) ) => # rejectedUtxoPartBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_public_method_body)]
+  // KRS starstream-typecheck/src/utxo.rs: rejected_result
+  rule checkResolvedAbiMethod ( # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unresolvedAnnotation ( Reason:String ) , _:BracedBlock ) , _:Map ) => # rejectedUtxoMethodBody ( Reason:String ) [label(starstream_typecheck--utxo--rejected_result)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_storage
   rule addUtxoFields ( # rejectedFields ( Reason:String ) , _:List ) => # rejectedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--rejected_storage)]
   // KRS starstream-typecheck/src/utxo.rs: rejected_utxo
@@ -7854,9 +8716,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: rejected_utxo_body
   rule publishUtxo ( _:String , # rejectedUtxoBody ( Reason:CheckProblem ) ) => # rejectedDeclarationBody ( Reason:CheckProblem ) [label(starstream_typecheck--utxo--rejected_utxo_body)]
   // KRS starstream-typecheck/src/utxo.rs: reported_implementation
-  rule publishAbiImplementation ( Abi:String , Declared:List , # reportedUtxoMethods ( Result:CheckedMethods , Warnings:List ) ) => # reportedParts ( publishAbiImplementation ( Abi:String , Declared:List , Result:CheckedMethods ) , ListItem(# abiMethodWarnings ( Abi:String , Warnings:List )) ) [label(starstream_typecheck--utxo--reported_implementation)]
+  rule publishAbiImplementation ( Name:SourceIdentifier , Abi:DeclarationId , Declared:List , # reportedUtxoMethods ( Result:CheckedMethods , Warnings:List ) ) => # reportedParts ( publishAbiImplementation ( Name:SourceIdentifier , Abi:DeclarationId , Declared:List , Result:CheckedMethods ) , ListItem(# abiMethodWarnings ( identifierText ( Name:SourceIdentifier ) , Warnings:List )) ) [label(starstream_typecheck--utxo--reported_implementation)]
   // KRS starstream-typecheck/src/utxo.rs: reported_method
-  rule publishMethodReport ( Name:String , Params:List , # bodyReport ( Body:CheckedBody , ListItem(First:BodyWarning) Rest:List ) ) => # reportedUtxoMethods ( publishMethod ( Name:String , Params:List , Body:CheckedBody ) , ListItem(# methodWarnings ( Name:String , ListItem(First:BodyWarning) Rest:List )) ) [label(starstream_typecheck--utxo--reported_method)]
+  rule publishMethodReport ( Name:SourceIdentifier , Params:List , # bodyReport ( Body:CheckedBody , ListItem(First:BodyWarning) Rest:List ) ) => # reportedUtxoMethods ( publishMethod ( Name:SourceIdentifier , Params:List , Body:CheckedBody ) , ListItem(# methodWarnings ( identifierText ( Name:SourceIdentifier ) , ListItem(First:BodyWarning) Rest:List )) ) [label(starstream_typecheck--utxo--reported_method)]
   // KRS starstream-typecheck/src/utxo.rs: reported_private_method
   rule publishPrivateReport ( Declaration:DeclarationId , Name:String , Params:List , # bodyReport ( Body:CheckedBody , ListItem(First:BodyWarning) Rest:List ) , Contents:UtxoContents ) => # reportedUtxo ( publishPrivateFunction ( Declaration:DeclarationId , Name:String , Params:List , Body:CheckedBody , Contents:UtxoContents ) , ListItem(# privateMethodWarnings ( Declaration:DeclarationId , Name:String , ListItem(First:BodyWarning) Rest:List )) ) [label(starstream_typecheck--utxo--reported_private_method)]
   // KRS starstream-typecheck/src/utxo.rs: reported_public_method
@@ -7864,14 +8726,14 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: reported_utxo
   rule publishUtxo ( Name:String , # reportedUtxo ( Contents:UtxoContents , Warnings:List ) ) => # declarationReport ( publishUtxo ( Name:String , Contents:UtxoContents ) , # utxoWarnings ( Name:String , Warnings:List ) ) [label(starstream_typecheck--utxo--reported_utxo)]
   // KRS starstream-typecheck/src/utxo.rs: result_type
-  rule verifyAbiMethodSignature ( # typedResourceMethod ( _:String , Implemented:List , Found:CheckedResult , _:TypedBody ) , # typedAbiMethod ( _:String , Declared:List , Expected:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoParts ( #token("\"return-mismatch\"","String")::String )
-    requires ((size(Implemented:List) ==Int size(Declared:List)) andThenBool (parameterTypes ( Implemented:List , #token("0","Int")::Int ) ==K parameterTypes ( Declared:List , #token("0","Int")::Int ))) andThenBool (notBool (Found:CheckedResult ==K Expected:CheckedResult)) [label(starstream_typecheck--utxo--result_type)]
+  rule verifyAbiMethodSignature ( Abi:DeclarationId , Origin:SourceOrigin , # typedResourceMethod ( _:String , Implemented:List , Found:CheckedResult , _:TypedBody ) , # typedAbiMethod ( Name:String , Declared:List , Expected:CheckedResult ) , _:CheckedParts ) => # rejectedUtxoPartBody ( abiMethodReturnProblem ( Abi:DeclarationId , Name:String , Origin:SourceOrigin ) )
+    requires ((size(Implemented:List) ==Int size(Declared:List)) andThenBool (structuralTypes ( parameterTypes ( Implemented:List , #token("0","Int")::Int ) ) ==K structuralTypes ( parameterTypes ( Declared:List , #token("0","Int")::Int ) ))) andThenBool (notBool (structuralType ( abiMethodResult ( Found:CheckedResult ) ) ==K structuralType ( abiMethodResult ( Expected:CheckedResult ) ))) [label(starstream_typecheck--utxo--result_type)]
   // KRS starstream-typecheck/src/utxo.rs: scoped_private_signature
-  rule checkPrivateFunction ( # sourceResourceFunction ( Name:SourceIdentifier , ( # checkedParameters ( _:List , _:Map ) #as Parameters:CheckedParameters ) , Result:ValueType , Body:Body ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => checkPrivateFunctionBody ( # sourceResourceFunction ( Name:SourceIdentifier , Parameters:CheckedParameters , Result:ValueType , Body:Body ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , bindFunction ( identifierText ( Name:SourceIdentifier ) , # callLocalTarget ( Declaration:DeclarationId ) , Result:ValueType , Parameters:CheckedParameters , Lexical:Map ) , Parts:List ) ) [label(starstream_typecheck--utxo--scoped_private_signature)]
+  rule checkPrivateFunction ( # sourceResourceFunction ( Name:SourceIdentifier , ( # checkedParameters ( _:List , _:Map ) #as Parameters:CheckedParameters ) , # resolvedAnnotation ( Result:ValueType ) , Body:BracedBlock ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , Lexical:Map , Parts:List ) ) => checkPrivateFunctionBody ( # sourceResourceFunction ( Name:SourceIdentifier , Parameters:CheckedParameters , # resolvedAnnotation ( Result:ValueType ) , Body:BracedBlock ) , Declaration:DeclarationId , Outer:Map , # utxoContents ( Fields:List , bindFunction ( identifierText ( Name:SourceIdentifier ) , # callLocalTarget ( Declaration:DeclarationId ) , Result:ValueType , Parameters:CheckedParameters , Lexical:Map ) , Parts:List ) ) [label(starstream_typecheck--utxo--scoped_private_signature)]
   // KRS starstream-typecheck/src/utxo.rs: sequential_warnings
   rule prependMethodWarnings ( # reportedUtxoMethods ( Result:CheckedMethods , Later:List ) , Earlier:List ) => # reportedUtxoMethods ( Result:CheckedMethods , Earlier:List Later:List ) [label(starstream_typecheck--utxo--sequential_warnings)]
   // KRS starstream-typecheck/src/utxo.rs: storage
-  rule checkOrderedUtxoMember ( storage { Section:UtxoFields } , # utxoScope ( _:DeclarationId , _:Map , _:Set , Outer:Map ) , # utxoContents ( Fields:List , Bindings:Map , Parts:List ) ) => addUtxoFields ( checkFields ( Section:UtxoFields , Outer:Map , # checkedFields ( Fields:List , Bindings:Map ) ) , Parts:List ) [label(starstream_typecheck--utxo--storage)]
+  rule checkOrderedUtxoMember ( storage { Section:UtxoFields } , # utxoScope ( _:DeclarationId , _:Set , Outer:Map ) , # utxoContents ( Fields:List , Bindings:Map , Parts:List ) ) => addUtxoFields ( checkFields ( Section:UtxoFields , Outer:Map , # checkedFields ( Fields:List , Bindings:Map ) ) , Parts:List ) [label(starstream_typecheck--utxo--storage)]
   // KRS starstream-typecheck/src/utxo.rs: storage_field_absent
   rule hasStorageField ( .List , _:String ) => false [label(starstream_typecheck--utxo--storage_field_absent)]
   // KRS starstream-typecheck/src/utxo.rs: storage_field_found
@@ -7884,37 +8746,48 @@ module STARSTREAM-TYPECHECK
   rule storeField ( _:String , Ty:ValueType , _:List , _:Map ) => # unsupportedFields
     requires notBool supportsStoredValue ( Ty:ValueType ) [label(starstream_typecheck--utxo--store_field_2)]
   // KRS starstream-typecheck/src/utxo.rs: trailing_yielded_abi
-  rule planYield ( Name:SourceIdentifier , , Abis:Map , Implemented:Set , Resolved:List , Next:Plan ) => planYield ( Name:SourceIdentifier , Abis:Map , Implemented:Set , Resolved:List , Next:Plan ) [label(starstream_typecheck--utxo--trailing_yielded_abi)]
-  // KRS starstream-typecheck/src/utxo.rs: unavailable_abi
-  rule planYield ( Name:SourceIdentifier , _:YieldAbis , Abis:Map , Implemented:Set , _:List , _:Plan ) => # planError ( #token("\"unavailable-yield-abi\"","String")::String )
-    requires (notBool identifierText ( Name:SourceIdentifier ) in_keys(Abis:Map)) orElseBool (notBool identifierText ( Name:SourceIdentifier ) in Implemented:Set) [label(starstream_typecheck--utxo--unavailable_abi)]
+  rule planYield ( Name:SourceIdentifier , , Bindings:Map , Implemented:Set , Next:Plan ) => planYield ( Name:SourceIdentifier , Bindings:Map , Implemented:Set , Next:Plan ) [label(starstream_typecheck--utxo--trailing_yielded_abi)]
+  // KRS starstream-typecheck/src/utxo.rs: unavailable_yield_operand
+  rule prependYieldAbi ( _:Binding , _:Set , _:Plan ) => # planError ( #token("\"unavailable-yield-abi\"","String")::String ) [owise, label(starstream_typecheck--utxo--unavailable_yield_operand)]
   // KRS starstream-typecheck/src/utxo.rs: unexpected_abi_method
-  rule verifyNextAbiMethod ( _:String , _:List , _:Int , Remaining:Map , # typedResourceMethod ( Name:String , _:List , _:CheckedResult , _:TypedBody ) ) => # rejectedUtxoParts ( #token("\"abi-method-not-found\"","String")::String )
+  rule verifyNextAbiMethod ( _:DeclarationId , _:SourceOrigin , _:List , _:List , Origins:List , Index:Int , Remaining:Map , # typedResourceMethod ( Name:String , _:List , _:CheckedResult , _:TypedBody ) ) => # rejectedUtxoPartBody ( attributeProblem ( #token("\"abi-method-not-found\"","String")::String , {Origins:List [ Index:Int ]}:>SourceOrigin ) )
     requires notBool Name:String in_keys(Remaining:Map) [label(starstream_typecheck--utxo--unexpected_abi_method)]
   // KRS starstream-typecheck/src/utxo.rs: unit_method
-  rule checkPart ( pub fn Name:SourceIdentifier ( ) Body:BracedBlock , Storage:Map , _:Map , _:Set ) => publishPublicMethod ( checkResourceMethod ( identifierText ( Name:SourceIdentifier ) , bracedContents ( Body:BracedBlock ) , unitType , Storage:Map ) ) [label(starstream_typecheck--utxo--unit_method)]
+  rule checkPart ( pub fn Name:SourceIdentifier ( ) Body:BracedBlock , Storage:Map , _:Set ) => publishPublicMethod ( checkResourceMethod ( Name:SourceIdentifier , Body:BracedBlock , unitType , Storage:Map ) ) [label(starstream_typecheck--utxo--unit_method)]
+  // KRS starstream-typecheck/src/utxo.rs: unlocated_arity_problem
+  rule abiMethodArityProblem ( _:DeclarationId , _:String , _:Int , _:Int , # sourceUnlocated ) => #token("\"call-argument-count\"","String")::String [label(starstream_typecheck--utxo--unlocated_arity_problem)]
+  // KRS starstream-typecheck/src/utxo.rs: unlocated_return_problem
+  rule abiMethodReturnProblem ( _:DeclarationId , _:String , # sourceUnlocated ) => #token("\"return-mismatch\"","String")::String [label(starstream_typecheck--utxo--unlocated_return_problem)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_body
   rule publishConstructor ( _:String , _:List , # unsupportedTypedBody ( Reason:String ) ) => # unsupportedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_body)]
+  // KRS starstream-typecheck/src/utxo.rs: unsupported_constructor_result
+  rule checkConstructor ( # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unsupportedAnnotation , _:BracedBlock ) , _:Bool , _:Map , _:Set ) => # unsupportedUtxoParts ( #token("\"constructor-result-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_constructor_result)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_field
   rule addField ( _:SourceIdentifier , _:TypeAnnotation , _:Map , # unsupportedFields ) => # unsupportedFields [label(starstream_typecheck--utxo--unsupported_field)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_implementation
-  rule publishAbiImplementation ( _:String , _:List , # unsupportedUtxoMethods ( Reason:String ) ) => # unsupportedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_implementation)]
+  rule publishAbiImplementation ( _:SourceIdentifier , _:DeclarationId , _:List , # unsupportedUtxoMethods ( Reason:String ) ) => # unsupportedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_implementation)]
+  // KRS starstream-typecheck/src/utxo.rs: unsupported_implementation_parameters
+  rule checkResolvedAbiMethod ( # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:AnnotationResolution , _:BracedBlock ) , _:Map ) => # unsupportedUtxoMethods ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_implementation_parameters)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_member
   rule addUtxoParts ( # unsupportedUtxoParts ( Reason:String ) , _:List , _:Map , _:List ) => # unsupportedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_member)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_method
-  rule publishMethod ( _:String , _:List , # unsupportedTypedBody ( Reason:String ) ) => # unsupportedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_method)]
+  rule publishMethod ( _:SourceIdentifier , _:List , # unsupportedTypedBody ( Reason:String ) ) => # unsupportedUtxoMethods ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_method)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_parameter
-  rule checkConstructor ( _:String , _:Body , # unsupportedParameters , _:Map , _:Map , _:Set ) => # unsupportedUtxoParts ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_parameter)]
+  rule checkConstructor ( # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:AnnotationResolution , _:BracedBlock ) , _:Bool , _:Map , _:Set ) => # unsupportedUtxoParts ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_parameter)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_parameters
-  rule checkParameterizedMethod ( _:String , _:Body , _:ValueType , # unsupportedParameters , _:Map ) => # unsupportedUtxoMethods ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_parameters)]
+  rule checkParameterizedMethod ( _:SourceIdentifier , _:BracedBlock , _:ValueType , # unsupportedParameters , _:Map ) => # unsupportedUtxoMethods ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_parameters)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_prefix
   rule checkOrderedUtxoMember ( _:UtxoMember , _:UtxoScope , # unsupportedUtxoContents ( Reason:String ) ) => # unsupportedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_prefix)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_private_body
   rule publishPrivateFunction ( _:DeclarationId , _:String , _:List , # unsupportedTypedBody ( Reason:String ) , _:UtxoContents ) => # unsupportedUtxoContents ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_private_body)]
+  // KRS starstream-typecheck/src/utxo.rs: unsupported_private_result
+  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unsupportedAnnotation , _:BracedBlock ) , _:DeclarationId , _:Map , _:UtxoContents ) => # unsupportedUtxoContents ( #token("\"result-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_private_result)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_private_signature
-  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:ValueType , _:Body ) , _:DeclarationId , _:Map , _:UtxoContents ) => # unsupportedUtxoContents ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_private_signature)]
+  rule checkPrivateFunction ( # sourceResourceFunction ( _:SourceIdentifier , # unsupportedParameters , _:AnnotationResolution , _:BracedBlock ) , _:DeclarationId , _:Map , _:UtxoContents ) => # unsupportedUtxoContents ( #token("\"parameter-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_private_signature)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_public_method
   rule publishPublicMethod ( # unsupportedUtxoMethods ( Reason:String ) ) => # unsupportedUtxoParts ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_public_method)]
+  // KRS starstream-typecheck/src/utxo.rs: unsupported_result
+  rule checkResolvedAbiMethod ( # sourceResourceFunction ( _:SourceIdentifier , # checkedParameters ( _:List , _:Map ) , # unsupportedAnnotation , _:BracedBlock ) , _:Map ) => # unsupportedUtxoMethods ( #token("\"result-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_result)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_storage
   rule addUtxoFields ( # unsupportedFields , _:List ) => # unsupportedUtxoContents ( #token("\"storage-field-type\"","String")::String ) [label(starstream_typecheck--utxo--unsupported_storage)]
   // KRS starstream-typecheck/src/utxo.rs: unsupported_storage_annotation
@@ -7922,11 +8795,14 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: unsupported_utxo
   rule publishUtxo ( _:String , # unsupportedUtxoContents ( Reason:String ) ) => # unsupportedDeclaration ( Reason:String ) [label(starstream_typecheck--utxo--unsupported_utxo)]
   // KRS starstream-typecheck/src/utxo.rs: value_method
-  rule checkPart ( pub fn Name:SourceIdentifier ( ) -> Ty:TypeAnnotation Body:BracedBlock , Storage:Map , _:Map , _:Set ) => publishPublicMethod ( checkResourceMethod ( identifierText ( Name:SourceIdentifier ) , bracedContents ( Body:BracedBlock ) , annotated ( Ty:TypeAnnotation ) , Storage:Map ) ) [label(starstream_typecheck--utxo--value_method)]
+  rule checkPart ( pub fn Name:SourceIdentifier ( ) -> Ty:TypeAnnotation Body:BracedBlock , Storage:Map , _:Set ) => publishPublicMethod ( checkResourceMethod ( Name:SourceIdentifier , Body:BracedBlock , annotated ( Ty:TypeAnnotation ) , Storage:Map ) ) [label(starstream_typecheck--utxo--value_method)]
   // KRS starstream-typecheck/src/utxo.rs: warn_in_prior_members
   rule checkOrderedUtxoMember ( Member:UtxoMember , Scope:UtxoScope , # reportedUtxo ( Contents:UtxoContents , Warnings:List ) ) => extendUtxoWarnings ( checkOrderedUtxoMember ( Member:UtxoMember , Scope:UtxoScope , Contents:UtxoContents ) , Warnings:List ) [label(starstream_typecheck--utxo--warn_in_prior_members)]
   // KRS starstream-typecheck/src/utxo.rs: warned_constructor
   rule publishConstructorReport ( Name:String , Params:List , # bodyReport ( Body:CheckedBody , ListItem(First:BodyWarning) Rest:List ) ) => # reportedParts ( publishConstructor ( Name:String , Params:List , Body:CheckedBody ) , ListItem(# constructorWarnings ( Name:String , ListItem(First:BodyWarning) Rest:List )) ) [label(starstream_typecheck--utxo--warned_constructor)]
+  // KRS starstream-typecheck/src/utxo.rs: written_result
+  rule checkConstructor ( # sourceResourceFunction ( _:SourceIdentifier , Parameters:CheckedParameters , # resolvedAnnotation ( _:ValueType ) , _:BracedBlock ) , true , _:Map , _:Set ) => # rejectedUtxoParts ( #token("\"constructor-explicit-result\"","String")::String )
+    requires formalAnnotationsResolved ( Parameters:CheckedParameters ) [label(starstream_typecheck--utxo--written_result)]
   // KRS starstream-typecheck/src/validate.rs: after_unsupported_plan
   rule follow ( # unsupportedCheckedPlan , # validCheckedPlan ) => # unsupportedCheckedPlan [label(starstream_typecheck--validate--after_unsupported_plan)]
   // KRS starstream-typecheck/src/validate.rs: all_enum_bodies
@@ -7937,6 +8813,8 @@ module STARSTREAM-TYPECHECK
   rule validateTupleMembers ( # endProduct , _:Substitution ) => # validCheckedPlan [label(starstream_typecheck--validate--all_tuple_members_validated)]
   // KRS starstream-typecheck/src/validate.rs: all_variants_closed
   rule closedEnumVariants ( .List ) => true [label(starstream_typecheck--validate--all_variants_closed)]
+  // KRS starstream-typecheck/src/validate.rs: annotated_initializer
+  rule validate ( # planAnnotatedInitializer ( Value:Plan ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--annotated_initializer)]
   // KRS starstream-typecheck/src/validate.rs: argument_reference
   rule validate ( # planReference ( # parameterPlace ( _:Int ) , _:TypeRef , _:TypeRef ) , _:Substitution ) => # validCheckedPlan [label(starstream_typecheck--validate--argument_reference)]
   // KRS starstream-typecheck/src/validate.rs: artifact_form_not_yet_supported
@@ -7956,19 +8834,21 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: capture_after_unsupported
   rule follow ( # unsupportedCheckedPlan , # checkedPlanNeedsHandlerCapture ) => # checkedPlanNeedsHandlerCapture [label(starstream_typecheck--validate--capture_after_unsupported)]
   // KRS starstream-typecheck/src/validate.rs: captured_assignment
-  rule validate ( # planCapturedWrite ( _:Place , _:TypeRef , _:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( # checkedPlanNeedsHandlerCapture , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--captured_assignment)]
+  rule validate ( # planCapturedWrite ( # capturedPlace ( _:Place ) , _:TypeRef , _:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( # checkedPlanNeedsHandlerCapture , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--captured_assignment)]
   // KRS starstream-typecheck/src/validate.rs: checked_boolean
   rule validateMatch ( bool , Arms:ArmPlan , Types:Substitution ) => validateScalarArms ( Arms:ArmPlan , Types:Substitution , .Set , #token("2","Int")::Int ) [label(starstream_typecheck--validate--checked_boolean)]
   // KRS starstream-typecheck/src/validate.rs: checked_data_fields
   rule supportsDataFields ( .List , _:CompoundValueMode ) => true [label(starstream_typecheck--validate--checked_data_fields)]
   // KRS starstream-typecheck/src/validate.rs: checked_enum
-  rule validateMatch ( # enumShape ( _:List ) , Arms:ArmPlan , Types:Substitution ) => validateEnumArms ( Arms:ArmPlan , Types:Substitution ) [label(starstream_typecheck--validate--checked_enum)]
+  rule validateMatch ( # enumShape ( _:EnumRepresentation , _:List ) , Arms:ArmPlan , Types:Substitution ) => validateEnumArms ( Arms:ArmPlan , Types:Substitution ) [label(starstream_typecheck--validate--checked_enum)]
   // KRS starstream-typecheck/src/validate.rs: checked_integer_match
   rule validateMatch ( Width:IntegerType , Arms:ArmPlan , Types:Substitution ) => validateScalarArms ( Arms:ArmPlan , Types:Substitution , .Set , #token("0","Int")::Int ) [label(starstream_typecheck--validate--checked_integer_match)]
   // KRS starstream-typecheck/src/validate.rs: checked_pattern_shape
   rule validate ( # checkBindingType ( _:TypeRef , _:TypeRef , Rest:Plan ) , Types:Substitution ) => validate ( Rest:Plan , Types:Substitution ) [label(starstream_typecheck--validate--checked_pattern_shape)]
   // KRS starstream-typecheck/src/validate.rs: checked_scalar_capture
   rule validate ( # planReference ( # captureAt ( _:Int , _:Place ) , Actual:TypeRef , _:TypeRef ) , Types:Substitution ) => #if supportsScalar ( resolved ( Actual:TypeRef , Types:Substitution ) ) #then # validCheckedPlan #else # checkedPlanNeedsHandlerCapture #fi [label(starstream_typecheck--validate--checked_scalar_capture)]
+  // KRS starstream-typecheck/src/validate.rs: checked_scalar_place_read
+  rule validate ( # planReference ( # captureMutableAt ( _:Int , _:Place ) , Actual:TypeRef , _:TypeRef ) , Types:Substitution ) => #if supportsScalar ( resolved ( Actual:TypeRef , Types:Substitution ) ) #then # validCheckedPlan #else # checkedPlanNeedsHandlerCapture #fi [label(starstream_typecheck--validate--checked_scalar_place_read)]
   // KRS starstream-typecheck/src/validate.rs: checked_tuple
   rule validateMatch ( tupleType ( _:ValueTypes ) , Arms:ArmPlan , Types:Substitution ) => validateProductArms ( Arms:ArmPlan , Types:Substitution , ListItem(# patternRegion ( .Map )) ) [label(starstream_typecheck--validate--checked_tuple)]
   // KRS starstream-typecheck/src/validate.rs: checked_unit
@@ -7976,7 +8856,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: checked_variant
   rule validateVariantBinding ( # armVariant ( _:TypeRef , _:TypeRef , _:Int , _:List , Next:Plan , _:ArmPlan ) , Types:Substitution ) => validate ( Next:Plan , Types:Substitution ) [label(starstream_typecheck--validate--checked_variant)]
   // KRS starstream-typecheck/src/validate.rs: closed_enum
-  rule supportsDataValue ( # enumShape ( Variants:List ) , # closedDataEnums ) => closedEnumVariants ( Variants:List ) [label(starstream_typecheck--validate--closed_enum)]
+  rule supportsDataValue ( # enumShape ( _:EnumRepresentation , Variants:List ) , # closedDataEnums ) => closedEnumVariants ( Variants:List ) [label(starstream_typecheck--validate--closed_enum)]
   // KRS starstream-typecheck/src/validate.rs: closed_record_payload
   rule closedEnumPayload ( # recordVariantPayload ( Fields:List ) ) => supportsDataFields ( Fields:List , # closedDataEnums ) [label(starstream_typecheck--validate--closed_record_payload)]
   // KRS starstream-typecheck/src/validate.rs: closed_tuple_payload
@@ -8018,29 +8898,29 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: discarded_value
   rule validate ( # planDiscard ( Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) ) [label(starstream_typecheck--validate--discarded_value)]
   // KRS starstream-typecheck/src/validate.rs: disclosed_value
-  rule validate ( # planDisclosed ( _:Int , Value:Plan ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--disclosed_value)]
+  rule validate ( # planDisclosed ( _:Int , _:SourceOrigin , Value:Plan ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--disclosed_value)]
   // KRS starstream-typecheck/src/validate.rs: duplicate_scalar_literal
   rule validateScalarLiteral ( Value:Int , _:Plan , _:ArmPlan , _:Substitution , Seen:Set , _:Int ) => # invalidCheckedPlan ( #token("\"unreachable-pattern\"","String")::String )
     requires Value:Int in Seen:Set [label(starstream_typecheck--validate--duplicate_scalar_literal)]
   // KRS starstream-typecheck/src/validate.rs: earlier_static_error
-  rule follow ( # invalidCheckedPlan ( Reason:String ) , _:PlanValidity ) => # invalidCheckedPlan ( Reason:String ) [label(starstream_typecheck--validate--earlier_static_error)]
+  rule follow ( # invalidCheckedPlan ( Reason:CheckProblem ) , _:PlanValidity ) => # invalidCheckedPlan ( Reason:CheckProblem ) [label(starstream_typecheck--validate--earlier_static_error)]
   // KRS starstream-typecheck/src/validate.rs: empty_or_nonexhaustive_scalar
   rule validateScalarArms ( # endArms , _:Substitution , Seen:Set , Count:Int ) => # invalidCheckedPlan ( #token("\"non-exhaustive-match\"","String")::String )
     requires (Count:Int ==Int #token("0","Int")::Int) orElseBool (size(Seen:Set) =/=Int Count:Int) [label(starstream_typecheck--validate--empty_or_nonexhaustive_scalar)]
   // KRS starstream-typecheck/src/validate.rs: enum_default
   rule validateEnumArms ( # armCatchAll ( Body:Plan , # endArms ) , Types:Substitution ) => validate ( Body:Plan , Types:Substitution ) [label(starstream_typecheck--validate--enum_default)]
   // KRS starstream-typecheck/src/validate.rs: enum_result
-  rule supportsResult ( # enumShape ( _:List ) ) => true [label(starstream_typecheck--validate--enum_result)]
+  rule supportsResult ( # enumShape ( _:EnumRepresentation , _:List ) ) => true [label(starstream_typecheck--validate--enum_result)]
   // KRS starstream-typecheck/src/validate.rs: enum_value
-  rule supportsActivationValue ( # enumShape ( _:List ) , _:CompoundValueMode ) => true [label(starstream_typecheck--validate--enum_value)]
+  rule supportsActivationValue ( # enumShape ( _:EnumRepresentation , _:List ) , _:CompoundValueMode ) => true [label(starstream_typecheck--validate--enum_value)]
   // KRS starstream-typecheck/src/validate.rs: erased_utxo
   rule supportsActivationValue ( # anyUtxoType , _:CompoundValueMode ) => true [label(starstream_typecheck--validate--erased_utxo)]
   // KRS starstream-typecheck/src/validate.rs: erased_utxo_result
   rule supportsResult ( # anyUtxoType ) => true [label(starstream_typecheck--validate--erased_utxo_result)]
   // KRS starstream-typecheck/src/validate.rs: error_after_capture
-  rule follow ( # checkedPlanNeedsHandlerCapture , ( # invalidCheckedPlan ( _:String ) #as Invalid:PlanValidity ) ) => Invalid:PlanValidity [label(starstream_typecheck--validate--error_after_capture)]
+  rule follow ( # checkedPlanNeedsHandlerCapture , ( # invalidCheckedPlan ( _:CheckProblem ) #as Invalid:PlanValidity ) ) => Invalid:PlanValidity [label(starstream_typecheck--validate--error_after_capture)]
   // KRS starstream-typecheck/src/validate.rs: excluded_enum
-  rule supportsDataValue ( # enumShape ( _:List ) , # excludeDataEnums ) => false [label(starstream_typecheck--validate--excluded_enum)]
+  rule supportsDataValue ( # enumShape ( _:EnumRepresentation , _:List ) , # excludeDataEnums ) => false [label(starstream_typecheck--validate--excluded_enum)]
   // KRS starstream-typecheck/src/validate.rs: exhausted_product
   rule validateProductArms ( # endArms , _:Substitution , .List ) => # validCheckedPlan [label(starstream_typecheck--validate--exhausted_product)]
   // KRS starstream-typecheck/src/validate.rs: exhausted_scalar
@@ -8059,7 +8939,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: handler_tail_value
   rule validate ( # planHandlerTail ( _:ValueType , Value:Plan ) , Types:Substitution ) => validateCallBoundary ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--handler_tail_value)]
   // KRS starstream-typecheck/src/validate.rs: immutable_local_enum
-  rule supportsDataValue ( # enumShape ( _:List ) , # immutableLocalAggregate ) => true [label(starstream_typecheck--validate--immutable_local_enum)]
+  rule supportsDataValue ( # enumShape ( _:EnumRepresentation , _:List ) , # immutableLocalAggregate ) => true [label(starstream_typecheck--validate--immutable_local_enum)]
   // KRS starstream-typecheck/src/validate.rs: inferred_branch_value
   rule validate ( # planInferredBranchTail ( _:TypeRef , Value:Plan ) , Types:Substitution ) => validateCallBoundary ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--inferred_branch_value)]
   // KRS starstream-typecheck/src/validate.rs: integer_literal
@@ -8067,7 +8947,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: integer_pattern
   rule scalarPatternKey ( # planNumber ( Value:Int , _:TypeRef ) ) => Value:Int [label(starstream_typecheck--validate--integer_pattern)]
   // KRS starstream-typecheck/src/validate.rs: invalid_plan
-  rule validate ( # planError ( Reason:String ) , _:Substitution ) => # invalidCheckedPlan ( Reason:String ) [label(starstream_typecheck--validate--invalid_plan)]
+  rule validate ( # planError ( Reason:CheckProblem ) , _:Substitution ) => # invalidCheckedPlan ( Reason:CheckProblem ) [label(starstream_typecheck--validate--invalid_plan)]
   // KRS starstream-typecheck/src/validate.rs: invalid_variant
   rule validateVariantBinding ( # invalidMatchArm ( Reason:String ) , _:Substitution ) => # invalidCheckedPlan ( Reason:String ) [label(starstream_typecheck--validate--invalid_variant)]
   // KRS starstream-typecheck/src/validate.rs: joined_control_result
@@ -8077,7 +8957,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: known_scalar
   rule supportsScalar ( Ty:PrimitiveType ) => true [label(starstream_typecheck--validate--known_scalar)]
   // KRS starstream-typecheck/src/validate.rs: later_static_error
-  rule follow ( # unsupportedCheckedPlan , # invalidCheckedPlan ( Reason:String ) ) => # invalidCheckedPlan ( Reason:String ) [label(starstream_typecheck--validate--later_static_error)]
+  rule follow ( # unsupportedCheckedPlan , # invalidCheckedPlan ( Reason:CheckProblem ) ) => # invalidCheckedPlan ( Reason:CheckProblem ) [label(starstream_typecheck--validate--later_static_error)]
   // KRS starstream-typecheck/src/validate.rs: literal_in_width
   rule validateLiteral ( Value:Int , Width:IntegerType ) => #if ((Value:Int >=Int minimum ( Width:IntegerType )) andThenBool (Value:Int <Int (minimum ( Width:IntegerType ) +Int modulus ( Width:IntegerType )))) #then # validCheckedPlan #else # invalidCheckedPlan ( #token("\"literal-out-of-range\"","String")::String ) #fi [label(starstream_typecheck--validate--literal_in_width)]
   // KRS starstream-typecheck/src/validate.rs: literal_let_else
@@ -8089,6 +8969,8 @@ module STARSTREAM-TYPECHECK
     requires supportedLocalBinding ( Ty:TypeRef , Types:Substitution , Mutable:Bool ) [label(starstream_typecheck--validate--local_binding)]
   // KRS starstream-typecheck/src/validate.rs: local_reference
   rule validate ( # planReference ( # localPlace ( _:Int ) , Actual:TypeRef , _:TypeRef ) , Types:Substitution ) => #if supportsLocal ( resolved ( Actual:TypeRef , Types:Substitution ) ) #then # validCheckedPlan #else # unsupportedCheckedPlan #fi [label(starstream_typecheck--validate--local_reference)]
+  // KRS starstream-typecheck/src/validate.rs: located_argument
+  rule validate ( # plannedLocatedArgument ( Value:Plan , _:CallTarget , _:Int , _:SourceOrigin ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--located_argument)]
   // KRS starstream-typecheck/src/validate.rs: match_arms
   rule validate ( # planMatch ( _:Int , Ty:TypeRef , Subject:Plan , Arms:ArmPlan ) , Types:Substitution ) => follow ( validateCallBoundary ( Subject:Plan , Types:Substitution ) , validateMatch ( resolved ( Ty:TypeRef , Types:Substitution ) , Arms:ArmPlan , Types:Substitution ) ) [label(starstream_typecheck--validate--match_arms)]
   // KRS starstream-typecheck/src/validate.rs: missing_product_cells
@@ -8104,7 +8986,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: negated_boolean
   rule validate ( # planBooleanNot ( Value:Plan , _:TypeRef ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--negated_boolean)]
   // KRS starstream-typecheck/src/validate.rs: negation_in_width
-  rule validateNegation ( Value:Plan , Width:IntegerType , Types:Substitution ) => validateSigned ( Value:Plan , Width:IntegerType , minimum ( Width:IntegerType ) <Int #token("0","Int")::Int , Types:Substitution ) [label(starstream_typecheck--validate--negation_in_width)]
+  rule validateNegation ( Value:Plan , Width:IntegerType , Types:Substitution , Origin:SourceOrigin ) => validateSigned ( Value:Plan , Width:IntegerType , minimum ( Width:IntegerType ) <Int #token("0","Int")::Int , Types:Substitution , Origin:SourceOrigin ) [label(starstream_typecheck--validate--negation_in_width)]
   // KRS starstream-typecheck/src/validate.rs: new_scalar_literal
   rule validateScalarLiteral ( Value:Int , Body:Plan , Rest:ArmPlan , Types:Substitution , Seen:Set , Count:Int ) => follow ( validate ( Body:Plan , Types:Substitution ) , validateScalarArms ( Rest:ArmPlan , Types:Substitution , Seen:Set |Set SetItem(Value:Int) , Count:Int ) )
     requires notBool Value:Int in Seen:Set [label(starstream_typecheck--validate--new_scalar_literal)]
@@ -8120,7 +9002,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: nominal_abi_result
   rule supportsResult ( # abiValueType ( _:DeclarationId ) ) => true [label(starstream_typecheck--validate--nominal_abi_result)]
   // KRS starstream-typecheck/src/validate.rs: open_enum
-  rule supportsDataValue ( # enumShape ( _:List ) , # openDataEnums ) => true [label(starstream_typecheck--validate--open_enum)]
+  rule supportsDataValue ( # enumShape ( _:EnumRepresentation , _:List ) , # openDataEnums ) => true [label(starstream_typecheck--validate--open_enum)]
   // KRS starstream-typecheck/src/validate.rs: optional_branch
   rule validate ( # planBranchWithoutElse ( Condition:Plan , Yes:Plan , Fallback:Plan ) , Types:Substitution ) => follow ( validate ( Condition:Plan , Types:Substitution ) , follow ( validate ( Yes:Plan , Types:Substitution ) , validate ( Fallback:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--optional_branch)]
   // KRS starstream-typecheck/src/validate.rs: ordinary_value
@@ -8146,7 +9028,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: record_fields
   rule validate ( # plannedRecord ( Fields:List , _:ValueType , _:TypeRef ) , Types:Substitution ) => validateArguments ( Fields:List , #token("0","Int")::Int , Types:Substitution ) [label(starstream_typecheck--validate--record_fields)]
   // KRS starstream-typecheck/src/validate.rs: record_result
-  rule supportsResult ( # recordShape ( Fields:List ) ) => supportsDataFields ( Fields:List , # excludeDataEnums ) [label(starstream_typecheck--validate--record_result)]
+  rule supportsResult ( # recordShape ( Fields:List ) ) => supportsDataFields ( Fields:List , # closedDataEnums ) [label(starstream_typecheck--validate--record_result)]
   // KRS starstream-typecheck/src/validate.rs: redundant_product_arm
   rule validateProductCoverage ( # patternRemaining ( false , _:List ) , _:Plan , _:ArmPlan , _:Substitution ) => # invalidCheckedPlan ( #token("\"unreachable-pattern\"","String")::String ) [label(starstream_typecheck--validate--redundant_product_arm)]
   // KRS starstream-typecheck/src/validate.rs: resolved_case
@@ -8163,6 +9045,8 @@ module STARSTREAM-TYPECHECK
   rule validate ( # plannedResourceCoercion ( Value:Plan , _:TypeRef , _:ValueType ) , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--resource_coercion)]
   // KRS starstream-typecheck/src/validate.rs: return_value
   rule validate ( # planReturn ( _:ValueType , Value:Plan ) , Types:Substitution ) => validateCallBoundary ( Value:Plan , Types:Substitution ) [label(starstream_typecheck--validate--return_value)]
+  // KRS starstream-typecheck/src/validate.rs: scalar_captured_assignment
+  rule validate ( # planCapturedWrite ( # captureMutableAt ( _:Int , _:Place ) , _:TypeRef , Expected:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( #if supportsScalar ( resolved ( Expected:TypeRef , Types:Substitution ) ) #then # validCheckedPlan #else # checkedPlanNeedsHandlerCapture #fi , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--scalar_captured_assignment)]
   // KRS starstream-typecheck/src/validate.rs: scalar_catch_all
   rule validateScalarArms ( # armCatchAll ( Body:Plan , Rest:ArmPlan ) , Types:Substitution , Seen:Set , Count:Int ) => validateCatchAll ( (Count:Int ==Int #token("0","Int")::Int) orElseBool (size(Seen:Set) =/=Int Count:Int) , Body:Plan , Rest:ArmPlan , Types:Substitution ) [label(starstream_typecheck--validate--scalar_catch_all)]
   // KRS starstream-typecheck/src/validate.rs: scalar_literal_arm
@@ -8177,11 +9061,11 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: scoped_value
   rule validate ( # plannedBlockValue ( Body:Plan , _:TypeRef ) , Types:Substitution ) => validate ( Body:Plan , Types:Substitution ) [label(starstream_typecheck--validate--scoped_value)]
   // KRS starstream-typecheck/src/validate.rs: signed_expression
-  rule validateSigned ( Value:Plan , _:IntegerType , _:Bool , Types:Substitution ) => validate ( Value:Plan , Types:Substitution ) [owise, label(starstream_typecheck--validate--signed_expression)]
+  rule validateSigned ( Value:Plan , _:IntegerType , _:Bool , Types:Substitution , _:SourceOrigin ) => validate ( Value:Plan , Types:Substitution ) [owise, label(starstream_typecheck--validate--signed_expression)]
   // KRS starstream-typecheck/src/validate.rs: signed_literal
-  rule validateSigned ( # planNumber ( Value:Int , _:TypeRef ) , Width:IntegerType , true , _:Substitution ) => validateLiteral ( #token("0","Int")::Int -Int Value:Int , Width:IntegerType ) [label(starstream_typecheck--validate--signed_literal)]
+  rule validateSigned ( # planNumber ( Value:Int , _:TypeRef ) , Width:IntegerType , true , _:Substitution , _:SourceOrigin ) => validateLiteral ( #token("0","Int")::Int -Int Value:Int , Width:IntegerType ) [label(starstream_typecheck--validate--signed_literal)]
   // KRS starstream-typecheck/src/validate.rs: signed_value
-  rule validate ( # planNegate ( Ty:TypeRef , _:TypeRef , Value:Plan ) , Types:Substitution ) => validateNegation ( Value:Plan , resolved ( Ty:TypeRef , Types:Substitution ) , Types:Substitution ) [label(starstream_typecheck--validate--signed_value)]
+  rule validate ( # planNegate ( Ty:TypeRef , _:TypeRef , Value:Plan , Origin:SourceOrigin ) , Types:Substitution ) => validateNegation ( Value:Plan , resolved ( Ty:TypeRef , Types:Substitution ) , Types:Substitution , Origin:SourceOrigin ) [label(starstream_typecheck--validate--signed_value)]
   // KRS starstream-typecheck/src/validate.rs: storage_assignment
   rule validate ( # planStorageWrite ( _:String , _:TypeRef , _:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validate ( Value:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) ) [label(starstream_typecheck--validate--storage_assignment)]
   // KRS starstream-typecheck/src/validate.rs: stored_value_reference
@@ -8209,7 +9093,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: tuple_members
   rule validate ( # planTuple ( Members:ProductPlan , _:TypeRef ) , Types:Substitution ) => validateTupleMembers ( Members:ProductPlan , Types:Substitution ) [label(starstream_typecheck--validate--tuple_members)]
   // KRS starstream-typecheck/src/validate.rs: tuple_result
-  rule supportsResult ( tupleType ( Members:ValueTypes ) ) => supportsDataTuple ( Members:ValueTypes , # excludeDataEnums ) [label(starstream_typecheck--validate--tuple_result)]
+  rule supportsResult ( tupleType ( Members:ValueTypes ) ) => supportsDataTuple ( Members:ValueTypes , # closedDataEnums ) [label(starstream_typecheck--validate--tuple_result)]
   // KRS starstream-typecheck/src/validate.rs: unit_literal
   rule validate ( # planUnit ( _:TypeRef ) , _:Substitution ) => # validCheckedPlan [label(starstream_typecheck--validate--unit_literal)]
   // KRS starstream-typecheck/src/validate.rs: unit_local
@@ -8228,7 +9112,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: unresolved_backend_capture
   rule validate ( # planReference ( # capturedPlace ( _:Place ) , _:TypeRef , _:TypeRef ) , _:Substitution ) => # checkedPlanNeedsHandlerCapture [label(starstream_typecheck--validate--unresolved_backend_capture)]
   // KRS starstream-typecheck/src/validate.rs: unsigned_negation
-  rule validateSigned ( _:Plan , _:IntegerType , false , _:Substitution ) => # invalidCheckedPlan ( #token("\"unsigned-negation\"","String")::String ) [label(starstream_typecheck--validate--unsigned_negation)]
+  rule validateSigned ( _:Plan , _:IntegerType , false , _:Substitution , Origin:SourceOrigin ) => # invalidCheckedPlan ( attributeProblem ( #token("\"unsigned-negation\"","String")::String , Origin:SourceOrigin ) ) [label(starstream_typecheck--validate--unsigned_negation)]
   // KRS starstream-typecheck/src/validate.rs: unsupported_product_arm
   rule validateProductArms ( _:ArmPlan , _:Substitution , _:List ) => # unsupportedCheckedPlan [owise, label(starstream_typecheck--validate--unsupported_product_arm)]
   // KRS starstream-typecheck/src/validate.rs: unsupported_scalar_arm
@@ -8253,25 +9137,25 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: yield_continuation
   rule validate ( # planYield ( _:List , Rest:Plan ) , Types:Substitution ) => validate ( Rest:Plan , Types:Substitution ) [label(starstream_typecheck--validate--yield_continuation)]
   // KRS starstream-typecheck/src/variants.rs: all_named_fields
-  rule assembleVariantArm ( # variantBoundFields ( Pending:Map , _:Set , Bindings:List , Scope:Scope ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( # positionalVariantBindings ( Bindings:List , Scope:Scope ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan )
+  rule assembleVariantArm ( # variantBoundFields ( Pending:Map , _:Set , Bindings:List , Scope:Scope , Context:ProductPatternContext ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( # positionalVariantBindings ( Bindings:List , Scope:Scope , Context:ProductPatternContext ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan )
     requires size(Pending:Map) ==Int #token("0","Int")::Int [label(starstream_typecheck--variants--all_named_fields)]
   // KRS starstream-typecheck/src/variants.rs: all_tuple_fields
-  rule bindTupleVariantFields ( .List , # endTypeMembers , _:Int , _:Int , ( # positionalVariantBindings ( _:List , _:Scope ) #as State:VariantBindings ) ) => State:VariantBindings [label(starstream_typecheck--variants--all_tuple_fields)]
+  rule bindTupleVariantFields ( .List , # endTypeMembers , _:Int , _:Int , ( # positionalVariantBindings ( _:List , _:Scope , _:ProductPatternContext ) #as State:VariantBindings ) ) => State:VariantBindings [label(starstream_typecheck--variants--all_tuple_fields)]
   // KRS starstream-typecheck/src/variants.rs: bind_explicit_pattern
-  rule bindField ( Name:SourceIdentifier : Pattern:BindingPattern , ( # variantBoundFields ( _:Map , _:Set , _:List , _:Scope ) #as State:VariantBindings ) ) => bindLabeledField ( identifierText ( Name:SourceIdentifier ) , Pattern:BindingPattern , State:VariantBindings ) [label(starstream_typecheck--variants--bind_explicit_pattern)]
+  rule bindField ( Name:SourceIdentifier : Pattern:BindingPattern , ( # variantBoundFields ( _:Map , _:Set , _:List , _:Scope , _:ProductPatternContext ) #as State:VariantBindings ) ) => bindLabeledField ( identifierText ( Name:SourceIdentifier ) , Pattern:BindingPattern , State:VariantBindings ) [label(starstream_typecheck--variants--bind_explicit_pattern)]
   // KRS starstream-typecheck/src/variants.rs: bind_nested_payload
-  rule bindVariantField ( Pattern:StructuredBindingPattern , Ty:TypeRef , Field:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) ) ) => bindNestedPayload ( Pattern:StructuredBindingPattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , # scope ( Visible:Map , Declared:Set ) , Visible:Map ) [label(starstream_typecheck--variants--bind_nested_payload)]
+  rule bindVariantField ( Pattern:StructuredBindingPattern , Ty:TypeRef , Field:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) , Context:ProductPatternContext ) ) => bindNestedPayload ( Pattern:StructuredBindingPattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , # scope ( Visible:Map , Declared:Set ) , Visible:Map , Context:ProductPatternContext ) [label(starstream_typecheck--variants--bind_nested_payload)]
   // KRS starstream-typecheck/src/variants.rs: bind_nested_unit
-  rule bindVariantField ( Name:QualifiedName , Ty:TypeRef , Field:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) ) ) => bindNestedVariant ( selectVariant ( Name:QualifiedName , Visible:Map ) , # unitNestedPattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , # scope ( Visible:Map , Declared:Set ) ) [label(starstream_typecheck--variants--bind_nested_unit)]
+  rule bindVariantField ( Name:QualifiedName , Ty:TypeRef , Field:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) , Context:ProductPatternContext ) ) => bindNestedVariant ( selectVariant ( Name:QualifiedName , Visible:Map ) , # unitNestedPattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , # scope ( Visible:Map , Declared:Set ) , Context:ProductPatternContext ) [label(starstream_typecheck--variants--bind_nested_unit)]
   // KRS starstream-typecheck/src/variants.rs: bind_shorthand
-  rule bindField ( Name:SourceIdentifier , ( # variantBoundFields ( _:Map , _:Set , _:List , _:Scope ) #as State:VariantBindings ) ) => bindLabeledField ( identifierText ( Name:SourceIdentifier ) , Name:SourceIdentifier , State:VariantBindings ) [label(starstream_typecheck--variants--bind_shorthand)]
+  rule bindField ( Name:SourceIdentifier , ( # variantBoundFields ( _:Map , _:Set , _:List , _:Scope , _:ProductPatternContext ) #as State:VariantBindings ) ) => bindLabeledField ( identifierText ( Name:SourceIdentifier ) , Name:SourceIdentifier , State:VariantBindings ) [label(starstream_typecheck--variants--bind_shorthand)]
   // KRS starstream-typecheck/src/variants.rs: bind_variant_field_name
-  rule bindVariantField ( Name:SourceIdentifier , Ty:TypeRef , Index:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) ) ) => # positionalVariantBindings ( Bindings:List ListItem(# plannedVariantField ( Index:Int , Slot:Int , Ty:TypeRef )) , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , Declared:Set |Set SetItem(identifierText ( Name:SourceIdentifier )) ) )
+  rule bindVariantField ( Name:SourceIdentifier , Ty:TypeRef , Index:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , # scope ( Visible:Map , Declared:Set ) , Context:ProductPatternContext ) ) => # positionalVariantBindings ( Bindings:List ListItem(# plannedVariantField ( Index:Int , Slot:Int , Ty:TypeRef )) , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( localPlace ( patternPublic ( Context:ProductPatternContext ) , Slot:Int ) , Ty:TypeRef , patternMutable ( Context:ProductPatternContext ) ) ] , Declared:Set |Set SetItem(identifierText ( Name:SourceIdentifier )) ) , Context:ProductPatternContext )
     requires (identifierText ( Name:SourceIdentifier ) =/=String #token("\"_\"","String")::String) andThenBool (notBool identifierText ( Name:SourceIdentifier ) in Declared:Set) [label(starstream_typecheck--variants--bind_variant_field_name)]
   // KRS starstream-typecheck/src/variants.rs: bound_nested_fields
-  rule finishNestedFields ( # positionalVariantBindings ( Children:List , Scope:Scope ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List ) => # positionalVariantBindings ( Bindings:List ListItem(# plannedNestedVariantField ( Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Children:List )) , Scope:Scope ) [label(starstream_typecheck--variants--bound_nested_fields)]
+  rule finishNestedFields ( # positionalVariantBindings ( Children:List , Scope:Scope , Context:ProductPatternContext ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List ) => # positionalVariantBindings ( Bindings:List ListItem(# plannedNestedVariantField ( Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Children:List )) , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--bound_nested_fields)]
   // KRS starstream-typecheck/src/variants.rs: consumed_field
-  rule continueRecordPattern ( Pending:Map , Seen:Set , # positionalVariantBindings ( Bindings:List , Scope:Scope ) ) => # variantBoundFields ( Pending:Map , Seen:Set , Bindings:List , Scope:Scope ) [label(starstream_typecheck--variants--consumed_field)]
+  rule continueRecordPattern ( Pending:Map , Seen:Set , # positionalVariantBindings ( Bindings:List , Scope:Scope , Context:ProductPatternContext ) ) => # variantBoundFields ( Pending:Map , Seen:Set , Bindings:List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--consumed_field)]
   // KRS starstream-typecheck/src/variants.rs: earlier_field_error
   rule bindField ( _:PatternField , # variantFieldError ( Reason:String ) ) => # variantFieldError ( Reason:String ) [label(starstream_typecheck--variants--earlier_field_error)]
   // KRS starstream-typecheck/src/variants.rs: earlier_unsupported_field
@@ -8286,7 +9170,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: field_slot
   rule addVariantFieldSlot ( # recordField ( Name:String , Ty:ValueType ) , Index:Int , Slot:Int , Rest:Map ) => Rest:Map [ Name:String <- # plannedVariantField ( Index:Int , Slot:Int , # fixed ( Ty:ValueType ) ) ] [label(starstream_typecheck--variants--field_slot)]
   // KRS starstream-typecheck/src/variants.rs: find_enum_variant
-  rule variantOfType ( # bound ( # typePlace , # fixed ( ( # enumShape ( Variants:List ) #as Ty:ValueType ) ) , _:Bool ) , Name:String ) => findVariant ( Variants:List , #token("0","Int")::Int , Name:String , Ty:ValueType ) [label(starstream_typecheck--variants--find_enum_variant)]
+  rule variantOfType ( # bound ( # typePlace , # fixed ( ( # enumShape ( _:EnumRepresentation , Variants:List ) #as Ty:ValueType ) ) , _:Bool ) , Name:String ) => findVariant ( Variants:List , #token("0","Int")::Int , Name:String , Ty:ValueType ) [label(starstream_typecheck--variants--find_enum_variant)]
+  // KRS starstream-typecheck/src/variants.rs: first_class_constructor_required
+  rule planBareTupleConstructor ( _:TypeRef ) => # planUnsupported [owise, label(starstream_typecheck--variants--first_class_constructor_required)]
   // KRS starstream-typecheck/src/variants.rs: ignore_variant_field
   rule bindVariantField ( Name:SourceIdentifier , _:TypeRef , _:Int , _:Int , State:VariantBindings ) => State:VariantBindings
     requires identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String [label(starstream_typecheck--variants--ignore_variant_field)]
@@ -8295,33 +9181,33 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: invalid_record_payload
   rule tagNamedVariant ( Plan:Plan , _:Int , _:ValueType ) => Plan:Plan [owise, label(starstream_typecheck--variants--invalid_record_payload)]
   // KRS starstream-typecheck/src/variants.rs: known_label
-  rule bindLabeledField ( Label:String , Pattern:BindingPattern , ( # variantBoundFields ( Pending:Map , Seen:Set , _:List , _:Scope ) #as State:VariantBindings ) ) => consumeLabeledField ( {Pending:Map [ Label:String ]}:>PlannedVariantBinding , Label:String , Pattern:BindingPattern , State:VariantBindings )
+  rule bindLabeledField ( Label:String , Pattern:BindingPattern , ( # variantBoundFields ( Pending:Map , Seen:Set , _:List , _:Scope , _:ProductPatternContext ) #as State:VariantBindings ) ) => consumeLabeledField ( {Pending:Map [ Label:String ]}:>PlannedVariantBinding , Label:String , Pattern:BindingPattern , State:VariantBindings )
     requires (notBool Label:String in Seen:Set) andThenBool Label:String in_keys(Pending:Map) [label(starstream_typecheck--variants--known_label)]
   // KRS starstream-typecheck/src/variants.rs: last_binding
   rule bindFields ( Field:PatternField , State:VariantBindings ) => bindField ( Field:PatternField , State:VariantBindings ) [label(starstream_typecheck--variants--last_binding)]
   // KRS starstream-typecheck/src/variants.rs: last_tuple_field
   rule tuplePatternFields ( Field:BindingPattern ) => ListItem(Field:BindingPattern) [label(starstream_typecheck--variants--last_tuple_field)]
   // KRS starstream-typecheck/src/variants.rs: match_nested_enum
-  rule bindNestedVariant ( # knownVariant ( Tag:Int , Payload:VariantPayload , Actual:ValueType ) , Pattern:NestedPattern , # fixed ( ( # enumShape ( Variants:List ) #as Expected:ValueType ) ) , Field:Int , Slot:Int , Bindings:List , Scope:Scope ) => finishNestedFields ( bindNestedFields ( Pattern:NestedPattern , Payload:VariantPayload , Slot:Int , Scope:Scope ) , Field:Int , # fixed ( Expected:ValueType ) , Tag:Int , size(Variants:List) , Bindings:List )
-    requires Actual:ValueType ==K Expected:ValueType [label(starstream_typecheck--variants--match_nested_enum)]
+  rule bindNestedVariant ( # knownVariant ( Tag:Int , Payload:VariantPayload , Actual:ValueType ) , Pattern:NestedPattern , # fixed ( ( # enumShape ( _:EnumRepresentation , Variants:List ) #as Expected:ValueType ) ) , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) => finishNestedFields ( bindNestedFields ( Pattern:NestedPattern , Payload:VariantPayload , Slot:Int , Scope:Scope , Context:ProductPatternContext ) , Field:Int , # fixed ( Expected:ValueType ) , Tag:Int , size(Variants:List) , Bindings:List )
+    requires structuralType ( Actual:ValueType ) ==K structuralType ( Expected:ValueType ) [label(starstream_typecheck--variants--match_nested_enum)]
   // KRS starstream-typecheck/src/variants.rs: matched_field
-  rule consumeLabeledField ( # plannedVariantField ( Index:Int , Slot:Int , Ty:TypeRef ) , Label:String , Pattern:BindingPattern , # variantBoundFields ( Pending:Map , Seen:Set , Bindings:List , Scope:Scope ) ) => continueRecordPattern ( Pending:Map [ Label:String <- undef ] , Seen:Set |Set SetItem(Label:String) , bindVariantField ( Pattern:BindingPattern , Ty:TypeRef , Index:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , Scope:Scope ) ) ) [label(starstream_typecheck--variants--matched_field)]
+  rule consumeLabeledField ( # plannedVariantField ( Index:Int , Slot:Int , Ty:TypeRef ) , Label:String , Pattern:BindingPattern , # variantBoundFields ( Pending:Map , Seen:Set , Bindings:List , Scope:Scope , Context:ProductPatternContext ) ) => continueRecordPattern ( Pending:Map [ Label:String <- undef ] , Seen:Set |Set SetItem(Label:String) , bindVariantField ( Pattern:BindingPattern , Ty:TypeRef , Index:Int , Slot:Int , # positionalVariantBindings ( Bindings:List , Scope:Scope , Context:ProductPatternContext ) ) ) [label(starstream_typecheck--variants--matched_field)]
   // KRS starstream-typecheck/src/variants.rs: missing_local_variant_namespace
   rule selectVariant ( Owner:SourceIdentifier :: Name:SourceIdentifier , Scope:Map ) => # missingVariantNamespace ( identifierText ( Owner:SourceIdentifier ) )
     requires (notBool # typeName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Scope:Map)) andThenBool (notBool # namespaceName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Scope:Map)) [label(starstream_typecheck--variants--missing_local_variant_namespace)]
   // KRS starstream-typecheck/src/variants.rs: missing_named_field
-  rule assembleVariantArm ( # variantBoundFields ( Pending:Map , _:Set , _:List , _:Scope ) , _:Int , _:TypeRef , _:Body , _:TypeRef , _:BodyDestination , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"missing-record-field\"","String")::String )
+  rule assembleVariantArm ( # variantBoundFields ( Pending:Map , _:Set , _:List , _:Scope , _:ProductPatternContext ) , _:Int , _:TypeRef , _:Body , _:TypeRef , _:BodyDestination , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"missing-record-field\"","String")::String )
     requires size(Pending:Map) >Int #token("0","Int")::Int [label(starstream_typecheck--variants--missing_named_field)]
   // KRS starstream-typecheck/src/variants.rs: missing_prelude_call
   rule planPreludeVariantCall ( _:VariantSelection , _:Arguments , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"unbound-name\"","String")::String ) [owise, label(starstream_typecheck--variants--missing_prelude_call)]
   // KRS starstream-typecheck/src/variants.rs: missing_record_namespace
   rule planNamedVariant ( # missingVariantNamespace ( Name:String ) , _:Initializers , _:TypeRef , _:ValueScope , _:Int ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--variants--missing_record_namespace)]
   // KRS starstream-typecheck/src/variants.rs: missing_record_pattern_namespace
-  rule planNamedVariantArm ( # missingVariantNamespace ( _:String ) , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Map , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--missing_record_pattern_namespace)]
+  rule planNamedVariantArm ( # missingVariantNamespace ( _:String ) , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--missing_record_pattern_namespace)]
   // KRS starstream-typecheck/src/variants.rs: missing_tuple_constructor
-  rule planTupleVariantArm ( # unknownVariant , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--missing_tuple_constructor)]
+  rule planTupleVariantArm ( # unknownVariant , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--missing_tuple_constructor)]
   // KRS starstream-typecheck/src/variants.rs: missing_tuple_pattern_namespace
-  rule planTupleVariantArm ( # missingVariantNamespace ( _:String ) , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--missing_tuple_pattern_namespace)]
+  rule planTupleVariantArm ( # missingVariantNamespace ( _:String ) , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--missing_tuple_pattern_namespace)]
   // KRS starstream-typecheck/src/variants.rs: missing_unit_namespace
   rule planUnitVariant ( # missingVariantNamespace ( Name:String ) , _:TypeRef , _:Int ) => # plannedUnknownNamespace ( Name:String ) [label(starstream_typecheck--variants--missing_unit_namespace)]
   // KRS starstream-typecheck/src/variants.rs: missing_unit_pattern_namespace
@@ -8332,31 +9218,29 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: more_tuple_fields
   rule tuplePatternFields ( Field:BindingPattern , Rest:PatternArguments ) => ListItem(Field:BindingPattern) tuplePatternFields ( Rest:PatternArguments ) [label(starstream_typecheck--variants--more_tuple_fields)]
   // KRS starstream-typecheck/src/variants.rs: named_arm
-  rule planNamedVariantArm ( # knownVariant ( Index:Int , # recordVariantPayload ( Fields:List ) , Ty:ValueType ) , Pattern:StructuredBindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindRecordPattern ( Pattern:StructuredBindingPattern , # variantBoundFields ( variantFieldSlots ( Fields:List , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) ) , .Set , .List , # scope ( Visible:Map , .Set ) ) ) , Index:Int , # fixed ( Ty:ValueType ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--named_arm)]
+  rule planNamedVariantArm ( # knownVariant ( Index:Int , # recordVariantPayload ( Fields:List ) , Ty:ValueType ) , Pattern:StructuredBindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindRecordPattern ( Pattern:StructuredBindingPattern , # variantBoundFields ( variantFieldSlots ( Fields:List , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) ) , .Set , .List , Scope:Scope , Context:ProductPatternContext ) ) , Index:Int , # fixed ( Ty:ValueType ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--named_arm)]
   // KRS starstream-typecheck/src/variants.rs: named_value
   rule planNamedVariant ( # knownVariant ( Index:Int , # recordVariantPayload ( Fields:List ) , Ty:ValueType ) , Source:Initializers , Expected:TypeRef , Scope:ValueScope , Id:Int ) => tagNamedVariant ( constructRecord ( Fields:List , readInitializers ( Source:Initializers , fieldTypes ( Fields:List , #token("0","Int")::Int ) , # recordInitializers ( .Map ) ) , Expected:TypeRef , Scope:ValueScope , Id:Int ) , Index:Int , Ty:ValueType ) [label(starstream_typecheck--variants--named_value)]
   // KRS starstream-typecheck/src/variants.rs: nested_empty_record
-  rule bindNestedPayload ( Name:ScopedName { } , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # recordNestedPattern ( Name:ScopedName { } ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope ) [label(starstream_typecheck--variants--nested_empty_record)]
+  rule bindNestedPayload ( Name:ScopedName { } , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map , Context:ProductPatternContext ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # recordNestedPattern ( Name:ScopedName { } ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--nested_empty_record)]
   // KRS starstream-typecheck/src/variants.rs: nested_empty_tuple
-  rule bindNestedPayload ( Name:ScopedName ( ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # tupleNestedPattern ( .List ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope ) [label(starstream_typecheck--variants--nested_empty_tuple)]
-  // KRS starstream-typecheck/src/variants.rs: nested_field
-  rule hasNestedField ( ListItem(# plannedNestedVariantField ( _:Int , _:TypeRef , _:Int , _:Int , _:List )) _Rest:List ) => true [label(starstream_typecheck--variants--nested_field)]
+  rule bindNestedPayload ( Name:ScopedName ( ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map , Context:ProductPatternContext ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # tupleNestedPattern ( .List ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--nested_empty_tuple)]
   // KRS starstream-typecheck/src/variants.rs: nested_field_error
   rule finishNestedFields ( # variantFieldError ( Reason:String ) , _:Int , _:TypeRef , _:Int , _:Int , _:List ) => # variantFieldError ( Reason:String ) [label(starstream_typecheck--variants--nested_field_error)]
   // KRS starstream-typecheck/src/variants.rs: nested_named_fields
-  rule finishNestedFields ( # variantBoundFields ( Pending:Map , _:Set , Children:List , Scope:Scope ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List ) => finishNestedFields ( # positionalVariantBindings ( Children:List , Scope:Scope ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List )
+  rule finishNestedFields ( # variantBoundFields ( Pending:Map , _:Set , Children:List , Scope:Scope , Context:ProductPatternContext ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List ) => finishNestedFields ( # positionalVariantBindings ( Children:List , Scope:Scope , Context:ProductPatternContext ) , Field:Int , Ty:TypeRef , Tag:Int , Count:Int , Bindings:List )
     requires size(Pending:Map) ==Int #token("0","Int")::Int [label(starstream_typecheck--variants--nested_named_fields)]
   // KRS starstream-typecheck/src/variants.rs: nested_record
-  rule bindNestedPayload ( Name:ScopedName { Fields:PatternFields } , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # recordNestedPattern ( Name:ScopedName { Fields:PatternFields } ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope ) [label(starstream_typecheck--variants--nested_record)]
+  rule bindNestedPayload ( Name:ScopedName { Fields:PatternFields } , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map , Context:ProductPatternContext ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # recordNestedPattern ( Name:ScopedName { Fields:PatternFields } ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--nested_record)]
   // KRS starstream-typecheck/src/variants.rs: nested_record_fields
-  rule bindNestedFields ( # recordNestedPattern ( Fields:StructuredBindingPattern ) , # recordVariantPayload ( Members:List ) , Slot:Int , Scope:Scope ) => bindRecordPattern ( Fields:StructuredBindingPattern , # variantBoundFields ( variantFieldSlots ( Members:List , #token("0","Int")::Int , child ( Slot:Int , #token("1","Int")::Int ) ) , .Set , .List , Scope:Scope ) ) [label(starstream_typecheck--variants--nested_record_fields)]
+  rule bindNestedFields ( # recordNestedPattern ( Fields:StructuredBindingPattern ) , # recordVariantPayload ( Members:List ) , Slot:Int , Scope:Scope , Context:ProductPatternContext ) => bindRecordPattern ( Fields:StructuredBindingPattern , # variantBoundFields ( variantFieldSlots ( Members:List , #token("0","Int")::Int , child ( Slot:Int , #token("1","Int")::Int ) ) , .Set , .List , Scope:Scope , Context:ProductPatternContext ) ) [label(starstream_typecheck--variants--nested_record_fields)]
   // KRS starstream-typecheck/src/variants.rs: nested_tuple
-  rule bindNestedPayload ( Name:ScopedName ( Fields:PatternArguments ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # tupleNestedPattern ( tuplePatternFields ( Fields:PatternArguments ) ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope ) [label(starstream_typecheck--variants--nested_tuple)]
+  rule bindNestedPayload ( Name:ScopedName ( Fields:PatternArguments ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Visible:Map , Context:ProductPatternContext ) => bindNestedVariant ( selectVariant ( Name:ScopedName , Visible:Map ) , # tupleNestedPattern ( tuplePatternFields ( Fields:PatternArguments ) ) , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--nested_tuple)]
   // KRS starstream-typecheck/src/variants.rs: nested_tuple_fields
-  rule bindNestedFields ( # tupleNestedPattern ( Fields:List ) , # tupleVariantPayload ( Members:ValueTypes ) , Slot:Int , Scope:Scope ) => bindTupleVariantFields ( Fields:List , shape ( Members:ValueTypes ) , #token("0","Int")::Int , child ( Slot:Int , #token("1","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope ) )
+  rule bindNestedFields ( # tupleNestedPattern ( Fields:List ) , # tupleVariantPayload ( Members:ValueTypes ) , Slot:Int , Scope:Scope , Context:ProductPatternContext ) => bindTupleVariantFields ( Fields:List , shape ( Members:ValueTypes ) , #token("0","Int")::Int , child ( Slot:Int , #token("1","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope , Context:ProductPatternContext ) )
     requires size(Fields:List) ==Int size(variantParameterTypes ( Members:ValueTypes )) [label(starstream_typecheck--variants--nested_tuple_fields)]
   // KRS starstream-typecheck/src/variants.rs: nested_unit_fields
-  rule bindNestedFields ( # unitNestedPattern , # unitVariantPayload , _:Int , Scope:Scope ) => # positionalVariantBindings ( .List , Scope:Scope ) [label(starstream_typecheck--variants--nested_unit_fields)]
+  rule bindNestedFields ( # unitNestedPattern , # unitVariantPayload , _:Int , Scope:Scope , Context:ProductPatternContext ) => # positionalVariantBindings ( .List , Scope:Scope , Context:ProductPatternContext ) [label(starstream_typecheck--variants--nested_unit_fields)]
   // KRS starstream-typecheck/src/variants.rs: nested_variant_path
   rule selectVariant ( _:ScopedName , _:Map ) => # unsupportedVariantScope [owise, label(starstream_typecheck--variants--nested_variant_path)]
   // KRS starstream-typecheck/src/variants.rs: next_binding
@@ -8364,15 +9248,11 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: next_field
   rule variantFieldSlots ( Fields:List , Index:Int , Slot:Int ) => addVariantFieldSlot ( {Fields:List [ Index:Int ]}:>RecordField , Index:Int , Slot:Int , variantFieldSlots ( Fields:List , Index:Int +Int #token("1","Int")::Int , child ( Slot:Int , #token("2","Int")::Int ) ) )
     requires Index:Int <Int size(Fields:List) [label(starstream_typecheck--variants--next_field)]
-  // KRS starstream-typecheck/src/variants.rs: next_simple_field
-  rule hasNestedField ( ListItem(# plannedVariantField ( _:Int , _:Int , _:TypeRef )) Rest:List ) => hasNestedField ( Rest:List ) [label(starstream_typecheck--variants--next_simple_field)]
   // KRS starstream-typecheck/src/variants.rs: next_tuple_field
-  rule bindTupleVariantFields ( ListItem(Field:BindingPattern) Rest:List , # typeMember ( Ty:TypeRef , Types:TypeRefs ) , Index:Int , Slot:Int , ( # positionalVariantBindings ( _:List , _:Scope ) #as State:VariantBindings ) ) => bindTupleVariantFields ( Rest:List , Types:TypeRefs , Index:Int +Int #token("1","Int")::Int , child ( Slot:Int , #token("2","Int")::Int ) , bindVariantField ( Field:BindingPattern , Ty:TypeRef , Index:Int , Slot:Int , State:VariantBindings ) ) [label(starstream_typecheck--variants--next_tuple_field)]
+  rule bindTupleVariantFields ( ListItem(Field:BindingPattern) Rest:List , # typeMember ( Ty:TypeRef , Types:TypeRefs ) , Index:Int , Slot:Int , ( # positionalVariantBindings ( _:List , _:Scope , _:ProductPatternContext ) #as State:VariantBindings ) ) => bindTupleVariantFields ( Rest:List , Types:TypeRefs , Index:Int +Int #token("1","Int")::Int , child ( Slot:Int , #token("2","Int")::Int ) , bindVariantField ( Field:BindingPattern , Ty:TypeRef , Index:Int , Slot:Int , State:VariantBindings ) ) [label(starstream_typecheck--variants--next_tuple_field)]
   // KRS starstream-typecheck/src/variants.rs: next_variant
   rule findVariant ( Variants:List , Index:Int , Name:String , Ty:ValueType ) => findVariantCase ( {Variants:List [ Index:Int ]}:>EnumVariant , Variants:List , Index:Int , Name:String , Ty:ValueType )
     requires Index:Int <Int size(Variants:List) [label(starstream_typecheck--variants--next_variant)]
-  // KRS starstream-typecheck/src/variants.rs: no_fields
-  rule hasNestedField ( .List ) => false [label(starstream_typecheck--variants--no_fields)]
   // KRS starstream-typecheck/src/variants.rs: no_nested_fields
   rule finishNestedFields ( # variantFieldUnsupported , _:Int , _:TypeRef , _:Int , _:Int , _:List ) => # variantFieldUnsupported [label(starstream_typecheck--variants--no_nested_fields)]
   // KRS starstream-typecheck/src/variants.rs: option_none_arm
@@ -8382,7 +9262,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: option_none_has_no_call
   rule rejectEmptyPreludeCall ( # preludeOptionNone ) => # planError ( #token("\"not-callable\"","String")::String ) [label(starstream_typecheck--variants--option_none_has_no_call)]
   // KRS starstream-typecheck/src/variants.rs: option_none_is_not_tuple
-  rule planTupleVariantArm ( # preludeOptionNone , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--option_none_is_not_tuple)]
+  rule planTupleVariantArm ( # preludeOptionNone , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--option_none_is_not_tuple)]
   // KRS starstream-typecheck/src/variants.rs: option_none_value
   rule planUnitVariant ( # preludeOptionNone , Expected:TypeRef , Site:Int ) => # plannedVariant ( #token("0","Int")::Int , .List , # preludeEnum ( # optionScheme , # typeMember ( # inferred ( child ( Site:Int , #token("1","Int")::Int ) ) , # endTypeMembers ) ) , Expected:TypeRef , #token("\"call-argument-type\"","String")::String ) [label(starstream_typecheck--variants--option_none_value)]
   // KRS starstream-typecheck/src/variants.rs: option_some_call
@@ -8390,7 +9270,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: option_some_needs_payload
   rule rejectEmptyPreludeCall ( # preludeOptionSome ) => # planError ( #token("\"call-argument-count\"","String")::String ) [label(starstream_typecheck--variants--option_some_needs_payload)]
   // KRS starstream-typecheck/src/variants.rs: option_some_tuple
-  rule planTupleVariantArm ( # preludeOptionSome , ListItem(Field:BindingPattern) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindTupleVariantFields ( ListItem(Field:BindingPattern) , # typeMember ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , # endTypeMembers ) , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope ) ) , #token("1","Int")::Int , # preludeEnum ( # optionScheme , # typeMember ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , # endTypeMembers ) ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--option_some_tuple)]
+  rule planTupleVariantArm ( # preludeOptionSome , ListItem(Field:BindingPattern) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindTupleVariantFields ( ListItem(Field:BindingPattern) , # typeMember ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , # endTypeMembers ) , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope , Context:ProductPatternContext ) ) , #token("1","Int")::Int , # preludeEnum ( # optionScheme , # typeMember ( # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) , # endTypeMembers ) ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--option_some_tuple)]
   // KRS starstream-typecheck/src/variants.rs: option_some_value
   rule planUnitVariant ( # preludeOptionSome , _:TypeRef , _:Int ) => # planUnsupported [label(starstream_typecheck--variants--option_some_value)]
   // KRS starstream-typecheck/src/variants.rs: other_variant
@@ -8399,9 +9279,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: PlanPreludeResultCall
   rule planPreludeResultCall ( Index:Int , Arguments:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => ( #let Ok:TypeRef = # inferred ( child ( Site:Int , #token("1","Int")::Int ) ) #in ( #let Err:TypeRef = # inferred ( child ( Site:Int , #token("2","Int")::Int ) ) #in ( #let Inferred:TypeRef = # preludeEnum ( # resultScheme , # typeMember ( Ok:TypeRef , # typeMember ( Err:TypeRef , # endTypeMembers ) ) ) #in # plannedVariant ( Index:Int , ListItem(planPreludePayload ( Arguments:Arguments , #if (Index:Int ==Int #token("0","Int")::Int) #then Ok:TypeRef #else Err:TypeRef #fi , Scope:ValueScope , child ( Site:Int , #token("3","Int")::Int ) )) , Inferred:TypeRef , Expected:TypeRef , #token("\"call-argument-type\"","String")::String ) ) ) ) [label(starstream_typecheck--variants--plan_prelude_result_call)]
   // KRS starstream-typecheck/src/variants.rs: PlanResultTupleArm
-  rule planResultTupleArm ( Index:Int , Field:BindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , Rest:ArmPlan ) => ( #let Ok:TypeRef = # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) #in ( #let Err:TypeRef = # inferred ( child ( Id:Int , #token("4","Int")::Int ) ) #in ( #let Fields:TypeRefs = # typeMember ( #if (Index:Int ==Int #token("0","Int")::Int) #then Ok:TypeRef #else Err:TypeRef #fi , # endTypeMembers ) #in ( #let Arguments:TypeRefs = # typeMember ( Ok:TypeRef , # typeMember ( Err:TypeRef , # endTypeMembers ) ) #in assembleVariantArm ( bindTupleVariantFields ( ListItem(Field:BindingPattern) , Fields:TypeRefs , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope ) ) , Index:Int , # preludeEnum ( # resultScheme , Arguments:TypeRefs ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) ) ) ) ) [label(starstream_typecheck--variants--plan_result_tuple_arm)]
+  rule planResultTupleArm ( Index:Int , Field:BindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) => ( #let Ok:TypeRef = # inferred ( child ( Id:Int , #token("3","Int")::Int ) ) #in ( #let Err:TypeRef = # inferred ( child ( Id:Int , #token("4","Int")::Int ) ) #in ( #let Fields:TypeRefs = # typeMember ( #if (Index:Int ==Int #token("0","Int")::Int) #then Ok:TypeRef #else Err:TypeRef #fi , # endTypeMembers ) #in ( #let Arguments:TypeRefs = # typeMember ( Ok:TypeRef , # typeMember ( Err:TypeRef , # endTypeMembers ) ) #in assembleVariantArm ( bindTupleVariantFields ( ListItem(Field:BindingPattern) , Fields:TypeRefs , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope , Context:ProductPatternContext ) ) , Index:Int , # preludeEnum ( # resultScheme , Arguments:TypeRefs ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan ) ) ) ) ) [label(starstream_typecheck--variants--plan_result_tuple_arm)]
   // KRS starstream-typecheck/src/variants.rs: positional_fields
-  rule assembleVariantArm ( # positionalVariantBindings ( Bindings:List , Scope:Scope ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan ) => # armVariant ( Scrutinee:TypeRef , Ty:TypeRef , Index:Int , Bindings:List , planBody ( Body:Body , Result:BodyDestination , Scope:Scope , Id:Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--positional_fields)]
+  rule assembleVariantArm ( # positionalVariantBindings ( Bindings:List , Scope:Scope , _:ProductPatternContext ) , Index:Int , Ty:TypeRef , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Id:Int , Rest:ArmPlan ) => # armVariant ( Scrutinee:TypeRef , Ty:TypeRef , Index:Int , Bindings:List , planBody ( Body:Body , Result:BodyDestination , Scope:Scope , Id:Int ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--positional_fields)]
   // KRS starstream-typecheck/src/variants.rs: prelude_err_pattern
   rule variantOfType ( # boundPreludeResult , #token("\"Err\"","String")::String ) => # preludeResultCase ( #token("1","Int")::Int ) [label(starstream_typecheck--variants--prelude_err_pattern)]
   // KRS starstream-typecheck/src/variants.rs: prelude_none_pattern
@@ -8419,20 +9299,20 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: record_pattern_fields
   rule bindRecordPattern ( _:ScopedName { Fields:PatternFields } , State:VariantBindings ) => bindFields ( Fields:PatternFields , State:VariantBindings ) [label(starstream_typecheck--variants--record_pattern_fields)]
   // KRS starstream-typecheck/src/variants.rs: reject_duplicate_variant_field_name
-  rule bindVariantField ( Name:SourceIdentifier , _:TypeRef , _:Int , _:Int , # positionalVariantBindings ( _:List , # scope ( _:Map , Declared:Set ) ) ) => # variantFieldError ( #token("\"duplicate-local\"","String")::String )
+  rule bindVariantField ( Name:SourceIdentifier , _:TypeRef , _:Int , _:Int , # positionalVariantBindings ( _:List , # scope ( _:Map , Declared:Set ) , _:ProductPatternContext ) ) => # variantFieldError ( #token("\"duplicate-local\"","String")::String )
     requires (identifierText ( Name:SourceIdentifier ) =/=String #token("\"_\"","String")::String) andThenBool identifierText ( Name:SourceIdentifier ) in Declared:Set [label(starstream_typecheck--variants--reject_duplicate_variant_field_name)]
   // KRS starstream-typecheck/src/variants.rs: remaining_nested_fields
-  rule finishNestedFields ( # variantBoundFields ( Pending:Map , _:Set , _:List , _:Scope ) , _:Int , _:TypeRef , _:Int , _:Int , _:List ) => # variantFieldError ( #token("\"missing-record-field\"","String")::String )
+  rule finishNestedFields ( # variantBoundFields ( Pending:Map , _:Set , _:List , _:Scope , _:ProductPatternContext ) , _:Int , _:TypeRef , _:Int , _:Int , _:List ) => # variantFieldError ( #token("\"missing-record-field\"","String")::String )
     requires size(Pending:Map) >Int #token("0","Int")::Int [label(starstream_typecheck--variants--remaining_nested_fields)]
   // KRS starstream-typecheck/src/variants.rs: repeated_label
-  rule bindLabeledField ( Label:String , _:BindingPattern , # variantBoundFields ( _:Map , Seen:Set , _:List , _:Scope ) ) => # variantFieldError ( #token("\"duplicate-record-field\"","String")::String )
+  rule bindLabeledField ( Label:String , _:BindingPattern , # variantBoundFields ( _:Map , Seen:Set , _:List , _:Scope , _:ProductPatternContext ) ) => # variantFieldError ( #token("\"duplicate-record-field\"","String")::String )
     requires Label:String in Seen:Set [label(starstream_typecheck--variants--repeated_label)]
   // KRS starstream-typecheck/src/variants.rs: result_call
   rule planPreludeVariantCall ( # preludeResultCase ( Index:Int ) , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) => planPreludeResultCall ( Index:Int , Args:Arguments , Expected:TypeRef , Scope:ValueScope , Site:Int ) [label(starstream_typecheck--variants--result_call)]
   // KRS starstream-typecheck/src/variants.rs: result_needs_payload
   rule rejectEmptyPreludeCall ( # preludeResultCase ( _:Int ) ) => # planError ( #token("\"call-argument-count\"","String")::String ) [label(starstream_typecheck--variants--result_needs_payload)]
   // KRS starstream-typecheck/src/variants.rs: result_tuple_arm
-  rule planTupleVariantArm ( # preludeResultCase ( Index:Int ) , ListItem(Field:BindingPattern) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , Rest:ArmPlan ) => planResultTupleArm ( Index:Int , Field:BindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--variants--result_tuple_arm)]
+  rule planTupleVariantArm ( # preludeResultCase ( Index:Int ) , ListItem(Field:BindingPattern) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) => planResultTupleArm ( Index:Int , Field:BindingPattern , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) [label(starstream_typecheck--variants--result_tuple_arm)]
   // KRS starstream-typecheck/src/variants.rs: select_local_variant
   rule selectVariant ( Owner:SourceIdentifier :: Name:SourceIdentifier , Scope:Map ) => variantOfType ( findBinding ( Scope:Map , # typeName ( identifierText ( Owner:SourceIdentifier ) ) ) , identifierText ( Name:SourceIdentifier ) )
     requires # typeName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Scope:Map) orElseBool # namespaceName ( identifierText ( Owner:SourceIdentifier ) ) in_keys(Scope:Map) [label(starstream_typecheck--variants--select_local_variant)]
@@ -8450,25 +9330,29 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: trailing_tuple_field
   rule tuplePatternFields ( Field:BindingPattern , ) => ListItem(Field:BindingPattern) [label(starstream_typecheck--variants--trailing_tuple_field)]
   // KRS starstream-typecheck/src/variants.rs: tuple_arm
-  rule planTupleVariantArm ( # knownVariant ( Index:Int , # tupleVariantPayload ( Members:ValueTypes ) , Ty:ValueType ) , Fields:List , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindTupleVariantFields ( Fields:List , shape ( Members:ValueTypes ) , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope ) ) , Index:Int , # fixed ( Ty:ValueType ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan )
+  rule planTupleVariantArm ( # knownVariant ( Index:Int , # tupleVariantPayload ( Members:ValueTypes ) , Ty:ValueType ) , Fields:List , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Scope:Scope , Context:ProductPatternContext , Id:Int , Rest:ArmPlan ) => assembleVariantArm ( bindTupleVariantFields ( Fields:List , shape ( Members:ValueTypes ) , #token("0","Int")::Int , child ( Id:Int , #token("2","Int")::Int ) , # positionalVariantBindings ( .List , Scope:Scope , Context:ProductPatternContext ) ) , Index:Int , # fixed ( Ty:ValueType ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , child ( Id:Int , #token("1","Int")::Int ) , Rest:ArmPlan )
     requires size(Fields:List) ==Int size(variantParameterTypes ( Members:ValueTypes )) [label(starstream_typecheck--variants--tuple_arm)]
+  // KRS starstream-typecheck/src/variants.rs: tuple_constructor_value
+  rule planUnitVariant ( # knownVariant ( _:Int , # tupleVariantPayload ( _:ValueTypes ) , _:ValueType ) , Expected:TypeRef , _:Int ) => planBareTupleConstructor ( Expected:TypeRef ) [label(starstream_typecheck--variants--tuple_constructor_value)]
+  // KRS starstream-typecheck/src/variants.rs: typed_data_context
+  rule planBareTupleConstructor ( # fixed ( _:ValueType ) ) => # planError ( #token("\"type-mismatch\"","String")::String ) [label(starstream_typecheck--variants--typed_data_context)]
   // KRS starstream-typecheck/src/variants.rs: unit_arm
   rule planUnitVariantArm ( # knownVariant ( Index:Int , # unitVariantPayload , Ty:ValueType ) , Body:Body , Scrutinee:TypeRef , Result:BodyDestination , Visible:Map , Id:Int , Rest:ArmPlan ) => # armVariant ( Scrutinee:TypeRef , # fixed ( Ty:ValueType ) , Index:Int , .List , planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("1","Int")::Int ) ) , Rest:ArmPlan ) [label(starstream_typecheck--variants--unit_arm)]
   // KRS starstream-typecheck/src/variants.rs: unit_is_not_tuple_constructor
-  rule planTupleVariantArm ( # knownVariant ( _:Int , # unitVariantPayload , _:ValueType ) , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--unit_is_not_tuple_constructor)]
+  rule planTupleVariantArm ( # knownVariant ( _:Int , # unitVariantPayload , _:ValueType ) , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--unit_is_not_tuple_constructor)]
   // KRS starstream-typecheck/src/variants.rs: unit_value
   rule planUnitVariant ( # knownVariant ( Index:Int , # unitVariantPayload , Ty:ValueType ) , Expected:TypeRef , _:Int ) => # plannedVariant ( Index:Int , .List , # fixed ( Ty:ValueType ) , Expected:TypeRef , #token("\"record-field-type\"","String")::String ) [label(starstream_typecheck--variants--unit_value)]
   // KRS starstream-typecheck/src/variants.rs: unknown_label
-  rule bindLabeledField ( Label:String , _:BindingPattern , # variantBoundFields ( Pending:Map , Seen:Set , _:List , _:Scope ) ) => # variantFieldError ( #token("\"unknown-record-field\"","String")::String )
+  rule bindLabeledField ( Label:String , _:BindingPattern , # variantBoundFields ( Pending:Map , Seen:Set , _:List , _:Scope , _:ProductPatternContext ) ) => # variantFieldError ( #token("\"unknown-record-field\"","String")::String )
     requires (notBool Label:String in Seen:Set) andThenBool (notBool Label:String in_keys(Pending:Map)) [label(starstream_typecheck--variants--unknown_label)]
   // KRS starstream-typecheck/src/variants.rs: unknown_named_pattern
-  rule planNamedVariantArm ( _:VariantSelection , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Map , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-record-constructor\"","String")::String ) [owise, label(starstream_typecheck--variants--unknown_named_pattern)]
+  rule planNamedVariantArm ( _:VariantSelection , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"unknown-record-constructor\"","String")::String ) [owise, label(starstream_typecheck--variants--unknown_named_pattern)]
   // KRS starstream-typecheck/src/variants.rs: unknown_named_variant
   rule planNamedVariant ( _:VariantSelection , _:Initializers , _:TypeRef , _:ValueScope , _:Int ) => # planError ( #token("\"unknown-record-constructor\"","String")::String ) [owise, label(starstream_typecheck--variants--unknown_named_variant)]
   // KRS starstream-typecheck/src/variants.rs: unknown_nested_constructor
-  rule bindNestedVariant ( # unknownVariant , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope ) => # variantFieldError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--unknown_nested_constructor)]
+  rule bindNestedVariant ( # unknownVariant , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope , _:ProductPatternContext ) => # variantFieldError ( #token("\"unbound-name\"","String")::String ) [label(starstream_typecheck--variants--unknown_nested_constructor)]
   // KRS starstream-typecheck/src/variants.rs: unknown_nested_namespace
-  rule bindNestedVariant ( # missingVariantNamespace ( _:String ) , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope ) => # variantFieldError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--unknown_nested_namespace)]
+  rule bindNestedVariant ( # missingVariantNamespace ( _:String ) , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope , _:ProductPatternContext ) => # variantFieldError ( #token("\"unknown-namespace\"","String")::String ) [label(starstream_typecheck--variants--unknown_nested_namespace)]
   // KRS starstream-typecheck/src/variants.rs: unknown_nullary_prelude_name
   rule rejectEmptyPreludeCall ( _:VariantSelection ) => # planError ( #token("\"unbound-name\"","String")::String ) [owise, label(starstream_typecheck--variants--unknown_nullary_prelude_name)]
   // KRS starstream-typecheck/src/variants.rs: unknown_prelude_variant
@@ -8486,15 +9370,15 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: unsupported_field_pattern
   rule assembleVariantArm ( # variantFieldUnsupported , _:Int , _:TypeRef , _:Body , _:TypeRef , _:BodyDestination , _:Int , _:ArmPlan ) => # unsupportedMatchArm [label(starstream_typecheck--variants--unsupported_field_pattern)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_named_arm
-  rule planNamedVariantArm ( # unsupportedVariantScope , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Map , _:Int , _:ArmPlan ) => # unsupportedMatchArm [label(starstream_typecheck--variants--unsupported_named_arm)]
+  rule planNamedVariantArm ( # unsupportedVariantScope , _:StructuredBindingPattern , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # unsupportedMatchArm [label(starstream_typecheck--variants--unsupported_named_arm)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_named_path
   rule planNamedVariant ( # unsupportedVariantScope , _:Initializers , _:TypeRef , _:ValueScope , _:Int ) => # planUnsupported [label(starstream_typecheck--variants--unsupported_named_path)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_nested_enum
-  rule bindNestedVariant ( _:VariantSelection , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope ) => # variantFieldUnsupported [owise, label(starstream_typecheck--variants--unsupported_nested_enum)]
+  rule bindNestedVariant ( _:VariantSelection , _:NestedPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope , _:ProductPatternContext ) => # variantFieldUnsupported [owise, label(starstream_typecheck--variants--unsupported_nested_enum)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_nested_payload
-  rule bindNestedPayload ( _:StructuredBindingPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope , _:Map ) => # variantFieldUnsupported [owise, label(starstream_typecheck--variants--unsupported_nested_payload)]
+  rule bindNestedPayload ( _:StructuredBindingPattern , _:TypeRef , _:Int , _:Int , _:List , _:Scope , _:Map , _:ProductPatternContext ) => # variantFieldUnsupported [owise, label(starstream_typecheck--variants--unsupported_nested_payload)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_tuple_arm
-  rule planTupleVariantArm ( _:VariantSelection , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # unsupportedMatchArm [owise, label(starstream_typecheck--variants--unsupported_tuple_arm)]
+  rule planTupleVariantArm ( _:VariantSelection , _:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # unsupportedMatchArm [owise, label(starstream_typecheck--variants--unsupported_tuple_arm)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_unit_arm
   rule planUnitVariantArm ( # unsupportedVariantScope , _:Body , _:TypeRef , _:BodyDestination , _:Map , _:Int , _:ArmPlan ) => # unsupportedMatchArm [label(starstream_typecheck--variants--unsupported_unit_arm)]
   // KRS starstream-typecheck/src/variants.rs: unsupported_unit_path
@@ -8504,18 +9388,18 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/variants.rs: variant_requires_enum
   rule variantOfType ( _:Binding , _:String ) => # unsupportedVariantScope [owise, label(starstream_typecheck--variants--variant_requires_enum)]
   // KRS starstream-typecheck/src/variants.rs: wrong_nested_enum
-  rule bindNestedVariant ( # knownVariant ( _:Int , _:VariantPayload , Actual:ValueType ) , _:NestedPattern , # fixed ( Expected:ValueType ) , _:Int , _:Int , _:List , _:Scope ) => # variantFieldError ( #token("\"enum-scrutinee-mismatch\"","String")::String )
-    requires notBool (Actual:ValueType ==K Expected:ValueType) [label(starstream_typecheck--variants--wrong_nested_enum)]
+  rule bindNestedVariant ( # knownVariant ( _:Int , _:VariantPayload , Actual:ValueType ) , _:NestedPattern , # fixed ( Expected:ValueType ) , _:Int , _:Int , _:List , _:Scope , _:ProductPatternContext ) => # variantFieldError ( #token("\"enum-scrutinee-mismatch\"","String")::String )
+    requires notBool (structuralType ( Actual:ValueType ) ==K structuralType ( Expected:ValueType )) [label(starstream_typecheck--variants--wrong_nested_enum)]
   // KRS starstream-typecheck/src/variants.rs: wrong_nested_fields
-  rule bindNestedFields ( _:NestedPattern , _:VariantPayload , _:Int , _:Scope ) => # variantFieldError ( #token("\"enum-payload-mismatch\"","String")::String ) [owise, label(starstream_typecheck--variants--wrong_nested_fields)]
+  rule bindNestedFields ( _:NestedPattern , _:VariantPayload , _:Int , _:Scope , _:ProductPatternContext ) => # variantFieldError ( #token("\"enum-payload-mismatch\"","String")::String ) [owise, label(starstream_typecheck--variants--wrong_nested_fields)]
   // KRS starstream-typecheck/src/variants.rs: wrong_option_some_arity
-  rule planTupleVariantArm ( # preludeOptionSome , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
+  rule planTupleVariantArm ( # preludeOptionSome , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
     requires size(Fields:List) =/=Int #token("1","Int")::Int [label(starstream_typecheck--variants--wrong_option_some_arity)]
   // KRS starstream-typecheck/src/variants.rs: wrong_result_arity
-  rule planTupleVariantArm ( # preludeResultCase ( _:Int ) , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
+  rule planTupleVariantArm ( # preludeResultCase ( _:Int ) , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
     requires size(Fields:List) =/=Int #token("1","Int")::Int [label(starstream_typecheck--variants--wrong_result_arity)]
   // KRS starstream-typecheck/src/variants.rs: wrong_tuple_arity
-  rule planTupleVariantArm ( # knownVariant ( _:Int , # tupleVariantPayload ( Members:ValueTypes ) , _:ValueType ) , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
+  rule planTupleVariantArm ( # knownVariant ( _:Int , # tupleVariantPayload ( Members:ValueTypes ) , _:ValueType ) , Fields:List , _:Body , _:TypeRef , _:BodyDestination , _:Scope , _:ProductPatternContext , _:Int , _:ArmPlan ) => # invalidMatchArm ( #token("\"enum-payload-mismatch\"","String")::String )
     requires size(Fields:List) =/=Int size(variantParameterTypes ( Members:ValueTypes )) [label(starstream_typecheck--variants--wrong_tuple_arity)]
   // KRS starstream-typecheck/src/module_graph.rs: unsupported_definition
   rule [unsupported-definition]:

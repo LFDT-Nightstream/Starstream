@@ -1,0 +1,10 @@
+schema = 1
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Six standalone checker inputs for ordinary named record arms and field diagnostics."
+definition_sha256 = "7b0855294ca6f5c5f5d796433644e476a5fdaed5490b847f1bed633f38422c02"
+lock_sha256 = "ab66b238f47e3503eb26cf82e03a6b50fc214f159395d58d7b3e0de82ad90521"
+locked_query_sha256 = "1d67862b9fcba8898c8f9b5a66d4cba39f3f8fb87fa799df9ea3451c70120653"
+first_witness_report_sha256 = "1cb8618eac17475715410304a2055f5dcb69b5450a621547af53625b677e4689"
+locked_mutation_report_sha256 = "3774c2a8866e065f3228c1505a65140b496c3dbb9dab4c530ca2df5c8e2f3d2a"
+claims = 6
+mutants_killed = 3

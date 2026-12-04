@@ -1,0 +1,406 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "original/refutable-named-binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9a22017e231e18357914d8999b6b94a0bd060773c25f89cebc233150f1f45368"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "original/refutable-named-binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9a22017e231e18357914d8999b6b94a0bd060773c25f89cebc233150f1f45368"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "control/annotated-anonymous-tuple"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "903d151f4ad9919f8075773d150ae38522d49e2adba239fd73df9c675963e32e"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "control/annotated-anonymous-tuple"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "903d151f4ad9919f8075773d150ae38522d49e2adba239fd73df9c675963e32e"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9908213a3455efea517e8593ad61d52de9beac152fde979a5ae1a9675b1d3cb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9908213a3455efea517e8593ad61d52de9beac152fde979a5ae1a9675b1d3cb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2e78701ab3ac10b64be2e21fa23633c4eb196d8b3075fd86b5802270994e0db9"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2e78701ab3ac10b64be2e21fa23633c4eb196d8b3075fd86b5802270994e0db9"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-public-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "27cdcb3d2454624b02a439c4e1e42dd11fb3ce91f59a189c3ea397a6052892c8"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-public-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "27cdcb3d2454624b02a439c4e1e42dd11fb3ce91f59a189c3ea397a6052892c8"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-public-mutable-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4cb0d482bc252fa32563cccc9b037efee934868b106c38bb54b913208c316596"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-public-mutable-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4cb0d482bc252fa32563cccc9b037efee934868b106c38bb54b913208c316596"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-qualified-nested-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "72f1eda5e2640b694684a6e966fc81f0ef0f59b4833dc0579c46218cec321145"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-qualified-nested-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "72f1eda5e2640b694684a6e966fc81f0ef0f59b4833dc0579c46218cec321145"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-empty-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f424b172debfac1aeb42178c50857eb8876dfed12359c984bea3b7ace9d904e"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "record-empty-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4f424b172debfac1aeb42178c50857eb8876dfed12359c984bea3b7ace9d904e"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-annotated-continuing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "abdb3ac7fcee256d2c464e00b322e05ed0d13b431e7f03171d394ad1594a45b8"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-annotated-continuing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "abdb3ac7fcee256d2c464e00b322e05ed0d13b431e7f03171d394ad1594a45b8"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-annotated-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "21a1bc926bc38c74988ee0017994e6447907d4442d8cd9b7e41ce9837b4eefe2"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-annotated-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "21a1bc926bc38c74988ee0017994e6447907d4442d8cd9b7e41ce9837b4eefe2"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-mutable-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "64da7ee66583dd4320dac21bcfcea6214bef9b60a30b66ff054e7fbffe523e9f"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-mutable-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "64da7ee66583dd4320dac21bcfcea6214bef9b60a30b66ff054e7fbffe523e9f"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-public-mutable-empty-annotated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e1d507ee7136896f2d1bbdee65feb36070dcef6e08937af0d46b024498dbe80c"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "variant-public-mutable-empty-annotated"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e1d507ee7136896f2d1bbdee65feb36070dcef6e08937af0d46b024498dbe80c"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "926189883cef0aa7042e2a50b379e28bdf4b4b713d694cd9974d4cacf3fd383d"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-type"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "926189883cef0aa7042e2a50b379e28bdf4b4b713d694cd9974d4cacf3fd383d"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-colon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "26a79236c2f438bc20de983a074e05e4e3b7f7b1fb17467c6b062ec51bf750cc"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-colon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "26a79236c2f438bc20de983a074e05e4e3b7f7b1fb17467c6b062ec51bf750cc"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-field-value"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d909c89cccb219a3784dafc83ea1e67a8913dd192ecb0d7d8981caeb2a67cd0"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-field-value"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6d909c89cccb219a3784dafc83ea1e67a8913dd192ecb0d7d8981caeb2a67cd0"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-pattern-comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50c0f56f2ee3ef310417c0250ebcfd245d9ed28925482a2658b5e976d9facad6"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-pattern-comma"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "50c0f56f2ee3ef310417c0250ebcfd245d9ed28925482a2658b5e976d9facad6"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-modifier-order"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "44532be2a36302b49e6b7f8d4d3e0a74d363c368a184693b6f4b592901922347"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-modifier-order"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "44532be2a36302b49e6b7f8d4d3e0a74d363c368a184693b6f4b592901922347"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c5c195ee8825b2f5ae38e230266f87300f2b8f86c55959ef3aaac692fb07e42f"
+
+[[compare.verdict]]
+implementation = "native-starstream-named-binding-parser"
+program = "invalid-missing-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c5c195ee8825b2f5ae38e230266f87300f2b8f86c55959ef3aaac692fb07e42f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-named-binding-parser"
+view = "acceptance"
+required = true
+compared = 18
+agreeing = 18
+
+[[compare.view]]
+implementation = "native-starstream-named-binding-parser"
+view = "ast"
+required = true
+compared = 12
+agreeing = 12
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "record-pattern-preserves-annotation-and-success-continuation"
+status = "hit"
+witness = "record-annotated-continuing"
+
+[[query.pattern]]
+id = "terminal-positional-pattern-preserves-written-type"
+status = "hit"
+witness = "variant-annotated-terminal"
+
+[[query.pattern]]
+id = "public-mutable-mode-binds-an-empty-named-product"
+status = "hit"
+witness = "variant-public-mutable-empty-annotated"

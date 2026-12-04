@@ -1,0 +1,64 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "leading-underscore-match"
+text = "enum _ { Empty } fn f(value: _) { match (value) { _::Empty => {} } }"
+
+[[program]]
+id = "leading-underscore-record"
+text = "struct _ { value: i64 } fn f(subject: _) { match (subject) { _ { value } => {} } }"
+
+[[program]]
+id = "leading-underscore-let-else"
+text = "enum _ { Empty } fn f(value: _) { let _::Empty = value else { return; }; }"
+
+[[program]]
+id = "leading-underscore-handler"
+text = "fn f() { try {} with E(Wrapper::V(_::Empty),) {} }"
+
+[[program]]
+id = "leading-underscore-expression"
+text = "enum _ { Empty } fn f() -> _ { _::Empty }"
+
+[[program]]
+id = "named-qualifier"
+text = "enum Tag { Empty } fn f(value: Tag) { match (value) { Tag::Empty => {} } }"
+
+[[program]]
+id = "underscore-variant"
+text = "enum Tag { _ } fn f(value: Tag) { match (value) { Tag::_ => {} } }"
+
+[[program]]
+id = "bare-wildcard"
+text = "fn f(value: bool) { match (value) { _ => {} } }"
+
+[[projection]]
+name = "control-acceptance"
+kind = "accepts"
+domain = ["leading-underscore-expression","named-qualifier","underscore-variant","bare-wildcard"]
+
+[[projection]]
+name = "native-pattern-refusal"
+kind = "accepts"
+relation = "snapshot"
+domain = ["leading-underscore-match","leading-underscore-record","leading-underscore-let-else","leading-underscore-handler"]
+
+[[projection]]
+name = "pattern-acceptance-differences"
+kind = "accepts"
+domain = ["leading-underscore-match","leading-underscore-record","leading-underscore-let-else","leading-underscore-handler"]
+
+[[implementation]]
+name = "native-frozen-underscore-structured-pattern"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "control-acceptance", required = true },
+  { projection = "native-pattern-refusal", required = true },
+  { projection = "pattern-acceptance-differences", required = false },
+]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -1,0 +1,6 @@
+{
+  "end": "final",
+  "cells": {
+    "diagnostic": "{\"resource\":\"Counter\",\"abi\":\"BoolStep\",\"method\":\"pulse\",\"value\":200,\"source_sha256\":\"a9dd7d04142703c591fcf2bf5cd8e732b7a3641b17e84c5e30e689cfdc6163e1\"}"
+  }
+}

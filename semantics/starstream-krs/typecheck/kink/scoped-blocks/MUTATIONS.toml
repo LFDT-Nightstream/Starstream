@@ -1,0 +1,39 @@
+[[mutation]]
+id = "block-values-are-unsupported"
+misunderstanding = "Only an empty braced block can be used as a value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--scoped_block_value"
+find = 'planScopedValue ( Body:Body , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) )'
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "branch-values-cannot-contain-statements"
+misunderstanding = "A conditional value can have only an expression in each branch."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--scoped_branch"
+find = "planScopedValue ( Body:Body , Result:TypeRef , Visible:ValueScope , Id:Int )"
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "discard-skips-the-scoped-block"
+misunderstanding = "A semicolonless statement block can be skipped because its value is discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--followed_scoped_block"
+find = '# planDiscard ( planValue ( Block:BracedBlock , # inferred ( child ( Id:Int , #token("1","Int")::Int ) ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token("2","Int")::Int ) ) , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("3","Int")::Int ) ) )'
+replace = 'planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token("3","Int")::Int ) )'
+
+[[mutation]]
+id = "discard-skips-the-match-statement"
+misunderstanding = "A statement match can skip its scrutinee and arms because its result is discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--followed_match"
+find = "planBody ( Block:MatchExpr ; Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int )"
+replace = "planBody ( Next:Body , Destination:BodyDestination , Scope:Scope , Id:Int )"

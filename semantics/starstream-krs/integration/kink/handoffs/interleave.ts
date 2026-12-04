@@ -5,6 +5,20 @@ import { isDeepStrictEqual } from "node:util";
 export type Declaration = {
   Declared: { module: string; kind: string; name: string };
 };
+export type UtxoAbiMethodDeclaration = {
+  UtxoAbiMethod: { owner: Declaration; abi: Declaration; name: string };
+};
+export type CallTarget = Declaration | UtxoAbiMethodDeclaration;
+
+export function utxoMethodTarget(target: CallTarget) {
+  if ("UtxoAbiMethod" in target) return target.UtxoAbiMethod;
+  const { module, kind, name } = target.Declared;
+  if (kind !== "Method") return undefined;
+  const [resource, member, ...rest] = name.split("::");
+  if (!resource || !member || rest.length) throw new Error(`Invalid UTXO method identity ${name}`);
+  return { owner: { Declared: { module, kind: "Utxo", name: resource } }, name: member, abi: undefined };
+}
+
 type Callable = { Coordinator: { id: number; declaration: Declaration } } | { Utxo: { id: number } };
 export type Receiver = Callable | { Token: { id: number } };
 export type Capabilities = "End" | { Method: { name: string; rest: Capabilities } };
@@ -20,8 +34,8 @@ type HostRequest = {
 };
 type HostReply = { Result: { id: number; value: unknown } } | { Failed: { id: number; reason: string } };
 export type InstanceEvent =
-  | { Enter: { process: Receiver; target: Declaration; arguments: Values } }
-  | { Call: { caller: Receiver; callee: Callable; target: Declaration; arguments: Values } }
+  | { Enter: { process: Receiver; target: CallTarget; arguments: Values } }
+  | { Call: { caller: Receiver; callee: Callable; target: CallTarget; arguments: Values } }
   | { Return: { process: Receiver; ty: unknown; value: unknown } }
   | { Receive: { caller: Receiver; callee: Receiver; ty: unknown; value: unknown } }
   | { Trap: { process: Receiver; kind: string } }
@@ -61,9 +75,9 @@ export type Step =
   | { event: "get_token_storage"; interface: number; storage: Root };
 
 export interface ReplayEncoding {
-  target(declaration: Declaration): Identity;
+  target(declaration: CallTarget): Identity;
   capability(resource: Declaration, name: string): Identity;
-  arguments(target: Declaration, values: Values): Root;
+  arguments(target: CallTarget, values: Values): Root;
   result(type: unknown, value: unknown): Root;
   storage(resource: Declaration, fields: ReadonlyMap<string, unknown>): Root;
 }

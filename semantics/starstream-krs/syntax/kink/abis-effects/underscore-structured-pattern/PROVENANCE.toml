@@ -1,0 +1,88 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored source grammar controls"
+native_observer_sha256 = "83104a22b243e15559a7d47ac6400ec223ad29a8f4f306f0350cac102c5d7c1d"
+native_observer_source_sha256 = "7525bc2b1bb1d35b9cb5de46c2be234dd913bad4e61a6fb2b1831b0408abadf7"
+native_observer_attestation_sha256 = "63fc15bad49ecbc695d780f8407c8131dd2a334e5b3e16b43af57f0c4c866509"
+definition_sha256 = "8733f63d3f6acfef21765f5836c437f16da285b2f43c94b206b1cb07ab238334"
+typed_parser_wasm_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+direct_audit_sha256 = "7be3495e60b58c8c292d3422f53e755b24d72b74a32ae8b263bb3eca82fb85c4"
+
+[[defect]]
+id = "leading-underscore-match"
+source_sha256 = "feeebcafacb3bf7f85826567472b8021773c97af7d62c6a3ae805d10cdda775a"
+native_accepts = false
+krs_accepts = true
+native_message = "found ':' expected '='"
+pattern = "underscore-qualifies-the-match-arm-pattern"
+
+[[defect]]
+id = "leading-underscore-record"
+source_sha256 = "7fed47061493e7505b05020a1b998c52b418faf123530ef019e015df52ee99c0"
+native_accepts = false
+krs_accepts = true
+native_message = "found '{' expected '='"
+pattern = "underscore-names-the-record-pattern"
+
+[[defect]]
+id = "leading-underscore-let-else"
+source_sha256 = "bddb1aaa924e20bb000c5521c7ded5e56dcd9668d5bc9859ab33999643cfec35"
+native_accepts = false
+krs_accepts = true
+native_message = "found ':' expected '(', or identifier"
+pattern = "underscore-qualifies-the-let-else-pattern"
+
+[[defect]]
+id = "leading-underscore-handler"
+source_sha256 = "27e16b3903b21977eeb25b08803635311c932a7741793d524e6a59884754be58"
+native_accepts = false
+krs_accepts = true
+native_message = "found ':' expected ',', or ')'"
+pattern = "underscore-qualifies-the-handler-payload-pattern"
+
+[[control]]
+id = "leading-underscore-expression"
+source_sha256 = "ab30d7ae95a8d95561e5de739f1b6c85e9dbccb5d3f601559a47e39113a35ed9"
+native_accepts = true
+krs_accepts = true
+
+[[control]]
+id = "named-qualifier"
+source_sha256 = "19eead8e79d817b0e9dce9675606fc0cc4b81a38f62635349f30933b360e7485"
+native_accepts = true
+krs_accepts = true
+
+[[control]]
+id = "underscore-variant"
+source_sha256 = "401c9ccb3a93a0baf829836cd9f538248e8034c588d41c5febc48079e422a5f7"
+native_accepts = true
+krs_accepts = true
+
+[[control]]
+id = "bare-wildcard"
+source_sha256 = "2a9ad2428d82b02eb94f1006540a28acb072d6c31a5bf2a3612bff57398521d1"
+native_accepts = true
+krs_accepts = true
+
+[[control]]
+id = "invalid-qualifier"
+source_text = "enum _ { Empty } fn f(value: _) { match (value) { _:: => {} } }"
+source_sha256 = "857655e83831bc684e3b926e446e5f9af8d3361956422a630542a01fd28ff2a5"
+native_accepts = false
+krs_accepts = false
+native_message = "found ':' expected '='"
+krs_parse_message = "unexpected token '=>' following token '::'"
+
+[scratch_preflight]
+receipt_sha256 = "01e9fed68c2cb9f291b7b5da27dca9f27b96292c924e3f2b2f863e7783d9a00f"
+paired_refusals_and_typed_witnesses = 4
+admission_controls = 5
+scope = "Direct native observer and typed KRS parse replay."
+
+[locked_replays]
+compare_run = "006562f9-50f6-413c-b191-398158b79826"
+compare_report_sha256 = "44aeb940b809b2598f526e6c2964e4464349d9a1ece76468492a9d57ef5de7e5"
+query_run = "157bb7da-0096-42e5-b257-3c91bc9632bf"
+query_report_sha256 = "e3b08164ba422207742cdb59f86a78c4c60f073a5f4e94153ab7f6d78bd3eecc"
+lock_sha256 = "e6435dce2e154dd214e0d7a5efceef8e0162235b289117b69f08a7eb69a2f218"

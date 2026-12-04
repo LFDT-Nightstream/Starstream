@@ -1,0 +1,9 @@
+[[mutation]]
+id = "defer-known-open-receiver-rejection"
+misunderstanding = "An open receiver type with a checked result should defer field selection even when its checked tail supplies no member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--known_nonmember_receiver"
+find = '# planError ( #token("\"field-access-requires-record\"","String")::String )'
+replace = "# planUnsupported"

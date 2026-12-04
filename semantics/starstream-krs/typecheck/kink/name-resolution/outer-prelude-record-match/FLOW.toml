@@ -1,0 +1,73 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-outer-record-duplicate"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-duplicate.star" }, entry_path = "option-outer-record-duplicate.star" }
+
+[[program]]
+id = "option-outer-record-foreign"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-foreign.star" }, entry_path = "option-outer-record-foreign.star" }
+
+[[program]]
+id = "option-outer-record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-guest.star" }, entry_path = "option-outer-record-guest.star" }
+
+[[program]]
+id = "option-outer-record-none-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-none-missing.star" }, entry_path = "option-outer-record-none-missing.star" }
+
+[[program]]
+id = "option-outer-record-wrong-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-wrong-payload.star" }, entry_path = "option-outer-record-wrong-payload.star" }
+
+[[program]]
+id = "option-outer-record-wrong-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record-wrong-subject.star" }, entry_path = "option-outer-record-wrong-subject.star" }
+
+[[program]]
+id = "option-outer-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-outer-record.star" }, entry_path = "option-outer-record.star" }
+
+[[program]]
+id = "result-outer-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-outer-record.star" }, entry_path = "result-outer-record.star" }
+
+[[program]]
+id = "result-outer-record-err"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-outer-record-err.star" }, entry_path = "result-outer-record-err.star" }
+
+[[projection]]
+name = "outer-prelude-record-observation"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-outer-prelude-record"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-record-observation", required = false }]
+
+[[implementation]]
+name = "frozen-outer-prelude-record"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-record-observation", required = false }]
+
+[[check]]
+name = "outer-prelude-record-diagnostics-and-guest-agree"
+projection = "outer-prelude-record-observation"
+subjects = ["krs-outer-prelude-record", "frozen-outer-prelude-record"]

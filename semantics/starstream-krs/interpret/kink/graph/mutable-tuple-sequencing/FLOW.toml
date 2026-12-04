@@ -1,0 +1,34 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[observe.log]]
+name = "scalar-event-values"
+cell = "guest.trace.application_events"
+element = "ApplicationEventValues"
+at = []
+
+[[projection]]
+name = "tuple-sequencing-events"
+kind = "trace"
+channels = ["scalar-event-values"]
+
+[[projection]]
+name = "tuple-sequencing-completion"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[[implementation]]
+name = "pinned-native-tuple-sequencing"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "hydrated_inputs", "invocations", "host_replies", "guest_outcome", "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings", "observations"]
+views = [
+  { projection = "tuple-sequencing-events", required = true },
+  { projection = "tuple-sequencing-completion", required = true },
+]
+
+[[patterns]]
+files = "PATTERNS.toml"

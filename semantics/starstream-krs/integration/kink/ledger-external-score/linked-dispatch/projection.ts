@@ -1,5 +1,5 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
-import type { Root, Step } from "../../handoffs/interleave";
+import { utxoMethodTarget, type CallTarget, type Root, type Step } from "../../handoffs/interleave";
 import type { dispatch } from "./probe-validated-link";
 import type { Member } from "./rebind-score";
 
@@ -91,11 +91,11 @@ export function projectGuest({ checkpoint, events, output, consumer_digest }: Gu
   const { Declared: resource } = checkpoint.resource;
   const trace = events.instance_events;
   const [entry, construct, ...methods] = trace.flatMap(event => "Enter" in event ? [event.Enter] : []);
-  deepStrictEqual(entry?.target.Declared, { kind: "Coordinator", module: "consumer-" + consumer_digest + ".star", name: "example" });
+  deepStrictEqual(entry?.target, { Declared: { kind: "Coordinator", module: "consumer-" + consumer_digest + ".star", name: "example" } });
   deepStrictEqual(entry.arguments, []);
   const [allocation, ...returns] = trace.flatMap(event => "Receive" in event && "Utxo" in event.Receive.callee
     ? [{ handle: event.Receive.callee.Utxo.id, value: event.Receive.value, caller: event.Receive.caller }] : []);
-  ok(allocation && construct && "Utxo" in construct.process);
+  ok(allocation && construct && "Utxo" in construct.process && "Declared" in construct.target);
   const { handle } = allocation;
   deepStrictEqual(allocation.value, { Handle: { id: handle, resource: checkpoint.resource } });
   deepStrictEqual(allocation.caller, entry.process);
@@ -103,14 +103,19 @@ export function projectGuest({ checkpoint, events, output, consumer_digest }: Gu
   strictEqual(construct.target.Declared.module, resource.module);
   strictEqual(construct.target.Declared.kind, "Constructor");
   deepStrictEqual(construct.arguments, []);
-  const nameOf = (name: string) => name.split("::").at(-1)!.replaceAll("_", "-");
+  const nameOf = (name: string) => name.replaceAll("_", "-");
+  function memberName(target: CallTarget) {
+    const method = utxoMethodTarget(target);
+    ok(method);
+    deepStrictEqual(method.owner, checkpoint.resource);
+    if (method.abi) deepStrictEqual(method.abi, { Declared: { module: resource.module, kind: "Abi", name: "Score" } });
+    return nameOf(method.name);
+  }
   const receiver = methods.map(({ target, arguments: args, process }) => {
     ok("Utxo" in process);
     strictEqual(process.Utxo.id, handle);
-    strictEqual(target.Declared.module, resource.module);
-    strictEqual(target.Declared.kind, "Method");
     strictEqual(args.length, 1);
-    return [nameOf(target.Declared.name), args[0]];
+    return [memberName(target), args[0]];
   });
   const caller = trace.flatMap(event => {
     if (!("Call" in event)) return [];
@@ -118,9 +123,8 @@ export function projectGuest({ checkpoint, events, output, consumer_digest }: Gu
     deepStrictEqual(caller, entry.process);
     ok("Utxo" in callee);
     strictEqual(callee.Utxo.id, handle);
-    strictEqual(target.Declared.module, resource.module);
     strictEqual(args.length, 1);
-    return [[nameOf(target.Declared.name), args[0]]];
+    return [[memberName(target), args[0]]];
   });
   strictEqual(returns.length, caller.length);
   for (const result of returns) {

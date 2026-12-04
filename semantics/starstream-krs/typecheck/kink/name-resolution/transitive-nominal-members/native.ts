@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { packageDirectory } from "../../../../krs-run";
+import { withWorkspaceFixture } from "../../../../syntax/kink/workspace-fixture";
 import { nativeDiagnosticCategory } from "../../native-diagnostic";
 import { entry, fixtureFromEntry, fixtureInputs, runtimeId, testName } from "./fixture";
 
@@ -20,13 +21,19 @@ switch (Bun.argv[2]) {
     const [name, ...rest] = request.inputs.graph.Modules.entries as (string | { $string: string })[];
     assert.equal(rest.length, 0);
     const id = fixtureFromEntry(typeof name === "string" ? name : name.$string);
-    const executable = Bun.env.STARSTREAM_NATIVE_ORACLE ?? join(packageDirectory, "target/debug/starstream-native-oracle");
-    const result = runNative(executable, "--graph-check", await fixtureInputs(id));
+    const executable = Bun.env.STARSTREAM_TRANSITIVE_CHECK_ORACLE ?? join(import.meta.dir, ".native-check-oracle");
+    const result = await withWorkspaceFixture(await fixtureInputs(id), (_root, entryFile) => {
+      const checked = Bun.spawnSync([executable, entryFile]);
+      assert.equal(checked.exitCode, 0, checked.stderr.toString());
+      return JSON.parse(checked.stdout.toString());
+    });
     if (result.end === "final") {
       console.log(JSON.stringify(result));
     } else {
       const reason = nativeDiagnosticCategory(result, {
         E0017: "unknown-namespace",
+        E0031: "call-argument-type",
+        E0037: "unknown-imported-declaration",
         E0048: "abi-method-not-found",
       });
       console.log(JSON.stringify({

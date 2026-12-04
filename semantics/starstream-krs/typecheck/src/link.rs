@@ -1,13 +1,14 @@
 //! Resolve source import occurrences against dependency-ordered declarations.
 
 use crate::annotations::TypeNameOccupied;
+use crate::calls::ValueNameOccupied;
 use crate::host::{BindWitPackageAlias, LinkNamedWitImports, PackageScope, WitInterface, WitInterfaceMembers, WitNamespaceBindings, WitPackageName, WitPackageScope};
 use crate::invoke::FindBinding;
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
-use crate::qualified::{IsEnumType, OwnsNamespace};
-use crate::types::Expected;
-use k::builtin::{Bool, List, Map, kequal, list, map, string};
+use crate::qualified::{IsEnumType, OccupiesTypeNamespace, OwnsNamespace};
+use crate::types::{Expected, RecordFieldLayout, Resolved, TypeRef, Types};
+use k::builtin::{Bool, List, Map, kequal, list, map, set, string};
 use starstream_syntax::aggregate::Aggregate;
 use starstream_syntax::imports::{ImportItem, ImportItems, ModuleDeclaration, PathImportItems};
 use starstream_syntax::{SourceDeclarations, SourceIdentifier, SourceProgram};
@@ -63,6 +64,7 @@ pub enum Published {
 pub fn ExportLocalTypes(
     source: k::Term<SourceProgram>,
     types: k::Term<Map<string::String, ValueType>>,
+    scope: k::Term<Map<BindingName, Binding>>,
     exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
@@ -70,33 +72,34 @@ pub fn ExportLocalTypes(
 pub fn ExportLocalType(
     name: k::Term<string::String>,
     types: k::Term<Map<string::String, ValueType>>,
+    scope: k::Term<Map<BindingName, Binding>>,
     exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 k::equations! {
     for ExportLocalTypes;
-    local_declarations: (SourceDeclarations::More(head, rest), types, exports) =>
-        ExportLocalTypes(rest, types, ExportLocalTypes(head, types, exports));
-    record_declaration: (Aggregate::Struct(name, _), types, exports) =>
-        ExportLocalType(IdentifierText(name), types, exports);
-    empty_record_declaration: (Aggregate::EmptyStruct(name), types, exports) =>
-        ExportLocalType(IdentifierText(name), types, exports);
-    enum_declaration: (Aggregate::Enum(name, _), types, exports) =>
-        ExportLocalType(IdentifierText(name), types, exports);
-    empty_enum_declaration: (Aggregate::EmptyEnum(name), types, exports) =>
-        ExportLocalType(IdentifierText(name), types, exports);
+    local_declarations: (SourceDeclarations::More(head, rest), types, scope, exports) =>
+        ExportLocalTypes(rest, types, scope, ExportLocalTypes(head, types, scope, exports));
+    record_declaration: (Aggregate::Struct(name, _), types, scope, exports) =>
+        ExportLocalType(IdentifierText(name), types, scope, exports);
+    empty_record_declaration: (Aggregate::EmptyStruct(name), types, scope, exports) =>
+        ExportLocalType(IdentifierText(name), types, scope, exports);
+    enum_declaration: (Aggregate::Enum(name, _), types, scope, exports) =>
+        ExportLocalType(IdentifierText(name), types, scope, exports);
+    empty_enum_declaration: (Aggregate::EmptyEnum(name), types, scope, exports) =>
+        ExportLocalType(IdentifierText(name), types, scope, exports);
     #[k::equation(owise)]
-    only_local_types: (_, _, exports) => exports;
+    only_local_types: (_, _, _, exports) => exports;
 }
 
 k::equations! {
     for ExportLocalType;
     #[k::requires(map::in_keys(name, types))]
-    registered_type: (name, types, exports) =>
+    registered_type: (name, types, scope, exports) =>
         map::update(exports, Qualified::Type(name),
-            BoundName::Bound(BindingPlace::Type(), Expected::Fixed(map::get(types, name)), false));
+            FindBinding(scope, Qualified::Type(name)));
     #[k::requires(!map::in_keys(name, types))]
-    unregistered_type: (name, types, exports) => exports;
+    unregistered_type: (name, types, _, exports) => exports;
 }
 
 #[k::constructors(sort = ImportCheck, result = k::KResult, internal)]
@@ -318,7 +321,12 @@ k::equations! {
     all_namespace_members: (_, [], _, imports) => imports;
 }
 
-#[k::function(total, internal)]
+#[k::function(partial)]
+fn PreludeImportLayout(result: k::Term<TypeRef>) -> k::Term<ValueType> {
+    Resolved(result, Types::Substitution(map::empty(), set::empty()))
+}
+
+#[k::function(partial, internal)]
 pub fn PublishNamespaceMember(
     qualified_name: k::Term<string::String>,
     binding: k::Term<Binding>,
@@ -329,6 +337,16 @@ k::equations! {
     for PublishNamespaceMember;
     checked_namespace_member: (name, BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::Fixed(result), false), imports) =>
         list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), name, callee, parameters, result, [])));
+    checked_namespace_member_named_record: (name,
+        BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::NamedRecord(_, fields), false), imports) =>
+        list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), name,
+            callee, parameters, AggregateType::Record(RecordFieldLayout(fields)), [])));
+    checked_namespace_member_declared_enum: (name,
+        BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::DeclaredEnum(_, layout, _), false), imports) =>
+        list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), name, callee, parameters, layout, [])));
+    checked_namespace_member_prelude: (name,
+        BoundName::Bound(BindingPlace::Function(callee, parameters), result @ Expected::PreludeEnum(_, _), false), imports) =>
+        list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), name, callee, parameters, PreludeImportLayout(result), [])));
     #[k::equation(owise)]
     omit_non_callable: (_, _, imports) => imports;
 }
@@ -395,21 +413,28 @@ k::equations! {
         LinkResourceImport(IdentifierText(local), AggregateType::ConcreteToken(owner), owner, declarations,
             LinkImportName(local, value, current));
     #[k::requires(IsEnumType(ty))]
-    named_enum: (_, local, _, ty, _, current) => LinkDeclaredType(IdentifierText(local), ty, current);
+    named_enum: (_, local, BoundName::Missing(), ty, declarations, current) =>
+        LinkDeclaredType(IdentifierText(local), ty, declarations, current);
+    #[k::requires(IsEnumType(ty) && !kequal::eq(value, BoundName::Missing()) && TypeNameOccupied(IdentifierText(local), scope))]
+    named_enum_duplicate_type: (_, local, value, ty, declarations, current @ Linked::Ready(scope, _)) =>
+        LinkDeclaredType(IdentifierText(local), ty, declarations, current);
+    #[k::requires(IsEnumType(ty) && !kequal::eq(value, BoundName::Missing()) && !TypeNameOccupied(IdentifierText(local), scope))]
+    named_enum_and_value: (_, local, value, ty, declarations, current @ Linked::Ready(scope, _)) =>
+        LinkDeclaredType(IdentifierText(local), ty, declarations, LinkImportName(local, value, current));
     named_record: (_, local, BoundName::Missing(),
-        ty @ BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Record(_)), _), _, current) =>
-        LinkDeclaredType(IdentifierText(local), ty, current);
+        ty @ BoundName::Bound(BindingPlace::RecordDeclaration(_), Expected::NamedRecord(_, _), _), declarations, current) =>
+        LinkDeclaredType(IdentifierText(local), ty, declarations, current);
     #[k::requires(!kequal::eq(value, BoundName::Missing()))]
     named_record_and_callable: (_, local, value,
-        ty @ BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Record(_)), _), _, current) =>
-        LinkImportName(local, value, LinkDeclaredType(IdentifierText(local), ty, current));
+        ty @ BoundName::Bound(BindingPlace::RecordDeclaration(_), Expected::NamedRecord(_, _), _), declarations, current) =>
+        LinkImportName(local, value, LinkDeclaredType(IdentifierText(local), ty, declarations, current));
     named_abi: (_, local, BoundName::Missing(),
-        abi @ BoundName::Bound(BindingPlace::AbiDeclaration(_), _, _), _, current) =>
-        LinkDeclaredType(IdentifierText(local), abi, current);
+        abi @ BoundName::Bound(BindingPlace::AbiDeclaration(_), _, _), declarations, current) =>
+        LinkDeclaredType(IdentifierText(local), abi, declarations, current);
     #[k::requires(!kequal::eq(value, BoundName::Missing()))]
     named_abi_and_callable: (_, local, value,
-        abi @ BoundName::Bound(BindingPlace::AbiDeclaration(_), _, _), _, current) =>
-        LinkImportName(local, value, LinkDeclaredType(IdentifierText(local), abi, current));
+        abi @ BoundName::Bound(BindingPlace::AbiDeclaration(_), _, _), declarations, current) =>
+        LinkImportName(local, value, LinkDeclaredType(IdentifierText(local), abi, declarations, current));
     missing_export: (exported, _, BoundName::Missing(), BoundName::Missing(), _, Linked::Ready(_, _)) =>
         Linked::Rejected(LinkIssue::UnknownImportName(IdentifierText(exported)));
     #[k::equation(owise)]
@@ -418,33 +443,50 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn LinkDeclaredType(
-    name: k::Term<string::String>, ty: k::Term<Binding>, current: k::Term<ImportCheck>,
+    name: k::Term<string::String>, ty: k::Term<Binding>, declarations: k::Term<Map<BindingName, Binding>>,
+    current: k::Term<ImportCheck>,
 ) -> k::Term<ImportCheck>;
 
 k::equations! {
     for LinkDeclaredType;
-    prior_type_import_error: (_, _, Linked::Rejected(issue)) => Linked::Rejected(issue);
+    prior_type_import_error: (_, _, _, Linked::Rejected(issue)) => Linked::Rejected(issue);
     #[k::requires(TypeNameOccupied(name, scope))]
-    duplicate_declared_type: (name, _, Linked::Ready(scope, _)) => Linked::Rejected(LinkIssue::TypeAlreadyDefined(name));
-    #[k::requires(!TypeNameOccupied(name, scope) && TypeNamespaceCollision(name, ty, scope))]
-    duplicate_enum_namespace: (name, ty, Linked::Ready(scope, _)) => Linked::Rejected(LinkIssue::NamespaceAlreadyDefined(name));
-    #[k::requires(!TypeNameOccupied(name, scope) && !TypeNamespaceCollision(name, ty, scope))]
-    linked_declared_type: (name, ty, Linked::Ready(scope, imports)) =>
-        Linked::Ready(RegisterLinkedSourceType(name, ty, scope), imports);
+    duplicate_declared_type: (name, _, _, Linked::Ready(scope, _)) => Linked::Rejected(LinkIssue::TypeAlreadyDefined(name));
+    #[k::requires(!TypeNameOccupied(name, scope) && TypeNamespaceCollision(name, ty, declarations, scope))]
+    duplicate_enum_namespace: (name, ty, declarations, Linked::Ready(scope, _)) =>
+        Linked::Rejected(LinkIssue::NamespaceAlreadyDefined(name));
+    #[k::requires(!TypeNameOccupied(name, scope) && !TypeNamespaceCollision(name, ty, declarations, scope))]
+    linked_declared_type: (name, ty, declarations, Linked::Ready(scope, imports)) =>
+        Linked::Ready(RegisterLinkedSourceType(name, ty, declarations, scope), imports);
 }
 
-#[k::function(total, internal)]
+#[k::function(partial, internal)]
 pub fn RegisterLinkedSourceType(
-    name: k::Term<string::String>, ty: k::Term<Binding>, scope: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>, ty: k::Term<Binding>, declarations: k::Term<Map<BindingName, Binding>>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 k::equations! {
     for RegisterLinkedSourceType;
     imported_abi: (name, BoundName::Bound(BindingPlace::AbiDeclaration(methods),
-        Expected::Fixed(AggregateType::Abi(declaration)), _), scope) =>
+        Expected::Fixed(AggregateType::Abi(declaration)), _), _, scope) =>
         crate::abi::RegisterAbi(methods, declaration, name, scope);
+    imported_enum_type: (name, ty @ BoundName::Bound(BindingPlace::EnumDeclaration(owner), _, _), declarations, scope) =>
+        LinkEnumNamespace(owner, declarations, map::update(scope, Qualified::Type(name), ty));
     #[k::equation(owise)]
-    imported_type: (name, ty, scope) => map::update(scope, ImportedTypeKey(name, ty), ty);
+    imported_type: (name, ty, _, scope) => map::update(scope, ImportedTypeKey(name, ty), ty);
+}
+
+#[k::function(partial)]
+fn LinkEnumNamespace(
+    owner: k::Term<DeclarationId>, declarations: k::Term<Map<BindingName, Binding>>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    if map::in_keys(Qualified::ConstructorNamespace(owner), declarations) {
+        map::update(scope, Qualified::ConstructorNamespace(owner), map::get(declarations, Qualified::ConstructorNamespace(owner)))
+    } else {
+        scope
+    }
 }
 
 
@@ -460,9 +502,10 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypeNamespaceCollision(
-    name: k::Term<string::String>, ty: k::Term<Binding>, scope: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>, ty: k::Term<Binding>, declarations: k::Term<Map<BindingName, Binding>>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Bool> {
-    if IsEnumType(ty) { OwnsNamespace(name, scope) } else { false }
+    OccupiesTypeNamespace(ty, declarations) && OwnsNamespace(name, scope)
 }
 
 #[k::function(partial, internal)]
@@ -476,11 +519,22 @@ k::equations! {
     earlier_import_error: (_, _, _, _, Linked::Rejected(reason)) => Linked::Rejected(reason);
     #[k::requires(TypeNameOccupied(local, scope))]
     duplicate_resource_type: (local, _, _, _, Linked::Ready(scope, _)) => Linked::Rejected(LinkIssue::TypeAlreadyDefined(local));
-    #[k::requires(!TypeNameOccupied(local, scope))]
+    #[k::requires(!TypeNameOccupied(local, scope) && ResourceNamespaceCollision(local, owner, declarations, scope))]
+    duplicate_resource_namespace: (local, _, owner, declarations, Linked::Ready(scope, _)) =>
+        Linked::Rejected(LinkIssue::NamespaceAlreadyDefined(local));
+    #[k::requires(!TypeNameOccupied(local, scope) && !ResourceNamespaceCollision(local, owner, declarations, scope))]
     linked_resource: (local, ty, owner, declarations, Linked::Ready(scope, imports)) =>
         Linked::Ready(ImportResourceMembers(map::keys_list(declarations), owner, declarations,
             map::update(scope, Qualified::Type(local), BoundName::Bound(
                 BindingPlace::Type(), Expected::Fixed(ty), false))), imports);
+}
+
+#[k::function(partial)]
+fn ResourceNamespaceCollision(
+    local: k::Term<string::String>, owner: k::Term<DeclarationId>,
+    declarations: k::Term<Map<BindingName, Binding>>, scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Bool> {
+    map::in_keys(Qualified::ConstructorNamespace(owner), declarations) && OwnsNamespace(local, scope)
 }
 
 #[k::function(partial, internal)]
@@ -505,6 +559,9 @@ k::equations! {
 k::equations! {
     for ImportResourceMember;
     #[k::requires(kequal::eq(candidate, owner))]
+    import_constructor_namespace: (key @ Qualified::ConstructorNamespace(candidate), owner, declarations, scope) =>
+        map::update(scope, key, map::get(declarations, key));
+    #[k::requires(kequal::eq(candidate, owner))]
     import_constructor: (key @ Qualified::Constructor(candidate, _), owner, declarations, scope) =>
         map::update(scope, key, map::get(declarations, key));
     #[k::requires(kequal::eq(candidate, owner))]
@@ -514,7 +571,7 @@ k::equations! {
     leave_other_members_out: (_, _, _, scope) => scope;
 }
 
-#[k::function(total, internal)]
+#[k::function(partial, internal)]
 pub fn LinkImportName(
     local: k::Term<SourceIdentifier>,
     exported: k::Term<Binding>,
@@ -527,11 +584,31 @@ k::equations! {
     #[k::requires(ValueNameOccupied(IdentifierText(local), scope))]
     duplicate_binding: (local, _, Linked::Ready(scope, _)) => Linked::Rejected(LinkIssue::ImportBindingAlreadyDefined(IdentifierText(local)));
     #[k::requires(!ValueNameOccupied(IdentifierText(local), scope))]
-    callable_binding: (local, BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::Fixed(result), false),
+    callable_binding: (local, binding @ BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::Fixed(result), false),
         Linked::Ready(scope, imports)) =>
-        Linked::Ready(map::update(scope, IdentifierText(local),
-            BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::Fixed(result), false)),
+        Linked::Ready(map::update(scope, IdentifierText(local), binding),
             list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), IdentifierText(local), callee, parameters, result, []))));
+    #[k::requires(!ValueNameOccupied(IdentifierText(local), scope))]
+    callable_binding_named_record: (local,
+        binding @ BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::NamedRecord(_, fields), false),
+        Linked::Ready(scope, imports)) =>
+        Linked::Ready(map::update(scope, IdentifierText(local), binding),
+            list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), IdentifierText(local),
+                callee, parameters, AggregateType::Record(RecordFieldLayout(fields)), []))));
+    #[k::requires(!ValueNameOccupied(IdentifierText(local), scope))]
+    callable_binding_declared_enum: (local,
+        binding @ BoundName::Bound(BindingPlace::Function(callee, parameters), Expected::DeclaredEnum(_, layout, _), false),
+        Linked::Ready(scope, imports)) =>
+        Linked::Ready(map::update(scope, IdentifierText(local), binding),
+            list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), IdentifierText(local),
+                callee, parameters, layout, []))));
+    #[k::requires(!ValueNameOccupied(IdentifierText(local), scope))]
+    callable_binding_prelude: (local,
+        binding @ BoundName::Bound(BindingPlace::Function(callee, parameters), result @ Expected::PreludeEnum(_, _), false),
+        Linked::Ready(scope, imports)) =>
+        Linked::Ready(map::update(scope, IdentifierText(local), binding),
+            list::concat(imports, list::item(Import::Binding(Origin::Unlocated(), IdentifierText(local), callee,
+                parameters, PreludeImportLayout(result), []))));
     #[k::requires(!ValueNameOccupied(IdentifierText(local), scope))]
     event_binding: (local, binding @ BoundName::Bound(BindingPlace::Event(_, _), _, _), Linked::Ready(scope, imports)) =>
         Linked::Ready(map::update(scope, Qualified::Event(IdentifierText(local)), binding), imports);
@@ -540,11 +617,4 @@ k::equations! {
         Linked::Ready(map::update(scope, IdentifierText(local), binding), imports);
     #[k::equation(owise)]
     unknown_export: (_, _, _) => Linked::Rejected(LinkIssue::Other("unknown-imported-declaration"));
-}
-
-#[k::function(total, internal)]
-pub fn ValueNameOccupied(
-    name: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Bool> {
-    map::in_keys(name, scope) || map::in_keys(Qualified::Event(name), scope)
 }

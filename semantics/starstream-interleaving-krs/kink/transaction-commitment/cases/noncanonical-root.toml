@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "noncanonical-root.json" }
+
+[provenance]
+found_by = "Pinned transaction_commitment canonical root word bound"
+reason = "The entry coordinator exists but its first event-root word equals the field modulus."

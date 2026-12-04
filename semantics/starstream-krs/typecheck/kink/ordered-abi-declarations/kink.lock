@@ -37,7 +37,7 @@ view = "ordered-abi-declaration-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "3766f003f7e10835c91589810862bda3a74ff802ca802d3bc7576e704764b1a3"
+request_sha256 = "07535a0cbadf2f58671a466ed5a7c5d8d8be336590dee963ab6c0e3470f53d95"
 
 [[compare.verdict]]
 implementation = "pinned-native-ordered-abi-checker"
@@ -47,7 +47,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"call-argument-type"}'
 outcome = "rejected"
-request_sha256 = "cf142e61ad9dd33f6adfb1632b48d179fc128446eefef83ff7bfc27ca24507f1"
+request_sha256 = "7ee9c354e5d9603012afe79455fcc672f8f3bf00afbb5d7d0d75bb5e2363f6ad"
 
 [[compare.verdict]]
 implementation = "pinned-native-ordered-abi-checker"
@@ -114,7 +114,7 @@ view = "ordered-abi-declaration-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "c1c64121e16b4139d7fa26bfdb6dc092c29b15d4e16026adf16c8fa2e0882d15"
+request_sha256 = "42f01d1d6bd163e1be6d4a5f5cfeab8de92b07840487f87d93781bc5e50ab87a"
 
 [[compare.verdict]]
 implementation = "pinned-native-ordered-abi-checker"
@@ -143,7 +143,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"call-argument-type"}'
 outcome = "rejected"
-request_sha256 = "4c7116e77aee31f3eb0a3e91a608f32253380dc074e988d035ecee3124bde3be"
+request_sha256 = "f2f88780880891cfb4a430a799f284fbb494acb68ad9d676801714a7044253e8"
 
 [[compare.verdict]]
 implementation = "pinned-native-ordered-abi-checker"

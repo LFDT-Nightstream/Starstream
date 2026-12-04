@@ -1,0 +1,13 @@
+[[pattern]]
+id = "resume-retains-following-body"
+programs = ["resume-then-return", "resume-then-tail"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { pub fn METHOD:SourceIdentifier () { resume; NEXT:Body } } </ast>
+'''
+
+[[pattern]]
+id = "terminal-mutable-pattern-retains-tuple"
+programs = ["mutable-tuple-terminal", "mutable-tuple-terminal-nested"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let mut PATTERN:TuplePattern = VALUE:SourceExpr; } </ast>
+'''

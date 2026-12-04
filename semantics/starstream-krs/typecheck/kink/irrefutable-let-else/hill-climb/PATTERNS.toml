@@ -1,0 +1,23 @@
+[[pattern]]
+id = "irrefutable-fallback-publishes-a-checked-binding"
+programs = ["record-fallback", "tuple-fallback"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "irrefutable-fallback-still-must-diverge"
+programs = ["empty-record-fallback"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+'''
+
+[[pattern]]
+id = "irrefutable-fallback-checked-before-pattern-binding"
+programs = ["bad-fallback-and-pattern"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+'''

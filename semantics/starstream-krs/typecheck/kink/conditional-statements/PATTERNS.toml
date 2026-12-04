@@ -1,0 +1,26 @@
+[[pattern]]
+id = "continued-condition-is-a-checked-statement"
+programs = ["returnAfterBinding", "returnWithoutSemicolon", "bothArmsHaveValue", "returnAfterScalarFallback"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("f", _:List, _:CheckedResult,
+    # typedIfThen(_:TypedExpression, _:TypedBody, _:TypedBody, _:TypedBody))) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "one-arm-conditional-requires-unit"
+programs = ["noElseValue"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "value-in-if-without-else" </reason>
+'''
+
+[[pattern]]
+id = "return-still-uses-function-result-type"
+programs = ["incorrectReturnType"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+'''

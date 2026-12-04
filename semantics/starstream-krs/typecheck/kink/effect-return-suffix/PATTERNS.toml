@@ -1,0 +1,40 @@
+[[pattern]]
+id = "published-subject-retains-checked-unreachable-raise"
+programs = ["inputs/effect_early_return.star"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedTest(_:TestDescription,
+      # typedTryWith(# typedUnreachableSuffix(# typedReturn(# checkedUnit),
+        # checkedDiscard(# typedRaiseExpr(# effectOfAbi("foo", "hello"), .List, _:ValueType), _:TypedBody)),
+        ListItem(# typedHandlerClause(# effectOfAbi("foo", "hello"), .List, _:ValueType, _:TypedBody)),
+        _:TypedBody)
+    ))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "same-reachable-effect-is-published"
+programs = ["reachable-raise"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List
+    ListItem(# typedTest(_:TestDescription,
+      # typedTryWith(# checkedDiscard(# typedRaiseExpr(# effectOfAbi("foo", "hello"), .List, _:ValueType), _:TypedBody),
+        ListItem(# typedHandlerClause(# effectOfAbi("foo", "hello"), .List, _:ValueType, _:TypedBody)),
+        _:TypedBody)
+    ))
+    _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "unreachable-argument-still-checked-for-width"
+programs = ["unreachable-argument-out-of-range"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+'''

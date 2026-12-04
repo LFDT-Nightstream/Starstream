@@ -1,0 +1,54 @@
+[[pattern]]
+id = "mixed-bitwise-result"
+programs = ["generated/cases/test_bitwise_precedence_and_comparison/1.toml"]
+pattern = '<guestOutcome> # guestReturned(i64, 12, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "mask-equality-true"
+programs = ["generated/cases/test_bitwise_precedence_and_comparison/2.toml"]
+pattern = '<guestOutcome> # guestReturned(bool, true, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "mask-equality-false"
+programs = ["generated/cases/test_bitwise_precedence_and_comparison/3.toml"]
+pattern = '<guestOutcome> # guestReturned(bool, false, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "checked-left-shift-can-set-sign-bit"
+programs = ["generated/cases/test_i64_shifts_checked_and_wrapping/2.toml"]
+pattern = '<guestOutcome> # guestReturned(i64, -9223372036854775808, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "checked-out-of-bounds-shifts-trap"
+programs = [
+  "generated/cases/test_i64_shifts_checked_and_wrapping/3.toml",
+  "generated/cases/test_i64_shifts_checked_and_wrapping/4.toml",
+  "generated/cases/test_i64_shifts_checked_and_wrapping/8.toml",
+  "generated/cases/test_i64_shifts_checked_and_wrapping/9.toml",
+]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped("integer-trap") </guestOutcome>'
+
+[[pattern]]
+id = "signed-right-shift-extends-sign"
+programs = ["generated/cases/test_i64_shifts_checked_and_wrapping/6.toml"]
+pattern = '<guestOutcome> # guestReturned(i64, -4, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "unsigned-right-shift-clears-high-bit"
+programs = ["generated/cases/test_u64_logical_right_shift_and_bounds/2.toml"]
+pattern = '<guestOutcome> # guestReturned(u64, 1, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "wrapping-left-shift-uses-eight-bit-count"
+programs = ["generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/20.toml"]
+pattern = '<guestOutcome> # guestReturned(i8, 1, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "wrapping-right-shift-uses-eight-bit-count"
+programs = ["generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/24.toml"]
+pattern = '<guestOutcome> # guestReturned(u8, 1, .Map) </guestOutcome>'
+
+[[pattern]]
+id = "discarded-checked-shift-traps"
+programs = ["generated/cases/test_discarded_checked_shift_still_traps/1.toml"]
+pattern = '<outcome> "trap" </outcome> <guestOutcome> # guestTrapped("integer-trap") </guestOutcome>'

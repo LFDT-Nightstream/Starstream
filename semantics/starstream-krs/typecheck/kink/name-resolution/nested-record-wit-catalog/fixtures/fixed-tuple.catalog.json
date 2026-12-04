@@ -1,0 +1,32 @@
+{
+  "$map": [
+    [
+      {
+        "$string": "starstream:std/ledger#PublicKey"
+      },
+      {
+        "$ctor": {
+          "starstream_typed_ast::host::Signature::Type": [
+            "starstream:std/ledger",
+            "public-key",
+            {
+              "Tuple": {
+                "members": {
+                  "More": {
+                    "head": "Bool",
+                    "rest": {
+                      "More": {
+                        "head": "Bool",
+                        "rest": "End"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  ]
+}

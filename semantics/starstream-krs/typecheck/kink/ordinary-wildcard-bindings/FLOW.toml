@@ -1,0 +1,120 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "plainInferredContinuing"
+text = "fn f(x: i64) -> i64 { let _ = x; x }\n"
+
+[[program]]
+id = "plainInferredTerminal"
+text = "fn f(x: i64) { let _ = x; }\n"
+
+[[program]]
+id = "plainAnnotatedContinuing"
+text = "fn f(x: i64) -> i64 { let _: i64 = x; x }\n"
+
+[[program]]
+id = "plainAnnotatedTerminal"
+text = "fn f(x: i64) { let _: i64 = x; }\n"
+
+[[program]]
+id = "mutableInferredContinuing"
+text = "fn f(x: i64) -> i64 { let mut _ = x; x }\n"
+
+[[program]]
+id = "mutableInferredTerminal"
+text = "fn f(x: i64) { let mut _ = x; }\n"
+
+[[program]]
+id = "mutableAnnotatedContinuing"
+text = "fn f(x: i64) -> i64 { let mut _: i64 = x; x }\n"
+
+[[program]]
+id = "mutableAnnotatedTerminal"
+text = "fn f(x: i64) { let mut _: i64 = x; }\n"
+
+[[program]]
+id = "publicInferredContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub _ = x; x }\n"
+
+[[program]]
+id = "publicInferredTerminal"
+text = "fn f(pub x: i64) { let pub _ = x; }\n"
+
+[[program]]
+id = "publicAnnotatedContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub _: i64 = x; x }\n"
+
+[[program]]
+id = "publicAnnotatedTerminal"
+text = "fn f(pub x: i64) { let pub _: i64 = x; }\n"
+
+[[program]]
+id = "publicMutableInferredContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub mut _ = x; x }\n"
+
+[[program]]
+id = "publicMutableInferredTerminal"
+text = "fn f(pub x: i64) { let pub mut _ = x; }\n"
+
+[[program]]
+id = "publicMutableAnnotatedContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub mut _: i64 = x; x }\n"
+
+[[program]]
+id = "publicMutableAnnotatedTerminal"
+text = "fn f(pub x: i64) { let pub mut _: i64 = x; }\n"
+
+[[program]]
+id = "repeatWildcard"
+text = "fn f(x: i64) { let _ = x; let _ = x; }\n"
+
+[[program]]
+id = "wildcardDoesNotBind"
+text = "fn f(x: i64) -> i64 { let _ = x; _ }\n"
+
+[[program]]
+id = "wildcardCannotAssign"
+text = "fn f(x: i64) { let mut _ = x; _ = 2; }\n"
+
+[[program]]
+id = "anUnderscorePrefixStillBinds"
+text = "fn f(x: i64) -> i64 { let _name = x; _name }\n"
+
+[[program]]
+id = "namedDuplicateStillRejects"
+text = "fn f(x: i64) { let y = x; let y = x; }\n"
+
+[[program]]
+id = "annotatedInitializerMismatch"
+text = "fn f(x: i64) { let _: bool = x; }\n"
+
+[[program]]
+id = "privateInitializer"
+text = "fn f(x: i64) { let pub _ = x; }\n"
+
+[[program]]
+id = "annotationBeforeDisclosure"
+text = "fn f(x: i64) { let pub _: bool = x; }\n"
+
+[[program]]
+id = "initializerBeforeAnnotation"
+text = "fn f() { let _: Missing = unknown; }\n"
+
+[[program]]
+id = "initializerBeforeAnnotationContinuing"
+text = "fn f() -> i64 { let _: Missing = unknown; 1 }\n"
+
+[[program]]
+id = "unknownAnnotation"
+text = "fn f(x: i64) { let _: Missing = x; }\n"
+
+[[projection]]
+name = "ordinary-wildcard-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "frozen-native-ordinary-wildcard-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "ordinary-wildcard-diagnostic", required = true }]

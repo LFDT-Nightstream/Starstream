@@ -1,0 +1,7 @@
+[provenance]
+found_by = "Authored mutable tuple sequence witness (continuation)"
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "mutable-tuple-sequencing.star"
+ACTIONS = [{ RunTest = { module = "mutable-tuple-sequencing.star", index = 1 } }]

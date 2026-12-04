@@ -1,0 +1,41 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../typecheck/kink/name-resolution/enum-payload-record-origin/projected-tuple"
+
+[[program]]
+id = "projected-tuple-option-guest"
+text = "compile"
+inputs = { entry_path = "projected-tuple-option-guest.star", source = { "$file" = "fixtures/projected-tuple-option-guest.star" }, test_name = "Observe" }
+
+[[program]]
+id = "projected-tuple-record-guest"
+text = "compile"
+inputs = { entry_path = "projected-tuple-record-guest.star", source = { "$file" = "fixtures/projected-tuple-record-guest.star" }, test_name = "Observe" }
+
+[[projection]]
+name = "projected-tuple-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-projected-tuple-guest-events"
+command = ["bun", "../observe.ts", "--krs", "projected-tuple"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "projected-tuple-guest-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-projected-tuple-guest-events"
+command = ["bun", "../observe.ts", "--native", "projected-tuple"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "projected-tuple-guest-events", required = false }]
+
+[[check]]
+name = "projected-tuple-guest-events-agree"
+projection = "projected-tuple-guest-events"
+subjects = ["krs-projected-tuple-guest-events", "pinned-native-projected-tuple-guest-events"]

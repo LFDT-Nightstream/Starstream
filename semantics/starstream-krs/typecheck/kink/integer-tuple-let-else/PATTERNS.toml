@@ -1,0 +1,79 @@
+[[pattern]]
+id = "decimal-and-radix-patterns-lower-to-the-same-integer-test"
+programs = ["integer-tuple-let-else", "integer-tuple-radix"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedBinary(# typedEqual, bool,
+        # typedTupleElement(_:TypedExpression, 0, i64), # typedInteger(7, i64)),
+        _:TypedBody, _:TypedBody)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "literal-inherits-the-narrow-field-type"
+programs = ["integer-tuple-narrow-width"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedLet("small", _:Int, u8, false, _:TypedExpression,
+      # checkedAssign(_:Int, _:TypedExpression,
+        # typedIf(# typedBinary(# typedEqual, bool,
+          # typedTupleElement(_:TypedExpression, 0, u8), # typedInteger(7, u8)),
+          _:TypedBody, _:TypedBody))))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "both-tests-in-the-nested-product-are-required"
+programs = ["tuple-independent-integer-boolean"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedScript("select", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedIfExpr(
+        # typedBinary(# typedEqual, bool,
+          # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 0, i64),
+          # typedInteger(7, i64)),
+        # typedBinary(# typedEqual, bool,
+          # typedTupleElement(# typedTupleElement(_:TypedExpression, 0, _:ValueType), 1, bool),
+          # typedBoolean(true)),
+        # typedBoolean(false), bool), _:TypedBody, _:TypedBody)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "an-integer-pattern-requires-an-integer-field"
+programs = ["integer-tuple-wrong-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "out-of-range-tuple-pattern-is-rejected"
+programs = ["integer-tuple-out-of-range"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+'''
+
+[[pattern]]
+id = "fallback-is-checked-before-the-tuple-pattern"
+programs = ["integer-tuple-fallback-first"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+'''
+
+[[pattern]]
+id = "plain-let-requires-an-irrefutable-product"
+programs = ["integer-tuple-plain-refutable"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''

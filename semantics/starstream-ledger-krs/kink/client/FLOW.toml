@@ -4,5 +4,10 @@ krs = { package = "starstream-ledger-krs", definition = "client" }
 [[program]]
 cases = "cases/*.toml"
 
+[[projection]]
+name = "client-result"
+kind = "end"
+compare = ["k", "result"]
+
 [[patterns]]
 files = "EXPECTATIONS.toml"

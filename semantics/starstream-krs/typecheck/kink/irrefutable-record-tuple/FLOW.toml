@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "duplicate-child-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-child-binding.star" }, entry_path = "duplicate-child-binding.star" }
+
+[[program]]
+id = "no-fallback-irrefutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/no-fallback-irrefutable.star" }, entry_path = "no-fallback-irrefutable.star" }
+
+[[program]]
+id = "no-fallback-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/no-fallback-refutable.star" }, entry_path = "no-fallback-refutable.star" }
+
+[[program]]
+id = "overflowing-radix-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/overflowing-radix-refutable.star" }, entry_path = "overflowing-radix-refutable.star" }
+
+[[program]]
+id = "radix-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/radix-refutable.star" }, entry_path = "radix-refutable.star" }
+
+[[program]]
+id = "wrong-field-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-field-shape.star" }, entry_path = "wrong-field-shape.star" }
+
+[[program]]
+id = "wrong-literal-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-literal-type.star" }, entry_path = "wrong-literal-type.star" }
+
+[[program]]
+id = "wrong-tuple-length"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-tuple-length.star" }, entry_path = "wrong-tuple-length.star" }
+
+[[projection]]
+name = "irrefutable-record-tuple-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-record-tuple-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-record-tuple-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-irrefutable-record-tuple-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-record-tuple-diagnostics", required = false }]
+
+[[check]]
+name = "irrefutable-record-tuple-diagnostics-agree"
+projection = "irrefutable-record-tuple-diagnostics"
+subjects = ["krs-irrefutable-record-tuple-checker", "pinned-native-irrefutable-record-tuple-checker"]

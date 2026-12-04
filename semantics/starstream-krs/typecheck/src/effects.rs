@@ -420,7 +420,7 @@ k::equations! {
 
 // Keep lexical capture origins so unsupported forms still receive source diagnostics.
 // Immutable scalar reads reach closure publication.
-// Mutable captures retain the static checks before the unsupported outcome.
+// Mutable scalar locals retain their lexical place through handler publication.
 k::equations! {
     for HandlerBinding;
     immutable_parameter: (BoundName::Bound(place @ BindingPlace::Argument(_), ty, false), site) =>
@@ -437,10 +437,12 @@ k::equations! {
         BoundName::Bound(CapturePlace(place), ty, true);
     mutable_public_parameter: (BoundName::Bound(place @ BindingPlace::PublicArgument(_), ty, true), _) =>
         BoundName::Bound(CapturePlace(place), ty, true);
-    mutable_local: (BoundName::Bound(place @ BindingPlace::Local(_), ty, true), _) =>
-        BoundName::Bound(CapturePlace(place), ty, true);
-    mutable_public_local: (BoundName::Bound(place @ BindingPlace::PublicLocal(_), ty, true), _) =>
-        BoundName::Bound(CapturePlace(place), ty, true);
+    mutable_local: (BoundName::Bound(place @ BindingPlace::Local(_), ty, true), site) =>
+        BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
+    mutable_public_local: (BoundName::Bound(place @ BindingPlace::PublicLocal(_), ty, true), site) =>
+        BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
+    forward_mutable_capture: (BoundName::Bound(place @ BindingPlace::MutableAt(_, _), ty, true), site) =>
+        BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
     captured_storage: (BoundName::Bound(place @ BindingPlace::Storage(_), ty, mutable), _) =>
         BoundName::Bound(CapturePlace(place), ty, mutable);
     captured_aggregate_element: (BoundName::Bound(place @ BindingPlace::Element(_, _, _), ty, mutable), _) =>

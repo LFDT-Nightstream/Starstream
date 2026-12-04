@@ -1,0 +1,47 @@
+[[pattern]]
+id = "other-written-name-does-not-cover-declared-record"
+programs = ["alternate-name-only"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "canonical-boolean-partition-publishes"
+programs = ["record-guest"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "bad-subject-precedes-unknown-field"
+programs = ["record-wrong-subject-before-field"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "earlier-field-type-precedes-unknown-field"
+programs = ["field-type-before-unknown"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "earlier-unknown-field-precedes-field-type"
+programs = ["unknown-before-field-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+'''
+
+[[pattern]]
+id = "exhausted-canonical-coverage-rejects-next-row"
+programs = ["record-redundant"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''

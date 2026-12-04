@@ -1,0 +1,351 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "shift-binds-before-addition"
+status = "killed"
+killer = "mixed-precedence"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "mixed-precedence" },
+]
+
+[[run.mutation]]
+id = "bit-and-binds-before-shift"
+status = "killed"
+killer = "mixed-precedence"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "mixed-precedence" },
+]
+
+[[run.mutation]]
+id = "xor-binds-before-bit-and"
+status = "killed"
+killer = "mixed-precedence"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "mixed-precedence" },
+]
+
+[[run.mutation]]
+id = "bit-or-binds-before-xor"
+status = "killed"
+killer = "mixed-precedence"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "mixed-precedence" },
+]
+
+[[run.mutation]]
+id = "ordering-binds-before-bit-or"
+status = "killed"
+killer = "mixed-precedence"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "mixed-precedence" },
+]
+
+[[run.mutation]]
+id = "shifts-associate-right"
+status = "killed"
+killer = "left-associated-shifts"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "left-associated-shifts" },
+]
+
+[[run.mutation]]
+id = "right-shift-accepts-separate-angle-tokens"
+status = "killed"
+killer = "nested-generic-and-shift"
+projections = [
+  { name = "bitwise-syntax-tree", status = "killed", killer = "nested-generic-and-shift" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "bitwise-syntax-tree"
+killed = 7
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "right-shift-without-count"
+expectation = "holds"
+
+[[run.program]]
+id = "split-left-shift"
+expectation = "holds"
+
+[[run.program]]
+id = "split-right-shift"
+expectation = "holds"
+
+[[run.program]]
+id = "unclosed-nested-generic"
+expectation = "holds"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "mixed-precedence"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "nested-generic-and-shift"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "discarded-shift"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "left-associated-shifts"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "44c2a9819545f8c3138088cb0e31f8b0a4de15d903366d51fd78bcbdb7051fee"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "bitwise-before-ordering"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc2b4087a21d91ebc21332a5957357733be6eeaa5a3c6d8bcfbc78b485b6d135"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "split-left-shift"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "921b4aca2e1bb112423ca9d3573c21bacac5595ec527a6405275be06e1f91489"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "split-right-shift"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9764c5277a28f65711fd4e69dee44ac2791584a88963a439736b073d7d7c4cd0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "right-shift-without-count"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8f61939fda30f65e29a1901319a822b299990bd842a1b07eb0b0b08efc9098ed"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-admission"
+program = "unclosed-nested-generic"
+view = "supplemental-bitwise-admission"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6fa8e4366199db8453365c96a57d76f6ce1281321e5e994e18fb868d897c3f8b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "mixed-precedence"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "nested-generic-and-shift"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "discarded-shift"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "left-associated-shifts"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "44c2a9819545f8c3138088cb0e31f8b0a4de15d903366d51fd78bcbdb7051fee"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "bitwise-before-ordering"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc2b4087a21d91ebc21332a5957357733be6eeaa5a3c6d8bcfbc78b485b6d135"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "split-left-shift"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "split-right-shift"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "right-shift-without-count"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-ast"
+program = "unclosed-nested-generic"
+view = "supplemental-bitwise-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-bitwise-admission"
+view = "supplemental-bitwise-admission"
+required = true
+compared = 6
+agreeing = 6
+
+[[compare.view]]
+implementation = "native-frozen-main-bitwise-ast"
+view = "supplemental-bitwise-ast"
+required = true
+compared = 2
+agreeing = 2
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "arithmetic-shift-bitwise-and-equality"
+status = "hit"
+witness = "mixed-precedence"
+
+[[query.pattern]]
+id = "generic-closers-and-expression-shift"
+status = "hit"
+witness = "nested-generic-and-shift"
+
+[[query.pattern]]
+id = "shift-is-an-expression-statement"
+status = "hit"
+witness = "discarded-shift"
+
+[[query.pattern]]
+id = "shift-chain"
+status = "hit"
+witness = "left-associated-shifts"
+
+[[query.pattern]]
+id = "bitwise-expression-in-ordering"
+status = "hit"
+witness = "bitwise-before-ordering"

@@ -1,0 +1,27 @@
+[[pattern]]
+id = "tuple-in-record-completes-with-default"
+programs = ["complete"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "child-tag-and-boolean-leave-a-residual-row"
+programs = ["incomplete"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "repeated-tuple-child-row-is-unreachable"
+programs = ["duplicate"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "wrong-nested-tag-arity-precedes-coverage"
+programs = ["wrong-arity"]
+pattern = '<outcome> "rejected" </outcome> <reason> "enum-payload-mismatch" </reason>'
+
+[[pattern]]
+id = "refused-record-row-does-not-publish-a-program"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

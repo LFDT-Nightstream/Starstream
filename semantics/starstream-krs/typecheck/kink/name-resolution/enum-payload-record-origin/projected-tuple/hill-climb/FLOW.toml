@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "nested-option"
+file = "fixtures/projected-tuple-option.star"
+
+[[program]]
+id = "nested-record"
+file = "fixtures/projected-tuple-record-alone.star"
+
+[[program]]
+id = "incomplete-tuple-arm"
+file = "fixtures/projected-tuple-option-incomplete.star"
+
+[[program]]
+id = "redundant-tuple-arm"
+file = "fixtures/projected-tuple-option-redundant.star"
+
+[[program]]
+id = "literal-before-record-field"
+file = "fixtures/projected-tuple-literal-before-record-field.star"
+
+[[program]]
+id = "record-field-before-literal"
+file = "fixtures/projected-tuple-record-field-before-literal.star"
+
+[[projection]]
+name = "projected-tuple-pattern-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["projected-tuple-pattern-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

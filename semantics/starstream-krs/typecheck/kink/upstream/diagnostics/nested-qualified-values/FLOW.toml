@@ -1,0 +1,39 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "typecheck::tests::unknown_enum_error"
+text = "fn test() {\n    Missing::Value;\n}\n"
+
+[[program]]
+id = "typecheck::tests::unknown_enum_variant_error"
+text = "enum Message {\n    Ping,\n}\n\nfn test() {\n    Message::Pong;\n}\n"
+
+[[program]]
+id = "control/nested-value-missing-outer-namespace"
+text = "fn test() {\n    Missing::Inner::Value;\n}\n"
+
+[[program]]
+id = "control/nested-value-missing-enum-child"
+text = "enum Message {\n    Ping,\n}\n\nfn test() {\n    Message::Inner::Ping;\n}\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "nested-qualified-value-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "nested-qualified-value-reason"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["nested-qualified-value-reason"]
+
+[[implementation]]
+name = "native-frozen-main-qualified-values"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "nested-qualified-value-diagnostic", required = true }]

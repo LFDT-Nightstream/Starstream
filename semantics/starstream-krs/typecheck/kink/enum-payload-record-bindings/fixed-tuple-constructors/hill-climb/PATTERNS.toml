@@ -1,0 +1,27 @@
+[[pattern]]
+id = "closed-tuple-constructor-binds-through-a-fallback"
+programs = ["annotated-fallback", "deep-fallback", "plain-single-nominal-tag"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "plain-let-still-rejects-a-partial-nested-tag"
+programs = ["plain-refutable-option-tag"]
+pattern = '<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>'
+
+[[pattern]]
+id = "fallback-fallthrough-precedes-payload-arity"
+programs = ["earlier-fallback-error"]
+pattern = '<outcome> "rejected" </outcome> <reason> "let-else-fallthrough" </reason>'
+
+[[pattern]]
+id = "fallback-scope-excludes-success-binders"
+programs = ["fallback-cannot-see-projection"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>'
+
+[[pattern]]
+id = "refused-tuple-binding-does-not-publish"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

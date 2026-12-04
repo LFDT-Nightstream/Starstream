@@ -1,0 +1,19 @@
+[[mutation]]
+id = "skip-unreachable-width-validation"
+misunderstanding = "An effect argument after a return can exceed the declared width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--code_after_return"
+find = "follow ( validate ( Ret:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) )"
+replace = "validate ( Ret:Plan , Types:Substitution )"
+
+[[mutation]]
+id = "discard-checked-unreachable-suffix"
+misunderstanding = "A source checker can publish only reachable statements after validating the complete body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--checked_remainder"
+find = "# typedUnreachableSuffix ( typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Rest:Plan , Types:Substitution , Locals:BodySlots ) )"
+replace = "typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots )"

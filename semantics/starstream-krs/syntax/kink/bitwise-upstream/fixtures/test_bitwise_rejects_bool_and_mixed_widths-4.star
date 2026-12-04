@@ -1,0 +1,1 @@
+script fn bad(a: i32, b: i64) -> i64 { a << b }

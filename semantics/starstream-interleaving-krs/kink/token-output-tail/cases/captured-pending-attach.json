@@ -1,0 +1,28 @@
+{
+  "Scan": {
+    "process": 3,
+    "remaining": [
+      {
+        "Other": {
+          "event": "enter_attach"
+        }
+      },
+      {
+        "Other": {
+          "event": "return"
+        }
+      },
+      {
+        "GetTokenStorage": {
+          "interface": 0,
+          "storage": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  }
+}

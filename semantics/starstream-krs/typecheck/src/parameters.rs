@@ -1,9 +1,9 @@
 //! Resolve formal parameters and give each an activation slot.
 
-use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
+use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedFormalAnnotation, ScopedKnownTypeReference};
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Place};
-use crate::types::Expected;
+use crate::types::{Expected, RecordFieldLayout, TypeRef};
 use crate::validate::SupportsFormalParameter;
 use k::builtin::{Bool, Int, List, Map, list, map, string};
 use starstream_syntax::utxo::{UtxoFormalParameters, UtxoParameters};
@@ -26,6 +26,18 @@ pub enum ParameterCheck {
     Rejected { reason: string::String },
     #[k::syntax("#unsupportedParameters")]
     Unsupported(),
+}
+
+/// A repeated formal name is a lexical binding error after annotation resolution.
+#[k::function(total, internal)]
+pub fn FormalAnnotationsResolved(parameters: k::Term<CheckedParameters>) -> k::Term<Bool>;
+
+k::equations! {
+    for FormalAnnotationsResolved;
+    checked_formals: (ParameterCheck::Ready(_, _)) => true;
+    duplicate_formal_binding: (ParameterCheck::Rejected("duplicate-parameter")) => true;
+    #[k::equation(owise)]
+    unresolved_annotations: (_) => false;
 }
 
 #[k::function(partial, internal)]
@@ -51,7 +63,22 @@ pub fn AddParameter(
     scope: k::Term<Map<BindingName, Binding>>,
     result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
-    AddAnnotatedParameter(name, ScopedAnnotation(ty, scope), public, result)
+    AddSourceParameter(name, ty, ScopedFormalAnnotation(ty, scope), public, scope, result)
+}
+
+#[k::function(partial)]
+fn AddSourceParameter(
+    name: k::Term<SourceIdentifier>, annotation: k::Term<TypeAnnotation>, resolved: k::Term<AnnotationResolution>,
+    public: k::Term<Bool>, scope: k::Term<Map<BindingName, Binding>>, result: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters>;
+
+k::equations! {
+    for AddSourceParameter;
+    known_source_parameter: (name, annotation, ResolvedAnnotation::Known(layout), public, scope, result) =>
+        AddParameterWithReference(name, layout, ScopedKnownTypeReference(annotation, layout, scope), public, result);
+    #[k::equation(owise)]
+    existing_resolved_parameter: (name, _, resolved, public, _, result) =>
+        AddAnnotatedParameter(name, resolved, public, result);
 }
 
 k::equations! {
@@ -76,6 +103,10 @@ k::equations! {
     for AddAnnotatedParameter;
     bound_type: (name, ResolvedAnnotation::Known(ty), public, result) =>
         AddTypedParameter(name, ty, public, result);
+    named_record_formal_parameter: (name, ResolvedAnnotation::NamedRecord(record, fields), public, result) =>
+        AddParameterWithReference(name, AggregateType::Record(RecordFieldLayout(fields)), Expected::NamedRecord(record, fields), public, result);
+    declared_enum_formal_parameter: (name, ResolvedAnnotation::DeclaredEnum(reference, layout), public, result) =>
+        AddParameterWithReference(name, layout, reference, public, result);
     missing_type: (_, ResolvedAnnotation::Rejected(reason), _, _) => ParameterCheck::Rejected(reason);
     unsupported_parameter_annotation: (_, ResolvedAnnotation::Unsupported(), _, _) => ParameterCheck::Unsupported();
 }
@@ -86,23 +117,34 @@ pub fn AddTypedParameter(
     ty: k::Term<ValueType>,
     public: k::Term<Bool>,
     result: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters> {
+    AddParameterWithReference(name, ty, Expected::Fixed(ty), public, result)
+}
+
+#[k::function(partial)]
+fn AddParameterWithReference(
+    name: k::Term<SourceIdentifier>,
+    ty: k::Term<ValueType>,
+    reference: k::Term<TypeRef>,
+    public: k::Term<Bool>,
+    result: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 k::equations! {
-    for AddTypedParameter;
-    prior_rejection: (_, _, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
-    prior_unsupported: (_, _, _, ParameterCheck::Unsupported()) => ParameterCheck::Unsupported();
+    for AddParameterWithReference;
+    prior_rejection: (_, _, _, _, ParameterCheck::Rejected(reason)) => ParameterCheck::Rejected(reason);
+    prior_unsupported: (_, _, _, _, ParameterCheck::Unsupported()) => ParameterCheck::Unsupported();
     #[k::requires(map::in_keys(IdentifierText(name), bindings))]
-    duplicate_parameter: (name, _, _, ParameterCheck::Ready(_, bindings)) =>
+    duplicate_parameter: (name, _, _, _, ParameterCheck::Ready(_, bindings)) =>
         ParameterCheck::Rejected("duplicate-parameter");
     #[k::requires(!map::in_keys(IdentifierText(name), bindings) && !SupportsFormalParameter(ty))]
-    unsupported_type: (name, ty, _, ParameterCheck::Ready(_, bindings)) => ParameterCheck::Unsupported();
+    unsupported_type: (name, ty, _, _, ParameterCheck::Ready(_, bindings)) => ParameterCheck::Unsupported();
     #[k::requires(!map::in_keys(IdentifierText(name), bindings) && SupportsFormalParameter(ty))]
-    bound_parameter: (name, ty, public, ParameterCheck::Ready(parameters, bindings)) =>
+    bound_parameter: (name, ty, reference, public, ParameterCheck::Ready(parameters, bindings)) =>
         ParameterCheck::Ready(
             list::concat(parameters, list::item(TypedParameterOf(IdentifierText(name), list::size(parameters), ty))),
             map::update(bindings, IdentifierText(name),
-                BoundName::Bound(ParameterPlace(public, list::size(parameters)), Expected::Fixed(ty), false)));
+                BoundName::Bound(ParameterPlace(public, list::size(parameters)), reference, false)));
 }
 
 #[k::function(total, internal)]

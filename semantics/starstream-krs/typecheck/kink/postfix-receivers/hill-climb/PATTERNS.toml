@@ -1,0 +1,17 @@
+[[pattern]]
+id = "trap-receiver-rejects-field-selection-before-arguments"
+programs = ["trap-receiver"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "field-access-requires-record" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "intrinsic-receiver-error-precedes-member-selection"
+programs = ["intrinsic-receiver-error"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

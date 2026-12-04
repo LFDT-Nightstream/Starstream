@@ -1,0 +1,54 @@
+[[pattern]]
+id = "original-helper-literal-operand"
+programs = ["cases/original-located.toml"]
+pattern = '''
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("helpers/negate.star", "unsigned-negation"),
+    # sourceSpan("helpers/negate.star", 28, 29)))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "repeated-literal-keeps-its-occurrence"
+programs = ["cases/repeated-located.toml"]
+pattern = '''
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("repeated.star", "unsigned-negation"),
+    # sourceSpan("repeated.star", 63, 64)))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "already-unsigned-variable-operand"
+programs = ["cases/early-located.toml"]
+pattern = '''
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("early.star", "unsigned-negation"),
+    # sourceSpan("early.star", 28, 33)))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "unlocated-input-retains-ordinary-diagnostic"
+programs = ["cases/original-unlocated.toml"]
+pattern = '<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("helpers/negate.star", "unsigned-negation")) </moduleDiagnostics>'
+
+[[pattern]]
+id = "located-signed-negation-checks"
+programs = ["cases/healthy-located.toml", "cases/healthy-unlocated.toml"]
+pattern = '<outcome> "completed" </outcome> <moduleDiagnostics> .List </moduleDiagnostics>'
+
+[[pattern]]
+id = "imported-argument-mismatch-keeps-position-and-target"
+programs = ["cases/cross-file-argument.toml"]
+pattern = '''
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleArgumentMismatch("main.star",
+      # callLocalTarget(# declared("helpers/flags.star", # declHelper, "takes_bool")), 1),
+    # sourceSpan("main.star", 103, 104)))
+</moduleDiagnostics>
+'''

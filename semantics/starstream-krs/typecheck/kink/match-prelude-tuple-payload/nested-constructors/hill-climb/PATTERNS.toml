@@ -1,0 +1,40 @@
+[[pattern]]
+id = "structural-option-field"
+programs = ["structural-option-field"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "nested-result-guest"
+programs = ["nested-result-guest"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "reordered-option-view"
+programs = ["reordered-option-view"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "scalar-field-wrong-arity"
+programs = ["scalar-field-wrong-arity"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "missing-option-tag"
+programs = ["missing-option-tag"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+

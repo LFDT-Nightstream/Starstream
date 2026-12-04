@@ -1,0 +1,62 @@
+[[pattern]]
+id = "named-import-keeps-event-owner"
+programs = ["generated/named-event.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# typedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedLetValue("_", 0, _:ValueType, false,
+          # typedVariant(0, .List, # enumShape(# variantRepresentation, ListItem(# enumVariant("Plain", # unitVariantPayload)))),
+          # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("defs.star", "Events", "Shape"), .List), _:TypedBody))
+      ))
+    ), _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "named-import-keeps-effect-identity"
+programs = ["generated/named-effect.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# typedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedLetValue("choice", 0, _:ValueType, false,
+          # typedVariant(0, .List, # enumShape(# variantRepresentation, ListItem(# enumVariant("Stop", # unitVariantPayload)))),
+          # checkedLet("_", 1, i64, false,
+            # typedRaiseExpr(# effectOfAbi("events", "signal"), .List, i64), _:TypedBody))
+      ))
+    ), _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+'''
+
+[[pattern]]
+id = "named-alias-hides-original-event"
+programs = ["generated/hidden-old-event.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-event" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("main.star", "unknown-event")) </moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "value-collision-precedes-namespace-collision"
+programs = ["generated/duplicate-value-and-namespace.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "duplicate-import-binding" </reason>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleImportBindingAlreadyDefined("Alias"))) </moduleDiagnostics>
+'''

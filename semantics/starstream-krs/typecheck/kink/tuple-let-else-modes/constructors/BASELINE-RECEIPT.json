@@ -1,0 +1,31 @@
+{
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "nativeModuleCheckerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "modelPatchSha256": "28dbeede2dc032021ff0469d4561f0d82b36ed6e5c8fca65169e44569933c917",
+  "cases": [
+    {
+      "id": "ordinary-tuple-option-let-else",
+      "file": "fixtures/ordinary-tuple-option-let-else.star",
+      "sourceSha256": "55cd929fa0289990de85efd3b9b157a0603064dc4579bb9a1de7dc705ff277a3",
+      "native": [],
+      "baseline": {
+        "class": "refused",
+        "checked": false,
+        "reason": "body-form",
+        "diagnostics": [
+          "body-form"
+        ],
+        "diagnosticAgreement": false
+      },
+      "candidate": {
+        "class": "refused",
+        "checked": false,
+        "reason": "body-form",
+        "diagnostics": [
+          "body-form"
+        ],
+        "diagnosticAgreement": false
+      }
+    }
+  ]
+}

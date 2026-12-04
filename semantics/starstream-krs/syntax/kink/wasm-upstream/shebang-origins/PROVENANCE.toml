@@ -1,0 +1,24 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+selector = "starstream-to-wasm/snapshots::inputs"
+wrapper_sha256 = "293023edf97b8d957001d3f455cd730e70b31fbbdc44dd203fdae0fe34e60e7d"
+wrapper_log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+
+[[case]]
+id = "inputs/empty.star"
+source_sha256 = "9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa"
+snapshot_sha256 = "b62a52d46773818904ee9d8f0ff28c8b1d59a2e9330897737244db1439b146f6"
+
+[[case]]
+id = "inputs/add.star"
+source_sha256 = "1d0858625f0d19ea9c6c90143d870a04625ab25484472094a976fc8b7021c6c3"
+snapshot_sha256 = "3f6b13f5d16920d42fc414f4f2555e9501dd72200e35e7c24757f59fd0577a9b"
+
+[direct_preflight]
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+definition_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+
+[joined_locked_comparison]
+report_sha256 = "5a75de8d5ba724ef43b4bac9d570bec8bc21a4b4090b8149555e7a6c476c90b0"
+lock_sha256 = "ac0967c627d423b99b835981e5bcb1749341a65966dd4a4f489fd62af907f24d"

@@ -12,6 +12,7 @@ The rejected view compares the leading type diagnostic family:
 | `utxo_impl_abi_err.star` | E0048, E0048, E0030, E0009 | E0048 (`abi-method-not-found`) |
 
 The 38 accepted and two rejected cases use all 40 exact originals at `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a`. This includes the empty declaration in `utxo_nothing.star` and its use as a concrete resource type in `utxo_types.star`. The original acceptance and AST observations remain in the syntax corpus.
+The check also compares the presence of type warnings on either outcome. The pinned native and KRS warning lists are empty in all 40 cases.
 
 `blockheight.star` uses the existing Cardano WIT catalog. `import_public_key.star` uses the ledger WIT catalog read from the repository's WIT file. The preimage fixture keeps the original `inputs/require_hash_preimage.star` workspace entry and reads the same prebuilt `sha256lib.wasm` dependency in both paths. The replay recorded here used the library with SHA-256 `cd63cad4c4b9ac883656b7a6c24c152c82224c475cb7201ffcef696a71934889`. Use `STARSTREAM_UPSTREAM_SHA256LIB` to set its path when it is outside the default repository target directory.
 

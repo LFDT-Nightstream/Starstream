@@ -1,0 +1,135 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored source workspaces observed by the frozen native module checker"
+
+[locked_checker_comparison]
+run = "5c388127-5b58-4c23-918e-a4c609200acc"
+report_sha256 = "4340ae48212bf0e6d5aa9685d548c7cd4d01dc97a531b05c93c9d414c7f486ac"
+lock_sha256 = "37f687b984eb8aec253a3c9523ec4fb9208fe2b89d3b99a7bb20b99e9deb8bb8"
+required_agreement = 10
+
+[qualified_annotation_regression]
+run = "4ac04929-1779-4171-aa4b-22c9831c382e"
+report_sha256 = "a5def862b5ef353c809ca8e312ff1690aa84cc2753757fa9fc5b7a9f91c9870b"
+required_agreement = 5
+
+[[fixture]]
+id = "imported-coordinator-alias"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-imported-coordinator-alias.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-imported-coordinator-alias.star", sha256 = "a591a0911bcbff59b84297f30bd84a383b6ecea696d04cea4e29a8a1aab4a946" },
+]
+
+[[fixture]]
+id = "imported-event-alias"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-imported-event-alias.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-imported-event-alias.star", sha256 = "fe6108a5f10fd1caea699abe89d253322b314fde4c3bc117dcc476e16be16b37" },
+]
+
+[[fixture]]
+id = "imported-effect-alias"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-imported-effect-alias.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-imported-effect-alias.star", sha256 = "7cad8570edd0966d722341e490fccaebf5ee333f7a6b68c6bf17811d39a501c2" },
+]
+
+[[fixture]]
+id = "named-later-export"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-named-later-export.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "namespace-later-export"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-later-export.star", sha256 = "fbb3323f0d1f8fa913f8b2d33cfd2d34702bb18f4abf4ac05fa3a50f8da65d9a" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "later-export-keeps-signature"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-later-export-keeps-signature.star", sha256 = "1f4a6cf1c66057a61b05f2b25b17e477896b9bf61ca26057ed1a670abacb83cc" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "colliding-name-not-published"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0037", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-colliding-name-not-published.star", sha256 = "aa9f685d3922440f1335f2d708da2b6bb3664167ecb769e4fb64557c3dad91b7" },
+  { path = "middle.star", fixture = "fixtures/middle-imported-coordinator-alias.star", sha256 = "0b6f0c60ad7633e8d8378e3420d4b885f817d5e85e4a5207a036f3c0b64c6bc1" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "invalid-annotation-before-collision"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0011", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-invalid-annotation-before-collision.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-invalid-annotation-before-collision.star", sha256 = "52d0f1a74ac7822dfda7c576929d9d5fdc766dc2053d01073bb720e414f6c76c" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "imports-still-first"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-imports-still-first.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-imports-still-first.star", sha256 = "1fd62169b6ca4f7acf807477005b4bfac72467d5bf3244400af5edd26592c214" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]
+
+[[fixture]]
+id = "missing-import-erases-module-exports"
+ordered_native_diagnostics = [
+  { module = "middle.star", code = "E0037", kind = "error" },
+  { module = "main.star", code = "E0037", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-missing-import-erases-module-exports.star", sha256 = "5b6676478b8379faccb7cd4fd88a4280b08b725eb78deee9ba4935a16750be13" },
+  { path = "middle.star", fixture = "fixtures/middle-missing-import-erases-module-exports.star", sha256 = "8a649c19cb147c4ca3c8d4ed3671ed8cd953fbd6025a8b1f1149097a4e62c855" },
+  { path = "provider.star", fixture = "fixtures/provider-named-later-export.star", sha256 = "33f0c1af8fe734321c209bd87c1da5739d22487351cb611afb9d466104a1284e" },
+]

@@ -1,0 +1,174 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "plainInferredContinuing"
+text = "fn f(x: i64) -> i64 { let _ = x; x }\n"
+
+[[program]]
+id = "plainInferredTerminal"
+text = "fn f(x: i64) { let _ = x; }\n"
+
+[[program]]
+id = "plainAnnotatedContinuing"
+text = "fn f(x: i64) -> i64 { let _: i64 = x; x }\n"
+
+[[program]]
+id = "plainAnnotatedTerminal"
+text = "fn f(x: i64) { let _: i64 = x; }\n"
+
+[[program]]
+id = "mutableInferredContinuing"
+text = "fn f(x: i64) -> i64 { let mut _ = x; x }\n"
+
+[[program]]
+id = "mutableInferredTerminal"
+text = "fn f(x: i64) { let mut _ = x; }\n"
+
+[[program]]
+id = "mutableAnnotatedContinuing"
+text = "fn f(x: i64) -> i64 { let mut _: i64 = x; x }\n"
+
+[[program]]
+id = "mutableAnnotatedTerminal"
+text = "fn f(x: i64) { let mut _: i64 = x; }\n"
+
+[[program]]
+id = "publicInferredContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub _ = x; x }\n"
+
+[[program]]
+id = "publicInferredTerminal"
+text = "fn f(pub x: i64) { let pub _ = x; }\n"
+
+[[program]]
+id = "publicAnnotatedContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub _: i64 = x; x }\n"
+
+[[program]]
+id = "publicAnnotatedTerminal"
+text = "fn f(pub x: i64) { let pub _: i64 = x; }\n"
+
+[[program]]
+id = "publicMutableInferredContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub mut _ = x; x }\n"
+
+[[program]]
+id = "publicMutableInferredTerminal"
+text = "fn f(pub x: i64) { let pub mut _ = x; }\n"
+
+[[program]]
+id = "publicMutableAnnotatedContinuing"
+text = "fn f(pub x: i64) -> i64 { let pub mut _: i64 = x; x }\n"
+
+[[program]]
+id = "publicMutableAnnotatedTerminal"
+text = "fn f(pub x: i64) { let pub mut _: i64 = x; }\n"
+
+[[program]]
+id = "repeatWildcard"
+text = "fn f(x: i64) { let _ = x; let _ = x; }\n"
+
+[[program]]
+id = "wildcardDoesNotBind"
+text = "fn f(x: i64) -> i64 { let _ = x; _ }\n"
+
+[[program]]
+id = "wildcardCannotAssign"
+text = "fn f(x: i64) { let mut _ = x; _ = 2; }\n"
+
+[[program]]
+id = "anUnderscorePrefixStillBinds"
+text = "fn f(x: i64) -> i64 { let _name = x; _name }\n"
+
+[[program]]
+id = "namedDuplicateStillRejects"
+text = "fn f(x: i64) { let y = x; let y = x; }\n"
+
+[[program]]
+id = "annotatedInitializerMismatch"
+text = "fn f(x: i64) { let _: bool = x; }\n"
+
+[[program]]
+id = "privateInitializer"
+text = "fn f(x: i64) { let pub _ = x; }\n"
+
+[[program]]
+id = "annotationBeforeDisclosure"
+text = "fn f(x: i64) { let pub _: bool = x; }\n"
+
+[[program]]
+id = "initializerBeforeAnnotation"
+text = "fn f() { let _: Missing = unknown; }\n"
+
+[[program]]
+id = "initializerBeforeAnnotationContinuing"
+text = "fn f() -> i64 { let _: Missing = unknown; 1 }\n"
+
+[[program]]
+id = "unknownAnnotation"
+text = "fn f(x: i64) { let _: Missing = x; }\n"
+
+[[program]]
+id = "fallback-wildcard"
+text = "fn f(p: i64) { let _ = p else { return; }; }\n"
+
+[[program]]
+id = "fallback-wildcard-annotated"
+text = "fn f(p: i64) { let _: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "fallback-underscore-name-annotated"
+text = "fn f(p: i64) { let _name: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "fallback-public-mutable-wildcard"
+text = "fn f(pub x: i64) -> i64 { let pub mut _: i64 = x else { return 0; }; x }\n"
+
+[[program]]
+id = "ordinary-tuple-wildcard"
+text = "fn f(pair: (i64, bool)) -> i64 { let mut (value, _) = pair; value = value + 1; value }\n"
+
+[[program]]
+id = "bare-qualified-neighbor"
+text = "enum Only { Missing } fn f(c: Only) { let Only::Missing = c; }\n"
+
+[[program]]
+id = "named-tuple-wildcard"
+text = "enum Only { Item(i64, bool) } fn f(c: Only) -> i64 { let Only::Item(value, _) = c; value }\n"
+
+[[program]]
+id = "record-wildcard"
+text = "struct Pair { value: i64, ignored: bool } fn f(c: Pair) -> i64 { let Pair { value, ignored: _ } = c; value }\n"
+
+[[program]]
+id = "invalid-missing-annotation"
+text = "fn f(x: i64) { let _: = x; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-modifier-order"
+text = "fn f(x: i64) { let mut pub _ = x; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "fn f(x: i64) { let _ = x }\n"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-ordinary-wildcard-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

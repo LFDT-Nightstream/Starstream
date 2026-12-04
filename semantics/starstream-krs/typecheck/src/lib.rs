@@ -11,6 +11,8 @@ pub mod configuration;
 pub mod control;
 pub mod declaration;
 pub mod effects;
+#[cfg(typecheck_mode = "enum-payload-origins")]
+mod enum_payload_origin;
 pub mod host;
 pub mod invoke;
 #[cfg(typecheck_mode = "graph")]
@@ -25,7 +27,13 @@ pub mod product_coverage;
 pub mod pattern_coverage;
 pub mod qualified;
 pub mod record;
+mod record_coverage;
+pub mod resource_flow;
 pub mod resource_scope;
+pub mod schemes;
+#[cfg(typecheck_mode = "schemes")]
+pub mod scheme_observer;
+pub mod source_yields;
 pub mod token;
 pub mod types;
 pub mod utxo;

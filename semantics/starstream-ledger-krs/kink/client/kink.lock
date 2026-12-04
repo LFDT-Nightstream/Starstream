@@ -5,6 +5,217 @@
 schema = "kink-flow-verdicts"
 definition = "starstream-ledger-krs:client"
 
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "reverse-hydration-order"
+status = "killed"
+killer = "cases/prepare.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare.toml" },
+]
+
+[[run.mutation]]
+id = "use-handle-as-previous-input-index"
+status = "killed"
+killer = "cases/continue-a.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/continue-a.toml" },
+]
+
+[[run.mutation]]
+id = "treat-all-survivors-as-new-outputs"
+status = "killed"
+killer = "cases/continue-a.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/continue-a.toml" },
+]
+
+[[run.mutation]]
+id = "prepend-new-output"
+status = "killed"
+killer = "cases/mixed-output-lineage.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/mixed-output-lineage.toml" },
+]
+
+[[run.mutation]]
+id = "match-only-component"
+status = "killed"
+killer = "cases/continuation-export-mismatch.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/continuation-export-mismatch.toml" },
+]
+
+[[run.mutation]]
+id = "forget-continuing-handle"
+status = "killed"
+killer = "cases/duplicate-continuing-handle.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/duplicate-continuing-handle.toml" },
+]
+
+[[run.mutation]]
+id = "discard-required-signers"
+status = "killed"
+killer = "cases/required-signer-width.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/required-signer-width.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-transaction-output-index"
+status = "killed"
+killer = "cases/prepare-unknown-transaction-output.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare-unknown-transaction-output.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-genesis-index-width"
+status = "killed"
+killer = "cases/prepare-genesis-negative-index.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare-genesis-negative-index.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-continued-snapshot-lineage-width"
+status = "killed"
+killer = "cases/prepare-malformed-lineage.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/prepare-malformed-lineage.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "client-result"
+killed = 10
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/continuation-export-mismatch.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/continue-a.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/continue-b.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/duplicate-continuing-handle.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/duplicate-input-handle.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/mixed-output-lineage.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/ordered-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-continued-snapshot.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-genesis-negative-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-genesis-overflow-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-contract.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-lineage.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-snapshot.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-transaction-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-malformed-transaction-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-mismatch.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-missing-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-unknown-transaction-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-unknown-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/required-signer-out-of-range.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/required-signer-width.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/required-signer.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/trap.toml"
+expectation = "holds"
+
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
@@ -77,3 +288,68 @@ witness = "cases/required-signer-out-of-range.toml"
 id = "guest-trap-produces-no-transaction"
 status = "hit"
 witness = "cases/trap.toml"
+
+[[query.pattern]]
+id = "missing-second-output-prevents-publishing-partial-hydration"
+status = "hit"
+witness = "cases/prepare-missing-output.toml"
+
+[[query.pattern]]
+id = "duplicate-hydrated-handle-prevents-assembly"
+status = "hit"
+witness = "cases/duplicate-input-handle.toml"
+
+[[query.pattern]]
+id = "duplicate-continuing-handle-prevents-assembly"
+status = "hit"
+witness = "cases/duplicate-continuing-handle.toml"
+
+[[query.pattern]]
+id = "continuation-cannot-change-resource-export"
+status = "hit"
+witness = "cases/continuation-export-mismatch.toml"
+
+[[query.pattern]]
+id = "prepare-restores-captured-transaction-output"
+status = "hit"
+witness = "cases/prepare-transaction.toml"
+
+[[query.pattern]]
+id = "unknown-transaction-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-unknown-transaction.toml"
+
+[[query.pattern]]
+id = "absent-transaction-output-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-unknown-transaction-output.toml"
+
+[[query.pattern]]
+id = "malformed-transaction-digest-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-transaction-digest.toml"
+
+[[query.pattern]]
+id = "malformed-transaction-index-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-transaction-index.toml"
+
+[[query.pattern]]
+id = "out-of-range-genesis-positions-refused-before-lookup"
+status = "hit"
+witness = "cases/prepare-genesis-negative-index.toml"
+
+[[query.pattern]]
+id = "prepared-continuation-retains-previous-input"
+status = "hit"
+witness = "cases/prepare-continued-snapshot.toml"
+
+[[query.pattern]]
+id = "malformed-continuation-lineage-refused-before-hydration"
+status = "hit"
+witness = "cases/prepare-malformed-lineage.toml"
+
+[[query.pattern]]
+id = "prepared-outputs-retain-the-captured-module-state"
+status = "hit"
+witness = "cases/prepare.toml"

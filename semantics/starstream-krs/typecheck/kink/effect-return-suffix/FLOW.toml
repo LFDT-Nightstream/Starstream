@@ -1,0 +1,58 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "inputs/effect_early_return.star"
+file = "starstream-to-wasm/tests/inputs/effect_early_return.star"
+
+[[program]]
+id = "reachable-raise"
+text = """
+abi Foo { effect Hello(); }
+test "Test" { try { raise Hello(); } with Hello() { } }
+"""
+
+[[program]]
+id = "unreachable-unknown-effect"
+text = """
+abi Foo { effect Hello(); }
+test "Test" { try { return; raise Missing(); } with Hello() { } }
+"""
+
+[[program]]
+id = "unreachable-wrong-arity"
+text = """
+abi Foo { effect Hello(); }
+test "Test" { try { return; raise Hello(1); } with Hello() { } }
+"""
+
+[[program]]
+id = "unreachable-argument-out-of-range"
+text = """
+abi Foo { effect Hello(value: u8); }
+test "Test" { try { return; raise Hello(256); } with Hello(value) { } }
+"""
+
+[[projection]]
+name = "unreachable-suffix-check"
+kind = "accepts"
+
+[[projection]]
+name = "checked-unreachable-suffix"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-unreachable-suffix"]
+
+[[implementation]]
+name = "pinned-native-effect-suffix"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "unreachable-suffix-check", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"

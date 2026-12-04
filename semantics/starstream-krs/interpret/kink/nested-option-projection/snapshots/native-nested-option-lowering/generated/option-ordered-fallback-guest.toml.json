@@ -1,0 +1,4 @@
+{
+  "answer": "rejected",
+  "message": "Error: failed to compile program: [\n    CompileError {\n        message: \"unknown name value\",\n        span: 341..346,\n        module: None,\n    },\n]"
+}

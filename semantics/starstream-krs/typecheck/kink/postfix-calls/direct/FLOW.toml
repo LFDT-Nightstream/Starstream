@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named"
+file = "fixtures/named.star"
+
+[[program]]
+id = "nested-named"
+file = "fixtures/nested-named.star"
+
+[[program]]
+id = "scalar-before-argument"
+file = "fixtures/scalar-before-argument.star"
+
+[[program]]
+id = "call-inner-argument"
+file = "fixtures/call-inner-argument.star"
+
+[[program]]
+id = "call-inner-unbound"
+file = "fixtures/call-inner-unbound.star"
+
+[[program]]
+id = "call-inner-arity"
+file = "fixtures/call-inner-arity.star"
+
+[[program]]
+id = "callee-width"
+file = "fixtures/callee-width.star"
+
+[[program]]
+id = "inference-only-callee"
+file = "fixtures/inference-only-callee.star"
+
+[[program]]
+id = "grouped-trap-callee-before-argument"
+file = "fixtures/grouped-trap-callee-before-argument.star"
+
+[[program]]
+id = "block-trap-callee-before-argument"
+file = "fixtures/block-trap-callee-before-argument.star"
+
+[[program]]
+id = "block-trap-callee-before-width"
+file = "fixtures/block-trap-callee-before-width.star"
+
+[[program]]
+id = "conditional-trap-callee"
+file = "fixtures/conditional-trap-callee.star"
+
+[[program]]
+id = "block-callee-inner-unbound"
+file = "fixtures/block-callee-inner-unbound.star"
+
+[[projection]]
+name = "checked-postfix-call"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-postfix-call"]
+
+[[patterns]]
+files = "PATTERNS.toml"

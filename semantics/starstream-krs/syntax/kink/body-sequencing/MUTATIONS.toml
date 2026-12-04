@@ -1,0 +1,19 @@
+[[mutation]]
+id = "resume-continuation-uses-comma"
+misunderstanding = "A following body is separated from resume by a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockResumeThen"
+find = '"resume" ";" Body'
+replace = '"resume" "," Body'
+
+[[mutation]]
+id = "terminal-mutable-tuple-uses-comma"
+misunderstanding = "A mutable tuple declaration at the end of a body is terminated by a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockLetMutableProductLast"
+find = 'TuplePattern "=" SourceExpr ";"'
+replace = 'TuplePattern "=" SourceExpr ","'

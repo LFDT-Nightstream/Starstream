@@ -5,6 +5,7 @@ pub mod effect;
 pub mod expression;
 pub mod invocation;
 mod loops;
+mod place;
 pub mod observation;
 pub mod snapshot;
 pub mod token;
@@ -58,6 +59,8 @@ pub enum DestinationKind {
     Write { field: string::String, next: Code },
     #[k::syntax("#assignTo({slot}, {next})")]
     Assign { slot: Int, next: Code },
+    #[k::syntax("#assignCapturedPlace({slot}, {next})")]
+    AssignCapture { slot: Int, next: Code },
     #[k::syntax("#selectBranch({yes}, {no})")]
     Select { yes: Code, no: Code },
     #[k::syntax("#selectVariant({arms})")]
@@ -176,10 +179,30 @@ k::rules! {
     } => {
         k: [Resolve(receiver, operand, Assign(slot, next), activation), ..],
     };
+    #[k::requires(!place::IsPlaceReference(map::get_or_default(locals, slot, ValueData::Unit())))]
     assign_local: {
         k: [Evaluate(receiver, Value(value), Assign(slot, next), Activation(arguments, locals)), ..],
     } => {
         k: [Execute(receiver, next, Activation(arguments, map::update(locals, slot, value))), ..],
+    };
+    #[k::requires(place::IsPlaceReference(map::get_or_default(locals, slot, ValueData::Unit())))]
+    assign_promoted_local: {
+        k: [Evaluate(receiver, Value(value), Assign(slot, next), activation @ Activation(_, locals)), ..], live_places,
+    } => {
+        k: [Execute(receiver, next, activation), ..],
+        live_places: place::StorePlace(map::get(locals, slot), value, live_places),
+    };
+    evaluate_capture_value: {
+        k: [Execute(receiver, SetCapture(slot, operand, next), activation), ..],
+    } => {
+        k: [Resolve(receiver, operand, AssignCapture(slot, next), activation), ..],
+    };
+    assign_capture: {
+        k: [Evaluate(receiver, Value(value), AssignCapture(slot, next), activation @ Activation(arguments, _)), ..],
+        live_places,
+    } => {
+        k: [Execute(receiver, next, activation), ..],
+        live_places: place::StorePlace(list::get(arguments, slot), value, live_places),
     };
     evaluate_condition: {
         k: [Execute(receiver, Branch(operand, yes, no), activation), ..],

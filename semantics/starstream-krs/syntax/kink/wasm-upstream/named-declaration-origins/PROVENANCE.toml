@@ -1,0 +1,25 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::inputs"
+original_inputs = 40
+inputs_with_declarations = 22
+empty_controls = 18
+struct_names = 4
+enum_names = 5
+utxo_names = 17
+token_names = 3
+variant_names = 11
+direct_field_names = 17
+variant_field_names = 2
+parser_k_sha256 = "18f014ca9142c500ebe3589e3186b4a1b0665d7462607ed8e0b4cb61c9b6f1c1"
+parser_ir_sha256 = "266a2ce1e76d0e1cdc6e036bff6df5b8ee5b32beae255f2ce865c1024126a7cd"
+provenance_wasm_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+provenance_bindings_sha256 = "07f4b440036e7caac6c96315265440247e2ebdec3ed9d34f3e91bd3fed6b4117"
+
+[native_wrapper]
+suite = "starstream-to-wasm/snapshots"
+test = "inputs"
+INSTA_UPDATE = "no"
+source_sha256 = "293023edf97b8d957001d3f455cd730e70b31fbbdc44dd203fdae0fe34e60e7d"
+log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"

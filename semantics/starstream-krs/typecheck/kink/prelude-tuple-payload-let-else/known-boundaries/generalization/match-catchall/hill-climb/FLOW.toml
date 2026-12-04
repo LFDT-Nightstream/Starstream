@@ -1,0 +1,41 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "lexical-schemes" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "catchall-mixed-widths"
+file = "fixtures/catchall-mixed-widths.star"
+inputs = { HELPER = "choose" }
+
+[[program]]
+id = "catchall-shared-widths"
+file = "fixtures/catchall-shared-widths.star"
+inputs = { HELPER = "choose" }
+
+[[program]]
+id = "separate-constructors-mixed-widths"
+file = "fixtures/separate-constructors-mixed-widths.star"
+inputs = { HELPER = "choose" }
+
+[[program]]
+id = "scrutinee-error-first"
+file = "fixtures/scrutinee-error-first.star"
+inputs = { HELPER = "choose" }
+
+[[program]]
+id = "catchall-body-error"
+file = "fixtures/catchall-body-error.star"
+inputs = { HELPER = "choose" }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "catchall-lexical-result"
+kind = "end"
+compare = ["observation"]
+
+[run]
+projections = ["catchall-lexical-result"]

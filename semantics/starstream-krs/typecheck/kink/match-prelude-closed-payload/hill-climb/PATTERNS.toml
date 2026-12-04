@@ -1,0 +1,32 @@
+[[pattern]]
+id = "complete-closed-prelude-rows-typecheck"
+programs = ["complete", "grouped"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "missing-inner-tag-leaves-a-residual-row"
+programs = ["missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "repeated-inner-tag-row-is-unreachable"
+programs = ["redundant"]
+pattern = '<outcome> "rejected" </outcome> <reason> "unreachable-pattern" </reason>'
+
+[[pattern]]
+id = "closed-tuple-arity-is-checked"
+programs = ["short-tuple"]
+pattern = '<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>'
+
+[[pattern]]
+id = "wrong-outer-type-precedes-inner-pattern"
+programs = ["wrong-subject-before-inner-pattern"]
+pattern = '<outcome> "rejected" </outcome> <reason> "enum-scrutinee-mismatch" </reason>'
+
+[[pattern]]
+id = "refused-prelude-row-does-not-publish"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

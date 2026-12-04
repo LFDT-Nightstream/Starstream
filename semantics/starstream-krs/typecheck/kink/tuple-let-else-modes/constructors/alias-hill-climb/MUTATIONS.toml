@@ -1,0 +1,17 @@
+[[mutation]]
+id = "forget-closed-tuple-return"
+misunderstanding = "A helper's declared closed tuple return cannot determine the layout of an inferred alias."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--known_tuple_call_result"
+delete = true
+
+[[mutation]]
+id = "assign-tuple-member-mismatch"
+misunderstanding = "A tuple member mismatch keeps the outer assignment diagnostic."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--tuple_member_mismatch"
+delete = true

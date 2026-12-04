@@ -1,0 +1,19 @@
+[[mutation]]
+id = "skip-prelude-record-match-coverage"
+misunderstanding = "Checking each record arm establishes coverage of the outer prelude enum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--prelude_record_tag_row"
+find = "checkRecordRow ( ListItem(enumRecordPattern ( Index:Int , Fields:List , sourcePreludeVariants ( Subject:TypeRef ) )) , Rest:ArmPlan , Rows:List , Subject:TypeRef , Missing:String , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "erase-written-annotation-origin"
+misunderstanding = "The structural layout alone identifies all nominal payloads in a written binding annotation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--annotated_pattern"
+find = "scopedKnownTypeReference ( Written:TypeAnnotation , Ty:ValueType , Visible:Map )"
+replace = "# fixed ( Ty:ValueType )"

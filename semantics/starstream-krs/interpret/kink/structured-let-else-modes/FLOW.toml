@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "record-modes"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-modes.star" }, entry_path = "record-modes.star", test_name = "Ordinary record let-else modes" }
+
+[[program]]
+id = "variant-modes"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/variant-modes.star" }, entry_path = "variant-modes.star", test_name = "Named variant let-else modes" }
+
+[[program]]
+id = "tuple-mode-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/tuple-mode-control.star" }, entry_path = "tuple-mode-control.star", test_name = "Public mutable Boolean tuple let-else" }
+
+[[projection]]
+name = "ordered-structured-let-else-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-structured-let-else-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-structured-let-else-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-structured-let-else-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-structured-let-else-events", required = false }]
+
+[[check]]
+name = "structured-let-else-exits-agree"
+projection = "ordered-structured-let-else-events"
+subjects = ["krs-structured-let-else-guest", "pinned-native-structured-let-else-guest"]

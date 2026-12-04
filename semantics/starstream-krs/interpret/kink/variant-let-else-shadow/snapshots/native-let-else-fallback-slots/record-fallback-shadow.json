@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"source_sha256\":\"aaeb96dd0a53bbdc942d6d314963bb5f44d7c17dde45c56660012acc73ac5b3c\",\"typed\":{\"fallback\":{\"name\":\"value\",\"type\":\"i64\"},\"parameter\":{\"name\":\"value\",\"type\":\"i64\"},\"phase\":\"accepted\",\"success\":{\"name\":\"value\",\"type\":\"i64\"}},\"lowering\":{\"phase\":\"executed\",\"events\":[43,0]}}"
+  },
+  "end": "final"
+}

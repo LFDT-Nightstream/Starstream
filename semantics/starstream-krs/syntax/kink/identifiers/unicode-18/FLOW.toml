@@ -1,0 +1,161 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "unicode-start"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode-start.star" }, entry_path = "unicode-start.star" }
+
+[[program]]
+id = "unicode-continuation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode-continuation.star" }, entry_path = "unicode-continuation.star" }
+
+[[program]]
+id = "unicode-after-keyword-prefix"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode-after-keyword-prefix.star" }, entry_path = "unicode-after-keyword-prefix.star" }
+
+[[program]]
+id = "initial-bmp"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/initial-bmp.star" }, entry_path = "initial-bmp.star" }
+
+[[program]]
+id = "continuation-supplementary"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/continuation-supplementary.star" }, entry_path = "continuation-supplementary.star" }
+
+[[program]]
+id = "combining-continue"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/combining-continue.star" }, entry_path = "combining-continue.star" }
+
+[[program]]
+id = "strict-keyword-prefix"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/strict-keyword-prefix.star" }, entry_path = "strict-keyword-prefix.star" }
+
+[[program]]
+id = "weak-keyword-prefix"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/weak-keyword-prefix.star" }, entry_path = "weak-keyword-prefix.star" }
+
+[[program]]
+id = "reserved-exact"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/reserved-exact.star" }, entry_path = "reserved-exact.star" }
+
+[[program]]
+id = "weak-token-exact"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/weak-token-exact.star" }, entry_path = "weak-token-exact.star" }
+
+[[program]]
+id = "native-test-declaration"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/native-test-declaration.star" }, entry_path = "native-test-declaration.star" }
+
+[[program]]
+id = "emoji-invalid"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/emoji-invalid.star" }, entry_path = "emoji-invalid.star" }
+
+[[program]]
+id = "combining-initial-invalid"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/combining-initial-invalid.star" }, entry_path = "combining-initial-invalid.star" }
+
+[[program]]
+id = "halfway-mark"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/halfway-mark.star" }, entry_path = "halfway-mark.star" }
+
+[[program]]
+id = "halfway-mark-initial"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/halfway-mark-initial.star" }, entry_path = "halfway-mark-initial.star" }
+
+[[program]]
+id = "alphabetic-without-xid"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alphabetic-without-xid.star" }, entry_path = "alphabetic-without-xid.star" }
+
+[[program]]
+id = "unicode18-start"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode18-start.star" }, entry_path = "unicode18-start.star" }
+
+[[program]]
+id = "unicode18-continue"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode18-continue.star" }, entry_path = "unicode18-continue.star" }
+
+[[program]]
+id = "unicode18-continue-invalid-start"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode18-continue-invalid-start.star" }, entry_path = "unicode18-continue-invalid-start.star" }
+
+[[program]]
+id = "precomposed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/precomposed.star" }, entry_path = "precomposed.star" }
+
+[[program]]
+id = "decomposed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/decomposed.star" }, entry_path = "decomposed.star" }
+
+[[program]]
+id = "underscore-start"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/underscore-start.star" }, entry_path = "underscore-start.star" }
+
+[[program]]
+id = "leading-numeric-rejected"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/leading-numeric-rejected.star" }, entry_path = "leading-numeric-rejected.star" }
+
+[[projection]]
+name = "source-admission"
+kind = "accepts"
+
+[[projection]]
+name = "normalized-ast-utf8"
+kind = "end"
+compare = ["diagnostic"]
+domain = { include = ["unicode-start","unicode-continuation","unicode-after-keyword-prefix","initial-bmp","continuation-supplementary","combining-continue","strict-keyword-prefix","weak-keyword-prefix","weak-token-exact","native-test-declaration","halfway-mark","unicode18-start","unicode18-continue","precomposed","decomposed","underscore-start"] }
+
+[[implementation]]
+name = "frozen-native-identifier"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "source-admission", required = false }, { projection = "normalized-ast-utf8", required = false }]
+
+[[implementation]]
+name = "krs-cli-identifier"
+command = ["bun", "observe.ts", "--cli"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "source-admission", required = false }, { projection = "normalized-ast-utf8", required = false }]
+
+[[implementation]]
+name = "krs-wasm-identifier"
+command = ["bun", "observe.ts", "--wasm"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "source-admission", required = false }]
+
+[[check]]
+name = "parsers-agree-on-admission"
+projection = "source-admission"
+subjects = ["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]
+
+[[check]]
+name = "normalized-identifier-ast-agrees"
+projection = "normalized-ast-utf8"
+subjects = ["frozen-native-identifier", "krs-cli-identifier"]

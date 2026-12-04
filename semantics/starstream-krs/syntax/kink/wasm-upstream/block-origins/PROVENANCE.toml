@@ -1,0 +1,49 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::inputs"
+original_inputs = 40
+compared_inputs = 5
+empty_controls = 1
+matched_block_spans = 20
+native_wrapper_log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+parser_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+parser_k_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+provenance_wasm_sha256 = "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b"
+provenance_bindings_sha256 = "07f4b440036e7caac6c96315265440247e2ebdec3ed9d34f3e91bd3fed6b4117"
+direct_peer_receipt_sha256 = "89d8ac034e82a0a0f1566ec421ef86bb2dade03f922f8ee22b285104f64f63a8"
+
+[[fixture]]
+id = "inputs/let_else.star"
+source = "starstream-to-wasm/tests/inputs/let_else.star"
+source_sha256 = "0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1"
+snapshot_sha256 = "8b83b5cf4cdb47601e35c88bc67b26197d7a5d963fad69b52be169e2c95be112"
+block_ranges = [ [95, 120] ]
+
+[[fixture]]
+id = "inputs/match_expression.star"
+source = "starstream-to-wasm/tests/inputs/match_expression.star"
+source_sha256 = "1437992f825d79b5a1c793e117ddfa2eeee597028a0eb5b794610b062e92944b"
+snapshot_sha256 = "f83e14269819bd52bf830c2f422e71c91762e412c58866512cd1ebee85258c07"
+block_ranges = [ [215, 244] , [269, 294] , [319, 344] , [359, 384] , [476, 501] , [516, 541] , [614, 639] , [654, 679] , [837, 866] , [881, 906] ]
+
+[[fixture]]
+id = "inputs/option_result.star"
+source = "starstream-to-wasm/tests/inputs/option_result.star"
+source_sha256 = "c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21"
+snapshot_sha256 = "ff049c43610cf88d5b5cf1a2987d1c6e2b02642bf03fc4236f95cf73cecce1af"
+block_ranges = [ [195, 220] , [246, 271] , [494, 519] , [547, 572] ]
+
+[[fixture]]
+id = "inputs/tuple.star"
+source = "starstream-to-wasm/tests/inputs/tuple.star"
+source_sha256 = "ee014544ebbee54c09576fa3947c188b8527b603880cbb838488edd2b70f84e6"
+snapshot_sha256 = "56ac92a3bc2371a952ee74f8a40e7274b95cbad8de9ab4c3e7f3fa2776436853"
+block_ranges = [ [79, 109] , [210, 239] , [268, 293] , [376, 401] , [425, 450] ]
+
+[[fixture]]
+id = "inputs/if_expression.star"
+source = "starstream-to-wasm/tests/inputs/if_expression.star"
+source_sha256 = "7b3dd3cc4f96869867c3cac0369d777c9882f30725fb6fefe5dcffe2c1053bd2"
+snapshot_sha256 = "ddb44f6a65bb9c353c107d9827cd97cd7b8c66a9cb238f26aae7c23dc6ffa4c8"
+block_ranges = []

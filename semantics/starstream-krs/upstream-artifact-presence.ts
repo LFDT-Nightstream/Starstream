@@ -50,6 +50,7 @@ type Stage = {
   mode: StageMode;
   corpus: string;
   program: string;
+  baselineObservation?: string;
   evidence?: StageEvidence;
 };
 type StageReport = Omit<Stage, "evidence"> & CasePresence & SavedEvidence & {
@@ -60,7 +61,15 @@ type ArtifactRow = {
   fixture: string;
   test?: string;
   recordedOutcome?: string;
+  nativeObservations: string[];
   stages: StageReport[];
+};
+type EvidenceCounts = {
+  present: number;
+  inputReady: number;
+  savedRun: number;
+  compared: number;
+  agreed: number;
 };
 export type ArtifactFamilyReport = {
   id: "wasm-fixtures" | "embedded-tests";
@@ -74,17 +83,146 @@ export type ArtifactFamilyReport = {
   snapshotOrParkedOnly: number;
   nativeSnapshotSaved: number;
   parkedEmitter: number;
-  stages: {
-    name: string;
-    mode: StageMode;
-    present: number;
-    inputReady: number;
-    savedRun: number;
-    compared: number;
-    agreed: number;
-  }[];
+  stages: (EvidenceCounts & { name: string; mode: StageMode })[];
+  nativeObservations: (EvidenceCounts & { name: string; denominator: number })[];
   rows: ArtifactRow[];
 };
+
+const singleFileComponentObservations = [
+  { label: "coordinator export", stages: [
+    "completion-target-single-file-coordinator-exports",
+    "completion-target-single-file-structured-coordinator-exports",
+  ] },
+  { label: "dynamic UTXO and effect import", stages: ["completion-target-original-dynamic-and-effect-imports"] },
+  { label: "named aggregate type", stages: ["completion-target-original-named-aggregate-types"] },
+  { label: "explicit host import", stages: ["completion-target-original-explicit-host-imports"] },
+  { label: "effect handler export", stages: ["completion-target-original-effect-handler-exports"] },
+  { label: "local resource membership", stages: ["completion-target-original-local-resource-membership"] },
+  { label: "event import membership", stages: ["completion-target-original-event-import-membership"] },
+  { label: "standard interface conformance", stages: ["completion-target-original-single-file-standard-interface-conformance"] },
+  { label: "standard interface applicability", stages: ["completion-target-original-single-file-standard-interface-applicability"] },
+  { label: "resource adapter signature", stages: ["completion-target-original-single-file-resource-adapter-signatures"] },
+  { label: "resource adapter applicability", stages: ["completion-target-original-single-file-resource-adapter-applicability"] },
+];
+
+export function auditSingleFileComponentObservations(families: ArtifactFamilyReport[]) {
+  const rows = (families.find(({ id }) => id === "wasm-fixtures")?.rows ?? []).filter(({ fixture, nativeObservations }) =>
+    fixture.startsWith("starstream-to-wasm/tests/inputs/") && nativeObservations.includes("native-component-wit"));
+  return singleFileComponentObservations.map(({ label, stages }) => {
+    const missing = rows.filter((row) => {
+      const matches = row.stages.filter(({ name }) => stages.includes(name));
+      return matches.length !== 1 || !matches[0].inputReady || !matches[0].agreed;
+    }).map(({ fixture }) => fixture);
+    return { label, total: rows.length, agreed: rows.length - missing.length, missing };
+  });
+}
+
+const workspaceComponentObservations = [
+  { label: "test export", stage: "completion-target-original-workspace-test-exports" },
+  { label: "event and coordinator import", stage: "completion-target-original-workspace-event-and-coordinator-imports" },
+  { label: "resource and named-type membership", stage: "completion-target-original-workspace-resource-and-named-type-membership" },
+  { label: "host and effect ABI membership", stage: "completion-target-original-workspace-host-and-abi-membership" },
+  { label: "standard interface conformance", stage: "completion-target-original-workspace-standard-interface-conformance" },
+  { label: "standard interface applicability", stage: "completion-target-original-workspace-standard-interface-applicability" },
+  { label: "resource adapter signature", stage: "completion-target-original-workspace-resource-adapter-signatures" },
+  { label: "resource adapter applicability", stage: "completion-target-original-workspace-resource-adapter-applicability" },
+];
+
+export function auditWorkspaceComponentObservations(families: ArtifactFamilyReport[]) {
+  const rows = families.find(({ id }) => id === "wasm-fixtures")?.rows ?? [];
+  const entries = rows.flatMap(({ stages }) => stages.filter(({ name }) => name === "original-selected-coordinator-exports")
+    .map(({ program }) => ({ program, stages })));
+  return workspaceComponentObservations.map(({ label, stage }) => {
+    const missing = entries.filter(({ program, stages }) => {
+      const matches = stages.filter((observation) => observation.name === stage && observation.program === program);
+      return matches.length !== 1 || !matches[0].inputReady || !matches[0].agreed;
+    }).map(({ program }) => program);
+    return { label, total: entries.length, agreed: entries.length - missing.length, missing };
+  });
+}
+
+export function auditMultifileWrapperScope(families: ArtifactFamilyReport[]) {
+  const prefix = "starstream-to-wasm/tests/multifile/";
+  const fixtures = families.find(({ id }) => id === "wasm-fixtures")?.rows.filter(({ fixture }) =>
+    fixture.startsWith(prefix)) ?? [];
+  const embedded = families.find(({ id }) => id === "embedded-tests")?.rows.filter(({ fixture }) =>
+    fixture.startsWith(prefix)) ?? [];
+  const agreed = ({ stages }: ArtifactRow, name: string, program?: string) =>
+    stages.some((stage) => stage.name === name && (program === undefined || stage.program === program) &&
+      stage.inputReady && stage.agreed);
+  const checked = "checked-workspace-declarations-signatures-and-warning-presence";
+  const rejected = "ordered-workspace-checker-diagnostics-and-warning-presence";
+  const fixtureAssertions = {
+    cross_contract: [checked, "original-workspace-checked-bodies"],
+    cross_file_argument_label: [rejected, "argument-and-parameter-label-ranges"],
+    entry_imports_helper: [checked, "original-workspace-checked-bodies"],
+    helper_codegen_error: [checked, "original-workspace-checked-bodies", "script-abi-budget-diagnostic-and-primary-label"],
+    helper_script_exported: [checked, "original-workspace-checked-bodies"],
+    helper_type_error: [rejected, "unsigned-negation-primary-label-range"],
+    importer_relative: [checked, "original-workspace-checked-bodies"],
+    public_utxo: [checked, "original-workspace-checked-bodies", "original-public-utxo-resource-methods",
+      "completion-target-public-utxo-constructor-and-storage"],
+  };
+  const componentEntries = {
+    cross_contract: ["multifile/cross_contract/main", "multifile/cross_contract/other"],
+    entry_imports_helper: ["multifile/entry_imports_helper"],
+    helper_script_exported: ["multifile/helper_script_exported"],
+    importer_relative: ["multifile/importer_relative"],
+    public_utxo: ["multifile/public_utxo"],
+  };
+  const qualified = fixtures.filter((row) => {
+    const name = row.fixture.slice(prefix.length) as keyof typeof fixtureAssertions;
+    const assertions = fixtureAssertions[name];
+    const entries = componentEntries[name as keyof typeof componentEntries] ?? [];
+    return assertions && row.stages[0].present &&
+      ["source-workspace-graph", "source-workspace-import-origins", ...assertions].every((stage) => agreed(row, stage)) &&
+      entries.every((program) => agreed(row, "original-selected-coordinator-exports", program) &&
+        workspaceComponentObservations.every(({ stage }) => agreed(row, stage, program)));
+  }).map(({ fixture }) => fixture);
+  const crossContract = embedded.find(({ fixture, test }) => fixture === `${prefix}cross_contract` && test === "test1");
+  const publicUtxo = embedded.find(({ fixture, test }) =>
+    fixture === `${prefix}public_utxo` && test === "Call a public method on an imported UTXO");
+  const guestsAgreed = embedded.length === 2 && crossContract && publicUtxo &&
+    agreed(crossContract, "embedded-return") && agreed(crossContract, "cross-contract-embedded-empty-events-and-outputs") &&
+    ["embedded-return", "ordered-embedded-event-values", "embedded-utxo-output-context"]
+      .every((stage) => agreed(publicUtxo, stage));
+  return fixtures.length === Object.keys(fixtureAssertions).length && guestsAgreed ? new Set(qualified) : new Set<string>();
+}
+
+export function auditWrittenTypeOrigins(families: ArtifactFamilyReport[]) {
+  const rows = (families.find(({ id }) => id === "wasm-fixtures")?.rows ?? []).filter(({ fixture, nativeObservations }) =>
+    fixture.startsWith("starstream-to-wasm/tests/inputs/") && nativeObservations.includes("native-ast-snapshot"));
+  const missing = rows.filter(({ stages }) => {
+    const matches = stages.filter(({ name }) => name === "completion-target-original-written-type-origins");
+    return matches.length !== 1 || !matches[0].inputReady || !matches[0].agreed;
+  }).map(({ fixture }) => fixture);
+  return { total: rows.length, agreed: rows.length - missing.length, missing };
+}
+
+export function auditDeclaredUtxoStorage(families: ArtifactFamilyReport[]) {
+  const total = 12;
+  const rows = families.find(({ id }) => id === "wasm-fixtures")?.rows ?? [];
+  const matching = rows.filter(({ stages }) => stages.some(({ name }) =>
+    name === "completion-target-original-utxo-declared-storage"));
+  const agreed = matching.filter(({ stages }) => stages.some(({ name, agreed, inputReady }) =>
+    name === "completion-target-original-utxo-declared-storage" && agreed && inputReady)).length;
+  return { total, agreed, registered: matching.length };
+}
+
+export function auditEmbeddedOutputContexts(families: ArtifactFamilyReport[]) {
+  const rows = (families.find(({ id }) => id === "embedded-tests")?.rows ?? [])
+    .filter(({ recordedOutcome }) => recordedOutcome === "returned");
+  const contextStages = new Set([
+    "embedded-utxo-output-context",
+    "cross-contract-embedded-empty-events-and-outputs",
+    "completion-target-embedded-utxo-output-context",
+  ]);
+  const missing = rows.filter(({ stages }) => !stages.some(({ name, inputReady, agreed }) =>
+    contextStages.has(name) && inputReady && agreed)).map(({ fixture, test }) => `${fixture}#${test}`);
+  const completionTarget = rows.filter(({ stages }) => stages.some(({ name, inputReady, agreed }) =>
+    name === "completion-target-embedded-utxo-output-context" && inputReady && agreed)).length;
+  return { total: rows.length, agreed: rows.length - missing.length, completionTarget, missing };
+}
 
 const workspace = import.meta.dir;
 const repository = resolve(workspace, "../..");
@@ -161,15 +299,31 @@ export async function auditArtifactPresence(
     return { ...identity, ...availability, ...result, runnable, nativeSnapshotSaved };
   }
 
-  function stageBindings(name: string, note: StageEvidence): Stage[] {
+  function stageBindings(
+    { observation, baseline_observation }: SnapshotObservations[number] | EmbeddedObservations[number],
+    note: StageEvidence,
+  ): Stage[] {
     const { comparison_evidence = [], peer_evidence = [], query_evidence = [] } = note;
     const keys = new Map([...comparison_evidence, ...peer_evidence, ...query_evidence]
       .map(({ corpus, program }) => [JSON.stringify([corpus, program]), { corpus, program }]));
     return [...keys.values()].map(({ corpus, program }) => {
       const directory = directoryForAlias.get(corpus);
       if (!directory) throw new Error(`Unknown artifact stage evidence corpus ${corpus}`);
-      return { name, mode: "independent", corpus: directory, program, evidence: note };
+      return {
+        name: observation, mode: "independent", corpus: directory, program,
+        baselineObservation: baseline_observation, evidence: note,
+      };
     });
+  }
+
+  function evidenceCounts(matching: StageReport[][]): EvidenceCounts {
+    return {
+      present: matching.filter((stages) => stages.some(({ present }) => present)).length,
+      inputReady: matching.filter((stages) => stages.some(({ inputReady }) => inputReady)).length,
+      savedRun: matching.filter((stages) => stages.some(({ savedRun }) => savedRun)).length,
+      compared: matching.filter((stages) => stages.some(({ compared }) => compared)).length,
+      agreed: matching.filter((stages) => stages.some(({ agreed }) => agreed)).length,
+    };
   }
 
   function summarize(id: ArtifactFamilyReport["id"], rows: ArtifactRow[]): ArtifactFamilyReport {
@@ -177,17 +331,16 @@ export async function auditArtifactPresence(
       [JSON.stringify([name, mode]), { name, mode }] as const)));
     const stages = [...stageKinds.values()].map(({ name, mode }) => {
       const matching = rows.map(({ stages }) => stages.filter((stage) => stage.name === name && stage.mode === mode));
-      return {
-        name, mode,
-        present: matching.filter((stages) => stages.some(({ present }) => present)).length,
-        inputReady: matching.filter((stages) => stages.some(({ inputReady }) => inputReady)).length,
-        savedRun: matching.filter((stages) => stages.some(({ savedRun }) => savedRun)).length,
-        compared: matching.filter((stages) => stages.some(({ compared }) => compared)).length,
-        agreed: matching.filter((stages) => stages.some(({ agreed }) => agreed)).length,
-      };
+      return { name, mode, ...evidenceCounts(matching) };
+    });
+    const observationNames = [...new Set(rows.flatMap(({ nativeObservations }) => nativeObservations))].sort();
+    const nativeObservations = observationNames.map((name) => {
+      const matching = rows.filter((row) => row.nativeObservations.includes(name))
+        .map(({ stages }) => stages.filter(({ baselineObservation }) => baselineObservation === name));
+      return { name, denominator: matching.length, ...evidenceCounts(matching) };
     });
     return {
-      id, denominator: rows.length, rows, stages,
+      id, denominator: rows.length, rows, stages, nativeObservations,
       present: rows.filter(({ stages }) => stages[0].present).length,
       inputReady: rows.filter(({ stages }) => stages[0].inputReady).length,
       runnable: rows.filter(({ stages }) => stages.some(({ runnable }) => runnable)).length,
@@ -216,13 +369,14 @@ export async function auditArtifactPresence(
     }
     if (mapping.ast_corpus) stages.push({
       name: "source-acceptance", corpus: settings.source_acceptance_corpus, mode: "independent", program: mapping.case,
+      baselineObservation: mapping.observations?.includes("native-ast-snapshot") ? "native-ast-snapshot" : undefined,
     });
     for (const group of snapshots) {
       for (const note of group.cases.filter(({ fixture }) => fixture === id)) {
         if (!fixture.sections.includes(group.section) || !mapping.observations?.includes(group.baseline_observation)) {
           throw new Error(`Invalid Wasm ${group.observation} provenance for ${id}`);
         }
-        stages.push(...stageBindings(group.observation, note));
+        stages.push(...stageBindings(group, note));
       }
     }
     const testRows = await Promise.all(fixture.embedded.map(async ({ name, recorded_outcome }): Promise<ArtifactRow> => {
@@ -237,14 +391,18 @@ export async function auditArtifactPresence(
           if (group.recorded_outcome !== recorded_outcome || !test.observations.includes(group.baseline_observation)) {
             throw new Error(`Invalid embedded ${group.observation} provenance for ${id}#${name}`);
           }
-          stages.push(...stageBindings(group.observation, note));
+          stages.push(...stageBindings(group, note));
         }
       }
-      return { fixture: id, test: name, recordedOutcome: recorded_outcome,
+      return { fixture: id, test: name, recordedOutcome: recorded_outcome, nativeObservations: test.observations,
         stages: await Promise.all(stages.map((stage) => stageReport(stage, id, name, test.case))) };
     }));
     if (testRows.length !== (mapping.embedded?.length ?? 0)) throw new Error(`Extra embedded mappings for ${id}`);
-    return { row: { fixture: id, stages: await Promise.all(stages.map((stage) => stageReport(stage, id))) }, testRows };
+    return {
+      row: { fixture: id, nativeObservations: mapping.observations ?? [],
+        stages: await Promise.all(stages.map((stage) => stageReport(stage, id))) },
+      testRows,
+    };
   }));
 
   return {

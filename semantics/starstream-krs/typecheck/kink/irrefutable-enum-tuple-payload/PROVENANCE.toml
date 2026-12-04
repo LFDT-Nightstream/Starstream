@@ -1,0 +1,93 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[check]
+observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+isolated_locked_report_sha256 = "a95f96b8c75077b0d948741b3a509fe6430a973c7239cdc91e34595d24752ba4"
+earlier_joined_locked_report_sha256 = "e6c76011d045bfb9885d9e22051c47fbaac89bf9e0114fd2b1c9cdf21052d84d"
+earlier_lock_sha256 = "cefac8f007676f987ee8604b0d0ebae9b71574d12233fc6cf1d7ce9d8ca2ef47"
+joined_locked_report_sha256 = "5b28e8989f48acdebfbb5adf261019ecbff257d87db2cba0ac6eeac4dc4af224"
+lock_sha256 = "0f7a929061f035c7d8e770dece721689e0133af42198b0fbc34990c26aa55798"
+peer_checks = 20
+
+[inferred_prelude_check]
+run = "3723196e-2a4d-4d92-bca7-597db2eae05a"
+report_sha256 = "86e986bd1750132fb74a686ec652a5647fb61c800f8f50048fe0d4d1d807d610"
+lock_sha256 = "7822d90f16614e7b854cff31a8f51851685bc8b526545d47392a5addb05994ab"
+peer_checks = 26
+new_prelude_cases = 6
+
+[inferred_prelude_patterns]
+run = "9c7511cf-e191-4a0c-89f4-0b409347f715"
+report_sha256 = "a185cf2c8daab2b1af9900d350ddadf78029e019a1345c21f348616dfbd3172a"
+claimed_observations = 6
+
+[inferred_prelude_tier_one]
+run = "a059f771-5531-473d-9f65-53a204b69be8"
+report_sha256 = "bcc40fc11b1d1b6c5565a9e533b50d280d322afa557063b285659ae9d3d2fc0d"
+definition_sha256 = "8a0dfe340844f46e9388b22e29b7713de30c5d082d69322d592662d9509b1b31"
+programs_comparable = 16
+covered = 700
+obligations = 5139
+later_locked_replay = "definition-stale"
+scope = "Tier 1 evidence for the definition emitted before enum namespace recovery joined."
+
+[inferred_prelude_targeted_mutation]
+run = "51691ef2-b1a4-44e2-bc9d-5d942000500e"
+report_sha256 = "bcba3497ad4f0f2c5341563572a7b214eaaa45c3365f6de414421f76d68c552b"
+mutation = "skip-ordinary-tuple-payload-binding"
+killed_by = "prelude-known-option"
+
+[guest]
+observer_source_sha256 = "f7e4f92a3e575834c36216af80a73893701e0a971d8f6bf17e82cd6564a61cf3"
+observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+isolated_locked_report_sha256 = "3dd1f01cacc5789118c50e091bb2cf80fcf8f864ea47d1a31f2f50d43f6d6092"
+joined_locked_report_sha256 = "18a5f6fab5b55e12844f5fd1096a7160ebe59a7820e82414c7223a5bcee00048"
+lock_sha256 = "31fa2c0f51c1a7d724029b3af7017497044e49f20175998ff435c6103a360121"
+peer_checks = 1
+ordered_event_values = [42, 43]
+
+[hill_climb]
+flow_sha256 = "c8a765f8d2f7de474ccada3c3b361958b795f9a8c857e363b1f395d739032d6b"
+definition_sha256 = "afbb4a804714de870a4d0bd43a25c650f1a19d8c4f603158c8f7e8868af872b3"
+patterns_sha256 = "18a6caa793acaa224b140965f84cf15927a99433b1c84038ed768d9f0b0fa63f"
+mutations_sha256 = "21714adb3df181705f3f332e9488ebdb780b127554ff2ba973dd0ed1147f2e7b"
+locked_query_report_sha256 = "b9ecdf5ee810683f8eca3221fd0e3c9abab9561969769922e58830497e06de28"
+scoped_mutation_report_sha256 = "1766e639ebdfbb58013274faa7467b8ce21b1d113cdbeab5465c78b2211da7fb"
+locked_mutation_report_sha256 = "05e44122d1ce18fe6c85f0163f2354ab2e2400dacf65e068f2e8fa1ec5f8622e"
+lock_sha256 = "26d78ac720df029281bd1a8dc7a43ba0043fb0d0981ef38529f3c07995c1bd1f"
+tier_one_report_sha256 = "035c3536cf09dfb70605b44df1a4f5873cd7807c605f45b09fa5a2a4a6d68abb"
+explicit_claims_held = 10
+authored_mutants_killed = 3
+tier_one_comparable_programs = 10
+tier_one_covered = 604
+tier_one_total = 4519
+covered_rule_items = [
+  "rule:crate::control::check_subject_before_payload_error",
+  "rule:crate::control::collect_irrefutable_binding",
+  "rule:crate::control::irrefutable_binding",
+  "rule:crate::control::only_variant_tags",
+  "rule:crate::control::refutable_payload_test",
+  "rule:crate::variants::bind_fixed_let_payload_tuple",
+  "rule:crate::variants::wrong_tuple_arity",
+]
+covered_requirements = [
+  "requirement:crate::variants::wrong_tuple_arity:held",
+  "requirement:crate::variants::wrong_tuple_arity:refuted",
+]
+
+[[fallback_regression]]
+corpus = "typecheck/kink/named-enum-tuple-payload"
+peer_checks = 11
+joined_locked_report_sha256 = "c1d574ef38f927009f2ebf8c51624ff77cfd38408af866e6f9e39ca19e9a39f2"
+
+[[fallback_regression]]
+corpus = "typecheck/kink/positional-enum-tuple-payload"
+peer_checks = 13
+joined_locked_report_sha256 = "14b6279cb987d2cbd789f06f9626e5ac1917ec57a40da885b0fa772910171d7c"
+
+[[fallback_regression]]
+corpus = "typecheck/kink/prelude-tuple-payload-let-else"
+peer_checks = 15
+joined_locked_report_sha256 = "ea1f9ef9f145063c50a8b7636e15998e13a177936c00df486d201a821ebfdeba"

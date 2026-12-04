@@ -1,0 +1,19 @@
+[[mutation]]
+id = "unit-pattern-resets-the-success-scope"
+misunderstanding = "A successful unit pattern starts a fresh scope for following statements."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--unit_variant"
+find = 'Result:BodyDestination , Scope:Scope , child ( Id:Int , #token("2","Int")::Int )'
+replace = 'Result:BodyDestination , # scope ( Visible:Map , .Set ) , child ( Id:Int , #token("2","Int")::Int )'
+
+[[mutation]]
+id = "skip-record-variant-planning"
+misunderstanding = "Named fields in a let-else pattern never publish a checked variant arm."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--variant_record_fallback"
+find = 'planNamedVariantArm ( selectVariant ( Name:ScopedName , Visible:Map ) , Pattern:StructuredBindingPattern , Next:Body , # inferred ( Id:Int ) , Result:BodyDestination , Scope:Scope , # productLetPattern ( false , false ) , child ( Id:Int , #token("2","Int")::Int ) , # endArms )'
+replace = "# unsupportedMatchArm"

@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { loadModuleGraph, loadWorkspaceGraph } from "../module-graph";
+import { loadModuleGraph, loadWorkspaceGraph, type ParseModuleSource } from "../module-graph";
 
 type Bytes = { $hex: string };
 export type WorkspaceFixture = {
@@ -42,8 +42,8 @@ export async function withWorkspaceFixture<T>(
   }
 }
 
-export function loadFixtureGraph(inputs: WorkspaceFixture) {
+export function loadFixtureGraph(inputs: WorkspaceFixture, parse?: ParseModuleSource) {
   return withWorkspaceFixture(inputs, (root, entry) => inputs.workspace
-    ? loadWorkspaceGraph(root)
-    : loadModuleGraph(entry, root));
+    ? loadWorkspaceGraph(root, parse)
+    : loadModuleGraph(entry, root, parse));
 }

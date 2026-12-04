@@ -1,0 +1,25 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+view = "literal-binding-diagnostic"
+agreements = 61
+flow_sha256 = "ec3c9e58ea1e7d6f936f060fd094db1b021bfa7f0a2b1ab5cb00b545e19c7bed"
+joined_locked_report_sha256 = "8ad07be888ed9dfd5d3607dcb3fdc4e336dc458e7381b94c965654ba84941d59"
+
+[patterns]
+obligations = 4
+claimed_hits = 9
+joined_locked_report_sha256 = "941e755914ed50da6dca08360dd86cece2e6a38ab1dfafb9e3c1732bb11659c9"
+
+[targeted_mutations]
+killed = 2
+cases = ["ordinaryPublicPrivateLiteral", "terminalUnit"]
+joined_report_sha256 = "2afb64139e84288335017a69138b53233be21b1965b904ca5014cf15385316bb"
+
+[mutations]
+killed = 2
+joined_locked_report_sha256 = "2c61d6503cb4753e8673f9cfa86a91f590ecf998c3b2880839671a547c61f239"

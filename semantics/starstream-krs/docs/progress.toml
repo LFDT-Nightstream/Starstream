@@ -1,76 +1,2343 @@
 # Update the work state when work is assigned, held, parked, or verified.
 # The package gates in semantics-roadmap.toml determine implementation scope.
+# List direct decision prerequisites on each batch. A decision stays open until it records a resolution.
+
+[[decision]]
+id = "computed-call-heads"
+title = "Computed call heads"
+question = "Which computed call heads, if any, are legal, and which observable work must run before arguments?"
+evidence = "open-language-decisions.md#which-expressions-can-be-called"
+
+[[decision]]
+id = "constructor-handler-lifetime"
+title = "Handler lifetime across a UTXO yield"
+question = "Can an active constructor handler cross a yield, and what scope and captured state must resumption or hydration restore?"
+evidence = "open-language-decisions.md#which-handler-state-survives-a-utxo-yield"
+
+[[decision]]
+id = "definite-consumption-admission"
+title = "Static rejection after known consumption"
+question = "Must the checker reject immediate reuse of the same local UTXO binding after a resolved resume completes its known constructor continuation?"
+evidence = "open-language-decisions.md#what-facts-survive-a-utxo-resource-transition"
+
+[[decision]]
+id = "resource-alias-validity"
+title = "Resource aliases after re-yield and at branch joins"
+question = "Do old aliases and ABI proofs survive a new yield, and which capability facts must hold on every path that reaches a join?"
+evidence = "open-language-decisions.md#what-facts-survive-a-utxo-resource-transition"
+
+[[decision]]
+id = "annotation-spelling"
+title = "Annotation spelling"
+question = "Are compact generic assignments legal, does unit require adjacent parentheses, and can unit be a generic head?"
+evidence = "../syntax/kink/language/lexical-boundaries/README.md"
+
+[[decision]]
+id = "line-comment-termination"
+title = "Line comment termination"
+question = "Which Unicode line breaks end a source comment, and how does a line comment ending at EOF participate in whole-file admission?"
+evidence = "open-language-decisions.md#which-line-breaks-end-a-line-comment"
+
+[[decision]]
+id = "bounded-integer-match-exhaustiveness"
+title = "Bounded integer match exhaustiveness"
+question = "Does listing every value of a bounded integer make a match exhaustive, or must an arm cover arbitrary integers?"
+evidence = "open-language-decisions.md#can-a-fully-enumerated-integer-match-omit-a-wildcard"
+
+[[decision]]
+id = "checked-parameter-visibility"
+title = "Checked parameter visibility metadata"
+question = "Which formal visibility facts must the checker publish for inspection or refinement proofs?"
+evidence = "open-language-decisions.md#where-should-checked-parameter-visibility-be-published"
 
 [[package]]
 id = "syntax"
-state = "queued"
-focus = "The scratch Wasm bridge preserves source origins through graph normalization and reproduces the ordinary typed graphs on both original diagnostic workspaces. UTF-8 sibling, shebang and malformed-source controls passed. Workspace integration and checked diagnostic propagation remain open."
+state = "working"
+assignment = "Orchestrator"
+focus = "The joined Unicode 18 scanner passed 23 admission and 16 full AST peer checks locked. All 100 original admissions and 94 normalized ASTs held again in a separate locked replay. Exact comment, padding and shebang observations still depend on typed scanner or ingress metadata."
 
 [[package]]
 id = "typed-ast"
-state = "queued"
-focus = "Eleven live locked signature comparisons agree with native 9a13dc8, including Option, Result and user Variant discrimination. The nested return corpus passed three native comparisons and a checked-graph pattern, and killed the Option tag-erasure mutant in a locked run."
+state = "working"
+assignment = "main_delta and Orchestrator"
+focus = "Eleven component observations have 38 of 38 single-file comparisons, and eight workspace observations have 6 of 6 comparisons. All 44 emitted entries agree on standard interface conformance, resource adapter signatures, and their checked applicability."
 shared_corpora = ["typecheck/kink", "typecheck/kink/handoffs", "typecheck/kink/named-variants", "typecheck/kink/integer-inference"]
 
 [[package]]
 id = "typecheck"
-state = "queued"
-focus = "Fourteen original Wasm fixtures pass the locked checked-body comparison, including ABI method order, yield identity, and terminal resume. All 24 qualified-name cases and three hill-climb admissions passed locked after the shared sum change. All three artifact patterns hit and both mutants were killed."
+state = "working"
+assignment = "Orchestrator"
+focus = "The joined enum and record match model passed 52 exact checker and three guest comparisons locked. Twelve coverage claim rows held, and both correlation mutants were killed. Record projections in plain let and let-else and two scoped coverage dispositions remain in progress."
 
 [[package]]
 id = "interpret"
-state = "queued"
-focus = "Regenerated all 16 source-derived affected checked artifacts across nine corpora. Four original Option/Result calls and four constructor calls agree with native in locked runs. The two effect signature snapshots and guest patterns passed locked. Both nested sum calls return the declared tags and payloads."
+state = "working"
+assignment = "Orchestrator"
+focus = "Five frozen persisted-callback peers now pass locked, including asserted frame cleanup on both rejecting paths. Effects and public UTXO hill-climb replays also passed. Frozen native lowering refuses three live handler capture cases with independent guest witnesses."
 
 [[package]]
 id = "integration"
 state = "queued"
-focus = "The attached-token fixture passed two native trace snapshots and one native/KRS guest-prefix comparison locked. Full attached replay remains open. The exact native release proof CI plan is retained as an inactive example."
+focus = "Host failure cleanup, Score, token callbacks, and Quint state extraction have completion-target receipts. The original cross-contract workspace import comparison has joined receipts. Token attachment replay and composed proof evidence have separate prerequisites."
 
 [[package]]
 id = "starstream-ledger-krs"
-state = "on hold"
-focus = "All five registered ledger selectors have scoped agreement. The integrated checkpoint and funding refresh cover 30 native comparisons, 64 query obligations, and 14 authored mutants. The updated funding report counts 77 covered and 150 open obligations."
+state = "working"
+assignment = "syntax_handoff and Orchestrator"
+focus = "The genesis facet selects exact imported components, stages outputs and exposes absent imports. The decoded native comparison is in progress. Existing client and read evidence retains its original scope."
 
 [[package]]
 id = "starstream-interleaving-krs"
 state = "on hold"
-focus = "Both attached-token finalization checks passed locked. The supplied post-guest checkpoint advances the getter for the observed new owner and disables it for the stale owner. The pinned replay still has no detach transition. Release proof execution is deferred."
+focus = "The commitment verifier passed 177 of 177 Tier-one obligations, 19 automatic flips, nine authored mutations, five native refusal comparisons and 30 integrated digest checks. The token output checkpoint passed three locked native comparisons and killed both mutants. Full attached-token replay waits on pinned detach and public ledger support."
 
 [[package]]
 id = "cardano-ledger-krs"
 state = "verified"
 parked_corpora = ["../cardano-ledger-krs/kink"]
-focus = "The typed guest has five locked comparisons and five pattern hits. The new recovery corpus has one locked peer comparison across argument refusal, host request failure, and a fresh invocation. Its native Store snapshot distinguishes both retry outcomes. Earlier host-reply work killed both authored mutants."
+focus = "The typed guest has five locked comparisons and five pattern hits. The same-Store native retry snapshot and guest peer also passed a fresh joined locked replay at 583a8b25."
 
 [[package]]
 id = "emit-wasm"
-state = "queued"
+state = "on hold"
 parked_corpora = ["emit-wasm/kink/graph", "emit-wasm/kink/linking", "emit-wasm/kink/scalar-control", "emit-wasm/kink/upstream"]
-focus = "Three script ABI diagnostics agree with the pinned compiler, including the original helper rejection. The direct ABI corpus passes three patterns and kills both authored mutants with unchanged locks. The primary helper label range remains open. The existing scalar Core comparisons are separate."
+focus = "Three ABI boundary comparisons agree with the pinned compiler, including the original helper rejection at bytes [37, 41). The direct ABI corpus passed three patterns and killed both authored mutants. Wasm emission remains parked."
 
 [shared_assignment]
 name = "Original module-checker assertions"
 state = "verified"
 focus = "Eleven of eleven original variants have saved agreement. The recovery checkpoint preserves a broken dependency's declared export and reports the importer's missing name. The final case reports the hidden prelude Option namespace."
 
+[[batch]]
+id = "constructor-handoff"
+title = "Constructor AST and consumer handoff"
+state = "verified"
+owner = "Syntax agent"
+output = "Delivered the parser, canonical checker and compatibility consumer in one patch set with 23 scratch native checker comparisons and three compatibility image checks."
+
+[[batch]]
+id = "original-guest-control"
+title = "Original guest control cases"
+state = "verified"
+owner = "Interpreter agent"
+output = "Five locked KRS-versus-Wasmtime peers and three KRS patterns pass for the original error.star and while_simple.star. The direct guest checks cover the end states that the exhaustive KINK end comparison left undecided."
+
+[[batch]]
+id = "target-census-reconciliation"
+title = "Target pin and census reconciliation"
+state = "verified"
+owner = "Census evidence agent"
+output = "Reconciled 435 target passes across 12 suites, 48 original Wasm fixtures and 20 embedded entries. The 18 supplemental harness passes retain their historical revision."
+
+[[batch]]
+id = "main-reference-delta"
+title = "Reconcile the main revision delta"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["target-census-reconciliation"]
+output = "The completion-target native core census passed 444 selectors across all 13 suites. It adds eight bitwise selectors with 64 paired observations and a ninth selector for exact native formatter text."
+
+[[batch]]
+id = "main-original-parser"
+title = "Replay the original parser suite at the completion target"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta"]
+output = "The joined locked replay passed all 100 original parser admission observations and all 94 applicable normalized AST observations. The six malformed originals were rejected by both parsers. Rust debug snapshots and source ranges retain their separate evidence."
+
+[[batch]]
+id = "abi-handler-comment-boundaries"
+title = "Comments at ABI and handler terminal boundaries"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Joined locked replay verifies 25 frozen native refusals and 25 AST equalities against the corresponding comment-erased controls. Both erased programs also agree on admission and full AST. The paired evidence verifier checks the exact input digest."
+
+[[batch]]
+id = "original-parser-assertion-audit"
+title = "Reconcile original parser assertions at the completion pin"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "The frozen native census passes all 100 original selectors. Ninety exact debug snapshots were byte-identical across the native pins. The other closed original assertions cover six rejections and two admissions. The two raw comment assertions retain their separate blocker."
+
+[[batch]]
+id = "typed-scanner-layout-occurrences"
+title = "Typed scanner layout occurrence evidence"
+state = "on hold"
+output = "The pinned parser drops layout before publishing typed ranges. The tool request specifies ordered scanner winners with kind and byte ranges for success and refusal. The layout-dependent comparisons share this prerequisite."
+
+[[batch]]
+id = "original-parser-comment-assertions"
+title = "Reconcile original parser comment assertions"
+state = "on hold"
+owner = "syntax_handoff"
+needs = ["main-original-parser", "typed-scanner-layout-occurrences"]
+output = "Both original raw comment parser assertions pass natively at 583a8b25. Pinned KRS produces identical terms and origins for the comments and equal-length whitespace. The exact LF cases need typed scanner layout occurrences. The broader line-ending decision is separate."
+
+[[batch]]
+id = "original-shebang-origins"
+title = "Original shebang source metadata"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Fresh locked KINK replay matched the two original AST snapshots. The typed SourceFile shebang covers bytes [0, 12) in empty.star and is absent in add.star."
+
+[[batch]]
+id = "unicode-whitespace-layout"
+title = "Match native Unicode whitespace in Starstream source"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "The parse-facet layout adds the 16 missing White_Space characters. Fresh locked KINK replay passed eight admission controls, five AST comparisons and all 194 original parser comparisons. A separate locked UTF-8 projection matched the full Unicode quoted token."
+
+[[batch]]
+id = "typed-source-admission-ingress"
+title = "Bind source extent and selected token ranges for file admission"
+state = "on hold"
+needs = ["original-shebang-origins", "unicode-whitespace-layout"]
+output = "The pinned source entry point supplies the typed term without the byte extent or a selected token range. Seven opposite native verdict pairs have equal terms and term occurrence ranges. The new tool dependency needs the original byte extent and optional shebang range from the same parse, shared by CLI, KINK and typed Wasm."
+
+[[batch]]
+id = "shebang-source-admission"
+title = "Share shebang admission across source entry points"
+state = "on hold"
+needs = ["typed-source-admission-ingress"]
+output = "A prototype using the byte extent and typed shebang range recovers all 19 frozen native verdicts, including eleven raw parser disagreements. The production rule waits on shared typed source ingress. See the source admission receipt in shebang-origins."
+
+[[batch]]
+id = "line-comment-termination-policy"
+title = "Compare line comment termination at source boundaries"
+state = "on hold"
+needs = ["main-original-parser"]
+decisions = ["line-comment-termination"]
+output = "The frozen native and KRS parsers agree on LF and diverge on CR and U+2028. Resolve the language policy before extending the scanner and testing EOF admission."
+
+[[batch]]
+id = "bitwise-source"
+title = "Original bitwise source ASTs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta"]
+output = "All eleven byte-exact inputs passed locked AST comparison in the joined tree. Compact generic closers and right shift share a source fixture. The spaced and nested generic controls also agree."
+
+[[batch]]
+id = "bitwise-checked"
+title = "Original bitwise checked artifacts"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["bitwise-source"]
+output = "All eleven original inputs passed the joined locked checker comparison. Five parse and reject at typecheck, and six are admitted."
+
+[[batch]]
+id = "main-checked-facts"
+title = "Checked source facts at the completion target"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["bitwise-checked"]
+output = "All eight source facts peers passed locked at 583a8b25. They cover three original integer-path controls and five exact bitwise bodies, including typed operator nesting, widths and the discarded shift."
+
+[[batch]]
+id = "bitwise-guest"
+title = "Original bitwise guest outcomes"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["bitwise-checked"]
+output = "All 50 original Core calls passed locked in the joined checkout. The peers agree on 33 returns and 17 integer traps. Every assertion now links to its exact KINK program."
+
+[[batch]]
+id = "bitwise-native-interpreter"
+title = "Original bitwise typed native interpreter expressions"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["main-reference-delta"]
+output = "All seven typed original expressions passed the joined locked native comparison with the original operators, widths, signedness and results."
+
+[[batch]]
+id = "bitwise-hill-climb"
+title = "Bitwise KINK hill-climb"
+state = "verified"
+needs = ["bitwise-guest", "bitwise-native-interpreter"]
+output = "Joined locked replay checked 27 claimed patterns and killed all 25 authored mutants. Tier one observed all seven targeted checker rules, 15 guest rules and 20 checked-shift requirements. Direct parse patterns and grammar mutants cover bitwise constructors created before rewrite counting begins."
+owner = "main_delta"
+
+[[batch]]
+id = "main-effect-cleanup"
+title = "Failed-call effect cleanup at the completion target"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-reference-delta"]
+output = "The completion gate validates the locked 583a8b25 cleanup receipt, exact fixture and observer sources. Three guest and native invocations agree on outcomes, event counts and zero remaining scopes. The native snapshot separately retains all four refused same-Store follow-ups."
+
+[[batch]]
+id = "main-coordination-signatures"
+title = "Coordination signatures at the completion target"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta"]
+output = "The completion gate validates all eleven locked 583a8b25 source peers, covering ordered parameters, results and handle classification for twelve scripts. Four separate native controls preserve the compound result lowering refusals."
+
+[[batch]]
+id = "main-token-dispatch"
+title = "Token dispatch at the completion target"
+state = "verified"
+owner = "architecture_review"
+needs = ["main-reference-delta"]
+output = "The five original single-instance native selectors passed, and their attach, move, mint, load and ordered script observations passed locked in the joined checkout. Dispatch across component instances remains outside the original inputs."
+
+[[batch]]
+id = "typed-token-cross-component-dispatch"
+title = "Resolve typed token callbacks across component export spaces"
+state = "on hold"
+owner = "main_delta"
+needs = ["main-token-dispatch"]
+output = "Two audited receipts cover the five original single-instance selectors. The authored caller and provider instantiate as distinct compiled components. Both borrowed-token probes trap before the typed burn callback requires ownership. The next native comparison needs a call that carries an owned token to the callback. See integration/kink/token-host-inputs/typed-cross-component-burn."
+
+[[batch]]
+id = "target-token-resource-interfaces"
+title = "Original token component interfaces at the completion target"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["main-token-dispatch"]
+output = "All three original token inputs passed joined locked comparisons for nominal callback ownership, explicit signatures and declared fields, including the indexed supply field. Native physical carriers and transport members remain separate."
+
+[[batch]]
+id = "main-quint-itf-observations"
+title = "Quint verifier state extraction at the completion target"
+state = "verified"
+owner = "syntax_handoff"
+needs = ["main-reference-delta"]
+output = "A verifier built from 583a8b25 replayed both original token binding traces under the unchanged historical lock. Both native snapshots and both normalized KRS checks passed for transaction and execution step states."
+
+[[batch]]
+id = "main-native-snapshot-wrappers"
+title = "Native snapshot wrappers at the completion target"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-reference-delta"]
+output = "The original inputs and multifile wrappers passed at 583a8b25 with snapshot updates disabled. Both wrappers used the pinned fixture bytes. The two native Score selectors passed at the same pin. Independent KRS source locations, semantic interfaces and Score observations retain their own scope."
+
+[[batch]]
+id = "main-score-runtime"
+title = "Score guest and runtime agreement at the completion target"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["main-native-snapshot-wrappers"]
+output = "Both native Score selectors and three joined locked KINK peers passed. The peers cover the example output, eleven active load calls through finish and two retained terminal getters, including fresh-store restoration."
+
+[[batch]]
+id = "original-adjacent-block-origins"
+title = "Compare exact block ranges ending immediately before a delimiter"
+state = "verified"
+owner = "main_delta and Orchestrator"
+output = "Five locked peers at 583a8b25 agree on 20 exact block ranges and an empty control. The comparison retains the routine identifier, block role and ordinal. Padded ranges still depend on scanner layout occurrences."
+
+[[batch]]
+id = "original-pattern-constructor-origins"
+title = "Compare constructor identifier ranges in original patterns"
+state = "verified"
+owner = "main_delta"
+needs = ["main-original-parser"]
+output = "Fresh and locked KINK comparisons pass for all 40 original single-file fixtures. Typed Wasm and the frozen native AST agree on eleven constructor paths, 22 identifier ranges, their order and owning callable, and absence in 37 controls. The partial receipt is joined."
+
+[[batch]]
+id = "original-aggregate-identifier-origins"
+title = "Compare original aggregate and resource member identifier ranges"
+state = "verified"
+owner = "main_delta"
+needs = ["main-original-parser"]
+output = "All 40 original single-file AST peers pass fresh and locked. They compare the spelling, exact byte ranges, order and owners of 29 declaration names, 11 variant names and 19 field names across 22 positive fixtures and 18 absence controls. The partial receipt is joined."
+
+[[batch]]
+id = "sdk-genesis-exact-startup"
+title = "Compare the original SDK genesis input at the decoded ledger boundary"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-score-runtime"]
+output = "Two fresh locked comparisons on the exact SDK component and digest cover ten decoded assertions, including publication, indexed readback and missing-import refusal. The assertion ledger records SDK transport, global WIT delivery and schema decoding at the native SDK boundary."
+
+[[batch]]
+id = "main-runtime-refresh"
+title = "Main revision runtime and adapter assertions"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-effect-cleanup", "main-coordination-signatures", "main-token-dispatch", "main-quint-itf-observations", "main-native-snapshot-wrappers", "main-score-runtime"]
+output = "Joined effect cleanup, coordination signatures, five token selectors, Score and the two Quint extraction witnesses. The full audit baseline still requires separately scoped checker, ledger and proving evidence."
+
+[[batch]]
+id = "token-scheduler-refusal"
+title = "Captured token replay refusal"
+state = "verified"
+owner = "Interleaving agent"
+output = "Three locked native comparisons and two mutation kills establish the scheduler's output-suffix refusal and both controls on the captured input."
+
+[[batch]]
+id = "lifetime-evidence"
+title = "Audit the UTXO lifetime result"
+state = "verified"
+owner = "Orchestrator"
+output = "Bind the native snapshot and direct outcome difference to the independent KRS pattern on the same test input."
+
+[[batch]]
+id = "constructor-join"
+title = "Join the constructor AST change"
+state = "verified"
+owner = "Orchestrator"
+needs = ["constructor-handoff"]
+output = "All 25 source admissions, 16 AST projections, and 16 checker peers replayed in the live tree. The legacy compatibility entry passes KRS checking."
+
+[[batch]]
+id = "constructor-formal-precedence"
+title = "Constructor annotation precedence"
+state = "verified"
+owner = "Orchestrator"
+needs = ["constructor-join"]
+output = "Four exact graph patterns held, 12 off-target pairs returned no match, and both mutants were killed. All five selected constructor rules fired in the tier-one checkpoint before the source-origin join."
+
+[[batch]]
+id = "original-diagnostic-labels"
+title = "Original single-file diagnostic labels"
+state = "verified"
+output = "The two original single-file type-error fixtures have locked semantic label comparisons. Saved snapshots retain native rendering."
+
+[[batch]]
+id = "unbound-name-source-origin"
+title = "Original unbound name source label"
+state = "verified"
+owner = "Orchestrator"
+needs = ["constructor-formal-precedence"]
+output = "All eight live peers replayed locked. Both observers locate E0001 on the original counter read and the later of two equal spellings in a control. The previously recorded layout difference remains report-only."
+
+[[batch]]
+id = "abi-conformance-source-origin"
+title = "Original ABI conformance source labels"
+state = "verified"
+owner = "Syntax agent and orchestrator"
+output = "Two locked live peers compare all four original diagnostic codes and primary ranges, the E0030 related range and arity values, and the resolved ABI in a same-spelling control."
+
+[[batch]]
+id = "original-aggregate-checked-facts"
+title = "Original tuple and match checked facts"
+state = "verified"
+owner = "Checked evidence agent"
+output = "Two locked peers agree on the ordered calls and nested tuple in run_tuples and the discriminant and ordered branch results in match_literal."
+
+[[batch]]
+id = "resource-checked-facts"
+title = "Original resource checked facts"
+state = "verified"
+owner = "Checked evidence agent"
+output = "Five original UTXO and token fixtures passed locked peers on 10 selected checked declarations. The comparison covers constructor and public method bodies, resource types, and token lifecycle calls."
+
+[[batch]]
+id = "remaining-original-checked-facts"
+title = "Remaining original checked bodies"
+state = "verified"
+owner = "Checked evidence agent"
+needs = ["resource-checked-facts"]
+output = "Five locked comparisons cover Cardano runtime calls, ABI narrowing, the ledger PublicKey type, Score dispatch, and the hash-preimage fixture's SHA-256-pinned binary and resolved export. All 38 accepted originals now have selected semantic comparisons."
+
+[[batch]]
+id = "integrated-guest-checkpoint"
+title = "Refresh affected guest comparisons"
+state = "verified"
+owner = "Orchestrator and interpreter agent"
+needs = ["constructor-join", "original-guest-control"]
+output = "The joined source AST and checker produce the graphs used by the five original control-flow comparisons. This checkpoint covers those graph-to-guest observations."
+
+[[batch]]
+id = "native-release-audit"
+title = "Require scoped native release receipts"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["target-census-reconciliation"]
+output = "Strict parity checks 14 changed and six original native release assertions at 583a8b25. The inactive plan matches all 20 selectors. Two historical CI registrations remain recorded at 87d5d7ad, and all 20 still need completion-pin pass receipts."
+
+[[batch]]
+id = "final-hill-climb-plan"
+title = "Final KINK campaign evidence"
+state = "verified"
+owner = "Census evidence agent"
+output = "Identified three missing generated input scopes. The final campaign must check exact pattern claims and negative rows and merge coverage only for matching execution digests and settings."
+
+[[batch]]
+id = "restore-generated-inputs"
+title = "Restore generated KINK inputs"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["final-hill-climb-plan"]
+output = "Restored all 14 generated cases. Eleven runtime cases matched their ordered observations and three checker cases matched their outcomes through the pinned direct runner."
+
+[[batch]]
+id = "generated-graph-runtime-lock"
+title = "Generated module runtime KINK lock"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["restore-generated-inputs"]
+output = "The exact module-runtime query reached all three ordered observations after 21 steps. The baseline expectation and query both replayed against the same lock. Native comparison needs an exact-pin graph-run observer."
+
+[[batch]]
+id = "generated-scalar-runtime-lock"
+title = "Ten generated runtime cases"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["restore-generated-inputs"]
+output = "Ten exact claimed patterns and baseline expectations passed locked. The six historical native comparisons retain their original IDs. Current generated cases have their own pinned host-free, Cardano, and UTXO comparisons."
+
+[[batch]]
+id = "restored-nested-sum-campaign"
+title = "Restored nested-sum campaign"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["restore-generated-inputs"]
+output = "Three native peers at 87d5d7ad, one exact query, and the authored representation mutant replayed locked before the computed-callee join. The older 9a13dc8a outputs matched byte-for-byte."
+
+[[batch]]
+id = "full-checked-body-tranche"
+title = "Complete checked bodies for linked resources"
+state = "verified"
+owner = "Checked evidence agent"
+needs = ["remaining-original-checked-facts"]
+output = "Four locked peers compare all 21 named routines and ten embedded tests in source order. The observations preserve nominal receiver ownership and the pinned Wasm input."
+
+[[batch]]
+id = "full-product-body-tranche"
+title = "Complete tuple and match checked bodies"
+state = "verified"
+owner = "Checked evidence agent"
+needs = ["full-checked-body-tranche"]
+output = "Both locked original sources agree on all nine routines and 15 match arms. Checked operands, member paths and lexical bindings stay ordered."
+
+[[batch]]
+id = "full-effect-body-tranche"
+title = "Complete effect checked bodies"
+state = "verified"
+owner = "Checked evidence agent"
+needs = ["full-product-body-tranche"]
+output = "Four locked native peers cover six named routines, five tests and six handler clauses. The fifth original remains open because the native typed tree retains a raise after return and the KRS tree ends the protected body at return."
+
+[[batch]]
+id = "original-warning-observations"
+title = "Original checker warning absence"
+state = "verified"
+owner = "Orchestrator"
+output = "Both live locked comparisons agree on actual empty warnings for all 40 sources and eight workspaces, including accepted and rejected inputs."
+
+[[batch]]
+id = "generated-graph-native-peer"
+title = "Pinned module runtime comparison"
+state = "verified"
+owner = "Census evidence agent"
+needs = ["generated-graph-runtime-lock"]
+output = "The exact 87d5d7ad native graph observer and KRS agreed on all three named results in order in a live locked comparison. The existing query and baseline evidence are preserved."
+
+[[batch]]
+id = "cross-contract-embedded-output"
+title = "Original cross-contract test output"
+state = "verified"
+owner = "Syntax agent"
+output = "The live locked comparison agrees on the original test1's empty event and UTXO output lists. The prior guest comparison still covers the Unit result and ordered calls."
+
+[[batch]]
+id = "parent-host-free-pin"
+title = "Generated host-free execution"
+state = "verified"
+owner = "Orchestrator"
+needs = ["generated-scalar-runtime-lock", "generated-graph-native-peer"]
+output = "Six pinned native comparisons passed locked in the live tree, including signed overflow and full-width u64. One observer link reused the warm census libraries, and the leaf reused the existing typed-runtime emission."
+
+[[batch]]
+id = "generated-cardano-runtime"
+title = "Generated Cardano replies"
+state = "verified"
+owner = "Orchestrator"
+needs = ["generated-scalar-runtime-lock", "generated-graph-native-peer"]
+output = "Both pinned cases passed locked in the live tree. A changed host reply changed the guest result, and the native decoder rejected reversed reply IDs."
+
+[[batch]]
+id = "generated-utxo-lifecycle"
+title = "Generated UTXO lifecycle"
+state = "verified"
+owner = "Resource agent"
+needs = ["generated-scalar-runtime-lock"]
+output = "Both pinned cases passed locked in the live tree. Native and KRS agree on the ABI method disappearing after a bare yield, Meter returning 41, and the retired storage value 46."
+
+[[batch]]
+id = "host-restored-retry"
+title = "Retry after a persisted-resource callback"
+state = "verified"
+owner = "Orchestrator"
+needs = ["generated-utxo-lifecycle"]
+output = "Five native peers passed locked in the live tree. Two callbacks on a healthy instance leave 17. A fresh restore after rejection reads the original 7 and supports new work. Re-entry into the trapped store remains a separate backend admission result."
+
+[[batch]]
+id = "pinned-grammar-family"
+title = "Let-else fallback grammar"
+state = "verified"
+owner = "Syntax agent"
+needs = ["constructor-join"]
+output = "In the live tree, locked comparison passed all 14 native acceptance and 10 normalized AST checks. Three exact AST queries also passed locked."
+
+[[batch]]
+id = "let-else-syntax-regression"
+title = "Existing let-else AST comparisons"
+state = "verified"
+owner = "Syntax agent"
+needs = ["pinned-grammar-family"]
+output = "Nine affected parser comparisons passed in scratch. The full variant lock and targeted upstream and Wasm verdict rows matched the existing results."
+
+[[batch]]
+id = "typed-named-binding-syntax"
+title = "Type annotations on named patterns"
+state = "verified"
+owner = "Syntax agent"
+needs = ["pinned-grammar-family"]
+output = "The joined syntax passed 18 pinned acceptance and 12 normalized AST comparisons and three exact AST queries locked."
+
+[[batch]]
+id = "let-else-graph-handoff"
+title = "Let-else checked graph handoff"
+state = "verified"
+owner = "Orchestrator"
+needs = ["pinned-grammar-family"]
+output = "All 11 literal and fallback peers and 11 exact query claims passed locked in the live tree. The 19 named variant peers replayed unchanged against the same emitted checker. Both original runtime fixtures regenerate identical checked graphs. Four authored mutants were killed locked, and Tier 1 covers 537 of 4,036 obligations."
+
+[[batch]]
+id = "whole-source-body-inventory"
+title = "Remaining original checked bodies"
+state = "verified"
+owner = "Orchestrator"
+needs = ["full-effect-body-tranche", "let-else-graph-handoff"]
+output = "The live 27-case comparison passed locked with the same pinned checker. Prior effect, pattern and resource cohorts replayed. Complete normalized checked bodies agree for 37 of 38 original accepted sources."
+
+[[batch]]
+id = "early-return-suffix-checking"
+title = "Static checking after an effect-scope return"
+state = "verified"
+owner = "Orchestrator"
+needs = ["whole-source-body-inventory"]
+output = "Five checker peers, three exact patterns and two authored mutations passed locked. The original killed the publication mutation, and the out-of-range negative killed the width-validation mutation."
+
+[[batch]]
+id = "typed-named-binding-checker"
+title = "Checked annotated named patterns"
+state = "verified"
+owner = "Syntax agent"
+needs = ["typed-named-binding-syntax", "let-else-graph-handoff"]
+output = "All 16 pinned peers passed locked in the joined checker. Four canonical graphs published in staging. Both authored mutants were killed in the live locked run."
+
+[[batch]]
+id = "recursive-named-binding-checker"
+title = "Nested named patterns"
+state = "verified"
+owner = "syntax_handoff and orchestrator"
+needs = ["typed-named-binding-checker"]
+output = "The joined checker passed all 16 locked comparisons with the pinned native checker. The resulting checked graph is available to the interpreter."
+
+[[batch]]
+id = "recursive-named-binding-mutations"
+title = "Nested binding mutation replay"
+state = "verified"
+owner = "Orchestrator"
+needs = ["recursive-named-binding-checker"]
+output = "Both authored mutations were killed by the intended inner and outer refutability cases on the joined recursive binding checker. The locked replay passed before the unreachable suffix publication change."
+
+[[batch]]
+id = "recursive-named-binding-execution"
+title = "Recursive binding guest execution"
+state = "verified"
+owner = "Orchestrator"
+needs = ["recursive-named-binding-checker"]
+output = "The joined comparison passed locked after a first-run timeout and warmup. Native and KRS emitted [12, 19, 8, 8]. The case does not contain an unreachable suffix."
+
+[[batch]]
+id = "narrowed-receiver-aliases"
+title = "Aliased narrowed resource use"
+state = "verified"
+owner = "Resource agent"
+output = "Seven comparisons passed locked with the exact native observer, with one checked alias-origin query hit. The current check charges direct call sites, and alias validity after a transition remains open."
+
+[[batch]]
+id = "named-import-dual-binding"
+title = "Named import of a type and value"
+state = "verified"
+owner = "Census evidence agent"
+output = "Nine native peers passed locked in the live tree. The event retains its provider module and ABI, and the diagnostics follow type, value, then namespace order."
+
+[[batch]]
+id = "named-import-coverage"
+title = "Named enum and value import rules"
+state = "verified"
+owner = "architecture_review"
+needs = ["named-import-dual-binding"]
+output = "Four exact queries passed locked on the joined checker. Both authored mutations were killed and Tier one reached 643 of 4,405 obligations at the frozen named-import checkpoint. Refresh mutation and Tier-one evidence on the final integrated definitions."
+
+[[batch]]
+id = "member-signature-recovery"
+title = "Module visibility after a bad resource member signature"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["named-import-coverage"]
+output = "All eight required member diagnostics peers and three pinned snapshots passed locked in the joined checkout at 583a8b25. An invalid public signature withholds the nominal type. An invalid constructor signature leaves the type available and withholds its constructor namespace."
+
+[[batch]]
+id = "transitive-nominal-regeneration"
+title = "Regenerate the transitive nominal member inputs"
+state = "verified"
+owner = "Orchestrator"
+needs = ["member-signature-recovery"]
+output = "All 16 regenerated cases passed locked at the historical checker pin and at 583a8b25 with a fresh comparison cache. The updated constructor namespace pattern and guest call passed locked. All four mutants were killed in the locked reread."
+
+[[batch]]
+id = "original-workspace-checked-facts"
+title = "Original multifile checked bodies"
+state = "verified"
+owner = "Syntax agent"
+output = "Six locked peers agree on selected source bodies, entry and helper distinctions, ordered arguments, resolved callee module and role, and concrete UTXO ownership."
+
+[[batch]]
+id = "original-workspace-complete-bodies"
+title = "Complete original workspace checked bodies"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["original-workspace-checked-facts"]
+output = "All six required workspace comparisons passed locked in the joined tree, covering 14 named bodies and two embedded tests across 12 source modules."
+
+[[batch]]
+id = "disclosure-warning-source-labels"
+title = "Disclosure warning source labels"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["original-warning-observations"]
+output = "Six exact-source comparisons passed locked in the joined tree, covering 16 W0001 primary labels across 11 checker reports. Concurrent E0045 errors agree on order, code and module."
+
+[[batch]]
+id = "main-disclosure-execution"
+title = "Original disclosure value flows at the completion target"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["disclosure-warning-source-labels"]
+output = "Three joined locked peers agree on the original private and public constructor storage values, and on all three public UTXO continuation events. The checker still owns visibility and warning evidence."
+
+[[batch]]
+id = "annotation-token-adjacency"
+title = "Type annotation token adjacency"
+state = "on hold"
+owner = "syntax_handoff"
+decisions = ["annotation-spelling"]
+output = "The joined parent language replay now requires the paired generic close before assignment and preserves the single-close discrepancy. All 117 required observations agree. The single-close and Unit policies remain open."
+
+[[batch]]
+id = "unit-argument-publication"
+title = "Canonical checked Unit arguments"
+state = "verified"
+owner = "Orchestrator"
+output = "Both accepted sources and the E0009 negative passed locked against native. Both positives reached the Unit equation and killed the shifted-slot mutation. A source-to-guest smoke emitted Marks(4) in both runtimes."
+
+[[batch]]
+id = "accepted-ast-source-origins"
+title = "Source locations on accepted original ASTs"
+state = "verified"
+owner = "syntax_handoff and orchestrator"
+needs = ["abi-conformance-source-origin"]
+output = "All 35 applicable inputs passed locked in the joined tree, covering 66 declaration starts and names, 27 formal names and 11 ABI method names. Five original inputs have no declarations in the projection."
+
+[[batch]]
+id = "declaration-envelopes"
+title = "Declaration ends and scanner layout ranges"
+state = "on hold"
+needs = ["accepted-ast-source-origins", "typed-scanner-layout-occurrences"]
+output = "Equal-length whitespace and comment pairs produce identical typed KRS ranges and different native declaration ends. The tooling request identifies the typed layout occurrences needed to compare native declaration envelopes."
+
+[[batch]]
+id = "accepted-expression-source-origins"
+title = "Expression locations on original ASTs"
+state = "verified"
+owner = "syntax_handoff and orchestrator"
+needs = ["accepted-ast-source-origins"]
+output = "Four original fixtures passed locked for six bare reads, 13 integer literals and two Boolean conditions. The projection uses identifier ranges for bare reads. Padded expression envelopes remain open."
+
+[[batch]]
+id = "additional-expression-source-origins"
+title = "Applicability of the atomic expression projection"
+state = "verified"
+owner = "syntax_handoff and orchestrator"
+needs = ["accepted-expression-source-origins"]
+output = "The expanded eight-fixture comparison passed locked for 11 identifier reads, 18 integer literals and five Boolean literals. The added cases cover expression statements, bare returns, field receivers and a parser-accepted E0001 source. The remaining structures still need explicit observation support."
+
+[[batch]]
+id = "nested-expression-source-origins"
+title = "Expression locations in embedded tests and UTXO bodies"
+state = "verified"
+owner = "syntax_handoff and orchestrator"
+needs = ["additional-expression-source-origins"]
+output = "All eight original cases passed locked in the joined tree for 61 atom locations and 30 ordered owners. The new linked fixture checks contextual identifier reads within call arguments."
+
+[[batch]]
+id = "postfix-computed-callee"
+title = "Computed callee diagnostic order"
+state = "verified"
+owner = "Orchestrator"
+needs = ["restored-nested-sum-campaign"]
+output = "The joined checker passed 20 required pinned peers, 13 exact claims and all five mutations locked. The two report-only first-class callable cases remain open."
+
+[[batch]]
+id = "target-attached-token-trace"
+title = "Attached-token tracing at the completion target"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-token-dispatch", "token-scheduler-refusal"]
+output = "A scratch observer linked with the frozen ledger handoff libraries recreated both replay refusals and matched the guest prefix. The fresh-cache replay passed under the unchanged historical lock."
+
+[[batch]]
+id = "attached-token-replay"
+title = "Full attached-token replay"
+state = "on hold"
+needs = ["target-attached-token-trace"]
+output = "The frozen target still has no detach event or Quint owner-clearing transition, and the public ledger refuses the token operation. Full replay needs those upstream transitions."
+
+[[batch]]
+id = "release-proof"
+title = "Pinned release proof receipts"
+state = "on hold"
+needs = ["native-release-audit"]
+output = "The strict audit lists 20 required native release assertions awaiting pass receipts through the authorized release path. The independent source, checker and guest comparisons can proceed."
+
+[[batch]]
+id = "main-original-expression-origins"
+title = "Remaining atomic expression locations in original snapshot sources"
+state = "verified"
+owner = "Orchestrator"
+needs = ["nested-expression-source-origins", "main-native-snapshot-wrappers"]
+output = "All 40 original sources passed locked at 583a8b25 for top-level, UTXO member and embedded test atoms, including tuple tails and the hash-preimage import. Compound envelopes, qualified paths and token callback ranges remain separate observations."
+
+[[batch]]
+id = "original-written-type-origins"
+title = "Written type annotation locations in original snapshots"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["accepted-ast-source-origins", "main-native-snapshot-wrappers"]
+output = "Joined locked replay passes all 40 originals, with 135 owned type identifier ranges in 33 sources, seven empty controls and three matching tuple annotation envelopes. The separate raw result tuple peer preserves the native trailing space."
+
+[[batch]]
+id = "original-public-formal-policy"
+title = "Original public formal visibility checks"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["disclosure-warning-source-labels", "original-written-type-origins"]
+output = "Joined locked replay passes all ten cases. Both originals and all four explicit-disclose recoveries publish checked graphs. Each single pub removal produces one E0045 and an empty checked graph."
+
+[[batch]]
+id = "checked-parameter-visibility-publication"
+title = "Checked parameter visibility publication"
+state = "waiting"
+needs = ["original-public-formal-policy"]
+decisions = ["checked-parameter-visibility"]
+output = "The checker uses formal visibility while checking storage writes. The frozen Typed AST retains the flag. The KRS execution graph carries names, slots, and types. Review whether to publish a separate checker observation for written or effective visibility."
+
+[[batch]]
+id = "main-qualified-expression-locations"
+title = "Qualified expression paths and token callback locations"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-original-expression-origins"]
+output = "Joined locked comparisons cover 38 identifier spans in 19 qualified paths, 31 original files without a matching path, and 11 atoms in ten token callback bodies. The five qualified wrapper ranges with a trailing newline discrepancy are recorded separately."
+
+[[batch]]
+id = "main-compound-expression-locations"
+title = "Compound expression source envelopes"
+state = "verified"
+owner = "main_delta"
+needs = ["main-qualified-expression-locations"]
+output = "The joined lock covers 97 original adjacent-delimiter envelopes across 18 sources and four control envelopes. The audit retains 38 trailing-padding differences and the distinct method-head, yield and public-method body wrappers."
+
+[[batch]]
+id = "frozen-computed-call-evidence"
+title = "Computed call head probes at the completion revision"
+state = "verified"
+owner = "Orchestrator"
+needs = ["postfix-computed-callee"]
+output = "The joined lock preserves one agreeing grouped-name control and four report-only disagreements. All five native cases returned 4. KRS refuses all four computed heads as unsupported body forms."
+
+[[batch]]
+id = "remaining-static-rules"
+title = "Computed call checker, guest and native disposition"
+state = "waiting"
+owner = "syntax_handoff"
+needs = ["postfix-computed-callee", "frozen-computed-call-evidence"]
+decisions = ["computed-call-heads"]
+output = "Twenty required checker peers agree. Apply the chosen rule to the two report-only cases with checked and guest witnesses and a disposition for any pinned native difference."
+
+[[batch]]
+id = "same-binding-definite-consume"
+title = "Definite resource consumption of the same binding"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["narrowed-receiver-aliases"]
+output = "Nine controls agree. The required snapshot records native admission at 583a8b25 and the independent locked KRS query witnesses rejection. The original witness killed the continuation mutant. The discrepancy remains open under the broader consumption and borrow obligation."
+
+[[batch]]
+id = "definite-consume-disposition"
+title = "Resolve the native and KRS admission discrepancy"
+state = "waiting"
+needs = ["same-binding-definite-consume"]
+decisions = ["definite-consumption-admission"]
+output = "The verified bundle contains native admission, an independent KRS rejection, nine agreeing controls and a killed mutant. The language decision determines how to classify the disagreement."
+
+[[batch]]
+id = "remaining-resource-alias-policy"
+title = "Static alias validity across resource transitions and branches"
+state = "waiting"
+owner = "syntax_handoff"
+needs = ["narrowed-receiver-aliases", "same-binding-definite-consume"]
+decisions = ["resource-alias-validity"]
+output = "Both checkers admitted all eight scoped discrimination cases. The broader policy needs decisions about alias survival after re-yield and branch joins."
+
+[[batch]]
+id = "remaining-lexical-resolution"
+title = "Helper-name collisions in pattern lookup"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["named-import-coverage"]
+output = "Four pinned E0025 snapshots and four independent checked-arm witnesses passed locked in the joined tree. These are paired native defect dispositions. The separate ordinary enum lookup batch verifies the reachable source names."
+
+[[batch]]
+id = "qualified-lookup-mutation-reasons"
+title = "Qualified lookup mutation diagnostics"
+state = "verified"
+owner = "architecture_review and orchestrator"
+needs = ["named-import-coverage"]
+output = "All four mutants were killed on diagnostic reason with their saved original cases on the first attempt. The joined run passed locked and preserved the native comparison and pattern evidence."
+
+[[batch]]
+id = "literal-let-else-mutation-observations"
+title = "Literal let-else mutation diagnostics and checked bodies"
+state = "verified"
+owner = "Orchestrator"
+needs = ["let-else-graph-handoff"]
+output = "All four mutants were killed under the revised projection and replayed locked. The joined native comparison and exact patterns also passed locked."
+
+[[batch]]
+id = "joined-checked-negative-coverage"
+title = "Coverage replay for literal let-else and qualified lookup"
+state = "verified"
+owner = "Orchestrator"
+needs = ["literal-let-else-mutation-observations", "qualified-lookup-mutation-reasons"]
+output = "All five patterns passed locked across the two scoped corpora. Both coverage receipts use the same emitted definition. Literal let-else covers 549 and qualified lookup covers 580 of 4189 Tier-one obligations. Their union covers 827."
+
+[[batch]]
+id = "nested-qualified-value-rule"
+title = "Nested qualified value lookup"
+state = "verified"
+owner = "main_delta"
+needs = ["joined-checked-negative-coverage"]
+output = "Four pinned comparisons and both patterns passed locked. Two authored three-segment controls fired the previously unobserved lookup rule. The missing outer namespace control killed the mutant that changes the rejection to an unbound name."
+
+[[batch]]
+id = "named-variant-let-else-completion"
+title = "Original named variant let-else checker assertions"
+state = "verified"
+owner = "Orchestrator"
+needs = ["joined-checked-negative-coverage"]
+output = "A fresh-cache locked replay at 583a8b25 agreed on all 19 rows including the three exact originals. Tier-one coverage records 551 of 4189 obligations on these inputs."
+
+[[batch]]
+id = "remaining-let-else-patterns"
+title = "Unit and record variant let-else patterns"
+state = "verified"
+owner = "Orchestrator"
+needs = ["named-variant-let-else-completion"]
+output = "Joined locks passed for 22 new syntax comparisons, 16 checker comparisons and three guest peers. The 194 original parser views and 19 original named-variant checker cases also replayed locked. Six patterns passed and both authored mutants were killed by their selected witnesses."
+
+[[batch]]
+id = "let-else-shadow-lowering"
+title = "Native fallback binding under record-pattern shadowing"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["named-variant-let-else-completion"]
+output = "The strict audit verifies both native and guest snapshot pairs against matching input hashes. The guest reads the outer fallback bindings and returns minus seven and eleven. Native Wasm instead reads the successful binding slot, returning zero or failing component validation."
+
+[[batch]]
+id = "positional-pattern-diagnostic-order"
+title = "Scrutinee checks before positional payload binding"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["named-variant-let-else-completion"]
+output = "Joined locked replay passed all 12 new pinned controls and all 11 historical cases. Three patterns passed and the compound control killed the diagnostic-order mutant in a locked replay."
+
+[[batch]]
+id = "irrefutable-structured-let-else"
+title = "Ordinary record and tuple let-else"
+state = "verified"
+owner = "syntax_handoff"
+needs = ["named-variant-let-else-completion"]
+output = "All 14 checker peers and the guest peer passed joined locked replay. Both runtimes emitted 11, 7, 12 and 8 with one execution per initializer and no fallback events. Three checker patterns passed, and an empty record fallback killed the mutation that skips fallback checking."
+
+[[batch]]
+id = "refutable-structured-let-else"
+title = "Refutable tuple and record let-else"
+state = "verified"
+owner = "main_delta"
+needs = ["irrefutable-structured-let-else"]
+output = "After the lexical join, 13 checker and seven checked-graph guest comparisons agreed with unchanged locks. Five claims and both independent shadowing snapshots passed locked. The thirteen controls exercised 603 of 5,258 whole-definition Tier 1 obligations. Integer and record family batches record their own coverage."
+
+[[batch]]
+id = "integer-tuple-let-else"
+title = "Integer literal fields in tuple let-else"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["irrefutable-structured-let-else"]
+output = "After the lexical join, eight checker and eight guest comparisons agreed with unchanged locks. All seven query claims held across eight applicable case rows, and all three mutants were killed in locked replay. The eight cases exercised 564 of 5,258 whole-definition Tier 1 obligations."
+
+[[batch]]
+id = "boolean-record-let-else"
+title = "Boolean literal fields in ordinary record let-else"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["irrefutable-structured-let-else"]
+output = "Two locked guest peers and three locked checker negatives agree. All four checker patterns hit on locked replay, and the complete scoped mutation replay killed all three authored mutants."
+
+[[batch]]
+id = "modified-tuple-let-else-syntax"
+title = "Annotated and modified tuple let-else syntax"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Joined locked replay passed 24 parser admission and 20 normalized AST comparisons. Annotated mode and unannotated mut, pub and pub mut use distinct parser paths, while keeping the existing AST observations stable."
+
+[[batch]]
+id = "modified-tuple-let-else-checking"
+title = "Annotated and modified tuple let-else checker handoff"
+state = "verified"
+owner = "Orchestrator"
+needs = ["modified-tuple-let-else-syntax"]
+output = "Sixteen checker comparisons and three guest peers passed joined locked replay. Two checker patterns passed. Both mutations were killed on locked replay, with the private initializer and mutable reassignment as the respective witnesses."
+
+[[batch]]
+id = "scalar-let-else-syntax"
+title = "Scalar name and wildcard let-else syntax"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-original-parser"]
+output = "Joined locked replay passed 35 admission checks and 31 normalized AST checks, including annotated terminal forms and the wildcard and ordinary underscore-name pair."
+
+[[batch]]
+id = "scalar-let-else-checking"
+title = "Scalar name and wildcard let-else checker handoff"
+state = "verified"
+owner = "Orchestrator"
+needs = ["scalar-let-else-syntax"]
+output = "Thirty-three pinned checker peers, all six claimed pattern rows and the guest peer passed joined locked replay. The saved campaign killed both mutations and replayed locked with the fallthrough and annotation mismatch witnesses."
+
+[[batch]]
+id = "modified-record-let-else-syntax"
+title = "Modified and annotated record let-else syntax"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Joined locked replay passed 39 admission checks and 34 normalized AST checks. The syntax reuses the structured binding terms for modified and annotated records and variants."
+
+[[batch]]
+id = "modified-structured-let-else-checking"
+title = "Checker dispatch for modified and annotated structured let-else"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["modified-record-let-else-syntax", "boolean-record-let-else", "modified-tuple-let-else-checking"]
+output = "The joined dispatch passed 14 locked checker peers and three locked guest peers, including an anonymous tuple regression. The native component encoder refuses physical empty records, so the empty-record case checks admission only."
+
+[[batch]]
+id = "additional-modified-pattern-syntax"
+title = "Bare variant fallbacks and ordinary modified record bindings"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["modified-record-let-else-syntax"]
+output = "Joined locked replay passed 52 admission and 46 AST comparisons for bare qualified variant fallbacks and modified record bindings without a fallback."
+
+[[batch]]
+id = "additional-modified-pattern-checking"
+title = "Checker dispatch for the additional structured binding modes"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["additional-modified-pattern-syntax", "modified-structured-let-else-checking"]
+output = "Joined locked replay passed 41 ordered checker comparisons, including 30 accepted programs and 11 diagnostic controls."
+
+[[batch]]
+id = "qualified-ordinary-bindings"
+title = "Bare qualified bindings without a fallback"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["additional-modified-pattern-checking"]
+output = "Joined locked replay passed 35 parser admissions, 32 AST comparisons and 31 direct checker cases. Singleton variants check in all qualifier and annotation modes, and non-exhaustive variants retain E0057."
+
+[[batch]]
+id = "ordinary-wildcard-binding"
+title = "Ordinary wildcard bindings and lexical scope"
+state = "verified"
+owner = "Orchestrator and syntax_handoff"
+needs = ["scalar-let-else-checking"]
+output = "Joined locks passed 38 parser admissions, 35 AST comparisons, 27 checker comparisons, five pattern claims and both guest calls. The checker discards each initializer without adding a local. The saved mutation campaign and locked replay each killed both mutants. Tier 1 coverage hit both discard rules and the initializer rule, with named binding controls refuting the wildcard guards."
+
+[[batch]]
+id = "disclosure-postfix"
+title = "Postfix selection on a disclosed expression"
+state = "verified"
+owner = "Orchestrator and syntax_handoff"
+needs = ["main-original-parser", "main-disclosure-execution"]
+output = "Joined locked replay passed 24 admissions, 20 AST comparisons, seven checker comparisons and a guest field read. The grammar treats disclose as a primary expression. Computed call checking has a separate decision."
+
+[[batch]]
+id = "multiline-quoted-source-tokens"
+title = "Literal newlines in quoted test names and import paths"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "The joined source decoder passes 25 admissions, 18 AST comparisons, eight retained snapshots and two UTF-8 comparisons. The migrated import leaf passes 36 peer observations, two patterns and five mutations. All 9 import origin and 40 atomic origin comparisons still hold."
+
+[[batch]]
+id = "nested-empty-generic-closers"
+title = "Nested empty generic annotations"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Joined locked replay passes eleven accept/reject comparisons, eight full AST comparisons, two pattern obligations and one grammar mutation. Tier 1 measures use by counted sentences and leaves the witnessed parser production unreached. The KINK tooling request records the reproducer."
+
+[[batch]]
+id = "nested-empty-generic-arity"
+title = "Resolve nested empty generic annotations"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["nested-empty-generic-closers"]
+output = "Joined locked replay agrees on E0042 for both compact and spaced nested empty Option arguments. The populated control publishes a checked graph with no diagnostics."
+
+[[batch]]
+id = "unicode-identifier-lexical-properties"
+title = "Unicode identifier lexical properties"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-original-parser"]
+output = "Complete Unicode 18 classes agree across all 1,112,064 scalar values. The joined locked KINK run held on 23 three-parser admission checks and 16 full normalized AST checks. Typed Wasm preserves the matching identifier sorts, spellings and byte ranges."
+
+[[batch]]
+id = "modified-scalar-literal-bindings"
+title = "Modified literal bindings"
+state = "verified"
+owner = "Orchestrator and syntax_handoff"
+needs = ["literal-let-else-mutation-observations", "scalar-let-else-syntax"]
+output = "Joined locked replay passed 81 parser admissions, 76 AST comparisons, 61 checker comparisons, nine pattern claims and both guest peers. Both mutations were killed in the saved campaign and confirmed on locked replay after refreshing the emitted definition."
+
+[[batch]]
+id = "recursive-record-let-else"
+title = "Recursive ordinary record fields and integer record patterns"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["modified-structured-let-else-checking", "integer-tuple-let-else"]
+output = "Joined locked replay passed eleven checker and three guest peers for nested ordinary records and nonnegative decimal and radix fields. The two focused guests agree on [42,-19,-19] and [42,-31,-31]."
+
+[[batch]]
+id = "additional-compound-expression-origins"
+title = "Adjacent binary and chained-call expression ranges"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-expression-origins"]
+output = "Joined locked replay passed eight exact fixtures and added 17 equal byte ranges. The full compound census still tracks padded ranges and distinct method-head and yield wrappers."
+
+[[batch]]
+id = "expression-identifier-occurrences"
+title = "Identifier and error occurrences in original expression snapshots"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["additional-compound-expression-origins"]
+output = "Joined locked replay passed all 40 originals. Twenty-two contain 101 typed ranges for callees, member names, yield ABI names, narrowing identifiers and error expressions. The typed Wasm provenance prototype supplies KRS occurrences."
+
+[[batch]]
+id = "remaining-exact-binary-ranges"
+title = "Remaining equal compound expression ranges"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["additional-compound-expression-origins"]
+output = "Joined locked replay passed three original files, covering the four remaining equal binary ranges and one already covered control. All 118 measured equal compounds now have locked evidence."
+
+
+[[batch]]
+id = "bare-read-expression-wrappers"
+title = "Immediately delimited bare-read expression wrappers"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["expression-identifier-occurrences", "remaining-exact-binary-ranges"]
+output = "Joined replay passed 12 exact cases. Eleven sources agree on 43 raw ranges, and the qualified control verifies the distinct LF ranges independently. All 44 padded bare reads retain explicit dispositions."
+
+[[batch]]
+id = "direct-yield-abi-list"
+title = "Direct ranges for a yield ABI list"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["expression-identifier-occurrences"]
+output = "The observer resolves the namespaced typed list production and observes Cap and Other separately in the trailing-comma control. Joined replay preserved the original 40-case lock byte for byte."
+
+[[batch]]
+id = "fused-method-and-yield-origins"
+title = "Typed core ranges for method heads and standalone yields"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["expression-identifier-occurrences"]
+output = "The joined locked run agrees on 18 original method heads, ten original standalone yields and five authored ranges. The compound observer reads typed child paths, and the scoped continuity replay preserves all 168 prior compound observations."
+
+[[batch]]
+id = "method-and-yield-trailing-padding"
+title = "Trailing scanner padding on method and yield ranges"
+state = "on hold"
+needs = ["fused-method-and-yield-origins", "typed-scanner-layout-occurrences"]
+output = "The joined report retains two exact one-byte trailing whitespace differences in the authored controls. Project native-compatible wrapper ends from the selected scanner matches."
+
+[[batch]]
+id = "formal-comment-completion-replay"
+title = "Formal comment placement at the completion pin"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Eleven pinned native refusals have exact KRS AST claims, and six comment-erased AST controls agree. The audit binds the full query rows to the historical lock while preserving its existential witness choices."
+
+[[batch]]
+id = "nested-conditional-binding-ambiguity"
+title = "A conditional else inside a binding initializer"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "The joined grammar ranks binding-fallback productions below a complete conditional initializer. Locked replay passed eight focused ASTs, all 100 original admissions and 94 original ASTs, four nested-expression pattern claims, and eight mutant kills. Both parser locks are unchanged."
+
+[[batch]]
+id = "record-tuple-field-fallback"
+title = "Anonymous tuple fields inside an ordinary record fallback binding"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["recursive-record-let-else"]
+output = "Five checker and three guest peers passed joined locked replay for recursive field paths, diagnostic order and both exits."
+
+[[batch]]
+id = "record-tuple-field-ordinary"
+title = "Anonymous tuple fields inside ordinary record bindings"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["record-tuple-field-fallback"]
+output = "Eight checker and two guest comparisons passed joined locked replay. The guest observes [42,17] for ordinary destructuring and [42,-19] for the fallback control."
+
+[[batch]]
+id = "refutable-enum-record-payload"
+title = "Literal field patterns inside enum-record payloads"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["recursive-record-let-else", "modified-structured-let-else-checking"]
+output = "Five checker and three guest peers passed joined locked replay after either a tag or payload mismatch. Existing checked expression and variant terms publish one copy of the source fallback."
+
+[[batch]]
+id = "named-enum-tuple-payload"
+title = "Anonymous tuple field in a named enum fallback pattern"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["record-tuple-field-fallback", "refutable-enum-record-payload"]
+output = "Joined locked replay passed 11 checker and three guest peers, including deep tuple projections and one lexical fallback on tag or payload failure. The separate sibling-order batch now covers the original compound rejection."
+
+[[batch]]
+id = "structured-pattern-sibling-error-order"
+title = "Diagnostic order across structured pattern siblings"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["named-enum-tuple-payload"]
+output = "Nine joined locked checker peers preserve the first sibling's type constraints when a later shape fails. The authored mutant restores E0056 in place of E0008 and is killed by the original case."
+
+[[batch]]
+id = "positional-enum-tuple-payload"
+title = "Anonymous tuple children in fixed positional enum patterns"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["structured-pattern-sibling-error-order"]
+output = "Joined replay passed 13 checker controls and one guest with nine exact events. The checker preserves arity and subject diagnostic order and the guest reaches the lexical fallback once per failure."
+
+
+[[batch]]
+id = "inferred-prelude-tuple-payload"
+title = "Inferred Option and Result tuple payloads in let-else"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["positional-enum-tuple-payload"]
+output = "Fifteen checker and six guest comparisons passed joined locked replay. The exact literal-driven None case reaches the fallback. Four underconstrained cases retain separate frozen checker and lowering observations."
+
+[[batch]]
+id = "irrefutable-enum-tuple-without-fallback"
+title = "Irrefutable nested enum tuple bindings without a fallback"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["inferred-prelude-tuple-payload"]
+output = "The joined model passes 20 locked checker comparisons and one guest comparison with events [42,43]. Locked replay confirms ten named claims and three mutant kills. Tier 1 exercised all seven selected rules and both arity guard outcomes. The ten sources cover 604 of 4,519 checker-wide Tier 1 obligations."
+
+[[batch]]
+id = "prelude-enum-tuple-without-fallback"
+title = "Check refutability and error precedence for inferred prelude tuple fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["irrefutable-enum-tuple-without-fallback"]
+output = "All 26 checker comparisons passed locked, including six prelude cases that distinguish E0057 for refutability from tuple shape and field type errors. All six scoped KRS pattern observations hit in locked replay. The known Option case killed the authored tuple-binding mutant."
+
+[[batch]]
+id = "named-match-binding-generalization"
+title = "Generalize the named match catchall within its lexical scope"
+state = "verified"
+owner = "architecture_review"
+needs = ["inferred-prelude-tuple-payload"]
+output = "Six exact checker and guest peers hold locked. The lexical definition passes locked positive and negative claims, and the scoped mutation campaign kills the named catchall mutant. Separate locked snapshots record native lowering and KRS publication for three mixed-width derivatives."
+
+[[batch]]
+id = "prelude-binding-generalization"
+title = "Model independent use-site instantiation of generalized local bindings"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["inferred-prelude-tuple-payload", "named-match-binding-generalization"]
+output = "All fifteen expanded checker peers and eight rule claims hold on the joined definition, and both authored mutants are killed in the full scoped locked replay. Three refusal rules have locked source claims, and the fourth is unreachable from the source observer. Four direct equation claims verify repeated representatives. The separate named catchall batch records its own guest boundary receipts."
+
+[[batch]]
+id = "enum-match-tuple-payload-coverage"
+title = "Coverage and execution of ordered enum tuple-payload match arms"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["irrefutable-enum-tuple-without-fallback"]
+output = "Joined locked replay passes 17 checker and three guest comparisons, including one scrutinee evaluation and ordered overlap. Six required claims hold and three mutants are killed, covering finite closure, the open integer domain and source-order probes."
+
+[[batch]]
+id = "large-integer-match-final-diagnostic"
+title = "Final diagnostic for the 256-arm integer match"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-match-tuple-payload-coverage"]
+output = "The joined standalone checker produces the final non-exhaustiveness diagnostic on the exact 256-arm source. The locked KINK claim holds and a frozen native run reports E0027 on identical bytes."
+
+[[batch]]
+id = "checked-graph-nested-input-depth"
+title = "Typed graph input for the 256-arm case"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["large-integer-match-final-diagnostic"]
+output = "The scoped typed codec preserved the canonical graph input and module identity. The exact 256-value source reached the frozen checker's module-attributed E0027 in both fresh and locked required KINK comparison."
+
+[[batch]]
+id = "enum-match-direct-scalar-payload"
+title = "Match direct scalar fields in fixed enums"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-match-tuple-payload-coverage"]
+output = "All twelve checker and two guest comparisons agree with frozen Starstream in joined locked replay. Guest evidence includes single scrutinee evaluation for integer fields."
+
+[[batch]]
+id = "enum-match-direct-scalar-hill-climb"
+title = "Direct scalar enum match patterns and mutants"
+state = "verified"
+owner = "Orchestrator"
+needs = ["enum-match-direct-scalar-payload"]
+output = "Joined locked replay verified six pattern obligations and seven named fixture claims. All three targeted mutants were killed. Each was stopped after its first witness."
+
+[[batch]]
+id = "enum-match-direct-unit-payload"
+title = "Match unit fields in fixed enums"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-match-direct-scalar-payload"]
+output = "All twelve checker comparisons and one guest comparison agree with frozen Starstream in joined locked replay. Unit fields allocate no runtime slot and do not emit a field test."
+
+[[batch]]
+id = "enum-match-direct-unit-hill-climb"
+title = "Unit payload match patterns and mutants"
+state = "verified"
+owner = "Orchestrator"
+needs = ["enum-match-direct-unit-payload"]
+output = "Joined locked replay verified four pattern obligations and five named fixture claims. Both targeted mutants were killed by their first witness."
+
+[[batch]]
+id = "named-match-subject-diagnostics"
+title = "Wrong subject types in named enum match patterns"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-match-direct-unit-payload"]
+output = "All 36 joined locked checker comparisons agree on diagnostic precedence, nested constructor lookup, and wrong constructor forms. Seven targeted patterns held and all three diagnostic mutations were killed in locked replay."
+
+[[batch]]
+id = "match-subject-affected-corpora"
+title = "Replay affected match and binding corpora"
+state = "verified"
+owner = "Orchestrator"
+needs = ["named-match-subject-diagnostics"]
+output = "All six affected corpora passed locked after the internal arm change. They account for 59 checker and guest agreements across tuple, scalar and unit matches, nested variant patterns, and named let-else bindings."
+
+[[batch]]
+id = "inferred-prelude-tuple-match"
+title = "Inferred Option and Result tuple payload matches"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["named-match-subject-diagnostics", "enum-match-tuple-payload-coverage"]
+output = "Joined locked replay passes nine checker and two guest comparisons. The Option control includes directly inferred Some, and Result covers both Ok and Err field partitions."
+
+[[batch]]
+id = "closed-nested-prelude-constructors"
+title = "Option and Result constructors in closed enum fields"
+state = "verified"
+owner = "Orchestrator"
+needs = ["inferred-prelude-tuple-match", "match-subject-affected-corpora"]
+output = "Joined locked replay passes 13 checker and two guest comparisons. Closed structural Option-compatible fields agree with native, and a reordered shape is rejected. The guest observes nested Some, None, Ok, Err, and the alternate outer tag."
+
+[[batch]]
+id = "closed-nested-prelude-hill-climb"
+title = "Coverage and mutation witnesses for nested prelude fields"
+state = "verified"
+owner = "Orchestrator"
+needs = ["closed-nested-prelude-constructors"]
+output = "Five pattern obligations held in locked replay. The compatible enum fixture killed the shape-routing mutant, and the Result fixture killed the Err-to-Ok mutation."
+
+[[batch]]
+id = "integer-match-exhaustiveness-policy"
+title = "Resolve integer exhaustiveness in the language specification"
+state = "on hold"
+needs = ["enum-match-tuple-payload-coverage"]
+decisions = ["bounded-integer-match-exhaustiveness"]
+output = "Frozen KRS comparisons follow the native open integer domain. Decide which rule the language should promise before reconciling the specification and future target behavior."
+
+[[batch]]
+id = "yield-followed-by-exit-in-fallback"
+title = "Check a constructor fallback that yields before returning"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["refutable-enum-record-payload"]
+output = "Five joined locked checker peers agree on acceptance when each yield continuation returns and E0058 when it can finish normally. An independent KRS guest resumed, emitted once and retired the handle. Pinned native component lowering refused that same constructor probe."
+
+[[batch]]
+id = "semicolon-conditional-statement"
+title = "Continued conditional statements with an explicit semicolon"
+state = "verified"
+owner = "Orchestrator"
+needs = ["main-original-parser"]
+output = "Eleven checker comparisons, two guest calls and six pattern claims passed locked. Tier-one coverage observed the new rule in ten controls, and the saved mutation replay confirmed the early-return case as its witness."
+
+[[batch]]
+id = "ordinary-unannotated-record-binding"
+title = "Unannotated record binding without a fallback"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["irrefutable-structured-let-else"]
+output = "All 11 authored peers passed joined locked replay. The plain record has the same executable checked body as its annotated control. The comparison covers terminal, empty and reordered fields, compiler diagnostics and enum exhaustiveness."
+
+[[batch]]
+id = "workspace-import-edge-origins"
+title = "Import edge indices and locations in original workspaces"
+state = "verified"
+owner = "architecture_review and orchestrator"
+needs = ["accepted-ast-source-origins"]
+output = "The joined comparison passed locked for all eight original workspaces and a zero-edge control. All path edges agree on declaration ordinal, quoted span and resolved target. Each provider's empty edge list is observed."
+
+[[batch]]
+id = "original-multifile-interface-audit"
+title = "Selected coordinator exports in original multifile snapshots"
+state = "verified"
+owner = "architecture_review and orchestrator"
+needs = ["original-workspace-complete-bodies"]
+output = "All six required peers passed locked in the joined tree for the complete set of seven freestanding exports and their scalar signatures."
+
+[[batch]]
+id = "original-multifile-event-import"
+title = "Logical event import in the original public UTXO"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["original-workspace-complete-bodies"]
+output = "The original two-file workspace passed locked. Its checked event and decoded pinned component agree on starstream:events/observations::value, parameter value with an s64 carrier, and the Unit result."
+
+[[batch]]
+id = "original-multifile-test-exports"
+title = "Embedded test exports of original multifile entries"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["original-multifile-interface-audit"]
+output = "Six selected entries across five workspaces passed joined locked replay at 583a8b25. The cross-contract and public UTXO test labels and zero-arity signatures agree. The remaining four entries have empty test export sets."
+
+[[batch]]
+id = "original-single-file-event-imports"
+title = "Event imports in original single-file component snapshots"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["main-reference-delta"]
+output = "The joined locked replay passed 12 required peers at 583a8b25. Eleven originals agree on 12 declared event signatures and ordered labels. The effect-only original agrees on an empty event interface set."
+
+[[batch]]
+id = "original-single-file-coordinator-exports"
+title = "Scalar coordinator exports in original single-file component snapshots"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta"]
+output = "All 30 scalar-only component peers passed joined locked replay at 583a8b25. Seventeen components agree on 19 full scalar signatures, and 13 agree on an empty freestanding coordinator export set."
+
+[[batch]]
+id = "original-single-file-structured-exports"
+title = "Structured coordinator exports in original single-file component snapshots"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["main-reference-delta"]
+output = "All eight required peers passed joined locked replay. They cover ten freestanding signatures with record shape, Option and Result, borrow and own, and nominal resource identity. The whole set of 38 accepted single-file components now has logical coordinator export evidence."
+
+[[batch]]
+id = "original-public-utxo-resource-audit"
+title = "Inspect nominal resource methods in the original public UTXO"
+state = "verified"
+owner = "ledger_handoff"
+needs = ["original-workspace-complete-bodies"]
+output = "A scratch probe of the pinned component identified the two distinct nominal resources, their borrowed method receivers and explicit signatures. The checked graph already carries the source declaration and nominal owner needed for a comparison."
+
+[[batch]]
+id = "original-public-utxo-resource-methods"
+title = "Compare resource method membership in the original public UTXO"
+state = "verified"
+owner = "architecture_review and orchestrator"
+needs = ["original-public-utxo-resource-audit"]
+output = "The joined locked comparison agreed on the complete public method set and explicit signatures. Wasmtime checked that each method borrows its own interface's nominal resource and the two resource identities differ."
+
+[[batch]]
+id = "original-single-file-utxo-interfaces"
+title = "Logical local UTXO interfaces in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-public-utxo-resource-methods"]
+output = "All 13 joined peers passed locked, including all twelve local UTXO interfaces found in the original snapshots and the original empty component. The peers agree on eleven constructors and eleven methods. Concrete ABI import membership has separate applicability."
+
+[[batch]]
+id = "original-single-file-test-exports"
+title = "Logical embedded test export sets in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta", "original-multifile-interface-audit"]
+output = "Joined locked replay passed all 38 accepted single-file components. The peers agree on 18 decoded test labels and arities in ten components and 28 exact empty sets."
+
+[[batch]]
+id = "original-single-file-concrete-utxo-imports"
+title = "Matched concrete UTXO imports in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-utxo-interfaces"]
+output = "All 13 joined locked peers agree on the 12 matched nominal interfaces and an empty control. They cover eleven constructors, two public methods and seven ABI methods exposed across all yields. Unmatched imports and token transport have separate scope."
+
+[[batch]]
+id = "original-single-file-dynamic-effect-imports"
+title = "Complete dynamic UTXO and effect import sets in original inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["main-reference-delta"]
+output = "Joined locked replay passed all 38 accepted originals, with ten dynamic methods and six effects across eleven components and 27 empty combined sets. Wasmtime verified the common borrowed UTXO identity. Nominal source ABI ownership has separate evidence."
+
+[[batch]]
+id = "original-single-file-named-aggregates"
+title = "Named aggregate exports in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-structured-exports", "original-single-file-dynamic-effect-imports"]
+output = "All 38 accepted inputs passed joined locked replay. Six publish four records and five variants, and 32 have an empty named aggregate set. Checked names and native lowered payload carriers agree independently."
+
+[[batch]]
+id = "original-single-file-explicit-host-imports"
+title = "Explicit host imports in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-structured-exports"]
+output = "All 38 accepted inputs passed joined locked replay. The two positive imports retain exact host ownership and scalar or record carriers, and 36 entries agree on empty import sets."
+
+[[batch]]
+id = "original-single-file-effect-handler-exports"
+title = "Effect handler exports in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-dynamic-effect-imports"]
+output = "All 38 accepted components passed joined locked replay. Five expose six distinct handlers and 33 have none. Native interface ownership, injected frame and status carriers, and checked logical payloads agree."
+
+[[batch]]
+id = "original-multifile-interface-membership"
+title = "Event and coordinator import membership in original workspaces"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-multifile-interface-audit"]
+output = "All six selected components passed joined locked replay. The two positive import families have matching scalar signatures and five empty controls each. Full workspace compilation retains the cross-contract link."
+
+[[batch]]
+id = "original-multifile-resource-membership"
+title = "Resource and named-type membership in original workspaces"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-multifile-interface-membership"]
+output = "Joined locked replay passed all six components. Counter is the sole local resource and all six agree on empty named record and variant sets. Native adapter fields retain separate evidence."
+
+
+[[batch]]
+id = "original-single-file-local-resource-membership"
+title = "Local UTXO and token membership in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-utxo-interfaces"]
+output = "All 38 accepted components passed joined locked replay. Fourteen expose 12 UTXO and three token exports, and 24 have neither. The native aliases resolve to their self import declarations, and each local export has its own resource identity."
+
+[[batch]]
+id = "original-single-file-event-membership"
+title = "Complete event import membership in original component inputs"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-event-imports"]
+output = "All 38 accepted components passed joined locked replay. Eleven components expose 12 events, and 27 expose none. The earlier narrow signature and emission comparisons retain their scope."
+
+[[batch]]
+id = "original-workspace-host-and-abi-membership"
+title = "Host and effect interface membership in original workspaces"
+state = "verified"
+owner = "Orchestrator"
+needs = ["original-multifile-interface-membership", "original-multifile-resource-membership"]
+output = "Joined locked replay confirms empty explicit host imports, dynamic UTXO imports, effect imports and handler exports in all six emitted entries across five original workspaces. Three workspaces are refused before component emission."
+
+[[batch]]
+id = "original-embedded-output-context"
+title = "Remaining original embedded success output contexts"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-multifile-resource-membership", "original-single-file-local-resource-membership"]
+output = "All eight joined locked comparisons held. The frozen native and guest peers agree on six empty output lists and three live UTXOs across two other tests. The audit now finds saved logical output contexts for all 18 returning originals."
+
+[[batch]]
+id = "original-token-attach-event-ownership"
+title = "Qualified events in the original token attachment test"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-embedded-output-context"]
+output = "Joined locked replay agrees on my-token-events and ordered attached(U64(1)), detached(U64(0)) and attached(U64(1)) for the exact native test19."
+
+[[batch]]
+id = "original-declared-utxo-storage-interface"
+title = "Declared UTXO storage fields in original components"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-single-file-local-resource-membership", "original-single-file-utxo-interfaces"]
+output = "All 12 original local UTXO exports agree in joined locked replay. Four have six declared fields and eight have none. The six fields retain their source names, order, signedness and published scalar carriers."
+
+[[batch]]
+id = "original-builtin-and-utxo-context-interfaces"
+title = "Builtin and UTXO-context imports in original components"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-workspace-host-and-abi-membership", "original-single-file-local-resource-membership"]
+output = "Joined locked replay passed 88 checks across 44 emitted entries. Every entry imports builtin. The checked applicability comparison confirms context imports in 12 of 38 single-file entries and one of six workspace entries."
+
+[[batch]]
+id = "original-resource-adapter-signatures"
+title = "Storage and upcast signatures in original components"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-builtin-and-utxo-context-interfaces"]
+output = "Joined locked replay passed both required comparisons across all 44 entries. It covers 48 documented get-storage, set-storage and upcast signatures on 16 local resources and 29 empty sets. No selected self interface has a downcast. Adapter bodies and storage byte encoding remain parked."
+
+[[batch]]
+id = "live-handler-places"
+title = "Enclosing mutable places in live handler activations"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["host-restored-retry"]
+output = "Joined locked runs passed 15 required static peers, seven guest witnesses and the captured-write mutation. The advisory resource-capture disagreement and capture across a constructor yield remain open."
+
+[[batch]]
+id = "main-live-capture-lowering"
+title = "Native lowering of live handler capture at the completion target"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["live-handler-places"]
+output = "All three source checker peers and the three native lowering snapshots passed locked. The native checker admits each input and lowering refuses its count reference. The same inputs have independent KRS guest witnesses."
+
+[[batch]]
+id = "live-place-guest-adapter-replay"
+title = "Refresh older guest comparison adapters after live-place changes"
+state = "verified"
+owner = "syntax_handoff"
+needs = ["live-handler-places"]
+output = "Six partial guest leaves and the host load-and-burn leaf passed joined locked replay. Public UTXO and effects needed three checked input artifacts regenerated after the earlier yield schema change. Values and verdicts stayed the same."
+
+[[batch]]
+id = "live-place-guest-hill-climb"
+title = "Guest effect and public UTXO hill-climb after live-place changes"
+state = "verified"
+owner = "Orchestrator"
+needs = ["live-place-guest-adapter-replay"]
+output = "Both leaves passed their required pattern runs and killed all four authored mutants each. Effects covered 515 and public UTXO covered 463 of the same 2265 Tier-one definition obligations on their respective inputs. The final campaign still has to account for the remaining obligations across the joined corpus."
+
+[[batch]]
+id = "remaining-host-rules"
+title = "Handler capture across a constructor yield"
+state = "waiting"
+owner = "architecture_review"
+needs = ["host-restored-retry", "live-handler-places"]
+decisions = ["constructor-handler-lifetime"]
+output = "Establish the constructor handler lifetime with a capture-free execution control before checking which captured places survive resumption."
+
+[[batch]]
+id = "target-host-failure-observations"
+title = "Pinned host failure and retained effect frame"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["host-restored-retry"]
+output = "The joined standard builder and locked KINK replay passed at 87d5d7ad. The required snapshot pins six native runs and the peer agrees on three invocation and event observations. The advisory frame check differs at the initial trap."
+
+[[batch]]
+id = "target-host-failure-guest-witness"
+title = "Direct guest witness for effect cleanup"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["target-host-failure-observations"]
+output = "The direct query passed locked on the exact source. It checks ordered entry, scope opening, raise and trap, zero retained scopes, no application events and the single queued healthy invocation."
+
+[[batch]]
+id = "target-persisted-callback-replay"
+title = "Persisted host callback replay at the completion target"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["host-restored-retry"]
+output = "All five peers passed joined locked replay at 583a8b25. The native adapter asserts that both rejecting paths now end with zero effect frames, matching the guest's zero scopes. The historical lock retains the earlier assertions."
+
+[[batch]]
+id = "target-cardano-retry"
+title = "Cardano retry at the target pin"
+state = "verified"
+owner = "ledger_handoff and orchestrator"
+needs = ["host-restored-retry"]
+output = "The fresh joined replay at 583a8b25 passed both the native same-Store snapshot and the three-stage guest comparison with an unchanged lock. The same instance accepts retry after admission refusal, refuses restart after the entered guest traps, and a fresh guest consumes the retained queued height. The raw native response matches 87d5d7ad byte for byte."
+
+[[batch]]
+id = "target-cardano-retained-reply"
+title = "Run valid Cardano invocation after argument refusal"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["target-cardano-retry"]
+output = "Joined locked replay agrees on one retained reply after refusal, then one height_value invocation, one block-height request, I64(17) and an empty reply queue. The existing native snapshot retains physical Store identity."
+
+[[batch]]
+id = "host-reentry-and-rollback"
+title = "General WIT callbacks and durable host rollback"
+state = "on hold"
+needs = ["main-effect-cleanup", "target-host-failure-guest-witness", "target-persisted-callback-replay", "target-cardano-retry"]
+output = "The current receipts cover host failure and same-Store retry. Native ledger submission validates before mutation, and the staged-write abort preserves the prior checkpoint. The open observations require a supported callback into a suspended guest or an observable failure after durable publication starts."
+
+[[batch]]
+id = "original-checked-return-tree"
+title = "Resolve the original effect return checked tree"
+state = "verified"
+owner = "Orchestrator"
+output = "All five original effect body comparisons passed locked with the full checked suffix for the early-return subject. A direct guest replay completed with no application events and a closed scope, and the pinned native embedded test returned with no scalar events."
+
+[[batch]]
+id = "original-module-visibility-completion"
+title = "Original module visibility at the completion target"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["named-import-coverage", "member-signature-recovery"]
+output = "Eleven original peers passed joined locked replay at 583a8b25 on the full ordered diagnostic projection. The three added cases preserve missing namespace and recovery ordering. Broader transitive visibility and the source loader have separate evidence."
+
+[[batch]]
+id = "transitive-namespace-aliases"
+title = "Check lexical alias visibility through transitive imports"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "Six fresh locked native comparisons agree on ordered diagnostics and admission. The checked graph witness confirms two independent lexical aliases to one canonical leaf declaration."
+
+[[batch]]
+id = "shared-import-spelling"
+title = "Distinguish a bare callable import from a same-name path namespace"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "Four fresh locked native comparisons cover both import orders and isolate E0001 for the missing bare callable and E0017 for the missing namespace."
+
+[[batch]]
+id = "record-declaration-origin"
+title = "Preserve record declaration names through imports"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "Locked KINK replay passed at 583a8b25. The required checked-state snapshot checks the provider, aliased local import and namespace binding alongside the published structural parameter and constructor shapes. The native peer agrees on source acceptance."
+
+[[batch]]
+id = "qualified-record-guest"
+title = "Execute qualified and aliased record construction"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["record-declaration-origin"]
+output = "The exact two-file workspace passed fresh locked KRS-to-Wasmtime comparison on embedded test completion and an empty UTXO output list. Both execute the internal scalar assertion."
+
+[[batch]]
+id = "record-match-type-provenance"
+title = "Carry declared record names through scrutinee typing"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["record-declaration-origin"]
+output = "After the lexical join, 26 named-record checker peers and one declaration-origin peer passed locked. The focused cases distinguish record names in parameters, constructors, annotations and local helper results. Declaration peers preserve distinct checked names and the same published structural shape. Enum payload origins have a separate batch."
+
+[[batch]]
+id = "ordinary-record-match-checking"
+title = "Check and execute ordinary record match arms"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["record-match-type-provenance", "match-subject-affected-corpora"]
+output = "Fresh locked comparisons passed all 26 checker controls and both Wasmtime guest cases at 583a8b25. The guest keeps structural projections and produces ordered events [41, 42] and [57, 54]."
+
+[[batch]]
+id = "ordinary-record-match-hill-climb"
+title = "Exercise named record match rules and mutation witnesses"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["ordinary-record-match-checking"]
+output = "The joined six-case replay hits all six claims and kills all three mutants. Coverage branches dispatch on a single Boolean so KINK can establish disjointness without a critical-pair assumption. Tier-one coverage is a scoped measurement."
+
+[[batch]]
+id = "ordinary-record-match-result-origins"
+title = "Preserve record names through conditional and match results"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["ordinary-record-match-checking"]
+output = "All 16 peers passed fresh locked replay at 583a8b25. First conditional branches and last match arms supply record names in either declaration order. Non-record, divergent and incompatible result controls preserve the pinned diagnostics."
+
+[[batch]]
+id = "imported-helper-record-result"
+title = "Keep declared helper record results across imports"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["ordinary-record-match-checking", "record-declaration-origin"]
+output = "Four fresh locked 583a8b25 peers agree for named and namespace imports. The checker retains the declared Point result and provider helper identity while the checked import publishes the structural record."
+
+[[batch]]
+id = "nested-record-field-result-origin"
+title = "Retain declared record types through nested field projections"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["ordinary-record-match-result-origins", "imported-helper-record-result"]
+output = "All six peers passed fresh locked replay. Local, imported and alias-written fields retain their original type names across input.inner.item. The checked graph still publishes structural field types and original indices."
+
+[[batch]]
+id = "nested-record-pattern-coverage"
+title = "Specialize named record pattern coverage within nested fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["nested-record-field-result-origin"]
+output = "Fifteen fresh locked native comparisons agree on constructor spelling, row correlations, field order and integer coverage. A focused native and KRS replay also agrees on E0027 after swapping the two Boolean partitions."
+
+[[batch]]
+id = "nested-record-tuple-field-coverage"
+title = "Preserve declared record names inside tuple-valued fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["nested-record-pattern-coverage"]
+output = "All nine fresh locked comparisons agree on tuple-nested constructor spelling, qualification and coverage, including an enclosing default and a tuple of tuples. The checker retains member origins and publishes structural tuple layouts."
+
+[[batch]]
+id = "nested-record-match-guest"
+title = "Replay structural record and tuple field access in the guest"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["nested-record-tuple-field-coverage"]
+output = "Both fresh locked comparisons agree on checked field projection and ordered guest events. Direct nested fields produce [57, 54]. Tuple-contained fields produce [57, -9], using separate tuple indices and an actual fallback."
+
+[[batch]]
+id = "record-variant-field-let-else"
+title = "Check enum constructors in ordinary record let-else fields"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["recursive-record-let-else", "enum-match-direct-scalar-payload"]
+output = "Ten checker cases and six guest cases passed fresh locked comparisons. The new witnesses return [42, -19] for a direct tag test, [42] for an ordinary binding with a single constructor and [42, -23, -23] for success and both depths of tag failure."
+
+[[batch]]
+id = "duplicate-callable-publication"
+title = "Preserve the first published helper signature after a duplicate"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "All five required native comparisons passed a fresh locked run. The standalone duplicate and eleven neighboring module visibility cases also passed."
+
+[[batch]]
+id = "transitive-concrete-abi-method-visibility"
+title = "Publish concrete UTXO methods from the ordered ABI yield intersection"
+state = "verified"
+owner = "Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "All eleven checker comparisons and both guest witnesses passed locked on the sort-specific visitor. The guest witnesses selected distinct ABI bodies and emitted 107 and 200. The frozen component encoder refuses duplicate pulse exports. Three Score comparisons passed locked at the completion pin, and the original three-UTXO guest and interleaver observations match at their earlier pin."
+
+[[batch]]
+id = "import-local-callable-recovery"
+title = "Publish surviving declarations after a local helper conflicts with an import"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["duplicate-callable-publication", "original-module-visibility-completion"]
+output = "All ten frozen checker comparisons passed locked. The checks distinguish an import failure from a local helper signature failure and verify that later exports survive the latter."
+
+[[batch]]
+id = "resource-constructor-namespace-collision"
+title = "Track constructor namespace occupancy for named and local resources"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "Twenty UTXO and token checker cases, three prelude alias cases and five original token runtime comparisons passed locked. All seven graph pattern observations passed locked and all five targeted mutants were killed on their intended witnesses. A pre-enum Tier 1 run exercised 714 of 5,524 scoped obligations. Its definition is historical and the combined refresh remains."
+
+[[batch]]
+id = "enum-namespace-publication-recovery"
+title = "Retain an enum type after variant namespace publication fails"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-module-visibility-completion"]
+output = "All six frozen recovery comparisons, eleven existing enum pattern checks, nine named enum import checks and eleven module-diagnostic checks passed locked. Ten resource and enum graph claims held in locked replay at the namespace checkpoint. Both enum mutants were killed by their intended witnesses. The lexical-scheme join has a separate regression replay."
+
+[[batch]]
+id = "underscore-structured-pattern"
+title = "Seal parser evidence for qualified and record patterns beginning with underscore"
+state = "verified"
+owner = "syntax_handoff"
+needs = ["main-original-parser"]
+output = "Four frozen native refusals and their independent KRS patterns passed locked replay. Four neighboring admission comparisons agree under the same lock. The separate malformed qualifier was refused in both direct parser runs."
+
+[[batch]]
+id = "ordinary-enum-pattern-name-scope"
+title = "Verify reachable enum names in ordinary source patterns"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["remaining-lexical-resolution"]
+output = "All 11 fresh locked controls agree, including a file-namespace-qualified variant and errors for unknown outer namespaces, inner namespaces and tags. Together with locked collision, import and lexical scope checks, this closes the source-static name-resolution obligation."
+
+[[batch]]
+id = "ordinary-record-unit-patterns"
+title = "Check unit patterns in ordinary record fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["nested-record-pattern-coverage"]
+output = "All six checker cases and seven guest cases passed fresh locked replay. The new guest emits [42, 57]. The standalone execution records the matrix unit-index equation applied to the exact match fixture."
+
+[[batch]]
+id = "record-matrix-typed-wit-ingress"
+title = "Exercise structural tuple and prelude fields supplied by a typed WIT catalog"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["nested-record-pattern-coverage"]
+output = "The locked typed cases cover structural tuples, Option and Result columns, and ordinary and nested structural record bindings. All three closed-column mutations are killed under the joined lock."
+
+[[batch]]
+id = "postfix-method-receiver-diagnostics"
+title = "Resolve postfix method receivers before outer arguments"
+state = "verified"
+owner = "main_delta and Orchestrator"
+output = "All eight fresh locked comparisons agree. Trapping receivers report E0021 before outer arguments, intrinsic failures retain E0001, and the accepted block receiver retains its resolved Counter::value method. All 20 required neighboring postfix-call peers agree. Two optional computed-head disagreements remain open."
+
+[[batch]]
+id = "postfix-method-receiver-hill-climb"
+title = "Exercise open receiver diagnostics and their mutation witness"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["postfix-method-receiver-diagnostics"]
+output = "Both diagnostic patterns hold in locked replay. The trap receiver kills the mutation that restores the unsupported result."
+
+[[batch]]
+id = "original-source-loader-completion"
+title = "Original module loader assertions at the completion target"
+state = "verified"
+owner = "syntax_handoff and Orchestrator"
+needs = ["main-original-parser"]
+output = "Seven exact original peers passed joined locked replay at 583a8b25 on 17 files. Both sides agree on the cycle chain, ordered loader failures and their importing module. Byte offsets have separate scope."
+
+[[batch]]
+id = "ledger-client-lineage-and-index-width"
+title = "Ledger client lineage and genesis index boundaries"
+state = "verified"
+owner = "Orchestrator"
+output = "All 25 expectations and 25 patterns held locked, including exact retention of the captured module state. The full locked replay killed all ten mutants. Coverage moved from 144 to 151 of 180 client obligations. The read facet independently exercises the published-lookup rules."
+
+[[batch]]
+id = "completion-pin-continuity"
+title = "Audit continuity between the historical and completion targets"
+state = "verified"
+owner = "main_delta"
+needs = ["main-reference-delta"]
+output = "The audit validates both core rosters, classifies nine additions and finds no removals or changed outcomes. It verifies the available scoped cohort receipts and lists each remaining assertion gap."
+
+[[batch]]
+id = "erased-abi-formal-visibility"
+title = "Compare public formals through concrete and narrowed erased receivers"
+state = "verified"
+owner = "main_delta and Orchestrator"
+needs = ["original-public-formal-policy", "transitive-concrete-abi-method-visibility"]
+output = "All seven exact checker outcomes passed locked comparison at the completion pin, including diagnostic reasons for erased and wrong-ABI member access, a wrong actual type and a private implementation formal. The cases use at most one narrowing before any resource transition."
+
+[[batch]]
+id = "enum-payload-declaration-member-types"
+title = "Carry ordered enum payload member types through the solved scrutinee"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-match-tuple-payload-coverage"]
+output = "Two typed claims and both metadata erasure mutants passed locked. The two enums keep different record origins in both payload forms with equal layouts. All 43 neighboring enum checker comparisons passed locked after the join."
+
+[[batch]]
+id = "enum-payload-projected-record-bindings"
+title = "Bind nested record fields at structural enum payload positions"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-payload-declaration-member-types", "nested-record-pattern-coverage"]
+output = "Ten isolated binder probes passed. Six preserve the frozen diagnostics. Four valid projections reach coverage and pass in the correlated model. The joined checker and interpreter also passed three locked guest cases with exact field values and first-catchall behavior."
+
+[[batch]]
+id = "enum-payload-record-origins"
+title = "Check enum tags and nested record row coverage together"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-payload-projected-record-bindings"]
+output = "The shared matrix passed 52 required checker comparisons locked, including the eight previous disagreements. All twelve coverage rows held, and both correlation mutants were killed in locked replay."
+
+[[batch]]
+id = "enum-payload-tuple-unit-siblings"
+title = "Check unit and tuple sibling patterns beside nested record fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-payload-record-origins"]
+output = "Ten isolated checker probes matched native outcomes. The joined required 52-case replay held locked, including unit ordinals and two-level tuple controls."
+
+[[batch]]
+id = "enum-payload-enum-siblings"
+title = "Keep nested enum tags correlated with sibling record fields"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-payload-tuple-unit-siblings"]
+output = "The joined 52-case replay held locked, including two cases where the written nested enum and actual subject select different record names. The nested-tag mutant is killed by the written-owner, Option and Result controls."
+
+[[batch]]
+id = "enum-payload-named-prelude-domains"
+title = "Check named fields and closed prelude tags in the same coverage matrix"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["enum-payload-enum-siblings"]
+output = "All 52 checked graph peers held locked, including the seven reordered named and closed Option and Result cases. Three ordered guest traces also held locked."
+
+[[batch]]
+id = "ordinary-record-binding-origin"
+title = "Preserve ordinary record declarations in structural bindings"
+state = "verified"
+owner = "variant_record_binding"
+needs = ["refutable-structured-let-else"]
+output = "The isolated checker matches all 18 frozen cases. Seven admit with a typed graph and eleven preserve diagnostic order. The patch is joined, and these sources are in the expanded checker replay."
+
+[[batch]]
+id = "enum-record-helper-result-origin"
+title = "Preserve enum payload declarations in helper results"
+state = "verified"
+owner = "main_delta"
+needs = ["enum-payload-declaration-member-types"]
+output = "Nine isolated native comparisons match, including both declaration origins, wrong argument types, and unaffected record and scalar helper or method controls. The patch is joined and seven helper sources are registered in the expanded checker replay."
+
+[[batch]]
+id = "nested-record-binder-rule-disjointness"
+title = "Verify the ordinary and enum record binder rules are disjoint"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-payload-projected-record-bindings"]
+output = "The isolated six-case query and joined ten-source query both pass. The joined query reports no critical-pair findings or assumed joins. Twenty required negative rows exclude publishing after refusal and incorrect missing-field diagnostics."
+
+[[batch]]
+id = "enum-record-prelude-provenance"
+title = "Preserve enum payload declarations through Option and nested patterns"
+state = "verified"
+owner = "main_delta"
+needs = ["enum-payload-named-prelude-domains"]
+output = "Nine checker controls and all 59 expanded record-matrix peers hold locked. Seven exact native E0008 refusals and seven KRS graph admissions hold in separate locked views. The paired audit validates two of these exact source defects with standalone KRS query witnesses."
+
+[[batch]]
+id = "imported-enum-result-origin"
+title = "Preserve enum payload declarations across Starstream imports"
+state = "verified"
+owner = "variant_record_binding and Orchestrator"
+needs = ["enum-record-helper-result-origin"]
+output = "All eleven exact cases hold locked, including the namespace-qualified record patterns. The joined graph independently retains the provider declaration through the callable binding and publishes the structural layout in the checked import."
+
+[[batch]]
+id = "projected-record-nested-option-probes"
+title = "Use one checked nested Option probe for coverage and guest execution"
+state = "verified"
+owner = "variant_record_binding, architecture_review and Orchestrator"
+needs = ["enum-record-prelude-provenance", "enum-payload-projected-record-bindings"]
+output = "Eleven match-checker cases and five match guests hold locked, and the native lowering defect passes the paired audit. The joined binding patch holds locked on twelve checker and three guest cases, plus nine positive and nine negative pattern rows. Both authored mutants are killed under the full scoped lock."
+
+[[batch]]
+id = "enum-record-pattern-let-bindings"
+title = "Bind records inside enum payloads in plain let and let-else"
+state = "verified"
+owner = "Orchestrator"
+needs = ["enum-payload-projected-record-bindings", "refutable-structured-let-else", "ordinary-record-binding-origin", "enum-record-helper-result-origin", "nested-record-binder-rule-disjointness"]
+output = "The scoped locked runs agree on all 62 checker fixtures and eight guest traces. The locked query holds on ten required positive and twenty negative rows. The full scoped mutation run holds locked with all three mutants killed."
+
+[[batch]]
+id = "outer-prelude-record-pattern"
+title = "Retain record owners in an outer Option match"
+state = "verified"
+owner = "architecture_review"
+needs = ["enum-record-prelude-provenance"]
+output = "Nine match peers and seven binding peers hold under unchanged locks, including E0057 for the annotated plain binding and both Option guests. Six positive and six negative rows hold locked. Both mutations were killed in the full locked replay."
+
+[[batch]]
+id = "mixed-prelude-projected-pattern-rows"
+title = "Check mixed tuple and record rows in a prelude enum"
+state = "verified"
+owner = "architecture_review"
+needs = ["outer-prelude-record-pattern"]
+output = "The joined refinement uses the checked tuple column at matrix entry. Four peers hold under the unchanged joined lock, including the guest returning [17, -2, 41] and the missing and duplicate row diagnostics. The source claims hold locked and removing the projected tuple tests is killed in the full joined mutation replay."
+
+[[batch]]
+id = "nested-prelude-record-field-patterns"
+title = "Keep nominal payloads inside prelude-typed record fields"
+state = "verified"
+owner = "architecture_review"
+needs = ["outer-prelude-record-pattern", "projected-record-nested-option-probes"]
+output = "The joined aggregate publisher retains the inner record name in source field metadata. Three peers hold under the unchanged joined lock, including the guest returning [41, 57, -1] and the foreign record control keeping E0027. The source claims hold locked and substituting the field label for the nominal record name is killed in the full joined mutation replay."
+
+[[batch]]
+id = "tuple-wrapped-constructor-patterns"
+title = "Bind named constructors inside projected tuple payloads"
+state = "verified"
+owner = "variant_record_binding"
+needs = ["enum-payload-projected-record-bindings"]
+output = "The joined rule retains both the closed tuple member patterns and the existing guest projection slot. Seventeen checker cases, two guest cases and twelve required pattern rows pass under unchanged locks. The intended incomplete-row witness kills the mutation that erases tuple members in the full locked replay."
+
+[[batch]]
+id = "fixed-enum-tuple-binding-constructors"
+title = "Project nested constructors in fixed enum tuple bindings"
+state = "verified"
+owner = "variant_record_binding and Orchestrator"
+needs = ["tuple-wrapped-constructor-patterns", "refutable-structured-let-else"]
+output = "All 28 checker cases and six guests hold under joined locks. They resolve 13 witnessed differences across fixed nested enum and record fields, fallback evaluation, diagnostic order and mutable bindings. Twelve required pattern rows hold and the mutation that disables nested tag projection is killed in the full locked replay."
+
+[[batch]]
+id = "ordinary-tuple-binding-constructors"
+title = "Project a constructor from an ordinary tuple binding"
+state = "verified"
+owner = "variant_record_binding"
+needs = ["refutable-structured-let-else"]
+output = "Twenty-nine checker and four guest observations hold locked, including the helper-result alias and equal-arity member diagnostic. The joined direct query hits two positive and two negative rows, and both mutations are killed under the unchanged lock."
+
+[[batch]]
+id = "record-nested-tuple-constructor-coverage"
+title = "Retain tuple child patterns inside a projected record field"
+state = "verified"
+owner = "Orchestrator"
+needs = ["tuple-wrapped-constructor-patterns", "fixed-enum-tuple-binding-constructors"]
+output = "The exact prior trace reached unsupported_projected_tuple_test when a projected record's nested enum carried a tuple tag test. The joined projection preserves the tuple child plans. Five checker peers, a guest returning [41, -1, -1], and four positive and four negative rows hold locked. The incomplete-row witness kills the mutation in the full locked replay."
+
+[[batch]]
+id = "closed-prelude-tuple-arm-constructors"
+title = "Use the closed subject payload to plan tuple constructors in prelude arms"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["mixed-prelude-projected-pattern-rows", "tuple-wrapped-constructor-patterns"]
+output = "Sixteen checker peers and one Wasmtime guest comparison hold under unchanged locks at the closed-subject planner join. Six positive and six negative rows hold locked with no critical-pair findings or assumed joins. The intended witness and full locked replay kill the layout-discard mutation."
+
+[[batch]]
+id = "nested-prelude-same-family-dispositions"
+title = "Compare nested constructors from the same prelude type"
+state = "verified"
+owner = "architecture_review and Orchestrator"
+needs = ["closed-prelude-tuple-arm-constructors"]
+output = "The frozen checker reports E0008 for the exact nested Option and nested Result sources. Each independently publishes a checked KRS function. Both frozen refusal snapshots and both direct publication claims hold under the joined lock with no critical-pair findings. The strict inventory audits both dispositions."
+
+[[batch]]
+id = "prelude-generic-tuple-nominal-members"
+title = "Preserve declared enum members in prelude tuple arguments"
+state = "verified"
+owner = "Orchestrator"
+needs = ["closed-prelude-tuple-arm-constructors"]
+output = "Fifteen checker comparisons and seven positive and seven negative query rows hold locked. Both the omitted-members and previously undecided layout-only mutations are killed after the explicit row checks were staged."
+
+[[batch]]
+id = "prelude-callable-result-origins"
+title = "Retain nominal payloads in a helper's prelude result"
+state = "verified"
+owner = "variant_record_binding"
+needs = ["closed-prelude-tuple-arm-constructors", "imported-enum-result-origin"]
+output = "Eight checker comparisons and all three helper guest outcomes hold locked against the frozen native implementation. The checked callable retains the declared record and publishes the structural result layout. Local, named-import and namespace-import guests emit [1, 2, 37]. Four positive and four negative rows hold locked, and the layout-only mutation is killed."
+
+[[batch]]
+id = "nested-pattern-separators"
+title = "Compare separator ownership in nested match patterns"
+state = "verified"
+owner = "architecture_review"
+needs = ["main-original-parser"]
+output = "Fresh and locked comparisons agree on eight accepted and nine malformed inputs and on all eight normalized ASTs. Three direct structural claims hold under the combined lock."
+
+[[batch]]
+id = "relational-chain-precedence"
+title = "Compare associativity and operator boundaries in relational chains"
+state = "verified"
+owner = "architecture_review"
+needs = ["main-original-parser"]
+output = "Fourteen admissions and seven normalized ASTs agree on the frozen parser lock, including mixed left folds, explicit grouping, shift and bitwise neighbors and malformed tails. Three direct structural claims hold locked."
+
+[[batch]]
+id = "wit-record-binding-origins"
+title = "Keep the original WIT record name in plain binding coverage"
+state = "verified"
+owner = "Orchestrator"
+needs = ["ordinary-record-binding-origin"]
+output = "Ten exact checker peers hold locked for the real PublicKey record. The original and qualified names cover the type, written aliases report E0057 in plain bindings, and the let-else and wildcard controls admit. Four positive and four negative rows hold locked, and the alias kills the mutation that erases the original name. Both neighboring WIT queries pass."
+
+[[batch]]
+id = "postfix-finite-head-errors"
+title = "Preserve a scalar match head's intrinsic exhaustion error"
+state = "verified"
+owner = "variant_record_binding"
+needs = ["postfix-computed-callee"]
+output = "All nineteen required native peers hold on the joined definition with an unchanged lock. They cover ordinary matches, intrinsic error ordering and the checked target of a grouped named call. The E0027 claim holds locked, and removing the finite coverage rule is killed by the intended witness."
+
+[[batch]]
+id = "structural-prelude-representation-consistency"
+title = "Align structural prelude matching with matrix column selection"
+state = "verified"
+owner = "Orchestrator"
+needs = ["record-matrix-typed-wit-ingress"]
+output = "The matrix follows the ordered tag and payload shape used by unification. Synthetic Option and Result variant layouts publish checked functions, while missing nested tags are diagnosed. Thirteen query rows hold locked. Both representation-only regressions and the open-column mutation are killed."
+
+[[batch]]
+id = "declared-outer-prelude-unification"
+title = "Check prelude patterns over a structurally compatible declared scrutinee"
+state = "verified"
+owner = "Orchestrator"
+needs = ["structural-prelude-representation-consistency"]
+output = "Nineteen exact native comparisons hold locked. The source-declared scrutinee retains its declared members and admits Option patterns with matching tags and payloads. Reversed tags give E0025 and the wrong record payload gives E0008."
+
+[[batch]]
+id = "typed-outer-prelude-record-origin"
+title = "Separate typed prelude row shape from source record identity"
+state = "verified"
+owner = "Orchestrator"
+needs = ["structural-prelude-representation-consistency"]
+output = "Thirteen typed match rows and three plain-binding rows hold locked. A catalog with only a structural record layout now gives a missing-origin refusal and publishes an empty artifact under either prelude encoding. Four Wasmtime guest comparisons and fifteen neighboring native checker controls hold locked on the joined change."
+
+[[batch]]
+id = "inferred-matrix-column-substitution"
+title = "Carry solved types into inferred prelude matrix columns"
+state = "working"
+owner = "Orchestrator"
+needs = ["typed-outer-prelude-record-origin"]
+output = "The joined checker carries solved payloads into the matrix and retains the record declaration selected by an inferred pattern. Five checker and four guest comparisons hold locked. The scoped mutation replay killed all three mutants locked. The shared coverage pass still needs to account for the guards reached by the old model."
+
+[[batch]]
+id = "closed-conditional-match-layout"
+title = "Retain the closed layout of matching conditional branches"
+state = "working"
+owner = "Orchestrator"
+needs = ["declared-outer-prelude-unification"]
+output = "A shared branch layout now reaches pattern planning while normal expression constraints still check the operands. The closed inline conditional and mismatched-operand refusal hold under the native lock. The closed conditional kills the common-layout mutant on locked replay. The shared coverage pass still needs to classify the old unrepresentable-arm route."
+
+[[batch]]
+id = "fixed-structural-enum-matrix-columns"
+title = "Specialize columns for non-prelude structural enum inputs"
+state = "working"
+owner = "Orchestrator"
+needs = ["typed-outer-prelude-record-origin"]
+output = "The joined rule reads the ordered fields of structural enum variants. The five custom-column cases hold locked, including two negative pattern rows. The named-field removal mutant dies locked. Fourteen prelude and record-origin rows and 21 original and authored native comparisons hold under their joined locks."
+
+[[batch]]
+id = "root-structural-enums-and-match-layouts"
+title = "Carry enum columns through roots, aliases and conditional joins"
+state = "working"
+owner = "Orchestrator"
+needs = ["fixed-structural-enum-matrix-columns", "closed-conditional-match-layout"]
+output = "The completed matrix audit found a typed structural root and two native-admitted source shapes that reach coverage refusal guards. Root columns now use the structural variant table. Inferred aliases retain closed enum hints and structurally equal conditional branches use the first branch's type reference. All 24 native checker comparisons and five guest comparisons pass locked. Focused cases kill all three new mutants. Full scoped mutation replays are running."
+
+[[batch]]
+id = "inferred-prelude-local-carrier"
+title = "Publish a carrier for a locally inferred prelude value"
+state = "waiting"
+needs = ["prelude-binding-generalization"]
+output = "A frozen native check admits a locally bound Result whose inactive tuple payload is inferred by the match. KRS's checked publication refuses its lexical carrier. A second probe with ambiguous arithmetic yields native E0006 but the same KRS carrier refusal. The direct-constructor control agrees. The exact inputs and raw observation hashes are retained."
+
+[[batch]]
+id = "nested-record-matrix-hill-climb"
+title = "Exercise record matrix coverage and mutation witnesses"
+state = "working"
+owner = "architecture_review and Orchestrator"
+needs = ["nested-record-pattern-coverage", "record-nested-tuple-constructor-coverage", "record-matrix-typed-wit-ingress", "structural-prelude-representation-consistency", "declared-outer-prelude-unification", "typed-outer-prelude-record-origin", "inferred-matrix-column-substitution", "closed-conditional-match-layout", "fixed-structural-enum-matrix-columns", "root-structural-enums-and-match-layouts", "wit-record-binding-origins", "ordinary-tuple-binding-constructors", "prelude-generic-tuple-nominal-members", "prelude-callable-result-origins"]
+output = "The 130-program Tier 1 replay covered 162 of 172 record-matrix rules with zero mismatches. The named-payload probe exercised one additional rule on that definition. Three of the remaining guard paths had reproducible typed or source witnesses, and the root, alias and conditional fixes have their own verification batch."
+
+[[batch]]
+id = "independent-semantics-checkpoint"
+title = "Join and verify semantics work that can proceed now"
+state = "waiting"
+owner = "Orchestrator"
+needs = ["refutable-structured-let-else", "integer-tuple-let-else", "prelude-binding-generalization", "inferred-prelude-local-carrier", "record-match-type-provenance", "nested-record-matrix-hill-climb", "resource-constructor-namespace-collision", "enum-namespace-publication-recovery", "erased-abi-formal-visibility", "enum-payload-named-prelude-domains", "enum-record-pattern-let-bindings", "enum-record-prelude-provenance", "imported-enum-result-origin", "projected-record-nested-option-probes", "outer-prelude-record-pattern", "mixed-prelude-projected-pattern-rows", "nested-prelude-record-field-patterns", "tuple-wrapped-constructor-patterns", "fixed-enum-tuple-binding-constructors", "ordinary-tuple-binding-constructors", "record-nested-tuple-constructor-coverage", "closed-prelude-tuple-arm-constructors", "nested-prelude-same-family-dispositions", "prelude-generic-tuple-nominal-members", "prelude-callable-result-origins", "nested-pattern-separators", "relational-chain-precedence", "wit-record-binding-origins", "postfix-finite-head-errors"]
+output = "Join the checker branches, replay affected checked-artifact and guest comparisons, and refresh scoped coverage, negatives and mutation evidence on the joined definition. This checkpoint can close while language decisions, tooling and native release evidence are pending."
+
+[[batch]]
+id = "original-multifile-wrapper-scope"
+title = "Audit the remaining multifile wrapper assertions"
+state = "verified"
+needs = ["main-native-snapshot-wrappers", "original-workspace-complete-bodies", "workspace-import-edge-origins", "original-workspace-host-and-abi-membership", "original-builtin-and-utxo-context-interfaces", "original-resource-adapter-signatures"]
+output = "The strict reporter validates all eight workspace projections, six logical component interfaces, two embedded guests and the frozen native wrapper. Raw Rust graph rendering, rendered diagnostics and serialized component WIT are covered by the native wrapper receipt."
+
+[[batch]]
+id = "completion-snapshot-assertion-reconciliation"
+title = "Reconcile changed Score, token and snapshot-wrapper assertions"
+state = "waiting"
+needs = ["main-native-snapshot-wrappers", "main-score-runtime", "original-adjacent-block-origins", "original-pattern-constructor-origins", "original-aggregate-identifier-origins", "original-multifile-wrapper-scope", "typed-scanner-layout-occurrences"]
+output = "The multifile selector has audited scope closure. Locked peers cover the Score outcomes, 20 adjacent-delimiter block ranges, pattern constructor identifiers and aggregate and resource identifiers. The single-file wrapper's padded source envelopes depend on typed scanner layout."
+
+[[batch]]
+id = "target-evidence-rebase"
+title = "Reconcile the aggregate inventory pin"
+state = "waiting"
+owner = "Census evidence agent"
+needs = ["typed-token-cross-component-dispatch", "completion-snapshot-assertion-reconciliation", "sdk-genesis-exact-startup", "completion-pin-continuity", "original-parser-assertion-audit", "original-parser-comment-assertions", "main-runtime-refresh", "main-checked-facts", "main-original-expression-origins", "original-written-type-origins", "additional-compound-expression-origins", "expression-identifier-occurrences", "remaining-exact-binary-ranges", "bare-read-expression-wrappers", "direct-yield-abi-list", "fused-method-and-yield-origins", "method-and-yield-trailing-padding", "formal-comment-completion-replay", "nested-conditional-binding-ambiguity", "original-single-file-event-imports", "original-single-file-coordinator-exports", "original-single-file-structured-exports", "original-multifile-test-exports", "original-module-visibility-completion", "original-source-loader-completion", "release-proof"]
+output = "Reconcile the remaining completion-delta cohorts at their actual evidence pins. The separate historical census remains the denominator for original selectors. The final gate also requires the applicable release receipts."
+
+[[batch]]
+id = "final-parity-checkpoint"
+title = "Final corpus, hill-climb and native agreement"
+state = "waiting"
+owner = "Orchestrator"
+needs = ["independent-semantics-checkpoint", "nested-record-match-guest", "record-variant-field-let-else", "ordinary-record-unit-patterns", "record-matrix-typed-wit-ingress", "postfix-method-receiver-hill-climb", "shared-import-spelling", "duplicate-callable-publication", "transitive-concrete-abi-method-visibility", "import-local-callable-recovery", "underscore-structured-pattern", "ordinary-enum-pattern-name-scope", "imported-helper-record-result", "ordinary-record-match-hill-climb", "ordinary-record-match-result-origins", "shebang-source-admission", "transitive-namespace-aliases", "qualified-record-guest", "target-evidence-rebase", "bitwise-hill-climb", "original-checked-return-tree", "early-return-suffix-checking", "recursive-named-binding-mutations", "recursive-named-binding-execution", "named-import-coverage", "member-signature-recovery", "transitive-nominal-regeneration", "original-workspace-complete-bodies", "workspace-import-edge-origins", "original-multifile-interface-audit", "original-multifile-interface-membership", "original-multifile-resource-membership", "original-multifile-event-import", "original-public-utxo-resource-methods", "original-single-file-utxo-interfaces", "original-single-file-test-exports", "original-single-file-concrete-utxo-imports", "original-single-file-dynamic-effect-imports", "original-single-file-named-aggregates", "original-single-file-explicit-host-imports", "original-single-file-effect-handler-exports", "original-single-file-local-resource-membership", "original-single-file-event-membership", "original-workspace-host-and-abi-membership", "original-embedded-output-context", "original-token-attach-event-ownership", "original-declared-utxo-storage-interface", "original-builtin-and-utxo-context-interfaces", "original-resource-adapter-signatures", "disclosure-warning-source-labels", "abi-handler-comment-boundaries", "original-public-formal-policy", "checked-parameter-visibility-publication", "annotation-token-adjacency", "line-comment-termination-policy", "unit-argument-publication", "accepted-ast-source-origins", "declaration-envelopes", "accepted-expression-source-origins", "additional-expression-source-origins", "nested-expression-source-origins", "remaining-static-rules", "remaining-resource-alias-policy", "definite-consume-disposition", "remaining-lexical-resolution", "record-declaration-origin", "ordinary-record-match-checking", "qualified-lookup-mutation-reasons", "nested-qualified-value-rule", "remaining-let-else-patterns", "positional-pattern-diagnostic-order", "irrefutable-structured-let-else", "boolean-record-let-else", "modified-tuple-let-else-checking", "scalar-let-else-syntax", "scalar-let-else-checking", "modified-record-let-else-syntax", "modified-structured-let-else-checking", "additional-modified-pattern-syntax", "additional-modified-pattern-checking", "qualified-ordinary-bindings", "ordinary-wildcard-binding", "disclosure-postfix", "multiline-quoted-source-tokens", "nested-empty-generic-closers", "nested-empty-generic-arity", "unicode-identifier-lexical-properties", "modified-scalar-literal-bindings", "recursive-record-let-else", "record-tuple-field-fallback", "record-tuple-field-ordinary", "refutable-enum-record-payload", "named-enum-tuple-payload", "structured-pattern-sibling-error-order", "positional-enum-tuple-payload", "inferred-prelude-tuple-payload", "irrefutable-enum-tuple-without-fallback", "prelude-enum-tuple-without-fallback", "enum-match-tuple-payload-coverage", "large-integer-match-final-diagnostic", "checked-graph-nested-input-depth", "enum-match-direct-scalar-payload", "enum-match-direct-scalar-hill-climb", "enum-match-direct-unit-payload", "enum-match-direct-unit-hill-climb", "named-match-subject-diagnostics", "match-subject-affected-corpora", "inferred-prelude-tuple-match", "closed-nested-prelude-constructors", "closed-nested-prelude-hill-climb", "integer-match-exhaustiveness-policy", "yield-followed-by-exit-in-fallback", "semicolon-conditional-statement", "ordinary-unannotated-record-binding", "let-else-shadow-lowering", "remaining-host-rules", "live-place-guest-hill-climb", "target-cardano-retained-reply", "host-reentry-and-rollback", "attached-token-replay", "ledger-client-lineage-and-index-width"]
+output = "Close the remaining audit obligations and refresh the full in-scope campaign on the joined definitions. Each remaining disagreement needs pinned native evidence and an independent KRS witness for any confirmed defect."
+
 [[verification]]
 id = "corpus"
 state = "working"
-focus = "All 398 in-scope baseline Rust selectors are registered, and 388 have saved scoped agreement. All 48 original Wasm fixtures have independent source and selected checker comparisons. The two aggregate wrappers still have open checker assertions. The target delta records 35 changed selectors with 21 scoped comparisons. The pending rows identify exact proof and circuit assertions separately from the saved guest and replay stages."
+focus = "All 398 in-scope baseline Rust selectors are registered, and 391 have saved scoped agreement. Seven original selectors remain open. All 37 target-delta selectors have validated fixtures and linked observation inputs. Twenty-three have scoped agreement, and fourteen retain pending assertions."
 evidence = "docs/wasm-snapshot-assertion-audit.md"
 
 [[verification]]
 id = "hill-climb"
 state = "working"
-focus = "The emitter Tier-one run covers 176 of 1,211 obligations in the composed definition. Seven patterns passed locked and all three authored mutants were killed. The compound-result Tier-one run covers 222 of 2,146 interpreter obligations. The six ledger Tier-one reports still leave 821 open obligation occurrences."
-evidence = "interpret/kink/overflow/hill-climb/kink.lock"
+focus = "At the completion checkpoint the bitwise leaves hit 27 claimed patterns and killed all 25 authored mutants. Scoped coverage confirms the checked and runtime bitwise rules. The whole-language campaign still needs current evidence across all applicable definitions."
+evidence = "typecheck/kink/literal-let-else/kink.lock"
 
 [[verification]]
 id = "agreement"
 state = "working"
-focus = "All 435 native core tests passed at the target pin with the same selectors as the earlier census. The reconciled boundary delta adds 17 changed-selector entries to the audit. Fourteen target rows remain pending, with separate guest and native proof evidence. Proof execution is on hold."
+focus = "All 444 native core selectors passed at the completion pin. The older audit rows retain their original receipts. Fourteen changed rows retain pending observations and the release receipts remain outstanding."
 evidence = "docs/parity-inventory.toml"
+
+[[handoff]]
+artifact = "Parsed expression occurrence to primary type diagnostic"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "The pinned parser and checker reproduce the original unsigned-negation range and both cross-file argument ranges. The related label resolves to the formal type of the imported helper. An unsigned identifier control preserves an open trailing-space difference."
+evidence = "typecheck/kink/source-origins/source-comparison/README.md"
+
+[[handoff]]
+artifact = "Continued resume and terminal mutable tuple AST nodes"
+from = "syntax"
+to = "typecheck"
+state = "verified"
+detail = "The source AST comparisons are locked, and twelve native graph checks agree on the following body and terminal patterns. The guest comparison uses the checked graph to verify initializer order and later mutation."
+evidence = "typecheck/kink/body-sequencing/FLOW.toml"
+
+[[handoff]]
+artifact = "Verifier statement and instance roots to commitment digest"
+from = "starstream-interleaving-krs"
+to = "integration"
+state = "verified"
+detail = "Thirty locked comparisons check the digest of the KRS preimage or its typed refusal against the same native inputs. The original empty-unit pattern checks all four literal blocks."
+evidence = "integration/kink/transaction-commitment/kink.lock"
 
 [[handoff]]
 artifact = "Checked sum representation and structural layouts"

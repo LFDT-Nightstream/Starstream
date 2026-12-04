@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[corpus]
+root = ".."
+
+[[program]]
+cases = "generated/scoped-block-*.toml"
+
+[[projection]]
+name = "scoped-block-execution"
+kind = "end"
+compare = ["outcome", "observations"]
+
+[[implementation]]
+name = "native-starstream-scoped-blocks"
+command = ["../../../../target/debug/starstream-native-oracle", "--graph-run"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "scoped-block-execution", required = true }]

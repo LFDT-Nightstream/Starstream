@@ -10,7 +10,7 @@ type Lock = { package: Package[] };
 
 const workspace = resolve(import.meta.dir, "../../..");
 const repository = resolve(workspace, "../..");
-const revision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f";
+const hostFailureRevision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f";
 const crates = ["starstream-runtime", "starstream-compiler", "starstream-types", "starstream-to-wasm", "starstream-wasm-opt"];
 
 async function run(command: string[], cwd: string) {
@@ -27,13 +27,15 @@ export async function buildNativeObserver(
   source: string,
   output: string,
   runtimeFixture?: string,
+  revision = hostFailureRevision,
 ) {
   const scratch = await mkdtemp(join(tmpdir(), "starstream-host-failure-"));
   try {
     const archive = join(scratch, "source.tar");
     await run(["git", "archive", "--output", archive, revision, "Cargo.toml", "Cargo.lock",
       "rust-toolchain.toml", "docs/errors", "docs/warnings", ...crates], repository);
-    await run(["tar", "-xf", archive], scratch);
+    // Fresh source timestamps prevent cross-revision reuse of local Cargo artifacts.
+    await run(["tar", "-m", "-xf", archive], scratch);
 
     const manifestPath = join(scratch, "Cargo.toml");
     const lockPath = join(scratch, "Cargo.lock");

@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "tuple-fallback-outer-shadow/0"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-fallback-outer-shadow.star" }, entry_path = "tuple-fallback-outer-shadow.star", fixture_arguments = [0] }
+
+[[projection]]
+name = "native-boolean-tuple-shadow-result"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "krs-boolean-tuple-shadow-result"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "krs-boolean-tuple-guest"
+command = ["bun", "../../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "krs-boolean-tuple-shadow-result", required = true }]
+
+[[implementation]]
+name = "pinned-native-boolean-tuple-core"
+command = ["bun", "../../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "native-boolean-tuple-shadow-result", required = true }]

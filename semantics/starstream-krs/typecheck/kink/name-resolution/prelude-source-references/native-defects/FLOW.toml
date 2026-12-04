@@ -1,0 +1,63 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "different-option-carriers-extraction-reversed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/different-option-carriers-extraction-reversed.star" }, entry_path = "different-option-carriers-extraction-reversed.star" }
+
+[[program]]
+id = "different-option-carriers-formals-reversed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/different-option-carriers-formals-reversed.star" }, entry_path = "different-option-carriers-formals-reversed.star" }
+
+[[program]]
+id = "different-option-carriers-separate-functions"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/different-option-carriers-separate-functions.star" }, entry_path = "different-option-carriers-separate-functions.star" }
+
+[[program]]
+id = "different-option-carriers"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/different-option-carriers.star" }, entry_path = "different-option-carriers.star" }
+
+[[program]]
+id = "nested-option-open-twice-annotated"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-option-open-twice-annotated.star" }, entry_path = "nested-option-open-twice-annotated.star" }
+
+[[program]]
+id = "nested-option-open-twice"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-option-open-twice.star" }, entry_path = "nested-option-open-twice.star" }
+
+[[program]]
+id = "nested-option-source-enum"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-option-source-enum.star" }, entry_path = "nested-option-source-enum.star" }
+
+[[projection]]
+name = "krs-prelude-pattern-admission"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "native-prelude-pattern-refusal"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "krs-prelude-pattern-checker"
+command = ["bun", "../observe.ts", "--krs-defect"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "krs-prelude-pattern-admission", required = true }]
+
+[[implementation]]
+name = "native-prelude-pattern-checker"
+command = ["bun", "../observe.ts", "--native-defect"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "native-prelude-pattern-refusal", required = true }]

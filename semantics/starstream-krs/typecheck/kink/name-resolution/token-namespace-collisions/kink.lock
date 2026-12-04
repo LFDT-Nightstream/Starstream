@@ -1,0 +1,314 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "qualified-token-mint"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8dc8a0eebf18ad0ba1f01acb4867483b61eb0429a4c7c26dc53506ccc2314eda"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "token-type-without-namespace-can-share-alias"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3b8c90c4ee18c9497a6bb0162a2a7a1290b4bc764a09f8cfce0822a7f691fe5c"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "mint-signature-precedes-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "84ce5a671c3e340f3db9d974caf335137dec33bc17b6d6a1d6416dff3bdd78ea"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "duplicate-mint-precedes-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0013\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b55771cb50e5858a12899f34eec2419d35877048ac2455c7c260d6c04fbbfbeb"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "token-then-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2d75a2dddb32223885ed6f9c156c6e1dd159aac15912530e5becfb0ac75a6743"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "namespace-then-token"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca9d2fd4000e9760a0e81f3acd39bee4c0989a53c569437055eb12f44eebfad6"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "separate-token-and-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40d44f7b603f416203faf26b64cedc30509c0f2dfdf8f0f5f337a29acd585774"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "local-token-collides-with-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "117ebf8772ab8193218d57ea7495625816b24f2726b33f0f10a3219d9a97f9a5"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "local-token-collision-retains-nominal-type"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "29064b72da45bf3b5d7f69c3c78fc51a4ecfa16183c549519b9357aa24f263e9"
+
+[[compare.verdict]]
+implementation = "krs-token-namespace-collisions"
+program = "local-token-collision-does-not-publish-mint"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0017\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee3ebab01596b2a3da5e7207fc76ad3d9baf1a87fd84a60540368e8a912fd3ea"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "qualified-token-mint"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8dc8a0eebf18ad0ba1f01acb4867483b61eb0429a4c7c26dc53506ccc2314eda"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "token-type-without-namespace-can-share-alias"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3b8c90c4ee18c9497a6bb0162a2a7a1290b4bc764a09f8cfce0822a7f691fe5c"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "mint-signature-precedes-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0011\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "84ce5a671c3e340f3db9d974caf335137dec33bc17b6d6a1d6416dff3bdd78ea"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "duplicate-mint-precedes-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0013\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b55771cb50e5858a12899f34eec2419d35877048ac2455c7c260d6c04fbbfbeb"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "token-then-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2d75a2dddb32223885ed6f9c156c6e1dd159aac15912530e5becfb0ac75a6743"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "namespace-then-token"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca9d2fd4000e9760a0e81f3acd39bee4c0989a53c569437055eb12f44eebfad6"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "separate-token-and-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40d44f7b603f416203faf26b64cedc30509c0f2dfdf8f0f5f337a29acd585774"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "local-token-collides-with-namespace"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "117ebf8772ab8193218d57ea7495625816b24f2726b33f0f10a3219d9a97f9a5"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "local-token-collision-retains-nominal-type"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0001\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "29064b72da45bf3b5d7f69c3c78fc51a4ecfa16183c549519b9357aa24f263e9"
+
+[[compare.verdict]]
+implementation = "native-token-namespace-collisions"
+program = "local-token-collision-does-not-publish-mint"
+view = "token-namespace-collisions-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"code\":\"E0063\",\"kind\":\"error\",\"module\":\"resource.star\"},{\"code\":\"E0017\",\"kind\":\"error\",\"module\":\"main.star\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee3ebab01596b2a3da5e7207fc76ad3d9baf1a87fd84a60540368e8a912fd3ea"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "qualified-token-mint"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "token-type-without-namespace-can-share-alias"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "mint-signature-precedes-namespace"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "duplicate-mint-precedes-namespace"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "token-then-namespace"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "namespace-then-token"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "separate-token-and-namespace"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "local-token-collides-with-namespace"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "local-token-collision-retains-nominal-type"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+[[compare.check]]
+check = "mint-namespace-occupancy"
+program = "local-token-collision-does-not-publish-mint"
+verdict = "holds"
+classes = [["krs-token-namespace-collisions", "native-token-namespace-collisions"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-token-namespace-collisions"
+view = "token-namespace-collisions-diagnostics"
+required = false
+compared = 10
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-token-namespace-collisions"
+view = "token-namespace-collisions-diagnostics"
+required = false
+compared = 10
+agreeing = 0

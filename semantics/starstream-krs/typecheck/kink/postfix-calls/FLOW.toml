@@ -1,0 +1,158 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named.star" }, entry_path = "named.star" }
+
+[[program]]
+id = "nested-named"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-named.star" }, entry_path = "nested-named.star" }
+
+[[program]]
+id = "qualified-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/qualified-variant.star" }, entry_path = "qualified-variant.star" }
+
+[[program]]
+id = "qualified-imported-constructor"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/qualified-imported-constructor/main.star" }, entry_path = "main.star", fixture_paths = ["library.star"], fixture_sources = [{ "$file" = "fixtures/qualified-imported-constructor/library.star" }] }
+
+[[program]]
+id = "grouped-method"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/grouped-method.star" }, entry_path = "grouped-method.star" }
+
+[[program]]
+id = "grouped-method-empty"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/grouped-method-empty.star" }, entry_path = "grouped-method-empty.star" }
+
+[[program]]
+id = "grouped-constructor"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/grouped-constructor.star" }, entry_path = "grouped-constructor.star" }
+
+[[program]]
+id = "scalar-before-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-before-argument.star" }, entry_path = "scalar-before-argument.star" }
+
+[[program]]
+id = "scalar-before-continuation"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-before-continuation.star" }, entry_path = "scalar-before-continuation.star" }
+
+[[program]]
+id = "call-inner-unbound"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/call-inner-unbound.star" }, entry_path = "call-inner-unbound.star" }
+
+[[program]]
+id = "call-inner-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/call-inner-arity.star" }, entry_path = "call-inner-arity.star" }
+
+[[program]]
+id = "call-inner-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/call-inner-argument.star" }, entry_path = "call-inner-argument.star" }
+
+[[program]]
+id = "callee-conditional-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/callee-conditional-error.star" }, entry_path = "callee-conditional-error.star" }
+
+[[program]]
+id = "callee-width"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/callee-width.star" }, entry_path = "callee-width.star" }
+
+[[program]]
+id = "first-class-block"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/first-class-block.star" }, entry_path = "first-class-block.star" }
+
+[[program]]
+id = "first-class-branch"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/first-class-branch.star" }, entry_path = "first-class-branch.star" }
+
+[[program]]
+id = "inference-only-callee"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/inference-only-callee.star" }, entry_path = "inference-only-callee.star" }
+
+[[program]]
+id = "grouped-trap-callee-before-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/grouped-trap-callee-before-argument.star" }, entry_path = "grouped-trap-callee-before-argument.star" }
+
+[[program]]
+id = "block-trap-callee-before-argument"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/block-trap-callee-before-argument.star" }, entry_path = "block-trap-callee-before-argument.star" }
+
+[[program]]
+id = "block-trap-callee-before-width"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/block-trap-callee-before-width.star" }, entry_path = "block-trap-callee-before-width.star" }
+
+[[program]]
+id = "conditional-trap-callee"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-trap-callee.star" }, entry_path = "conditional-trap-callee.star" }
+
+[[program]]
+id = "block-callee-inner-unbound"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/block-callee-inner-unbound.star" }, entry_path = "block-callee-inner-unbound.star" }
+
+[[projection]]
+name = "checked-call-outcome"
+kind = "end"
+compare = ["diagnostic"]
+domain = { exclude = ["first-class-block","first-class-branch"] }
+
+[[projection]]
+name = "computed-call-open"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["first-class-block","first-class-branch"]
+
+[[implementation]]
+name = "krs-postfix-checker"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "checked-call-outcome", required = false },
+  { projection = "computed-call-open", required = false },
+]
+
+[[implementation]]
+name = "native-postfix-checker"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "checked-call-outcome", required = false },
+  { projection = "computed-call-open", required = false },
+]
+
+[[check]]
+name = "checked-call-peers"
+projection = "checked-call-outcome"
+subjects = ["krs-postfix-checker", "native-postfix-checker"]
+
+[[check]]
+name = "computed-call-frontier"
+projection = "computed-call-open"
+subjects = ["krs-postfix-checker", "native-postfix-checker"]
+required = false
+reason = "First-class callable values await a checked value representation and runtime handoff."

@@ -1,0 +1,19 @@
+[[mutation]]
+id = "resume-skips-checking-remainder"
+misunderstanding = "A control transfer makes the rest of the source irrelevant to the checker."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--resume_then"
+find = '# planCheckRemainder ( planResume ( Destination:BodyDestination ) , planBody ( Rest:Body , Destination:BodyDestination , Scope:Scope , child ( Id:Int , #token("1","Int")::Int ) ) )'
+replace = "planResume ( Destination:BodyDestination )"
+
+[[mutation]]
+id = "terminal-mutable-tuple-skips-checking-pattern"
+misunderstanding = "A final declaration with no subsequent bindings in use can skip destructuring checks."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--final_mutable_product"
+find = "planProductBinding ( Pattern:TuplePattern , # inferred ( Id:Int ) , # productLetPattern ( true , false ) , Value:SourceExpr , { } , Destination:BodyDestination , Scope:Scope , Id:Int )"
+replace = "emptyTail ( Destination:BodyDestination )"

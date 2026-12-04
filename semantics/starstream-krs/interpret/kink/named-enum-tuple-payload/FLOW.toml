@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "payload-tuple-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/payload-tuple-guest.star" }, entry_path = "payload-tuple-guest.star", test_name = "Anonymous tuple in named variant payload" }
+
+[[program]]
+id = "unguarded-variant-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unguarded-variant-control.star" }, entry_path = "unguarded-variant-control.star", test_name = "Named variant let-else modes" }
+
+[[program]]
+id = "nested-payload-tuple-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-payload-tuple-guest.star" }, entry_path = "nested-payload-tuple-guest.star", test_name = "Nested anonymous tuples in named variant payload" }
+
+[[projection]]
+name = "ordered-named-enum-tuple-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-named-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-named-enum-tuple-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-named-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-named-enum-tuple-payload-events", required = false }]
+
+[[check]]
+name = "named-enum-tuple-payload-exits-agree"
+projection = "ordered-named-enum-tuple-payload-events"
+subjects = ["krs-named-enum-tuple-payload-guest", "pinned-native-named-enum-tuple-payload-guest"]

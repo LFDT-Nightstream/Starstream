@@ -1,0 +1,62 @@
+[[pattern]]
+id = "resource-namespace-collision-is-order-independent"
+programs = ["generated/namespace-then-resource.toml", "generated/resource-then-namespace.toml", "generated/token-then-namespace.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleNamespaceAlreadyDefined("Port"))) </moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "record-does-not-publish-a-constructor-namespace"
+programs = ["generated/namespace-shares-record-type.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+'''
+
+[[pattern]]
+id = "constructor-namespace-collision-retains-type-only"
+programs = ["generated/local-collision-does-not-publish-constructor.toml", "generated/local-token-collision-does-not-publish-mint.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("resource.star", "Counter", "duplicate-module-namespace"))
+  ListItem(# moduleUnknownNamespace("main.star", "Kept"))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "result-already-owns-its-namespace"
+programs = ["generated/result-alias-collision.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleNamespaceAlreadyDefined("Result"))) </moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "enum-recovery-keeps-the-type-for-annotations"
+programs = ["generated/named-import-retains-enum-type.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("shade.star", "Shade", "duplicate-module-namespace"))
+  ListItem(# moduleBodyDiagnostic("main.star", "unbound-name"))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "enum-recovery-withholds-variant-lookup"
+programs = ["generated/retained-type-has-no-variant-namespace.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("shade.star", "Shade", "duplicate-module-namespace"))
+  ListItem(# moduleUnknownNamespace("main.star", "Kept"))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "published-enum-namespace-resolves-variants"
+programs = ["generated/successful-publication-has-variant-namespace.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+'''

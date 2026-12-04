@@ -1,0 +1,35 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[corpus]
+root = ".."
+
+[[program]]
+cases = "generated/cases/add.toml"
+
+[[program]]
+cases = "generated/cases/if_elseif_else.toml"
+
+[[program]]
+cases = "generated/cases/if_expression.toml"
+
+[[program]]
+cases = "generated/cases/integer-matrix-u64.toml"
+
+[[program]]
+cases = "generated/cases/overflow-i64-max-plus-one.toml"
+
+[[program]]
+cases = "generated/cases/scalar-locals.toml"
+
+[[projection]]
+name = "execution"
+kind = "end"
+compare = ["observations", "outcome"]
+
+[[implementation]]
+name = "pinned-native-source-runtime"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "execution", required = true }]

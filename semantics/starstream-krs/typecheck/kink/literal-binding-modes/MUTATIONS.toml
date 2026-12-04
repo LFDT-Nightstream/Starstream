@@ -1,0 +1,18 @@
+[[mutation]]
+id = "inferred-literal-ignores-disclosure"
+misunderstanding = "A public literal binding accepts a private initializer because the pattern binds no local names."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--inferred_literal_binding"
+find = "patternPublic ( tupleLetElseContext ( Mode:TupleBindingMode ) )"
+replace = 'false'
+
+[[mutation]]
+id = "unit-literal-requires-fallback"
+misunderstanding = "The unit literal requires a fallback like an integer or Boolean literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--irrefutable_unit_binding"
+delete = true

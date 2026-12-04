@@ -1,0 +1,18 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+check = "constructor-fallback-yield-diagnostics-agree"
+peer_checks = 5
+joined_locked_report_sha256 = "f90f268392aaaeb79520558e3ea7b4de1e5542817cc8d005f997db91f9281894"
+
+[guest_scope]
+program = "enum-record-yield-return"
+source_sha256 = "7c9cf75f9cdfb465a9930f0f82209b5d3c6f1d2e75d92b9a3c4e115e300e0cf9"
+krs_result = "Resumed the suspended constructor, emitted Value(-31) once and retired the handle."
+krs_observation_sha256 = "f82353762a5812dff611bbed8c70eed4188e48ca85cf74361577e5e3f7001717"
+native_result = "Component ABI lowering refused the fixture."
+native_observation_sha256 = "8aef3b752a2cca8c1f6e697cf94546466da73073851c5e3204f75372c558bd0e"

@@ -1,0 +1,80 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named-let-single-irrefutable"
+file = "fixtures/named-let-single-irrefutable.star"
+
+[[program]]
+id = "positional-let-single-unit-test"
+file = "fixtures/positional-let-single-unit-test.star"
+
+[[program]]
+id = "named-let-multiple-tags"
+file = "fixtures/named-let-multiple-tags.star"
+
+[[program]]
+id = "named-let-range-vs-refutable"
+file = "fixtures/named-let-range-vs-refutable.star"
+
+[[program]]
+id = "positional-let-range-vs-wrong-type"
+file = "fixtures/positional-let-range-vs-wrong-type.star"
+
+[[program]]
+id = "named-let-subject-before-shape"
+file = "fixtures/named-let-subject-before-shape.star"
+
+[[program]]
+id = "positional-let-subject-before-shape"
+file = "fixtures/positional-let-subject-before-shape.star"
+
+[[program]]
+id = "positional-let-shape-before-refutability"
+file = "fixtures/positional-let-shape-before-refutability.star"
+
+[[program]]
+id = "named-let-subject-before-missing-field"
+file = "fixtures/named-let-subject-before-missing-field.star"
+
+[[program]]
+id = "positional-let-subject-before-arity"
+file = "fixtures/positional-let-subject-before-arity.star"
+
+[[program]]
+id = "prelude-known-option"
+file = "fixtures/prelude-known-option.star"
+
+[[program]]
+id = "prelude-known-result"
+file = "fixtures/prelude-known-result.star"
+
+[[program]]
+id = "prelude-literal-none"
+file = "fixtures/prelude-literal-none.star"
+
+[[program]]
+id = "prelude-wildcard-none"
+file = "fixtures/prelude-wildcard-none.star"
+
+[[program]]
+id = "prelude-wrong-shape"
+file = "fixtures/prelude-wrong-shape.star"
+
+[[program]]
+id = "prelude-wrong-literal"
+file = "fixtures/prelude-wrong-literal.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "enum-tuple-binding-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["enum-tuple-binding-check"]

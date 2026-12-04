@@ -14,12 +14,12 @@ type RoutineWarning = {
   Reported: { module: string; declaration: { Routine: { name: string; warnings: { UnnecessaryDisclosure: { site: unknown } }[] } } };
 };
 
-const captureInputs = new Set([
-  "assignment-unknown-name.star", "read-after-subject-mutation.star",
-  "capture-public-read-warning.star", "nested-captures.star",
-  "narrowed-receiver-capture.star",
+const captureInputs = new Set(["narrowed-receiver-capture.star"]);
+const executableInputs = new Set([
+  "local-shadow.star", "parameter-shadow.star", "handler-outer-read.star", "tuple-pattern-capture.star",
+  "assignment-unknown-name.star", "read-after-subject-mutation.star", "capture-public-read-warning.star",
+  "nested-captures.star",
 ]);
-const executableInputs = new Set(["local-shadow.star", "parameter-shadow.star", "handler-outer-read.star", "tuple-pattern-capture.star"]);
 const codes = new Map([
   ["assignment-mismatch", "E0003"],
   ["immutable-assignment", "E0004"],
@@ -47,14 +47,15 @@ async function checkerReport(inputs: Inputs): Promise<Report> {
     if (end.class !== "refused" || outcome !== "unsupported" || reason !== "handler-capture" || !emptyGraph) {
       throw new Error(`Expected capture refusal with an empty checked graph, got ${end.class}/${outcome}/${reason}`);
     }
-    const warningCount = inputs.entry_path === "capture-public-read-warning.star" ? 1 : 0;
-    if (diagnostics.length !== warningCount) throw new Error("Unexpected warning count at capture publication");
+    if (diagnostics.length !== 0) throw new Error("Unexpected warning count at narrowed receiver capture");
     return { phase: "artifact-unsupported", diagnostics, publication: { reason, executable } };
   }
   if (executableInputs.has(inputs.entry_path)) {
     if (end.class !== "finished" || outcome !== "completed" || !executable) {
       throw new Error(`Checker did not publish this accepted input: ${end.class}/${outcome}/${reason}`);
     }
+    const warningCount = inputs.entry_path === "capture-public-read-warning.star" ? 1 : 0;
+    if (diagnostics.length !== warningCount) throw new Error("Unexpected warning count at capture publication");
     return { phase: "accepted", diagnostics };
   }
   if (end.class !== "refused" || outcome !== "rejected" || !emptyGraph) {

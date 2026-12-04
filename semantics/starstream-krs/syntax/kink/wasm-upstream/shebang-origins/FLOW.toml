@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "inputs/empty.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/empty.star" }, entry_path = "inputs/empty.star" }
+
+[[program]]
+id = "inputs/add.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/add.star" }, entry_path = "inputs/add.star" }
+
+[[projection]]
+name = "original-shebang-metadata"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-original-shebang"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-shebang-metadata", required = false }]
+
+[[implementation]]
+name = "krs-typed-original-shebang"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-shebang-metadata", required = false }]
+
+[[check]]
+name = "original-shebang-metadata-agrees"
+projection = "original-shebang-metadata"
+subjects = ["pinned-native-original-shebang", "krs-typed-original-shebang"]
+required = true

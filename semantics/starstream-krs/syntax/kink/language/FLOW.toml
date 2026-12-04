@@ -128,15 +128,19 @@ text = "fn inspect(value: Outer<()>, unit: ()) -> () { () }"
 
 [[program]]
 id = "annotation-empty-generic-arguments"
-text = "fn inspect(value: Outer<pkg::Empty<>, i64<>>) -> Empty<> {}"
+file = "semantics/starstream-krs/syntax/kink/language/fixtures/annotation-empty-generic-arguments.star"
 
 [[program]]
 id = "annotation-spaced-empty-generics"
-text = "fn inspect(value: pkg::Empty< >) -> Outer<Empty< >> {}"
+file = "semantics/starstream-krs/syntax/kink/language/fixtures/annotation-spaced-empty-generics.star"
 
 [[program]]
 id = "annotation-spaced-generics-before-assignment"
 text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<pkg::B<i64>> = x; value < y || y >= x }"
+
+[[program]]
+id = "annotation-compact-double-close-before-assignment"
+text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<pkg::B<i64>>=x; value < y || y >= x }"
 
 [[program]]
 id = "annotation-nested-tuple-precedence"
@@ -193,8 +197,8 @@ text = "fn inspect(value: Item<,>) {}"
 expect = { rejected = "parse" }
 
 [[program]]
-id = "different-annotation-compact-generics-before-assignment"
-text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<pkg::B<i64>>=x; value < y || y >= x }"
+id = "different-annotation-single-close-before-assignment"
+text = "fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<i64>=x; value < y || y >= x }"
 expect = { rejected = "parse" }
 
 [[program]]
@@ -471,7 +475,7 @@ domain = { exclude = ["invalid-annotation-*", "different-annotation-*", "invalid
 
 [[implementation]]
 name = "native-starstream-parser-acceptance"
-command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+command = ["bun", "../observe-native-ast.ts", "--parse-acceptance"]
 given = "inputs"
 omits = ["k", "ast"]
 views = [
@@ -484,7 +488,7 @@ views = [
 
 [[implementation]]
 name = "native-starstream-ast"
-command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+command = ["bun", "../observe-native-ast.ts", "--parse"]
 given = "inputs"
 omits = ["k"]
 views = [{ projection = "ast", required = true }]

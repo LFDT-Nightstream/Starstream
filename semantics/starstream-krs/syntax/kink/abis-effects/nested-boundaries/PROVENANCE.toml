@@ -1,0 +1,148 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored source grammar controls"
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+definition_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+direct_audit_sha256 = "596df1e7812a369f20e863ceded4d8bfd6d0d44c8c0576d4309be08d9532bf06"
+
+[[case]]
+id = "abi-effects-signature-control"
+source_sha256 = "1fc00301a92176ee2ab9557fcf69843b9a69d8c735a3b75883689a5c70280797"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "abi-effect-empty-comment-block"
+source_sha256 = "cb41d1b2e63eccd22f8b77c78ff6634013659ad63dd8731da157e3ba03f51c18"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "before-first-abi-member"
+source_sha256 = "111022b8b01403898cfb02740da68879f65528e2000b41b39dd5da240ed073d8"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "between-abi-members"
+source_sha256 = "ed84f501eb88b79b032eeccb33b29721cdd1134d4e0ec0f1b6f5c5c82314edea"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "after-last-abi-member"
+source_sha256 = "280a8f6b3da131fb5c1635785000acebc741192d24c770bc8d7203fdbcde5523"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-record-tuple"
+source_sha256 = "bb8365ef6445558751d7f8a88ca8a48a2c5e1e8f270f46c86980135794984e83"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-record-explicit-and-punned-field"
+source_sha256 = "691c3947b9ac80170c2f6265a967e04b09abb9bec7e40d2ce196dc426cca6163"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "invalid-handler-nested-record-missing-field-separator"
+source_sha256 = "43f842fe21aa452aea8862c99c4fac1146782770b119a73ee042b66d6e31185f"
+native_accepts = false
+krs_accepts = false
+native_message = "found 'k' expected ',', or '}'"
+
+[[case]]
+id = "invalid-handler-nested-record-repeated-field-comma"
+source_sha256 = "15ad2e0bfd7ed0dff0785ef19c2d1ad4acd1980db57d2371b99c114c549b1354"
+native_accepts = false
+krs_accepts = false
+native_message = "found ',' expected identifier, or '}'"
+
+[[case]]
+id = "invalid-handler-nested-record-missing-field-value"
+source_sha256 = "ad2200ccdaec2d6de4979e54e2fa370fc7690828c45cd609e06702cc2efeef1b"
+native_accepts = false
+krs_accepts = false
+native_message = "found ',' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "invalid-handler-nested-anon-singleton"
+source_sha256 = "88094a798e8fe7b67b57bc0218db5d99c51473985710c0b7143611a02bc5b8c6"
+native_accepts = false
+krs_accepts = false
+native_message = "found ')' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "invalid-handler-nested-anon-repeated-separator"
+source_sha256 = "6daadb3179bac73391bb06bfa1e975f61e0dd747a3d2b75419946669a28d3841"
+native_accepts = false
+krs_accepts = false
+native_message = "found ',' expected '_', '0', digit, identifier, or '('"
+
+[[case]]
+id = "invalid-handler-nested-anon-missing-separator"
+source_sha256 = "d4cd05402408a23d11a196efb41436996d31128d725f2f3b337479b19a4fb1d0"
+native_accepts = false
+krs_accepts = false
+native_message = "found 'p' expected ','"
+
+[[case]]
+id = "invalid-handler-nested-named-tuple-missing-separator"
+source_sha256 = "1e4178a36d0818428c319a55dd33ac1ae1fcaf6f7ab15c65fc009a530885926c"
+native_accepts = false
+krs_accepts = false
+native_message = "found 't' expected ':', '{', '(', ',', or ')'"
+
+[[case]]
+id = "invalid-handler-nested-named-tuple-leading-comma"
+source_sha256 = "120b9b7c45a1c21e9c9f1b13f6b70d9b52c8555b18c94318b017b03921d05657"
+native_accepts = false
+krs_accepts = false
+native_message = "found ',' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "invalid-handler-nested-qualified-trailing-separator"
+source_sha256 = "3a49a53739193335757a893d8ccde8410680e40630b0bbf3563d48fa1c321308"
+native_accepts = false
+krs_accepts = false
+native_message = "found ',' expected identifier"
+
+[[case]]
+id = "invalid-handler-nested-mixed-closing-delimiter"
+source_sha256 = "c4340deb7c4619fefc6e653c04d4b76a02b1c863ab1ea2ad1a0331d4558d07ab"
+native_accepts = false
+krs_accepts = false
+native_message = "found '}' expected '_', '0', digit, identifier, '(', or ')'"
+
+[[case]]
+id = "invalid-handler-nested-public-binding"
+source_sha256 = "dd2ccbb6e27da727018c8ddc7583748d51b18b8a84091d0f9a69bde338815b77"
+native_accepts = false
+krs_accepts = false
+native_message = "keyword `pub` cannot be used as an identifier"
+
+[[case]]
+id = "invalid-handler-nested-typed-binding"
+source_sha256 = "4ca76cbbc37402fe211f40b77abf7f78c8a556ee2bcb3e9b02738dd4e3be63b9"
+native_accepts = false
+krs_accepts = false
+native_message = "found ' ' expected ':'"
+
+[joined]
+locked_report_sha256 = "48f4127357ecd562cc9c0b1a43081f56563b6cfaa46cef2955244dd32760e5cd"
+lock_sha256 = "1785a6b174472040745e71397874ff29190aed4fc737b867372f330305aa38d8"
+acceptance_equal = 19
+normalized_ast_equal = 7

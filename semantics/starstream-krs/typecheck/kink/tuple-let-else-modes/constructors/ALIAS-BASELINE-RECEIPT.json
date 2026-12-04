@@ -1,0 +1,40 @@
+{
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "nativeModuleCheckerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "id": "ordinary-tuple-wrong-alias-annotation",
+      "file": "fixtures/ordinary-tuple-wrong-alias-annotation.star",
+      "sourceSha256": "cb3e194134082a17568aa483fa954571ab845b0b0a45cd3763ced32395099388",
+      "nativeDiagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-alias-annotation.star"
+        }
+      ],
+      "candidate": {
+        "id": "ordinary-tuple-wrong-alias-annotation",
+        "sourceSha256": "cb3e194134082a17568aa483fa954571ab845b0b0a45cd3763ced32395099388",
+        "class": "refused",
+        "reason": "assignment-mismatch",
+        "checked": false,
+        "diagnosticsAgree": false
+      }
+    },
+    {
+      "id": "ordinary-tuple-helper-result-alias",
+      "file": "fixtures/ordinary-tuple-helper-result-alias.star",
+      "sourceSha256": "365f810ad1a1aab1afeea7425179856bf706ef064cea78839c489b90cc642a7e",
+      "nativeDiagnostics": [],
+      "candidate": {
+        "id": "ordinary-tuple-helper-result-alias",
+        "sourceSha256": "365f810ad1a1aab1afeea7425179856bf706ef064cea78839c489b90cc642a7e",
+        "class": "refused",
+        "reason": "body-form",
+        "checked": false,
+        "diagnosticsAgree": false
+      }
+    }
+  ]
+}

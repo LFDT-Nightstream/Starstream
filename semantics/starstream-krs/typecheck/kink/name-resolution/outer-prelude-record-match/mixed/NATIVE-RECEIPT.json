@@ -1,0 +1,42 @@
+{
+  "revision": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "wasmtimeSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": {
+    "result-mixed-projected-tuple-and-record-duplicate.star": {
+      "sha256": "e592361e3299678436943df97c62925bd68418edebb095aa40568aaa0ffaf0d4",
+      "diagnostics": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "result-mixed-projected-tuple-and-record-duplicate.star"
+        }
+      ]
+    },
+    "result-mixed-projected-tuple-and-record-guest.star": {
+      "sha256": "91c523c6706c62c019f31d2233f491afb27f73703c4638878f63b2d80ddf9d0f",
+      "diagnostics": []
+    },
+    "result-mixed-projected-tuple-and-record-missing.star": {
+      "sha256": "21707ba28c61e69d47a0f7defe7b49a483809f314376e16faa8a8e58f42496cf",
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "result-mixed-projected-tuple-and-record-missing.star"
+        }
+      ]
+    },
+    "result-mixed-projected-tuple-and-record.star": {
+      "sha256": "3c5d7e05d081c2ca876183c93c1cb845a85ae73d9419ff18f3e611e9af34a633",
+      "diagnostics": []
+    }
+  },
+  "guest": {
+    "events": [
+      17,
+      -2,
+      41
+    ]
+  }
+}

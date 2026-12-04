@@ -1,0 +1,73 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "fallback-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-first.star" }, entry_path = "fallback-first.star" }
+
+[[program]]
+id = "literal-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/literal-before-missing-field.star" }, entry_path = "literal-before-missing-field.star" }
+
+[[program]]
+id = "literal-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/literal-before-shape.star" }, entry_path = "literal-before-shape.star" }
+
+[[program]]
+id = "nested-record-siblings"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-record-siblings.star" }, entry_path = "nested-record-siblings.star" }
+
+[[program]]
+id = "nested-tuple-reversed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-tuple-reversed.star" }, entry_path = "nested-tuple-reversed.star" }
+
+[[program]]
+id = "nested-tuple-siblings"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-tuple-siblings.star" }, entry_path = "nested-tuple-siblings.star" }
+
+[[program]]
+id = "range-after-valid-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/range-after-valid-shape.star" }, entry_path = "range-after-valid-shape.star" }
+
+[[program]]
+id = "range-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/range-before-shape.star" }, entry_path = "range-before-shape.star" }
+
+[[program]]
+id = "shape-before-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/shape-before-literal.star" }, entry_path = "shape-before-literal.star" }
+
+[[projection]]
+name = "sibling-pattern-order-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-sibling-pattern-order-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "sibling-pattern-order-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-sibling-pattern-order-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "sibling-pattern-order-diagnostics", required = false }]
+
+[[check]]
+name = "sibling-pattern-order-diagnostics-agree"
+projection = "sibling-pattern-order-diagnostics"
+subjects = ["krs-sibling-pattern-order-checker", "pinned-native-sibling-pattern-order-checker"]

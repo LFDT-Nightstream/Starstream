@@ -1,0 +1,338 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:module-recovery"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_does_not_export_prelude_items/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"i64"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "6e93c083c5aad47aeba86c1ae746fb90ebe345dc52b4a8a4f090004ceaff6f14"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_does_not_reexport_imports/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"blockHeight"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "4c1d8e21652958462a14c3f38fd5c3ff0f2392b5ad5b792f82b49f5aab5c30f3"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_does_not_reexport_imports/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"leaf"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "84110996fca9ae68fc20113fde48de99ec2ed5e3705503dc0a47f65c79983c0e"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::duplicate_path_namespace_import_error/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"ns"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "3ec4f0045f98b8aa279b7ee0683996b9872210c95c8e609b210e8ec6d1ab540b"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "7a3c212ccec8e83d4186c111c8499e76f7bac007d77f72756b0ff9130c2448e5"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "9f55b7fd6686de2f16efac1ed3ceeace157e1268deb6392fdaa569d656627cc7"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/3"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"TypeAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ba6c7cdb661b5bcd5b747c139fef8695e345ebb0c7edc649ddbd756c73858c5b"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_exports_all_local_definition_kinds/1"
+view = "module-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "100a9a0e0be8e12a14ee8def38310f76a3d755326597268135e0b9ed5e5e5b43"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"helper.star","reason":"return-mismatch"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "7f2fb98d570a83f24cd350cacf43bdf00aad6a8bd7faed6db3ee8967f9acf55a"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::module_does_not_export_prelude_items/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"UnknownNamespace":{"module":"main.star","name":"Option"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ead487295c746249f7165e7d32df73b2b790ca6c02b04e57d4f22bd7438312dd"
+
+[[compare.verdict]]
+implementation = "krs-module-checker"
+program = "typecheck::tests::helper_import_error_does_not_panic_importers/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"ns"}},"module":"helper.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "0afc46457d9df04ac2e874d4d8472c39950356482eef05601e4b1687d8006509"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_does_not_export_prelude_items/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"i64"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "6e93c083c5aad47aeba86c1ae746fb90ebe345dc52b4a8a4f090004ceaff6f14"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_does_not_reexport_imports/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"blockHeight"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "4c1d8e21652958462a14c3f38fd5c3ff0f2392b5ad5b792f82b49f5aab5c30f3"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_does_not_reexport_imports/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"UnknownImportName":{"name":"leaf"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "84110996fca9ae68fc20113fde48de99ec2ed5e3705503dc0a47f65c79983c0e"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::duplicate_path_namespace_import_error/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"ns"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "3ec4f0045f98b8aa279b7ee0683996b9872210c95c8e609b210e8ec6d1ab540b"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "7a3c212ccec8e83d4186c111c8499e76f7bac007d77f72756b0ff9130c2448e5"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "9f55b7fd6686de2f16efac1ed3ceeace157e1268deb6392fdaa569d656627cc7"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/3"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"TypeAlreadyDefined":{"name":"Color"}},"module":"main.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ba6c7cdb661b5bcd5b747c139fef8695e345ebb0c7edc649ddbd756c73858c5b"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_exports_all_local_definition_kinds/1"
+view = "module-diagnostic"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "100a9a0e0be8e12a14ee8def38310f76a3d755326597268135e0b9ed5e5e5b43"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Body":{"module":"helper.star","reason":"return-mismatch"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "7f2fb98d570a83f24cd350cacf43bdf00aad6a8bd7faed6db3ee8967f9acf55a"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::module_does_not_export_prelude_items/2"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"UnknownNamespace":{"module":"main.star","name":"Option"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "ead487295c746249f7165e7d32df73b2b790ca6c02b04e57d4f22bd7438312dd"
+
+[[compare.verdict]]
+implementation = "native-module-checker"
+program = "typecheck::tests::helper_import_error_does_not_panic_importers/1"
+view = "module-diagnostic"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostics","compared":["diagnostics"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace"],"outside":"implementation","path":"diagnostics[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Import":{"issue":{"NamespaceAlreadyDefined":{"name":"ns"}},"module":"helper.star"}},"offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "0afc46457d9df04ac2e874d4d8472c39950356482eef05601e4b1687d8006509"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_does_not_export_prelude_items/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_does_not_reexport_imports/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_does_not_reexport_imports/2"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::duplicate_path_namespace_import_error/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/2"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::named_enum_import_and_namespace_import_collision/3"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_exports_all_local_definition_kinds/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::module_does_not_export_prelude_items/2"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+[[compare.check]]
+check = "structured-module-diagnostics"
+program = "typecheck::tests::helper_import_error_does_not_panic_importers/1"
+verdict = "holds"
+classes = [["krs-module-checker", "native-module-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-module-checker"
+view = "module-diagnostic"
+required = false
+compared = 11
+agreeing = 1
+
+[[compare.view]]
+implementation = "native-module-checker"
+view = "module-diagnostic"
+required = false
+compared = 11
+agreeing = 1

@@ -26,6 +26,9 @@ pub enum DeclId {
     /// Private helpers can shadow earlier helpers in the same UTXO.
     #[k::syntax("#utxoHelperDeclaration({owner}, {index})")]
     UtxoHelper { owner: DeclarationId, index: Int },
+    /// Different implemented ABIs may declare methods with the same source name.
+    #[k::syntax("#utxoAbiMethodDeclaration({owner}, {abi}, {name})")]
+    UtxoAbiMethod { owner: DeclarationId, abi: DeclarationId, name: string::String },
     /// Tests have module-local ordinal identities. The optional description is display text.
     #[k::syntax("#embeddedTest({module}, {index})")]
     EmbeddedTest { module: string::String, index: Int },
@@ -41,6 +44,8 @@ pub enum DeclKind {
     Utxo(),
     #[k::syntax("#declAbi")]
     Abi(),
+    #[k::syntax("#declEnum")]
+    Enum(),
     #[k::syntax("#declToken")]
     Token(),
     #[k::syntax("#declTokenMint")]

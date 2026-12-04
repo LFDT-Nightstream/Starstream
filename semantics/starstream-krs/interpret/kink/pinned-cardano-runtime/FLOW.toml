@@ -1,0 +1,23 @@
+[spec]
+krs = { package = "starstream-krs", definition = "typed-runtime" }
+
+[corpus]
+root = ".."
+
+[[program]]
+cases = "generated/cases/blockheight.toml"
+
+[[program]]
+cases = "generated/cases/runtime-cardano-context.toml"
+
+[[projection]]
+name = "execution"
+kind = "end"
+compare = ["observations", "outcome"]
+
+[[implementation]]
+name = "pinned-native-cardano-runtime"
+command = ["bun", "native.ts"]
+given = "inputs"
+omits = ["guest", "driver"]
+views = [{ projection = "execution", required = true }]

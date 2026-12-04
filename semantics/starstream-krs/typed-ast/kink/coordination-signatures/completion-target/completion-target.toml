@@ -1,0 +1,262 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_signature_reference = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+
+[observer]
+native_executable_sha256 = "3168e3fbe3c9301aec594452b9fca5736c905ca7b6d4e598b9f028998fd47bc6"
+native_source_sha256 = "5079e7517a1ecff9f39876baa074d7e64b48aeae8d5c8635cb95ef52f6cf19d7"
+native_build_log_sha256 = "b902fef09aeac3661a595f2f46713a34b6c3ed3d70c9a8b0a41f41425f979513"
+verified_native_source_entries = 525
+native_archive_lock_sha256 = "c8a3634c4cd03a9a3c85d37c41540d147253fd77a6216a99701e43e843473f70"
+runtime_common_blob = "9b23b2346e0e7d57c501dd54751a62446d72b2a2"
+runtime_source_tree = "29f6ea47bd07023fc371ee5a93bf1242f2dc06b8"
+native_observation_sha256 = "193479b429dad414ae47a2fbf0994bda7bcabf2a3f15583747a78f38d13884d9"
+
+[comparison]
+flow_sha256 = "c85f3cdb3bafcccbeca4b921a2155d07c0882757fe0907f25c2dcf6e29fdc458"
+lock_sha256 = "bff005007484fac3713eeb97c4ada36c24486412c062e3ec94c5fee72b55f237"
+locked_report_sha256 = "1aeadcf6805048f4307420acc5ee2e242fc07db8ac88680d3bc1874efc295154"
+k_rust_report_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+kink_build_sha256 = "d01699e27862905fca42687dc992553dbc3c915fa4080a7e61fea5341d0c2f53"
+peer_checks = 11
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "completion-target-script-values-agree"
+subjects = ["completion-target-checked-script-values","completion-target-native-script-values"]
+
+[signature_scope]
+scripts = 12
+parameters = 19
+results = 5
+parameters_containing_handles = 9
+results_containing_handles = 1
+compared = ["Selected export names", "Ordered parameter names, shapes and result carriers", "Record field order and recursive UTXO and token handle classification", "Distinct Option, Result and user Variant carriers"]
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/add.star"
+sha256 = "1d0858625f0d19ea9c6c90143d870a04625ab25484472094a976fc8b7021c6c3"
+
+[[program]]
+id = "add"
+exports = ["add"]
+request_sha256 = "3962f53b594aafdcdaddc29e574de8b9ef7b155442c70784d8f307aa4f12f410"
+equal_projection_sha256 = "4c466005e26428dedf7dc5514acd51bf33c1b05ad36ea5ba1b4ad88e6f51bbd4"
+parameters = 2
+results = 1
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/let_else.star"
+sha256 = "0fa6744416792e6d78eadc234260938f017b98f9a340fc3d848257872effbfe1"
+
+[[program]]
+id = "let_else"
+exports = ["unwrap-or-zero"]
+request_sha256 = "ac2444c342d827549521221c21a38b87b5760b18b8dab551404d018fc9611c22"
+equal_projection_sha256 = "c61f752cf0f91df96f68d20f6831fa19c40a6b253545d3525416bfec9acb9704"
+parameters = 1
+results = 1
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/option_result.star"
+sha256 = "c92f404dddbb19c154b1b84e7c2c4adb8c051a5147748abea4ab0dc4150c5b21"
+
+[[program]]
+id = "option_result"
+exports = ["run"]
+request_sha256 = "03d200843c1c522477b9c7500285a81c07c914dfe0e904fd92e73eac447db176"
+equal_projection_sha256 = "a7f2822f21d0ac93b15211c5d2541709409b3f245bb6971e925bd11c8d16a3a7"
+parameters = 2
+results = 0
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/struct_param.star"
+sha256 = "672815d7b24200d63bea1e95cb9f812d8f3ba4a408fe580c31dac75947f8402a"
+
+[[program]]
+id = "struct_param"
+exports = ["total-value"]
+request_sha256 = "f70e9d6fc00cdf4c95aaaf9dbd6a6e10d77fac349e085c8676096db1db747da5"
+equal_projection_sha256 = "3ff485b1e0329f7fbe4b937fa6d35300c2f1b59a1648df2ac72b7fb8f2872f9d"
+parameters = 1
+results = 1
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/utxo_types.star"
+sha256 = "ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1"
+
+[[program]]
+id = "utxo_types"
+exports = ["script-accepts-utxos"]
+request_sha256 = "1ff6bb47f15200ea1c0ca584151ee33798970e07df1063e06b85c2342205bd81"
+equal_projection_sha256 = "eb31ca6b110ff3ae135e469c3f96a5b32492f9bafe71eb363caa14ef3cb1ee4c"
+parameters = 2
+results = 0
+parameters_containing_handles = 2
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/if_abi.star"
+sha256 = "ad34b5973d418f2bb75ee07cc123c8e9f12ea372ef3e5039ca9305f356290fde"
+
+[[program]]
+id = "if_abi"
+exports = ["maybe-hello"]
+request_sha256 = "aeec10675756de5c3eafd2c43ee329cd7185b7b3c2ff7cf6d3658fbbf8c40adb"
+equal_projection_sha256 = "2c9f6d16a6be99cdfbc271ee66ecaa8947a429228e5d14240c5d8ec5c0dadd06"
+parameters = 1
+results = 1
+parameters_containing_handles = 1
+results_containing_handles = 0
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+
+[[program]]
+id = "token_attach"
+exports = ["attach-any","move-token"]
+request_sha256 = "c9840c16733a225866f7a89b43027c048e225450a8e6cd89ba3c54a0b1fabd20"
+equal_projection_sha256 = "8ece97e7134011ac9c2dd4af4543634d4464847260ea50d4eaac75295e51c179"
+parameters = 4
+results = 0
+parameters_containing_handles = 4
+results_containing_handles = 0
+
+[[fixture]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/fixtures/nested_handles.star"
+sha256 = "017a9ac5e366df090bfc4e7401f30c78be0bd4f21f98c7ef52a782f9444f1956"
+
+[[program]]
+id = "nested_handles"
+exports = ["run"]
+request_sha256 = "fb6bf231e51ac6c42fc54f7a4c2720df4b31529327f97c5a6de69c90025f5cf0"
+equal_projection_sha256 = "6a85fb4f723fb753094b5ca6bf9e62a7036cd7cb6c2b0acf0235c6ced6194136"
+parameters = 2
+results = 0
+parameters_containing_handles = 2
+results_containing_handles = 0
+
+[[fixture]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/fixtures/utxo_result.star"
+sha256 = "d887bcebf8df0157f3aad80290074e2eef02cdfdb539c65635e242173580385b"
+
+[[program]]
+id = "utxo_result"
+exports = ["open"]
+request_sha256 = "d6c681f80f2d3dc9515551daa3aec4ea2df9449a94d85017070645b7526f5f66"
+equal_projection_sha256 = "552c35b2d65a76bd126aee82c581900693832e42d0524d9530ffd978b8435962"
+parameters = 0
+results = 1
+parameters_containing_handles = 0
+results_containing_handles = 1
+
+[[fixture]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/option_identity.star"
+sha256 = "6b307be3f13762e2955a0c59daac5e388a6c461f47dea863a8a4fe2d2796eaa8"
+
+[[program]]
+id = "option_identity"
+exports = ["compare-types"]
+request_sha256 = "a5665b94c2df40b1e738610af84aefc05f0dd90caab1b735093cdf3283e17435"
+equal_projection_sha256 = "478862ee1e05d49dd76cb881dfe8a3cacd1554985273c1405d905bed71f398f1"
+parameters = 2
+results = 0
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[fixture]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/result_identity.star"
+sha256 = "d8d0183bfb5eebe71127e302288f687700ae0d9d5ce66a33383686dfca1ab5c2"
+
+[[program]]
+id = "result_identity"
+exports = ["compare-types"]
+request_sha256 = "a43f717a23aa0881e0111665907da45738ace9e90a93f7c5b5bdfb3addd909e9"
+equal_projection_sha256 = "518e537298fd5c94d581db780673323ee6be578326be05548b291d19305b8ec0"
+parameters = 2
+results = 0
+parameters_containing_handles = 0
+results_containing_handles = 0
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/native.rs"
+sha256 = "5079e7517a1ecff9f39876baa074d7e64b48aeae8d5c8635cb95ef52f6cf19d7"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/observe.ts"
+sha256 = "204b41fa92c04d2bb856e764d3b84057dcd346f921c39e5f5e66e6eadd4bfa13"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/fixture.ts"
+sha256 = "a07252cc6289730b3953167486cc83a2d8f527e0a0718db5acaa9c968422c58f"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/classification.ts"
+sha256 = "660a862f9722cd7b851f2f7ef64a65d1f874341b82862b0c45b0496b12911b23"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/completion-target/observe.ts"
+sha256 = "ed8e9c64a55ce9b6c016d9695a09b1d4488e3cbd2f25fa98caba9e467e67db99"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/completion-target/provenance.ts"
+sha256 = "b44ac0595518150e398493772d9e5984ea8def263ccab18a0680af0d567ba773"
+
+[[observer_source]]
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/completion-target/build-native.ts"
+sha256 = "2fbac527867112f879ac1d6f7ab36978232e3862f00b2f52a5fb1b6d47b3a335"
+
+[native_compound_result_controls]
+scope = "Separate source-admission and native component-lowering probes outside the eleven signature pairs. The historical KRS result-tag witnesses retain their original context."
+native_observations_sha256 = "86459bfb64c0045608c54cc5d890556d41bbab66c2f6f6033c773719ee7f08c2"
+component_abi_blob = "85f7583687e72442a6ee174ffb94b6340874219b"
+
+[[native_compound_result_controls.case]]
+id = "builtin_option_to_variant"
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/builtin_option_to_variant.star"
+source_sha256 = "31810288eb458b6cec5bb685db1c7f3869eb2513d9308af1db1c5e1c3bfc45bd"
+source_outcome = "accepted"
+native_exit = 101
+lowering_site = "starstream-to-wasm/src/component_abi.rs:300"
+result_representation = "Variant"
+native_message = "not yet implemented"
+
+[[native_compound_result_controls.case]]
+id = "variant_to_builtin_option"
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/variant_to_builtin_option.star"
+source_sha256 = "b69f067924075e26bead9d4ff2923d8e419acb97da3f59cae33a5b7b925cc54c"
+source_outcome = "accepted"
+native_exit = 101
+lowering_site = "starstream-to-wasm/src/component_abi.rs:301"
+result_representation = "Option"
+native_message = "not yet implemented"
+
+[[native_compound_result_controls.case]]
+id = "builtin_option_to_builtin_option"
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/builtin_option_to_builtin_option.star"
+source_sha256 = "cd257e9af0cd08ba90188c545fd4fb316735c7c70b9fc6b0af82879f16b81ae3"
+source_outcome = "accepted"
+native_exit = 101
+lowering_site = "starstream-to-wasm/src/component_abi.rs:301"
+result_representation = "Option"
+native_message = "not yet implemented"
+
+[[native_compound_result_controls.case]]
+id = "variant_to_variant"
+path = "semantics/starstream-krs/typed-ast/kink/coordination-signatures/controls/variant_to_variant.star"
+source_sha256 = "8a95c96f67adee59a7a821af2e8a49fc9970c9d1a451b19bd55d3cc1a9ba3c51"
+source_outcome = "accepted"
+native_exit = 101
+lowering_site = "starstream-to-wasm/src/component_abi.rs:300"
+result_representation = "Variant"
+native_message = "not yet implemented"

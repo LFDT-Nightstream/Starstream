@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "mixed-complete"
+file = "mixed/fixtures/result-mixed-projected-tuple-and-record.star"
+
+[[program]]
+id = "mixed-missing-rest"
+file = "mixed/fixtures/result-mixed-projected-tuple-and-record-missing.star"
+
+[[program]]
+id = "mixed-duplicate-tuple"
+file = "mixed/fixtures/result-mixed-projected-tuple-and-record-duplicate.star"
+
+[[program]]
+id = "deep-complete"
+file = "deep/fixtures/option-payload-record.star"
+
+[[program]]
+id = "deep-foreign-record"
+file = "deep/fixtures/option-payload-foreign-record.star"
+
+[[program]]
+id = "deep-shadowed-some"
+file = "producer-hill-climb/fixtures/deep-shadowed-some.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "producer-pattern-checking"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["producer-pattern-checking"]

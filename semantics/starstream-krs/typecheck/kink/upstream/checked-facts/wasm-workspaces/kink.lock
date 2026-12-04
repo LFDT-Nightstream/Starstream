@@ -1,0 +1,210 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/cross_contract"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\",\"other.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"helper\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"other.star\",\"name\":\"helper\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"run\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"main.star\",\"name\":\"run\"},\"type\":\"i64\"}}]},\"description\":null,\"kind\":\"test\",\"ordinal\":0}],\"id\":\"main.star\"},{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"9\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"helper\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"other.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cce5702a5425a2765336df604066904f7b170efb3f788dc883eac0132e64c10d"
+
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/entry_imports_helper"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"add\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/math.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"},{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"40\"}],\"kind\":\"call\",\"name\":\"add\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/math.star\",\"name\":\"add\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57e2d85698b8d0b7cfa1cce66dfd13ea38bb0ea7ce2e8356e2c856498eb8ce9f"
+
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/helper_codegen_error"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"},\"statements\":[]},\"name\":\"one\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"wide\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"},{\"name\":\"c\",\"type\":\"i64\"},{\"name\":\"d\",\"type\":\"i64\"},{\"name\":\"e\",\"type\":\"i64\"},{\"name\":\"f\",\"type\":\"i64\"},{\"name\":\"g\",\"type\":\"i64\"},{\"name\":\"h\",\"type\":\"i64\"},{\"name\":\"i\",\"type\":\"i64\"},{\"name\":\"j\",\"type\":\"i64\"},{\"name\":\"k\",\"type\":\"i64\"},{\"name\":\"l\",\"type\":\"i64\"},{\"name\":\"m\",\"type\":\"i64\"},{\"name\":\"n\",\"type\":\"i64\"},{\"name\":\"o\",\"type\":\"i64\"},{\"name\":\"p\",\"type\":\"i64\"},{\"name\":\"q\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/wide.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"one\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/wide.star\",\"name\":\"one\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e694d9dc6b9e323fb3092007a1f6e26025942ee9bf5134a8cbf3e52e6ae32489"
+
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/helper_script_exported"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"7\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"helper_script\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"helpers/extra.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"helper_script\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"helpers/extra.star\",\"name\":\"helper_script\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be5a448e8188e726e27e24786a3af431bb95f45383ccec49684c0184b6334117"
+
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/importer_relative"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"sub/nested.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"add\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/math.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"},{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}],\"kind\":\"call\",\"name\":\"add\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/math.star\",\"name\":\"add\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"sub/nested.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "293da92d253cc3be1648e64bdefd4b7a9415dc3c89ff503bbd3aec8bc854c5a9"
+
+[[compare.verdict]]
+implementation = "pinned-native-workspace-bodies"
+program = "multifile/public_utxo"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"constructors\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"abis\":[],\"kind\":\"yield\"}]},\"name\":\"new\",\"parameters\":[]}],\"fields\":[],\"kind\":\"utxo\",\"name\":\"Counter\",\"publicMethods\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"42\"},\"statements\":[]},\"name\":\"value\",\"parameters\":[],\"result\":\"i64\"}]}],\"id\":\"counter.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"public-method\",\"receiver\":{\"arguments\":[],\"kind\":\"construct\",\"target\":{\"module\":\"counter.star\",\"name\":\"new\",\"owner\":\"Counter\"},\"type\":{\"utxo\":\"Counter\"}},\"target\":{\"module\":\"counter.star\",\"name\":\"value\",\"owner\":\"Counter\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"arguments\":[],\"kind\":\"call\",\"name\":\"run\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"main.star\",\"name\":\"run\"},\"type\":\"i64\"}],\"event\":{\"abi\":\"Observations\",\"module\":\"main.star\",\"name\":\"Value\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"description\":\"Call a public method on an imported UTXO\",\"kind\":\"test\",\"ordinal\":0}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5e36f54f64f994f8795fedff7f04effb0d9664928a315c570c7b686801d4c976"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/cross_contract"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\",\"other.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"helper\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"other.star\",\"name\":\"helper\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"run\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"main.star\",\"name\":\"run\"},\"type\":\"i64\"}}]},\"description\":null,\"kind\":\"test\",\"ordinal\":0}],\"id\":\"main.star\"},{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"9\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"helper\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"other.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cce5702a5425a2765336df604066904f7b170efb3f788dc883eac0132e64c10d"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/entry_imports_helper"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"add\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/math.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"},{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"40\"}],\"kind\":\"call\",\"name\":\"add\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/math.star\",\"name\":\"add\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57e2d85698b8d0b7cfa1cce66dfd13ea38bb0ea7ce2e8356e2c856498eb8ce9f"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/helper_codegen_error"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"},\"statements\":[]},\"name\":\"one\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"wide\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"},{\"name\":\"c\",\"type\":\"i64\"},{\"name\":\"d\",\"type\":\"i64\"},{\"name\":\"e\",\"type\":\"i64\"},{\"name\":\"f\",\"type\":\"i64\"},{\"name\":\"g\",\"type\":\"i64\"},{\"name\":\"h\",\"type\":\"i64\"},{\"name\":\"i\",\"type\":\"i64\"},{\"name\":\"j\",\"type\":\"i64\"},{\"name\":\"k\",\"type\":\"i64\"},{\"name\":\"l\",\"type\":\"i64\"},{\"name\":\"m\",\"type\":\"i64\"},{\"name\":\"n\",\"type\":\"i64\"},{\"name\":\"o\",\"type\":\"i64\"},{\"name\":\"p\",\"type\":\"i64\"},{\"name\":\"q\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/wide.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"one\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/wide.star\",\"name\":\"one\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e694d9dc6b9e323fb3092007a1f6e26025942ee9bf5134a8cbf3e52e6ae32489"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/helper_script_exported"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"7\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"helper_script\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"helpers/extra.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"helper_script\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"helpers/extra.star\",\"name\":\"helper_script\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be5a448e8188e726e27e24786a3af431bb95f45383ccec49684c0184b6334117"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/importer_relative"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"sub/nested.star\"],\"modules\":[{\"bodies\":[{\"body\":{\"result\":{\"kind\":\"binary\",\"left\":{\"kind\":\"parameter\",\"name\":\"a\",\"type\":\"i64\"},\"operandType\":\"i64\",\"operator\":\"+\",\"right\":{\"kind\":\"parameter\",\"name\":\"b\",\"type\":\"i64\"},\"type\":\"i64\"},\"statements\":[]},\"name\":\"add\",\"parameters\":[{\"name\":\"a\",\"type\":\"i64\"},{\"name\":\"b\",\"type\":\"i64\"}],\"result\":\"i64\"}],\"id\":\"helpers/math.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"1\"},{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"2\"}],\"kind\":\"call\",\"name\":\"add\",\"target\":{\"kind\":\"Helper\",\"module\":\"helpers/math.star\",\"name\":\"add\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"}],\"id\":\"sub/nested.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "293da92d253cc3be1648e64bdefd4b7a9415dc3c89ff503bbd3aec8bc854c5a9"
+
+[[compare.verdict]]
+implementation = "krs-workspace-bodies"
+program = "multifile/public_utxo"
+view = "checked-workspace-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"entries\":[\"main.star\"],\"modules\":[{\"bodies\":[{\"constructors\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"abis\":[],\"kind\":\"yield\"}]},\"name\":\"new\",\"parameters\":[]}],\"fields\":[],\"kind\":\"utxo\",\"name\":\"Counter\",\"publicMethods\":[{\"body\":{\"result\":{\"kind\":\"integer\",\"type\":\"i64\",\"value\":\"42\"},\"statements\":[]},\"name\":\"value\",\"parameters\":[],\"result\":\"i64\"}]}],\"id\":\"counter.star\"},{\"bodies\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"public-method\",\"receiver\":{\"arguments\":[],\"kind\":\"construct\",\"target\":{\"module\":\"counter.star\",\"name\":\"new\",\"owner\":\"Counter\"},\"type\":{\"utxo\":\"Counter\"}},\"target\":{\"module\":\"counter.star\",\"name\":\"value\",\"owner\":\"Counter\"},\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"run\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[{\"arguments\":[],\"kind\":\"call\",\"name\":\"run\",\"target\":{\"kind\":\"Coordinator\",\"module\":\"main.star\",\"name\":\"run\"},\"type\":\"i64\"}],\"event\":{\"abi\":\"Observations\",\"module\":\"main.star\",\"name\":\"Value\"},\"kind\":\"emit\",\"type\":\"unit\"}}]},\"description\":\"Call a public method on an imported UTXO\",\"kind\":\"test\",\"ordinal\":0}],\"id\":\"main.star\"}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5e36f54f64f994f8795fedff7f04effb0d9664928a315c570c7b686801d4c976"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/cross_contract"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/entry_imports_helper"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/helper_codegen_error"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/helper_script_exported"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/importer_relative"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+[[compare.check]]
+check = "original-workspace-checked-bodies-agree"
+program = "multifile/public_utxo"
+verdict = "holds"
+classes = [["pinned-native-workspace-bodies", "krs-workspace-bodies"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-workspace-bodies"
+view = "checked-workspace-bodies"
+required = false
+compared = 6
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-workspace-bodies"
+view = "checked-workspace-bodies"
+required = false
+compared = 6
+agreeing = 0

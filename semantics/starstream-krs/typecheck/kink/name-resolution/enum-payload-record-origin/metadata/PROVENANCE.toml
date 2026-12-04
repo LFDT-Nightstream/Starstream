@@ -1,0 +1,39 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source_sha256 = "83c62138c826edc93bf6c4858b27794f3610069f75e1b69b927e61d41906e810"
+lock_sha256 = "9ade4ad575f82fd127a7686abd95c2718fb6160c08e9d5035c27f38ad81653bc"
+
+[isolated_structural_layout_control]
+result_sha256 = "c95921291d9454e589f196bdc43edeabcfbbd157ebf368580408a0ea41009f74"
+scope = "The two solved declarations have different payload record origins and equal structural layouts."
+
+[locked_patterns]
+run = "ae59e0cc-0d16-40de-84b4-8e942778c341"
+report_sha256 = "e58404f7c534a088bf62898996f30dc456eb443cf23848eece535399476db38e"
+held_claims = 2
+
+[locked_mutations]
+run = "49c780dd-f3eb-4285-b058-697848b58aee"
+report_sha256 = "ad9ad4a74d8a62ad4bc528c916721a69f98fcce20e086da1ca4199d6236a0ac6"
+killed = 2
+
+[[locked_regression]]
+run = "9afb2e22-378f-4f79-8f6e-e8b0bdc869c9"
+report_sha256 = "9541c5e5585d157c39dfeebf466ddf9036eeff43299e57c00292ca8bb8ad1fe2"
+held_checks = 26
+
+[[locked_regression]]
+run = "ad4111a6-f4b9-49f7-bd2c-4ce0c22ea670"
+report_sha256 = "ed243c1c5d34152e5f56aa4608afe9a15f09a40dc215f18be0a535ebf31b6983"
+held_checks = 11
+
+[[locked_regression]]
+run = "2743d8d6-044a-4cb6-b730-c06373f85641"
+report_sha256 = "906a7f0f096695058854470f73e5fd65a03826175a215233df680664339786ff"
+held_checks = 6
+
+[expanded_joined_patterns]
+run = "ccf47254-c0b6-43ad-9a2d-7cf3915375ae"
+report_sha256 = "30e4eb1289caddd0e1dd915c5354acd0d024896ce9d9d97643a72eb25fb7984c"
+nested_member_source_sha256 = "2c5a07f04e1e3c6f6a8a9fbd10c66ce7e4673bf94d8f53d5992d39978f7d4729"
+held_claims = 4

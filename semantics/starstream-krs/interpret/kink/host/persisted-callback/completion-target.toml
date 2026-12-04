@@ -1,0 +1,34 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+source_sha256 = "a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046"
+
+[observer]
+harness_path = "starstream-runtime/tests/common/mod.rs"
+harness_sha256 = "eec2d01c24ff9771656cc17b5c85a100fcff0b51b3ec60d05ba6867432c31325"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+
+[effect_frames]
+programs = ["cases/run.toml", "cases/run-then-control.toml"]
+historical_native = 1
+completion_native = 0
+checked_guest = 0
+storage_reentry_after_trap = "refused-before-entry"
+
+[comparison]
+check = "callback-after-restored-resource-write"
+peer_checks = 5
+observer_failures = 0
+lock_sha256 = "8874e759876479c97e4e875fe4d67f48e769e0caaa33d95e8e59ec7e4a08803a"
+historical_lock_sha256 = "8f492eabb5a702d714b3e8392a3fba6da18e1c5f487df2cca42d936c48175a53"
+flow_sha256 = "fb7a9f7c90a1a69e139f5594dcef1c55e9dfa1bff4eb543a16c6d4d722025e67"
+lock_status = "unchanged"
+report_sha256 = "009d562c7f7f5fcbf1e529903141f5267bc141c5e6ebf372da8e1306dad2b9b6"
+joined_report_sha256 = "c0efbcda7c1ac510ed65a9fdd1f7a54ab813984396e8cf4d28383f14140ebdde"
+
+[native_replay]
+observer_sha256 = "334c3f2f4981021d48acb77368a249fa172c69b326025a934402af676ba43045"
+native_response_sha256 = "3c318f81d50fd4a0586a450ee957a2afbdf046ce5d47890e5a578ed9ab4bf4fa"
+historical_response_sha256 = "4a8798ae62311a18bd34c1fa3a1596f072b9e4070d063b512b3a8aa2001dc6ff"
+verified_scoped_dependencies = 280

@@ -1,0 +1,460 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "patchSha256": "8d62ec05527a0e2d6c9e1127867e6b263679d043f2ee35c0d8cd3761b74c08c6",
+  "cases": [
+    {
+      "name": "match-scalar-head",
+      "sourceSha256": "cd98b9cf9d392fad8943b496ef8c3a345ae9298b47104194ac894442724ed3c1",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "match-scalar-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "match-scalar-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "match-trap-head",
+      "sourceSha256": "3ab1ecc9ddc54c0f03361786452c14b1fa23bf8afc0789dcbe2dcd1975ce6d31",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "match-trap-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "match-trap-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "match-partial-trap-head",
+      "sourceSha256": "97231a167c9d48587c206a9d1db5b4700b6f8e725bc32e4c889752ef2704cecb",
+      "expected": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "match-partial-trap-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "non-exhaustive-match",
+      "diagnostics": [
+        {
+          "module": "match-partial-trap-head.star",
+          "code": "E0027",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "match-intrinsic-head-error",
+      "sourceSha256": "98686c1568fd1e02b0a6ac5f2a922dad4f544156034a8039167aa270abed6baf",
+      "expected": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "match-intrinsic-head-error.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "unbound-name",
+      "diagnostics": [
+        {
+          "module": "match-intrinsic-head-error.star",
+          "code": "E0001",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "block-return-head",
+      "sourceSha256": "bec096d7d06ec2b41c183c73b588efbdc7cf131ef09305c08860625b9c2ba237",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "block-return-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "block-return-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "branch-return-head",
+      "sourceSha256": "ad44a56b54dba2e0cdf7c11113c228070f3a1269cae22162d0a5b1b3db63f4d4",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "branch-return-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "branch-return-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "record-head",
+      "sourceSha256": "8ffc97b7bfb576589fbde14f5a4430179d27b94fc2ca7d69f39bf3069814f3d9",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "record-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "record-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "grouped-field-head",
+      "sourceSha256": "1a247651b41b2c5f619c7b9d5d38125572df54c53b2dc80b4f4e3f4d86d6018e",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "grouped-field-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "grouped-field-head.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "grouped-absent-field-head",
+      "sourceSha256": "61569d07280cd1178fd00dfd1f639c579168176f3cf2f59a7e73a33934a8dd1c",
+      "expected": [
+        {
+          "code": "E0022",
+          "kind": "error",
+          "module": "grouped-absent-field-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "field-access-unknown-field",
+      "diagnostics": [
+        {
+          "module": "grouped-absent-field-head.star",
+          "code": "E0022",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "grouped-name-wrong-arity",
+      "sourceSha256": "c1ede0a8acf1ecd5597fed68c76049b6240af8432bd20a54edae60d6e39e1104",
+      "expected": [
+        {
+          "code": "E0030",
+          "kind": "error",
+          "module": "grouped-name-wrong-arity.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "call-argument-count",
+      "diagnostics": [
+        {
+          "module": "grouped-name-wrong-arity.star",
+          "code": "E0030",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "grouped-name-artifact",
+      "sourceSha256": "f336d63303d33ac72fcf00642f88bcb5ec7039bd777b904a0393036f55e2129d",
+      "expected": [],
+      "stage": "graph",
+      "class": "finished",
+      "outcome": "completed",
+      "diagnostics": [],
+      "admitted": true,
+      "call": {
+        "arguments": [
+          {
+            "Integer": {
+              "ty": "I64",
+              "value": 3
+            }
+          }
+        ],
+        "callee": {
+          "Local": {
+            "declaration": {
+              "Declared": {
+                "kind": "Helper",
+                "module": "grouped-name-artifact.star",
+                "name": "inc"
+              }
+            }
+          }
+        },
+        "origin": "Unlocated",
+        "result": "I64"
+      },
+      "match": true
+    },
+    {
+      "name": "match-partial-ground-head",
+      "sourceSha256": "328ea7871f3edfae76b868bc16db22465b0e978d4a1b25d734feb575071dab6d",
+      "expected": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "match-partial-ground-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "non-exhaustive-match",
+      "diagnostics": [
+        {
+          "module": "match-partial-ground-head.star",
+          "code": "E0027",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "match-redundant-ground-head",
+      "sourceSha256": "02c910d650c6827a51c85261071e0140e8f8940db176770baf1cf6b780ffd115",
+      "expected": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "match-redundant-ground-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "unreachable-pattern",
+      "diagnostics": [
+        {
+          "module": "match-redundant-ground-head.star",
+          "code": "E0028",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "match-partial-width-head",
+      "sourceSha256": "7ca54c3ffdbd471506a04435aa5f69044e2c561a90afe595cc5f72d7375f9735",
+      "expected": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "match-partial-width-head.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "non-exhaustive-match",
+      "diagnostics": [
+        {
+          "module": "match-partial-width-head.star",
+          "code": "E0027",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "ordinary-bool-match-complete",
+      "sourceSha256": "17d7d7e08adcb8457501c4466ffcef4dceb2e5aaecf72c30273f94376b8a6546",
+      "expected": [],
+      "stage": "graph",
+      "class": "finished",
+      "outcome": "completed",
+      "diagnostics": [],
+      "admitted": true,
+      "match": true
+    },
+    {
+      "name": "ordinary-bool-match-incomplete",
+      "sourceSha256": "50cdfe6b2eda15410dbe0050bddd9472a905125f1172127d4e7bc9aa8e42180f",
+      "expected": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "ordinary-bool-match-incomplete.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "non-exhaustive-match",
+      "diagnostics": [
+        {
+          "module": "ordinary-bool-match-incomplete.star",
+          "code": "E0027",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "ordinary-bool-match-intrinsic-before-coverage",
+      "sourceSha256": "25b281ff62d4be7b043cc84634222031579b2d856597b43be5dc1b1557a4329c",
+      "expected": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "ordinary-bool-match-intrinsic-before-coverage.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "unbound-name",
+      "diagnostics": [
+        {
+          "module": "ordinary-bool-match-intrinsic-before-coverage.star",
+          "code": "E0001",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "ordinary-bool-match-redundant",
+      "sourceSha256": "a86a1dff9200e71f97294cb8d20f9bdedc60aa3587835eff2ada1334c677ca6f",
+      "expected": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "ordinary-bool-match-redundant.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "unreachable-pattern",
+      "diagnostics": [
+        {
+          "module": "ordinary-bool-match-redundant.star",
+          "code": "E0028",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    },
+    {
+      "name": "old-callee-width-order",
+      "sourceSha256": "c5b2cd9d839aad84528ce3a2fb2fc8c9f4fbe90b5d60f7126ce7068d18c5510a",
+      "expected": [
+        {
+          "code": "E0029",
+          "kind": "error",
+          "module": "old-callee-width-order.star"
+        }
+      ],
+      "stage": "graph",
+      "class": "refused",
+      "outcome": "rejected",
+      "reason": "not-callable",
+      "diagnostics": [
+        {
+          "module": "old-callee-width-order.star",
+          "code": "E0029",
+          "kind": "error"
+        }
+      ],
+      "admitted": false,
+      "match": true
+    }
+  ]
+}

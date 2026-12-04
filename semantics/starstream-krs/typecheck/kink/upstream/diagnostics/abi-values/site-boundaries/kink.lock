@@ -1,0 +1,126 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:graph"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/aliased-transition.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9f3f2de0ae308163bf250e98132f5da685fa693391e94000f09cdd0100a366f5"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/branch-then-direct.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "c22f94dde2654ddae93a1cd5cf3f576fd61d603127e73103ba5ad3e518299adf"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/direct-then-loop.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "d8580567f5dcf7509475fc105e1d98152c40092bad506930d47a72f71e1f3aaf"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/direct-transition.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "ae6fe5852a8f81f0e51cd7a5d9fc9bfb610eadeca1168ce2afa61e9361e1ce4d"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/fresh-after-branch.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3c0408b9471177dbd12d0d3727bad7dba7a0eabcb8f685c4624f4e6149a8c527"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/same-alias-twice.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "011829121cb42875086ab651116414c8ddf111971a3ae3f581a9963ff9957ead"
+
+[[compare.verdict]]
+implementation = "pinned-native-abi-use"
+program = "generated/unreachable-after-return.toml"
+view = "lexical-abi-use"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"linear-abi-method-use"}'
+outcome = "rejected"
+request_sha256 = "8577608e8ed8afcea034c9af64c780a02af758c3029fba20831dbd1a13984ef9"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-abi-use"
+view = "lexical-abi-use"
+required = true
+compared = 7
+agreeing = 7
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "two-aliases-share-one-narrowed-argument"
+status = "hit"
+witness = "generated/aliased-transition.toml"

@@ -1,0 +1,45 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named-useful-fallback"
+file = "fixtures/named-useful-fallback.star"
+
+[[program]]
+id = "named-missing-boolean"
+file = "fixtures/named-missing-boolean.star"
+
+[[program]]
+id = "positional-equal-integer-spelling"
+file = "fixtures/positional-equal-integer-spelling.star"
+
+[[program]]
+id = "positional-integer-missing"
+file = "fixtures/positional-integer-missing.star"
+
+[[program]]
+id = "positional-integer-range-after-coverage"
+file = "fixtures/positional-integer-range-after-coverage.star"
+
+[[program]]
+id = "named-integer-range-before-covered"
+file = "fixtures/named-integer-range-before-covered.star"
+
+[[program]]
+id = "positional-literal-type-before-redundancy"
+file = "fixtures/positional-literal-type-before-redundancy.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "enum-scalar-match-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["enum-scalar-match-check"]
+

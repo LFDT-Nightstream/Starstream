@@ -1,0 +1,323 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "enum-named-alternate-with-default"
+text = "compile"
+inputs = { entry_path = "enum-named-alternate-with-default.star", source = { "$file" = "fixtures/enum-named-alternate-with-default.star" } }
+
+[[program]]
+id = "enum-named-alternate"
+text = "compile"
+inputs = { entry_path = "enum-named-alternate.star", source = { "$file" = "fixtures/enum-named-alternate.star" } }
+
+[[program]]
+id = "enum-named-matches"
+text = "compile"
+inputs = { entry_path = "enum-named-matches.star", source = { "$file" = "fixtures/enum-named-matches.star" } }
+
+[[program]]
+id = "enum-named-mixed"
+text = "compile"
+inputs = { entry_path = "enum-named-mixed.star", source = { "$file" = "fixtures/enum-named-mixed.star" } }
+
+[[program]]
+id = "enum-positional-alternate-with-default"
+text = "compile"
+inputs = { entry_path = "enum-positional-alternate-with-default.star", source = { "$file" = "fixtures/enum-positional-alternate-with-default.star" } }
+
+[[program]]
+id = "enum-positional-alternate"
+text = "compile"
+inputs = { entry_path = "enum-positional-alternate.star", source = { "$file" = "fixtures/enum-positional-alternate.star" } }
+
+[[program]]
+id = "enum-positional-matches"
+text = "compile"
+inputs = { entry_path = "enum-positional-matches.star", source = { "$file" = "fixtures/enum-positional-matches.star" } }
+
+[[program]]
+id = "enum-positional-mixed"
+text = "compile"
+inputs = { entry_path = "enum-positional-mixed.star", source = { "$file" = "fixtures/enum-positional-mixed.star" } }
+
+[[program]]
+id = "canonical-after-default"
+text = "compile"
+inputs = { entry_path = "canonical-after-default.star", source = { "$file" = "fixtures/canonical-after-default.star" } }
+
+[[program]]
+id = "correlation-complete"
+text = "compile"
+inputs = { entry_path = "correlation-complete.star", source = { "$file" = "fixtures/correlation-complete.star" } }
+
+[[program]]
+id = "correlation-duplicate"
+text = "compile"
+inputs = { entry_path = "correlation-duplicate.star", source = { "$file" = "fixtures/correlation-duplicate.star" } }
+
+[[program]]
+id = "correlation-partial"
+text = "compile"
+inputs = { entry_path = "correlation-partial.star", source = { "$file" = "fixtures/correlation-partial.star" } }
+
+[[program]]
+id = "foreign-after-default"
+text = "compile"
+inputs = { entry_path = "foreign-after-default.star", source = { "$file" = "fixtures/foreign-after-default.star" } }
+
+[[program]]
+id = "named-alternate"
+text = "compile"
+inputs = { entry_path = "named-alternate.star", source = { "$file" = "fixtures/named-alternate.star" } }
+
+[[program]]
+id = "named-canonical"
+text = "compile"
+inputs = { entry_path = "named-canonical.star", source = { "$file" = "fixtures/named-canonical.star" } }
+
+[[program]]
+id = "named-field-before-literal"
+text = "compile"
+inputs = { entry_path = "named-field-before-literal.star", source = { "$file" = "fixtures/named-field-before-literal.star" } }
+
+[[program]]
+id = "named-literal-before-field"
+text = "compile"
+inputs = { entry_path = "named-literal-before-field.star", source = { "$file" = "fixtures/named-literal-before-field.star" } }
+
+[[program]]
+id = "named-shape-before-field"
+text = "compile"
+inputs = { entry_path = "named-shape-before-field.star", source = { "$file" = "fixtures/named-shape-before-field.star" } }
+
+[[program]]
+id = "named-subject-inner"
+text = "compile"
+inputs = { entry_path = "named-subject-inner.star", source = { "$file" = "fixtures/named-subject-inner.star" } }
+
+[[program]]
+id = "named-written-owner-other"
+text = "compile"
+inputs = { entry_path = "named-written-owner-other.star", source = { "$file" = "fixtures/named-written-owner-other.star" } }
+
+[[program]]
+id = "positional-alternate"
+text = "compile"
+inputs = { entry_path = "positional-alternate.star", source = { "$file" = "fixtures/positional-alternate.star" } }
+
+[[program]]
+id = "positional-canonical"
+text = "compile"
+inputs = { entry_path = "positional-canonical.star", source = { "$file" = "fixtures/positional-canonical.star" } }
+
+[[program]]
+id = "positional-field-before-literal"
+text = "compile"
+inputs = { entry_path = "positional-field-before-literal.star", source = { "$file" = "fixtures/positional-field-before-literal.star" } }
+
+[[program]]
+id = "positional-literal-before-field"
+text = "compile"
+inputs = { entry_path = "positional-literal-before-field.star", source = { "$file" = "fixtures/positional-literal-before-field.star" } }
+
+[[program]]
+id = "positional-shape-before-field"
+text = "compile"
+inputs = { entry_path = "positional-shape-before-field.star", source = { "$file" = "fixtures/positional-shape-before-field.star" } }
+
+[[program]]
+id = "subject-inner"
+text = "compile"
+inputs = { entry_path = "subject-inner.star", source = { "$file" = "fixtures/subject-inner.star" } }
+
+[[program]]
+id = "written-owner-other"
+text = "compile"
+inputs = { entry_path = "written-owner-other.star", source = { "$file" = "fixtures/written-owner-other.star" } }
+
+[[program]]
+id = "named-unit-complete"
+text = "compile"
+inputs = { entry_path = "named-unit-complete.star", source = { "$file" = "fixtures/named-unit-complete.star" } }
+
+[[program]]
+id = "named-unit-missing"
+text = "compile"
+inputs = { entry_path = "named-unit-missing.star", source = { "$file" = "fixtures/named-unit-missing.star" } }
+
+[[program]]
+id = "nested-enum-complete"
+text = "compile"
+inputs = { entry_path = "nested-enum-complete.star", source = { "$file" = "fixtures/nested-enum-complete.star" } }
+
+[[program]]
+id = "nested-enum-diagonal"
+text = "compile"
+inputs = { entry_path = "nested-enum-diagonal.star", source = { "$file" = "fixtures/nested-enum-diagonal.star" } }
+
+[[program]]
+id = "nested-enum-redundant"
+text = "compile"
+inputs = { entry_path = "nested-enum-redundant.star", source = { "$file" = "fixtures/nested-enum-redundant.star" } }
+
+[[program]]
+id = "nested-enum-wrong-type"
+text = "compile"
+inputs = { entry_path = "nested-enum-wrong-type.star", source = { "$file" = "fixtures/nested-enum-wrong-type.star" } }
+
+[[program]]
+id = "positional-unit-complete"
+text = "compile"
+inputs = { entry_path = "positional-unit-complete.star", source = { "$file" = "fixtures/positional-unit-complete.star" } }
+
+[[program]]
+id = "positional-unit-missing"
+text = "compile"
+inputs = { entry_path = "positional-unit-missing.star", source = { "$file" = "fixtures/positional-unit-missing.star" } }
+
+[[program]]
+id = "positional-unit-redundant"
+text = "compile"
+inputs = { entry_path = "positional-unit-redundant.star", source = { "$file" = "fixtures/positional-unit-redundant.star" } }
+
+[[program]]
+id = "positional-unit-wrong-type"
+text = "compile"
+inputs = { entry_path = "positional-unit-wrong-type.star", source = { "$file" = "fixtures/positional-unit-wrong-type.star" } }
+
+[[program]]
+id = "tuple-sibling-complete"
+text = "compile"
+inputs = { entry_path = "tuple-sibling-complete.star", source = { "$file" = "fixtures/tuple-sibling-complete.star" } }
+
+[[program]]
+id = "tuple-sibling-diagonal"
+text = "compile"
+inputs = { entry_path = "tuple-sibling-diagonal.star", source = { "$file" = "fixtures/tuple-sibling-diagonal.star" } }
+
+[[program]]
+id = "tuple-sibling-redundant"
+text = "compile"
+inputs = { entry_path = "tuple-sibling-redundant.star", source = { "$file" = "fixtures/tuple-sibling-redundant.star" } }
+
+[[program]]
+id = "tuple-sibling-wrong-arity"
+text = "compile"
+inputs = { entry_path = "tuple-sibling-wrong-arity.star", source = { "$file" = "fixtures/tuple-sibling-wrong-arity.star" } }
+
+[[program]]
+id = "nested-owner-actual"
+text = "compile"
+inputs = { entry_path = "nested-owner-actual.star", source = { "$file" = "fixtures/nested-owner-actual.star" } }
+
+[[program]]
+id = "nested-owner-written"
+text = "compile"
+inputs = { entry_path = "nested-owner-written.star", source = { "$file" = "fixtures/nested-owner-written.star" } }
+
+[[program]]
+id = "tuple-depth-two-complete"
+text = "compile"
+inputs = { entry_path = "tuple-depth-two-complete.star", source = { "$file" = "fixtures/tuple-depth-two-complete.star" } }
+
+[[program]]
+id = "tuple-depth-two-diagonal"
+text = "compile"
+inputs = { entry_path = "tuple-depth-two-diagonal.star", source = { "$file" = "fixtures/tuple-depth-two-diagonal.star" } }
+
+[[program]]
+id = "named-reordered-complete"
+text = "compile"
+inputs = { entry_path = "named-reordered-complete.star", source = { "$file" = "fixtures/named-reordered-complete.star" } }
+
+[[program]]
+id = "named-reordered-diagonal"
+text = "compile"
+inputs = { entry_path = "named-reordered-diagonal.star", source = { "$file" = "fixtures/named-reordered-diagonal.star" } }
+
+[[program]]
+id = "named-reordered-redundant"
+text = "compile"
+inputs = { entry_path = "named-reordered-redundant.star", source = { "$file" = "fixtures/named-reordered-redundant.star" } }
+
+[[program]]
+id = "option-complete"
+text = "compile"
+inputs = { entry_path = "option-complete.star", source = { "$file" = "fixtures/option-complete.star" } }
+
+[[program]]
+id = "option-diagonal"
+text = "compile"
+inputs = { entry_path = "option-diagonal.star", source = { "$file" = "fixtures/option-diagonal.star" } }
+
+[[program]]
+id = "result-complete"
+text = "compile"
+inputs = { entry_path = "result-complete.star", source = { "$file" = "fixtures/result-complete.star" } }
+
+[[program]]
+id = "result-diagonal"
+text = "compile"
+inputs = { entry_path = "result-diagonal.star", source = { "$file" = "fixtures/result-diagonal.star" } }
+
+[[program]]
+id = "direct-integer"
+text = "compile"
+inputs = { entry_path = "direct-integer.star", source = { "$file" = "fixtures/direct-integer.star" } }
+
+[[program]]
+id = "projected-integer"
+text = "compile"
+inputs = { entry_path = "projected-integer.star", source = { "$file" = "fixtures/projected-integer.star" } }
+
+[[program]]
+id = "enum-record-child-layouts"
+text = "compile"
+inputs = { entry_path = "enum-record-child-layouts.star", source = { "$file" = "fixtures/enum-record-child-layouts.star" } }
+
+[[program]]
+id = "custom-tag-under-enum-prelude"
+text = "compile"
+inputs = { entry_path = "custom-tag-under-enum-prelude.star", source = { "$file" = "fixtures/custom-tag-under-enum-prelude.star" } }
+
+[[program]]
+id = "nested-option-tag-complete"
+text = "compile"
+inputs = { entry_path = "nested-option-tag-complete.star", source = { "$file" = "fixtures/nested-option-tag-complete.star" } }
+
+[[program]]
+id = "nested-option-tag-incomplete"
+text = "compile"
+inputs = { entry_path = "nested-option-tag-incomplete.star", source = { "$file" = "fixtures/nested-option-tag-incomplete.star" } }
+
+[[program]]
+id = "nested-option-tag-redundant"
+text = "compile"
+inputs = { entry_path = "nested-option-tag-redundant.star", source = { "$file" = "fixtures/nested-option-tag-redundant.star" } }
+
+[[projection]]
+name = "enum-payload-record-origin-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-payload-record-origin"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-payload-record-origin-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-native-enum-payload-record-origin"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "enum-payload-record-origin-diagnostics", required = false }]
+
+[[check]]
+name = "enum-payload-record-origin-diagnostics-agree"
+projection = "enum-payload-record-origin-diagnostics"
+subjects = ["krs-enum-payload-record-origin", "frozen-native-enum-payload-record-origin"]

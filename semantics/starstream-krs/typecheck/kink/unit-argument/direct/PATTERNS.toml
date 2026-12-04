@@ -1,0 +1,19 @@
+[[pattern]]
+id = "unit-formal-publishes-its-argument-slot"
+programs = ["unit-argument", "public-unit-argument"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("keep", _:List, # checkedUnitType,
+    # typedTail(# typedValueArgument(0, unitType)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "unit-formal-rejects-incompatible-result"
+programs = ["unit-argument-wrong-result"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

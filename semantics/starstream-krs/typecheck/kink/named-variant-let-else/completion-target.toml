@@ -1,0 +1,34 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "starstream-compiler/src/typecheck/tests.rs"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+implementation = "native-starstream-typechecker"
+view = "diagnostic-family"
+agreeing = 19
+lock_status = "unchanged"
+lock_sha256 = "295ebf84819dbe900e324f9ece269d4bfd2355238bf9df38c1dab47e998c9347"
+joined_report_sha256 = "aedc035bbe6669aa8ed3cebc602cd6809b737c8855cb148e6a72adedcf0c62e7"
+
+[[original]]
+selector = "typecheck::tests::let_else_pattern"
+source_sha256 = "318a697700a3d47b96bbd4d62a6d1ac3e8bebad12f4660e63775c9d8713f5e16"
+observation = "accepted"
+
+[[original]]
+selector = "typecheck::tests::let_else_must_diverge"
+source_sha256 = "479812ec9bc127964b4f9ab2f500a789e3f14a016a63c77b946a2860002b1bf6"
+observation = "E0058"
+
+[[original]]
+selector = "typecheck::tests::let_else_return_does_not_cover_success_path"
+source_sha256 = "94652fed8e2b18c3a21592b60a1016cdfe1a8a6a76b4d297d974a097433573ab"
+observation = "E0010"
+
+[coverage]
+tier = 1
+covered = 551
+obligations = 4189
+report_sha256 = "ba472aa5c694876ca76d5362908dabcc177316c49190a2b3c83576b01bbf3eef"

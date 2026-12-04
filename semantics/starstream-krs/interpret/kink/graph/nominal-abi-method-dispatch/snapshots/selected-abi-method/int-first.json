@@ -1,0 +1,6 @@
+{
+  "end": "final",
+  "cells": {
+    "diagnostic": "{\"resource\":\"Counter\",\"abi\":\"IntStep\",\"method\":\"pulse\",\"value\":107,\"source_sha256\":\"4cf7b087549aa3cc4d33fc7ff0f1685c4af931e6cc323fb9e931b1920fe98e1d\"}"
+  }
+}

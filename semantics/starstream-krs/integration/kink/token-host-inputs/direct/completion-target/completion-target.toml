@@ -1,0 +1,73 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Direct host setup in one component instance. Compare coordinator return and ordered application events."
+
+[native_harness]
+suite = "starstream-runtime/token_attach"
+source = "starstream-runtime/tests/token_attach.rs"
+source_blob = "7ce61fd223fb739ef845378a3efd628ba99b2cd0"
+passed = ["attach_minted_token","move_token"]
+harness_log_sha256 = "67801471c519f9456b9fb665f64de937cd6d8e299db13c8f8ce40dec827f8d31"
+
+[observer]
+verified_native_source_entries = 525
+native_build_log_sha256 = "c6ba062b0b61e24115368b1196de11ee109eb996e81d229a3e4d8849a4b7dda5"
+runtime_common_blob = "9b23b2346e0e7d57c501dd54751a62446d72b2a2"
+observer_sha256 = "188bddf824623462307c6d2301b1a161017fbe3007992b2b5a6e7a703b97ed76"
+source_sha256 = "36184df6d4e525d703597c239efa2856c6c04971341709f6411c6efaadadd4bd"
+launcher_sha256 = "55f4a77978bf560edf591f90799633cb62cfa7ecd1baf88b55bd2108d159ead9"
+
+[comparison]
+flow_sha256 = "fe6809c24020bd2e1af0614fb6d9f2fab4a5fce9a59100bc285a47cf26af03cb"
+lock_sha256 = "740c1ffaa29117074e4984406c3c88de59c312c037a1179aaeef302121b78360"
+locked_report_sha256 = "f6b9930f2c2c13f40098373851e33fad480cb9ef4d9548d2826a6ca7e72490d5"
+k_rust_report_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+peer_checks = 2
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "completion-target-direct-token-host-setup"
+subjects = ["completion-target-native-token-inputs","completion-target-krs-token-inputs"]
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+
+[[program]]
+id = "starstream-runtime/token_attach/move_token#direct-host-setup"
+native_selector = "starstream-runtime/token_attach::move_token"
+native_source_line = 59
+request_sha256 = "104df1af02f9fcfd9334b1d07ae9e409cd9ba6ab99fb0c691f672e2e96963c0f"
+native_observation_sha256 = "777da5db0845c3889a2ed10f487231ecf97a2cda0fb00c6085680721ed278efa"
+
+[[program]]
+id = "starstream-runtime/token_attach/attach_minted_token#direct-host-setup"
+native_selector = "starstream-runtime/token_attach::attach_minted_token"
+native_source_line = 94
+request_sha256 = "e15a9bef280862941778b71ae207ee9f93968da39b57004e1c98ed2c15614b0f"
+native_observation_sha256 = "be1c481eac91513aba0d7d836d16f449a0666914e09fda068e5107a6fc2878f9"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/completion-target/observe.ts"
+sha256 = "57cb8a686a9f40d69c8edf8648e27287ede903d5aca130ea4112f375862be347"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/completion-target/provenance.ts"
+sha256 = "ba6552567aaa9b32c64a030f4e500d619561e290789f10eb8932546ca10c86be"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/completion-target/build-native.ts"
+sha256 = "e8d17c99948b3931106b9d2b13b40f8beaf680393b6ed89490560437099ff2d7"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/observe.ts"
+sha256 = "5c944166ba505e16c5e749c0bd5b29bc99357d608fae7c075f1a400fce294d73"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/native.rs"
+sha256 = "36184df6d4e525d703597c239efa2856c6c04971341709f6411c6efaadadd4bd"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-host-inputs/direct/completion-target/native-launch.rs"
+sha256 = "55f4a77978bf560edf591f90799633cb62cfa7ecd1baf88b55bd2108d159ead9"

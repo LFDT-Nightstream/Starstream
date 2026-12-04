@@ -1,0 +1,58 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-direct-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-direct-guest.star" }, entry_path = "option-direct-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-guest.star" }, entry_path = "option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "option-none-literals-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-none-literals-guest.star" }, entry_path = "option-none-literals-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "result-direct-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-direct-guest.star" }, entry_path = "result-direct-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "result-err-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-err-guest.star" }, entry_path = "result-err-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "result-ok-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-ok-guest.star" }, entry_path = "result-ok-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-prelude-tuple-payload-let-else-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-prelude-tuple-payload-let-else-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-prelude-tuple-payload-let-else-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-prelude-tuple-payload-let-else-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-prelude-tuple-payload-let-else-events", required = false }]
+
+[[check]]
+name = "prelude-tuple-payload-let-else-exits-agree"
+projection = "ordered-prelude-tuple-payload-let-else-events"
+subjects = ["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]

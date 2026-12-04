@@ -1,0 +1,23 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+toolchain = "1.99.1"
+component_sha256 = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f"
+native_observation_sha256 = "2110ed7495879f253cbeaa97f5d0a5ff2fedb9a619f62d3849e9968be9a7087b"
+observer_source_sha256 = "d04eff53de4ac40b3552b92bbbd064f5e70cc0a4fd09d8bb509d3a3cb82b9716"
+observer_binary_sha256 = "4d3ee09cec335445b24161dbcf554c41830f78ab1c0bc8254dee18001915c0ac"
+native_replay_log_sha256 = "b7c9c1857be843cf5c2d65c12e19f49516cbd87664c3c48166c9ed5e08d57f31"
+resolved_cargo_lock_sha256 = "d5d1adf264a28c370dbfcabdb7970b1a4dee094e819fd24cb78f6b37af97e59f"
+features = ["genesis", "server", "wasmtime/gc", "wasmtime/gc-null"]
+native_selector = "server::genesis::sdk_genesis_observer::observe_decoded_sdk_genesis"
+native_entry = "Ledger::with_genesis"
+scope = "The frozen native harness starts one ledger using the exact captured import, reads the initialized output vector directly, and checks the same startup with an empty import map."
+
+[krs_direct_replay]
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+exact_source_guest_sha256 = "a1e88e461e5710e9b09088a1f1f35532ba93f8622f31a03ee6a29f04e0e67309"
+startup_end_sha256 = "be0a17656befd380f81eb7b0fdabd6cf04afec3bab6b21c7972a63aec000685a"
+genesis_vector_end_sha256 = "8bffee3da50acafd80a216caa06bb6b11593b249e685d0cafe370aef9156a66e"
+index_zero_end_sha256 = "36879a42d06f624c9ea1bd6d5db516a8ae8269a2fd464fe11c8268674a40a5f4"
+index_one_end_sha256 = "a361e3d7cb57bc2b010af8f57be63b7892dc527f6c0c5ab5461d1b541eea5c46"
+block_zero_end_sha256 = "8b433a48f94a2e42bc7c909dbe51721f980b78a22fc73adea37be741fcc56ee9"
+scope = "Independently execute the exact source for logical output evidence. Supply the native physical snapshot separately as the backend reply for KRS publication and lookup. Check absent import during startup."

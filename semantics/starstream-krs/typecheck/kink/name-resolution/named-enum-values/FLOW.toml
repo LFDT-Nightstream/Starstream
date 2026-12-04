@@ -1,0 +1,75 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "duplicate-namespace"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/duplicate-namespace.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "duplicate-type-and-value"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/duplicate-type-and-value.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "duplicate-value-and-namespace"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/duplicate-value-and-namespace.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "duplicate-value"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/duplicate-value.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "enum-only"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/enum-only.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "hidden-old-event"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/hidden-old-event.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "named-effect"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/named-effect.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "named-event"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/named-event.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[program]]
+id = "qualified-event"
+text = "compile"
+inputs = { entry_path = "main.star", workspace = true, source = { "$file" = "fixtures/qualified-event.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "fixtures/defs.star" }] }
+
+[[projection]]
+name = "named-enum-value-resolution"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "named-enum-value-resolution", required = false }]
+
+[[implementation]]
+name = "pinned-native-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "named-enum-value-resolution", required = false }]
+
+[[check]]
+name = "named-enum-value-resolution"
+projection = "named-enum-value-resolution"
+subjects = ["krs-checker", "pinned-native-checker"]
+required = true

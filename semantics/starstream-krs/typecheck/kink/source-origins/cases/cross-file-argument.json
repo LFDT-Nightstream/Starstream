@@ -1,0 +1,203 @@
+{
+  "Modules": {
+    "modules": [
+      {
+        "Module": {
+          "id": "helpers/flags.star",
+          "source": {
+            "More": {
+              "head": {
+                "FunctionWithoutParameters": {
+                  "body": true,
+                  "name": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "always_true"
+                    }
+                  },
+                  "ty": "Bool"
+                }
+              },
+              "rest": {
+                "More": {
+                  "head": {
+                    "FunctionWithoutParameters": {
+                      "body": false,
+                      "name": {
+                        "$token": {
+                          "sort": "Id",
+                          "text": "always_false"
+                        }
+                      },
+                      "ty": "Bool"
+                    }
+                  },
+                  "rest": {
+                    "More": {
+                      "head": {
+                        "Function": {
+                          "body": {
+                            "Not": {
+                              "operand": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "flag"
+                                }
+                              }
+                            }
+                          },
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "negate"
+                            }
+                          },
+                          "parameters": {
+                            "Last": {
+                              "name": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "flag"
+                                }
+                              },
+                              "ty": "Bool"
+                            }
+                          },
+                          "ty": "Bool"
+                        }
+                      },
+                      "rest": {
+                        "Function": {
+                          "body": {
+                            "Conditional": {
+                              "condition": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "flag"
+                                }
+                              },
+                              "rest": {
+                                "Else": {
+                                  "body": {
+                                    "Block": {
+                                      "body": 0
+                                    }
+                                  }
+                                }
+                              },
+                              "yes": {
+                                "Block": {
+                                  "body": 1
+                                }
+                              }
+                            }
+                          },
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "takes_bool"
+                            }
+                          },
+                          "parameters": {
+                            "Last": {
+                              "name": {
+                                "$token": {
+                                  "sort": "Id",
+                                  "text": "flag"
+                                }
+                              },
+                              "ty": "Bool"
+                            }
+                          },
+                          "ty": "I64"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "main.star",
+          "source": {
+            "More": {
+              "head": "Contract",
+              "rest": {
+                "More": {
+                  "head": {
+                    "ImportNames": {
+                      "items": {
+                        "Named": {
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "takes_bool"
+                            }
+                          }
+                        }
+                      },
+                      "path": "./helpers/flags.star"
+                    }
+                  },
+                  "rest": {
+                    "ScriptWithoutParameters": {
+                      "body": {
+                        "Call": {
+                          "arguments": {
+                            "At": {
+                              "end": 104,
+                              "expression": 5,
+                              "module": "main.star",
+                              "start": 103
+                            }
+                          },
+                          "name": {
+                            "$token": {
+                              "sort": "Id",
+                              "text": "takes_bool"
+                            }
+                          }
+                        }
+                      },
+                      "name": {
+                        "$token": {
+                          "sort": "Id",
+                          "text": "run"
+                        }
+                      },
+                      "ty": "I64"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "imports": {
+            "$map": [
+              [
+                {
+                  "$string": "./helpers/flags.star"
+                },
+                {
+                  "$string": "helpers/flags.star"
+                }
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "entries": [
+      {
+        "$string": "main.star"
+      }
+    ]
+  }
+}

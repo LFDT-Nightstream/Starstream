@@ -1,0 +1,69 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "unit-continued"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return 0; }; 1 }"
+
+[[program]]
+id = "unit-terminal"
+text = "enum Choice { Pick(i64), Missing }\nfn f(choice: Choice) { let Choice::Missing = choice else { return; }; }\n"
+
+[[program]]
+id = "option-none"
+text = "fn f(choice: Option<i64>) -> i64 { let Option::None = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "module-qualified-unit"
+text = "import Helpers from \"./helper.star\";\nfn f(choice: Helpers::Choice) -> i64 {\n    let Helpers::Choice::Missing = choice else { return 0; };\n    1\n}\n"
+
+[[program]]
+id = "unit-fallback-shadow"
+text = "enum Choice { Pick(i64), Missing }\nfn f(choice: Choice) -> i64 { let x = 8; let Choice::Missing = choice else { let x = 0; return x; }; x }\n"
+
+[[program]]
+id = "unit-duplicate-success"
+text = "enum Choice { Pick(i64), Missing }\nfn f(choice: Choice) -> i64 { let x = 8; let Choice::Missing = choice else { return 0; }; let x = 1; x }\n"
+
+[[program]]
+id = "scalar-binder"
+text = "fn f(choice: i64) -> i64 { let 3 = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "tuple-variant"
+text = "enum Inner { Value(i64) } enum Choice { Pick(Inner), Missing } fn f(choice: Choice) -> i64 { let Choice::Pick(Inner::Value(value)) = choice else { return 0; }; value }"
+
+[[program]]
+id = "record-variant"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { value } = choice else { return 0; }; value }"
+
+[[program]]
+id = "unit-match-expression"
+text = "enum Choice { Pick(i64), Missing }\nfn identity(choice: Choice) -> Choice { choice }\nfn f() -> i64 { match identity(Choice::Missing) { Choice::Missing => { 0 }, Choice::Pick(value) => { value } } }\n"
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "enum Choice { Missing, Pick(i64) } fn f(choice: Choice) { let Choice::Missing = choice else { return; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-braces"
+text = "enum Choice { Missing, Pick(i64) } fn f(choice: Choice) { let Choice::Missing = choice else return; }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-let-else-parser"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

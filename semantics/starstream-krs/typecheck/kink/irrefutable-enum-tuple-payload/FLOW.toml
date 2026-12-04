@@ -1,0 +1,158 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-let-single-irrefutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-single-irrefutable.star" }, entry_path = "named-let-single-irrefutable.star" }
+
+[[program]]
+id = "named-let-single-unit-test"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-single-unit-test.star" }, entry_path = "named-let-single-unit-test.star" }
+
+[[program]]
+id = "named-let-multiple-tags"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-multiple-tags.star" }, entry_path = "named-let-multiple-tags.star" }
+
+[[program]]
+id = "named-let-range-vs-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-range-vs-refutable.star" }, entry_path = "named-let-range-vs-refutable.star" }
+
+[[program]]
+id = "named-let-range-vs-wrong-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-range-vs-wrong-type.star" }, entry_path = "named-let-range-vs-wrong-type.star" }
+
+[[program]]
+id = "named-let-subject-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-subject-before-shape.star" }, entry_path = "named-let-subject-before-shape.star" }
+
+[[program]]
+id = "named-let-shape-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-shape-before-refutability.star" }, entry_path = "named-let-shape-before-refutability.star" }
+
+[[program]]
+id = "named-let-refutability-before-body"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-refutability-before-body.star" }, entry_path = "named-let-refutability-before-body.star" }
+
+[[program]]
+id = "named-let-nested-literal-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-nested-literal-before-shape.star" }, entry_path = "named-let-nested-literal-before-shape.star" }
+
+[[program]]
+id = "positional-let-single-irrefutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-single-irrefutable.star" }, entry_path = "positional-let-single-irrefutable.star" }
+
+[[program]]
+id = "positional-let-single-unit-test"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-single-unit-test.star" }, entry_path = "positional-let-single-unit-test.star" }
+
+[[program]]
+id = "positional-let-multiple-tags"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-multiple-tags.star" }, entry_path = "positional-let-multiple-tags.star" }
+
+[[program]]
+id = "positional-let-range-vs-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-range-vs-refutable.star" }, entry_path = "positional-let-range-vs-refutable.star" }
+
+[[program]]
+id = "positional-let-range-vs-wrong-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-range-vs-wrong-type.star" }, entry_path = "positional-let-range-vs-wrong-type.star" }
+
+[[program]]
+id = "positional-let-subject-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-subject-before-shape.star" }, entry_path = "positional-let-subject-before-shape.star" }
+
+[[program]]
+id = "positional-let-shape-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-shape-before-refutability.star" }, entry_path = "positional-let-shape-before-refutability.star" }
+
+[[program]]
+id = "positional-let-refutability-before-body"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-refutability-before-body.star" }, entry_path = "positional-let-refutability-before-body.star" }
+
+[[program]]
+id = "positional-let-nested-literal-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-nested-literal-before-shape.star" }, entry_path = "positional-let-nested-literal-before-shape.star" }
+
+[[program]]
+id = "named-let-subject-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-subject-before-missing-field.star" }, entry_path = "named-let-subject-before-missing-field.star" }
+
+[[program]]
+id = "positional-let-subject-before-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-subject-before-arity.star" }, entry_path = "positional-let-subject-before-arity.star" }
+
+[[program]]
+id = "prelude-known-option"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-known-option.star" }, entry_path = "prelude-known-option.star" }
+
+[[program]]
+id = "prelude-known-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-known-result.star" }, entry_path = "prelude-known-result.star" }
+
+[[program]]
+id = "prelude-literal-none"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-literal-none.star" }, entry_path = "prelude-literal-none.star" }
+
+[[program]]
+id = "prelude-wildcard-none"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-wildcard-none.star" }, entry_path = "prelude-wildcard-none.star" }
+
+[[program]]
+id = "prelude-wrong-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-wrong-shape.star" }, entry_path = "prelude-wrong-shape.star" }
+
+[[program]]
+id = "prelude-wrong-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-wrong-literal.star" }, entry_path = "prelude-wrong-literal.star" }
+
+[[projection]]
+name = "irrefutable-enum-tuple-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-enum-tuple-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-irrefutable-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-enum-tuple-payload-diagnostics", required = false }]
+
+[[check]]
+name = "irrefutable-enum-tuple-payload-diagnostics-agree"
+projection = "irrefutable-enum-tuple-payload-diagnostics"
+subjects = ["krs-irrefutable-enum-tuple-payload-checker", "pinned-native-irrefutable-enum-tuple-payload-checker"]

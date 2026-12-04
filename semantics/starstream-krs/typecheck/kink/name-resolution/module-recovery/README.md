@@ -20,8 +20,8 @@ The KRS observer also verifies the final status, legacy first-refusal result, an
 | Original `helper_type_error_names_helper` | One unsigned negation error in `helpers/negate.star`. The import of `minus_one` resolves. |
 | Original `helper_import_error_does_not_panic_importers/1` | A duplicate `ns` namespace in `helper.star`, then an unknown export `add` in `main.star`. |
 
-The pinned native checker also places the primary source label on `1` in `-1` for the last case.
-The graph peer checks module attribution and recovery. The KRS expression location remains open. [Original native test](../../../../../../starstream-to-wasm/tests/multifile.rs#L115) · [KRS source locations](../../../../docs/krs-typed-source-origins.md)
+The pinned native checker also places the primary source label on `1` in `-1` for `helper_type_error_names_helper`.
+The graph peer checks module attribution and recovery. The source-level peer also agrees on the exact operand range after the KRS parser supplies it. [Original native test](../../../../../../starstream-to-wasm/tests/multifile.rs#L115) · [Source comparison](../../source-origins/source-comparison/README.md)
 
 The recovery rules cover source import failures and body failures exposed by the ordinary callable and test body checkers.
 The seven locked ordered diagnostic comparisons use the normal graph path. Signature registration and resource declaration recovery remain open. [Original selectors and sources](../../../diagnostics-kink/upstream/FLOW.toml) · [Recovery boundary analysis](../module-diagnostics/README.md#module-recovery-ownership)

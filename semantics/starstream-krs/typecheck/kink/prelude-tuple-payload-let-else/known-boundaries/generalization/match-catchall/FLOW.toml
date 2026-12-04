@@ -1,0 +1,61 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "."
+
+[[program]]
+id = "catchall-body-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/catchall-body-error.star" }, entry_path = "catchall-body-error.star" }
+
+[[program]]
+id = "catchall-mixed-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/catchall-mixed-widths.star" }, entry_path = "catchall-mixed-widths.star" }
+
+[[program]]
+id = "catchall-shared-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/catchall-shared-widths.star" }, entry_path = "catchall-shared-widths.star" }
+
+[[program]]
+id = "closed-catchall-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/closed-catchall-guest.star" }, entry_path = "closed-catchall-guest.star" }
+
+[[program]]
+id = "scrutinee-error-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scrutinee-error-first.star" }, entry_path = "scrutinee-error-first.star" }
+
+[[program]]
+id = "separate-constructors-mixed-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/separate-constructors-mixed-widths.star" }, entry_path = "separate-constructors-mixed-widths.star" }
+
+[[projection]]
+name = "catchall-checker-and-closed-guest"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-lexical-and-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "catchall-checker-and-closed-guest", required = false }]
+
+[[implementation]]
+name = "frozen-lexical-and-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "catchall-checker-and-closed-guest", required = false }]
+
+[[check]]
+name = "catchall-diagnostics-and-closed-guest-agree"
+projection = "catchall-checker-and-closed-guest"
+subjects = ["krs-lexical-and-guest", "frozen-lexical-and-guest"]

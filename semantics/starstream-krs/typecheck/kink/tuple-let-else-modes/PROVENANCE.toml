@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored checker controls"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+view = "tuple-fallback-mode-diagnostic"
+implementation = "native-frozen-tuple-fallback-checker"
+admitted = 10
+rejected_by_both = 6
+flow_sha256 = "ecc14100411021e4bf82f61a11a2a0c6f58985f23656d24c60013a0e220d810d"
+joined_locked_report_sha256 = "eb205adeeb290923823e3fc122de9f374ca5b6caeff475252a3d8917bb71203d"
+
+[mutations]
+killed = 2
+joined_locked_report_sha256 = "5d11a492ce08d27f3a7170b67833afdd3bcd347fd541e5fe15e61497b7004911"

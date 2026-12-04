@@ -1,0 +1,92 @@
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_parser = "starstream-compiler/src/parser/type_annotation.rs::parser"
+
+[preflight]
+native_observer_sha256 = "83104a22b243e15559a7d47ac6400ec223ad29a8f4f306f0350cac102c5d7c1d"
+pinned_definition_sha256 = "8bfdca8daf415881be7f147e97339e8345b235d1290ded1a145b6df73abc14ab"
+candidate_definition_sha256 = "bdb8dc656aeeb12d207b8ef4256db04804ad2b5c77fc011c884b78bb876ca26a"
+typed_probe_receipt_sha256 = "2647a2de5d2dc60e28946269f19432e09b3911f7293e4f8b1a9553c7c65afb59"
+full_probe_admissions = 25
+full_probe_annotations = 24
+
+[[case]]
+id = "annotation-empty-generic-arguments"
+source_sha256 = "6c569f251b095888e32e62c9454906bad68f82a64f82da11c0a80b848c4468d3"
+native_accepts = true
+reuse = "../FLOW.toml#annotation-empty-generic-arguments"
+
+[[case]]
+id = "annotation-spaced-empty-generics"
+source_sha256 = "ba45309d8c674de9747c40b4d271a45ca9250a8e2a18ddd6e798fbd4b4496325"
+native_accepts = true
+reuse = "../FLOW.toml#annotation-spaced-empty-generics"
+
+[[case]]
+id = "generic-empty-tail"
+source_sha256 = "2dfa70d801950557cda579f1558e77e6c31db2b07adb518126c028229d009c96"
+native_accepts = true
+
+[[case]]
+id = "generic-empty-qualified-tail"
+source_sha256 = "26188b390c784ad8a26e256e6d5db0b35c855ccb2813203cbeda579ed2cc27f8"
+native_accepts = true
+
+[[case]]
+id = "empty-tail-open-two-pairs"
+source_sha256 = "325acb4aa791d83e1ab98be4d0fe4493e30d1cf0ec55b72320b6c5bb9b7ea979"
+native_accepts = true
+
+[[case]]
+id = "empty-tail-spaced-closers"
+source_sha256 = "6ad7c37f06fd8cd9b34ce70aefb50995ed583e5dbdc4fdecc98beb31b941926d"
+native_accepts = true
+
+[[case]]
+id = "generic-trailing-middle-comma"
+source_sha256 = "97e5b398435831f92923c27d5ebd3b47359aa86dc71fa18d8bf7fc66e1fa5760"
+native_accepts = true
+
+[[case]]
+id = "shift-unchanged"
+source_sha256 = "3be095d773afca3d9340046728e23cb1afcc1794068d1bd36c3639b36d044720"
+native_accepts = true
+
+[[case]]
+id = "empty-tail-missing-close"
+source_sha256 = "a6b5dc1592590997f60825cc482723358ad90a27b72844968142b06f53aff9ee"
+native_accepts = false
+
+[[case]]
+id = "empty-tail-extra-close"
+source_sha256 = "0048188af1a7c799120f8977bb97745e867d5375750e0a4038203e41e65af267"
+native_accepts = false
+
+[[case]]
+id = "empty-tail-comma-only"
+source_sha256 = "e3e7613e84c5749d57ec9a286bfad58092cfa0bcfa45dbfe46d1cf6cb0ffc573"
+native_accepts = false
+
+[joined]
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+pinned_native_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+comparison_only_lock_sha256 = "f48daae01203917ec6a228befb3dd336ab974baeba1b59aab64d5a44f3394a55"
+locked_report_sha256 = "99a80bc59ffe829e5797d933cc13473d3b83125c889f335a775851ae1589a91a"
+acceptance_equal = 11
+ast_equal = 8
+
+[hill_climb]
+locked_pattern_obligations = 2
+explicit_fixture_claims = 3
+authored_mutants_killed = 1
+lock_sha256 = "b2ca6b4e7fa0b732d7a6afb6440e7b3287e61e4733ad54d07d844f511c1c9d99"
+joined_locked_query_sha256 = "afe82f0844dda2bb5b623ae6651488e50239c6a68bd42a5e90668359e31da007"
+joined_locked_mutation_sha256 = "ca3a1c0365fd6585dc98110feac7d4fe2185a589fc5e60eb134d4f1a0e8eff49"
+
+[tier_1]
+report_sha256 = "d806903f416c35eead33d62ebbd58275f6c929f71500fe31449931937ca98c75"
+negative_expectations_held = 3
+syntax_item = "syntax:crate::OpenGenericItems::EmptyTail"
+syntax_status = "unreached"

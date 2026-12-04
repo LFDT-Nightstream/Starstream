@@ -477,29 +477,21 @@ fn utxo(definition: &UtxoDef, source: &str) -> Projection<Value> {
                     ));
                     continue;
                 }
+                if function.export == Some(FunctionExport::UtxoMain) {
+                    let function = function_implementation(function, source)?;
+                    let member = json!({
+                        "Constructor": {"main": token("MainKeyword", "main"), "function": function}
+                    });
+                    members = Some(utxo_member(member, members));
+                    continue;
+                }
                 let name = identifier(function.name.as_str());
-                let body = if function.export == Some(FunctionExport::UtxoPublic) {
-                    braced_block(&function.body, source)?
-                } else {
-                    block(&function.body, source)?
-                };
+                let body = braced_block(&function.body, source)?;
                 let member = match (
                     &function.export,
                     project_parameters(&function.params, true, source)?,
                     &function.return_type,
                 ) {
-                    (Some(FunctionExport::UtxoMain), None, None) => {
-                        json!({"Constructor": {"main": token("MainKeyword", "main"), "name": name, "body": body}})
-                    }
-                    (Some(FunctionExport::UtxoMain), Some(parameters), None) => {
-                        let constructor =
-                            if function.params.iter().any(|parameter| parameter.public) {
-                                "ConstructorWithPublicParameters"
-                            } else {
-                                "ConstructorWithParameters"
-                            };
-                        json!({constructor: {"main": token("MainKeyword", "main"), "name": name, "parameters": parameters, "body": body}})
-                    }
                     (Some(FunctionExport::UtxoPublic), None, None) => {
                         json!({"UnitMethod": {"name": name, "body": body}})
                     }
@@ -607,9 +599,14 @@ fn annotation(ty: &TypeAnnotation, source: &str) -> Projection<Value> {
                 source,
                 argument_source.is_some_and(has_trailing_separator),
             )? {
-                return Ok(
-                    json!({"GenericType": {"name": scoped_name(name)?, "arguments": arguments}}),
-                );
+                let name = scoped_name(name)?;
+                // The syntax facet represents adjacent closing delimiters with one shift token.
+                if argument_source.is_some_and(|source| source.ends_with('>'))
+                    && let Some(open) = compact_generic_arguments(&arguments)
+                {
+                    return Ok(json!({"NestedGenericType": {"name": name, "open": open}}));
+                }
+                return Ok(json!({"GenericType": {"name": name, "arguments": arguments}}));
             }
             if argument_source.is_some() {
                 return Ok(json!({"EmptyGenericType": {"name": scoped_name(name)?}}));
@@ -634,6 +631,18 @@ fn annotation(ty: &TypeAnnotation, source: &str) -> Projection<Value> {
             tuple(items.iter().map(|ty| annotation(ty, source)), trailing)
         }
     }
+}
+
+fn compact_generic_arguments(arguments: &Value) -> Option<Value> {
+    if let Some(last) = arguments.get("GenericType") {
+        return Some(json!({"Tail": last}));
+    }
+    if let Some(last) = arguments.get("EmptyGenericType") {
+        return Some(json!({"EmptyTail": last}));
+    }
+    let more = arguments.get("More")?;
+    let rest = compact_generic_arguments(&more["rest"])?;
+    Some(json!({"More": {"element": more["element"], "rest": rest}}))
 }
 
 fn annotations(
@@ -766,9 +775,10 @@ fn project_statement(
                 None => json!({"AssignLast": {"name": name, "value": value}}),
             })
         }
-        Statement::Resume { .. } if tail.is_none() => {
-            Ok(json!({"$ctor": {"starstream_syntax::Block::Resume": []}}))
-        }
+        Statement::Resume { .. } => Ok(match tail {
+            Some(next) => json!({"ResumeThen": {"next": next}}),
+            None => json!({"$ctor": {"starstream_syntax::Block::Resume": []}}),
+        }),
         Statement::While { condition, body } => {
             let condition = expression(condition, source)?;
             let body = braced_block(body, source)?;
@@ -865,6 +875,59 @@ fn binding(
     tail: Option<Value>,
     source: &str,
 ) -> Projection<Value> {
+    let scalar_name = match pattern {
+        Pattern::Name(name) if name.len() == 1 => Some(name[0].as_str()),
+        Pattern::Wildcard { .. } => Some("_"),
+        _ => None,
+    };
+    if let (Some(fallback), Some(name)) = (else_branch, scalar_name) {
+        let name = identifier(name);
+        let binding = if let Some(ty) = ty {
+            json!({"AnnotatedBindingName": {"name": name, "ty": annotation(ty, source)?}})
+        } else {
+            name
+        };
+        let mut fields = json!({
+            "mode": tuple_binding_mode(public, mutable),
+            "binding": binding,
+            "value": expression(value, source)?,
+            "fallback": braced_block(fallback, source)?,
+        });
+        let constructor = if let Some(next) = tail {
+            fields["next"] = next;
+            "LetElseName"
+        } else {
+            "LetElseNameLast"
+        };
+        return Ok(json!({constructor: fields}));
+    }
+    if matches!(pattern, Pattern::Literal { .. }) && (public || mutable || else_branch.is_none()) {
+        let pattern = project_pattern(pattern, source)?;
+        let binding = if let Some(ty) = ty {
+            json!({"AnnotatedBindingLiteral": {"pattern": pattern, "ty": annotation(ty, source)?}})
+        } else {
+            pattern
+        };
+        let mut fields = json!({"binding": binding, "value": expression(value, source)?});
+        let constructor = match (else_branch, tail.is_some()) {
+            (Some(fallback), has_next) => {
+                fields["modifier"] = json!(tuple_binding_modifier(public, mutable));
+                fields["fallback"] = braced_block(fallback, source)?;
+                if has_next { "LetElseModifiedLiteral" } else { "LetElseModifiedLiteralLast" }
+            }
+            (None, has_next) => {
+                fields["mode"] = json!(tuple_binding_mode(public, mutable));
+                if has_next { "LetLiteral" } else { "LetLiteralLast" }
+            }
+        };
+        if let Some(next) = tail {
+            fields["next"] = next;
+        }
+        return Ok(json!({constructor: fields}));
+    }
+    let destructuring_pattern =
+        matches!(pattern, Pattern::AnonTuple { .. } | Pattern::Tuple { .. } | Pattern::Struct { .. })
+            || matches!(pattern, Pattern::Name(name) if name.len() > 1);
     let has_next = tail.is_some();
     let mut fields = json!({"value": expression(value, source)?});
     if let Some(next) = tail {
@@ -873,9 +936,9 @@ fn binding(
     if let Some(ty) = ty {
         fields["ty"] = annotation(ty, source)?;
     }
-    let constructor = match (pattern, else_branch) {
-        (Pattern::Name(name), None) if name.len() == 1 => {
-            fields["name"] = identifier(name[0].as_str());
+    let constructor = match (pattern, else_branch, scalar_name) {
+        (_, None, Some(name)) => {
+            fields["name"] = identifier(name);
             match (public, mutable, ty.is_some(), has_next) {
                 (false, false, false, true) => "Let",
                 (false, false, false, false) => "LetLast",
@@ -895,67 +958,69 @@ fn binding(
                 (true, true, true, false) => "LetPublicMutableTypedLast",
             }
         }
-        (Pattern::AnonTuple { .. } | Pattern::Tuple { .. } | Pattern::Struct { .. }, None)
-            if !public && !mutable && ty.is_none() =>
-        {
+        (_, None, _) if destructuring_pattern => {
             fields["pattern"] = project_pattern(pattern, source)?;
-            if has_next {
-                "LetDestructure"
-            } else {
-                "LetDestructureLast"
-            }
-        }
-        (Pattern::AnonTuple { .. }, None) if !public && mutable && ty.is_none() && has_next => {
-            fields["pattern"] = project_pattern(pattern, source)?;
-            "LetMutableProduct"
-        }
-        (Pattern::AnonTuple { .. }, None) if ty.is_some() => {
-            fields["pattern"] = project_pattern(pattern, source)?;
-            fields["mode"] = json!(match (public, mutable) {
-                (false, false) => "PrivateTupleBinding",
-                (false, true) => "PrivateMutableTupleBinding",
-                (true, false) => "PublicTupleBinding",
-                (true, true) => "PublicMutableTupleBinding",
-            });
-            if has_next {
-                "LetAnnotatedProduct"
-            } else {
-                "LetAnnotatedProductLast"
-            }
-        }
-        (Pattern::AnonTuple { .. }, None) if public && ty.is_none() => {
-            fields["pattern"] = project_pattern(pattern, source)?;
-            match (mutable, has_next) {
-                (false, true) => "LetPublicProduct",
-                (false, false) => "LetPublicProductLast",
-                (true, true) => "LetPublicMutableProduct",
-                (true, false) => "LetPublicMutableProductLast",
-            }
-        }
-        (Pattern::Literal { .. }, Some(fallback)) if !public && !mutable && has_next => {
-            fields["pattern"] = project_pattern(pattern, source)?;
-            fields["fallback"] = block(fallback, source)?;
             if ty.is_some() {
-                "LetElseTyped"
+                fields["mode"] = json!(tuple_binding_mode(public, mutable));
+                if has_next { "LetAnnotatedProduct" } else { "LetAnnotatedProductLast" }
             } else {
-                "LetElse"
+                match (public, mutable, has_next) {
+                    (false, false, true) => "LetDestructure",
+                    (false, false, false) => "LetDestructureLast",
+                    (false, true, true) => "LetMutableProduct",
+                    (false, true, false) => "LetMutableProductLast",
+                    (true, false, true) => "LetPublicProduct",
+                    (true, false, false) => "LetPublicProductLast",
+                    (true, true, true) => "LetPublicMutableProduct",
+                    (true, true, false) => "LetPublicMutableProductLast",
+                }
             }
         }
-        (
-            Pattern::AnonTuple { .. } | Pattern::Tuple { .. } | Pattern::Struct { .. },
-            Some(fallback),
-        ) if !public && !mutable && ty.is_none() => {
+        (_, Some(fallback), _) if destructuring_pattern => {
             fields["pattern"] = project_pattern(pattern, source)?;
-            fields["fallback"] = block(fallback, source)?;
-            if has_next {
+            fields["fallback"] = braced_block(fallback, source)?;
+            if ty.is_some() {
+                fields["mode"] = json!(tuple_binding_mode(public, mutable));
+                if has_next { "LetElseAnnotatedProduct" } else { "LetElseAnnotatedProductLast" }
+            } else if public || mutable {
+                fields["modifier"] = json!(tuple_binding_modifier(public, mutable));
+                if has_next { "LetElseModifiedProduct" } else { "LetElseModifiedProductLast" }
+            } else if has_next {
                 "LetElseDestructure"
             } else {
                 "LetElseDestructureLast"
             }
         }
+        (Pattern::Literal { .. }, Some(fallback), _) if !public && !mutable => {
+            fields["pattern"] = project_pattern(pattern, source)?;
+            fields["fallback"] = braced_block(fallback, source)?;
+            match (ty.is_some(), has_next) {
+                (false, true) => "LetElse",
+                (false, false) => "LetElseLast",
+                (true, true) => "LetElseTyped",
+                (true, false) => "LetElseTypedLast",
+            }
+        }
         _ => return Err("binding pattern is outside the AST projection".into()),
     };
     Ok(json!({constructor: fields}))
+}
+
+fn tuple_binding_mode(public: bool, mutable: bool) -> &'static str {
+    match (public, mutable) {
+        (false, false) => "PrivateTupleBinding",
+        (false, true) => "PrivateMutableTupleBinding",
+        (true, false) => "PublicTupleBinding",
+        (true, true) => "PublicMutableTupleBinding",
+    }
+}
+
+fn tuple_binding_modifier(public: bool, mutable: bool) -> &'static str {
+    match (public, mutable) {
+        (true, true) => "PublicMutableTupleModifier",
+        (true, false) => "PublicTupleModifier",
+        (false, _) => "MutableTupleModifier",
+    }
 }
 
 fn trailing_pattern_separator(source: &str, name: &[Identifier], open: char, close: char) -> bool {
@@ -1201,7 +1266,15 @@ fn expression(expr: &Spanned<Expr>, source: &str) -> Projection<Value> {
                         }
                     })
                 }
-                _ => Err("callee is outside the AST projection".into()),
+                _ => Ok(json!({
+                    "PostfixCall": {
+                        "callee": expression(callee, source)?,
+                        "arguments": match arguments {
+                            Some(values) => json!({ "Positional": { "values": values } }),
+                            None => json!("Empty"),
+                        },
+                    },
+                })),
             }
         }
         Expr::Emit { callee, args } => {

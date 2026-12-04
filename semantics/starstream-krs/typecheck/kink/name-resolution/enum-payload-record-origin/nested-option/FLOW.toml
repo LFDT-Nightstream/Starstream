@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "enum-record-second-arm-unsupported"
+text = "compile"
+inputs = { entry_path = "enum-record-second-arm-unsupported.star", source = { "$file" = "fixtures/enum-record-second-arm-unsupported.star" } }
+
+[[program]]
+id = "option-complete"
+text = "compile"
+inputs = { entry_path = "option-complete.star", source = { "$file" = "fixtures/option-complete.star" } }
+
+[[program]]
+id = "option-missing-none"
+text = "compile"
+inputs = { entry_path = "option-missing-none.star", source = { "$file" = "fixtures/option-missing-none.star" } }
+
+[[program]]
+id = "option-duplicate-some"
+text = "compile"
+inputs = { entry_path = "option-duplicate-some.star", source = { "$file" = "fixtures/option-duplicate-some.star" } }
+
+[[program]]
+id = "option-shadowed-by-wildcard"
+text = "compile"
+inputs = { entry_path = "option-shadowed-by-wildcard.star", source = { "$file" = "fixtures/option-shadowed-by-wildcard.star" } }
+
+[[program]]
+id = "option-wrong-literal"
+text = "compile"
+inputs = { entry_path = "option-wrong-literal.star", source = { "$file" = "fixtures/option-wrong-literal.star" } }
+
+[[program]]
+id = "option-final-probe-guest"
+text = "compile"
+inputs = { entry_path = "option-final-probe-guest.star", source = { "$file" = "fixtures/option-final-probe-guest.star" } }
+
+[[program]]
+id = "option-ordered-no-binding-guest"
+text = "compile"
+inputs = { entry_path = "option-ordered-no-binding-guest.star", source = { "$file" = "fixtures/option-ordered-no-binding-guest.star" } }
+
+[[program]]
+id = "option-final-no-binding-guest"
+text = "compile"
+inputs = { entry_path = "option-final-no-binding-guest.star", source = { "$file" = "fixtures/option-final-no-binding-guest.star" } }
+
+[[program]]
+id = "option-final-reference-guest"
+text = "compile"
+inputs = { entry_path = "option-final-reference-guest.star", source = { "$file" = "fixtures/option-final-reference-guest.star" } }
+
+[[program]]
+id = "option-ordered-reference-factored-guest"
+text = "compile"
+inputs = { entry_path = "option-ordered-reference-factored-guest.star", source = { "$file" = "fixtures/option-ordered-reference-factored-guest.star" } }
+
+[[projection]]
+name = "nested-option-record-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-option-record"
+command = ["bun", "../observe.ts", "--krs", "nested-option"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-option-record-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-native-nested-option-record"
+command = ["bun", "../observe.ts", "--native", "nested-option"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-option-record-diagnostics", required = false }]
+
+[[check]]
+name = "nested-option-record-diagnostics-agree"
+projection = "nested-option-record-diagnostics"
+subjects = ["krs-nested-option-record", "frozen-native-nested-option-record"]

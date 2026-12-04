@@ -1,0 +1,1374 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "abi-signature-erased"
+view = "native-comment-placement"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a30acedb0392e3bb724dea1adc006fc5cda89ff6e5f136dae30c8dddfb851bb9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "abi-signature-erased"
+view = "native-comment-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a30acedb0392e3bb724dea1adc006fc5cda89ff6e5f136dae30c8dddfb851bb9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "abi-signature-erased"
+view = "erased-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a30acedb0392e3bb724dea1adc006fc5cda89ff6e5f136dae30c8dddfb851bb9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "abi-signature-erased"
+view = "erased-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a30acedb0392e3bb724dea1adc006fc5cda89ff6e5f136dae30c8dddfb851bb9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "handler-patterns-erased"
+view = "native-comment-placement"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "23d0d7b316d4ca7ea86dca6641e248befeff691a955c13614af81f931fe88df9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "handler-patterns-erased"
+view = "native-comment-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "23d0d7b316d4ca7ea86dca6641e248befeff691a955c13614af81f931fe88df9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "handler-patterns-erased"
+view = "erased-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "23d0d7b316d4ca7ea86dca6641e248befeff691a955c13614af81f931fe88df9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "handler-patterns-erased"
+view = "erased-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "23d0d7b316d4ca7ea86dca6641e248befeff691a955c13614af81f931fe88df9"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-between-abi-keyword-name"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "d1092781e730014a43ccd97239356a41fbcbb46085e48a4cec16aba02e583e0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-between-abi-keyword-name"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "d1092781e730014a43ccd97239356a41fbcbb46085e48a4cec16aba02e583e0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-between-abi-keyword-name"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d1092781e730014a43ccd97239356a41fbcbb46085e48a4cec16aba02e583e0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-between-abi-keyword-name"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d1092781e730014a43ccd97239356a41fbcbb46085e48a4cec16aba02e583e0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-keyword"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "24b23a0a936549cd8d314c54bb34d31a213ecbdd6f41a0ec8bc96788e61bfb6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-keyword"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "24b23a0a936549cd8d314c54bb34d31a213ecbdd6f41a0ec8bc96788e61bfb6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-keyword"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "24b23a0a936549cd8d314c54bb34d31a213ecbdd6f41a0ec8bc96788e61bfb6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-keyword"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "24b23a0a936549cd8d314c54bb34d31a213ecbdd6f41a0ec8bc96788e61bfb6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-name"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "6a59dc6d96a705c2f618e50dd6745b521668086134939e90afa2a4fe5b9b0152"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-name"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6a59dc6d96a705c2f618e50dd6745b521668086134939e90afa2a4fe5b9b0152"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-name"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6a59dc6d96a705c2f618e50dd6745b521668086134939e90afa2a4fe5b9b0152"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-name"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6a59dc6d96a705c2f618e50dd6745b521668086134939e90afa2a4fe5b9b0152"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-public-formal"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "69049137053ee09a8f3f4e5131a2b0dcd09f18af79173d10f8bc7ce138bc2545"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-public-formal"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "69049137053ee09a8f3f4e5131a2b0dcd09f18af79173d10f8bc7ce138bc2545"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-public-formal"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "69049137053ee09a8f3f4e5131a2b0dcd09f18af79173d10f8bc7ce138bc2545"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-public-formal"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "69049137053ee09a8f3f4e5131a2b0dcd09f18af79173d10f8bc7ce138bc2545"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-public-marker"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "87ef6f9f4618b3cf9fada153edd751fd9bc9547281cd5ab2171b8afa7912588b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-public-marker"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "87ef6f9f4618b3cf9fada153edd751fd9bc9547281cd5ab2171b8afa7912588b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-public-marker"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87ef6f9f4618b3cf9fada153edd751fd9bc9547281cd5ab2171b8afa7912588b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-public-marker"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87ef6f9f4618b3cf9fada153edd751fd9bc9547281cd5ab2171b8afa7912588b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-formal-comma"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "b669d6f9555bc724effcf6f651658d94bc851b29655d7e4bf61d97abc01586fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-formal-comma"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b669d6f9555bc724effcf6f651658d94bc851b29655d7e4bf61d97abc01586fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-formal-comma"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b669d6f9555bc724effcf6f651658d94bc851b29655d7e4bf61d97abc01586fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-formal-comma"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b669d6f9555bc724effcf6f651658d94bc851b29655d7e4bf61d97abc01586fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-formal-comma"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "87627e3ee672cc723340ec3301dc1bf91ca427c6f76503f110481db653e91d46"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-formal-comma"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "87627e3ee672cc723340ec3301dc1bf91ca427c6f76503f110481db653e91d46"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-formal-comma"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87627e3ee672cc723340ec3301dc1bf91ca427c6f76503f110481db653e91d46"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-formal-comma"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87627e3ee672cc723340ec3301dc1bf91ca427c6f76503f110481db653e91d46"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-trailing-comma"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "ef5457a984e0deb4b30f37de3751c23d82d56834fa230732d3b159e2ddbea1ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-trailing-comma"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ef5457a984e0deb4b30f37de3751c23d82d56834fa230732d3b159e2ddbea1ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-trailing-comma"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ef5457a984e0deb4b30f37de3751c23d82d56834fa230732d3b159e2ddbea1ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-trailing-comma"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ef5457a984e0deb4b30f37de3751c23d82d56834fa230732d3b159e2ddbea1ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-return-arrow"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "9bd7188bbf05b919d41a653d1e727a682cc0c3628e6f05c81da6a02d3436fa0b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-return-arrow"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9bd7188bbf05b919d41a653d1e727a682cc0c3628e6f05c81da6a02d3436fa0b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-return-arrow"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9bd7188bbf05b919d41a653d1e727a682cc0c3628e6f05c81da6a02d3436fa0b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-return-arrow"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9bd7188bbf05b919d41a653d1e727a682cc0c3628e6f05c81da6a02d3436fa0b"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-return-arrow"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "75a08b821809d968c7ce57cd134544022b173e40ad3d5141f737a1061060fcc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-return-arrow"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "75a08b821809d968c7ce57cd134544022b173e40ad3d5141f737a1061060fcc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-return-arrow"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "75a08b821809d968c7ce57cd134544022b173e40ad3d5141f737a1061060fcc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-after-return-arrow"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "75a08b821809d968c7ce57cd134544022b173e40ad3d5141f737a1061060fcc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-semicolon"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "7a6c6e593cbcb6c740d91ba32fea4bb87d97942f023007d9220872e4533a1df0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-semicolon"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7a6c6e593cbcb6c740d91ba32fea4bb87d97942f023007d9220872e4533a1df0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-semicolon"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7a6c6e593cbcb6c740d91ba32fea4bb87d97942f023007d9220872e4533a1df0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-effect-before-semicolon"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7a6c6e593cbcb6c740d91ba32fea4bb87d97942f023007d9220872e4533a1df0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-event-between-formal-type"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "2fb1abaaaf69e6e6d0f413d6f3dd0767baae2f26d4be12c168fd36c495483ed6"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-event-between-formal-type"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2fb1abaaaf69e6e6d0f413d6f3dd0767baae2f26d4be12c168fd36c495483ed6"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-event-between-formal-type"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2fb1abaaaf69e6e6d0f413d6f3dd0767baae2f26d4be12c168fd36c495483ed6"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-event-between-formal-type"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2fb1abaaaf69e6e6d0f413d6f3dd0767baae2f26d4be12c168fd36c495483ed6"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-method-between-formal-type"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "cf99946fabf42936f2dd1c4f7ea2401ccbee8edaf95bddd14fda7f60406f86dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-method-between-formal-type"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "cf99946fabf42936f2dd1c4f7ea2401ccbee8edaf95bddd14fda7f60406f86dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-method-between-formal-type"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "cf99946fabf42936f2dd1c4f7ea2401ccbee8edaf95bddd14fda7f60406f86dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-abi-method-between-formal-type"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "cf99946fabf42936f2dd1c4f7ea2401ccbee8edaf95bddd14fda7f60406f86dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-between-subject-and-clause"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "b41515e2048b2a89e3887c46e3f916347d22495724038b9c75dda4c2035b7b4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-between-subject-and-clause"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b41515e2048b2a89e3887c46e3f916347d22495724038b9c75dda4c2035b7b4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-between-subject-and-clause"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b41515e2048b2a89e3887c46e3f916347d22495724038b9c75dda4c2035b7b4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-between-subject-and-clause"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b41515e2048b2a89e3887c46e3f916347d22495724038b9c75dda4c2035b7b4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-with"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "63c14e5dded4afc28ed6309ba45a001b283a20c8b67a4b61df192603027cbe78"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-with"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "63c14e5dded4afc28ed6309ba45a001b283a20c8b67a4b61df192603027cbe78"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-with"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "63c14e5dded4afc28ed6309ba45a001b283a20c8b67a4b61df192603027cbe78"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-with"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "63c14e5dded4afc28ed6309ba45a001b283a20c8b67a4b61df192603027cbe78"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-outer-open"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "976257a5594c7d73da24e1a94393f1b17a3c3be0e8067a8a637d8a3d21b43057"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-outer-open"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "976257a5594c7d73da24e1a94393f1b17a3c3be0e8067a8a637d8a3d21b43057"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-outer-open"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "976257a5594c7d73da24e1a94393f1b17a3c3be0e8067a8a637d8a3d21b43057"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-outer-open"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "976257a5594c7d73da24e1a94393f1b17a3c3be0e8067a8a637d8a3d21b43057"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-first-pattern"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "97af9c0595426a6d051559638c2d5fc9e1f04c24b0f8a394ae64aae715b67323"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-first-pattern"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "97af9c0595426a6d051559638c2d5fc9e1f04c24b0f8a394ae64aae715b67323"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-first-pattern"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "97af9c0595426a6d051559638c2d5fc9e1f04c24b0f8a394ae64aae715b67323"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-first-pattern"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "97af9c0595426a6d051559638c2d5fc9e1f04c24b0f8a394ae64aae715b67323"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-outer-trailing"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "7353dc46406e38eaf4ca07089ce6d8b25fb5211ffa6c248fec577336d72d5a9c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-outer-trailing"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7353dc46406e38eaf4ca07089ce6d8b25fb5211ffa6c248fec577336d72d5a9c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-outer-trailing"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7353dc46406e38eaf4ca07089ce6d8b25fb5211ffa6c248fec577336d72d5a9c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-outer-trailing"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7353dc46406e38eaf4ca07089ce6d8b25fb5211ffa6c248fec577336d72d5a9c"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-record-name"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "2f92ba706cb375a65ba832ab7eda9c9687d50f63e23735b18592a7fccd519976"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-record-name"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2f92ba706cb375a65ba832ab7eda9c9687d50f63e23735b18592a7fccd519976"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-record-name"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2f92ba706cb375a65ba832ab7eda9c9687d50f63e23735b18592a7fccd519976"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-record-name"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2f92ba706cb375a65ba832ab7eda9c9687d50f63e23735b18592a7fccd519976"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-record-field-colon"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "59666ce34e51aed8838b01003a6cfea77bc54d35ff40e9dc70aa5a2985833b64"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-record-field-colon"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "59666ce34e51aed8838b01003a6cfea77bc54d35ff40e9dc70aa5a2985833b64"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-record-field-colon"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "59666ce34e51aed8838b01003a6cfea77bc54d35ff40e9dc70aa5a2985833b64"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-record-field-colon"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "59666ce34e51aed8838b01003a6cfea77bc54d35ff40e9dc70aa5a2985833b64"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-record-field-colon"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "9efd9dfa9e77404e0590c68afb3e4807e885b21fdf4d0dde2b5852bfa394faa0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-record-field-colon"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9efd9dfa9e77404e0590c68afb3e4807e885b21fdf4d0dde2b5852bfa394faa0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-record-field-colon"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9efd9dfa9e77404e0590c68afb3e4807e885b21fdf4d0dde2b5852bfa394faa0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-record-field-colon"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9efd9dfa9e77404e0590c68afb3e4807e885b21fdf4d0dde2b5852bfa394faa0"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-nested-anon-comma"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "07ca5769b1039dc0ab8c481c7d77e729b3f22e16fe6f610d67c3390e7a0b6ecc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-nested-anon-comma"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "07ca5769b1039dc0ab8c481c7d77e729b3f22e16fe6f610d67c3390e7a0b6ecc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-nested-anon-comma"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "07ca5769b1039dc0ab8c481c7d77e729b3f22e16fe6f610d67c3390e7a0b6ecc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-after-nested-anon-comma"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "07ca5769b1039dc0ab8c481c7d77e729b3f22e16fe6f610d67c3390e7a0b6ecc"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-nested-anon-close"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "85ee7938605d3cb6834d6d2defbc6349ce97a5ec8d96ab414ce8ec25acf7a278"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-nested-anon-close"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "85ee7938605d3cb6834d6d2defbc6349ce97a5ec8d96ab414ce8ec25acf7a278"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-nested-anon-close"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "85ee7938605d3cb6834d6d2defbc6349ce97a5ec8d96ab414ce8ec25acf7a278"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-nested-anon-close"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "85ee7938605d3cb6834d6d2defbc6349ce97a5ec8d96ab414ce8ec25acf7a278"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-body"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "3069f2e37a905ed6a07c6aa1ddd546758f45091c5586234eaa929e1d3529ae9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-body"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3069f2e37a905ed6a07c6aa1ddd546758f45091c5586234eaa929e1d3529ae9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-body"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3069f2e37a905ed6a07c6aa1ddd546758f45091c5586234eaa929e1d3529ae9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-before-body"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3069f2e37a905ed6a07c6aa1ddd546758f45091c5586234eaa929e1d3529ae9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-body"
+view = "native-comment-placement"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "97f649a6e070c2c377dd6143833b16299f3faf9b0c99f4d14aed9fc2d965f704"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-body"
+view = "native-comment-refusal"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "97f649a6e070c2c377dd6143833b16299f3faf9b0c99f4d14aed9fc2d965f704"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-body"
+view = "erased-admission"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "97f649a6e070c2c377dd6143833b16299f3faf9b0c99f4d14aed9fc2d965f704"
+
+[[compare.verdict]]
+implementation = "frozen-native-abi-handler-comments"
+program = "comment-handler-inside-body"
+view = "erased-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "97f649a6e070c2c377dd6143833b16299f3faf9b0c99f4d14aed9fc2d965f704"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "abi-signature-erased"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "handler-patterns-erased"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-between-abi-keyword-name"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d1092781e730014a43ccd97239356a41fbcbb46085e48a4cec16aba02e583e0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-keyword"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "24b23a0a936549cd8d314c54bb34d31a213ecbdd6f41a0ec8bc96788e61bfb6c"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-name"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6a59dc6d96a705c2f618e50dd6745b521668086134939e90afa2a4fe5b9b0152"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-before-public-formal"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "69049137053ee09a8f3f4e5131a2b0dcd09f18af79173d10f8bc7ce138bc2545"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-public-marker"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87ef6f9f4618b3cf9fada153edd751fd9bc9547281cd5ab2171b8afa7912588b"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-before-formal-comma"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b669d6f9555bc724effcf6f651658d94bc851b29655d7e4bf61d97abc01586fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-formal-comma"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "87627e3ee672cc723340ec3301dc1bf91ca427c6f76503f110481db653e91d46"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-trailing-comma"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ef5457a984e0deb4b30f37de3751c23d82d56834fa230732d3b159e2ddbea1ea"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-before-return-arrow"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9bd7188bbf05b919d41a653d1e727a682cc0c3628e6f05c81da6a02d3436fa0b"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-after-return-arrow"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "75a08b821809d968c7ce57cd134544022b173e40ad3d5141f737a1061060fcc8"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-effect-before-semicolon"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a6c6e593cbcb6c740d91ba32fea4bb87d97942f023007d9220872e4533a1df0"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-abi-event-between-formal-type"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fb1abaaaf69e6e6d0f413d6f3dd0767baae2f26d4be12c168fd36c495483ed6"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-abi-method-between-formal-type"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf99946fabf42936f2dd1c4f7ea2401ccbee8edaf95bddd14fda7f60406f86dc"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-between-subject-and-clause"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b41515e2048b2a89e3887c46e3f916347d22495724038b9c75dda4c2035b7b4f"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-after-with"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "63c14e5dded4afc28ed6309ba45a001b283a20c8b67a4b61df192603027cbe78"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-before-outer-open"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "976257a5594c7d73da24e1a94393f1b17a3c3be0e8067a8a637d8a3d21b43057"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-before-first-pattern"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97af9c0595426a6d051559638c2d5fc9e1f04c24b0f8a394ae64aae715b67323"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-inside-outer-trailing"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7353dc46406e38eaf4ca07089ce6d8b25fb5211ffa6c248fec577336d72d5a9c"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-inside-record-name"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2f92ba706cb375a65ba832ab7eda9c9687d50f63e23735b18592a7fccd519976"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-before-record-field-colon"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "59666ce34e51aed8838b01003a6cfea77bc54d35ff40e9dc70aa5a2985833b64"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-after-record-field-colon"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9efd9dfa9e77404e0590c68afb3e4807e885b21fdf4d0dde2b5852bfa394faa0"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-after-nested-anon-comma"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "07ca5769b1039dc0ab8c481c7d77e729b3f22e16fe6f610d67c3390e7a0b6ecc"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-before-nested-anon-close"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "85ee7938605d3cb6834d6d2defbc6349ce97a5ec8d96ab414ce8ec25acf7a278"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-before-body"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3069f2e37a905ed6a07c6aa1ddd546758f45091c5586234eaa929e1d3529ae9f"
+
+[[compare.verdict]]
+implementation = "frozen-native-erased-comment-control"
+program = "comment-handler-inside-body"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97f649a6e070c2c377dd6143833b16299f3faf9b0c99f4d14aed9fc2d965f704"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-abi-handler-comments"
+view = "native-comment-placement"
+required = false
+compared = 25
+agreeing = 0
+
+[[compare.view]]
+implementation = "frozen-native-abi-handler-comments"
+view = "native-comment-refusal"
+required = true
+compared = 25
+agreeing = 25
+
+[[compare.view]]
+implementation = "frozen-native-abi-handler-comments"
+view = "erased-admission"
+required = true
+compared = 2
+agreeing = 2
+
+[[compare.view]]
+implementation = "frozen-native-abi-handler-comments"
+view = "erased-ast"
+required = true
+compared = 2
+agreeing = 2
+
+[[compare.view]]
+implementation = "frozen-native-erased-comment-control"
+view = "comment-ast-agrees-with-erased-control"
+required = true
+compared = 25
+agreeing = 25
+
+# Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
+# of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
+# snapshot is accepted). Snapshots are files beside the flow (snapshots/<projection>/), never
+# this record: a row above holds a snapshot view's verdict, not its values.
+[[compare.snapshot]]
+projection = "native-comment-refusal"
+implementation = "frozen-native-abi-handler-comments"
+equal = 25
+different = 0
+pending = 0

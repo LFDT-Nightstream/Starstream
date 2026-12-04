@@ -1,0 +1,180 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "transaction_commitment::tests::empty_transaction_frames_coordinator_and_finish"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/empty-transaction.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::empty_transaction_frames_coordinator_and_finish" }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/retained-utxo-0"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/retained-utxo-0.json" } }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/retained-coord-1"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/retained-coord-1.json" } }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-utxo-0"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/consumed-utxo-0.json" } }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-coord-1"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/consumed-coord-1.json" } }
+
+[[program]]
+id = "token-and-duplicate-methods"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/token-and-duplicate-methods.json" } }
+
+[[program]]
+id = "missing-entry-coordinator"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/missing-entry-coordinator.json" } }
+
+[[program]]
+id = "noncanonical-event-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/noncanonical-event-root.json" } }
+
+[[program]]
+id = "invalid-token-owner"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/invalid-token-owner.json" } }
+
+[[program]]
+id = "missing-utxo-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/missing-utxo-root.json" } }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/baseline"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/baseline.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-retained-utxo-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/bump-retained-utxo-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-entry-coordinator-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/bump-entry-coordinator-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-consumed-utxo-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/bump-consumed-utxo-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/move-input-method-across-inputs"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/move-input-method-across-inputs.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/swap-output-method-order"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/swap-output-method-order.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/remove-duplicate-output-method"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/remove-duplicate-output-method.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-output-storage"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/change-output-storage.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-input-storage"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/change-input-storage.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-script"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/change-entry-script.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/change-entry-arguments"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/change-entry-arguments.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/add-callee-coordinator"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/add-callee-coordinator.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/bump-callee-coordinator-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/bump-callee-coordinator-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/transaction-context-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/transaction-context-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/gapped-coordinator-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/gapped-coordinator-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/unexpected-token-root"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/unexpected-token-root.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/reserved-owner-tag"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/reserved-owner-tag.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/callee-without-entry-coordinator"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/callee-without-entry-coordinator.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/missing-entry-coordinator"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/missing-entry-coordinator.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[program]]
+id = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing/noncanonical-root-word"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/transaction-commitment/fixtures/native-unit/noncanonical-root-word.json" }, test_suite = "starstream-interleaving-prover/lib", test_name = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing" }
+
+[[projection]]
+name = "transaction-commitment"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-commitment"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "transaction-commitment", required = false }]
+
+[[implementation]]
+name = "krs-transaction-commitment"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "transaction-commitment", required = false }]
+
+[[check]]
+name = "verifier-commitment-agrees"
+projection = "transaction-commitment"
+subjects = ["pinned-native-commitment", "krs-transaction-commitment"]
+required = true

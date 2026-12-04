@@ -1,0 +1,43 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Decoded startup publication and readback, independent exact-source guest output, and empty-import rejection. The captured physical snapshot is an opaque backend reply."
+
+[comparison]
+flow_sha256 = "78e6aeb60720000bc06b9418a445879932cec2306372cb5409ed3acaf3605def"
+lock_sha256 = "ac9c4c0fbf6deb1adb9c8a5ed3a94e5b3ad00d1cc8f8741b84317ee1ee73e417"
+locked_report_sha256 = "78e13a64a15f6eb4f1e8c031b846539e94d9abcac2c7431541a0d1c3c2031590"
+peer_checks = 2
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "sdk-decoded-genesis-agrees"
+subjects = ["sdk-genesis-native", "sdk-genesis-krs"]
+
+[[fixture]]
+path = "semantics/starstream-krs/integration/kink/sdk-genesis/score.star"
+sha256 = "a6f0a83921c5ed067077c64fba4cd916084220725d9994784e4c46691a9b8861"
+
+[[fixture]]
+path = "semantics/starstream-krs/docs/sdk-genesis-fixture.toml"
+sha256 = "3006b0b94a1d6af98616b0c643d7abdf8227a80e48a0827dd00f5955cb4be50f"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/sdk-genesis/observe.ts"
+sha256 = "a6854c23de2d8bb4807a6fd6b4bfc124f1226a15f3e4469f3918eda1aeb44d07"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/sdk-genesis/observe-native.rs"
+sha256 = "d04eff53de4ac40b3552b92bbbd064f5e70cc0a4fd09d8bb509d3a3cb82b9716"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/sdk-genesis/NATIVE-PROVENANCE.toml"
+sha256 = "df7e455737ee899c681c46a22a17bdae40aaf627818a15da2de73dbeeac676c8"
+
+[[program]]
+id = "starstream-js/test/ledger.test.ts::genesis#decoded-startup"
+request_sha256 = "3c2a53e3b6e2627f9497784c01757706c3c6ff75fa140a5619855307502fe39a"
+
+[[program]]
+id = "starstream-js/test/ledger.test.ts::genesis failure#missing-import"
+request_sha256 = "1a7fe4541d8eff4233121df3bc90a14884cfaf7dd3f2bc76dc9074b4bf3cfe12"

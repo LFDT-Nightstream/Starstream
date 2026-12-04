@@ -1,7 +1,7 @@
 import { parseExactJson } from "../../../krs-run";
 import type { invokeExport } from "../../../interpret/run";
 import type { EventDeclaration } from "../../../typed-ast/event";
-import type { Declaration, InstanceEvent, Receiver, ReplayEncoding } from "./interleave";
+import { utxoMethodTarget, type Declaration, type InstanceEvent, type Receiver, type ReplayEncoding } from "./interleave";
 
 export type ByteString = { $hex: string };
 type Capabilities = "End" | { Method: { name: string; rest: Capabilities } };
@@ -51,8 +51,12 @@ export function logicalReplayEncoding(): ReplayEncoding {
     return [id, 0, 0, 0];
   }
   return {
-    target: ({ Declared }) => logicalIdentity(Declared.kind === "Method"
-      ? Declared.name.split("::").at(-1)! : JSON.stringify(Declared)),
+    target: (target) => {
+      const method = utxoMethodTarget(target);
+      if (method) return logicalIdentity(method.name);
+      if ("Declared" in target) return logicalIdentity(JSON.stringify(target.Declared));
+      throw new Error("Invalid replay target");
+    },
     capability: (_resource, name) => logicalIdentity(name),
     arguments: (_target, values) => values.length ? label(values) : [0, 0, 0, 0],
     result: (_type, value) => value === "Unit" ? [0, 0, 0, 0] : label(value),

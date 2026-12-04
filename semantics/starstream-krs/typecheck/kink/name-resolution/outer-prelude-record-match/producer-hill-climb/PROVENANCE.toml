@@ -1,0 +1,69 @@
+schema = 1
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+mixed_native_receipt = "../mixed/NATIVE-RECEIPT.json"
+deep_native_receipt = "../deep/NATIVE-RECEIPT.json"
+
+[deep_shadowed_some]
+file = "fixtures/deep-shadowed-some.star"
+sha256 = "79ee056cc1372a90577784445e57e11b573abfba2ea408bd350218286597a328"
+observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+diagnostics = [{ code = "E0028", kind = "error", module = "deep-shadowed-some.star" }]
+
+[locked_query]
+source_claims_held = 6
+negative_expectations_held = 1
+report_sha256 = "fed23ea236c6e80a0702c08650dc065cac9bb9120eec8442c87596c056cc7178"
+
+[joined_locked_query]
+report = "dc34c839-cfc0-47af-bca7-22c3907dc29b"
+report_sha256 = "f3bd6d14fa97c3b43af0098786f4b528aa7f71f0db9f29679053ea210669a4d2"
+source_claims_held = 6
+negative_expectations_held = 1
+
+[[targeted_mutation]]
+id = "drop-tests-from-closed-projected-tuple"
+program = "mixed-missing-rest"
+verdict = "killed"
+report_sha256 = "175cc6ab95072d08e6664138ca4f14f59fe6da1042eb0238d61ba569adb5c0f1"
+
+[[targeted_mutation]]
+id = "name-prelude-record-payload-after-field"
+program = "deep-complete"
+verdict = "killed"
+report_sha256 = "86f206cab308980555336e4c3a245b0b77c31e904271d11ef3baa7335a881de7"
+
+[mutation_batch]
+execution_sha256 = "64c53599cca94d5d91dd5ecd8cce26db846eed70758a41a1e6422f96e6a81eee"
+definition_sha256 = "5d0a0b168e2158ad30617d22029878d8bcc6da29033d927ccbfdd000a84e9bbb"
+programs = 6
+mutants_killed = 2
+mutation_survivors = 0
+report_sha256 = "1d26f54552af8006a34e415c0bc6b524310ca63bf6a64bc011ec93f19c0621e6"
+lock_sha256 = "170bb25f007d0e080f78b5be4f474dd9b3c90c2cb4a3c94894fb41f24ba7193a"
+
+[joined_locked_mutation_batch]
+report = "0accd020-9ce1-4f13-b8ba-61275e9688a1"
+report_sha256 = "ee6f72dc25a39de50b112f47f996b848f6c71ca43c0c2261f2f41fd0581bc918"
+lock_sha256 = "f4406bfdb8d447bec196b7a96296428d49d010d2191667d5f1a53db352719d84"
+programs = 6
+mutants_killed = 2
+mutation_survivors = 0
+
+[[exploratory_mutation]]
+id = "retain-unsolved-projected-tuple-carrier"
+report_sha256 = "eeaf6fdbf8ab930d4b5ca6ffd276be74a81e9d4e6c701be170eacf9072d48ff9"
+verdict = "undecided-on-selection"
+disposition = "The selected fixture short-circuits before the row projection. The tracked mutation keeps the closed carrier and removes its tests so the projection can distinguish the result."
+
+[[exploratory_mutation]]
+id = "erase-nested-prelude-field-origin"
+report_sha256 = "cd3adebc96b62301c32e47047d01f2ca84940d5bb9a32d82194a442eac5a2700"
+verdict = "undecided-on-selection"
+disposition = "The selected fixture short-circuits before the row projection. The tracked mutation substitutes a different nominal origin while retaining the representable carrier."
+
+[[exploratory_mutation]]
+id = "forget-projected-tuple-literal-constraints"
+report_sha256 = "04a492475914bff9144035aa2cffbaf76283c405efb39c2b7088b7c98ae4e889"
+verdict = "killed"
+disposition = "The same missing-rest witness kills the tracked mutation that removes the full tuple test set."

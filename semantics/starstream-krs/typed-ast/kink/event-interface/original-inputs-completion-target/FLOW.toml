@@ -1,0 +1,91 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "effect_outer_handler.star" }
+
+[[program]]
+id = "inputs/effect_raise.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise.star" }, entry_path = "effect_raise.star" }
+
+[[program]]
+id = "inputs/effect_raise_params.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise_params.star" }, entry_path = "effect_raise_params.star" }
+
+[[program]]
+id = "inputs/effect_recursion.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_recursion.star" }, entry_path = "effect_recursion.star" }
+
+[[program]]
+id = "inputs/events.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/events.star" }, entry_path = "events.star" }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "score.star" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "token_attach.star" }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star" }
+
+[[program]]
+id = "inputs/utxo_fn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_fn.star" }, entry_path = "utxo_fn.star" }
+
+[[program]]
+id = "inputs/utxo_main_fn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_main_fn.star" }, entry_path = "utxo_main_fn.star" }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "utxo_public.star" }
+
+[[program]]
+id = "inputs/effect_early_return.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_early_return.star" }, entry_path = "effect_early_return.star" }
+
+[[projection]]
+name = "event-interface"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "decoded-pinned-component"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "event-interface", required = false }]
+
+[[implementation]]
+name = "checked-event-interface"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "event-interface", required = false }]
+
+[[check]]
+name = "original-event-import-agrees-with-checked-declaration"
+projection = "event-interface"
+subjects = ["decoded-pinned-component", "checked-event-interface"]

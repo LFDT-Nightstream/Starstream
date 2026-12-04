@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "trailing-comma"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/wasm-upstream/expression-locations/direct-fields/yield-abi-list/fixtures/trailing-comma.star" }, entry_path = "trailing-comma.star" }
+
+[[projection]]
+name = "yield-abi-list"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-frozen-main-yield-abi-list"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "yield-abi-list", required = false }]
+
+[[implementation]]
+name = "krs-yield-abi-list"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "yield-abi-list", required = false }]
+
+[[check]]
+name = "target-yield-abi-list-agreement"
+projection = "yield-abi-list"
+subjects = ["native-frozen-main-yield-abi-list", "krs-yield-abi-list"]
+required = true

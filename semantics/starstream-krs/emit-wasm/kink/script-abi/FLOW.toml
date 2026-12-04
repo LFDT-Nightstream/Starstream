@@ -7,7 +7,7 @@ root = "../../../../.."
 [[program]]
 id = "multifile/helper_codegen_error"
 text = "compile"
-inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/wide.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" }] }
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/main.star" }, entry_path = "main.star", workspace = true, test_suite = "starstream-to-wasm/multifile", test_name = "helper_codegen_error_names_helper", fixture_paths = ["helpers/wide.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_codegen_error/helpers/wide.star" }] }
 
 [[program]]
 id = "flat-budget-boundary"

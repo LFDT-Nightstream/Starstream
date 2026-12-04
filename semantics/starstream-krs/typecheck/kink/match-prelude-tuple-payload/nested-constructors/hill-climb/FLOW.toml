@@ -1,0 +1,37 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[[program]]
+id = "structural-option-field"
+file = "fixtures/structural-option-field.star"
+
+[[program]]
+id = "nested-result-guest"
+file = "fixtures/nested-result-guest.star"
+
+[[program]]
+id = "reordered-option-view"
+file = "fixtures/reordered-option-view.star"
+
+[[program]]
+id = "scalar-field-wrong-arity"
+file = "fixtures/scalar-field-wrong-arity.star"
+
+[[program]]
+id = "missing-option-tag"
+file = "fixtures/missing-option-tag.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "nested-prelude-check"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["nested-prelude-check"]
+

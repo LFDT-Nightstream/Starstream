@@ -1,0 +1,36 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_receipt_sha256 = "8e6bf13d640c3ea50c856d9c0775483325205cecdaf15177731fce490649e54f"
+cases = 3
+
+[locked_comparison]
+run = "65423095-8252-45ec-8eb8-341e511a693c"
+report_sha256 = "b7778db7469f5d64608594d09bf1796ddf8c7323e63bb197ca07149f2159dff7"
+lock_sha256 = "4ac9e83d7ac321983561dad8242bfdbdb92588bb3c074ea95cacbf28600eedad"
+
+[direct_positive]
+program = "two-fields"
+source_file = "interpret/kink/record-let-else-guest/fixtures/two-fields.star"
+source_sha256 = "7d9f369e9e7ca5849e5232f27dc4b7f6b7e7c4feda537b85a2602d089662e66c"
+expected_ordered_events = [51, -25, -25]
+
+[selected_mutation_replay]
+run = "b66d00bd-4b1c-42dc-956b-f178e2b819a7"
+report_sha256 = "7667eee02416abc2182efacd697cce896bd266b1336fd3c1ab874fed7c45584c"
+killed = 3
+scope = "Each authored mutant was paired with its expected witness on the joined emitted checker definition."
+
+[locked_pattern_replay]
+run = "24774c03-ae38-414d-8500-21396bb4fad6"
+report_sha256 = "9e02dc5a6e9cec09943df9053587ccbdda1efe2e1a67ba6a446cd6098098a3e8"
+patterns_hit = 4
+
+[locked_full_mutation_replay]
+run = "f4c8cbb0-4a13-4d8a-a5eb-c9631b3d936e"
+report_sha256 = "59d36108e5545c36764d9b3a54e79e68b386d158ef3bb48af97da27136a681e9"
+lock_sha256 = "f735aa53a4f6ee92fa59d7a8bdf4a976949d1ef005d7ec0cf29ded2e4c28636a"
+killed = 3
+survived = 0

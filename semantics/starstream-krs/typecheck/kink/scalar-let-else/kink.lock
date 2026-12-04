@@ -1,0 +1,419 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "irrefutable-scalar-fallback-may-fall-through"
+status = "killed"
+killer = "fallbackMustExit"
+projections = [
+  { name = "scalar-fallback-checker-reason", status = "killed", killer = "fallbackMustExit" },
+]
+
+[[run.mutation]]
+id = "scalar-wildcard-ignores-type-annotation"
+status = "killed"
+killer = "wildcardAnnotationMismatch"
+projections = [
+  { name = "scalar-fallback-checker-reason", status = "killed", killer = "wildcardAnnotationMismatch" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "scalar-fallback-checker-reason"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-inferred-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "af5648f7821d12292f3f484012323b7bd85f1d63f83799fdbb4da5e28ba84fd1"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-inferred-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f84aebe7dfcef9f0bcb2a130f6032ec6b024d7323387c9c71fe0226c38b75b81"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-annotated-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "91646aa94397545f87123db717c8da453e0cb4b2fd56d47f385bfad7512d9490"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-annotated-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b0e228e1dda91367ed6eaa9485bd890757c5e99d4876905472b20d5c1823cf6d"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-mutable-inferred-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5a450e51db08b0dbc7437780f10985eb64f78de52ad56fe712a12a9fee1cd90a"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-mutable-inferred-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2adef91d2d953938df348b56fc8d5c685faa075ea1f57d7fa3ef021702a876c9"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-mutable-annotated-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "06f9261e3434620073c3cae9d65f8e9a09673e325679deddb7045b0f949b30a6"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "private-mutable-annotated-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3caae1c38b4fa5beae7b9d5e50c2466759804748696f7618dcf739b66a29bb3"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-inferred-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0253a1c58a4cd8e3933563548ef46f96eb8af2a405da7318931757b8aca84fa2"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-inferred-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "df7edc48a82a27c8d170bc12f77537b30d3309ba3ea3e7cb02e3276cfc850741"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-annotated-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a8ca6b95892ac9600d55955850da38c6d6abec285865e51553452798c11d9ca"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-annotated-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7c27a905b8e062c4220509ae3ba7156672e1a96753af1464eba82c26ef23a57f"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-mutable-inferred-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7c2bc40adde44bc30a0db7ba072d41e3b61d2eda82472ca7daff7cc137f11924"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-mutable-inferred-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c71331092a41982be2248a8107040a19ea416fe2c942f1523e307db00664c5e"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-mutable-annotated-continuing"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8225016bd6a6a35b94d5d6de54b794ed9a85b49ffd57ccc3e6248432a8074436"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "public-mutable-annotated-terminal"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5369aaaaa537119c24243f2849c4ad2cbf4d2a17e6afd806704a394595cf1acc"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "wildcard"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b786614e1e3530a07493caf5d9c4f4a791500d63b75046c3b30889e6cabffdae"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "wildcard-annotated"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d12e9ff4027bf0f79c0512fef1ee940eb84ccf0d9f1128421045e6fcd30e285"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "underscore-name"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bcdf3c8ed9e0a74fd9d514bbbdf81a607046aa1f3450cccfc8d267cd361eb4d7"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "underscore-name-annotated"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f562bb1e9590609fda75b6aa78034fc756ea0c2ec374d00076a886e720ad45d"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "fallbackCannotReadBinding"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "03181d40d960b415df6bcf931c699e1489f38f7b455a179ca5d3aab3cebae7b6"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "fallbackChecksOuterBinding"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eef2249a3cecf926516dc65139bdbdd9b48824333d936601913d4120c7cda458"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "fallbackMustExit"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "fde1b1c2b3acfd03796e14199358cf46834693db6b544a1b04ba800799a8643d"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "publicBeforeFallback"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "6e78ad53ce6294d4985361ffd8fdeefea24b9740a0781570db0b8dc8c8068659"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "duplicateBeforeFallback"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"duplicate-local"}'
+outcome = "rejected"
+request_sha256 = "e69a547a0221e3f5f3370c04f586174f372775deb3a6f3747029953982f934fb"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "readonlyBinding"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"immutable-assignment"}'
+outcome = "rejected"
+request_sha256 = "134ca4b30772f3473586c81043d2f296af8d7c40afd59a8c7091e6a52e12022b"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "invalidInitializer"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "206ac981d863e8eea19a3727645b13ef8d6ff270acc2435c43cbab07caf0c2cf"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "annotationMismatch"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "09754d17717b79358f520977fb097189d06b33cfdf8741095c53278c5f0ae0fa"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "wildcardAnnotationMismatch"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "835b98f36ea803050a98ac338473afbe2e023903a38d7ce1827398e0fc564e59"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "wildcardTwice"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b926d0dc9c2145928a06f352598e22f94924ec29070abd54c1773f9f4275b99"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "terminalNeedsValue"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"missing-return"}'
+outcome = "rejected"
+request_sha256 = "f06087373da8732f25536a18b47e1331013ca1dd5275d1f530c8b40c48a62e9e"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "invalidAnnotation"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "ae4e1c60df0b343083810fd6b7aa6b6f9a1860d980eca6b3fd293f67ad030bf2"
+
+[[compare.verdict]]
+implementation = "native-frozen-scalar-fallback-checker"
+program = "initializerBeforeInvalidAnnotation"
+view = "scalar-fallback-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "69617f62d4a17e6903cd9caab6bc503eca4ff21f6f0645301e14d9ec5ae6b3e6"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-scalar-fallback-checker"
+view = "scalar-fallback-diagnostic"
+required = true
+compared = 33
+agreeing = 33
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "name-fallback-publishes-a-checked-body"
+status = "hit"
+witness = "private-inferred-continuing"
+
+[[query.pattern]]
+id = "scalar-fallback-must-exit"
+status = "hit"
+witness = "fallbackMustExit"
+
+[[query.pattern]]
+id = "annotated-wildcard-still-checks-initializer"
+status = "hit"
+witness = "annotationMismatch"

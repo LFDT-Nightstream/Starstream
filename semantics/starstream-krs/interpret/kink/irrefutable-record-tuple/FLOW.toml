@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "irrefutable-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/irrefutable-guest.star" }, entry_path = "irrefutable-guest.star", test_name = "Irrefutable tuple field bindings" }
+
+[[program]]
+id = "fallback-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-control.star" }, entry_path = "fallback-control.star", test_name = "Anonymous tuple in record field" }
+
+[[projection]]
+name = "ordered-irrefutable-record-tuple-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-record-tuple-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-irrefutable-record-tuple-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-irrefutable-record-tuple-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-irrefutable-record-tuple-events", required = false }]
+
+[[check]]
+name = "irrefutable-record-tuple-exits-agree"
+projection = "ordered-irrefutable-record-tuple-events"
+subjects = ["krs-irrefutable-record-tuple-guest", "pinned-native-irrefutable-record-tuple-guest"]

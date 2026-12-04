@@ -1,0 +1,8 @@
+[[mutation]]
+id = "semicolon-sends-conditional-through-value-planning"
+misunderstanding = "A continued conditional statement can use the ordinary discard-expression planner after an explicit semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--followed_terminated_conditional"
+delete = true

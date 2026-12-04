@@ -1,0 +1,7 @@
+[[pattern]]
+id = "all-byte-values-leave-uncovered-integers"
+programs = ["all-byte-values-require-fallback"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''

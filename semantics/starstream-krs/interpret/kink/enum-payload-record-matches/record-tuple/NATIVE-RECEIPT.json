@@ -1,0 +1,15 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": [
+    {
+      "source": "record-declared-tuple-guest.star",
+      "sourceSha256": "73cd7a1463ef976e6aefaf2ed3d09a232200fbd8fb729b2a041386edee7838c3",
+      "events": [
+        41,
+        -1,
+        -1
+      ]
+    }
+  ]
+}

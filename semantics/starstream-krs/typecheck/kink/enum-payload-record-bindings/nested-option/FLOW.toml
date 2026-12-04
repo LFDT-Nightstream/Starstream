@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "positional-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-else.star" }, entry_path = "positional-let-else.star" }
+
+[[program]]
+id = "named-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-else.star" }, entry_path = "named-let-else.star" }
+
+[[program]]
+id = "positional-plain-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-plain-refutable.star" }, entry_path = "positional-plain-refutable.star" }
+
+[[program]]
+id = "named-plain-refutable"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-plain-refutable.star" }, entry_path = "named-plain-refutable.star" }
+
+[[program]]
+id = "refutability-before-tail-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/refutability-before-tail-error.star" }, entry_path = "refutability-before-tail-error.star" }
+
+[[program]]
+id = "fallback-before-payload-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-before-payload-error.star" }, entry_path = "fallback-before-payload-error.star" }
+
+[[program]]
+id = "bad-payload-before-refutability"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-payload-before-refutability.star" }, entry_path = "bad-payload-before-refutability.star" }
+
+[[program]]
+id = "bad-payload-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bad-payload-before-missing-field.star" }, entry_path = "bad-payload-before-missing-field.star" }
+
+[[program]]
+id = "positional-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-let-else-guest.star" }, entry_path = "positional-let-else-guest.star" }
+
+[[program]]
+id = "named-let-else-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-let-else-guest.star" }, entry_path = "named-let-else-guest.star" }
+
+[[program]]
+id = "plain-single-nested-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-single-nested-variant.star" }, entry_path = "plain-single-nested-variant.star" }
+
+[[program]]
+id = "plain-single-nested-variant-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/plain-single-nested-variant-guest.star" }, entry_path = "plain-single-nested-variant-guest.star" }
+
+[[projection]]
+name = "checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-binding-checker"
+command = ["bun", "../observe.ts", "--krs", "nested-option"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-enum-record-binding-checker"
+command = ["bun", "../observe.ts", "--native", "nested-option"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[check]]
+name = "enum-record-binding-checker-agrees"
+projection = "checker-diagnostics"
+subjects = ["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]

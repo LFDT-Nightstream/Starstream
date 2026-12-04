@@ -1,0 +1,13 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "lexical-schemes" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "lexical-observer-refusal-reason"
+kind = "end"
+compare = ["observation"]

@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "bare-local-binding"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4cdba6aec51c1fb6f8257a02999572aa4fa01f86a4ba073fa1ceb0ba448c4b8"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "bare-local-value"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bare-local-value.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e60059ba63a40e592ac2ef224b60d944cba0f9c61c24d384eb9e6abfd4404b0"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "qualified-local-constant"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dbe6ec67e60f5b1765393fc587a69a363820c8b8039552179476254773b21e1e"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "qualified-local-incomplete"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"qualified-local-incomplete.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2998cc85b6dafff821eb902d197b1f348904cea69c543096b868c7d022187be1"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "bare-imported-constant"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bare-imported-constant.star\",\"E0037\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "558875a7da5765bad0f03fee6d9a85e91de6b3e8e0fbb3bed48fa6776b417379"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "named-imported-enum"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b7bbe582e1bbbfac3a5d42b4a60fe76f900e23b8a827a75540cee7199936cc4"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "namespace-imported-enum"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a8855ca2fe265f925d71016538c67792a341f8e39130ffb0439dfa4ebb2e7ac7"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "bare-prelude-binding"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d53cdda23a80407ffc4bbf517e1e62fc420f6c3fcfd5d5a68fde5328ba6aa8b"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "unknown-outer-enum-namespace"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-outer-enum-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "94e261dcac55a1200cfcea7b0dba5b126ac03524d6c1638250a3af1c90eedaf9"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "unknown-inner-enum-namespace"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-inner-enum-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b355ea99ed399b9c65a3b10a3f686feee9a07f68d0c3c0e3109d511291d02755"
+
+[[compare.verdict]]
+implementation = "krs-enum-pattern-name-scope-checker"
+program = "unknown-qualified-enum-tag"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-qualified-enum-tag.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cd7688c7b968345b6ef1dcaa549a1e0b52675096cab947a98b8570488187fbc5"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "bare-local-binding"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c4cdba6aec51c1fb6f8257a02999572aa4fa01f86a4ba073fa1ceb0ba448c4b8"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "bare-local-value"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bare-local-value.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6e60059ba63a40e592ac2ef224b60d944cba0f9c61c24d384eb9e6abfd4404b0"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "qualified-local-constant"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dbe6ec67e60f5b1765393fc587a69a363820c8b8039552179476254773b21e1e"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "qualified-local-incomplete"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"qualified-local-incomplete.star\",\"E0027\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2998cc85b6dafff821eb902d197b1f348904cea69c543096b868c7d022187be1"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "bare-imported-constant"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"bare-imported-constant.star\",\"E0037\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "558875a7da5765bad0f03fee6d9a85e91de6b3e8e0fbb3bed48fa6776b417379"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "named-imported-enum"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7b7bbe582e1bbbfac3a5d42b4a60fe76f900e23b8a827a75540cee7199936cc4"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "namespace-imported-enum"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a8855ca2fe265f925d71016538c67792a341f8e39130ffb0439dfa4ebb2e7ac7"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "bare-prelude-binding"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d53cdda23a80407ffc4bbf517e1e62fc420f6c3fcfd5d5a68fde5328ba6aa8b"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "unknown-outer-enum-namespace"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-outer-enum-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "94e261dcac55a1200cfcea7b0dba5b126ac03524d6c1638250a3af1c90eedaf9"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "unknown-inner-enum-namespace"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-inner-enum-namespace.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b355ea99ed399b9c65a3b10a3f686feee9a07f68d0c3c0e3109d511291d02755"
+
+[[compare.verdict]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+program = "unknown-qualified-enum-tag"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-qualified-enum-tag.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cd7688c7b968345b6ef1dcaa549a1e0b52675096cab947a98b8570488187fbc5"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "bare-local-binding"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "bare-local-value"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "qualified-local-constant"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "qualified-local-incomplete"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "bare-imported-constant"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "named-imported-enum"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "namespace-imported-enum"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "bare-prelude-binding"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "unknown-outer-enum-namespace"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "unknown-inner-enum-namespace"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+[[compare.check]]
+check = "enum-pattern-name-scope-diagnostics-agree"
+program = "unknown-qualified-enum-tag"
+verdict = "holds"
+classes = [["krs-enum-pattern-name-scope-checker", "pinned-native-enum-pattern-name-scope-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-enum-pattern-name-scope-checker"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-enum-pattern-name-scope-checker"
+view = "enum-pattern-name-scope-diagnostics"
+required = false
+compared = 11
+agreeing = 0

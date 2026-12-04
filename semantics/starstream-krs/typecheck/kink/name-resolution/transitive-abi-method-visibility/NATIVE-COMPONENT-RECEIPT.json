@@ -1,0 +1,28 @@
+{
+  "native_revision": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "binary_sha256": "c8c41e22576ce3fb8f219a3cbf7b4ad06d2abb9db9e6ab11000e4c37d348c83a",
+  "observer_source_sha256": "f42330bd872b8a9071fbff9266a512e17ac9443ffc2595f2b14b7d857807040c",
+  "rows": [
+    {
+      "fixture": "first-yield-int-accepts-int",
+      "outcome": "encoding-rejected",
+      "status": 1,
+      "stdout": "",
+      "stderr": "Error: ComponentEncoder::module failed: decoding custom section component-type\n\nCaused by:\n    export name `pulse` conflicts with previous name `pulse` (at offset 0x27)"
+    },
+    {
+      "fixture": "first-yield-bool-accepts-bool",
+      "outcome": "encoding-rejected",
+      "status": 1,
+      "stdout": "",
+      "stderr": "Error: ComponentEncoder::module failed: decoding custom section component-type\n\nCaused by:\n    export name `pulse` conflicts with previous name `pulse` (at offset 0x27)"
+    },
+    {
+      "fixture": "same-owner-distinct-yield-aliases",
+      "outcome": "component-valid",
+      "status": 0,
+      "stdout": "{\"native_names\":[],\"tests\":[]}",
+      "stderr": ""
+    }
+  ]
+}

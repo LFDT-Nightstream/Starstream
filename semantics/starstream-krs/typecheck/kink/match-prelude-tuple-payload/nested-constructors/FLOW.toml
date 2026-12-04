@@ -1,0 +1,96 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "exact-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/exact-option-guest.star" }, entry_path = "exact-option-guest.star" }
+
+[[program]]
+id = "missing-option-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/missing-option-tag.star" }, entry_path = "missing-option-tag.star" }
+
+[[program]]
+id = "nested-binder-field-unification"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-binder-field-unification.star" }, entry_path = "nested-binder-field-unification.star" }
+
+[[program]]
+id = "nested-result-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-result-guest.star" }, entry_path = "nested-result-guest.star" }
+
+[[program]]
+id = "option-none-used-positionally"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-none-used-positionally.star" }, entry_path = "option-none-used-positionally.star" }
+
+[[program]]
+id = "option-some-used-bare"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-some-used-bare.star" }, entry_path = "option-some-used-bare.star" }
+
+[[program]]
+id = "option-some-used-by-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-some-used-by-name.star" }, entry_path = "option-some-used-by-name.star" }
+
+[[program]]
+id = "reordered-option-view"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/reordered-option-view.star" }, entry_path = "reordered-option-view.star" }
+
+[[program]]
+id = "scalar-field-missing-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-field-missing-tag.star" }, entry_path = "scalar-field-missing-tag.star" }
+
+[[program]]
+id = "scalar-field-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-field-subject.star" }, entry_path = "scalar-field-subject.star" }
+
+[[program]]
+id = "scalar-field-wrong-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-field-wrong-arity.star" }, entry_path = "scalar-field-wrong-arity.star" }
+
+[[program]]
+id = "structural-option-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/structural-option-field.star" }, entry_path = "structural-option-field.star" }
+
+[[program]]
+id = "wrong-child-domain"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-child-domain.star" }, entry_path = "wrong-child-domain.star" }
+
+[[projection]]
+name = "match-nested-prelude-constructors-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-nested-prelude-constructors-checker"
+command = ["bun", "../observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-nested-prelude-constructors-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-nested-prelude-constructors-checker"
+command = ["bun", "../observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-nested-prelude-constructors-diagnostics", required = false }]
+
+[[check]]
+name = "match-nested-prelude-constructors-diagnostics-agree"
+projection = "match-nested-prelude-constructors-diagnostics"
+subjects = ["krs-match-nested-prelude-constructors-checker", "pinned-native-match-nested-prelude-constructors-checker"]

@@ -1,0 +1,53 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "duplicate-child-binding"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/duplicate-child-binding.star" }, entry_path = "duplicate-child-binding.star" }
+
+[[program]]
+id = "fallback-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-first.star" }, entry_path = "fallback-first.star" }
+
+[[program]]
+id = "wrong-field-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-field-shape.star" }, entry_path = "wrong-field-shape.star" }
+
+[[program]]
+id = "wrong-literal-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-literal-type.star" }, entry_path = "wrong-literal-type.star" }
+
+[[program]]
+id = "wrong-tuple-length"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-tuple-length.star" }, entry_path = "wrong-tuple-length.star" }
+
+[[projection]]
+name = "record-tuple-let-else-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-record-tuple-let-else-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-tuple-let-else-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-record-tuple-let-else-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "record-tuple-let-else-diagnostics", required = false }]
+
+[[check]]
+name = "record-tuple-let-else-diagnostics-agree"
+projection = "record-tuple-let-else-diagnostics"
+subjects = ["krs-record-tuple-let-else-checker", "pinned-native-record-tuple-let-else-checker"]

@@ -1,0 +1,159 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+historical_reference = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[observer]
+native_executable_sha256 = "9236ab1bcd412171c4327f23e1cb90f4deb59ebba721010841b317883a807fbe"
+native_adapter_sha256 = "6dc5f5ef578b979814551628de20dd1806cbf1c952a28348c7d243921fff7d79"
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+verified_native_files = 449
+krs_parse_definition_sha256 = "b6905faca3d47f4c0bdf2239fefd9da7a5f479b0fcb47d111b211addd804b61b"
+
+[comparison]
+native_snapshot_projection = "native-comment-rejection"
+different_acceptance_projection = "native-comment-placement"
+normalized_ast_projection = "comment-erased-ast"
+same_native_diagnostics = 11
+expected_acceptance_differences = 11
+shared_normalized_asts = 6
+required_comparisons = 17
+observer_failures = 0
+lock_status = "unchanged"
+flow_sha256 = "9c2f0cc2c0f1ccdd5fc7da5e0fbd41ea01451abab19935eff07a7976b6c02a9d"
+historical_lock_sha256 = "6d8f46505502d2a0174025cb3c2b2d0a5bf35338c53bddbf18c9ee74f7c5fc91"
+report_sha256 = "88376b8487840e741c444d2f799d45f1be4a7696022daf2d812d9c135d61064b"
+
+[query]
+named_claims_hit = 11
+pattern_obligations_hit = 11
+full_rows = 187
+full_hits = 38
+full_no_match = 149
+full_unknown = 0
+lock_status = "unchanged"
+patterns_sha256 = "f8299f62732cd3998931e9efb3c7c527d711a980b81fd7963ef82e4e3ab92da1"
+report_sha256 = "593ead150d26c8ebf783c951e91c14386cf93bcd19aa5fe878fe7275f7cc6e42"
+
+[[native_refusal]]
+id = "comments"
+source_sha256 = "d61c1945e7d786276c3d15ba568b9f871af84edc44828081d8fb60778d546039"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "tree-sitter-comments-empty-formals"
+krs_claim = "holds"
+krs_ast = "script fn main() {}"
+
+[[native_refusal]]
+id = "different-formal-comment-before-colon"
+source_sha256 = "8147e6915d35c4dbb12e27c1607689af02b3d294498c8b0fb3c952351c90976f"
+snapshot_sha256 = "0b38fa1684277a4a07a30335c71666d6b9b48c73919c9a01058bfce20f6f16ec"
+message = "found '/' expected identifier, or ':'"
+krs_pattern = "comment-between-name-and-colon"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-only-block"
+source_sha256 = "93f9afd78953f16da46a9291c89e157e7f03b129caec26c71baa260097b2d4f4"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "block-comment-only-formals"
+krs_claim = "holds"
+krs_ast = "fn documented() {}"
+
+[[native_refusal]]
+id = "different-formal-comment-only-line"
+source_sha256 = "52e1397382e040732aa4c53b59f4777904bc0e10c60772984573ec25c2b1b9ca"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "line-comment-only-formals"
+krs_claim = "holds"
+krs_ast = "fn documented() {}"
+
+[[native_refusal]]
+id = "different-formal-comment-before-name"
+source_sha256 = "c10dddd489161e207cf783b2868a7ac905f0c03b105605aec9c0883b38309300"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "comment-before-formal-name"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-before-type"
+source_sha256 = "535e0345aa127aac9da17c0f9a59a29f62b56d2b94e2a56a8cc8b375c9e0a550"
+snapshot_sha256 = "8b6a3b62ad4412a8980c4a7855fad5cf59e537e446685fec6bbe8ff3c168785c"
+message = "found '/' expected '(', or identifier"
+krs_pattern = "comment-before-formal-type"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-before-comma"
+source_sha256 = "5e7941533cf66d6c2fb9354feec3f935eb137e10fc83f535b67e3d21ecaad0e5"
+snapshot_sha256 = "f973135f9b22b423aeff345cf4b83eb3bb530beff215c0255aaf79b7f7263863"
+message = "found '/' expected identifier, ':', '<', ',', or ')'"
+krs_pattern = "comment-before-formal-comma"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64, y: bool) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-after-comma"
+source_sha256 = "c50f265713161605cea83ed0932d9f7d6a759a2b003428e1d769b4f2a2ef8c99"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "comment-after-formal-comma"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64, y: bool) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-before-close"
+source_sha256 = "d4d617ca679c7bd667c4ce5892e80885f3e0b5a0bef798b94cc6b3e00f5bf859"
+snapshot_sha256 = "f973135f9b22b423aeff345cf4b83eb3bb530beff215c0255aaf79b7f7263863"
+message = "found '/' expected identifier, ':', '<', ',', or ')'"
+krs_pattern = "comment-before-formal-close"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-after-trailing-comma"
+source_sha256 = "a24b95a271a75efb443c8b5cf66b5506d6e34475188e9f4ccbeec330f83e5d92"
+snapshot_sha256 = "5d83df957960696d2c1621cd21a3cefd7611064cba9870bf4e4b0ae756410f97"
+message = "found '/' expected identifier, or ')'"
+krs_pattern = "comment-after-formal-trailing-comma"
+krs_claim = "holds"
+krs_ast = "fn documented(x: i64,) {}"
+
+[[native_refusal]]
+id = "different-formal-comment-after-public"
+source_sha256 = "d4d6537a8174304d420f30b26bc9dafbf9a8e238dcbb6709b9d8973fbd90b772"
+snapshot_sha256 = "03a66c8618ba763760792b7f424cd24f6784fe2c35deb9bdc848f75c7d49280c"
+message = "found '/' expected identifier"
+krs_pattern = "comment-after-formal-public"
+krs_claim = "holds"
+krs_ast = "script fn documented(pub x: i64) {}"
+
+[[erased_comment_control]]
+id = "comments-erased"
+source_sha256 = "7460a96a9129a4a9940801b6df1a5701961937299d20ce56ae33b97bee5fd28e"
+
+[[erased_comment_control]]
+id = "different-formal-comment-before-colon-erased"
+source_sha256 = "93d90a442ea3e22c4d76b6d0bab87e15d5ba85b21910818eb4a5afa10abdf116"
+
+[[erased_comment_control]]
+id = "empty-formals-erased"
+source_sha256 = "530b79915782a03a4ee702051815a2c1bb6c802a3384061df6b07f9e873c5f3a"
+
+[[erased_comment_control]]
+id = "two-formals-erased"
+source_sha256 = "9f07097f75526a7c7ab3db4e51906a6cc8b041d75f73a748115b3a21763f620a"
+
+[[erased_comment_control]]
+id = "trailing-comma-erased"
+source_sha256 = "a759b58581043ad2c873478ef65f823cb0aea905f0f250de4b7b5a832748fda9"
+
+[[erased_comment_control]]
+id = "public-formal-erased"
+source_sha256 = "27c06406b0b4a07b298e2ecab0b035b1ddd14b5b85c287b7dad2d6dbe125348a"

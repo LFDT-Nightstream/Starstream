@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "annotated"
+file = "fixtures/annotated.star"
+
+[[program]]
+id = "annotatedMutable"
+file = "fixtures/annotatedMutable.star"
+
+[[program]]
+id = "annotatedPublic"
+file = "fixtures/annotatedPublic.star"
+
+[[program]]
+id = "annotatedPublicMutable"
+file = "fixtures/annotatedPublicMutable.star"
+
+[[program]]
+id = "privateMutable"
+file = "fixtures/privateMutable.star"
+
+[[program]]
+id = "public"
+file = "fixtures/public.star"
+
+[[program]]
+id = "publicMutable"
+file = "fixtures/publicMutable.star"
+
+[[program]]
+id = "publicPrivate"
+file = "fixtures/publicPrivate.star"
+
+[[program]]
+id = "readonlyAssignment"
+file = "fixtures/readonlyAssignment.star"
+
+[[program]]
+id = "annotatedWrongType"
+file = "fixtures/annotatedWrongType.star"
+
+[[program]]
+id = "annotatedRefutable"
+file = "fixtures/annotatedRefutable.star"
+
+[[program]]
+id = "annotatedTerminal"
+file = "fixtures/annotatedTerminal.star"
+
+[[program]]
+id = "mutableTerminal"
+file = "fixtures/mutableTerminal.star"
+
+[[program]]
+id = "annotatedUnknownType"
+file = "fixtures/annotatedUnknownType.star"
+
+[[program]]
+id = "annotatedPublicPrivate"
+file = "fixtures/annotatedPublicPrivate.star"
+
+[[program]]
+id = "publicBeforeFallback"
+file = "fixtures/publicBeforeFallback.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "tuple-fallback-mode-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "tuple-fallback-mode-checker-reason"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["tuple-fallback-mode-checker-reason"]
+
+[[implementation]]
+name = "native-frozen-tuple-fallback-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "tuple-fallback-mode-diagnostic", required = true }]

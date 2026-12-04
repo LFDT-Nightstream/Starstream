@@ -5,14 +5,16 @@ The declared result uses a second record with same-layout user enums in that fie
 The two records unify structurally in the positive case.
 The two negative controls change only the integer width of the Some payload or the order of the ordinary enum's cases.
 
-| Fixture | Native typechecker on `9a13dc8aa368549756f0fbbe559b12cc45ca9f3f` | KRS checker |
+| Fixture | Native typechecker on `87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a` | KRS checker |
 | --- | --- | --- |
 | `nested-cross-representation` | Accepted | Completed with a checked graph |
 | `nested-reordered-cases` | Rejected with E0008 | Rejected with `return-mismatch` |
 | `nested-wrong-width` | Rejected with E0008 | Rejected with `return-mismatch` |
 
 The graph generator uses the Starstream syntax-to-checker handoff.
-The native peer reads the same original fixture bytes and checks the generated graph's source identity before calling the [pinned native observer](../../../typed-ast/kink/coordination-signatures/README.md).
+The native peer reads the same original fixture bytes and checks the generated graph's source identity before calling the native `--typecheck` observer.
+The frozen-target checkpoint built that diagnostic routine with the compiler from `87d5d7ad` and reran all three inputs with a fresh comparison cache.
+Its JSON outputs were byte-identical to the earlier [coordination-signature observer](../../../typed-ast/kink/coordination-signatures/README.md) built from `9a13dc8a`.
 The admission projection compares the checkers' acceptance.
 The checked graph pattern compares the retained Option and Result tags to the two Variant tags on the result, with the same ordered case layouts.
 The mutation erases only the builtin Option representation while retaining its ordered cases and payloads.

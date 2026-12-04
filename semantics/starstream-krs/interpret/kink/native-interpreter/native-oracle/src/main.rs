@@ -6,7 +6,7 @@ use serde::Deserialize;
 use serde_json::json;
 use starstream_interpreter::{Locals, Value, eval};
 use starstream_types::{
-    BinaryOp, Identifier, Literal, Spanned, Type, TypedBlock, TypedExpr, TypedExprKind,
+    BinaryOp, Identifier, IntWidth, Literal, Spanned, Type, TypedBlock, TypedExpr, TypedExprKind,
     TypedPattern, TypedStatement,
 };
 
@@ -41,7 +41,11 @@ enum Definition {
 
 #[derive(Deserialize)]
 enum Parameter {
-    Parameter { slot: usize, ty: IntegerType },
+    Parameter {
+        slot: usize,
+        #[serde(rename = "ty")]
+        _ty: IntegerType,
+    },
 }
 
 #[derive(Deserialize)]
@@ -52,21 +56,42 @@ enum Invocation {
 #[derive(Clone, Copy, Deserialize)]
 enum Scalar {
     Unit,
-    I64,
+    #[serde(untagged)]
+    Integer(IntegerType),
 }
 
 impl Scalar {
     fn native_type(self) -> Type {
         match self {
             Self::Unit => Type::unit(),
-            Self::I64 => Type::int(),
+            Self::Integer(width) => Type::Int(width.native()),
         }
     }
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize)]
 enum IntegerType {
+    I8,
     I64,
+    U8,
+}
+
+impl IntegerType {
+    fn native(self) -> IntWidth {
+        match self {
+            Self::I8 => IntWidth::I8,
+            Self::I64 => IntWidth::I64,
+            Self::U8 => IntWidth::U8,
+        }
+    }
+
+    fn spelling(self) -> &'static str {
+        match self {
+            Self::I8 => "i8",
+            Self::I64 => "i64",
+            Self::U8 => "u8",
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -98,10 +123,15 @@ enum Operator {
     Multiply,
     Divide,
     Remainder,
+    #[cfg(feature = "bitwise")]
     BitAnd,
+    #[cfg(feature = "bitwise")]
     BitXor,
+    #[cfg(feature = "bitwise")]
     BitOr,
+    #[cfg(feature = "bitwise")]
     ShiftLeft,
+    #[cfg(feature = "bitwise")]
     ShiftRight,
 }
 
@@ -112,10 +142,15 @@ impl Operator {
             Self::Multiply => BinaryOp::Multiply,
             Self::Divide => BinaryOp::Divide,
             Self::Remainder => BinaryOp::Remainder,
+            #[cfg(feature = "bitwise")]
             Self::BitAnd => BinaryOp::BitAnd,
+            #[cfg(feature = "bitwise")]
             Self::BitXor => BinaryOp::BitXor,
+            #[cfg(feature = "bitwise")]
             Self::BitOr => BinaryOp::BitOr,
+            #[cfg(feature = "bitwise")]
             Self::ShiftLeft => BinaryOp::ShiftLeft,
+            #[cfg(feature = "bitwise")]
             Self::ShiftRight => BinaryOp::ShiftRight,
         }
     }
@@ -128,7 +163,8 @@ enum Body {
     },
     Let {
         slot: usize,
-        ty: IntegerType,
+        #[serde(rename = "ty")]
+        _ty: IntegerType,
         mutable: bool,
         value: Expression,
         next: Box<Body>,
@@ -146,40 +182,44 @@ fn local(slot: usize) -> Identifier {
 
 impl Expression {
     fn native(&self, arguments: &[i64]) -> Result<Spanned<TypedExpr>> {
-        let kind = match self {
+        let width_and_kind = match self {
             Self::Unit => {
                 return Ok(Spanned::none(TypedExpr::new(
                     Type::unit(),
                     TypedExprKind::Literal(Literal::Unit),
                 )));
             }
-            Self::Integer {
-                value,
-                ty: IntegerType::I64,
-            } => TypedExprKind::Literal(Literal::Integer(i128::from(*value).into())),
-            Self::Argument {
-                slot,
-                ty: IntegerType::I64,
-            } => {
+            Self::Integer { value, ty } => (
+                *ty,
+                TypedExprKind::Literal(Literal::Integer(i128::from(*value).into())),
+            ),
+            Self::Argument { slot, ty } => {
                 let value = *arguments.get(*slot).ok_or("invalid argument slot")?;
-                TypedExprKind::Literal(Literal::Integer(i128::from(value).into()))
+                (
+                    *ty,
+                    TypedExprKind::Literal(Literal::Integer(i128::from(value).into())),
+                )
             }
-            Self::Local {
-                slot,
-                ty: IntegerType::I64,
-            } => TypedExprKind::from(local(*slot)),
+            Self::Local { slot, ty } => (*ty, TypedExprKind::from(local(*slot))),
             Self::Binary {
                 op,
-                ty: IntegerType::I64,
+                ty,
                 left,
                 right,
-            } => TypedExprKind::Binary {
-                op: op.native(),
-                left: Box::new(left.native(arguments)?),
-                right: Box::new(right.native(arguments)?),
-            },
+            } => (
+                *ty,
+                TypedExprKind::Binary {
+                    op: op.native(),
+                    left: Box::new(left.native(arguments)?),
+                    right: Box::new(right.native(arguments)?),
+                },
+            ),
         };
-        Ok(Spanned::none(TypedExpr::new(Type::int(), kind)))
+        let (width, kind) = width_and_kind;
+        Ok(Spanned::none(TypedExpr::new(
+            Type::Int(width.native()),
+            kind,
+        )))
     }
 }
 
@@ -197,7 +237,7 @@ impl Body {
                 }
                 Self::Let {
                     slot,
-                    ty: IntegerType::I64,
+                    _ty: _,
                     mutable,
                     value,
                     next,
@@ -245,24 +285,23 @@ fn observe(request: Request) -> Result<Vec<String>> {
                 return Err(format!("unknown script {name}").into());
             };
             if parameters.len() != arguments.len()
-                || parameters.iter().enumerate().any(
-                    |(
-                        index,
-                        Parameter::Parameter {
-                            slot,
-                            ty: IntegerType::I64,
-                        },
-                    )| index != *slot,
-                )
+                || parameters
+                    .iter()
+                    .enumerate()
+                    .any(|(index, Parameter::Parameter { slot, .. })| index != *slot)
             {
                 return Err(format!("unexpected argument layout for {name}").into());
             }
-            let block = body.native(arguments)?;
-            let expression =
-                TypedExpr::new(result.native_type(), TypedExprKind::Block(Box::new(block)));
+            let expression = match body {
+                Body::Tail { value } => value.native(arguments)?.node,
+                _ => TypedExpr::new(
+                    result.native_type(),
+                    TypedExprKind::Block(Box::new(body.native(arguments)?)),
+                ),
+            };
             match (result, eval(&expression, &Locals::default())) {
-                (Scalar::I64, ControlFlow::Continue(Value::Number(number))) => {
-                    Ok(format!("script:{name}:i64:{number}"))
+                (Scalar::Integer(width), ControlFlow::Continue(Value::Number(number))) => {
+                    Ok(format!("script:{name}:{}:{number}", width.spelling()))
                 }
                 (Scalar::Unit, ControlFlow::Continue(Value::Unit)) => {
                     Ok(format!("script:{name}:unit"))
@@ -274,6 +313,13 @@ fn observe(request: Request) -> Result<Vec<String>> {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--reference") {
+        println!(
+            "{}",
+            option_env!("STARSTREAM_NATIVE_INTERPRETER_REVISION").unwrap_or("")
+        );
+        return;
+    }
     let answer = match serde_json::from_reader::<_, Request>(io::stdin().lock())
         .map_err(|error| Box::new(error) as Box<dyn Error>)
         .and_then(observe)

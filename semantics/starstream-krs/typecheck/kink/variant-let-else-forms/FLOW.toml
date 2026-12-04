@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "control/bare-unit"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/bare-option-none"
+text = "fn f(choice: Option<i64>) -> i64 { let Option::None = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/record-fields"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { value } = choice else { return 0; }; value }\n"
+
+[[program]]
+id = "control/empty-record"
+text = "enum Choice { Pick {}, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick {} = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/record-fallback-sees-outer-binding"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice, value: i64) -> i64 { let Choice::Pick { value } = choice else { return value; }; value }\n"
+
+[[program]]
+id = "control/nested-positional"
+text = "enum Inner { Value(i64) } enum Choice { Pick(Inner), Missing } fn f(choice: Choice) -> i64 { let Choice::Pick(Inner::Value(value)) = choice else { return 0; }; value }\n"
+
+[[program]]
+id = "control/unit-spelled-as-empty-call"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing() = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/duplicate-local-in-success-continuation"
+text = "enum Choice { Missing, Pick(i64) } fn f(choice: Choice, prior: i64) -> i64 { let local = prior; let Choice::Missing = choice else { return 0; }; let local = 1; local }\n"
+
+[[program]]
+id = "control/unbound-name-in-fallback"
+text = "enum Choice { Missing, Pick(i64) } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return unknown; }; 5 }\n"
+
+[[program]]
+id = "control/unknown-record-pattern-field"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { bad } = choice else { return 0; }; bad }\n"
+
+[[program]]
+id = "control/record-fallback-fallthrough"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { value } = choice else { let ignored = 0; }; value }\n"
+
+[[program]]
+id = "control/bare-tuple-constructor"
+text = "enum Choice { Pick(i64), Missing }\nfn f(choice: Choice) -> i64 { let Choice::Pick = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/bare-option-some"
+text = "fn f(choice: Option<i64>) -> i64 { let Option::Some = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/bare-result-ok"
+text = "fn f(choice: Result<i64, i64>) -> i64 { let Result::Ok = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/bare-record-constructor"
+text = "enum Choice { Pick { value: i64 }, Missing }\nfn f(choice: Choice) -> i64 { let Choice::Pick = choice else { return 0; }; 1 }\n"
+
+[[program]]
+id = "control/unit-against-wrong-subject"
+text = "enum Choice { Pick(i64), Missing }\nfn f() -> i64 { let Choice::Missing = 3 else { return 0; }; 1 }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "variant-let-else-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "variant-let-else-checked-outcome"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["variant-let-else-checked-outcome"]
+
+[[implementation]]
+name = "native-frozen-main-variant-let-else"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "variant-let-else-diagnostic", required = true }]

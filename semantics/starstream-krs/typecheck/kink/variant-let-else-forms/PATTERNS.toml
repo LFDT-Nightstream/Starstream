@@ -1,0 +1,52 @@
+[[pattern]]
+id = "variant-let-else-publishes-checked-body"
+programs = ["control/bare-unit","control/bare-option-none","control/record-fields","control/empty-record","control/record-fallback-sees-outer-binding","control/nested-positional"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unbound-name"
+programs = ["control/unit-spelled-as-empty-call","control/unbound-name-in-fallback","control/bare-record-constructor"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "duplicate-local"
+programs = ["control/duplicate-local-in-success-continuation"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-local" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "unknown-record-field"
+programs = ["control/unknown-record-pattern-field"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-record-field" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "let-else-fallthrough"
+programs = ["control/record-fallback-fallthrough"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "enum-scrutinee-mismatch"
+programs = ["control/bare-tuple-constructor","control/bare-option-some","control/bare-result-ok","control/unit-against-wrong-subject"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""

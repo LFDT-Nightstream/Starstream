@@ -36,7 +36,7 @@ type Definition = "Contract"
 type SourceModule = { id: string; program: { Definitions: { definitions: Definition[] } } };
 type CheckedGraph = { Modules: { entries: string[]; modules: ({ Module: SourceModule } | { Linked: SourceModule } | { Wasm: unknown })[] } };
 type End = { class: string; reason?: string; cells: {
-  outcome?: string; typed_module_graph?: CheckedGraph;
+  outcome?: string; typed_module_graph?: CheckedGraph; warnings?: unknown;
 } };
 type Shape = string | {
   tuple?: Shape[]; record?: [string, Shape][]; enum?: [string, Shape][];
@@ -139,6 +139,11 @@ export function leadingDiagnostic(end: End): string {
   if (end.reason === "unbound-name") return "E0001";
   if (end.reason === "abi-method-not-found") return "E0048";
   throw Error("No matching native diagnostic family for " + end.reason);
+}
+
+export function hasCheckerWarnings(warnings: unknown): boolean {
+  if (!Array.isArray(warnings)) throw Error("Checked graph did not publish a warning list");
+  return warnings.length > 0;
 }
 
 function checkedGraph(end: End): CheckedGraph {

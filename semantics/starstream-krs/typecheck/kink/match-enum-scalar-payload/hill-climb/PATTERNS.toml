@@ -1,0 +1,48 @@
+[[pattern]]
+id = "named-useful-fallback"
+programs = ["named-useful-fallback"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "named-missing-boolean"
+programs = ["named-missing-boolean"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "positional-equal-integer-spelling"
+programs = ["positional-equal-integer-spelling"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''
+
+[[pattern]]
+id = "open-integer-domain-precedes-range"
+programs = ["positional-integer-missing", "positional-integer-range-after-coverage"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "covered-integer-domain-checks-range"
+programs = ["named-integer-range-before-covered"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "literal-out-of-range" </reason>
+'''
+
+[[pattern]]
+id = "positional-literal-type-before-redundancy"
+programs = ["positional-literal-type-before-redundancy"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+

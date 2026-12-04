@@ -1,0 +1,24 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "ordinary-tuple-helper-result-alias"
+file = "fixtures/ordinary-tuple-helper-result-alias.star"
+
+[[program]]
+id = "ordinary-tuple-wrong-alias-annotation"
+file = "fixtures/ordinary-tuple-wrong-alias-annotation.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "tuple-alias-verdict"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["tuple-alias-verdict"]

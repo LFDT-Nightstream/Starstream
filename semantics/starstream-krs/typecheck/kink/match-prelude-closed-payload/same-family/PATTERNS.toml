@@ -1,0 +1,23 @@
+[[pattern]]
+id = "closed-result-pattern-publishes-checked-helper"
+programs = ["closed-result-complete"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "closed-option-pattern-publishes-checked-helper"
+programs = ["option-option-complete"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+'''

@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "match-partial-trap-head"
+file = "fixtures/match-partial-trap-head.star"
+
+[[projection]]
+name = "boolean-coverage-before-call-head-classification"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["boolean-coverage-before-call-head-classification"]
+
+[[patterns]]
+files = "PATTERNS.toml"

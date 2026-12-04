@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "max-packed-utxo-gap.json" }
+
+[provenance]
+found_by = "Pinned ivc_state::tests::checked_encoding_preserves_tags_and_rejects_overflow"
+reason = "The largest representable UTXO local index packs to 4294967293, but the commitment rejects a root with that index because lower slots are absent."

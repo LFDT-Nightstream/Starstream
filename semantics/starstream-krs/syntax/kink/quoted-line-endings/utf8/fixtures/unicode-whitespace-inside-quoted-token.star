@@ -1,0 +1,1 @@
+test "left // literal /* text */ right" { 1; }

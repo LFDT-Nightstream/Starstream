@@ -1,0 +1,319 @@
+schema = "starstream-transaction-commitment-unit/1"
+starstream_revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+native_source = "starstream-interleaving-prover/src/transaction_commitment.rs"
+native_git_blob = "652355417a23cc296503cb7bd86d58048b1680ea"
+native_source_sha256 = "94837c44c121ee69f179c9ad38a3df2322cd51743b2de1e4edb044d64afbd16d"
+native_selector = "transaction_commitment::tests::digest_binds_roots_storage_order_duplicates_and_input_framing"
+native_selector_lines = [293, 388]
+observer_mode = "--commitment"
+
+[[cases]]
+id = "baseline"
+file = "baseline.json"
+sha256 = "27192fb9d714ea2f8093554dbfada913bfab0ebf4da0f16845015f6e9cb642a1"
+source_lines = [294, 321]
+mutation = "Original statement and owner roots"
+
+[[cases]]
+id = "bump-retained-utxo-root"
+file = "bump-retained-utxo-root.json"
+sha256 = "36251958c023d32252f3a1125d7c7f61cf6fd617f88d971ec098e38bfa647d70"
+source_lines = [322, 328]
+from = "baseline"
+mutation = "changed.get_mut(&1).unwrap()[0] += 1"
+
+[[cases]]
+id = "bump-entry-coordinator-root"
+file = "bump-entry-coordinator-root.json"
+sha256 = "0edaf57dce34bd0ad28c241c246e57070105fd195373bc7db7ab6f0b11e931b0"
+source_lines = [322, 328]
+from = "baseline"
+mutation = "changed.get_mut(&4).unwrap()[0] += 1"
+
+[[cases]]
+id = "bump-consumed-utxo-root"
+file = "bump-consumed-utxo-root.json"
+sha256 = "9076f537c4f83921f37bd6358fb8310b1ac3225ddc5b56d490470f88d0efc379"
+source_lines = [322, 328]
+from = "baseline"
+mutation = "changed.get_mut(&5).unwrap()[0] += 1"
+
+[[cases]]
+id = "move-input-method-across-inputs"
+file = "move-input-method-across-inputs.json"
+sha256 = "0cd0edb201d557d5fdbce2437478d69ca91e12065867a5f6f1f83c28b8a2aad7"
+source_lines = [331, 334]
+from = "baseline"
+mutation = "Pop input 0 method and insert b at the start of input 1"
+
+[[cases]]
+id = "swap-output-method-order"
+file = "swap-output-method-order.json"
+sha256 = "38a3e46908fb89971ebe25376fee059ae81134c8e7d5c5833e947629a7abf334"
+source_lines = [335, 337]
+from = "baseline"
+mutation = "Change output 0 methods by swap(0, 1)"
+
+[[cases]]
+id = "remove-duplicate-output-method"
+file = "remove-duplicate-output-method.json"
+sha256 = "b48aaee65ce616aa3c9c2278951494edac387d79695cdb1f1380923ae1b682fc"
+source_lines = [338, 340]
+from = "baseline"
+mutation = "Pop the final method of output 0"
+
+[[cases]]
+id = "change-output-storage"
+file = "change-output-storage.json"
+sha256 = "409a9e321a620ff0fafc3342c03bc39cf0bc79c393373f714f9cc734817c16e1"
+source_lines = [341, 343]
+from = "baseline"
+mutation = "changed.outputs[0].storage.0[0] += 1"
+
+[[cases]]
+id = "change-input-storage"
+file = "change-input-storage.json"
+sha256 = "cb28d91df0da7179c0c89d67f914572f85e2e589afed2909f564af0890affe09"
+source_lines = [344, 346]
+from = "baseline"
+mutation = "changed.inputs[0].storage.0[0] += 1"
+
+[[cases]]
+id = "change-entry-script"
+file = "change-entry-script.json"
+sha256 = "72e5d1ba1688c8a34863c17ac12fe6c15a2b1abc6405e014e854af14582fb4fe"
+source_lines = [347, 349]
+from = "baseline"
+mutation = "changed.entry.script = b"
+
+[[cases]]
+id = "change-entry-arguments"
+file = "change-entry-arguments.json"
+sha256 = "f4c947c40528e816034dd16b08965f19e3a32817220ca2a90932aac0a0ce4ba7"
+source_lines = [350, 352]
+from = "baseline"
+mutation = "changed.entry.arguments.0[3] += 1"
+
+[[cases]]
+id = "add-callee-coordinator"
+file = "add-callee-coordinator.json"
+sha256 = "b95f8a99283c66495ebbbb72810c3a5d691148d71b9e8ad58ca019fabcc15881"
+source_lines = [357, 360]
+from = "baseline"
+mutation = "Insert Coord(2) with root [0, 0, 0, 0]"
+
+[[cases]]
+id = "bump-callee-coordinator-root"
+file = "bump-callee-coordinator-root.json"
+sha256 = "b90abf549e39f93081f7b4a7aaf0855e7ec3662d632dc839affed10220ae1503"
+source_lines = [361, 365]
+from = "add-callee-coordinator"
+mutation = "Increment word 0 of the Coord(2) root"
+
+[[cases]]
+id = "transaction-context-root"
+file = "transaction-context-root.json"
+sha256 = "389b44a97bf2c3c8f50335371a11ca4c88322fa1a2c8e19e9b4c9c14729bad3a"
+source_lines = [368, 372]
+from = "baseline"
+mutation = "Insert packed Coord key 0 with a zero root"
+
+[[cases]]
+id = "gapped-coordinator-root"
+file = "gapped-coordinator-root.json"
+sha256 = "76881feb8b44b3aa5e7f2a5bd6def228f7411ab72408887b75ad47dffe2b8cfc"
+source_lines = [368, 372]
+from = "baseline"
+mutation = "Insert packed Coord key 12 with a zero root"
+
+[[cases]]
+id = "unexpected-token-root"
+file = "unexpected-token-root.json"
+sha256 = "edb28cb955488b9459b329c155cf7bb25bde0d1efa7a6e1bb1b9fc6a7df6e80d"
+source_lines = [373, 377]
+from = "baseline"
+mutation = "Insert packed owner key 2 with a zero root"
+
+[[cases]]
+id = "reserved-owner-tag"
+file = "reserved-owner-tag.json"
+sha256 = "ebddf59110dfe21c1f53cd78d3f0ebe5cdadc6a4fd302153d9d98ebbda3c3756"
+source_lines = [373, 377]
+from = "baseline"
+mutation = "Insert packed owner key 3 with a zero root"
+
+[[cases]]
+id = "callee-without-entry-coordinator"
+file = "callee-without-entry-coordinator.json"
+sha256 = "029cb67e9d43926f5180a01eef925f4edb5432823ead4026761a8cb2e721ff8e"
+source_lines = [378, 379]
+from = "bump-callee-coordinator-root"
+mutation = "Remove Coord(1) from the already changed callee variant"
+
+[[cases]]
+id = "missing-entry-coordinator"
+file = "missing-entry-coordinator.json"
+sha256 = "3e39ef2b23d3c5f801f48cf8f7a99208f6a4e5cff39b51af544b68d9bc6901e4"
+source_lines = [380, 382]
+from = "baseline"
+mutation = "Remove Coord(1) from the original root map"
+
+[[cases]]
+id = "noncanonical-root-word"
+file = "noncanonical-root-word.json"
+sha256 = "34b7a23aedee7be1ff9c35ac7d1cf0acfad38fbda8d034e1a96a33da573cf07b"
+source_lines = [383, 387]
+from = "baseline"
+mutation = "Set word 0 of Coord(1) to F::ORDER_U64"
+
+[[assertions]]
+id = "bump-retained-utxo-root"
+kind = "digest-inequality"
+source_lines = [325, 328]
+left = "baseline"
+right = "bump-retained-utxo-root"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "bump-entry-coordinator-root"
+kind = "digest-inequality"
+source_lines = [325, 328]
+left = "baseline"
+right = "bump-entry-coordinator-root"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "bump-consumed-utxo-root"
+kind = "digest-inequality"
+source_lines = [325, 328]
+left = "baseline"
+right = "bump-consumed-utxo-root"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "move-input-method-across-inputs"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "move-input-method-across-inputs"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "swap-output-method-order"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "swap-output-method-order"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "remove-duplicate-output-method"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "remove-duplicate-output-method"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "change-output-storage"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "change-output-storage"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "change-input-storage"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "change-input-storage"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "change-entry-script"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "change-entry-script"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "change-entry-arguments"
+kind = "digest-inequality"
+source_lines = [353, 355]
+left = "baseline"
+right = "change-entry-arguments"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "add-callee-coordinator"
+kind = "digest-inequality"
+source_lines = [360, 360]
+left = "baseline"
+right = "add-callee-coordinator"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "bump-callee-coordinator-root"
+kind = "digest-inequality"
+source_lines = [362, 365]
+left = "add-callee-coordinator"
+right = "bump-callee-coordinator-root"
+native_assertion = "assert_ne"
+
+[[assertions]]
+id = "transaction-context-root"
+kind = "refusal"
+source_lines = [371, 371]
+case = "transaction-context-root"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "gapped-coordinator-root"
+kind = "refusal"
+source_lines = [371, 371]
+case = "gapped-coordinator-root"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "unexpected-token-root"
+kind = "refusal"
+source_lines = [376, 376]
+case = "unexpected-token-root"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "reserved-owner-tag"
+kind = "refusal"
+source_lines = [376, 376]
+case = "reserved-owner-tag"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "callee-without-entry-coordinator"
+kind = "refusal"
+source_lines = [379, 379]
+case = "callee-without-entry-coordinator"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "missing-entry-coordinator"
+kind = "refusal"
+source_lines = [382, 382]
+case = "missing-entry-coordinator"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"
+
+[[assertions]]
+id = "noncanonical-root-word"
+kind = "refusal"
+source_lines = [387, 387]
+case = "noncanonical-root-word"
+native_assertion = "is_err"
+native_refusal = "TransactionCommitment"

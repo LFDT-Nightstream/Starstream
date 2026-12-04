@@ -1,0 +1,90 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "id": "wit-record-direct-name",
+      "source": "wit-record-direct-name.star",
+      "sha256": "dbc30db9d370017eb15ae3bbfc642143597c9133b25f110c2f453e7059a04557",
+      "diagnostics": []
+    },
+    {
+      "id": "wit-record-canonical",
+      "source": "wit-record-canonical.star",
+      "sha256": "9ad07ce705afcab94f3ddcad9c50a534fb01cc4050ba5ab8174af17db81465a8",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "wit-record-canonical.star"
+        }
+      ]
+    },
+    {
+      "id": "wit-record-foreign",
+      "source": "wit-record-foreign.star",
+      "sha256": "e35915d1c3ae03fb5c5e6e45fc1d6c4acbdb366e214030b3b3e4aad55f4cf94c",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "wit-record-foreign.star"
+        }
+      ]
+    },
+    {
+      "id": "wit-record-field-canonical",
+      "source": "wit-record-field-canonical.star",
+      "sha256": "133b2c242fd5feae78fbeb7bf7de7d3239db8dd79649489a51a620b2b6ce8b86",
+      "diagnostics": []
+    },
+    {
+      "id": "wit-record-field",
+      "source": "wit-record-field.star",
+      "sha256": "32df8cd3161c6b1ae8b1b0f52096363d1a738491840c4ed22f9a25390740604a",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "wit-record-field.star"
+        }
+      ]
+    },
+    {
+      "id": "wit-record-field-tuple",
+      "source": "wit-record-field-tuple.star",
+      "sha256": "7c2344d5cd0c0c8becb07012c7e0a039a233fa86d218e0bcf350052e144e0d8f",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "wit-record-field-tuple.star"
+        }
+      ]
+    },
+    {
+      "id": "wit-record-field-wildcard",
+      "source": "wit-record-field-wildcard.star",
+      "sha256": "c6b3c271e8a912b3e86cbd42b55eb18c6f993174d0e58cde4ead8c278123ac7f",
+      "diagnostics": []
+    },
+    {
+      "id": "wit-record-else-corrected",
+      "source": "wit-record-else-corrected.star",
+      "sha256": "66820829963221087bcdbd77bfadb9f101691fad07b1318157fa004ae2b006eb",
+      "diagnostics": []
+    },
+    {
+      "id": "wit-record-literal",
+      "source": "wit-record-literal.star",
+      "sha256": "d3fbd801e73896df5146d828c442a3195b2734bbe5393d70403fc2ae4f24d467",
+      "diagnostics": []
+    },
+    {
+      "id": "wit-record-qualified-pattern",
+      "source": "wit-record-qualified-pattern.star",
+      "sha256": "9d12aa562f7c374b1659c81a225ac5253597e8cb899b256605f97d359c55d8e9",
+      "diagnostics": []
+    }
+  ]
+}

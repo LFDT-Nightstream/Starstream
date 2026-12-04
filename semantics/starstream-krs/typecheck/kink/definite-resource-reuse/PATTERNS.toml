@@ -1,0 +1,32 @@
+[[pattern]]
+id = "known-consumption-rejects-reuse-of-original-binding"
+programs = ["generated/resume-before-same-binding.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "consumed-resource-reuse" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "storage-write-keeps-original-binding"
+programs = ["generated/borrow-before-same-binding.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("borrow-before-same-binding.star")) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "a-new-yield-does-not-prove-consumption"
+programs = ["generated/reyield-before-same-binding.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("reyield-before-same-binding.star")) </typedModuleGraph>
+'''
+
+[[pattern]]
+id = "other-allocation-may-have-the-same-declaration"
+programs = ["generated/resume-distinct-instance.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("resume-distinct-instance.star")) </typedModuleGraph>
+'''

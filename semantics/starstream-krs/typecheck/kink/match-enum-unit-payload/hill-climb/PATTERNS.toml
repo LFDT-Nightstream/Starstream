@@ -1,0 +1,32 @@
+[[pattern]]
+id = "unit-field-type-checks-before-later-unknown-field"
+programs = ["unit-prefix-before-unknown-field", "named-wrong-field-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "unit-covers-its-one-value"
+programs = ["named-sole-unit-tag"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "unit-match-still-requires-other-tags"
+programs = ["positional-missing-other-tag"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+'''
+
+[[pattern]]
+id = "wildcard-after-equivalent-unit-arm-is-redundant"
+programs = ["positional-unit-first"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unreachable-pattern" </reason>
+'''
+

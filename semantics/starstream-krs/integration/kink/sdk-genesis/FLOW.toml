@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 180000
+
+[[program]]
+id = "starstream-js/test/ledger.test.ts::genesis#decoded-startup"
+text = "run-test"
+inputs = { source = { "$file" = "score.star" }, entry_path = "score.star", test_name = "genesis", fixture_arguments = [166,34,86,49,5,138,109,27,177,164,18,242,4,136,18,10,65,129,93,243,98,46,220,155,201,222,43,33,113,112,145,143] }
+
+[[program]]
+id = "starstream-js/test/ledger.test.ts::genesis failure#missing-import"
+text = "run-test"
+inputs = { source = { "$file" = "score.star" }, entry_path = "score.star", test_name = "genesis failure", fixture_arguments = [166,34,86,49,5,138,109,27,177,164,18,242,4,136,18,10,65,129,93,243,98,46,220,155,201,222,43,33,113,112,145,143] }
+
+[[projection]]
+name = "sdk-decoded-genesis"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "sdk-genesis-native"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "sdk-decoded-genesis", required = false }]
+
+[[implementation]]
+name = "sdk-genesis-krs"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "sdk-decoded-genesis", required = false }]
+
+[[check]]
+name = "sdk-decoded-genesis-agrees"
+projection = "sdk-decoded-genesis"
+subjects = ["sdk-genesis-native", "sdk-genesis-krs"]
+required = true

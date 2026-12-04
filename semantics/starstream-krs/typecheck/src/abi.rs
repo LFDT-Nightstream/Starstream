@@ -295,10 +295,10 @@ k::equations! {
 k::equations! {
     for RecordNarrowedCall;
     #[k::requires(!set::contains(site, used))]
-    first_direct_call: (Pending::NarrowedReceiver(_, _, _, _, site), Solved::Yes(types, Progress::Body(used, warnings, captures))) =>
-        Solved::Yes(types, Progress::Body(set::union(used, set::item(site)), warnings, captures));
+    first_direct_call: (Pending::NarrowedReceiver(_, _, _, _, site), Solved::Yes(types, Progress::Body(used, warnings, captures, schemes))) =>
+        Solved::Yes(types, Progress::Body(set::union(used, set::item(site)), warnings, captures, schemes));
     #[k::requires(set::contains(site, used))]
-    repeated_direct_call: (Pending::NarrowedReceiver(_, _, _, _, site), Solved::Yes(_, progress @ Progress::Body(used, _, _))) =>
+    repeated_direct_call: (Pending::NarrowedReceiver(_, _, _, _, site), Solved::Yes(_, progress @ Progress::Body(used, _, _, _))) =>
         Solved::Error("linear-abi-method-use", progress);
     // Native counts direct names; grouped receivers still dispatch on the same resource.
     #[k::equation(owise)]

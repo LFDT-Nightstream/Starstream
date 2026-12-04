@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "multifile/public_utxo"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/public_utxo/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/public_utxo/counter.star" }] }
+
+[[projection]]
+name = "logical-resource-interface"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-resource-interface"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "logical-resource-interface", required = false }]
+
+[[implementation]]
+name = "krs-checked-resource-interface"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "logical-resource-interface", required = false }]
+
+[[check]]
+name = "original-public-utxo-constructor-and-declared-storage"
+projection = "logical-resource-interface"
+subjects = ["pinned-native-resource-interface", "krs-checked-resource-interface"]

@@ -1,0 +1,690 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "inferred-literal-ignores-disclosure"
+status = "killed"
+killer = "disclosureBeforeFallback"
+projections = [
+  { name = "literal-binding-diagnostic", status = "killed", killer = "ordinaryPublicPrivateLiteral" },
+]
+
+[[run.mutation]]
+id = "unit-literal-requires-fallback"
+status = "killed"
+killer = "unit-private-inferred-ordinary"
+projections = [
+  { name = "literal-binding-diagnostic", status = "killed", killer = "unit-private-inferred-ordinary" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "literal-binding-diagnostic"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-private-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "9865e499be1f36dd28b25f4c9887631ca0c1592484c9b1a81dcea9fc8801341f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-private-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "72bd58c0990bb5693a1fd905ebe7e0de72537cd7381172c3be089c3a0e93f4af"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-private-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "00655ac3049c663df7ddd37bc78bd6df5e3f19b4665cdaf706e91545fe46acfe"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-private-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2c27d012c5792f756229fff2f7fc7129cbfb8fcda063a6a2afde43656ac1fb3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "a6ee37286a280e23bbf0e30bcc0a6a0c07d17d78ec7f8e4f0173ca3e17f3fa44"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5a8f710b52672a38a28db336a24975cd212c5fa15e71f456e1720bd3060d848a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "54d08d2b3fbffabe5b9e2e95f7a0d0860ce5fbc9a9d10bd7883f59976a14b4d3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c1da5f35eebf6260f4b70602677d182804e2028e1472aac2b7c6a329580a45c2"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "529d9fa8531c83b934638bf198df152dd6088ba8749365e51b17d43250d091c7"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0e7dc14bf4e78cfceb83df70908b4d12cb2b7de4ecce50b9fa154f2801710491"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "668e108af2e03b8409eb91e7618b611cc64012ab6533e0e8597362a8c8fef7cf"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6ce0008cf92048f17cb6f6d7f206d2b3b6ef162b8595d777d635e1e7e05763a9"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "27a665f292582c0f4ce6ee1f49a8ed39877463eba736eda14bc728e67b7df09a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7fec9162300da75f5e43b8b52af45bbf3bfc6aefce9e65cdeb9a29bc5cdf762"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "29781f8e8daa8f768eb2544a74b78a43584769adca204315ec97cbef0bc6f60d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "integer-public-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b8e640751610effbbd9d0178ded5815fdaa9417d36802328b64282b806c6588d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-private-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "254ddf2b1ce42ea4ba2acec6f7753155a2f104d533697bd6c6c1aefa0c9e91d3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-private-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "207d410d75f4eba19c2716d1b5bee79e4010e79eca7bc65d968ecda3e1e1fd22"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-private-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "0d8fce25727c2a7e9f2edabe07a898a84e3b447e422b055734f44eff8b09d09d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-private-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4cf134b88c9a85146e00623a57767274bfbb5fac519730e16732e1b594fa03e6"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "d2e298e1967c3e3d11b852e2ce70c7fb3699708f307c229ba7ed022b9dc44043"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f3794093d018fff2b750068097791b149473ed95a8f812dc527ef85a1d353b0e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "956aa52f83f589f30a31a0ed61c34a2c299b3c4a3726344b8d55b89d306f160e"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cbeb0342874309740652b91252be6556683e9d4027d559f6d6887fe933bfae02"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "c861a8a2895d53daf0750a7c0eb0fa621edd3198f8e3106b7d2d2647ad572d55"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6e4f158c9b1d057dcb5f32336d16b2a9df5173794e345b498f9e5654ad989abf"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "ad1fbf65038ec265af54ab73495be7f5da88bd60fa1cbc6e2baddf5001bf1be8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "05f9f4877027d80db74f543072097b9f83b4ce6e50b0bd1eb9006cca880232c5"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "a1c43e90748eb1d0f2fba08a9a7b87d57d3fd1416e4149d4cc5900200c9ecdc3"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3d39689c85eab3917e3bb156695ceca804853c3b5fed67b1181765310b1fb5f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"refutable-let-pattern"}'
+outcome = "rejected"
+request_sha256 = "0dc2efbcaeb090ee14611ebf19a52d461de2310b6b8575da071a6d6b53bc093a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "boolean-public-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4341afb330b000169677968c246d588c0a3c75fde14f2b315186069932889062"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-private-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "575bf3501b49286791172492d78ba312335a75f3f1e5d12f28887675506c29bc"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-private-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86c488ee1979fd3ad909dd4c979f328dcef6e9b235b957bc798d0e2fb58eb8e9"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-private-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e01654220933647e5783c74012a7ed5b19935ad0b654c1d6b15e8493cf5af6a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-private-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "170da8848fa0765a044f45246ecf906a6c3d2182a12dedcf434a902f0bec7c17"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0ed78abf8c0581f0af66ff85ac32ad03eba8fd2ceb048c7265d06e584c4d95ec"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "229e6b79e0bc27f59aef251977482d5bab33a445c2dbcc535505e680c3b0058a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e0a4fa01afdb071945478ea8677b7491066104d7052f2b22c2f3920c319820c4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4475126fb1825d1f883d36887755d01acc108ca7f47e02123c9a7ec13822c79b"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fbe7caac9017b9829fdcc548432fd7b27371fd19a856cc16e7bee9442831684f"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8b87766c1818a9cf5f5d0c4f08c566e351517f069a885612cb3c4d0a52e89520"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8f790d7b2bbdb81f67a5a503164aecec07f38783ab78715715fbd463da58818b"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e0e06749f7172a13c531fb635bd439a12b11de4909621f72a3b0f7a604c89de4"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-mutable-inferred-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "83296c2cadd935d7725cf098b25ad99015ad976db2ee52e661082c8b92df2cf8"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-mutable-inferred-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9639feed252b392c32bafce30dd3e444389e9dbe8a68e2a30be94f2c0fe3e15d"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-mutable-annotated-ordinary"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7dbf451f878975f54d1521609d92ba850814fb41c556814168436c7c18dfe249"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unit-public-mutable-annotated-fallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ec480b405a339f475ce034de19ce9c89bf7d25e9d51bdbbcd1c922c5f1fd67a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "terminalUnit"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ac65ab6881ccbeb8caf49c278179ef449c0e33da2f4ad088d7ad5e9cc839f066"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "terminalModifiedUnit"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8f4e04847d01da9aaf908a4ce840ee5d255f4bb1233b3ee1da73a90c88c7360a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "terminalPublicLiteralFallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78d77cb6377a6b98bc6536eb0a304c0ce78dba027983fed386fd0a8be2e1ee94"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "radixFallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "89098b1ccc675fe5e8041571b62f5b156ae607c19c4c93bf7aaa13f4709e44e2"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "rangeFailure"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"literal-out-of-range"}'
+outcome = "rejected"
+request_sha256 = "2e11ce43f9fd643f2511f5fbf90b010a114054d57ad563b5504c87721b7a5fe6"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "annotationBeforeDisclosure"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"assignment-mismatch"}'
+outcome = "rejected"
+request_sha256 = "a19c269f978c1286e7f9908c653f65e17efb97f1507e84fa837659bada93f8cb"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "disclosureBeforeFallback"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "2baa2d6bd98c2807154226c21e7cc431e3cf6d204c296461a7693c9a2e393a28"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "fallbackBeforeWrongLiteral"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"let-else-fallthrough"}'
+outcome = "rejected"
+request_sha256 = "912fbbf97325b9436e95a221fe00731f0ffef995fd56bb1deceb0e8cdab728b1"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "fallbackWrongLiteral"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"pattern-literal-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "5b1f8752e75b7dc5a701224dcfa7348ce8e4bb370a421cf46ddcffb2be9d290c"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "ordinaryWrongLiteral"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"pattern-literal-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "d7ed3466f8c1742515cfa2e81dd9b32f21a92f0e76c3541d1b92044d557e4310"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "ordinaryPublicPrivateLiteral"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "b24bad56cac35972c8a0ec29d946fc0f5f65bea11b4788fc38c26b7532e57b0a"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "initializerBeforeUnknownAnnotation"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unbound-name"}'
+outcome = "rejected"
+request_sha256 = "1002dc3a3ac29659132316ae1e83d43a9a69d661ed141287fdab03985bb23170"
+
+[[compare.verdict]]
+implementation = "frozen-native-literal-binding-checker"
+program = "unknownAnnotation"
+view = "literal-binding-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "bf04ea0bb4720c465058bc11064e187c96e661c2661963ab8eee8014b4ab524f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-literal-binding-checker"
+view = "literal-binding-diagnostic"
+required = true
+compared = 61
+agreeing = 61
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "unit-binding-publishes-a-checked-body"
+status = "hit"
+witness = "integer-private-inferred-fallback"
+
+[[query.pattern]]
+id = "ordinary-integer-and-boolean-bindings-are-refutable"
+status = "hit"
+witness = "integer-private-inferred-ordinary"
+
+[[query.pattern]]
+id = "literal-publicity-is-checked-before-fallback"
+status = "hit"
+witness = "disclosureBeforeFallback"
+
+[[query.pattern]]
+id = "both-literal-binding-forms-classify-pattern-type-mismatch"
+status = "hit"
+witness = "fallbackWrongLiteral"

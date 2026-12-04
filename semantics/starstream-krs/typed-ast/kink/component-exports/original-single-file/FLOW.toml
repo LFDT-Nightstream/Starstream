@@ -1,0 +1,181 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "inputs/add.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/add.star" }, entry_path = "add.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/blockheight.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/blockheight.star" }, entry_path = "blockheight.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/effect_early_return.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_early_return.star" }, entry_path = "effect_early_return.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "effect_outer_handler.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/effect_raise.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise.star" }, entry_path = "effect_raise.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/effect_raise_params.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise_params.star" }, entry_path = "effect_raise_params.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/effect_recursion.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_recursion.star" }, entry_path = "effect_recursion.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/empty.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/empty.star" }, entry_path = "empty.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/enum.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/enum.star" }, entry_path = "enum.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/enum_simple.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/enum_simple.star" }, entry_path = "enum_simple.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/error.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/error.star" }, entry_path = "error.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/events.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/events.star" }, entry_path = "events.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/if_elseif_else.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_elseif_else.star" }, entry_path = "if_elseif_else.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/if_expression.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_expression.star" }, entry_path = "if_expression.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/integer_radix.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/integer_radix.star" }, entry_path = "integer_radix.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/match_expression.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/match_expression.star" }, entry_path = "match_expression.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/multiple_functions.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/multiple_functions.star" }, entry_path = "multiple_functions.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/score.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "score.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/struct_definition.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_definition.star" }, entry_path = "struct_definition.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/token_mint.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint.star" }, entry_path = "token_mint.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/tuple.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/tuple.star" }, entry_path = "tuple.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_fn.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_fn.star" }, entry_path = "utxo_fn.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_impl_abi.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi.star" }, entry_path = "utxo_impl_abi.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_main_fn.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_main_fn.star" }, entry_path = "utxo_main_fn.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_nothing.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_nothing.star" }, entry_path = "utxo_nothing.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "utxo_public.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/utxo_storage.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage.star" }, entry_path = "utxo_storage.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/while_simple.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/while_simple.star" }, entry_path = "while_simple.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "inputs/yield.star"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/yield.star" }, entry_path = "yield.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "logical-coordinator-wit-signatures"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checked-coordinator-interface"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "workspace", "fixture_paths", "fixture_sources", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "logical-coordinator-wit-signatures", required = false }]
+
+[[implementation]]
+name = "pinned-native-coordinator-wit"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 30000
+omits = ["k", "operation", "source", "entry_path", "workspace", "fixture_paths", "fixture_sources", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "logical-coordinator-wit-signatures", required = false }]
+
+[[check]]
+name = "single-file-coordinator-wit-agrees"
+projection = "logical-coordinator-wit-signatures"
+subjects = ["krs-checked-coordinator-interface", "pinned-native-coordinator-wit"]

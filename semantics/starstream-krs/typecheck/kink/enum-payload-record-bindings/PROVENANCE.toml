@@ -1,0 +1,69 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[first_joined_comparison]
+report = "967cfe74-22ab-4057-81d2-a8ee52a2ea61"
+report_sha256 = "bc53d12ea562ffce37cdbd8d4979354f1f15ab33e8366c8458ea75310bba7788"
+agreeing = 41
+disagreeing = ["annotated-record-remains-structural"]
+scope = "Before the separate ordinary record and helper-result changes joined."
+
+[first_joined_coverage_claims]
+report = "dfb348e3-9116-4f34-8ed9-244c6bafebcd"
+report_sha256 = "a9dba57c0c08f181f466172721ab52b28e98691e7bc8407593fdf4760e8b9d68"
+positive_claim_rows = 10
+open_finding = "fixed_nested_record and projected_enum_record_field conditions were not shown to be disjoint"
+scope = "Claimed end patterns held. KINK could not adjudicate all exploratory misses or the mutation run under this finding."
+
+[joined_disjoint_binder_query]
+report = "b8b02dae-9f83-49b0-89fe-18419c218ce6"
+report_sha256 = "69969e9c84b3b3c0a906b8846f07f3ee9a68e7ca19284bfae0a0b3f1f7ef804d"
+required_positive_rows = 10
+required_negative_rows = 20
+unresolved_rule_findings = 0
+assumed_rule_joins = 0
+scope = "After the ordinary-record, helper-result and complementary binder changes joined."
+
+[joined_locked_query]
+report = "3e164a7c-2d0f-4098-b3c2-e9232c8c0fec"
+report_sha256 = "d0afed18c3d2ee241c2d98a0dd22fe0f2922b7b635ddc79d484b9f610611782d"
+
+[joined_checker_comparison]
+report = "5f457fcf-0183-44dc-8f82-a1098de0d388"
+report_sha256 = "820de10de776250c797eb9abf041c2c8b3c0ee15be6fb5f5c33f4c57d5a0cfce"
+agreeing = 62
+
+[joined_locked_checker_comparison]
+report = "e84e4dff-00f7-47cb-ab6e-906cd19b8021"
+report_sha256 = "b584f60510cc1b25c8b535dbc8bcb8dc8685d98785828ae7b69d3b957c3ca0e9"
+agreeing = 62
+
+[joined_selected_mutations]
+report = "1eac9798-1b6e-4f80-b864-0ecfe5540023"
+report_sha256 = "39bd7efe0a5edb22041e967a4d246953931aede20ca8723387bfcf59885fd0f7"
+killed = 3
+scope = "The run selected the three intended witness programs."
+
+[joined_full_mutations]
+report = "07672c31-27b5-407d-b962-da4c762f3495"
+report_sha256 = "37018a28a71a2389c3b3ef8ac8251cc974c305a930fb734e36ebb836e5ae5570"
+killed = 3
+survived = 0
+
+[joined_locked_full_mutations]
+report = "b25e284a-5418-4236-ba81-e5ab41c49037"
+report_sha256 = "99d3bef8179b3d502fc493cfd3fd26175acd99e17a2791f1e0e24a6e5da04b30"
+killed = 3
+survived = 0
+
+[first_joined_locked_guest]
+report = "57e09b32-14cc-4fe0-9985-7864da93a37b"
+report_sha256 = "029c0aa919af4e0559ae4257a0b216f1491baa4f1972519f3102232453d39268"
+agreeing = 8
+scope = "Before the separate ordinary record and helper-result changes joined."
+
+[joined_locked_guest]
+report = "d6922ab1-9814-4b25-9ab6-02184b75a236"
+report_sha256 = "dadac2773d6055e8031f9e859c25c184c3c85536639288600d52203de84ffc02"
+agreeing = 8

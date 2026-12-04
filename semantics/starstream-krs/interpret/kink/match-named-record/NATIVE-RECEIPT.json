@@ -1,0 +1,33 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "mode": "test",
+  "oracle_sha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "programs": [
+    {
+      "id": "record-guest",
+      "files": [
+        {
+          "file": "record-guest.star",
+          "sha256": "7edeba4749fe1b2a204667ea443308f51b583f84ac81e01f9fe771192cbbb532"
+        }
+      ],
+      "events": [
+        41,
+        42
+      ]
+    },
+    {
+      "id": "alternate-name-field-guest",
+      "files": [
+        {
+          "file": "alternate-name-field-guest.star",
+          "sha256": "37c9594a35473d496435362afe6c6be76613742ac33c5dba5092cefa57a24ca3"
+        }
+      ],
+      "events": [
+        57,
+        54
+      ]
+    }
+  ]
+}

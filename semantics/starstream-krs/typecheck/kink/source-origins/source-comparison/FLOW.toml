@@ -1,0 +1,112 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "starstream-to-wasm/multifile/helper_type_error_names_helper"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/main.star" }, entry_path = "main.star", fixture_paths = ["helpers/negate.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_type_error/helpers/negate.star" }], test_suite = "starstream-to-wasm/multifile", test_name = "helper_type_error_names_helper" }
+
+[[program]]
+id = "repeated-operands-after-multibyte-layout"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/repeated.star" }, entry_path = "repeated.star" }
+
+[[program]]
+id = "unsigned-variable-operand"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/early.star" }, entry_path = "early.star" }
+
+[[program]]
+id = "unsigned-variable-without-trailing-space"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/early-no-trailing-space.star" }, entry_path = "early.star" }
+
+[[program]]
+id = "signed-negation-accepts"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/healthy.star" }, entry_path = "healthy.star" }
+
+[[program]]
+id = "starstream-to-wasm/snapshots/multifile/cross_file_argument_label"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/main.star" }, entry_path = "main.star", fixture_paths = ["helpers/flags.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/helpers/flags.star" }], test_suite = "starstream-to-wasm/snapshots", test_name = "multifile" }
+
+[[program]]
+id = "second-of-equal-call-arguments"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/call-second-argument.star" }, entry_path = "second.star" }
+
+[[program]]
+id = "starstream-to-wasm/inputs/utxo_storage_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_storage_err.star" }, entry_path = "utxo_storage_err.star", test_suite = "starstream-to-wasm/inputs", test_name = "utxo_storage_err.star" }
+
+[[program]]
+id = "unbound-tail-after-bound-same-name"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/repeated-identifier.star" }, entry_path = "repeated-identifier.star" }
+
+[[projection]]
+name = "source-primary-diagnostic"
+kind = "end"
+compare = ["diagnostic"]
+domain = { exclude = ["unsigned-variable-operand", "starstream-to-wasm/snapshots/multifile/cross_file_argument_label", "second-of-equal-call-arguments"] }
+
+[[projection]]
+name = "argument-source-labels"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["starstream-to-wasm/snapshots/multifile/cross_file_argument_label", "second-of-equal-call-arguments"]
+
+[[projection]]
+name = "trailing-space-label"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["unsigned-variable-operand"]
+
+[[implementation]]
+name = "pinned-native-primary"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "source-primary-diagnostic", required = false },
+  { projection = "argument-source-labels", required = false },
+  { projection = "trailing-space-label", required = false },
+]
+
+[[implementation]]
+name = "krs-source-primary"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "source-primary-diagnostic", required = false },
+  { projection = "argument-source-labels", required = false },
+  { projection = "trailing-space-label", required = false },
+]
+
+[[check]]
+name = "primary-source-label-agrees"
+projection = "source-primary-diagnostic"
+subjects = ["pinned-native-primary", "krs-source-primary"]
+required = true
+
+[[check]]
+name = "call-argument-source-labels-agree"
+projection = "argument-source-labels"
+subjects = ["pinned-native-primary", "krs-source-primary"]
+required = true
+
+[[check]]
+name = "trailing-space-label-agrees"
+projection = "trailing-space-label"
+subjects = ["pinned-native-primary", "krs-source-primary"]
+required = false
+reason = "The native identifier diagnostic includes the trailing space. KRS reports the identifier token range. Preserve both exact results for review."

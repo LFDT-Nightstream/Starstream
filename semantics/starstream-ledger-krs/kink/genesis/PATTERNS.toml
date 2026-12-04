@@ -1,0 +1,14 @@
+[[pattern]]
+id = "empty-startup-publishes-empty-genesis"
+programs = ["cases/empty-scripts.toml"]
+pattern = '''
+<result> # genesisReady("dev", _:Bytes, .List) </result>
+'''
+
+[[pattern]]
+id = "missing-import-leaves-no-genesis"
+programs = ["cases/sdk-missing-import.toml"]
+pattern = '''
+<staged> .List </staged>
+<result> # genesisImportAbsent(_:Bytes) </result>
+'''

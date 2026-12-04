@@ -1,0 +1,12 @@
+[method-heads]
+non_padded = ["compact", "chained"]
+native_padded = [61, 70]
+krs_padded = [61, 69]
+native_reads = [{ owner = "access", range = [99, 108] }, { owner = "grouped", range = [176, 184] }]
+krs_reads = [{ owner = "access", range = [99, 107] }, { owner = "grouped", range = [176, 184] }]
+
+[yield-wrappers]
+non_padded = ["compact", "continued", "trailing"]
+native_padded = [40, 48]
+krs_padded = [40, 47]
+native_initializer = [117, 127]

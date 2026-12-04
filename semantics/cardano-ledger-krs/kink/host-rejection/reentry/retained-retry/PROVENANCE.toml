@@ -1,0 +1,12 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "semantics/cardano-ledger-krs/kink/context.star"
+source_sha256 = "996d3cacd0817a766ec388784e85e252f34b6778a0fac33e0abb2dd7b032360a"
+native_observer_sha256 = "c7c65e0e67de7371fba82bc3cdee1d20194004cf2097b4248d91dc174c0f9b66"
+native_replay_sha256 = "48c4da3fc6edfc2a3321bbe47ee8018bd6276012682a06fd8492f7dc20184a95"
+native_projection_sha256 = "528cb119cfedb4e9277e12b459f102efaed13b0d82a300a4dd46b2ddd58ac140"
+lock_sha256 = "b310d5c09d759ea8d5ace146e5b797189c11be90c2a262255d7086136724e2d7"
+joined_locked_report_sha256 = "ec89683330d12840e835ec53a4083c402078895465c27bded9675f3006caae94"
+check = "retry-consumes-retained-cardano-reply"
+program = "host/cardano-admission-failure-and-recovery"

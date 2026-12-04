@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "transaction-commitment" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["commitment-result"]
+
+[[projection]]
+name = "commitment-result"
+kind = "end"
+compare = ["result"]
+
+[[projection]]
+name = "native-verifier-refusal"
+kind = "accepts"
+domain = ["cases/max-packed-utxo-gap.toml", "cases/noncanonical-*.toml"]
+
+[[implementation]]
+name = "pinned-commitment"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k", "result"]
+views = [{ projection = "native-verifier-refusal", required = true }]

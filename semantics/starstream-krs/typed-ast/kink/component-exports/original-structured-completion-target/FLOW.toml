@@ -1,0 +1,71 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "inputs/import_public_key.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/import_public_key.star" }, entry_path = "import_public_key.star" }
+
+[[program]]
+id = "inputs/if_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_abi.star" }, entry_path = "if_abi.star" }
+
+[[program]]
+id = "inputs/let_else.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/let_else.star" }, entry_path = "let_else.star" }
+
+[[program]]
+id = "inputs/option_result.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/option_result.star" }, entry_path = "option_result.star" }
+
+[[program]]
+id = "inputs/struct_param.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_param.star" }, entry_path = "struct_param.star" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "token_attach.star" }
+
+[[program]]
+id = "inputs/utxo_types.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_types.star" }, entry_path = "utxo_types.star" }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", needs_sha256lib = true }
+
+[[projection]]
+name = "structured-coordinator-export-signatures"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-coordinator-interface-and-checked-signatures"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "structured-coordinator-export-signatures", required = false }]
+
+[[implementation]]
+name = "pinned-native-component-signatures"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "structured-coordinator-export-signatures", required = false }]
+
+[[check]]
+name = "original-structured-coordinator-exports"
+projection = "structured-coordinator-export-signatures"
+subjects = ["krs-coordinator-interface-and-checked-signatures", "pinned-native-component-signatures"]

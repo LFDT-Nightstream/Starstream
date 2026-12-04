@@ -1,0 +1,18 @@
+[[pattern]]
+id = "ordinary-bindings-use-the-structural-record-layout"
+programs = ["plain-structural-record", "plain-nested-structural-record"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("bind", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "plain-prelude-binding-requires-record-origin"
+programs = ["plain-fixed-outer-option-missing-record-origin"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unsupported-nested-record-match-provenance" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

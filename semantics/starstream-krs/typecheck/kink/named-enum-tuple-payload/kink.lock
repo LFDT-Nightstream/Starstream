@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "enum-payload-tuple"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8968156f22b5d0dcda6ac24cfb694b3d19c32cddb291ff6df3fb30da89111bad"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "fallback-before-subject"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"fallback-before-subject.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b00df93777a02fa69fc4040ebb821ab6636b2f5976f04c49769498bcebf0ce56"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "non-tuple-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"non-tuple-field.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3180fa0bb84f6500208014018a06a65e623aa3e7e48c505262c13b7674c372b0"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "positional-order-control"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-order-control.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ed473da5b37fdb921a8e8cdca5293ec47b46e33e827430b36c92c7a7972a07d0"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "subject-before-arity"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-arity.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2a4e874285be3f4b0e75af9f17f5873be59ffdb067912231445394b548bddc97"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "subject-before-missing-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bc3cb0eb326152c6d26514ceb5f699275d77c02a9f77ff0c26cfade76a56f118"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "subject-before-unknown-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-unknown-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "efe223f9adeecaf1d097dc62d9eed81aba4afc26e8e78f96c6ee20dd8458989e"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "wrong-literal-type"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-literal-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f536d43d95533f2f4eba30c76b63168af7e78e0d402457b18f96fe398c95335"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "wrong-subject"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1ffa38281e5163d310d12f339bf53088f2809aa861ae954bf14eb10af44ce4a0"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "wrong-tuple-arity"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-tuple-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f541fa19b9377ec2dbf8df0c599866cc0a4f6d29fa07bc333cd0db44ab065ef4"
+
+[[compare.verdict]]
+implementation = "krs-named-enum-tuple-payload-checker"
+program = "radix-overflow"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"radix-overflow.star\",\"E0044\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "89645836ef25d4fa9e11b35f889092d0866ea7b326f3751a6c0ae9f60bbb7acf"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "enum-payload-tuple"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8968156f22b5d0dcda6ac24cfb694b3d19c32cddb291ff6df3fb30da89111bad"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "fallback-before-subject"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"fallback-before-subject.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b00df93777a02fa69fc4040ebb821ab6636b2f5976f04c49769498bcebf0ce56"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "non-tuple-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"non-tuple-field.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3180fa0bb84f6500208014018a06a65e623aa3e7e48c505262c13b7674c372b0"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "positional-order-control"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-order-control.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ed473da5b37fdb921a8e8cdca5293ec47b46e33e827430b36c92c7a7972a07d0"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "subject-before-arity"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-arity.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2a4e874285be3f4b0e75af9f17f5873be59ffdb067912231445394b548bddc97"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "subject-before-missing-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "bc3cb0eb326152c6d26514ceb5f699275d77c02a9f77ff0c26cfade76a56f118"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "subject-before-unknown-field"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-before-unknown-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "efe223f9adeecaf1d097dc62d9eed81aba4afc26e8e78f96c6ee20dd8458989e"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "wrong-literal-type"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-literal-type.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f536d43d95533f2f4eba30c76b63168af7e78e0d402457b18f96fe398c95335"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "wrong-subject"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1ffa38281e5163d310d12f339bf53088f2809aa861ae954bf14eb10af44ce4a0"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "wrong-tuple-arity"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"wrong-tuple-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f541fa19b9377ec2dbf8df0c599866cc0a4f6d29fa07bc333cd0db44ab065ef4"
+
+[[compare.verdict]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+program = "radix-overflow"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"radix-overflow.star\",\"E0044\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "89645836ef25d4fa9e11b35f889092d0866ea7b326f3751a6c0ae9f60bbb7acf"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "enum-payload-tuple"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "fallback-before-subject"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "non-tuple-field"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "positional-order-control"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "subject-before-arity"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "subject-before-missing-field"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "subject-before-unknown-field"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "wrong-literal-type"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "wrong-subject"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "wrong-tuple-arity"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+[[compare.check]]
+check = "named-enum-tuple-payload-diagnostics-agree"
+program = "radix-overflow"
+verdict = "holds"
+classes = [["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-named-enum-tuple-payload-checker"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-named-enum-tuple-payload-checker"
+view = "named-enum-tuple-payload-diagnostics"
+required = false
+compared = 11
+agreeing = 0

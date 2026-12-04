@@ -1,0 +1,11 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+
+[comparison]
+agreeing_control = "grouped-name"
+open = ["plain-block", "trapping-block", "returning-block", "trapping-condition"]
+lock_sha256 = "54b9bdb0c482b92709628ad9bcd9b7c5d5b3f32df4e8b87c496761b26512f26a"
+joined_locked_report_sha256 = "28cc22aef85dae220d3b86dbaedd3894080a6439ac0fbe693531fe373fa9b036"

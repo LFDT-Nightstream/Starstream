@@ -1,0 +1,19 @@
+[[mutation]]
+id = "duplicate-formal-blocks-annotation-policy"
+misunderstanding = "A repeated formal name prevents constructor annotation checks from proceeding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--parameters--duplicate_formal_binding"
+find = "true"
+replace = "false"
+
+[[mutation]]
+id = "constructor-result-failure-is-deferred-to-body"
+misunderstanding = "An invalid constructor result annotation can wait until body checking to report its failure."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--resource_scope--invalid_result_type"
+find = "recordMemberSignatureIssue ( Name:SourceIdentifier , Reason:String , Registration:CallableRegistration )"
+replace = "Registration:CallableRegistration"

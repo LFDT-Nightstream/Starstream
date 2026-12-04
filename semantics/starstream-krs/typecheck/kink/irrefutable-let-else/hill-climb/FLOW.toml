@@ -1,0 +1,32 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "record-fallback"
+file = "fixtures/record-fallback.star"
+
+[[program]]
+id = "tuple-fallback"
+file = "fixtures/tuple-fallback.star"
+
+[[program]]
+id = "empty-record-fallback"
+file = "fixtures/empty-record-fallback.star"
+
+[[program]]
+id = "bad-fallback-and-pattern"
+file = "fixtures/bad-fallback-and-pattern.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "irrefutable-let-else-checker-reason"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["irrefutable-let-else-checker-reason"]

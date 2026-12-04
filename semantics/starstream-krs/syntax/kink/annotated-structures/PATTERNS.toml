@@ -1,0 +1,20 @@
+[[pattern]]
+id = "record-pattern-preserves-annotation-and-success-continuation"
+programs = ["record-annotated-continuing"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) -> RESULT:TypeAnnotation { let TAG:ScopedName { FIELDS:PatternFields }: DECLARED:TypeAnnotation = VALUE:SourceExpr; NEXT:Body } </ast>
+'''
+
+[[pattern]]
+id = "terminal-positional-pattern-preserves-written-type"
+programs = ["variant-annotated-terminal"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let TAG:ScopedName (ARGS:PatternArguments): DECLARED:TypeAnnotation = VALUE:SourceExpr; } </ast>
+'''
+
+[[pattern]]
+id = "public-mutable-mode-binds-an-empty-named-product"
+programs = ["variant-public-mutable-empty-annotated"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let pub mut TAG:ScopedName (): DECLARED:TypeAnnotation = VALUE:SourceExpr; } </ast>
+'''

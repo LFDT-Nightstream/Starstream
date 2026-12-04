@@ -1,0 +1,134 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored source workspaces observed by the frozen native module checker"
+
+[locked_checker_comparison]
+run = "2ba5b77e-66c6-43da-b843-894e5b9a9bf1"
+report_sha256 = "0711e59442f5af7e008a8960aba1cc0c402a3b990ba7311ac751f76a6f07b9e9"
+lock_sha256 = "3f7b8e75d2aab06dd8086bfb14db9c06ade2310e404aecb2b1429756eb995c0c"
+required_agreement = 10
+
+[locked_runtime_regression.mint_and_load]
+corpus = "integration/kink/token-callbacks/completion-target"
+run = "33b70e90-1738-425a-8441-4e8577af8f5f"
+report_sha256 = "575ff16d19eb4aa031c91dd084c37c8fe5f3f51eb6ae4969c89124791f7d9e9b"
+required_agreement = 3
+
+[locked_runtime_regression.host_input]
+corpus = "integration/kink/token-host-inputs/direct/completion-target"
+run = "d0d7a524-2a13-4a0c-8b64-a3830b8989cf"
+report_sha256 = "94771c5ef04ce88020e470b4c006879536d81d53847a1039d5c178c24bc3fc48"
+required_agreement = 2
+
+
+[[fixture]]
+id = "qualified-token-mint"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-qualified-token-mint.star", sha256 = "a0e596f66fc2ebb2db4fb2a40dfe003af5dd0b953e903d7c28e10bbcb240d4ec" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "token-type-without-namespace-can-share-alias"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-token-type-without-namespace-can-share-alias.star", sha256 = "f495b8e26f7b75c4c736359ad6a76b4dde6b47b1237275acd62dbd99dd86b724" },
+  { path = "resource.star", fixture = "fixtures/resource-token-type-without-namespace-can-share-alias.star", sha256 = "07dce7812e827d866b723fa2f3bc94d24d1c38c08dfc4c78e3a196a02fc89c71" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "mint-signature-precedes-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0011", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-mint-signature-precedes-namespace.star", sha256 = "9d94bbaafad012366c02cda1865b6fbd0719a5bd936115689ec0b3f025ecbb81" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "duplicate-mint-precedes-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0013", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-duplicate-mint-precedes-namespace.star", sha256 = "b5e31258ecb6b2cf4acb59b11b419260c742b9cbbe95dfad1595e664768a0cd4" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "token-then-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-token-then-namespace.star", sha256 = "f2da815e8615a942634bdf8095c40eec8c6c25a094e7fd728f9fccd2a86112a7" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "namespace-then-token"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-namespace-then-token.star", sha256 = "b87cf6836194d95d47efd70c1b930ab8a148d5af6cb504f7593f44f1f0fe275c" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "separate-token-and-namespace"
+ordered_native_diagnostics = [
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-separate-token-and-namespace.star", sha256 = "c3866dcb3b2d32f596e5a147311c9fd1372412b7eba5f72849f4b4b51acce727" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-token-collides-with-namespace"
+ordered_native_diagnostics = [
+  { module = "main.star", code = "E0063", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-token-collides-with-namespace.star", sha256 = "fec0a32c881810532e740e2fcbe3b5ac1d8f84e40b3243a7e8c1681b117d5e00" },
+  { path = "resource.star", fixture = "fixtures/resource-qualified-token-mint.star", sha256 = "be690afb7bf9dadfb6474229d532045e03f3c8a4f124aa0fb3ba60e1849d6333" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-token-collision-retains-nominal-type"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0001", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-token-collision-retains-nominal-type.star", sha256 = "758a5f60bf711a146f8f222e4bfa4da1cbf77945f36b2d03d7c530bc49cd80d5" },
+  { path = "resource.star", fixture = "fixtures/resource-token-type-without-namespace-can-share-alias.star", sha256 = "07dce7812e827d866b723fa2f3bc94d24d1c38c08dfc4c78e3a196a02fc89c71" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]
+
+[[fixture]]
+id = "local-token-collision-does-not-publish-mint"
+ordered_native_diagnostics = [
+  { module = "resource.star", code = "E0063", kind = "error" },
+  { module = "main.star", code = "E0017", kind = "error" },
+]
+files = [
+  { path = "main.star", fixture = "fixtures/main-local-token-collision-does-not-publish-mint.star", sha256 = "f537898e57af503054c55df76323e072d71118422d6d911f18c70e8348775da9" },
+  { path = "resource.star", fixture = "fixtures/resource-token-type-without-namespace-can-share-alias.star", sha256 = "07dce7812e827d866b723fa2f3bc94d24d1c38c08dfc4c78e3a196a02fc89c71" },
+  { path = "functions.star", fixture = "fixtures/functions-qualified-token-mint.star", sha256 = "6e8e9e72e6f2fa4ad429cb242f0480a6db687b842062dcf5bf206f8e3a3ad7ab" },
+]

@@ -1,0 +1,16 @@
+[[pattern]]
+id = "failed-call-clears-effect-scopes-and-leaves-follow-up-pending"
+programs = ["cases/failed-then-healthy.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unhandled-effect") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents> .List </applicationEvents>
+<invocations> ListItem(callExport("healthy", .List)) </invocations>
+<instanceEvents>
+  ListItem(# guestEnter(Owner:Receiver, # declared("reentry.star", # declCoordinator, "fail_under_handler"), .List))
+  ListItem(# guestOpenEffectScope(Owner:Receiver, ListItem(# effectOfAbi("hooks", "keep"))))
+  ListItem(# guestRaiseEffect(Owner:Receiver, # effectOfAbi("hooks", "reject"), .List))
+  ListItem(# guestTrap(Owner:Receiver, "unhandled-effect"))
+</instanceEvents>
+'''

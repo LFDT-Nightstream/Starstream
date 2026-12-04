@@ -1,0 +1,55 @@
+[[pattern]]
+id = "bit-and-i64"
+programs = ["cases/bit-and-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-and-i64:i64:8") </observations>
+'''
+
+[[pattern]]
+id = "bit-xor-i64"
+programs = ["cases/bit-xor-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-xor-i64:i64:6") </observations>
+'''
+
+[[pattern]]
+id = "bit-or-i64"
+programs = ["cases/bit-or-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-or-i64:i64:14") </observations>
+'''
+
+[[pattern]]
+id = "shift-left-i64-sign"
+programs = ["cases/shift-left-i64-sign.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-left-i64-sign:i64:-9223372036854775808") </observations>
+'''
+
+[[pattern]]
+id = "shift-right-i64-negative"
+programs = ["cases/shift-right-i64-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-right-i64-negative:i64:-4") </observations>
+'''
+
+[[pattern]]
+id = "shift-right-u8-logical"
+programs = ["cases/shift-right-u8-logical.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-right-u8-logical:u8:64") </observations>
+'''
+
+[[pattern]]
+id = "shift-left-i8-sign"
+programs = ["cases/shift-left-i8-sign.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-left-i8-sign:i8:-128") </observations>
+'''

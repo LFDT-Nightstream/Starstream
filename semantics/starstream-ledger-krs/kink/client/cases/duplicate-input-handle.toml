@@ -1,0 +1,8 @@
+[inputs]
+PGM = { Assemble = { inputs = [{ Hydrated = { reference = { Genesis = { index = 0 } }, handle = 5, snapshot = { "$data-file" = "input-a.json" } } }, { Hydrated = { reference = { Genesis = { index = 1 } }, handle = 5, snapshot = { "$data-file" = "input-b.json" } } }], outcome = { Returned = { outputs = [], events = [] } } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "input-handle-duplicate"

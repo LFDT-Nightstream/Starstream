@@ -1,0 +1,9 @@
+[[mutation]]
+id = "discard-the-closed-prelude-tuple-layout"
+misunderstanding = "An inferred payload placeholder suffices to bind nested constructors after the match subject has a closed tuple type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--fixed_prelude_tuple_field"
+find = 'bindTupleVariantFields ( ListItem(Pattern:BindingPattern) , # typeMember ( Known:TypeRef , # endTypeMembers ) , #token("0","Int")::Int , Site:Int , # positionalVariantBindings ( .List , Scope:Scope , # productMatchPattern ) )'
+replace = "# variantFieldUnsupported"

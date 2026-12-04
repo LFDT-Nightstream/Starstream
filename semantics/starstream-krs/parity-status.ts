@@ -14,11 +14,18 @@ import {
 } from "./kink-evidence.ts";
 import { auditTargetPresence, type TargetMigration } from "./upstream-reference-presence.ts";
 import { auditUpstreamPresence } from "./upstream-presence.ts";
+import {
+  auditDeclaredUtxoStorage, auditEmbeddedOutputContexts, auditSingleFileComponentObservations,
+  auditWorkspaceComponentObservations, auditWrittenTypeOrigins,
+} from "./upstream-artifact-presence.ts";
+import { auditMainReferenceEvidence, type CompletionTarget } from "./main-reference-evidence.ts";
+import { verifyBooleanTupleLetElseShadowDisposition, verifyRecordLetElseShadowDisposition } from "./let-else-shadow-evidence.ts";
 
 type Obligation = {
   id: string;
   phase: string;
   status: string;
+  reference_revision?: string;
   evidence?: string[];
   comparison_evidence?: ComparisonWitness[];
   peer_evidence?: PeerWitness[];
@@ -35,6 +42,7 @@ type Inventory = {
   obligation: Obligation[];
 };
 type Roadmap = {
+  completion_target: CompletionTarget;
   reference_target: { starstream: string; k_rust: string; previous_native_census: string; assertion_delta: string };
   measurement: { statuses: string[] };
   milestone: { id: string }[];
@@ -74,7 +82,12 @@ const [currentRows, historicalRows] = await Promise.all([
   loadWitnesses(inventory.corpora),
   loadWitnesses(inventory.historical_corpora),
 ]);
-const pairedDefects = await verifyPairedNativeDefects(inventory.corpora, inventory.obligation, currentRows);
+const [pairedDefects, ...shadowDefects] = await Promise.all([
+  verifyPairedNativeDefects(inventory.corpora, inventory.obligation, currentRows),
+  verifyRecordLetElseShadowDisposition(inventory.obligation),
+  verifyBooleanTupleLetElseShadowDisposition(inventory.obligation),
+]);
+const verifiedDefects = new Set([...pairedDefects, ...shadowDefects.map(({ id }) => id)]);
 const witnesses = indexPrograms(currentRows);
 const historical = indexPrograms(historicalRows);
 const currentExecution = currentRows.get("execution")?.agreeing;
@@ -133,11 +146,11 @@ for (const row of inventory.obligation) {
     comparisons.some(({ corpus }) => corpus !== "diagnostics") ||
     peers.length > 0 || queries.length > 0 || selectors.length > 0;
   if (status === "verified" && !executionWitness) throw new Error(`${id} needs an independent KRS witness`);
-  if (status === "native-defect" && !pairedDefects.has(id) && row.native_defect?.case &&
+  if (status === "native-defect" && !verifiedDefects.has(id) && row.native_defect?.case &&
       row.native_defect.expectation && row.native_defect.message_contains) {
     recordedDefects.push(id);
   }
-  if (!pairedDefects.has(id) && status !== "verified" && status !== "excluded") {
+  if (!verifiedDefects.has(id) && status !== "verified" && status !== "excluded") {
     openObligations.push(id);
   }
 
@@ -151,6 +164,9 @@ for (const row of inventory.obligation) {
 
 const { baseline } = inventory;
 const target = roadmap.reference_target;
+if (baseline.starstream !== target.previous_native_census || baseline.k_rust !== target.k_rust) {
+  throw new Error("Inventory evidence baseline does not match the original census pin of the reference audit");
+}
 const migration = await readToml<TargetMigration>(join(docs, target.assertion_delta));
 const { report: changedTests } = await auditTargetPresence(
   migration, target, new Set(roadmap.package_gate.map(({ id }) => id)), seen, inventory.corpora, currentRows,
@@ -163,27 +179,130 @@ for (const row of changedTests.rows) {
   }
 }
 
-const currentBaseline = baseline.starstream === target.starstream && baseline.k_rust === target.k_rust;
-console.log(`Parity target · Starstream ${target.starstream.slice(0, 12)} · k-rust ${target.k_rust.slice(0, 12)}`);
+const completionTarget = roadmap.completion_target;
+const { bitwise, checkedFacts, originalParser, originalEventImports, formalCommentPlacement, earlierCohorts } =
+  await auditMainReferenceEvidence(target, completionTarget);
+console.log(`Completion target · Starstream ${completionTarget.starstream.slice(0, 12)} · k-rust ${completionTarget.k_rust.slice(0, 12)}`);
+console.log(`Previous reference audit · Starstream ${target.starstream.slice(0, 12)} · k-rust ${target.k_rust.slice(0, 12)}`);
 console.log(`Inventory evidence baseline · Starstream ${baseline.starstream.slice(0, 12)} · k-rust ${baseline.k_rust.slice(0, 12)}`);
+console.log(`Completion-target bitwise assertions · ${bitwise.agreed}/${bitwise.total} with saved agreement`);
+console.log(`Completion-target checked facts · ${checkedFacts.agreed}/${checkedFacts.total} with saved agreement`);
+const originalCohorts = [
+  ["original parser admission", originalParser.admission],
+  ["original normalized AST", originalParser.ast],
+  ["original event imports", originalEventImports],
+  ["formal-comment controls", formalCommentPlacement.controls],
+] as const;
+for (const [label, { agreed, total }] of originalCohorts) {
+  console.log(`Completion-target ${label} · ${agreed}/${total} with saved agreement`);
+}
+console.log(`Completion-target formal-comment refusals · ${formalCommentPlacement.witnessedRefusals} paired AST witnesses`);
+console.log(`Earlier completion-delta cohorts · ${earlierCohorts.total - earlierCohorts.pending.length}/${earlierCohorts.total} with audited reconciliation`);
 const blockers = [];
-if (!currentBaseline) blockers.push("the inventory baseline differs from the target revisions");
+if (bitwise.missing.length) blockers.push(`${bitwise.missing.length} original bitwise assertions without saved agreement`);
+if (checkedFacts.missing.length) blockers.push(`${checkedFacts.missing.length} checked source facts comparisons without saved agreement`);
+for (const [label, { missing }] of originalCohorts) {
+  if (missing.length) blockers.push(`${missing.length} ${label} comparisons without saved agreement`);
+}
+if (originalParser.pendingLayout.length) {
+  blockers.push(`${originalParser.pendingLayout.length} original parser layout assertions awaiting independent evidence`);
+}
+if (earlierCohorts.pending.length) blockers.push(`${earlierCohorts.pending.length} earlier completion-delta cohorts awaiting audited reconciliation`);
 if (openObligations.length) blockers.push(`${openObligations.length} open obligations`);
 const unverifiedChangedTests = changedTests.rows.filter(({ krsVerified, nativeReceipt }) =>
   !krsVerified || nativeReceipt === "ci-registered");
 if (unverifiedChangedTests.length) blockers.push(`${unverifiedChangedTests.length} changed native tests with pending verification`);
 const upstreamPresence = values["require-complete"] ? await auditUpstreamPresence() : undefined;
+const componentObservations = upstreamPresence && auditSingleFileComponentObservations(upstreamPresence.artifactFamilies);
+const workspaceObservations = upstreamPresence && auditWorkspaceComponentObservations(upstreamPresence.artifactFamilies);
+const outputContexts = upstreamPresence && auditEmbeddedOutputContexts(upstreamPresence.artifactFamilies);
+const declaredStorage = upstreamPresence && auditDeclaredUtxoStorage(upstreamPresence.artifactFamilies);
+const writtenTypeOrigins = upstreamPresence && auditWrittenTypeOrigins(upstreamPresence.artifactFamilies);
+const pendingNativeRelease = upstreamPresence?.nativeReleaseAssertions.filter(({ status }) => status !== "passed") ?? [];
+const classifiedAdditions = new Set([...bitwise.selectors, ...(upstreamPresence?.nativeOnlyCompletionSelectors ?? [])]);
+const addedSelectors = new Set(upstreamPresence?.addedCompletionSelectors);
+const unclassifiedAddedSelectors = addedSelectors.difference(classifiedAdditions);
+const extraClassifications = upstreamPresence ? classifiedAdditions.difference(addedSelectors) : new Set<string>();
+const removedSelectors = upstreamPresence?.removedCompletionSelectors ?? [];
+const changedSelectorOutcomes = upstreamPresence?.changedCompletionSelectorOutcomes ?? [];
 if (upstreamPresence) {
+  if (!upstreamPresence.targetNativeCore) blockers.push("no validated native core census at the previous reference revision");
+  const core = upstreamPresence.completionNativeCore;
+  if (!core || core.passed !== core.total) blockers.push("no complete passing native core census at the completion revision");
+  if (core) console.log(`Completion-target native core · ${core.passed}/${core.total} selectors across ${core.suites} suites`);
+  if (unclassifiedAddedSelectors.size) blockers.push(`${unclassifiedAddedSelectors.size} unclassified completion-target native selectors`);
+  if (extraClassifications.size) blockers.push(`${extraClassifications.size} completion classifications without an added selector`);
+  if (removedSelectors.length) blockers.push(`${removedSelectors.length} removed native selectors without a completion disposition`);
+  if (changedSelectorOutcomes.length) blockers.push(`${changedSelectorOutcomes.length} changed native selector outcomes without a completion disposition`);
   if (upstreamPresence.scope.unauditedRustPasses) blockers.push(`${upstreamPresence.scope.unauditedRustPasses} unaudited original selectors`);
   if (upstreamPresence.openSelectors.length) blockers.push(`${upstreamPresence.openSelectors.length} original selectors without saved agreement`);
+  if (pendingNativeRelease.length) blockers.push(`${pendingNativeRelease.length} required native release assertions without a pass receipt`);
   if (upstreamPresence.savedEvidenceIssues.length) blockers.push(`${upstreamPresence.savedEvidenceIssues.length} upstream evidence issues`);
   for (const family of upstreamPresence.artifactFamilies) {
     if (family.agreed < family.denominator) blockers.push(`${family.denominator - family.agreed} cases without agreement in ${family.id}`);
   }
 }
+if (componentObservations) {
+  if (!componentObservations[0]?.total) blockers.push("no original single-file component WIT fixture census");
+  for (const { label, agreed, total, missing } of componentObservations) {
+    console.log(`Completion-target original single-file ${label} comparisons · ${agreed}/${total} with saved agreement`);
+    if (missing.length) {
+      blockers.push(`${missing.length} original single-file ${label} comparisons without exact ready evidence`);
+    }
+  }
+}
+if (workspaceObservations) {
+  if (!workspaceObservations[0]?.total) blockers.push("no original compiled workspace entry census");
+  for (const { label, agreed, total, missing } of workspaceObservations) {
+    console.log(`Completion-target original workspace ${label} comparisons · ${agreed}/${total} entries with saved agreement`);
+    if (missing.length) blockers.push(`${missing.length} original workspace ${label} comparisons without exact ready evidence`);
+  }
+}
+if (outputContexts) {
+  const { total, agreed, completionTarget, missing } = outputContexts;
+  if (!total) blockers.push("no original returning embedded test census");
+  console.log(`Original embedded UTXO output contexts · ${agreed}/${total} with saved agreement · ${completionTarget} in the completion-target output batch`);
+  if (missing.length) blockers.push(`${missing.length} original embedded output contexts without exact ready evidence`);
+}
+if (declaredStorage) {
+  const { total, agreed, registered } = declaredStorage;
+  console.log(`Completion-target original declared UTXO storage · ${agreed}/${total} with saved agreement`);
+  if (agreed !== total || registered !== total) {
+    blockers.push(`original declared UTXO storage census has ${registered} registrations and ${agreed} exact agreements for ${total} exports`);
+  }
+}
+if (writtenTypeOrigins) {
+  const { total, agreed, missing } = writtenTypeOrigins;
+  console.log(`Completion-target original written type origins · ${agreed}/${total} with saved agreement`);
+  if (!total) blockers.push("no original written type origin census");
+  if (missing.length) blockers.push(`${missing.length} original written type origin comparisons without exact ready evidence`);
+}
 if (blockers.length) {
   console.log(`Inventory completion check remains open (${blockers.join(", ")})`);
   if (values["require-complete"]) {
+    for (const id of unclassifiedAddedSelectors) console.log(`  Unclassified completion-target native selector · ${id}`);
+    for (const id of extraClassifications) console.log(`  Completion classification without an added selector · ${id}`);
+    for (const id of removedSelectors) console.log(`  Removed native selector · ${id}`);
+    for (const { id, previous, completion } of changedSelectorOutcomes) {
+      console.log(`  Changed native selector outcome · ${id} · ${previous} → ${completion}`);
+    }
+    for (const id of bitwise.missing) console.log(`  Open bitwise assertion · ${id}`);
+    for (const [label, { missing }] of originalCohorts) {
+      for (const id of missing) console.log(`  Open ${label} comparison · ${id}`);
+    }
+    for (const { selector, missing } of originalParser.pendingLayout) {
+      console.log(`  Open parser layout assertion · ${selector} · ${missing}`);
+    }
+    for (const { id, reason } of earlierCohorts.pending) {
+      console.log(`  Open completion reconciliation · ${id} · ${reason}`);
+    }
+    for (const { label, missing } of componentObservations ?? []) {
+      for (const fixture of missing) console.log(`  Open single-file ${label} comparison · ${fixture}`);
+    }
+    for (const { label, missing } of workspaceObservations ?? []) {
+      for (const program of missing) console.log(`  Open workspace ${label} comparison · ${program}`);
+    }
+    for (const program of outputContexts?.missing ?? []) console.log(`  Open embedded output context · ${program}`);
     for (const id of openObligations) console.log(`  Open obligation · ${id}`);
     for (const { owner, selector, disposition, nativeReceipt } of unverifiedChangedTests) {
       const native = nativeReceipt === "ci-registered" ? " · native CI registered, receipt pending" : "";
@@ -192,6 +311,10 @@ if (blockers.length) {
     for (const { suite, selector, disposition } of upstreamPresence?.openSelectors ?? []) {
       const reason = disposition ? ` · ${disposition.reason}` : "";
       console.log(`  Open original selector · ${suite}::${selector}${reason}`);
+    }
+    for (const { source, selector, status } of pendingNativeRelease) {
+      const detail = status === "ci-registered" ? "CI registered" : "no matching release receipt";
+      console.log(`  Open native release assertion · ${source}::${selector} · ${detail}`);
     }
     for (const { corpus, reason } of upstreamPresence?.savedEvidenceIssues ?? []) {
       console.log(`  Upstream evidence issue · ${corpus} · ${reason}`);
@@ -207,6 +330,9 @@ if (recordedDefects.length) {
 if (pairedDefects.size) {
   console.log(`${pairedDefects.size} paired native defect dispositions verified from saved KINK locks`);
   for (const id of pairedDefects) console.log(`  ${id}`);
+}
+for (const { id, evidence } of shadowDefects) {
+  console.log(`  ${id} · ${evidence.length} independent native and guest snapshot pairs verified`);
 }
 const currentCases = new Set(currentExecution.filter(({ view }) => view === "execution").map(({ program }) => program));
 const missing = historicalCases.difference(currentCases);

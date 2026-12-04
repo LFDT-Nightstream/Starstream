@@ -1,0 +1,32 @@
+[[pattern]]
+id = "catchall-generates-separate-read-instances"
+programs = ["catchall-mixed-widths", "catchall-shared-widths"]
+pattern = '''
+<observation>
+  # lexicalConstraintsCollected(
+    ListItem(# checkedSchemeUse(Slot:Int, First:Int, # schemeRead, Left:ValueType))
+    ListItem(# checkedSchemeUse(Slot:Int, Second:Int, # schemeRead, Right:ValueType))
+    Uses:List)
+</observation>
+requires (First =/=Int Second) andBool (Left =/=K Right)
+'''
+
+[[pattern]]
+id = "separate-constructor-reads-still-collect"
+programs = ["separate-constructors-mixed-widths"]
+pattern = '<observation> # lexicalConstraintsCollected(Uses:List) </observation>'
+
+[[pattern]]
+id = "scrutinee-error-precedes-catchall-body"
+programs = ["scrutinee-error-first"]
+pattern = '<observation> # lexicalConstraintsRejected("unbound-name") </observation>'
+
+[[pattern]]
+id = "catchall-body-keeps-assignment-error"
+programs = ["catchall-body-error"]
+pattern = '<observation> # lexicalConstraintsRejected("assignment-mismatch") </observation>'
+
+[[pattern]]
+id = "observer-never-falls-back-on-these-sources"
+pattern = '<observation> # lexicalObservationUnavailable(Reason:String) </observation>'
+expect = "no"

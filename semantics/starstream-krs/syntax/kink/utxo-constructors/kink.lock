@@ -1,0 +1,620 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "constructor-takes-script-modifier"
+status = "killed"
+killer = "original-utxo-with-public-methods"
+projections = [
+  { name = "acceptance", status = "killed", killer = "original-utxo-with-public-methods" },
+  { name = "ast", status = "killed", killer = "original-utxo-with-public-methods" },
+]
+
+[[run.mutation]]
+id = "empty-function-body-needs-semicolon"
+status = "killed"
+killer = "original-token-mint-and-burn"
+projections = [
+  { name = "acceptance", status = "killed", killer = "original-token-mint-and-burn" },
+  { name = "ast", status = "killed", killer = "original-token-mint-and-burn" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "acceptance"
+killed = 2
+survivors = 0
+
+[[run.projection]]
+name = "ast"
+killed = 2
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "invalid-main-formal-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-inside-abi-impl"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-no-body"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-pub"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-repeated"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-return-type"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-script"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-main-untyped-public-formal"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-original-pub-main"
+expectation = "holds"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "original-utxo-with-public-methods"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f619cd06b9bb1863a968bf23b6c75b0ccd0d207cba60e97f58c59ca1310c218"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "original-utxo-with-public-methods"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7f619cd06b9bb1863a968bf23b6c75b0ccd0d207cba60e97f58c59ca1310c218"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "original-token-mint-and-burn"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd2d79345e5bdbd14574acd8dca93177a08171cfb806c56e3cd4d8f8ea7453a4"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "original-token-mint-and-burn"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd2d79345e5bdbd14574acd8dca93177a08171cfb806c56e3cd4d8f8ea7453a4"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "yielding-private-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf5047099bb24bcd672c8d3cb70d56d099fef9ce4cef8211e698958ffcddcd5e"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "yielding-private-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf5047099bb24bcd672c8d3cb70d56d099fef9ce4cef8211e698958ffcddcd5e"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "yielding-public-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae59bceb1a02cc5064091de18bb370bea27f14528d7fb4e13e05e7eee0ebc1dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "yielding-public-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ae59bceb1a02cc5064091de18bb370bea27f14528d7fb4e13e05e7eee0ebc1dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "contextual-name"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aad3b8e77522d75890b5b8ec2baa87282a1fdbbe88b5d4a4b2494195d0492250"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "contextual-name"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aad3b8e77522d75890b5b8ec2baa87282a1fdbbe88b5d4a4b2494195d0492250"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-constructor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d5b5dbe37c7952512bf4ad1b5a0df57073be5555597ed0f60500de1c61a9111"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-constructor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6d5b5dbe37c7952512bf4ad1b5a0df57073be5555597ed0f60500de1c61a9111"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-private-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5c0c1c9f222424eb1c4079c7e291be297b7dbe0203c180557072b89ccbec9879"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-private-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5c0c1c9f222424eb1c4079c7e291be297b7dbe0203c180557072b89ccbec9879"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-public-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e41cd05cc8f90c024c783e4409281bbbfe2492ba1544e5ef5352ad8bb0d5b681"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "empty-public-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e41cd05cc8f90c024c783e4409281bbbfe2492ba1544e5ef5352ad8bb0d5b681"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unit-empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0c8247648ba03757bc001a6aac9b116c5128b78f1ac5850a91075330afa2b89"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unit-empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d0c8247648ba03757bc001a6aac9b116c5128b78f1ac5850a91075330afa2b89"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unit-yield"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "077c1a371cbe4892092833bc4aa7c24d6b6eebb8aa6d9bc5bf48cba04897c115"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unit-yield"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "077c1a371cbe4892092833bc4aa7c24d6b6eebb8aa6d9bc5bf48cba04897c115"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-value-yield"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b07e76c37d3983ecd61d062569d53df5b3e4870195efe4288b28f6383b1f8619"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-value-yield"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b07e76c37d3983ecd61d062569d53df5b3e4870195efe4288b28f6383b1f8619"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-value-private-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90d00d230768472b5c6d369389f6022d20d36cbc45e0d4c792cc0822252efd59"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-value-private-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "90d00d230768472b5c6d369389f6022d20d36cbc45e0d4c792cc0822252efd59"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-aggregate-public-parameters"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3ffb886c7ebb06f458ed8b045a801a31857e657c2ae341e92d20d554dec5084"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-aggregate-public-parameters"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a3ffb886c7ebb06f458ed8b045a801a31857e657c2ae341e92d20d554dec5084"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unknown-result"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c772bcfc1d8dc8c81addd37235fb25f7d0988e175d51858c3749285d33de965"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-unknown-result"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2c772bcfc1d8dc8c81addd37235fb25f7d0988e175d51858c3749285d33de965"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-result-unknown-parameter"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc25f5a6ff2416a9c03c2786e163a10dea9102456233d7d425e82c5fcba792fb"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "explicit-result-unknown-parameter"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc25f5a6ff2416a9c03c2786e163a10dea9102456233d7d425e82c5fcba792fb"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "constructor-order-and-members"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "61c38a164b8e4c7e7ed4a875aaaae241604e65604274409cbe5bfff6696e212a"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "constructor-order-and-members"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "61c38a164b8e4c7e7ed4a875aaaae241604e65604274409cbe5bfff6696e212a"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-original-pub-main"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "daba591ae44d6785e1292cb1de289f647bf1eeffcfa6f783252bee786020a34b"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-original-pub-main"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "daba591ae44d6785e1292cb1de289f647bf1eeffcfa6f783252bee786020a34b"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-pub"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "97ae97645a94a2837fbd9892f16719ddffc35d098588215cecfcdcc2db849d55"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-pub"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "97ae97645a94a2837fbd9892f16719ddffc35d098588215cecfcdcc2db849d55"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-script"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6d00a96a7a8d18a4558a72ac3288dbad89b3566bc546ebb6807a5bf5d5f1afb0"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-script"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6d00a96a7a8d18a4558a72ac3288dbad89b3566bc546ebb6807a5bf5d5f1afb0"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-repeated"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9ed49ae9f5e8f48166f65e4242aa425da380ef41322815155ffcc5e171a77d64"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-repeated"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9ed49ae9f5e8f48166f65e4242aa425da380ef41322815155ffcc5e171a77d64"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-no-body"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "3e58983d665119b28290f7ef99cf15ab0b9d66beda7de277babc8db55a6d8369"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-no-body"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3e58983d665119b28290f7ef99cf15ab0b9d66beda7de277babc8db55a6d8369"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-return-type"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "43a9f6dd6f84dc7a9139ddf829cb45578c656cbeda5e0e4ca6be4ac655d37fa6"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-return-type"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "43a9f6dd6f84dc7a9139ddf829cb45578c656cbeda5e0e4ca6be4ac655d37fa6"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-formal-separator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2bd2be4ee2a2c5f2f934921afdd72d661b7a9dda7652a9e8829db68983bf774b"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-formal-separator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2bd2be4ee2a2c5f2f934921afdd72d661b7a9dda7652a9e8829db68983bf774b"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-untyped-public-formal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8acc1249a47e140c86cfcf58a997e7b9b2a467a2dc1ccd75cc1e2e0d28495a06"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-untyped-public-formal"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "8acc1249a47e140c86cfcf58a997e7b9b2a467a2dc1ccd75cc1e2e0d28495a06"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-inside-abi-impl"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "a8711246df7e407b7149670ff55234c02a1ee3c395702b5c616fe6300a48e20e"
+
+[[compare.verdict]]
+implementation = "native-starstream-constructor-parser"
+program = "invalid-main-inside-abi-impl"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "a8711246df7e407b7149670ff55234c02a1ee3c395702b5c616fe6300a48e20e"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-constructor-parser"
+view = "acceptance"
+required = true
+compared = 25
+agreeing = 25
+
+[[compare.view]]
+implementation = "native-starstream-constructor-parser"
+view = "ast"
+required = true
+compared = 16
+agreeing = 16
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "main-wraps-empty-resource-function"
+status = "hit"
+witness = "empty-constructor"
+
+[[query.pattern]]
+id = "main-retains-explicit-result-and-parameters"
+status = "hit"
+witness = "explicit-aggregate-public-parameters"

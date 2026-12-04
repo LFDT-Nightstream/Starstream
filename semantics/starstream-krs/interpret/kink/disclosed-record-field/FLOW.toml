@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "disclosed-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/disclosed-record-field.star" }, entry_path = "disclosed-record-field.star", fixture_arguments = [42] }
+
+[[projection]]
+name = "disclosed-record-field-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-disclosed-record-field-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "disclosed-record-field-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-disclosed-record-field-core"
+command = ["bun", "../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "disclosed-record-field-result", required = false }]
+
+[[check]]
+name = "disclosed-record-field-results-agree"
+projection = "disclosed-record-field-result"
+subjects = ["krs-disclosed-record-field-guest", "pinned-native-disclosed-record-field-core"]

@@ -1,0 +1,128 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "only-tuple-canonical",
+      "files": [
+        {
+          "file": "only-tuple-canonical.star",
+          "sha256": "ee33e3de530a86924f43d7cf67017778e03cb27be7863c01a2424a16acc1a211"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "only-tuple-foreign",
+      "files": [
+        {
+          "file": "only-tuple-foreign.star",
+          "sha256": "e0c59130fcebd4d300fcd2da4db0dc76a15068c4861b978999c9e4770a437eea"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "only-tuple-foreign.star"
+        }
+      ]
+    },
+    {
+      "id": "only-tuple-foreign-default",
+      "files": [
+        {
+          "file": "only-tuple-foreign-default.star",
+          "sha256": "7fc92e1716841d60ca2a4146d59fa8dbca5c34f0841818aa25a4b3f61688ca8c"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "record-and-tuple-canonical",
+      "files": [
+        {
+          "file": "record-and-tuple-canonical.star",
+          "sha256": "f9ec53d5afd4d925bb6fe8b5c1c13c432abd7b14cc212fd653656b0c894cb2c4"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "record-and-tuple-foreign",
+      "files": [
+        {
+          "file": "record-and-tuple-foreign.star",
+          "sha256": "dfff0e469317a3b6b74145ee30956976da7f80f82d6f9e15b0b48f9c0cd3417d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "record-and-tuple-foreign.star"
+        }
+      ]
+    },
+    {
+      "id": "imported-tuple-canonical",
+      "files": [
+        {
+          "file": "imported-tuple-canonical.star",
+          "sha256": "2307c6b8f6213f616bb86cb445186fe65221a9ee332836e5a836abdaac7a0419"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "4c286a9124fc03f5df3c0938224b91a91d8a49578fdabaa47f3541ff2e68dce7"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "imported-tuple-alias",
+      "files": [
+        {
+          "file": "imported-tuple-alias.star",
+          "sha256": "f0e8c70823ef83287013af303057b2191aa8327cfad683633a3da51044b83588"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "4c286a9124fc03f5df3c0938224b91a91d8a49578fdabaa47f3541ff2e68dce7"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "imported-tuple-alias.star"
+        }
+      ]
+    },
+    {
+      "id": "tuple-partition",
+      "files": [
+        {
+          "file": "tuple-partition.star",
+          "sha256": "b46e814e78ff87f88f9ad2f1ed2410582dc59d6f3fa53cb630c83b5adfd79684"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "tuple-partition.star"
+        }
+      ]
+    },
+    {
+      "id": "nested-tuples-canonical",
+      "files": [
+        {
+          "file": "nested-tuples-canonical.star",
+          "sha256": "fe38cd81aed71a9fd2a6367980c5056baa8c24de9e84adce3f4a41db2825f8e0"
+        }
+      ],
+      "diagnostics": []
+    }
+  ]
+}

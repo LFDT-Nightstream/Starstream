@@ -1,0 +1,89 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "multifile/cross_contract/main"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_contract/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["other.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_contract/other.star" }], test_suite = "cross_contract" }
+
+[[program]]
+id = "multifile/cross_contract/other"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_contract/other.star" }, entry_path = "other.star", workspace = true, fixture_paths = ["main.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_contract/main.star" }], test_suite = "cross_contract" }
+
+[[program]]
+id = "multifile/entry_imports_helper"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/entry_imports_helper/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/math.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/entry_imports_helper/helpers/math.star" }], test_suite = "entry_imports_helper" }
+
+[[program]]
+id = "multifile/helper_script_exported"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/helper_script_exported/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["helpers/extra.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/helper_script_exported/helpers/extra.star" }], test_suite = "helper_script_exported" }
+
+[[program]]
+id = "multifile/importer_relative"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/importer_relative/sub/nested.star" }, entry_path = "sub/nested.star", workspace = true, fixture_paths = ["helpers/math.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/importer_relative/helpers/math.star" }], test_suite = "importer_relative" }
+
+[[program]]
+id = "multifile/public_utxo"
+text = "resolve-modules"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/public_utxo/main.star" }, entry_path = "main.star", workspace = true, fixture_paths = ["counter.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/public_utxo/counter.star" }], test_suite = "public_utxo" }
+
+[[projection]]
+name = "declared-standard-interface-conformance"
+kind = "end"
+compare = ["diagnostic"]
+
+[[projection]]
+name = "checked-standard-interface-applicability"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-standard-wit-schema"
+command = ["bun", "../observe-standard-interfaces.ts", "--wit"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "declared-standard-interface-conformance", required = false }]
+
+[[implementation]]
+name = "pinned-native-standard-interface-signatures"
+command = ["bun", "../observe-standard-interfaces.ts", "--native-schema"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "declared-standard-interface-conformance", required = false }]
+
+[[implementation]]
+name = "krs-checked-standard-interface-applicability"
+command = ["bun", "../observe-standard-interfaces.ts", "--checked-applicability"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-standard-interface-applicability", required = false }]
+
+[[implementation]]
+name = "pinned-native-standard-import-membership"
+command = ["bun", "../observe-standard-interfaces.ts", "--native-applicability"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checked-standard-interface-applicability", required = false }]
+
+[[check]]
+name = "original-standard-interfaces-conform-to-pinned-wit"
+projection = "declared-standard-interface-conformance"
+subjects = ["pinned-standard-wit-schema", "pinned-native-standard-interface-signatures"]
+required = true
+
+[[check]]
+name = "original-standard-interface-applicability-agrees"
+projection = "checked-standard-interface-applicability"
+subjects = ["krs-checked-standard-interface-applicability", "pinned-native-standard-import-membership"]
+required = true

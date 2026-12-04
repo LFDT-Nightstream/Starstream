@@ -1,0 +1,1 @@
+fn inspect(value: pkg::Empty< >) -> Outer<Empty< >> {}

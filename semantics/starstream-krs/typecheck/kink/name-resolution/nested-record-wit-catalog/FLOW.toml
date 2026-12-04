@@ -1,0 +1,68 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "fixed-tuple"
+file = "fixtures/fixed-tuple.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-tuple.catalog.json" } }
+
+[[program]]
+id = "missing-record-origin"
+file = "fixtures/missing-record-origin.star"
+inputs = { catalog = { "$data-file" = "fixtures/missing-record-origin.catalog.json" } }
+
+[[program]]
+id = "fixed-option-in-result"
+file = "fixtures/fixed-option-in-result.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-option-in-result.catalog.json" } }
+
+[[program]]
+id = "fixed-option-in-result-missing"
+file = "fixtures/fixed-option-in-result-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-option-in-result.catalog.json" } }
+
+[[program]]
+id = "fixed-option-shaped-variant"
+file = "fixtures/fixed-option-in-result.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-option-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "fixed-option-shaped-variant-missing"
+file = "fixtures/fixed-option-in-result-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-option-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "fixed-result-shaped-variant"
+file = "fixtures/fixed-result-shaped-variant.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-result-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "fixed-result-shaped-variant-missing"
+file = "fixtures/fixed-result-shaped-variant-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-result-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "fixed-outer-option-missing-record-origin"
+file = "fixtures/fixed-outer-option.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-outer-option.catalog.json" } }
+
+[[program]]
+id = "encoded-outer-option-missing-record-origin"
+file = "fixtures/fixed-outer-option.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-outer-encoded-option.catalog.json" } }
+
+[[program]]
+id = "fixed-outer-result-missing-record-origin"
+file = "fixtures/fixed-outer-result.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-outer-result.catalog.json" } }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "nested-record-wit-catalog-verdict"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["nested-record-wit-catalog-verdict"]

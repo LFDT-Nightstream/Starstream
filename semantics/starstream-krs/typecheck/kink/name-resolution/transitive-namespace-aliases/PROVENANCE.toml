@@ -1,0 +1,53 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[source]
+original = "starstream-compiler/src/typecheck/tests.rs::module_does_not_reexport_imports/2"
+original_leaf = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star"
+leaf_sha256 = "b90b7814058d77c899ac954606e1ad35b417c34d43b716df60384ca874d74771"
+adapted_mid_sha256 = "ab93b19988fed11a9ebe1cecfa433629a472132a7bc6503b8a7892e79fcdcbce"
+
+[native]
+mode = "--module-recovery-diagnostics"
+native_executable_sha256 = "bfe4d2fea95d5a2bd7dc41e8fc7e99508ceab29be681356daff3e4dd146bfeb7"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+native_fixture_loader_blob = "17400cac50778f961d5251a32d18b68b501cb2ab"
+module_diagnostics_projection_blob = "06154c427d1e97b215dcbc9cee3be2af10512170"
+native_observations_sha256 = "858fbf54394c48c18a66bedc48d766b9574d838928a56a6da5a94ded76ffd9a3"
+
+[joined_comparison]
+locked_report_sha256 = "b59e34f8936591aedfcd4af6bc1c3dda0872abff73bb7ec49f214b50110a352f"
+lock_sha256 = "aede26334a1386cbf42e04286eadc67902c0c74626a86b0cf6c7a9ea7d35a47e"
+krs_checked_graph_witness_sha256 = "4eabdbaad4a52b1e0eb92c12d2b5314b4f7e91effd9a29892d3b239c292370a5"
+named_typeref_locked_report_sha256 = "510235202f67b33e0c24751661ffd21790079fa2dd6f33ba70510ff7da4efdfd"
+
+[[fixture]]
+id = "direct-and-bridge-local"
+adapted_entry_sha256 = "133037da7e65237b67ae07983ccfd4442e906161910f99bb3dcd3331653cf1c4"
+native_structured_diagnostics = "[]"
+
+[[fixture]]
+id = "qualified-transitive-alias"
+adapted_entry_sha256 = "d4b3ba83e7bc22a3164e2a2b73b35ebd978eff074cf7d8e2e6b8805385b1c201"
+native_structured_diagnostics = "[{\"UnknownNamespace\":{\"module\":\"main.star\",\"name\":\"Hidden\"}}]"
+
+[[fixture]]
+id = "named-transitive-alias"
+adapted_entry_sha256 = "7ea048646a1d6a79f68d7c167e32ee9e9cd91b57df04683f2aee1cbb2e018f86"
+native_structured_diagnostics = "[{\"Import\":{\"issue\":{\"UnknownImportName\":{\"name\":\"Hidden\"}},\"module\":\"main.star\"}}]"
+
+[[fixture]]
+id = "unqualified-transitive-alias"
+adapted_entry_sha256 = "2a45b9a459b5e7b0501b905a1f5534a21fe3dce777b230474ddd59cc0fc722c0"
+native_structured_diagnostics = "[{\"UnknownNamespace\":{\"module\":\"main.star\",\"name\":\"Hidden\"}}]"
+
+[[fixture]]
+id = "same-alias-own-scope"
+adapted_entry_sha256 = "de1c35b0756ff244d34553e8230930723f28ed21b6a99883444aa06b700215e0"
+native_structured_diagnostics = "[]"
+
+[[fixture]]
+id = "same-local-alias-twice"
+adapted_entry_sha256 = "99ebe1ee139659ef4c9db50cf74ff4c59ffa4cc2d9352c9ed5ac556cd98246b2"
+native_structured_diagnostics = "[{\"Import\":{\"issue\":{\"NamespaceAlreadyDefined\":{\"name\":\"Mid\"}},\"module\":\"main.star\"}}]"

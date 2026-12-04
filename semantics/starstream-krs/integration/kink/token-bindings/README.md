@@ -45,3 +45,36 @@ cargo build --offline --locked -p starstream-krs --features native-oracle --bin 
 cargo build --offline --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml
 bun progress.ts run integration integration/kink/token-bindings compare --locked
 ```
+
+## Completion target replay
+
+The loaded witness calls `transaction_step_states`. The detached witness calls `execution_step_states`.
+Both APIs select the state after each concrete step and exclude the initialization and completion checks.
+The target replay reuses the two original programs, their native snapshots and the historical KINK lock. [Target receipt](completion-target.toml)
+
+The native observer and the Quint verifier build from the archived completion target.
+Build and replay in a disposable directory with the local KRS executable, configured facade, and the usual `starstream-native-oracle` interleaver bridge.
+Run from the Starstream repository root.
+
+```sh
+repo=$PWD
+pin=583a8b2511f3ada84e9d10e2977b357e8bbc468a
+replay=$(mktemp -d)
+mkdir -p "$replay/source" "$replay/.cargo"
+git archive "$pin" | tar -m -xf - -C "$replay/source"
+cp semantics/starstream-krs/.cargo/config.toml "$replay/.cargo/config.toml"
+ln -s "$repo/starstream-interleaving-spec/node_modules" "$replay/source/starstream-interleaving-spec/node_modules"
+rsync -a --exclude target --exclude node_modules --exclude .kink-flow --exclude definition.k \
+  --exclude native-ledger-oracle --exclude '.native-*' semantics/starstream-krs/ "$replay/source/semantics/starstream-krs/"
+
+cd "$replay/source"
+oracle=semantics/starstream-krs/integration/kink/handoffs/native-ledger-oracle
+cargo build --offline --locked --manifest-path "$oracle/Cargo.toml" --target-dir "$PWD/$oracle/target" \
+  --bin starstream-ledger-handoff-oracle
+export STARSTREAM_NATIVE_LEDGER_ORACLE="$PWD/$oracle/target/debug/starstream-ledger-handoff-oracle"
+export STARSTREAM_NATIVE_ORACLE="$repo/semantics/starstream-krs/target/debug/starstream-native-oracle"
+export CARGO_TARGET_DIR="$replay/krs-target" KRS_STAGE_CACHE_DIR="$replay/krs-stage-cache"
+cd semantics/starstream-krs
+"$KRS" kink emit --corpus integration/kink/token-bindings
+"$KRS" kink compare --corpus integration/kink/token-bindings --jobs 2 --locked
+```

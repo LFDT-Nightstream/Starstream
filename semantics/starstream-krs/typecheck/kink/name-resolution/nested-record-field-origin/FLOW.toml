@@ -1,0 +1,59 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "local-canonical"
+text = "compile"
+inputs = { entry_path = "local-canonical.star", workspace = false, source = { "$file" = "fixtures/local-canonical.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "local-other"
+text = "compile"
+inputs = { entry_path = "local-other.star", workspace = false, source = { "$file" = "fixtures/local-other.star" }, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "imported-qualified"
+text = "compile"
+inputs = { entry_path = "imported-qualified.star", workspace = true, source = { "$file" = "fixtures/imported-qualified.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "imported-written-alias"
+text = "compile"
+inputs = { entry_path = "imported-written-alias.star", workspace = true, source = { "$file" = "fixtures/imported-written-alias.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "local-imported-field-qualified"
+text = "compile"
+inputs = { entry_path = "local-imported-field-qualified.star", workspace = true, source = { "$file" = "fixtures/local-imported-field-qualified.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "local-imported-field-other"
+text = "compile"
+inputs = { entry_path = "local-imported-field-other.star", workspace = true, source = { "$file" = "fixtures/local-imported-field-other.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[projection]]
+name = "nested-record-field-origin-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-record-field-origin-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-field-origin-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-record-field-origin-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-record-field-origin-diagnostics", required = false }]
+
+[[check]]
+name = "nested-record-field-origin-diagnostics-agree"
+projection = "nested-record-field-origin-diagnostics"
+subjects = ["krs-nested-record-field-origin-checker", "pinned-native-nested-record-field-origin-checker"]
+required = true

@@ -1,0 +1,19 @@
+[[mutation]]
+id = "skip-pending-callback-events-before-getter"
+misunderstanding = "A token output may read a trailing getter after discarding the callback events that precede it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "singleton_getter"
+find = "ListItem(# tokenTailGetter ( Interface:Int , Storage:List ))"
+replace = "Prefix:List ListItem(# tokenTailGetter ( Interface:Int , Storage:List ))"
+
+[[mutation]]
+id = "report-first-token-index-as-process-index"
+misunderstanding = "The first loaded token's allocation index is also its process index in the trace list."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "missing_or_extra_step"
+find = "# missingTokenStorageRead ( Process:Int ,"
+replace = "# missingTokenStorageRead ( 0 ,"

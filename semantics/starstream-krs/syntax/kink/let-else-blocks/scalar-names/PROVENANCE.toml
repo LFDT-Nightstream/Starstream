@@ -1,0 +1,19 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+compiler_source_tree = "25384505035a75162b0e86473ae08ffd1af81eed"
+types_source_tree = "33d12517b608991771e6cd8ac94d996dd6e28252"
+native_cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+native_observer_sha256 = "632388c4cff56aa10829ebc72b5155fec9a6ac4d53c59fb36132a767a7f7d5bd"
+native_ast_projection_sha256 = "49ce305921768d64a939e33343da0f8445aaf6f735df8ff0abb8c2f70a001a5c"
+
+[comparison]
+authored_programs = 35
+acceptance_agreements = 35
+normalized_ast_agreements = 31
+observer_failures = 0
+flow_sha256 = "14e376cdf7bb220f085cf93beb07151afdc270760dc11317056afa77380e42ca"
+lock_status = "unchanged"
+lock_sha256 = "bee3e067fc68b26d9132290a7b32b9293f9eb0fcb458a934ece6428840445355"
+report_sha256 = "1dd5cd04fd7213c84b9228e53743824142afd8a568ebbbe69c9fb7759fb13f76"
+joined_locked_report_sha256 = "f6858c524bb80ffed9b6fff61eed423d3b16cd07af389b6c20a9aee04765f73e"

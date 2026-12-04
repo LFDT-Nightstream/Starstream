@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "cases/control.toml"
+
+[[program]]
+cases = "cases/fresh.toml"
+
+[[program]]
+cases = "cases/run.toml"
+
+[[program]]
+cases = "cases/control-then-control.toml"
+
+[[program]]
+cases = "cases/run-then-control.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "persisted-callback"
+kind = "end"
+compare = ["observations"]
+
+[[implementation]]
+name = "krs-persisted-callback"
+command = ["bun", "observe.ts", "guest"]
+given = "inputs"
+time_ms = 120000
+omits = [
+  "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
+  "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "persisted-callback", required = false }]
+
+[[implementation]]
+name = "pinned-native-persisted-callback"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = [
+  "guest", "outcome", "reason", "guest_outcome", "hydrated_inputs", "invocations", "host_replies",
+  "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
+]
+views = [{ projection = "persisted-callback", required = false }]
+
+[[check]]
+name = "callback-after-restored-resource-write"
+projection = "persisted-callback"
+subjects = ["krs-persisted-callback", "pinned-native-persisted-callback"]
+required = true

@@ -1,0 +1,640 @@
+{
+  "nativePin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "nativeSha256": "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466",
+  "definitionSha256": "8733f63d3f6acfef21765f5836c437f16da285b2f43c94b206b1cb07ab238334",
+  "wasmSha256": "2703b9042ee055a890ff7390cf30809d46c44b24e6a08cab7b5c16d26b0d5a0b",
+  "originalTen": 10,
+  "equivalentPairs": [
+    [
+      "empty",
+      "whitespace-only"
+    ],
+    [
+      "empty",
+      "line-comment-only"
+    ],
+    [
+      "empty",
+      "block-comment-only"
+    ],
+    [
+      "empty",
+      "nbsp-only"
+    ],
+    [
+      "shebang-only",
+      "shebang-with-trailing-layout"
+    ],
+    [
+      "shebang-only",
+      "shebang-then-line-comment-only"
+    ],
+    [
+      "shebang-only",
+      "shebang-then-block-comment-only"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "whitespace-only",
+      "sha256": "182bfe109a4dc5fa086fb060a38e34d2152af52b5dcfa73bb0b81bc92099001e",
+      "bytes": 3,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 0
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": " \n\f"
+    },
+    {
+      "id": "line-comment-only",
+      "sha256": "d41b8371fd182a88ac5066152b526735d748ccab8ca748087b956272333c4428",
+      "bytes": 11,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 0
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "// comment\n"
+    },
+    {
+      "id": "block-comment-only",
+      "sha256": "62c238d03f455f4420862615771432c923f64ce9804642c2e6e3d13bc44bd9d1",
+      "bytes": 13,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 0
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "/* comment */"
+    },
+    {
+      "id": "shebang-with-trailing-layout",
+      "sha256": "054728a0ec2c8f32ab7be7feaf1b0daf9fd6a42be2638ab48f6adf15244c62aa",
+      "bytes": 14,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 13,
+          "endByte": 13
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "#!starstream\n "
+    },
+    {
+      "id": "shebang-after-leading-layout",
+      "sha256": "5e71012e5f42e2dc5875cfbd634dcf17f0fb520f07ec862cec586ea961949ddc",
+      "bytes": 23,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 1,
+          "endByte": 23
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 1,
+          "endByte": 14
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 23,
+          "endByte": 23
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "\n#!starstream\ncontract;"
+    },
+    {
+      "id": "shebang-after-same-line-space",
+      "sha256": "7b8c4aa47a3d5f94464e98f5c6168a4430ad95442778226aa05568f24dac0573",
+      "bytes": 23,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 1,
+          "endByte": 23
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 1,
+          "endByte": 14
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 23,
+          "endByte": 23
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": " #!starstream\ncontract;"
+    },
+    {
+      "id": "shebang-after-line-comment",
+      "sha256": "52042b65f299493ffe5c931dd225428b0cbd7e43d38111c8ba462ef233fb4254",
+      "bytes": 32,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 10,
+          "endByte": 32
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 10,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 23,
+          "endByte": 32
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 23,
+          "endByte": 32
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 32,
+          "endByte": 32
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "// prefix\n#!starstream\ncontract;"
+    },
+    {
+      "id": "shebang-after-block-comment",
+      "sha256": "d996c530a88dc3cb0062bd066c7c3b3c31bfd05e3a7802cb19d2cdfe10ddb73f",
+      "bytes": 34,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 12,
+          "endByte": 34
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 12,
+          "endByte": 25
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 25,
+          "endByte": 34
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 25,
+          "endByte": 34
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 34,
+          "endByte": 34
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "/* prefix */#!starstream\ncontract;"
+    },
+    {
+      "id": "shebang-then-line-comment-only",
+      "sha256": "25991e2bc5f17a0b6683c6d079bcc675f2939d7fb7d2829f4de7f513a6cdad4a",
+      "bytes": 25,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 13,
+          "endByte": 13
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "#!starstream\n// trailing\n"
+    },
+    {
+      "id": "shebang-then-block-comment-only",
+      "sha256": "c5c3a7426782d06009c5b3974eb98ad6b849eb647ad607f8da1baf47d08dc0ea",
+      "bytes": 27,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 13,
+          "endByte": 13
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": "#!starstream\n/* trailing */"
+    },
+    {
+      "id": "empty",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 0
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": ""
+    },
+    {
+      "id": "shebang-only",
+      "sha256": "7fd0c41a46265c8dfca41b2d6d541b4bddded64036710684e314da676261eac9",
+      "bytes": 13,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 13,
+          "endByte": 13
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": "#!starstream\n"
+    },
+    {
+      "id": "unterminated-shebang",
+      "sha256": "c69d2fea979759f03331f4a380370f4eada9c6447823c75d6b8021a2028d1cf7",
+      "bytes": 12,
+      "native": false,
+      "envelope": false,
+      "rawAdmitted": false,
+      "source": "#!starstream"
+    },
+    {
+      "id": "original-empty-star",
+      "sha256": "9ab067487f87d9692d0e9e7889828235bdcf94ba6c915075540d4f810b0a4aaa",
+      "bytes": 33,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 32
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 12
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 12,
+          "endByte": 32
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 12,
+          "endByte": 32
+        },
+        {
+          "path": [
+            1,
+            0,
+            0
+          ],
+          "startByte": 22,
+          "endByte": 26
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 32,
+          "endByte": 32
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": "#!comment 1\nscript fn main() { }\n"
+    },
+    {
+      "id": "shebang-multibyte-crlf",
+      "sha256": "f422ffc273bdb0ccb5213d23e9d794aafcefbaac8144dbd486759ea1f41e5cd1",
+      "bytes": 23,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 23
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 14
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 14,
+          "endByte": 23
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 23,
+          "endByte": 23
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": "#!café 😀\r\ncontract;"
+    },
+    {
+      "id": "shebang-then-layout-and-decl",
+      "sha256": "28c9ca90991526d925281ed2ab2e19022b24c95a7e0d0d41fb46efa6ac13ce0e",
+      "bytes": 41,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 38
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 13
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 29,
+          "endByte": 38
+        },
+        {
+          "path": [
+            1,
+            0
+          ],
+          "startByte": 29,
+          "endByte": 38
+        },
+        {
+          "path": [
+            1,
+            1
+          ],
+          "startByte": 38,
+          "endByte": 38
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": "#!starstream\n \t/* comment */\ncontract;  \n"
+    },
+    {
+      "id": "nbsp-before-decl",
+      "sha256": "0287edea4f3f5a7a725d8406ec02c75f2a55c093aca5d729d6f0aa87bfb78c93",
+      "bytes": 11,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 2,
+          "endByte": 11
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 2,
+          "endByte": 11
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 11,
+          "endByte": 11
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": " contract;"
+    },
+    {
+      "id": "nbsp-after-decl",
+      "sha256": "ecf0be9dfd33819b6308e090ea4a978aa69d608555c3891c68faf4e46ea28aee",
+      "bytes": 11,
+      "native": true,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 9
+        },
+        {
+          "path": [
+            0
+          ],
+          "startByte": 0,
+          "endByte": 9
+        },
+        {
+          "path": [
+            1
+          ],
+          "startByte": 9,
+          "endByte": 9
+        }
+      ],
+      "envelope": true,
+      "rawAdmitted": true,
+      "source": "contract; "
+    },
+    {
+      "id": "nbsp-only",
+      "sha256": "abfbd10daf8965c8860b3582af942d7a7cac972b31d1c50f382b67d9b6c07365",
+      "bytes": 2,
+      "native": false,
+      "occurrences": [
+        {
+          "path": [],
+          "startByte": 0,
+          "endByte": 0
+        }
+      ],
+      "envelope": false,
+      "rawAdmitted": true,
+      "source": " "
+    }
+  ],
+  "kRustPin": "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+}

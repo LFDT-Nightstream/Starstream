@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "test-description"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/test-description.star" }, entry_path = "test-description.star" }
+
+[[program]]
+id = "import-path"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/import-path.star" }, entry_path = "import-path.star" }
+
+[[program]]
+id = "unicode-whitespace-inside-quoted-token"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unicode-whitespace-inside-quoted-token.star" }, entry_path = "unicode-whitespace-inside-quoted-token.star" }
+
+[[projection]]
+name = "decoded-quoted-source-utf8"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-quoted-source-utf8"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "decoded-quoted-source-utf8", required = false }]
+
+[[implementation]]
+name = "krs-quoted-source-utf8"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "decoded-quoted-source-utf8", required = false }]
+
+[[check]]
+name = "quoted-source-utf8-agrees"
+projection = "decoded-quoted-source-utf8"
+subjects = ["native-quoted-source-utf8", "krs-quoted-source-utf8"]
+required = true

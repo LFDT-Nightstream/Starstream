@@ -1,0 +1,184 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-resource-body"
+program = "inputs/utxo_public.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"10\\\"}},{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"},\\\"operandType\\\":\\\"i64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"100\\\"},\\\"type\\\":\\\"i64\\\"}},{\\\"abis\\\":[\\\"Extra\\\"],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"},\\\"operandType\\\":\\\"i64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"1000\\\"},\\\"type\\\":\\\"i64\\\"}},{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"40\\\"}},{\\\"condition\\\":{\\\"kind\\\":\\\"boolean\\\",\\\"type\\\":\\\"bool\\\",\\\"value\\\":true},\\\"kind\\\":\\\"if\\\",\\\"no\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Extra\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"yes\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]}}]},\\\"name\\\":\\\"other\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[{\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"Extra\\\",\\\"methodOrder\\\":[\\\"extra\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"name\\\":\\\"extra\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"Counter\\\",\\\"publicMethods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"resume\\\"}]},\\\"name\\\":\\\"advance\\\",\\\"parameters\\\":[],\\\"resu","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b9c7cc8cf9c57418f3def9e16c56aefaebff12e2d91df8f201cbc4df191bce5f"
+
+[[compare.verdict]]
+implementation = "native-resource-body"
+program = "inputs/utxo_types.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"constructors\":[],\"fields\":[],\"kind\":\"utxo\",\"name\":\"MyUtxo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"script_accepts_utxos\",\"parameters\":[{\"name\":\"utxo\",\"type\":\"utxo\"},{\"name\":\"my_utxo\",\"type\":{\"utxo\":\"MyUtxo\"}}],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a80c70558380287136d2d5c5bbbef8ff21079ad67069eb1e39d7e22153b702b"
+
+[[compare.verdict]]
+implementation = "native-resource-body"
+program = "inputs/token_mint.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"indexed\":true,\"name\":\"supply\",\"type\":\"u32\"}],\"kind\":\"token\",\"members\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"storage-write\",\"name\":\"supply\",\"type\":\"u32\",\"value\":{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"1\"}}]},\"kind\":\"mint\",\"name\":\"mint\",\"parameters\":[],\"result\":\"unit\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"attach\",\"name\":\"attach\",\"parameters\":[{\"name\":\"to\",\"type\":\"utxo\"}],\"result\":\"unit\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"detach\",\"name\":\"detach\",\"parameters\":[{\"name\":\"source\",\"type\":\"utxo\"}],\"result\":\"unit\"}],\"name\":\"MyToken\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1be77faa304083b3dedb2cff8d928fd3933d6e49f03bec964c31a4ffd79b886c"
+
+[[compare.verdict]]
+implementation = "native-resource-body"
+program = "inputs/token_mint_burn.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"fields\\\":[{\\\"indexed\\\":false,\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"token\\\",\\\"members\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"}}]},\\\"kind\\\":\\\"mint\\\",\\\"name\\\":\\\"my_mint\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Test\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"burn\\\",\\\"name\\\":\\\"my_burn\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"u64\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"kind\\\":\\\"attach\\\",\\\"name\\\":\\\"attach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"to\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"kind\\\":\\\"detach\\\",\\\"name\\\":\\\"detach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"source\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"MyToken\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"t\\\",\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"},\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"token-mint\\\",\\\"target\\\":{\\\"name\\\":\\\"my_mint\\\",\\\"owner\\\":\\\"MyToken\\\"},\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"}}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"10\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Test\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"ret\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"token-burn\\\",\\\"receiver\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"t\\\",\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"}},\\\"target\\\":{\\\"name\\\":\\\"my_burn\\\",\\\"owner\\\":\\\"MyToken\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a9035b860cf27cb979b64fb1e2e913c1cd846e1026b38d93cd649b531e68454e"
+
+[[compare.verdict]]
+implementation = "native-resource-body"
+program = "inputs/token_attach.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"fields\\\":[{\\\"indexed\\\":false,\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"token\\\",\\\"members\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"0\\\"}}]},\\\"kind\\\":\\\"mint\\\",\\\"name\\\":\\\"my_mint\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Attached\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"attach\\\",\\\"name\\\":\\\"attach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"to\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"-\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Detached\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"detach\\\",\\\"name\\\":\\\"detach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"source\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"MyToken\\\"},{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[]","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0c558d505d87bc96c5084dbfe245ab6078750331fa0ef82cb65715d3e9c3776"
+
+[[compare.verdict]]
+implementation = "krs-resource-body"
+program = "inputs/utxo_public.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"10\\\"}},{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"},\\\"operandType\\\":\\\"i64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"100\\\"},\\\"type\\\":\\\"i64\\\"}},{\\\"abis\\\":[\\\"Extra\\\"],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"},\\\"operandType\\\":\\\"i64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"1000\\\"},\\\"type\\\":\\\"i64\\\"}},{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"i64\\\",\\\"value\\\":\\\"40\\\"}},{\\\"condition\\\":{\\\"kind\\\":\\\"boolean\\\",\\\"type\\\":\\\"bool\\\",\\\"value\\\":true},\\\"kind\\\":\\\"if\\\",\\\"no\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Extra\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"yes\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]}}]},\\\"name\\\":\\\"other\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[{\\\"name\\\":\\\"count\\\",\\\"type\\\":\\\"i64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"Extra\\\",\\\"methodOrder\\\":[\\\"extra\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"name\\\":\\\"extra\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"Counter\\\",\\\"publicMethods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"resume\\\"}]},\\\"name\\\":\\\"advance\\\",\\\"parameters\\\":[],\\\"resu","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b9c7cc8cf9c57418f3def9e16c56aefaebff12e2d91df8f201cbc4df191bce5f"
+
+[[compare.verdict]]
+implementation = "krs-resource-body"
+program = "inputs/utxo_types.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"constructors\":[],\"fields\":[],\"kind\":\"utxo\",\"name\":\"MyUtxo\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"script_accepts_utxos\",\"parameters\":[{\"name\":\"utxo\",\"type\":\"utxo\"},{\"name\":\"my_utxo\",\"type\":{\"utxo\":\"MyUtxo\"}}],\"result\":\"unit\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a80c70558380287136d2d5c5bbbef8ff21079ad67069eb1e39d7e22153b702b"
+
+[[compare.verdict]]
+implementation = "krs-resource-body"
+program = "inputs/token_mint.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"fields\":[{\"indexed\":true,\"name\":\"supply\",\"type\":\"u32\"}],\"kind\":\"token\",\"members\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[{\"kind\":\"storage-write\",\"name\":\"supply\",\"type\":\"u32\",\"value\":{\"kind\":\"integer\",\"type\":\"u32\",\"value\":\"1\"}}]},\"kind\":\"mint\",\"name\":\"mint\",\"parameters\":[],\"result\":\"unit\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"attach\",\"name\":\"attach\",\"parameters\":[{\"name\":\"to\",\"type\":\"utxo\"}],\"result\":\"unit\"},{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"detach\",\"name\":\"detach\",\"parameters\":[{\"name\":\"source\",\"type\":\"utxo\"}],\"result\":\"unit\"}],\"name\":\"MyToken\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1be77faa304083b3dedb2cff8d928fd3933d6e49f03bec964c31a4ffd79b886c"
+
+[[compare.verdict]]
+implementation = "krs-resource-body"
+program = "inputs/token_mint_burn.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"fields\\\":[{\\\"indexed\\\":false,\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"token\\\",\\\"members\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"}}]},\\\"kind\\\":\\\"mint\\\",\\\"name\\\":\\\"my_mint\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"total\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Test\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"burn\\\",\\\"name\\\":\\\"my_burn\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"u64\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"kind\\\":\\\"attach\\\",\\\"name\\\":\\\"attach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"to\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"kind\\\":\\\"detach\\\",\\\"name\\\":\\\"detach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"source\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"MyToken\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"t\\\",\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"},\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"token-mint\\\",\\\"target\\\":{\\\"name\\\":\\\"my_mint\\\",\\\"owner\\\":\\\"MyToken\\\"},\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"}}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"10\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Test\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}},{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"ret\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"arguments\\\":[],\\\"kind\\\":\\\"token-burn\\\",\\\"receiver\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"t\\\",\\\"type\\\":{\\\"token\\\":\\\"MyToken\\\"}},\\\"target\\\":{\\\"name\\\":\\\"my_burn\\\",\\\"owner\\\":\\\"MyToken\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a9035b860cf27cb979b64fb1e2e913c1cd846e1026b38d93cd649b531e68454e"
+
+[[compare.verdict]]
+implementation = "krs-resource-body"
+program = "inputs/token_attach.star"
+view = "resource-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"[{\\\"fields\\\":[{\\\"indexed\\\":false,\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"token\\\",\\\"members\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"0\\\"}}]},\\\"kind\\\":\\\"mint\\\",\\\"name\\\":\\\"my_mint\\\",\\\"parameters\\\":[],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Attached\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"attach\\\",\\\"name\\\":\\\"attach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"to\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"-\\\",\\\"right\\\":{\\\"kind\\\":\\\"integer\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":\\\"1\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"attached\\\",\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"MyTokenEvents\\\",\\\"name\\\":\\\"Detached\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"kind\\\":\\\"detach\\\",\\\"name\\\":\\\"detach\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"source\\\",\\\"type\\\":\\\"utxo\\\"}],\\\"result\\\":\\\"unit\\\"}],\\\"name\\\":\\\"MyToken\\\"},{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[]","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0c558d505d87bc96c5084dbfe245ab6078750331fa0ef82cb65715d3e9c3776"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-resource-bodies-agree"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["native-resource-body", "krs-resource-body"]]
+
+[[compare.check]]
+check = "original-resource-bodies-agree"
+program = "inputs/utxo_types.star"
+verdict = "holds"
+classes = [["native-resource-body", "krs-resource-body"]]
+
+[[compare.check]]
+check = "original-resource-bodies-agree"
+program = "inputs/token_mint.star"
+verdict = "holds"
+classes = [["native-resource-body", "krs-resource-body"]]
+
+[[compare.check]]
+check = "original-resource-bodies-agree"
+program = "inputs/token_mint_burn.star"
+verdict = "holds"
+classes = [["native-resource-body", "krs-resource-body"]]
+
+[[compare.check]]
+check = "original-resource-bodies-agree"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["native-resource-body", "krs-resource-body"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-resource-body"
+view = "resource-bodies"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-resource-body"
+view = "resource-bodies"
+required = false
+compared = 5
+agreeing = 0

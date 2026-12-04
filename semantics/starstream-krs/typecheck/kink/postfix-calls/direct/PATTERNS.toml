@@ -1,0 +1,52 @@
+[[pattern]]
+id = "grouping-keeps-the-local-call-target"
+programs = ["named", "nested-named"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(Helpers:List ListItem(# typedScript("run", .List, _:CheckedResult,
+    # typedTail(# typedCallExpr(# callLocalTarget(_:DeclarationId), _:List, _:ValueType, _:SourceOrigin)))))
+</typedProgram>
+'''
+
+[[pattern]]
+id = "non-callable-callee-precedes-arguments-and-width-checks"
+programs = ["scalar-before-argument", "callee-width"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "not-callable" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''
+
+[[pattern]]
+id = "callee-argument-rejection-precedes-outer-call"
+programs = ["call-inner-argument"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "call-argument-type" </reason>
+'''
+
+[[pattern]]
+id = "callee-resolution-precedes-outer-call"
+programs = ["call-inner-unbound", "block-callee-inner-unbound"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+'''
+
+[[pattern]]
+id = "callee-arity-rejection-precedes-outer-call"
+programs = ["call-inner-arity"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "call-argument-count" </reason>
+'''
+
+[[pattern]]
+id = "trap-callee-refuses-before-argument-checking"
+programs = ["inference-only-callee", "grouped-trap-callee-before-argument", "block-trap-callee-before-argument", "block-trap-callee-before-width", "conditional-trap-callee"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "not-callable" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+'''

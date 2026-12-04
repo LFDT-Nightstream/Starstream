@@ -1,0 +1,111 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "concrete-bool.star",
+      "sha256": "d83c7a39a4da735780f4811f36dfaea97c8f0068449f19089051b7d70cf700fa",
+      "diagnostics": [
+        {
+          "code": "E0009",
+          "kind": "error",
+          "module": "concrete-bool.star"
+        }
+      ]
+    },
+    {
+      "source": "../option-none-binding-conflict-guest.star",
+      "sha256": "f058b542818864f3be808ecd17d761b6aeb914379246d68ce6103677209a005c",
+      "diagnostics": []
+    },
+    {
+      "source": "integer-dual-width.star",
+      "sha256": "a53ec37d755b183ec598814c29bfcb4c376e29526abba7af4d5ada7dfd561ae9",
+      "diagnostics": [
+        {
+          "code": "E0009",
+          "kind": "error",
+          "module": "integer-dual-width.star"
+        }
+      ]
+    },
+    {
+      "source": "integer-same-width.star",
+      "sha256": "21e3e34fe7aaf1f66b53a0f35c9c26be9af77a3d8c1e145f8bc4804578c82a48",
+      "diagnostics": []
+    },
+    {
+      "source": "mutable-dual-use.star",
+      "sha256": "03713b118c2596c16e1a48d16e949c43dc3025c3710ab12184c341eedc1c3b27",
+      "diagnostics": []
+    },
+    {
+      "source": "mutable-write-dual-use.star",
+      "sha256": "76be3a8fb5dafa4e15c41785f37d1c94284f500b633c2a0b9cb04385aec9fdf1",
+      "diagnostics": []
+    },
+    {
+      "source": "nested-shadow-type.star",
+      "sha256": "4eb0147698e64c502f3f4011046484360a34854c62fa3f709e01d6c05140fb81",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "nested-shadow-type.star"
+        }
+      ]
+    },
+    {
+      "source": "nested-shadow.star",
+      "sha256": "cfb910045440b0d06a9b048fd0e478e638adbab6e8acef3adf7691eac7ff764f",
+      "diagnostics": []
+    },
+    {
+      "source": "reachable-immutable-structured.star",
+      "sha256": "6903ecee3256da7eba10dd1f00817e88498fd19d02244efe3c5355f6a2fa1233",
+      "diagnostics": []
+    },
+    {
+      "source": "reachable-mutable-structured.star",
+      "sha256": "ed1d7ab930796b0a7c86ff19f2894479dd1c3ed190ff42456e45fd1944fbc9cb",
+      "diagnostics": []
+    },
+    {
+      "source": "same-scope-shadow-rejected.star",
+      "sha256": "50c55b73ad634369eb4ac30c510f6bd5bf2bdc49eb35223d73c4d8fa51952572",
+      "diagnostics": [
+        {
+          "code": "E0002",
+          "kind": "error",
+          "module": "same-scope-shadow-rejected.star"
+        }
+      ]
+    },
+    {
+      "source": "product-polymorphic-binding.star",
+      "sha256": "a470bea750b35b82c31179f53317cda3aa88f61d4d5361cc135f8990751b57a2",
+      "diagnostics": []
+    },
+    {
+      "source": "named-record-monomorphic-binding.star",
+      "sha256": "a593627ed3a7bf9c5aceeabd9dd43bb4b345f984652340de8050dd3fdca87929",
+      "diagnostics": []
+    },
+    {
+      "source": "unit-helper-selected.star",
+      "sha256": "d411d96e32bcb75b4d8d09a6ef8d6bde5292b37307426d9dabff3ce11064f2d5",
+      "diagnostics": []
+    },
+    {
+      "source": "rejected-binding-does-not-open-scheme.star",
+      "sha256": "e341bf869b775ad422397abb2af0d564926b7eb6bd144b9777dc5fd4bb9fabb6",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "rejected-binding-does-not-open-scheme.star"
+        }
+      ]
+    }
+  ]
+}

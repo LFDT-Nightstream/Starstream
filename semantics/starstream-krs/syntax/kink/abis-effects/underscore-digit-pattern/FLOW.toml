@@ -1,0 +1,67 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "handler-nested-bare-wildcard"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(_,)) {} }"
+
+[[program]]
+id = "handler-nested-underscore-letter"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(_name,)) {} }"
+
+[[program]]
+id = "handler-nested-qualified-underscore-digit"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(pkg::_0,)) {} }"
+
+[[program]]
+id = "handler-nested-shorthand-underscore-digit"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer { _0, },) {} }"
+
+[[program]]
+id = "underscore-digit-function-identifier"
+text = "fn _0() {}"
+
+[[program]]
+id = "handler-nested-underscore-digit"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer(_0,)) {} }"
+
+[[program]]
+id = "handler-nested-explicit-underscore-digit"
+text = "script fn run() { try {} with package::Effects::Reply(pkg::Outer { member: _0, },) {} }"
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+domain = { exclude = ["handler-nested-underscore-digit","handler-nested-explicit-underscore-digit"] }
+
+[[projection]]
+name = "native-pattern-refusal"
+kind = "accepts"
+relation = "snapshot"
+domain = ["handler-nested-underscore-digit","handler-nested-explicit-underscore-digit"]
+
+[[projection]]
+name = "pattern-acceptance-differences"
+kind = "accepts"
+domain = ["handler-nested-underscore-digit","handler-nested-explicit-underscore-digit"]
+
+[[projection]]
+name = "ast"
+kind = "end"
+domain = { exclude = ["handler-nested-underscore-digit","handler-nested-explicit-underscore-digit"] }
+compare = ["ast"]
+
+[[implementation]]
+name = "native-frozen-underscore-digit-pattern"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [
+  { projection = "acceptance", required = true },
+  { projection = "ast", required = true },
+  { projection = "native-pattern-refusal", required = true },
+  { projection = "pattern-acceptance-differences", required = false },
+]
+
+[[patterns]]
+files = "PATTERNS.toml"

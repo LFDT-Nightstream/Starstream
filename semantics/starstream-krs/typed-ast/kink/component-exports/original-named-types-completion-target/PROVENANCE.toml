@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::inputs"
+original_source_census = 40
+accepted_components = 38
+published_components = 6
+records = 4
+variants = 5
+native_observer_source_sha256 = "5b06d83a482ab2d562099bc694f4f3a5bbc8083b7896c85bb8cf9ce4bb531663"
+native_observer_sha256 = "298cbd2b95260286d5e9cd4a7213ef674a570c2b7e82ad3beb7fc756061a0319"
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+sha256lib_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+independent_snapshot_audit_sha256 = "783fb759d3897223c6712a8cf5366f59aae7da4581eccb05197c3348a1038b1b"
+
+[comparison]
+check = "original-named-aggregate-types-agree"
+peer_checks = 38
+lock_sha256 = "263bc13da9a116fcf93be4ceb9da37ce0eec5ab5e3ead190dfbc435159664899"
+joined_locked_report_sha256 = "d1d8521c14b23a4658fd38f338a47213f8a73d6d76cb80aa8a6b50721ba541ca"

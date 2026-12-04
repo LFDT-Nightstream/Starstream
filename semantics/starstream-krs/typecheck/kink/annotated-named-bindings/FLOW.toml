@@ -1,0 +1,76 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "original-refutable-unannotated"
+text = "fn unwrap(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result;\n    value\n}\n"
+
+[[program]]
+id = "control-annotated-anonymous"
+text = "fn get(data: (i64, bool)) -> i64 { let (value, _): (i64, bool) = data; value }"
+
+[[program]]
+id = "record-reordered-public-mutable"
+text = "struct Pair { left: i64, ready: bool } fn get(pub data: Pair) -> i64 { let pub mut Pair { ready: first, left: second }: Pair = data; second = 12; let pub copy = second; copy }"
+
+[[program]]
+id = "record-private-initializer"
+text = "struct Pair { left: i64, ready: bool } fn get(data: Pair) -> i64 { let pub Pair { ready, left }: Pair = data; left }"
+
+[[program]]
+id = "record-missing-field"
+text = "struct Pair { left: i64, ready: bool } fn get(data: Pair) -> i64 { let Pair { left }: Pair = data; left }"
+
+[[program]]
+id = "record-wrong-field"
+text = "struct Pair { left: i64, ready: bool } fn get(data: Pair) -> i64 { let Pair { left, missing }: Pair = data; left }"
+
+[[program]]
+id = "record-duplicate-field"
+text = "struct Pair { left: i64, ready: bool } fn get(data: Pair) -> i64 { let Pair { left: one, left: two, ready }: Pair = data; one }"
+
+[[program]]
+id = "record-pattern-shape-mismatch"
+text = "struct Pair { left: i64, ready: bool } struct Short { left: i64 } fn get(data: Short) -> i64 { let Pair { left, ready }: Short = data; left }"
+
+[[program]]
+id = "record-annotation-precedes-private-check"
+text = "struct Pair { left: i64, ready: bool } fn get(data: i64) -> i64 { let pub Pair { left, ready }: Pair = data; left }"
+
+[[program]]
+id = "variant-reordered-record-public-mutable"
+text = "enum Only { Value { left: i64, ready: bool } } fn get(pub data: Only) -> i64 { let pub mut Only::Value { ready: first, left: second }: Only = data; second = 12; let pub copy = second; copy }"
+
+[[program]]
+id = "variant-positional-public-mutable"
+text = "enum Only { Value(i64, bool) } fn get(pub data: Only) -> i64 { let pub mut Only::Value(value, _): Only = data; value = 12; let pub copy = value; copy }"
+
+[[program]]
+id = "variant-private-initializer"
+text = "enum Only { Value(i64) } fn get(data: Only) -> i64 { let pub Only::Value(value): Only = data; value }"
+
+[[program]]
+id = "variant-immutable"
+text = "enum Only { Value(i64) } fn get(data: Only) -> i64 { let Only::Value(value): Only = data; value = 12; value }"
+
+[[program]]
+id = "variant-refutable"
+text = "fn get(data: Option<i64>) -> i64 { let Option::Some(value): Option<i64> = data; value }"
+
+[[program]]
+id = "variant-wrong-annotation-before-refutability"
+text = "fn get(data: i64) -> i64 { let Option::Some(value): Option<i64> = data; value }"
+
+[[program]]
+id = "variant-compatible-shape"
+text = "enum From { Value(i64) } enum To { Value(i64) } fn get(data: To) -> i64 { let From::Value(value): To = data; value }"
+
+[[projection]]
+name = "checked-acceptance"
+kind = "accepts"
+
+[[implementation]]
+name = "native-starstream-annotated-bindings"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "checked-acceptance", required = true }]

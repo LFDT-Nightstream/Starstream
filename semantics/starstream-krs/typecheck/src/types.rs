@@ -1,15 +1,75 @@
 //! Structural type unification with a separate integer constraint on inference variables.
 
 use starstream_syntax::{Integer, IntegerType, Type};
-use starstream_typed_ast::aggregate::{Payload, Variant};
-use starstream_typed_ast::call::{DeclId, DeclKind};
+use starstream_typed_ast::aggregate::{Field, Payload, RecordField, Variant};
+use starstream_typed_ast::call::{CallTarget, DeclId, DeclKind};
 use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::value_type::{AggregateType, Members, Representation, ValueType, ValueTypes};
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 
 use crate::capture::CaptureUse;
+use crate::schemes::{LexicalCheckState, SchemeProgress};
 
-k::sorts! { TypeRef; TypeRefs; PreludeEnum; Substitution; Solution; CheckProgress; BodyWarning; }
+k::sorts! {
+    TypeRef; TypeRefs; PreludeEnum; Substitution; Solution; CheckProgress; BodyWarning;
+    SourceRecordField; SourceEnumVariant; SourceEnumPayload;
+    impl SourceRecordField for RecordField;
+}
+
+#[k::constructors(sort = SourceRecordField, result = k::KResult, internal)]
+pub enum SourceField {
+    #[k::syntax("#namedSourceRecordField({label}, {name}, {fields})")]
+    Record { label: string::String, name: string::String, fields: List<SourceRecordField> },
+    #[k::syntax("#tupleSourceRecordField({label}, {members}, {layout})")]
+    Tuple { label: string::String, members: TypeRefs, layout: ValueTypes },
+    #[k::syntax("#enumSourceRecordField({label}, {reference}, {layout})")]
+    Enum { label: string::String, reference: TypeRef, layout: ValueType },
+}
+
+#[k::function(total, internal)]
+pub fn SourceRecordFieldName(field: k::Term<SourceRecordField>) -> k::Term<string::String>;
+
+#[k::function(total, internal)]
+pub fn SourceRecordFieldType(field: k::Term<SourceRecordField>) -> k::Term<TypeRef>;
+
+#[k::function(total, internal)]
+pub fn RecordFieldLayout(fields: k::Term<List<SourceRecordField>>) -> k::Term<List<RecordField>>;
+
+#[k::function(total)]
+fn RecordFieldValue(field: k::Term<SourceRecordField>) -> k::Term<RecordField>;
+
+k::equations! {
+    for SourceRecordFieldName;
+    structural_record_field_label: (Field::Named(label, _)) => label;
+    declared_record_field_label: (SourceField::Record(label, _, _)) => label;
+    source_tuple_field_label: (SourceField::Tuple(label, _, _)) => label;
+    source_enum_field_label: (SourceField::Enum(label, _, _)) => label;
+}
+
+k::equations! {
+    for SourceRecordFieldType;
+    structural_record_field_type: (Field::Named(_, ty)) => Expected::Fixed(ty);
+    declared_record_field_type: (SourceField::Record(_, name, fields)) => Expected::NamedRecord(name, fields);
+    source_tuple_field_type: (SourceField::Tuple(_, members, _)) => Expected::Product(members);
+    source_enum_field_type: (SourceField::Enum(_, reference, _)) => reference;
+}
+
+k::equations! {
+    for RecordFieldLayout;
+    next_source_record_field_layout: ([head, rest @ ..]) =>
+        list::concat(list::item(RecordFieldValue(head)), RecordFieldLayout(rest));
+    all_source_record_field_layouts: ([]) => [];
+}
+
+k::equations! {
+    for RecordFieldValue;
+    structural_record_field_value: (field @ Field::Named(_, _)) => field;
+    nested_record_field_value: (SourceField::Record(label, _, fields)) =>
+        Field::Named(label, AggregateType::Record(RecordFieldLayout(fields)));
+    source_tuple_field_value: (SourceField::Tuple(label, _, layout)) =>
+        Field::Named(label, AggregateType::Tuple(layout));
+    source_enum_field_value: (SourceField::Enum(label, _, layout)) => Field::Named(label, layout);
+}
 
 #[k::constructors(sort = PreludeEnum, result = k::KResult, internal)]
 pub enum Prelude {
@@ -27,6 +87,22 @@ k::sorts! {
 
 #[k::constructors(sort = StructuredProblem, result = k::KResult, internal)]
 pub enum Problem {
+    #[k::syntax("#checkProblemAt({problem}, {origin})")]
+    At { problem: CheckProblem, origin: starstream_typed_ast::call::SourceOrigin },
+    #[k::syntax("#argumentTypeMismatch({callee}, {position})")]
+    ArgumentMismatch { callee: CallTarget, position: Int },
+    #[k::syntax("#abiMethodArityMismatch({abi}, {method}, {expected}, {found})")]
+    AbiMethodArity {
+        abi: starstream_typed_ast::call::DeclarationId,
+        method: string::String,
+        expected: Int,
+        found: Int,
+    },
+    #[k::syntax("#abiMethodReturnMismatch({abi}, {method})")]
+    AbiMethodReturn {
+        abi: starstream_typed_ast::call::DeclarationId,
+        method: string::String,
+    },
     #[k::syntax("#unknownNamespace({name})")]
     UnknownNamespace { name: string::String },
     #[k::syntax("#ifBranchTypeMismatch")]
@@ -48,12 +124,49 @@ k::equations! {
     namespace_reason: (Problem::UnknownNamespace(_)) => "unknown-namespace";
     if_branch_reason: (Problem::IfBranchMismatch()) => "branch-type-mismatch";
     match_arm_reason: (Problem::MatchArmMismatch()) => "match-arm-type-mismatch";
+    argument_mismatch_reason: (Problem::ArgumentMismatch(_, _)) => "call-argument-type";
+    abi_method_arity_reason: (Problem::AbiMethodArity(_, _, _, _)) => "call-argument-count";
+    abi_method_return_reason: (Problem::AbiMethodReturn(_, _)) => "return-mismatch";
+    located_reason: (Problem::At(problem, _)) => ProblemReason(problem);
+}
+
+#[k::function(total, internal)]
+pub fn AttributeProblem(
+    problem: k::Term<CheckProblem>,
+    origin: k::Term<starstream_typed_ast::call::SourceOrigin>,
+) -> k::Term<CheckProblem>;
+
+k::equations! {
+    for AttributeProblem;
+    unlocated_problem: (problem, starstream_typed_ast::call::Origin::Unlocated()) => problem;
+    located_problem: (problem, origin @ starstream_typed_ast::call::Origin::Span(_, _, _)) =>
+        Problem::At(problem, origin);
+}
+
+#[k::constructors(sort = SourceEnumVariant, result = k::KResult, internal)]
+pub enum SourceVariant {
+    #[k::syntax("#sourceEnumCase({name}, {payload})")]
+    Case { name: string::String, payload: SourceEnumPayload },
+}
+
+#[k::constructors(sort = SourceEnumPayload, result = k::KResult, internal)]
+pub enum SourcePayload {
+    #[k::syntax("#sourceEnumUnit")]
+    Unit(),
+    #[k::syntax("#sourceEnumTuple({members}, {layout})")]
+    Tuple { members: TypeRefs, layout: ValueTypes },
+    #[k::syntax("#sourceEnumRecord({fields})")]
+    Record { fields: List<SourceRecordField> },
 }
 
 #[k::constructors(sort = TypeRef, result = k::KResult, internal)]
 pub enum Expected {
     #[k::syntax("#fixed({ty})")]
     Fixed { ty: ValueType },
+    #[k::syntax("#namedRecordType({name}, {fields})")]
+    NamedRecord { name: string::String, fields: List<SourceRecordField> },
+    #[k::syntax("#declaredEnumType({owner}, {layout}, {variants})")]
+    DeclaredEnum { owner: starstream_typed_ast::call::DeclarationId, layout: ValueType, variants: List<SourceEnumVariant> },
     #[k::syntax("#inferred({id})")]
     Inferred { id: Int },
     #[k::syntax("#product({members})")]
@@ -83,15 +196,30 @@ pub enum Types {
 pub enum Warning {
     #[k::syntax("#unnecessaryDisclosure({site})")]
     UnnecessaryDisclosure { site: Int },
+    #[k::syntax("#warningAt({warning}, {origin})")]
+    At { warning: BodyWarning, origin: starstream_typed_ast::call::SourceOrigin },
+}
+
+#[k::function(total, internal)]
+pub fn AttributeWarning(
+    warning: k::Term<BodyWarning>, origin: k::Term<starstream_typed_ast::call::SourceOrigin>,
+) -> k::Term<BodyWarning>;
+
+k::equations! {
+    for AttributeWarning;
+    unlocated_warning: (warning, starstream_typed_ast::call::Origin::Unlocated()) => warning;
+    located_warning: (warning, origin @ starstream_typed_ast::call::Origin::Span(_, _, _)) =>
+        Warning::At(warning, origin);
 }
 
 #[k::constructors(sort = CheckProgress, result = k::KResult, internal)]
 pub enum Progress {
-    #[k::syntax("#bodyCheckProgress({used_narrowings}, {warnings}, {captures})")]
+    #[k::syntax("#bodyCheckProgress({used_narrowings}, {warnings}, {captures}, {lexical_schemes})")]
     Body {
         used_narrowings: Set<Int>,
         warnings: List<BodyWarning>,
         captures: Map<Int, List<CaptureUse>>,
+        lexical_schemes: LexicalCheckState,
     },
 }
 
@@ -105,7 +233,8 @@ pub enum Solved {
 
 #[k::function(total, internal)]
 pub fn Empty() -> k::Term<Solution> {
-    Solved::Yes(Types::Substitution(map::empty(), set::empty()), Progress::Body(set::empty(), [], map::empty()))
+    Solved::Yes(Types::Substitution(map::empty(), set::empty()),
+        Progress::Body(set::empty(), [], map::empty(), SchemeProgress::Active(map::empty(), [])))
 }
 
 #[k::function(total, internal)]
@@ -196,8 +325,8 @@ k::equations! {
     concrete_type: (ty, _) => ty;
 }
 
-#[k::function(total)]
-fn PreludeShape(ty: k::Term<ValueType>) -> k::Term<TypeRef>;
+#[k::function(total, internal)]
+pub fn PreludeShape(ty: k::Term<ValueType>) -> k::Term<TypeRef>;
 
 k::equations! {
     for PreludeShape;
@@ -331,6 +460,22 @@ k::equations! {
     link_distinct_variables: (Inferred(left), Inferred(right), types, used) => Bind(left, Inferred(right), types, used);
     bind_primitive_left: (Inferred(id), Fixed(ty), types, used) => Bind(id, Fixed(ty), types, used);
     bind_primitive_right: (Fixed(ty), Inferred(id), types, used) => Bind(id, Fixed(ty), types, used);
+    bind_named_record_left: (Inferred(id), ty @ NamedRecord(_, _), types, used) => Bind(id, ty, types, used);
+    bind_named_record_right: (ty @ NamedRecord(_, _), Inferred(id), types, used) => Bind(id, ty, types, used);
+    named_record_with_fixed_left: (NamedRecord(_, fields), Fixed(ty), types, used) =>
+        Unify(Fixed(AggregateType::Record(RecordFieldLayout(fields))), Fixed(ty), types, used);
+    named_record_with_fixed_right: (Fixed(ty), NamedRecord(_, fields), types, used) =>
+        Unify(Fixed(ty), Fixed(AggregateType::Record(RecordFieldLayout(fields))), types, used);
+    unify_named_records_structurally: (NamedRecord(_, left), NamedRecord(_, right), types, used) =>
+        Unify(Fixed(AggregateType::Record(RecordFieldLayout(left))), Fixed(AggregateType::Record(RecordFieldLayout(right))), types, used);
+    bind_declared_enum_left: (Inferred(id), ty @ DeclaredEnum(_, _, _), types, used) => Bind(id, ty, types, used);
+    bind_declared_enum_right: (ty @ DeclaredEnum(_, _, _), Inferred(id), types, used) => Bind(id, ty, types, used);
+    declared_enum_with_fixed_left: (DeclaredEnum(_, shape, _), Fixed(ty), types, used) =>
+        Unify(Fixed(shape), Fixed(ty), types, used);
+    declared_enum_with_fixed_right: (Fixed(ty), DeclaredEnum(_, shape, _), types, used) =>
+        Unify(Fixed(ty), Fixed(shape), types, used);
+    compatible_declared_enums: (DeclaredEnum(_, left, _), DeclaredEnum(_, right, _), types, used) =>
+        Unify(Fixed(left), Fixed(right), types, used);
     bind_product_left: (Inferred(id), Product(members), types, used) => Bind(id, Product(members), types, used);
     bind_product_right: (Product(members), Inferred(id), types, used) => Bind(id, Product(members), types, used);
     bind_prelude_enum_left: (Inferred(id), ty @ PreludeEnum(_, _), types, used) => Bind(id, ty, types, used);
@@ -341,6 +486,10 @@ k::equations! {
         UnifyWithPreludeShape(left, PreludeShape(right), types, used);
     builtin_right: (Fixed(left), right @ PreludeEnum(_, _), types, used) =>
         UnifyWithPreludeShape(right, PreludeShape(left), types, used);
+    builtin_against_declared_left: (left @ PreludeEnum(_, _), DeclaredEnum(_, layout, _), types, used) =>
+        UnifyWithPreludeShape(left, PreludeShape(layout), types, used);
+    builtin_against_declared_right: (DeclaredEnum(_, layout, _), right @ PreludeEnum(_, _), types, used) =>
+        UnifyWithPreludeShape(right, PreludeShape(layout), types, used);
     equal_products: (Product(left), Product(right), types, used) => UnifyMembers(left, right, Solved::Yes(types, used));
     #[k::requires(kequal::eq(left_scheme, right_scheme))]
     equal_prelude_enum_shapes: (PreludeEnum(left_scheme, left), PreludeEnum(right_scheme, right), types, used) =>
@@ -428,6 +577,8 @@ k::equations! {
     for Occurs;
     use Expected::*;
     no_variable_in_primitive: (_, Fixed(_), _) => false;
+    no_variable_in_named_record: (_, NamedRecord(_, _), _) => false;
+    no_variable_in_declared_enum: (_, DeclaredEnum(_, _, _), _) => false;
     check_product_members: (id, Product(members), bindings) => OccursInMembers(id, members, bindings);
     check_prelude_enum_arguments: (id, PreludeEnum(_, arguments), bindings) =>
         OccursInMembers(id, arguments, bindings);
@@ -465,6 +616,8 @@ k::equations! {
 k::equations! {
     for Reify;
     ground_primitive: (Expected::Fixed(ty), _) => ty;
+    ground_declared_enum: (Expected::DeclaredEnum(_, layout, _), _) => layout;
+    reify_named_record_shape: (Expected::NamedRecord(_, fields), _) => AggregateType::Record(RecordFieldLayout(fields));
     ground_tuple: (Expected::Product(members), types) => AggregateType::Tuple(ResolvedMembers(members, types));
     ground_option: (Expected::PreludeEnum(Prelude::Option(), RefMembers::More(payload, RefMembers::End())), types) =>
         PreludeOptionType(Resolved(payload, types));

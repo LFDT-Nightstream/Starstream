@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "module-helper-match-name"
+text = "compile"
+inputs = { entry_path = "module-helper-match-name.star", source = { "$file" = "fixtures/module-helper-match-name.star" } }
+
+[[program]]
+id = "module-helper-tuple-pattern"
+text = "compile"
+inputs = { entry_path = "module-helper-tuple-pattern.star", source = { "$file" = "fixtures/module-helper-tuple-pattern.star" } }
+
+[[program]]
+id = "module-helper-outer-local"
+text = "compile"
+inputs = { entry_path = "module-helper-outer-local.star", source = { "$file" = "fixtures/module-helper-outer-local.star" } }
+
+[[program]]
+id = "module-helper-let-binding"
+text = "compile"
+inputs = { entry_path = "module-helper-let-binding.star", source = { "$file" = "fixtures/module-helper-let-binding.star" } }
+
+[[program]]
+id = "module-helper-renamed-binding"
+text = "compile"
+inputs = { entry_path = "module-helper-renamed-binding.star", source = { "$file" = "fixtures/module-helper-renamed-binding.star" } }
+
+[[program]]
+id = "module-helper-shadow-expression"
+text = "compile"
+inputs = { entry_path = "module-helper-shadow-expression.star", source = { "$file" = "fixtures/module-helper-shadow-expression.star" } }
+
+[[program]]
+id = "variant-sibling-cannot-see-binder"
+text = "compile"
+inputs = { entry_path = "variant-sibling-cannot-see-binder.star", source = { "$file" = "fixtures/variant-sibling-cannot-see-binder.star" } }
+
+[[projection]]
+name = "ordinary-lookup-controls"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["module-helper-renamed-binding", "module-helper-shadow-expression", "variant-sibling-cannot-see-binder"]
+
+[[projection]]
+name = "helper-pattern-lookup-frontier"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["module-helper-match-name", "module-helper-tuple-pattern", "module-helper-outer-local", "module-helper-let-binding"]
+
+[[projection]]
+name = "native-helper-pattern-diagnostic"
+kind = "end"
+relation = "snapshot"
+domain = ["module-helper-match-name", "module-helper-tuple-pattern", "module-helper-outer-local", "module-helper-let-binding"]
+
+[[implementation]]
+name = "krs-pattern-lookup"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-lookup-controls", required = false }, { projection = "helper-pattern-lookup-frontier", required = false }]
+
+[[implementation]]
+name = "pinned-native-pattern-lookup"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [
+  { projection = "ordinary-lookup-controls", required = false },
+  { projection = "helper-pattern-lookup-frontier", required = false },
+  { projection = "native-helper-pattern-diagnostic", required = true },
+]
+
+[[check]]
+name = "ordinary-lookup-controls"
+projection = "ordinary-lookup-controls"
+subjects = ["krs-pattern-lookup", "pinned-native-pattern-lookup"]
+
+[[check]]
+name = "helper-pattern-lookup-frontier"
+projection = "helper-pattern-lookup-frontier"
+subjects = ["krs-pattern-lookup", "pinned-native-pattern-lookup"]
+required = false
+reason = "The pinned compiler resolves module helpers in pattern position before considering a binding. Pattern name resolution remains open."

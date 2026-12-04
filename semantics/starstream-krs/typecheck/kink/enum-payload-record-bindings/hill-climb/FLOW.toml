@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "named-record-payload-let-else"
+file = "fixtures/named-record-payload-let-else.star"
+
+[[program]]
+id = "positional-record-payload-plain-let"
+file = "fixtures/positional-record-payload-plain-let.star"
+
+[[program]]
+id = "annotated-selects-ascribed-origin"
+file = "fixtures/annotated-selects-ascribed-origin.star"
+
+[[program]]
+id = "annotated-refutes-initializer-origin"
+file = "fixtures/annotated-refutes-initializer-origin.star"
+
+[[program]]
+id = "alias-selects-ascribed-origin"
+file = "fixtures/alias-selects-ascribed-origin.star"
+
+[[program]]
+id = "constructor-preserves-produced-owner"
+file = "fixtures/constructor-preserves-produced-owner.star"
+
+[[program]]
+id = "constructor-refutes-written-owner"
+file = "fixtures/constructor-refutes-written-owner.star"
+
+[[program]]
+id = "plain-refutability-before-next-error"
+file = "fixtures/plain-refutability-before-next-error.star"
+
+[[program]]
+id = "plain-bad-literal-before-refutability"
+file = "fixtures/plain-bad-literal-before-refutability.star"
+
+[[program]]
+id = "critical-fallback-before-missing-field"
+file = "fixtures/critical-fallback-before-missing-field.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "enum-record-binding-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["enum-record-binding-outcome"]

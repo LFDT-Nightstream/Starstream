@@ -1,0 +1,49 @@
+[[mutation]]
+id = "grouped-call-loses-its-target"
+misunderstanding = "Grouping a named callable discards its callable identity."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--peel_parentheses"
+find = "planPostfixCall ( Callee:SourceExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int )"
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "defer-known-noncallable-rejection"
+misunderstanding = "A known non-callable callee can reach the artifact stage without a type error."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--non_callable_type"
+find = 'withError ( Solution:Solution , #token("\"not-callable\"","String")::String )'
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "skip-checking-the-computed-callee"
+misunderstanding = "An application can classify its callee before collecting its constraints and errors."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--computed_call_callee"
+find = "collect ( Callee:Plan , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "defer-trap-callee-rejection"
+misunderstanding = "The caller can supply a callable type for a bare trap after checking its arguments."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--trap_callee"
+find = 'withError ( Solution:Solution , #token("\"not-callable\"","String")::String )'
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "defer-inferred-callee-rejection"
+misunderstanding = "A block with a known non-callable result can be treated as an unresolved callable until argument checking."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--supported_value"
+find = 'withError ( Solution:Solution , #token("\"not-callable\"","String")::String )'
+replace = "Solution:Solution"

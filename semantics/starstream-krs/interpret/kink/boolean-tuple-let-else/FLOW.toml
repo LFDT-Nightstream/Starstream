@@ -1,0 +1,66 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "tuple-boolean/1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-boolean.star" }, entry_path = "tuple-boolean.star", fixture_arguments = [1] }
+
+[[program]]
+id = "tuple-boolean/0"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-boolean.star" }, entry_path = "tuple-boolean.star", fixture_arguments = [0] }
+
+[[program]]
+id = "tuple-nested-boolean/1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-nested-boolean.star" }, entry_path = "tuple-nested-boolean.star", fixture_arguments = [1] }
+
+[[program]]
+id = "tuple-nested-boolean/0"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-nested-boolean.star" }, entry_path = "tuple-nested-boolean.star", fixture_arguments = [0] }
+
+[[program]]
+id = "tuple-irrefutable/1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-irrefutable.star" }, entry_path = "tuple-irrefutable.star", fixture_arguments = [1] }
+
+[[program]]
+id = "tuple-irrefutable/0"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-irrefutable.star" }, entry_path = "tuple-irrefutable.star", fixture_arguments = [0] }
+
+[[program]]
+id = "tuple-fallback-outer-shadow/1"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/boolean-tuple-let-else/fixtures/tuple-fallback-outer-shadow.star" }, entry_path = "tuple-fallback-outer-shadow.star", fixture_arguments = [1] }
+
+[[projection]]
+name = "boolean-tuple-guest-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-boolean-tuple-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-tuple-guest-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-boolean-tuple-core"
+command = ["bun", "../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "boolean-tuple-guest-result", required = false }]
+
+[[check]]
+name = "boolean-tuple-guest-results-agree"
+projection = "boolean-tuple-guest-result"
+subjects = ["krs-boolean-tuple-guest", "pinned-native-boolean-tuple-core"]

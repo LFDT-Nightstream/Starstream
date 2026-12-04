@@ -1,0 +1,33 @@
+schema = 1
+definition = "starstream-krs:typed-runtime"
+k_rust = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+definition_sha256 = "a76772e94eb7b74087ed143a5b9b8874446a481a51e69c98f21fd386d9e4892b"
+lock_sha256 = "bd47387bb8cf92f9eb068b7f23d4f8a7b286800649932caacb162f25f2fd4aaa"
+native_comparisons = "../kink.lock"
+
+[observed]
+comparable_programs = 7
+tier1_covered = 263
+tier1_open = 1767
+patterns_hit = 3
+mutations_killed = 10
+mutations_survived = 0
+mutations_unknown = 0
+ordering_equations_fired = [
+  "starstream_interpret::integer::less_than",
+  "starstream_interpret::integer::less_than_or_equal",
+  "starstream_interpret::integer::greater_than",
+  "starstream_interpret::integer::greater_than_or_equal",
+  "starstream_interpret::runtime::expression::less_than",
+  "starstream_interpret::runtime::expression::less_than_or_equal",
+  "starstream_interpret::runtime::expression::greater_than",
+  "starstream_interpret::runtime::expression::greater_than_or_equal",
+]
+
+[native]
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+test = "scalar_ordering"
+adapter = "../native-ordering.rs"
+fixtures = 7
+returned_true = 7
+ordered_operand_events = 8

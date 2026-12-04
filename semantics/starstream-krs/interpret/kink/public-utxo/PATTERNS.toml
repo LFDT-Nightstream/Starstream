@@ -4,7 +4,7 @@ programs = ["generated/explicit-abi.toml"]
 pattern = '''
 <guestOutcome> # guestReturned(unitType, unitValue,
   (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
-    2, ("count" |-> 117), method("advance", method("add", method("extra", noMethods))), .List, .Map))) </guestOutcome>
+    2, ("count" |-> 117), method("extra", method("advance", method("add", noMethods))), .List, .Map))) </guestOutcome>
 '''
 
 [[pattern]]

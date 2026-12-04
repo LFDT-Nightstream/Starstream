@@ -1,0 +1,102 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_checker_receipt_sha256 = "bbdc2ce782f74c485bbf37a02ac9b32a9e0ec292c323a9a3c3ddbae8aa3dfb23"
+initial_native_checker_receipt_sha256 = "f6d5f802c984220e8daa9f9d33df2cefa12ad260148e809df2956833c33b3daf"
+
+[joined_checker_comparison]
+run = "5f928489-2ecd-4a38-a39f-e77be8d0d141"
+report_sha256 = "9d4ac9b2c81b2906b6fbb8c63fe911c45fb58528bc82769b572baf5025030f2b"
+lock_sha256 = "7f7231ec03f8119fa02dd269198c48621ea8c62074642aa441357361b5102916"
+held_checks = 11
+lock_disposition = "Created with all source diagnostics peer checks held."
+
+[locked_checker_comparison]
+run = "dfe13a85-fffd-4161-8746-80861ac5a0ea"
+report_sha256 = "9414993480c77d48a63dbd63bda57dfc9e57f027aac04e2e9f1cbe77965521ce"
+held_checks = 11
+
+[locked_enum_tuple_neighbor_regression]
+run = "040d4814-4ade-4747-9291-f3dcacfc917e"
+report_sha256 = "bf71412f9d2afb4fb89ae92ed7c5ea1cc53d382759a93481abb12fdeab31ff60"
+held_checks = 26
+
+[joined_rule_patterns]
+run = "0fb15373-0938-42a2-94f8-1af940b9cb34"
+report_sha256 = "8f07112d2546effc4da967e72f29cd5c3c601bc865cf150829d51464a2b64d47"
+held_claims = 4
+lock_disposition = "Created with four required claims held."
+
+[locked_rule_patterns]
+run = "44f2c1f3-e353-4b4d-8788-3d9adc9cee91"
+report_sha256 = "658b664874a14ea1ed46c7e3dc1c71c42538d7be9713371592312cfcaef64"
+held_claims = 4
+
+[selected_rule_mutations]
+run = "3f94e16a-527f-4547-956b-5ca8ba40d24b"
+report_sha256 = "d02734bbff75cfda34efeb1b6d7d9d7bea2c6333f80f454a92b9b96beba4aa66"
+killed = 2
+witnesses = [
+  { mutation = "reuse-one-scheme-instance", program = "generated/mutable-write-dual-use.toml" },
+  { mutation = "generalize-integer-representatives", program = "generated/integer-dual-width.toml" },
+]
+
+[locked_rule_mutations]
+run = "4d16a153-0977-40cc-9eb4-1412c027e5f8"
+report_sha256 = "f86ac494013e18b3538069e24f31579904b1133af6e9ee90dd983cb0e098dedd"
+killed = 2
+survived = 0
+
+[locked_prelude_guest_regression]
+run = "e39d20b9-4242-477d-9632-a45a61010736"
+report_sha256 = "278f5dc236e1f15156ee657a278122ae58d40bc127f1c6885b59cabcdf641d61"
+held_checks = 6
+
+[initial_tier_one]
+run = "9bb97f29-58db-41dd-8f5d-c351a33a8b54"
+report_sha256 = "8e6879ac22b492c69ca1ce5db99f54b6b5fa2f7967f2745d0d50a61da15246f2"
+definition_sha256 = "f88c4fb949400a019fa06687161bfdbd385e91fc1c74295b6dbcf430508475f7"
+programs = 4
+checker_obligations_covered = 538
+checker_obligations_total = 5242
+scheme_and_observer_rules_covered = 49
+scheme_and_observer_rules_total = 60
+scheme_and_observer_requirements_covered = 19
+scheme_and_observer_requirements_total = 26
+
+[expanded_checker_after_lexical_join]
+run = "e7372f53-9b3b-448e-83b4-0b70a3c388b6"
+report_sha256 = "349671506659165bdb7e5cb2852a405968f012dbd1593637b0f60aa242dbea7c"
+held_checks = 15
+
+[expanded_rule_patterns_after_lexical_join]
+run = "95121af0-3d3b-465c-a53c-766d26fb92e2"
+report_sha256 = "80528d78cf0ab33a69e531984b0072ff31bb8aae113b9452401a046b09dc76ac"
+held_claims = 8
+
+[expanded_tier_one_after_lexical_join]
+run = "50c1fd0b-973d-42e1-af0e-b527a7973de7"
+report_sha256 = "1a65d55ee38ef80134ff6dcf934355f75081a92bd27589d2ccd2f48cc290a296"
+definition_sha256 = "f88c4fb949400a019fa06687161bfdbd385e91fc1c74295b6dbcf430508475f7"
+programs = 8
+checker_obligations_covered = 657
+checker_obligations_total = 5242
+scheme_and_observer_rules_covered = 56
+scheme_and_observer_rules_total = 60
+scheme_and_observer_requirements_covered = 22
+scheme_and_observer_requirements_total = 26
+
+[locked_checker_after_projected_binding_join]
+run = "92c35677-229a-4e0d-b9e8-7ea3bba6a1f8"
+report_sha256 = "b8843f05542c9f7c37d809c009e399f8dd6d5e3e56e07b3cca6fc1202cf3e4f3"
+held_checks = 15
+
+[locked_patterns_after_projected_binding_join]
+run = "71e26ada-ef10-427d-90a9-dec646d90cf3"
+report_sha256 = "c2e0d0bb71fa3c479b562abafd1e3f28445fe1bf91675234284e4f34bd597214"
+held_claims = 8
+
+[locked_mutations_after_projected_binding_join]
+run = "ab01771e-1c0c-4e63-aceb-aa0046a3d0f7"
+report_sha256 = "ad16b7b3229aa18bcaf1e72ce6b17619e0aa79f8271521e47cf62937b1fccb42"
+killed = 2
+survived = 0

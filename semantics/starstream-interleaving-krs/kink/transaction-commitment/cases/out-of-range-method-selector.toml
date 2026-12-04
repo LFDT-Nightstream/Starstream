@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "out-of-range-method-selector.json" }
+
+[provenance]
+found_by = "Pinned verifier MethodHash eight u32 words"
+reason = "The last selector word of the first input exceeds the u32 transport domain."

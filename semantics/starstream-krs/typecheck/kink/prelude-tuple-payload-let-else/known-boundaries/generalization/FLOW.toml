@@ -1,0 +1,106 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "concrete-bool"
+text = "compile"
+inputs = { source = { "$file" = "generalization/concrete-bool.star" }, entry_path = "concrete-bool.star" }
+
+[[program]]
+id = "dual-use"
+text = "compile"
+inputs = { source = { "$file" = "option-none-binding-conflict-guest.star" }, entry_path = "option-none-binding-conflict-guest.star" }
+
+[[program]]
+id = "integer-dual-width"
+text = "compile"
+inputs = { source = { "$file" = "generalization/integer-dual-width.star" }, entry_path = "integer-dual-width.star" }
+
+[[program]]
+id = "integer-same-width"
+text = "compile"
+inputs = { source = { "$file" = "generalization/integer-same-width.star" }, entry_path = "integer-same-width.star" }
+
+[[program]]
+id = "mutable-dual-use"
+text = "compile"
+inputs = { source = { "$file" = "generalization/mutable-dual-use.star" }, entry_path = "mutable-dual-use.star" }
+
+[[program]]
+id = "mutable-write-dual-use"
+text = "compile"
+inputs = { source = { "$file" = "generalization/mutable-write-dual-use.star" }, entry_path = "mutable-write-dual-use.star" }
+
+[[program]]
+id = "nested-shadow-type"
+text = "compile"
+inputs = { source = { "$file" = "generalization/nested-shadow-type.star" }, entry_path = "nested-shadow-type.star" }
+
+[[program]]
+id = "nested-shadow"
+text = "compile"
+inputs = { source = { "$file" = "generalization/nested-shadow.star" }, entry_path = "nested-shadow.star" }
+
+[[program]]
+id = "reachable-immutable-structured"
+text = "compile"
+inputs = { source = { "$file" = "generalization/reachable-immutable-structured.star" }, entry_path = "reachable-immutable-structured.star" }
+
+[[program]]
+id = "reachable-mutable-structured"
+text = "compile"
+inputs = { source = { "$file" = "generalization/reachable-mutable-structured.star" }, entry_path = "reachable-mutable-structured.star" }
+
+[[program]]
+id = "same-scope-shadow-rejected"
+text = "compile"
+inputs = { source = { "$file" = "generalization/same-scope-shadow-rejected.star" }, entry_path = "same-scope-shadow-rejected.star" }
+
+[[program]]
+id = "product-polymorphic-binding"
+text = "compile"
+inputs = { source = { "$file" = "generalization/product-polymorphic-binding.star" }, entry_path = "product-polymorphic-binding.star" }
+
+[[program]]
+id = "named-record-monomorphic-binding"
+text = "compile"
+inputs = { source = { "$file" = "generalization/named-record-monomorphic-binding.star" }, entry_path = "named-record-monomorphic-binding.star" }
+
+[[program]]
+id = "unit-helper-selected"
+text = "compile"
+inputs = { source = { "$file" = "generalization/unit-helper-selected.star" }, entry_path = "unit-helper-selected.star" }
+
+[[program]]
+id = "rejected-binding-does-not-open-scheme"
+text = "compile"
+inputs = { source = { "$file" = "generalization/rejected-binding-does-not-open-scheme.star" }, entry_path = "rejected-binding-does-not-open-scheme.star" }
+
+[[projection]]
+name = "frozen-lexical-scheme-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-lexical-scheme-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "frozen-lexical-scheme-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-native-lexical-scheme-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "frozen-lexical-scheme-diagnostics", required = false }]
+
+[[check]]
+name = "lexical-scheme-source-diagnostics-agree"
+projection = "frozen-lexical-scheme-diagnostics"
+subjects = ["krs-lexical-scheme-checker", "frozen-native-lexical-scheme-checker"]

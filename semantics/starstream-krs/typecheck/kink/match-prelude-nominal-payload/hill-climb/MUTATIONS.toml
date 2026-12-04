@@ -1,0 +1,19 @@
+[[mutation]]
+id = "erase-declared-tuple-member-identities"
+misunderstanding = "A prelude tuple annotation needs only its layout even when members have declared constructors."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--annotations--tuple_source_argument"
+find = "resolvedSourceTupleAnnotation ( Members:TypeRefs , _:ValueTypes ) , _:TypeAnnotation , _:Map ) => # product ( Members:TypeRefs )"
+replace = "resolvedSourceTupleAnnotation ( _:TypeRefs , Layout:ValueTypes ) , _:TypeAnnotation , _:Map ) => # fixed ( tupleType ( Layout:ValueTypes ) )"
+
+[[mutation]]
+id = "omit-annotated-tuple-members"
+misunderstanding = "The tuple's structural annotation already accounts for its arity, so match planning does not need the member references."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--annotations--tuple_source_argument"
+find = "# product ( Members:TypeRefs )"
+replace = "# product ( # endTypeMembers )"

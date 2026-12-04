@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "payload-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/payload-fallback.star" }, entry_path = "payload-fallback.star", test_name = "Enum record payload and tag fallback" }
+
+[[program]]
+id = "nested-enum-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-enum-payload.star" }, entry_path = "nested-enum-payload.star", test_name = "Nested enum record payload and tag fallback" }
+
+[[program]]
+id = "unguarded-variant-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unguarded-variant-control.star" }, entry_path = "unguarded-variant-control.star", test_name = "Named variant let-else modes" }
+
+[[projection]]
+name = "ordered-enum-record-literal-fallback-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-literal-fallback-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-enum-record-literal-fallback-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-enum-record-literal-fallback-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-enum-record-literal-fallback-events", required = false }]
+
+[[check]]
+name = "enum-record-literal-fallback-exits-agree"
+projection = "ordered-enum-record-literal-fallback-events"
+subjects = ["krs-enum-record-literal-fallback-guest", "pinned-native-enum-record-literal-fallback-guest"]

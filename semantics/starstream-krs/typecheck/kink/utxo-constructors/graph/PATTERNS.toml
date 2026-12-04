@@ -1,0 +1,31 @@
+[[pattern]]
+id = "empty-constructor-body-completes"
+programs = ["generated/empty-public-parameters.toml"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "unknown-formal-type-precedes-written-result"
+programs = ["generated/explicit-result-unknown-parameter.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("explicit-result-unknown-parameter.star", "start", "unknown-parameter-type"))
+</moduleDiagnostics>
+'''
+
+[[pattern]]
+id = "written-unit-precedes-duplicate-formal"
+programs = ["generated/duplicate-formal-written-unit.toml"]
+pattern = '<outcome> "rejected" </outcome> <reason> "constructor-explicit-result" </reason>'
+
+[[pattern]]
+id = "unknown-result-precedes-duplicate-formal"
+programs = ["generated/duplicate-formal-unknown-result.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("duplicate-formal-unknown-result.star", "start", "unknown-parameter-type"))
+</moduleDiagnostics>
+'''

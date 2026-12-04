@@ -1,0 +1,49 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-provider"
+text = "compile"
+inputs = { workspace = true, entry_path = "named-provider.star", source = { "$file" = "fixtures/named-provider.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "named-other"
+text = "compile"
+inputs = { workspace = true, entry_path = "named-other.star", source = { "$file" = "fixtures/named-other.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "namespace-provider"
+text = "compile"
+inputs = { workspace = true, entry_path = "namespace-provider.star", source = { "$file" = "fixtures/namespace-provider.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "namespace-other"
+text = "compile"
+inputs = { workspace = true, entry_path = "namespace-other.star", source = { "$file" = "fixtures/namespace-other.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[projection]]
+name = "imported-record-result-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-imported-record-result"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "imported-record-result-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-imported-record-result"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "imported-record-result-diagnostics", required = false }]
+
+[[check]]
+name = "imported-record-result-diagnostics-agree"
+projection = "imported-record-result-diagnostics"
+subjects = ["krs-imported-record-result", "pinned-native-imported-record-result"]
+required = true

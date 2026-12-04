@@ -1,0 +1,14 @@
+[[pattern]]
+id = "captured-pending-attach-reports-three-steps"
+programs = ["cases/captured-pending-attach.toml"]
+pattern = '<result> # missingTokenStorageRead(3, 3) </result>'
+
+[[pattern]]
+id = "singleton-token-getter-retains-storage"
+programs = ["cases/isolated-getter.toml"]
+pattern = '<result> # readTokenOutput(0, ListItem(1) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "singleton-return-is-not-the-token-getter"
+programs = ["cases/isolated-non-getter.toml"]
+pattern = '<result> # missingTokenStorageRead(3, 1) </result>'

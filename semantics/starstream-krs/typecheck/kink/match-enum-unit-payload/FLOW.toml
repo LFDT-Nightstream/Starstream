@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "named-broader-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-broader-first.star" }, entry_path = "named-broader-first.star" }
+
+[[program]]
+id = "named-missing-other-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-missing-other-tag.star" }, entry_path = "named-missing-other-tag.star" }
+
+[[program]]
+id = "named-sole-unit-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-sole-unit-tag.star" }, entry_path = "named-sole-unit-tag.star" }
+
+[[program]]
+id = "named-unit-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-unit-first.star" }, entry_path = "named-unit-first.star" }
+
+[[program]]
+id = "named-wrong-field-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/named-wrong-field-type.star" }, entry_path = "named-wrong-field-type.star" }
+
+[[program]]
+id = "positional-broader-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-broader-first.star" }, entry_path = "positional-broader-first.star" }
+
+[[program]]
+id = "positional-missing-other-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-missing-other-tag.star" }, entry_path = "positional-missing-other-tag.star" }
+
+[[program]]
+id = "positional-sole-unit-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-sole-unit-tag.star" }, entry_path = "positional-sole-unit-tag.star" }
+
+[[program]]
+id = "positional-subject-before-field-error"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-subject-before-field-error.star" }, entry_path = "positional-subject-before-field-error.star" }
+
+[[program]]
+id = "positional-unit-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-unit-first.star" }, entry_path = "positional-unit-first.star" }
+
+[[program]]
+id = "positional-wrong-enum-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-wrong-enum-subject.star" }, entry_path = "positional-wrong-enum-subject.star" }
+
+[[program]]
+id = "positional-wrong-field-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-wrong-field-type.star" }, entry_path = "positional-wrong-field-type.star" }
+
+[[projection]]
+name = "match-enum-unit-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-enum-unit-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-enum-unit-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-enum-unit-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-enum-unit-payload-diagnostics", required = false }]
+
+[[check]]
+name = "match-enum-unit-payload-diagnostics-agree"
+projection = "match-enum-unit-payload-diagnostics"
+subjects = ["krs-match-enum-unit-payload-checker", "pinned-native-match-enum-unit-payload-checker"]

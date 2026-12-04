@@ -1,0 +1,82 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "parser::statement::tests::let_else_pattern"
+text = "script fn upstream_fixture() {\nlet Result::Ok(value) = result else { return; };\n}\n"
+
+[[program]]
+id = "literal-continuing"
+text = "fn check(value: i64) -> i64 { let 1 = value else { return 0; }; 41 }"
+
+[[program]]
+id = "typed-literal-continuing"
+text = "fn check(value: i64) -> i64 { let 1: i64 = value else { return 0; }; 41 }"
+
+[[program]]
+id = "literal-terminal"
+text = "fn check(value: i64) { let 1 = value else { return; }; }"
+
+[[program]]
+id = "typed-literal-terminal"
+text = "fn check(value: i64) { let 1: i64 = value else { return; }; }"
+
+[[program]]
+id = "literal-empty-terminal"
+text = "fn check(value: i64) { let 1 = value else {}; }"
+
+[[program]]
+id = "typed-literal-empty-continuing"
+text = "fn check(value: i64) -> i64 { let 1: i64 = value else {}; 41 }"
+
+[[program]]
+id = "variant-empty-continuing"
+text = "fn check(wrapped: Option<i64>) -> i64 { let Option::Some(value) = wrapped else {}; value }"
+
+[[program]]
+id = "variant-empty-terminal"
+text = "fn check(wrapped: Option<i64>) { let Option::Some(value) = wrapped else {}; }"
+
+[[program]]
+id = "tuple-statement-fallback"
+text = "fn check(wrapped: (i64, bool)) -> i64 { let (value, ready) = wrapped else { let extra = 1; return extra; }; value }"
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "fn check(value: i64) { let 1 = value else { return; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-braces"
+text = "fn check(value: i64) { let 1 = value else return; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-extra-semicolon"
+text = "fn check(value: i64) { let 1 = value else {};; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-type"
+text = "fn check(value: i64) { let 1: = value else {}; }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "native-starstream-let-else-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -6,10 +6,12 @@ use crate::product::{PlannedMembers, ProductPlan, ProductTest};
 use crate::product_coverage::{Coverage, ProductCoverage, ProductRegion, Region, SubtractProductTests};
 use crate::effects::ValidateHandlers;
 use crate::control::{ArmPlan, PlannedArm};
-use crate::types::{Resolved, Substitution, TypeRef};
+use crate::record_coverage::{CanCheckEnumRecordCoverage, SolvedCoverageSubject};
+use crate::types::{AttributeProblem, CheckProblem, Expected, Resolved, Substitution, TypeRef, Types, Walk};
 use k::builtin::{Bool, Int, List, Set, kequal, list, map, set, string};
 use starstream_syntax::{IntegerType, PrimitiveType, Type};
 use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
+use starstream_typed_ast::call::SourceOrigin;
 use starstream_typed_ast::integer_bounds::{Minimum, Modulus};
 use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
 
@@ -32,11 +34,15 @@ pub enum Validity {
     #[k::syntax("#validCheckedPlan")]
     Ready(),
     #[k::syntax("#invalidCheckedPlan({reason})")]
-    Invalid { reason: string::String },
+    Invalid { reason: CheckProblem },
     #[k::syntax("#unsupportedCheckedPlan")]
     Unsupported(),
     #[k::syntax("#checkedPlanNeedsHandlerCapture")]
     CaptureRequired(),
+    #[k::syntax("#checkedPlanNeedsLexicalCarrier")]
+    LexicalCarrierRequired(),
+    #[k::syntax("#checkedPlanNeedsEnumRecordCoverage")]
+    EnumRecordCoverageRequired(),
 }
 
 #[k::function(partial, internal)]
@@ -53,6 +59,7 @@ pub fn ValidateNegation(
     value: k::Term<Plan>,
     ty: k::Term<ValueType>,
     types: k::Term<Substitution>,
+    origin: k::Term<SourceOrigin>,
 ) -> k::Term<PlanValidity>;
 
 #[k::function(total, internal)]
@@ -102,6 +109,15 @@ k::equations! {
     both_unsupported: (Validity::Unsupported(), Validity::Unsupported()) => Validity::Unsupported();
     error_after_capture: (Validity::CaptureRequired(), invalid @ Validity::Invalid(_)) => invalid;
     capture_after_unsupported: (Validity::Unsupported(), Validity::CaptureRequired()) => Validity::CaptureRequired();
+    lexical_carrier_after_unsupported: (Validity::Unsupported(), Validity::LexicalCarrierRequired()) => Validity::LexicalCarrierRequired();
+    enum_record_coverage_after_unsupported: (Validity::Unsupported(), Validity::EnumRecordCoverageRequired()) =>
+        Validity::EnumRecordCoverageRequired();
+    error_after_missing_enum_record_coverage: (Validity::EnumRecordCoverageRequired(), invalid @ Validity::Invalid(_)) => invalid;
+    #[k::equation(owise)]
+    defer_enum_record_coverage: (Validity::EnumRecordCoverageRequired(), _) => Validity::EnumRecordCoverageRequired();
+    error_after_missing_lexical_carrier: (Validity::LexicalCarrierRequired(), invalid @ Validity::Invalid(_)) => invalid;
+    #[k::equation(owise)]
+    defer_lexical_carrier: (Validity::LexicalCarrierRequired(), _) => Validity::LexicalCarrierRequired();
     #[k::equation(owise)]
     defer_handler_capture: (Validity::CaptureRequired(), _) => Validity::CaptureRequired();
 }
@@ -110,6 +126,7 @@ k::equations! {
     for Validate;
     use Pending::*;
     scoped_value: (BlockValue(body, _), types) => Validate(body, types);
+    located_argument: (LocatedArgument(value, _, _, _), types) => Validate(value, types);
     invalid_plan: (Error(reason), _) => Validity::Invalid(reason);
     deliberate_trap: (Trap(), _) => Validity::Ready();
     coroutine_resume: (Resume(), _) => Validity::Ready();
@@ -136,14 +153,19 @@ k::equations! {
     joined_values: (JoinValues(condition, yes, no, _, _, ty, _), types) =>
         Validate(ConditionalValue(condition, yes, no, ty), types);
     match_arms: (Match(_, ty, subject, arms), types) =>
-        Follow(ValidateCallBoundary(subject, types), ValidateMatch(Resolved(ty, types), arms, types));
+        Follow(ValidateCallBoundary(subject, types), ValidateMatchTypeRef(ty, arms, types));
     literal_let_else: (LetElse(value, pattern, next, fallback), types) =>
         Follow(ValidateCallBoundary(value, types),
             Follow(Validate(pattern, types), Follow(Validate(fallback, types), Validate(next, types))));
-    variant_let_else: (VariantLetElse(_, value, success, fallback), types) =>
+    variant_let_else: (VariantLetElse(_, value, success, fallback, _), types) =>
         Follow(ValidateCallBoundary(value, types), Follow(Validate(fallback, types), ValidateVariantBinding(success, types)));
-    variant_binding: (VariantBinding(_, value, success), types) =>
-        Follow(ValidateCallBoundary(value, types), ValidateVariantBinding(success, types));
+    irrefutable_fallback: (CheckIrrefutableFallback(fallback, next), types) =>
+        Follow(Validate(fallback, types), Validate(next, types));
+    product_binding: (ProductBinding(_, success), types) => Validate(success, types);
+    product_let_else: (ProductLetElse(_, success, fallback), types) =>
+        Follow(Validate(fallback, types), Validate(success, types));
+    variant_binding: (VariantBinding(ty, value, success, _), types) =>
+        Follow(ValidateCallBoundary(value, types), ValidateIrrefutableVariantBinding(ty, success, types));
     discarded_value: (Discard(value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
     #[k::requires(SupportedLocalBinding(ty, types, mutable))]
     local_binding: (Binding(_, _, ty, mutable, value, rest), types) =>
@@ -151,24 +173,40 @@ k::equations! {
     yield_continuation: (Yield(_, rest), types) => Validate(rest, types);
     storage_assignment: (StorageWrite(_, _, _, value, rest), types) =>
         Follow(Validate(value, types), Validate(rest, types));
-    captured_assignment: (CapturedWrite(_, _, _, value, rest), types) =>
+    scalar_captured_assignment: (CapturedWrite(BindingPlace::MutableAt(_, _), _, expected, value, rest), types) =>
+        Follow(ValidateCallBoundary(value, types), Follow(
+            kequal::ite(SupportsScalar(Resolved(expected, types)), Validity::Ready(), Validity::CaptureRequired()),
+            Validate(rest, types)));
+    captured_assignment: (CapturedWrite(BindingPlace::Capture(_), _, _, value, rest), types) =>
         Follow(ValidateCallBoundary(value, types), Follow(Validity::CaptureRequired(), Validate(rest, types)));
-    local_assignment: (Write(_, _, _, _, value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
+    local_assignment: (Write(_, _, actual, declaration, value, rest), types) =>
+        Follow(ValidateCallBoundary(value, types), Follow(ValidateLexicalWrite(declaration, actual, types), Validate(rest, types)));
+    lexical_scope_validity: (LexicalScope(_, _, rest), types) => Validate(rest, types);
     pattern_initialization: (Initialize(_, value, rest), types) => Follow(ValidateCallBoundary(value, types), Validate(rest, types));
     checked_pattern_shape: (CheckBindingType(_, _, rest), types) => Validate(rest, types);
+    checked_record_irrefutability: (CheckIrrefutableRecord(_, _, _, rest), types) => Validate(rest, types);
+    checked_pattern_literal: (CheckBindingLiteral(literal, rest), types) =>
+        Follow(Validate(literal, types), Validate(rest, types));
     argument_reference: (Reference(BindingPlace::Argument(_), _, _), _) => Validity::Ready();
     public_argument_reference: (Reference(BindingPlace::PublicArgument(_), _, _), _) => Validity::Ready();
     checked_scalar_capture: (Reference(BindingPlace::CaptureAt(_, _), actual, _), types) =>
         kequal::ite(SupportsScalar(Resolved(actual, types)), Validity::Ready(), Validity::CaptureRequired());
+    checked_scalar_place_read: (Reference(BindingPlace::MutableAt(_, _), actual, _), types) =>
+        kequal::ite(SupportsScalar(Resolved(actual, types)), Validity::Ready(), Validity::CaptureRequired());
     unresolved_backend_capture: (Reference(BindingPlace::Capture(_), _, _), _) => Validity::CaptureRequired();
     stored_value_reference: (Reference(BindingPlace::Storage(_), actual, _), types) =>
         kequal::ite(SupportsStoredValue(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    lexical_source_reference: (LexicalReference(place, _, site, declaration, expected), types) =>
+        Follow(ValidateLexicalCarrier(declaration, Expected::Inferred(site), types),
+            Validate(Reference(place, Expected::Inferred(site), expected), types));
     local_reference: (Reference(BindingPlace::Local(_), actual, _), types) =>
         kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
     public_local_reference: (Reference(BindingPlace::PublicLocal(_), actual, _), types) =>
         kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
     tuple_element_reference: (Reference(BindingPlace::Element(_, _, _), actual, _), types) =>
         kequal::ite(SupportsLocal(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());
+    checked_record_projection: (Reference(BindingPlace::RecordElement(parent, parent_type, _), _, _), types) =>
+        Validate(Reference(parent, parent_type, parent_type), types);
     resolved_invocation: (Invoke(_, arguments, _, _), types) => ValidateArguments(arguments, 0, types);
     deferred_method: (plan @ DeferredMethod(_, _, _, _, _, _), types) =>
         Validate(ResolveDeferredMethod(plan, types), types);
@@ -187,10 +225,11 @@ k::equations! {
     integer_literal: (Number(value, ty), types) => ValidateLiteral(value, Resolved(ty, types));
     boolean_literal: (Boolean(_, _), _) => Validity::Ready();
     unit_literal: (Unit(_), _) => Validity::Ready();
-    disclosed_value: (Disclosed(_, value), types) => Validate(value, types);
+    disclosed_value: (Disclosed(_, _, value), types) => Validate(value, types);
     public_value: (PublicValue(value), types) => Validate(value, types);
+    annotated_initializer: (AnnotatedInitializer(value), types) => Validate(value, types);
     parenthesized: (Group(value), types) => Validate(value, types);
-    signed_value: (Negation(ty, _, value), types) => ValidateNegation(value, Resolved(ty, types), types);
+    signed_value: (Negation(ty, _, value, origin), types) => ValidateNegation(value, Resolved(ty, types), types, origin);
     negated_boolean: (BooleanNot(value, _), types) => Validate(value, types);
     binary_arithmetic: (Arithmetic(_, _, _, lhs, rhs), types) =>
         Follow(Validate(lhs, types), Validate(rhs, types));
@@ -245,9 +284,10 @@ fn negation_in_width(
     value: Plan,
     width: IntegerType,
     types: Substitution,
-    k::term![ValidateNegation(value, width, types)]: k::Term<PlanValidity>,
+    origin: SourceOrigin,
+    k::term![ValidateNegation(value, width, types, origin)]: k::Term<PlanValidity>,
 ) -> k::Term<PlanValidity> {
-    ValidateSigned(value, width, Minimum(width) < 0, types)
+    ValidateSigned(value, width, Minimum(width) < 0, types, origin)
 }
 
 #[k::function(partial, internal)]
@@ -256,14 +296,15 @@ pub fn ValidateSigned(
     width: k::Term<IntegerType>,
     signed: k::Term<Bool>,
     types: k::Term<Substitution>,
+    origin: k::Term<SourceOrigin>,
 ) -> k::Term<PlanValidity>;
 
 k::equations! {
     for ValidateSigned;
-    signed_literal: (Pending::Number(value, _), width, true, _) => ValidateLiteral(0 - value, width);
-    unsigned_negation: (_, _, false, _) => Validity::Invalid("unsigned-negation");
+    signed_literal: (Pending::Number(value, _), width, true, _, _) => ValidateLiteral(0 - value, width);
+    unsigned_negation: (_, _, false, _, origin) => Validity::Invalid(AttributeProblem("unsigned-negation", origin));
     #[k::equation(owise)]
-    signed_expression: (value, _, _, types) => Validate(value, types);
+    signed_expression: (value, _, _, types, _) => Validate(value, types);
 }
 
 k::equations! {
@@ -301,16 +342,98 @@ k::equations! {
     mutable_value_type: (ty) => SupportsDataValue(ty, CompoundValue::Closed());
 }
 
+#[k::function(partial)]
+fn ValidateMatchTypeRef(ty: k::Term<TypeRef>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateMatchTypeRef;
+    #[k::requires(crate::control::HasProjectedRecordArm(arms))]
+    resolved_enum_record_match: (ty, arms, types) =>
+        ValidateEnumRecordArms(CanCheckEnumRecordCoverage(SolvedCoverageSubject(ty, types), arms), arms, types);
+    #[k::requires(!crate::control::HasProjectedRecordArm(arms))]
+    solved_match_subject: (ty, arms, types @ Types::Substitution(bindings, _)) =>
+        ValidateSolvedMatch(Walk(ty, bindings), arms, types);
+}
+
+#[k::function(partial)]
+fn ValidateSolvedMatch(ty: k::Term<TypeRef>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateSolvedMatch;
+    resolved_record_match: (Expected::NamedRecord(_, _), arms, types) => ValidateRecordMatchArms(arms, types);
+    #[k::equation(owise)]
+    existing_solved_match: (ty, arms, types) => ValidateMatch(Resolved(ty, types), arms, types);
+}
+
+#[k::function(partial)]
+fn ValidateEnumRecordArms(
+    coverage_available: k::Term<Bool>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateEnumRecordArms;
+    checked_enum_record_bodies: (true, arms, types) => ValidateEnumArms(arms, types);
+    deferred_enum_record_coverage: (false, arms, types) =>
+        Follow(ValidateEnumArms(arms, types), Validity::EnumRecordCoverageRequired());
+}
+
+#[k::function(partial)]
+fn ValidateRecordMatchArms(arms: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateRecordMatchArms;
+    validate_named_record_match_row: (PlannedArm::Record(_, _, _, _, body, rest), types) =>
+        Follow(Validate(body, types), ValidateRecordMatchArms(rest, types));
+    validate_record_catch_all_row: (PlannedArm::CatchAll(body, rest), types) =>
+        Follow(Validate(body, types), ValidateRecordMatchArms(rest, types));
+    validate_record_match_end: (PlannedArm::End(), _) => Validity::Ready();
+    #[k::equation(owise)]
+    unsupported_record_match_row: (_, _) => Validity::Unsupported();
+}
+
+#[k::function(partial)]
+fn ValidateLexicalWrite(declaration: k::Term<TypeRef>, instance: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateLexicalWrite;
+    inferred_write_carrier: (declaration @ Expected::Inferred(_), Expected::Inferred(site), types) =>
+        ValidateLexicalCarrier(declaration, crate::plan::LexicalWriteInstance(site), types);
+    #[k::equation(owise)]
+    fixed_write_carrier: (_, _, _) => Validity::Ready();
+}
+
+#[k::function(partial)]
+fn ValidateLexicalCarrier(declaration: k::Term<TypeRef>, instance: k::Term<TypeRef>, types: k::Term<Substitution>) -> k::Term<PlanValidity> {
+    kequal::ite(kequal::eq(Resolved(declaration, types), Resolved(instance, types)),
+        Validity::Ready(), Validity::LexicalCarrierRequired())
+}
+
 #[k::function(partial, internal)]
 pub fn ValidateMatch(ty: k::Term<ValueType>, arms: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+
+#[k::function(partial)]
+fn ValidateIrrefutableVariantBinding(
+    ty: k::Term<TypeRef>, arm: k::Term<ArmPlan>, types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
+
+k::equations! {
+    for ValidateIrrefutableVariantBinding;
+    #[k::requires(crate::control::HasProjectedRecordArm(arm))]
+    #[k::requires(!CanCheckEnumRecordCoverage(SolvedCoverageSubject(ty, types), arm))]
+    deferred_record_binding_coverage: (ty, arm, types) =>
+        Follow(ValidateVariantBinding(arm, types), Validity::EnumRecordCoverageRequired());
+    #[k::equation(owise)]
+    checked_variant_binding: (_, arm, types) => ValidateVariantBinding(arm, types);
+}
 
 #[k::function(partial, internal)]
 pub fn ValidateVariantBinding(arm: k::Term<ArmPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
 
 k::equations! {
     for ValidateVariantBinding;
-    checked_variant: (PlannedArm::Variant(_, _, _, _, next, _), types) => Validate(next, types);
+    checked_variant: (PlannedArm::Variant(_, _, _, _, next, _, _), types) => Validate(next, types);
     invalid_variant: (PlannedArm::Invalid(reason), _) => Validity::Invalid(reason);
+    invalid_variant_payload: (PlannedArm::InvalidVariantPayload(_, _, reason, _, _), _) => Validity::Invalid(reason);
     unsupported_variant: (PlannedArm::Unsupported(), _) => Validity::Unsupported();
 }
 
@@ -435,9 +558,10 @@ k::equations! {
 
 k::equations! {
     for ValidateEnumArms;
-    resolved_case: (PlannedArm::Variant(_, _, _, _, body, rest), types) =>
+    resolved_case: (PlannedArm::Variant(_, _, _, _, body, rest, _), types) =>
         Follow(Validate(body, types), ValidateEnumArms(rest, types));
-    enum_default: (PlannedArm::CatchAll(body, PlannedArm::End()), types) => Validate(body, types);
+    enum_default: (PlannedArm::CatchAll(body, rest), types) =>
+        Follow(Validate(body, types), ValidateEnumArms(rest, types));
     all_enum_bodies: (PlannedArm::End(), _) => Validity::Ready();
     #[k::equation(owise)]
     other_arm_patterns: (_, _) => Validity::Unsupported();
@@ -445,6 +569,9 @@ k::equations! {
 
 k::equations! {
     for SupportsDataValue;
+    // Unit has a guest value inside records and tuples.
+    #[k::requires(!kequal::eq(mode, CompoundValue::Exclude()))]
+    component_unit_value: (AggregateType::Unit(), mode) => true;
     component_record: (AggregateType::Record(fields), enums) => SupportsDataFields(fields, enums);
     component_tuple: (AggregateType::Tuple(members), enums) => SupportsDataTuple(members, enums);
     excluded_enum: (AggregateType::Enum(_, _), CompoundValue::Exclude()) => false;

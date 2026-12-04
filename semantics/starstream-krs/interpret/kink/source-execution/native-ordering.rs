@@ -22,6 +22,7 @@ async fn scalar_ordering() -> wasmtime::Result<()> {
         "greater-equal",
         "integer-comparisons",
         "ordering-operand-order",
+        "ordering-integer-equality",
     ] {
         let source = std::fs::read_to_string(root.join(format!("{name}.star")))?;
         let wasm = compile_contract(&source).with_context(|| format!("compile {name}"))?;

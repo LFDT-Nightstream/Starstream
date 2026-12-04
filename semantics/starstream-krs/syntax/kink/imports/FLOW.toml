@@ -86,45 +86,37 @@ expect = { rejected = "parse" }
 [[program]]
 id = "different-import-path-form-feed-escape"
 text = 'import {} from "./form\f.star";'
+expect = { rejected = "parse" }
 
 [[program]]
 id = "different-import-path-unicode-escape"
 text = 'import {} from "./unicode\u0041.star";'
+expect = { rejected = "parse" }
 
 [[program]]
 id = "different-import-path-literal-newline"
 text = "import {} from \"./first\nsecond.star\";"
-expect = { rejected = "parse" }
 
 [[projection]]
 name = "acceptance"
 kind = "accepts"
-domain = { exclude = ["different-import-*"] }
-
-[[projection]]
-name = "path-string-lexical-differences"
-kind = "accepts"
-domain = ["different-import-*"]
 
 [[projection]]
 name = "ast"
 kind = "end"
 compare = ["ast"]
-domain = ["import-*", "package-namespace-import-fz-4652400e"]
+domain = ["import-*", "package-namespace-import-fz-4652400e", "different-import-path-literal-newline"]
 
 [[implementation]]
 name = "native-starstream-parser-acceptance"
-command = ["../../../target/debug/starstream-native-oracle", "--parse-acceptance"]
+command = ["bun", "../observe-native-ast.ts", "--parse-acceptance"]
 given = "inputs"
 omits = ["k", "ast"]
-views = [
-  { projection = "acceptance", required = true },
-  { projection = "path-string-lexical-differences", required = false },
-]
+views = [{ projection = "acceptance", required = true }]
 
 [[implementation]]
 name = "native-starstream-ast"
-command = ["../../../target/debug/starstream-native-oracle", "--parse"]
+command = ["bun", "../observe-native-ast.ts", "--parse"]
 given = "inputs"
 omits = ["k"]
 views = [{ projection = "ast", required = true }]

@@ -5,8 +5,8 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "starstream_typecheck--calls--module_exports"
-find = "extendNominalMembers ( Scope:Map , resourceCallables"
-replace = "extendNominalMembers ( .Map , resourceCallables"
+find = "extendNominalMembers ( Scope:Map , exportAbiDeclarations"
+replace = "extendNominalMembers ( .Map , exportAbiDeclarations"
 
 [[mutation]]
 id = "named-import-drops-dependency-members"
@@ -17,3 +17,23 @@ expect = "kill"
 rule = "starstream_typecheck--link--named_exports"
 find = "extendNominalMembers ( Bindings:Map , Scope:Map )"
 replace = "Scope:Map"
+
+[[mutation]]
+id = "publication-drops-resolved-constructor"
+misunderstanding = "Publishing the resource type alone is sufficient to call its constructor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--local_constructor_namespace"
+find = "Exports:Map [ Key:BindingName <- Binding:Binding ]"
+replace = "Exports:Map"
+
+[[mutation]]
+id = "publication-reexports-imported-resource"
+misunderstanding = "Every resource type visible in the module scope may be imported from it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--local_utxo"
+find = "requires Owner:String ==String Module:String"
+replace = "requires true"

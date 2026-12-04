@@ -1,0 +1,63 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "module-recovery" }
+
+[corpus]
+root = "../../../../../../"
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "direct-and-bridge-local"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/direct-and-bridge-local.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "qualified-transitive-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/qualified-transitive-alias.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "named-transitive-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/named-transitive-alias.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "unqualified-transitive-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/unqualified-transitive-alias.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "same-alias-own-scope"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/same-alias-own-scope.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[program]]
+id = "same-local-alias-twice"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/same-local-alias-twice.star" }, fixture_paths = ["mid.star", "leaf.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/transitive-namespace-aliases/fixtures/mid.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }] }
+
+[[projection]]
+name = "namespace-module-diagnostics"
+kind = "end"
+compare = ["diagnostics"]
+
+[[implementation]]
+name = "krs-transitive-namespace-visibility"
+command = ["bun", "../module-recovery/observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "namespace-module-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-transitive-namespace-visibility"
+command = ["bun", "../module-recovery/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "namespace-module-diagnostics", required = false }]
+
+[[check]]
+name = "transitive-namespace-visibility"
+projection = "namespace-module-diagnostics"
+subjects = ["krs-transitive-namespace-visibility", "native-transitive-namespace-visibility"]
+required = true

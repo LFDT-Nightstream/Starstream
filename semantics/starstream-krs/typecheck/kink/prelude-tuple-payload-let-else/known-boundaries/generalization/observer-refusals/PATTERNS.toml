@@ -1,0 +1,14 @@
+[[pattern]]
+id = "unresolved-wit-package-stops-observer-imports"
+programs = ["generated/imports.toml"]
+pattern = '<observation> # lexicalObservationUnavailable("imports") </observation>'
+
+[[pattern]]
+id = "unresolved-record-field-stops-observer-registration"
+programs = ["generated/declaration-registration.toml"]
+pattern = '<observation> # lexicalObservationUnavailable("declaration-registration") </observation>'
+
+[[pattern]]
+id = "unsupported-generic-result-stops-observer-body-selection"
+programs = ["generated/return-type.toml"]
+pattern = '<observation> # lexicalObservationUnavailable("return-type") </observation>'

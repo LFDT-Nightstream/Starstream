@@ -20,5 +20,11 @@ cfg = ["interleaving_mode=utxo-scan"]
 [package.metadata.krs.definitions.token-attach]
 cfg = ["interleaving_mode=token-attach"]
 
+[package.metadata.krs.definitions.transaction-commitment]
+cfg = ["interleaving_mode=transaction-commitment"]
+
+[package.metadata.krs.definitions.token-output-tail]
+cfg = ["interleaving_mode=token-output-tail"]
+
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interleaving_mode, values("utxo-scan", "token-attach"))'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(interleaving_mode, values("utxo-scan", "token-attach", "transaction-commitment", "token-output-tail"))'] }

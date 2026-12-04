@@ -1,0 +1,31 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "plain-structural-record"
+file = "fixtures/plain-structural-record.star"
+inputs = { catalog = { "$data-file" = "fixtures/missing-record-origin.catalog.json" } }
+
+[[program]]
+id = "plain-nested-structural-record"
+file = "fixtures/plain-nested-structural-record.star"
+inputs = { catalog = { "$data-file" = "fixtures/missing-record-origin.catalog.json" } }
+
+[[program]]
+id = "plain-fixed-outer-option-missing-record-origin"
+file = "fixtures/fixed-outer-plain-binding.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-outer-option.catalog.json" } }
+
+[[projection]]
+name = "structural-binding-verdict"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["structural-binding-verdict"]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -1,0 +1,163 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "private-inferred-continuing"
+text = "fn f(p: i64) -> i64 { let a = p else { return 0; }; a }\n"
+
+[[program]]
+id = "private-inferred-terminal"
+text = "fn f(p: i64) { let a = p else { return; }; }\n"
+
+[[program]]
+id = "private-annotated-continuing"
+text = "fn f(p: i64) -> i64 { let a: i64 = p else { return 0; }; a }\n"
+
+[[program]]
+id = "private-annotated-terminal"
+text = "fn f(p: i64) { let a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-inferred-continuing"
+text = "fn f(p: i64) -> i64 { let mut a = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "private-mutable-inferred-terminal"
+text = "fn f(p: i64) { let mut a = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-annotated-continuing"
+text = "fn f(p: i64) -> i64 { let mut a: i64 = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "private-mutable-annotated-terminal"
+text = "fn f(p: i64) { let mut a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "public-inferred-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub a = p else { return 0; }; a }\n"
+
+[[program]]
+id = "public-inferred-terminal"
+text = "fn f(pub p: i64) { let pub a = p else { return; }; }\n"
+
+[[program]]
+id = "public-annotated-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub a: i64 = p else { return 0; }; a }\n"
+
+[[program]]
+id = "public-annotated-terminal"
+text = "fn f(pub p: i64) { let pub a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-inferred-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub mut a = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "public-mutable-inferred-terminal"
+text = "fn f(pub p: i64) { let pub mut a = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-annotated-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub mut a: i64 = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "public-mutable-annotated-terminal"
+text = "fn f(pub p: i64) { let pub mut a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "wildcard"
+text = "fn f(p: i64) { let _ = p else { return; }; }\n"
+
+[[program]]
+id = "wildcard-annotated"
+text = "fn f(p: i64) { let _: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "underscore-name"
+text = "fn f(p: i64) { let _name = p else { return; }; }\n"
+
+[[program]]
+id = "underscore-name-annotated"
+text = "fn f(p: i64) { let _name: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "ordinary-binding"
+text = "fn f(p: i64) -> i64 { let a: i64 = p; a }\n"
+
+[[program]]
+id = "scalar-literal-integer"
+text = "fn f(p: i64) -> i64 { let 1 = p else { return 0; }; 1 }\n"
+
+[[program]]
+id = "scalar-literal-boolean"
+text = "fn f(p: bool) { let true = p else { return; }; }\n"
+
+[[program]]
+id = "scalar-literal-unit"
+text = "fn f(p: ()) { let () = p else { return; }; }\n"
+
+[[program]]
+id = "private-initializer-public"
+text = "fn f(p: i64) -> i64 { let pub a = p else { return 0; }; a }\n"
+
+[[program]]
+id = "bare-unit-fallback"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return 0; }; 1 }"
+
+[[program]]
+id = "positional-variant-fallback"
+text = "enum Inner { Value(i64) } enum Choice { Pick(Inner), Missing } fn f(choice: Choice) -> i64 { let Choice::Pick(Inner::Value(value)) = choice else { return 0; }; value }"
+
+[[program]]
+id = "record-variant-fallback"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { value } = choice else { return 0; }; value }"
+
+[[program]]
+id = "ordinary-tuple-fallback"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _) = pair else { return 0; }; value }\n"
+
+[[program]]
+id = "annotated-public-mutable"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (value, _): (i64, bool) = pair else { return 0; }; value = 9; value }\n"
+
+[[program]]
+id = "public-mutable-continuing"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (a,b) = pair else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "invalid-missing-type"
+text = "fn f(p: i64) { let a: = p else { return; }; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-fallback-braces"
+text = "fn f(p: i64) { let mut a = p else return; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-modifier-order"
+text = "fn f(p: i64) { let mut pub a: i64 = p else { return; }; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "fn f(p: i64) { let a = p else { return; } }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-scalar-let-else-parser"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

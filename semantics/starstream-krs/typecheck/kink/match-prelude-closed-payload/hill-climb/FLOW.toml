@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "complete"
+file = "fixtures/result-option-complete.star"
+
+[[program]]
+id = "grouped"
+file = "fixtures/result-option-grouped.star"
+
+[[program]]
+id = "missing"
+file = "fixtures/result-option-missing.star"
+
+[[program]]
+id = "redundant"
+file = "fixtures/result-option-redundant.star"
+
+[[program]]
+id = "short-tuple"
+file = "fixtures/result-option-short-tuple.star"
+
+[[program]]
+id = "wrong-subject-before-inner-pattern"
+file = "fixtures/result-option-wrong-outer-precedence.star"
+
+[[projection]]
+name = "closed-prelude-row-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["closed-prelude-row-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

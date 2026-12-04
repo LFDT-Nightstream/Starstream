@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "negative-packed-root.json" }
+
+[provenance]
+found_by = "Pinned ivc_state::tests::checked_encoding_preserves_tags_and_rejects_overflow"
+reason = "A negative map key is outside the native u32 transport domain."

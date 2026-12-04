@@ -1,0 +1,61 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../typecheck/kink/enum-payload-record-bindings/fixed-tuple-constructors"
+
+[[program]]
+id = "option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-guest.star" }, entry_path = "option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-guest.star" }, entry_path = "record-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "nominal-single-tag-plain-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-single-tag-plain-guest.star" }, entry_path = "nominal-single-tag-plain-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "foreign-record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/foreign-record-guest.star" }, entry_path = "foreign-record-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "mutable-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mutable-option-guest.star" }, entry_path = "mutable-option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "nominal-record-single-tag-plain-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-record-single-tag-plain-guest.star" }, entry_path = "nominal-record-single-tag-plain-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-binding-guest"
+command = ["bun", "../observe.ts", "--krs", "fixed-tuple-constructors"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[implementation]]
+name = "native-enum-record-binding-guest"
+command = ["bun", "../observe.ts", "--native", "fixed-tuple-constructors"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[check]]
+name = "enum-record-binding-guest-agrees"
+projection = "ordered-guest-events"
+subjects = ["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]

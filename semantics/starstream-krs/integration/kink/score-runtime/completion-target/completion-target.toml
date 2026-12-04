@@ -1,0 +1,120 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Logical Score runtime returns, continuations, ordered events and storage on the original example and load inputs."
+
+[native_harness]
+suite = "starstream-runtime/score"
+source = "starstream-runtime/tests/score.rs"
+source_blob = "a25ae9688d4a11762cf43cd445dd231c46f7a211"
+passed = ["example", "load"]
+log_sha256 = "ce91cabe7e704145c39989c34b69b08ffb7ecc42a82c7307696dbca1185ca241"
+
+[observer]
+main_sha256 = "3665afee77c72bc88f018d0d61016f19bc51c21982c2b23a9b1c7727c6df6b50"
+terminal_sha256 = "5f29d381fc42b0eb9af516515d69436e26089b1c760bd799ea96c8c6ac46bddb"
+native_build_log_sha256 = "c9aa8e217bb1ed8e301ba46680052066377958db21f494d4916a8f9228b3809c"
+verified_native_files = 525
+runtime_common_blob = "9b23b2346e0e7d57c501dd54751a62446d72b2a2"
+archive_lock_sha256 = "c8a3634c4cd03a9a3c85d37c41540d147253fd77a6216a99701e43e843473f70"
+
+[comparison]
+flow_sha256 = "0c632779dcb5516134cddc46e642d7ac78270773afe8c330ac0d812c920a2f22"
+lock_sha256 = "d7276b52bc46d5ada8981c624899c848b05fb0c7cf6f1804716452e5e5c8bb01"
+joined_report_id = "3f99d8cc-8d7e-4cab-8abf-17750e62b804"
+joined_report_sha256 = "778ceeb614d42bdc3c185eea3e42f71c1185211d6d2e8ea5cec237c307e47d4d"
+k_rust_report_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+peer_checks = 3
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "completion-target-score-agrees"
+subjects = ["completion-target-native-score","completion-target-krs-score"]
+
+[[fixture]]
+path = "examples/score.star"
+sha256 = "846dfd73eba0567c41caff7be98a47e544b15e07177d89c71f0fac0b9d4a2ff9"
+
+[[program]]
+id = "starstream-runtime/score/example"
+native_selector = "starstream-runtime/score::example"
+native_source_line = 658
+request_sha256 = "cb51c153a3231f72122fc4055ea9262ba6384ad0340a8f596cd4101ae5a2f9e4"
+native_observation_sha256 = "8557198498d1e2ac9c2ab13bdcc7daff06db8594456c7d8097d5e6de319c8d0c"
+equal_projection_sha256 = "d8e7c15140d174a8a9400dfea27dd4957a9ef172a9b586207782f730444a3436"
+
+[[program]]
+id = "starstream-runtime/score/load#active-method-replays"
+native_selector = "starstream-runtime/score::load"
+native_source_line = 458
+request_sha256 = "e703b6dc91f65d918f99228cbe065f5ac9579316bc3f78cb28dcf031776383d9"
+native_observation_sha256 = "1bf2ffca67624ebfbfcbf1324b93ae6b17a6ce937bf00c9d11bd8e9d3cb8cea8"
+equal_projection_sha256 = "380ec770e1ec5a7e59d95b77601155d275f6c7b6c99ecd96aec8435c6da6e454"
+
+[[program]]
+id = "starstream-runtime/score/load#terminal-getter-replays"
+native_selector = "starstream-runtime/score::load"
+native_source_line = 458
+request_sha256 = "4145b5559bc3668e4f17ea7c606061c8a1a9e94004dc78ed6d0053dac0a86a3b"
+native_observation_sha256 = "3150e08db797ddabd0bb6fe5bf593b265ce150a316a5786a0445129792aa116e"
+equal_projection_sha256 = "1bd534bfc67775c5c5cfd1f63d2337a5285ac5b50546566ccef5a97616c4442a"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/completion-target/observe.ts"
+sha256 = "54cb49fc515ffe74823a9a127ed2acbc6a157a99c173695ba3048e8a186a75b2"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/completion-target/provenance.ts"
+sha256 = "a2d6c3e9f0b0dd61cef6e59a5ff03e0777bb26b1b0a73822474ce7c74dcb3574"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/completion-target/build-native.ts"
+sha256 = "26d7b22e3b7f0b41f95e40b061b844d195d6c613922593fb598de7f99d69985d"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/observe.ts"
+sha256 = "6ac2bb75eb11e87d83ca01382d5e92c1f2786934a1638f1359e40dce77377de5"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/fixture.ts"
+sha256 = "f56d2951a7fa4d59e1a83c833d642fe177ca2d64d8b84a9db9c9500617ccd2fc"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/guest-observation.ts"
+sha256 = "44c631ed848695cfbe8130699b938cffb1c1116b405d84c2286fe68931f305b9"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-active/observe.ts"
+sha256 = "0fa9e0f4e2ebbd2b4c1984eb97f328b7fb0a8a4fc760862cdf1531b8b07b7ced"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-terminal/observe.ts"
+sha256 = "dc2f53bc650c80f76cb439ba4f9c78689312a4d0dd3199c97fd2e98d8fb9d028"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-terminal/guest.ts"
+sha256 = "1272d3ca0ee6303fa6507bb6a52bdb50e52069f2c2a6a4d7d199f8c833de9212"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/native.rs"
+sha256 = "2ca97a177f0bbe9cf2c37c054b89e06fcd2fe5bf880c6b815cd21ebfc9d3eadd"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-prefix/native.rs"
+sha256 = "c85b8d95673a71e06c0d8e38472ff391fe12635684e0ba627a447e78ecbeba23"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-active/native.rs"
+sha256 = "71e2b65a6444cdaabf02bf431d460291e8ff92cb646514275845f76bfb910bda"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-active/actions.json"
+sha256 = "9b22635701e50767f7f54d2a0b0b52dd0558d338096e6104b7e9e08c2d8113fe"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/score-runtime/load-terminal/native.rs"
+sha256 = "e701cab2e2b20041d880e17742b8531647a4fbe6f53a5392528a4888acc11183"
+
+[separate_evidence]
+native_physical_assertions = "The original native harness and observer retain component fields and method encodings, physical resources, drop flags and native cleanup. The shared projection compares logical guest observations."
+snapshot_wrappers = "The native Wasm snapshot wrappers and their per-source observation inventories have a distinct completion scope."

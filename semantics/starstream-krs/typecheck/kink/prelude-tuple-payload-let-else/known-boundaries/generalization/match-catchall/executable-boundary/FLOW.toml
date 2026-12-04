@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "catchall-mixed-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/catchall-mixed-widths.star" }, entry_path = "catchall-mixed-widths.star", test_name = "Observe" }
+
+[[program]]
+id = "catchall-shared-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/catchall-shared-widths.star" }, entry_path = "catchall-shared-widths.star", test_name = "Observe" }
+
+[[program]]
+id = "separate-constructors-mixed-widths"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/separate-constructors-mixed-widths.star" }, entry_path = "separate-constructors-mixed-widths.star", test_name = "Observe" }
+
+[[projection]]
+name = "frozen-open-carrier-lowering"
+kind = "end"
+relation = "snapshot"
+
+[[projection]]
+name = "krs-open-carrier-publication"
+kind = "end"
+relation = "snapshot"
+
+[[implementation]]
+name = "frozen-checked-source-and-lowering"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "frozen-open-carrier-lowering", required = true }]
+
+[[implementation]]
+name = "krs-checked-publication"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "krs-open-carrier-publication", required = true }]

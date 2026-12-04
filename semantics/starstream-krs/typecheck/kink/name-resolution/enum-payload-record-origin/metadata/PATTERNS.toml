@@ -1,0 +1,61 @@
+[[pattern]]
+id = "left-declaration-retains-inner-in-both-payload-forms"
+programs = ["generated/left.toml"]
+pattern = '''
+<observation>
+  # observedEnumFormal(
+    # declaredEnumType(# declared("", # declEnum, "Left"), Layout:ValueType,
+      ListItem(# sourceEnumCase("Item", # sourceEnumTuple(# typeMember(# namedRecordType("Inner", Fields:List), # endTypeMembers), _:ValueTypes)))
+      ListItem(# sourceEnumCase("Named", # sourceEnumRecord(ListItem(# namedSourceRecordField("item", "Inner", Fields:List)))))
+      ListItem(# sourceEnumCase("Empty", # sourceEnumUnit))),
+    Layout:ValueType)
+</observation>
+'''
+
+[[pattern]]
+id = "right-declaration-retains-other-in-both-payload-forms"
+programs = ["generated/right.toml"]
+pattern = '''
+<observation>
+  # observedEnumFormal(
+    # declaredEnumType(# declared("", # declEnum, "Right"), Layout:ValueType,
+      ListItem(# sourceEnumCase("Item", # sourceEnumTuple(# typeMember(# namedRecordType("Other", Fields:List), # endTypeMembers), _:ValueTypes)))
+      ListItem(# sourceEnumCase("Named", # sourceEnumRecord(ListItem(# namedSourceRecordField("item", "Other", Fields:List)))))
+      ListItem(# sourceEnumCase("Empty", # sourceEnumUnit))),
+    Layout:ValueType)
+</observation>
+'''
+
+[[pattern]]
+id = "left-payload-fields-retain-the-inner-enum-declaration"
+programs = ["generated/nested-left.toml"]
+pattern = '''
+<observation>
+  # observedEnumFormal(
+    # declaredEnumType(# declared("", # declEnum, "Left"), Layout:ValueType,
+      ListItem(# sourceEnumCase("Item", # sourceEnumTuple(# typeMember(
+        # declaredEnumType(# declared("", # declEnum, "Inner"), ChildLayout:ValueType, ChildVariants:List),
+        # endTypeMembers), _:ValueTypes)))
+      ListItem(# sourceEnumCase("Named", # sourceEnumRecord(ListItem(# enumSourceRecordField("item",
+        # declaredEnumType(# declared("", # declEnum, "Inner"), ChildLayout:ValueType, ChildVariants:List), ChildLayout:ValueType)))))
+      ListItem(# sourceEnumCase("Empty", # sourceEnumUnit))),
+    Layout:ValueType)
+</observation>
+'''
+
+[[pattern]]
+id = "right-payload-fields-retain-the-other-enum-declaration"
+programs = ["generated/nested-right.toml"]
+pattern = '''
+<observation>
+  # observedEnumFormal(
+    # declaredEnumType(# declared("", # declEnum, "Right"), Layout:ValueType,
+      ListItem(# sourceEnumCase("Item", # sourceEnumTuple(# typeMember(
+        # declaredEnumType(# declared("", # declEnum, "Other"), ChildLayout:ValueType, ChildVariants:List),
+        # endTypeMembers), _:ValueTypes)))
+      ListItem(# sourceEnumCase("Named", # sourceEnumRecord(ListItem(# enumSourceRecordField("item",
+        # declaredEnumType(# declared("", # declEnum, "Other"), ChildLayout:ValueType, ChildVariants:List), ChildLayout:ValueType)))))
+      ListItem(# sourceEnumCase("Empty", # sourceEnumUnit))),
+    Layout:ValueType)
+</observation>
+'''

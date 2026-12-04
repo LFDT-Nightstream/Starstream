@@ -1,0 +1,58 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "test_bitwise_precedence_and_comparison"
+file = "fixtures/test_bitwise_precedence_and_comparison.star"
+
+[[program]]
+id = "test_i64_shifts_checked_and_wrapping"
+file = "fixtures/test_i64_shifts_checked_and_wrapping.star"
+
+[[program]]
+id = "test_u64_logical_right_shift_and_bounds"
+file = "fixtures/test_u64_logical_right_shift_and_bounds.star"
+
+[[program]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping"
+file = "fixtures/test_sub32_and_32bit_widths_checked_and_wrapping.star"
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-1"
+file = "fixtures/test_bitwise_rejects_bool_and_mixed_widths-1.star"
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-2"
+file = "fixtures/test_bitwise_rejects_bool_and_mixed_widths-2.star"
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-3"
+file = "fixtures/test_bitwise_rejects_bool_and_mixed_widths-3.star"
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-4"
+file = "fixtures/test_bitwise_rejects_bool_and_mixed_widths-4.star"
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-5"
+file = "fixtures/test_bitwise_rejects_bool_and_mixed_widths-5.star"
+
+[[program]]
+id = "test_nested_generic_still_parses_alongside_shr"
+file = "fixtures/test_nested_generic_still_parses_alongside_shr.star"
+
+[[program]]
+id = "test_discarded_checked_shift_still_traps"
+file = "fixtures/test_discarded_checked_shift_still_traps.star"
+
+[[projection]]
+name = "original-bitwise-ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-frozen-main-bitwise-ast"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "original-bitwise-ast", required = true }]

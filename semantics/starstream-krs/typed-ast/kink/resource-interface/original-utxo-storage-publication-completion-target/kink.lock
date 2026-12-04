@@ -1,0 +1,366 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_storage.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"counter\",\"i64\"],[\"multiplier\",\"i64\"]],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[[\"counter\",\"s64\"],[\"multiplier\",\"s64\"]],\"source_sha256\":\"5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e10ffcf687d13d5e65bcad5752c9360a6ff200f24ff0bea5f02ce8eaf6ce870"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_nothing.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"c12203b76a3a14173633532902461cedcff414ae2293023f9a404806ce53b456\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7ee3db206472c29beb363eeb92bfd454b1671e385ea5b03a2e0f3e3c44294c45"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_public.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"count\",\"i64\"]],\"interface\":\"counter\",\"owner\":\"Counter\",\"published\":[[\"count\",\"s64\"]],\"source_sha256\":\"e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a35133b5e981886704e89cf272aa7dac10f7b43176956c60a7dcc730096b77cf"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/score.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"chips\",\"u64\"],[\"mult\",\"u64\"]],\"interface\":\"score-progress\",\"owner\":\"ScoreProgress\",\"published\":[[\"chips\",\"s64\"],[\"mult\",\"s64\"]],\"source_sha256\":\"e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "889815bc741cf241455d71646b6f544e8a2bf363583571a94251ad73b285ba79"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/require_hash_preimage.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"_hash\",\"u64\"]],\"interface\":\"require-hash-preimage\",\"owner\":\"RequireHashPreimage\",\"published\":[[\"hash\",\"s64\"]],\"source_sha256\":\"42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/effect_outer_handler.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"trigger-utxo\",\"owner\":\"TriggerUtxo\",\"published\":[],\"source_sha256\":\"a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3527ba1012891ee5cd050d7ef5da83258e95dda593348e5b79664fb5746bd914"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/token_attach.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"holder\",\"owner\":\"Holder\",\"published\":[],\"source_sha256\":\"7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_fn.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ea055efe93c27aa1856da5105d645a220517b1108980ea6db8a5d1f9f6b7080a\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c6395b3dda6e302dacdf3c7978d7dcfc305dffb80b907b7be90e5692d899b05"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_impl_abi.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"7c7f27535d659647c3eb3cfc5db3ee2687ca366fa90f026d88d41e8d4e475909\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b94b09e613f2d74f2c99969d8aa10c545269aa13d6d2b48a316ca81a5ef4a5b8"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_main_fn.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ed56ec96d94b671009fae9738cffcfeb76892412d262cb9e96391dec372b5bd3\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8bc36c33bade7f49048fcabfdbb761d1e35fd89eda5ac8511978cd7d4c2e26f"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/utxo_types.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c8a44bfd90567f0e3c0feae99dbc057d87b7d8a5665848ddf164eafea1a0d7c"
+
+[[compare.verdict]]
+implementation = "pinned-native-utxo-storage-publication"
+program = "inputs/yield.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be80c850ac84399ec0053e5957956a7870f7af379a7406376dbab83104b6c56d"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_storage.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"counter\",\"i64\"],[\"multiplier\",\"i64\"]],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[[\"counter\",\"s64\"],[\"multiplier\",\"s64\"]],\"source_sha256\":\"5fd5abdd63fb732215948ecd00498ca60a16125856364e0943c63b09f36e032b\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2e10ffcf687d13d5e65bcad5752c9360a6ff200f24ff0bea5f02ce8eaf6ce870"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_nothing.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"c12203b76a3a14173633532902461cedcff414ae2293023f9a404806ce53b456\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7ee3db206472c29beb363eeb92bfd454b1671e385ea5b03a2e0f3e3c44294c45"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_public.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"count\",\"i64\"]],\"interface\":\"counter\",\"owner\":\"Counter\",\"published\":[[\"count\",\"s64\"]],\"source_sha256\":\"e5814f16000f05f2f880ef607151a65497daad5d7e361f012e9b26ddd9dedf01\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a35133b5e981886704e89cf272aa7dac10f7b43176956c60a7dcc730096b77cf"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/score.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"chips\",\"u64\"],[\"mult\",\"u64\"]],\"interface\":\"score-progress\",\"owner\":\"ScoreProgress\",\"published\":[[\"chips\",\"s64\"],[\"mult\",\"s64\"]],\"source_sha256\":\"e8cb99fd4e2147c34a01b04193f9319a44cb945977acc71195522887d8d00a54\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "889815bc741cf241455d71646b6f544e8a2bf363583571a94251ad73b285ba79"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/require_hash_preimage.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[[\"_hash\",\"u64\"]],\"interface\":\"require-hash-preimage\",\"owner\":\"RequireHashPreimage\",\"published\":[[\"hash\",\"s64\"]],\"source_sha256\":\"42bc875c557e6add875663f7361d4cf95339c8eb31d3e56423aa0ac9877b7547\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "856234a00020531b44960aad998e98dabc4a5db3ea258eab313c3dea8bf050d8"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/effect_outer_handler.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"trigger-utxo\",\"owner\":\"TriggerUtxo\",\"published\":[],\"source_sha256\":\"a24e244c2fd50f8f80ef6dc4c47805941a2d26c8061c135dee3d243c6bad03c3\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3527ba1012891ee5cd050d7ef5da83258e95dda593348e5b79664fb5746bd914"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/token_attach.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"holder\",\"owner\":\"Holder\",\"published\":[],\"source_sha256\":\"7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d91414c2f7d5ab4fcdc52bb8ad5d19ef4448e8c90141913741730c94a820e18a"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_fn.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ea055efe93c27aa1856da5105d645a220517b1108980ea6db8a5d1f9f6b7080a\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c6395b3dda6e302dacdf3c7978d7dcfc305dffb80b907b7be90e5692d899b05"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_impl_abi.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"7c7f27535d659647c3eb3cfc5db3ee2687ca366fa90f026d88d41e8d4e475909\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b94b09e613f2d74f2c99969d8aa10c545269aa13d6d2b48a316ca81a5ef4a5b8"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_main_fn.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ed56ec96d94b671009fae9738cffcfeb76892412d262cb9e96391dec372b5bd3\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8bc36c33bade7f49048fcabfdbb761d1e35fd89eda5ac8511978cd7d4c2e26f"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/utxo_types.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"ee905b158f654b57cff7ae16a9b74074e7c8d230bc4f5176a5e037d2b44d3eb1\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1c8a44bfd90567f0e3c0feae99dbc057d87b7d8a5665848ddf164eafea1a0d7c"
+
+[[compare.verdict]]
+implementation = "krs-checked-utxo-storage-publication"
+program = "inputs/yield.star"
+view = "utxo-declared-storage-publication"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"fields\":[],\"interface\":\"my-utxo\",\"owner\":\"MyUtxo\",\"published\":[],\"source_sha256\":\"35aa5de3ffbdba29f99470addc49a69d23e800e6ead65dc8902c4d27221f99b8\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "be80c850ac84399ec0053e5957956a7870f7af379a7406376dbab83104b6c56d"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_storage.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_nothing.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_public.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/effect_outer_handler.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/token_attach.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_fn.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_impl_abi.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_main_fn.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/utxo_types.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+[[compare.check]]
+check = "original-utxo-declared-storage-publication-agrees"
+program = "inputs/yield.star"
+verdict = "holds"
+classes = [["pinned-native-utxo-storage-publication", "krs-checked-utxo-storage-publication"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-utxo-storage-publication"
+view = "utxo-declared-storage-publication"
+required = false
+compared = 12
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-checked-utxo-storage-publication"
+view = "utxo-declared-storage-publication"
+required = false
+compared = 12
+agreeing = 0

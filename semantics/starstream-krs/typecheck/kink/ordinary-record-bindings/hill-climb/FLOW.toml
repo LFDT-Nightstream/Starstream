@@ -1,0 +1,28 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../.."
+
+[[program]]
+id = "ordinary-canonical-nested"
+file = "enum-payload-record-bindings/fixtures/ordinary-canonical-nested.star"
+
+[[program]]
+id = "ordinary-foreign-record-without-annotation"
+file = "enum-payload-record-bindings/fixtures/ordinary-foreign-record-without-annotation.star"
+
+[[program]]
+id = "subject-mismatch"
+file = "ordinary-record-bindings/fixtures/subject-mismatch.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "ordinary-record-binding-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["ordinary-record-binding-outcome"]

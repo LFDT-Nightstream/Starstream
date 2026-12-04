@@ -1,0 +1,184 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-linked-body"
+program = "inputs/blockheight.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"import-call\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"},\"type\":\"i64\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"kind\":\"import-call\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"},\"type\":\"i64\"}}]},\"kind\":\"script\",\"name\":\"reexport\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"reexport\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"second\",\"parameters\":[],\"result\":\"i64\"}],\"imports\":[{\"local\":\"blockHeight\",\"parameters\":[],\"result\":\"i64\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"}}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "443c98275720b86e4c746de78eace01acde139020c51c59d4b33078f03c88be6"
+
+[[compare.verdict]]
+implementation = "native-linked-body"
+program = "inputs/if_abi.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"condition\":{\"kind\":\"has-abi\",\"methods\":[\"hello\"],\"receiver\":{\"kind\":\"parameter\",\"name\":\"u\",\"type\":\"utxo\"},\"type\":\"bool\"},\"kind\":\"if\",\"no\":{\"result\":{\"kind\":\"integer\",\"type\":\"i32\",\"value\":\"0\"},\"statements\":[]},\"type\":\"i32\",\"yes\":{\"result\":{\"arguments\":[],\"kind\":\"abi-method\",\"receiver\":{\"abi\":\"MyAbi\",\"kind\":\"narrowed-abi\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"u\",\"type\":\"utxo\"},\"type\":{\"abi\":\"MyAbi\"}},\"target\":{\"abi\":\"MyAbi\",\"name\":\"hello\",\"owner\":null},\"type\":\"i32\"},\"statements\":[]}},\"statements\":[]},\"kind\":\"script\",\"name\":\"maybe_hello\",\"parameters\":[{\"name\":\"u\",\"type\":\"utxo\"}],\"result\":\"i32\"}],\"imports\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "775a13048df4a6f47efd27008eadac061a7a63b6ab0e2352f0671e87caed184b"
+
+[[compare.verdict]]
+implementation = "native-linked-body"
+program = "inputs/import_public_key.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"foo\",\"parameters\":[{\"name\":\"p\",\"type\":{\"record\":[{\"name\":\"dummy\",\"type\":\"u64\"}]}}],\"result\":\"unit\"}],\"imports\":[{\"local\":\"PublicKey\",\"shape\":{\"record\":[{\"name\":\"dummy\",\"type\":\"u64\"}]},\"target\":{\"interface\":\"starstream:std/ledger\",\"kind\":\"wit-type\",\"name\":\"PublicKey\"}}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb1200630945c40bd454a75e42911115925456d5ceefa326716297e2b10f77e7"
+
+[[compare.verdict]]
+implementation = "native-linked-body"
+program = "inputs/require_hash_preimage.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"}},{\\\"abis\\\":[\\\"IRequireHashPreimage\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"create\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"}]}],\\\"fields\\\":[{\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"IRequireHashPreimage\\\",\\\"methodOrder\\\":[\\\"consume\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"preimage\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"import-call\\\",\\\"target\\\":{\\\"artifact\\\":\\\"target/wasm32-unknown-unknown/release/sha256lib.wasm\\\",\\\"export\\\":\\\"sha256-u64\\\",\\\"kind\\\":\\\"wasm-export\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"condition\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"!=\\\",\\\"right\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"bool\\\"},\\\"kind\\\":\\\"if\\\",\\\"no\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"yes\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"trap\\\"}]}},{\\\"kind\\\":\\\"resume\\\"}]},\\\"name\\\":\\\"consume\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"preimage\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"RequireHashPreimage\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"arguments\\\":[{\\\"arguments\\\":[{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"input\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"import-call\\\",\\\"target\\\":{\\\"artifact\\\":\\\"target/wasm32-unknown-unknown/release/sha256lib.wasm\\\",\\\"export\\\":\\\"sha256-u64\\\",\\\"kind\\\":\\\"wasm-export\\\"},\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"construct\\\",\\\"target\\\":{\\\"name\\\":\\\"create\\\",\\\"owner\\\":\\\"RequireHashPreimage\\\"},\\\"type\\\":{\\\"utxo\\\":\\\"RequireHashPreimage\\\"}},\\\"statements\\\":[]},\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "70709f08237c0b8610a53c68577bc6cb4d74fbd14a1e9fffdb680dc2aeb203b5"
+
+[[compare.verdict]]
+implementation = "native-linked-body"
+program = "inputs/score.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Score\\\"],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"*\\\",\\\"right\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Score\\\",\\\"name\\\":\\\"Finish\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[{\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},{\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"Score\\\",\\\"methodOrder\\\":[\\\"plus_chips\\\",\\\"plus_mult\\\",\\\"mult_mult\\\",\\\"finish\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"chips2\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}}]},\\\"name\\\":\\\"plus_chips\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"chips2\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"mult2\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}}]},\\\"name\\\":\\\"plus_mult\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"mult2\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\"","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "87b81f4c8c6f5a242b4c650d6a6d5beb1987aa629b9167d70d6f39c4d0cd020e"
+
+[[compare.verdict]]
+implementation = "krs-linked-body"
+program = "inputs/blockheight.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"import-call\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"},\"type\":\"i64\"},\"statements\":[{\"kind\":\"discard\",\"value\":{\"arguments\":[],\"kind\":\"import-call\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"},\"type\":\"i64\"}}]},\"kind\":\"script\",\"name\":\"reexport\",\"parameters\":[],\"result\":\"i64\"},{\"body\":{\"result\":{\"arguments\":[],\"kind\":\"call\",\"name\":\"reexport\",\"type\":\"i64\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"second\",\"parameters\":[],\"result\":\"i64\"}],\"imports\":[{\"local\":\"blockHeight\",\"parameters\":[],\"result\":\"i64\",\"target\":{\"interface\":\"starstream:std/cardano\",\"kind\":\"wit-function\",\"name\":\"blockHeight\"}}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "443c98275720b86e4c746de78eace01acde139020c51c59d4b33078f03c88be6"
+
+[[compare.verdict]]
+implementation = "krs-linked-body"
+program = "inputs/if_abi.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"condition\":{\"kind\":\"has-abi\",\"methods\":[\"hello\"],\"receiver\":{\"kind\":\"parameter\",\"name\":\"u\",\"type\":\"utxo\"},\"type\":\"bool\"},\"kind\":\"if\",\"no\":{\"result\":{\"kind\":\"integer\",\"type\":\"i32\",\"value\":\"0\"},\"statements\":[]},\"type\":\"i32\",\"yes\":{\"result\":{\"arguments\":[],\"kind\":\"abi-method\",\"receiver\":{\"abi\":\"MyAbi\",\"kind\":\"narrowed-abi\",\"receiver\":{\"kind\":\"parameter\",\"name\":\"u\",\"type\":\"utxo\"},\"type\":{\"abi\":\"MyAbi\"}},\"target\":{\"abi\":\"MyAbi\",\"name\":\"hello\",\"owner\":null},\"type\":\"i32\"},\"statements\":[]}},\"statements\":[]},\"kind\":\"script\",\"name\":\"maybe_hello\",\"parameters\":[{\"name\":\"u\",\"type\":\"utxo\"}],\"result\":\"i32\"}],\"imports\":[]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "775a13048df4a6f47efd27008eadac061a7a63b6ab0e2352f0671e87caed184b"
+
+[[compare.verdict]]
+implementation = "krs-linked-body"
+program = "inputs/import_public_key.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"definitions\":[{\"body\":{\"result\":{\"kind\":\"unit\",\"type\":\"unit\"},\"statements\":[]},\"kind\":\"script\",\"name\":\"foo\",\"parameters\":[{\"name\":\"p\",\"type\":{\"record\":[{\"name\":\"dummy\",\"type\":\"u64\"}]}}],\"result\":\"unit\"}],\"imports\":[{\"local\":\"PublicKey\",\"shape\":{\"record\":[{\"name\":\"dummy\",\"type\":\"u64\"}]},\"target\":{\"interface\":\"starstream:std/ledger\",\"kind\":\"wit-type\",\"name\":\"PublicKey\"}}]}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "eb1200630945c40bd454a75e42911115925456d5ceefa326716297e2b10f77e7"
+
+[[compare.verdict]]
+implementation = "krs-linked-body"
+program = "inputs/require_hash_preimage.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"}},{\\\"abis\\\":[\\\"IRequireHashPreimage\\\"],\\\"kind\\\":\\\"yield\\\"}]},\\\"name\\\":\\\"create\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"}]}],\\\"fields\\\":[{\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"IRequireHashPreimage\\\",\\\"methodOrder\\\":[\\\"consume\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"bind\\\",\\\"mutable\\\":false,\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"preimage\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"import-call\\\",\\\"target\\\":{\\\"artifact\\\":\\\"target/wasm32-unknown-unknown/release/sha256lib.wasm\\\",\\\"export\\\":\\\"sha256-u64\\\",\\\"kind\\\":\\\"wasm-export\\\"},\\\"type\\\":\\\"u64\\\"}},{\\\"condition\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"local\\\",\\\"name\\\":\\\"hash\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"!=\\\",\\\"right\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"_hash\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"bool\\\"},\\\"kind\\\":\\\"if\\\",\\\"no\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[]},\\\"yes\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"trap\\\"}]}},{\\\"kind\\\":\\\"resume\\\"}]},\\\"name\\\":\\\"consume\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"preimage\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"}]}],\\\"kind\\\":\\\"utxo\\\",\\\"name\\\":\\\"RequireHashPreimage\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"arguments\\\":[{\\\"arguments\\\":[{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"input\\\",\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"import-call\\\",\\\"target\\\":{\\\"artifact\\\":\\\"target/wasm32-unknown-unknown/release/sha256lib.wasm\\\",\\\"export\\\":\\\"sha256-u64\\\",\\\"kind\\\":\\\"wasm-export\\\"},\\\"type\\\":\\\"u64\\\"}],\\\"kind\\\":\\\"construct\\\",\\\"target\\\":{\\\"name\\\":\\\"create\\\",\\\"owner\\\":\\\"RequireHashPreimage\\\"},\\\"type\\\":{\\\"utxo\\\":\\\"RequireHashPreimage\\\"}},\\\"statements\\\":[]},\\","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "70709f08237c0b8610a53c68577bc6cb4d74fbd14a1e9fffdb680dc2aeb203b5"
+
+[[compare.verdict]]
+implementation = "krs-linked-body"
+program = "inputs/score.star"
+view = "linked-bodies"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"offset":0,"rendering":"document","text":"\"{\\\"definitions\\\":[{\\\"constructors\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"abis\\\":[\\\"Score\\\"],\\\"kind\\\":\\\"yield\\\"},{\\\"kind\\\":\\\"discard\\\",\\\"value\\\":{\\\"arguments\\\":[{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"*\\\",\\\"right\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}],\\\"event\\\":{\\\"abi\\\":\\\"Score\\\",\\\"name\\\":\\\"Finish\\\"},\\\"kind\\\":\\\"emit\\\",\\\"type\\\":\\\"unit\\\"}}]},\\\"name\\\":\\\"new\\\",\\\"parameters\\\":[]}],\\\"fields\\\":[{\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},{\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"}],\\\"implementations\\\":[{\\\"abi\\\":\\\"Score\\\",\\\"methodOrder\\\":[\\\"plus_chips\\\",\\\"plus_mult\\\",\\\"mult_mult\\\",\\\"finish\\\"],\\\"methods\\\":[{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"chips\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"chips2\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}}]},\\\"name\\\":\\\"plus_chips\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"chips2\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\",\\\"operator\\\":\\\"+\\\",\\\"right\\\":{\\\"kind\\\":\\\"parameter\\\",\\\"name\\\":\\\"mult2\\\",\\\"type\\\":\\\"u64\\\"},\\\"type\\\":\\\"u64\\\"}}]},\\\"name\\\":\\\"plus_mult\\\",\\\"parameters\\\":[{\\\"name\\\":\\\"mult2\\\",\\\"type\\\":\\\"u64\\\"}],\\\"result\\\":\\\"unit\\\"},{\\\"body\\\":{\\\"result\\\":{\\\"kind\\\":\\\"unit\\\",\\\"type\\\":\\\"unit\\\"},\\\"statements\\\":[{\\\"kind\\\":\\\"storage-write\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\",\\\"value\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"binary\\\",\\\"left\\\":{\\\"kind\\\":\\\"storage\\\",\\\"name\\\":\\\"mult\\\",\\\"type\\\":\\\"u64\\\"},\\\"operandType\\\":\\\"u64\\\"","truncated":true}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "87b81f4c8c6f5a242b4c650d6a6d5beb1987aa629b9167d70d6f39c4d0cd020e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-linked-bodies-agree"
+program = "inputs/blockheight.star"
+verdict = "holds"
+classes = [["native-linked-body", "krs-linked-body"]]
+
+[[compare.check]]
+check = "original-linked-bodies-agree"
+program = "inputs/if_abi.star"
+verdict = "holds"
+classes = [["native-linked-body", "krs-linked-body"]]
+
+[[compare.check]]
+check = "original-linked-bodies-agree"
+program = "inputs/import_public_key.star"
+verdict = "holds"
+classes = [["native-linked-body", "krs-linked-body"]]
+
+[[compare.check]]
+check = "original-linked-bodies-agree"
+program = "inputs/require_hash_preimage.star"
+verdict = "holds"
+classes = [["native-linked-body", "krs-linked-body"]]
+
+[[compare.check]]
+check = "original-linked-bodies-agree"
+program = "inputs/score.star"
+verdict = "holds"
+classes = [["native-linked-body", "krs-linked-body"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-linked-body"
+view = "linked-bodies"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-linked-body"
+view = "linked-bodies"
+required = false
+compared = 5
+agreeing = 0

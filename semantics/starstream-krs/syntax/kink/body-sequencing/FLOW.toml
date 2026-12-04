@@ -1,0 +1,127 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "resume-terminal"
+text = "utxo Counter { pub fn advance() { resume; } }"
+
+[[program]]
+id = "resume-then-return"
+text = "utxo Counter { pub fn advance() { resume; return; } }"
+
+[[program]]
+id = "resume-then-binding"
+text = "utxo Counter { pub fn advance() { resume; let after = 1; } }"
+
+[[program]]
+id = "resume-then-tail"
+text = "utxo Counter { pub fn advance() { resume; 1 } }"
+
+[[program]]
+id = "resume-after-and-before"
+text = "utxo Counter { pub fn advance() { let before = 1; resume; after = before; } }"
+
+[[program]]
+id = "resume-in-while"
+text = "utxo Counter { pub fn advance() { while (ready) { resume; return; } } }"
+
+[[program]]
+id = "resume-double"
+text = "utxo Counter { pub fn advance() { resume; resume; } }"
+
+[[program]]
+id = "resume-ordinary-function"
+text = "fn helper() { resume; return; }"
+
+[[program]]
+id = "mutable-tuple-terminal"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-trailing"
+text = "fn update(pair: (i64, bool)) { let mut (left, right,) = pair; }"
+
+[[program]]
+id = "mutable-tuple-terminal-nested"
+text = "fn update(pair: ((i64, bool), (i64, bool))) { let mut ((left, right,), (up, down)) = pair; }"
+
+[[program]]
+id = "mutable-tuple-then-assignment"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = pair; left = 1; }"
+
+[[program]]
+id = "mutable-typed-tuple-terminal"
+text = "fn update(pair: (i64, bool)) { let mut (left, right): (i64, bool) = pair; }"
+
+[[program]]
+id = "public-mutable-tuple-terminal"
+text = "fn update(pair: (i64, bool)) { let pub mut (left, right) = pair; }"
+
+[[program]]
+id = "private-tuple-terminal"
+text = "fn update(pair: (i64, bool)) { let (left, right) = pair; }"
+
+[[program]]
+id = "invalid-resume-missing-semicolon"
+text = "utxo Counter { pub fn advance() { resume return; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-resume-operand"
+text = "utxo Counter { pub fn advance() { resume 1; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-resume-extra-delimiter"
+text = "utxo Counter { pub fn advance() { resume;; return; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-resume-comma"
+text = "utxo Counter { pub fn advance() { resume, return; } }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-mutable-tuple-singleton"
+text = "fn update(pair: (i64, bool)) { let mut (left,) = pair; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-mutable-tuple-missing-initializer"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = ; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-mutable-tuple-missing-semicolon"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = pair }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-mutable-tuple-comma-delimiter"
+text = "fn update(pair: (i64, bool)) { let mut (left, right) = pair, }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-mutable-tuple-modifier-order"
+text = "fn update(pair: (i64, bool)) { let mut pub (left, right) = pair; }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[implementation]]
+name = "native-starstream-body-parser"
+command = ["bun","../observe-native-ast.ts","--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

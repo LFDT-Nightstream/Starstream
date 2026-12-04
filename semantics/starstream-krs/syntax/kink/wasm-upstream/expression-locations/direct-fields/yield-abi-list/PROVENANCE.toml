@@ -1,0 +1,13 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "e23945eaf4c30e6f68d27f84aa1527b52b54ae43998ace5d00e1f20ca936592f"
+
+[comparison]
+check = "target-yield-abi-list-agreement"
+peer_checks = 1
+lock_sha256 = "f53950fdee023a07c49e74be071dd6be77aeb6cef14d591132715cd62f04477e"
+joined_locked_report_sha256 = "bde8ad2bff4e48f282d212bd28204ed18eb1cf377e4895e9edf1f0504a201058"
+original_leaf_lock_sha256 = "10705bf7b8032e752bd2b72ffa19376e57c9d0ce4ed971f872e35a918aef8dc8"
+original_leaf_joined_replay_sha256 = "4d75d6f9131d37cf3847b9eb8ff8a96ee0d4d5020604d612c3b9e321fc225361"

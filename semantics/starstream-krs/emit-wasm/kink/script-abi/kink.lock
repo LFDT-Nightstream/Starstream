@@ -36,9 +36,9 @@ program = "multifile/helper_codegen_error"
 view = "script-abi-diagnostics"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"helpers/wide.star\",\"declaration\":\"wide\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"helpers/wide.star\",\"declaration\":\"wide\",\"range\":[37,41]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "8d6dd761a61c9f4e90536675723b3c5f482a2f587e4977bd71784cbff1ee28b5"
+request_sha256 = "402e67d4ada3ad9973a26f794b5d1b27224382b9ac91f09ac5b9094a62aee181"
 
 [[compare.verdict]]
 implementation = "krs-script-abi"
@@ -56,7 +56,7 @@ program = "wide-variant"
 view = "script-abi-diagnostics"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"wide-variant.star\",\"declaration\":\"wide\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"wide-variant.star\",\"declaration\":\"wide\",\"range\":[190,194]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "d1ffd0cff0139e86f3d7d1d5999a373526db2135840952a897241844ccf1ca32"
 
@@ -66,9 +66,9 @@ program = "multifile/helper_codegen_error"
 view = "script-abi-diagnostics"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"helpers/wide.star\",\"declaration\":\"wide\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"helpers/wide.star\",\"declaration\":\"wide\",\"range\":[37,41]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "8d6dd761a61c9f4e90536675723b3c5f482a2f587e4977bd71784cbff1ee28b5"
+request_sha256 = "402e67d4ada3ad9973a26f794b5d1b27224382b9ac91f09ac5b9094a62aee181"
 
 [[compare.verdict]]
 implementation = "pinned-native-codegen"
@@ -86,7 +86,7 @@ program = "wide-variant"
 view = "script-abi-diagnostics"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"wide-variant.star\",\"declaration\":\"wide\"}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[{\"kind\":\"too-many-flat-parameters\",\"module\":\"wide-variant.star\",\"declaration\":\"wide\",\"range\":[190,194]}]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
 request_sha256 = "d1ffd0cff0139e86f3d7d1d5999a373526db2135840952a897241844ccf1ca32"
 

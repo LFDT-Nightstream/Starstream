@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "match-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-guest.star" }, entry_path = "match-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "integer-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/integer-guest.star" }, entry_path = "integer-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "once-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/once-guest.star" }, entry_path = "once-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-enum-tuple-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-tuple-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-enum-tuple-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-tuple-payload-events", required = false }]
+
+[[check]]
+name = "match-enum-tuple-payload-exits-agree"
+projection = "ordered-match-enum-tuple-payload-events"
+subjects = ["krs-match-enum-tuple-payload-guest", "pinned-native-match-enum-tuple-payload-guest"]

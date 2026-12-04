@@ -1,0 +1,39 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "irrefutable-exec"
+text = "run-test"
+inputs = { source = { "$file" = "fixtures/irrefutable-exec.star" }, entry_path = "irrefutable-exec.star", test_name = "Irrefutable fallback stays unreachable" }
+
+[[program]]
+id = "scalar-exec"
+text = "run-test"
+inputs = { source = { "$file" = "fixtures/scalar-exec.star" }, entry_path = "scalar-exec.star", test_name = "Scalar fallback stays unreachable" }
+
+[[projection]]
+name = "irrefutable-let-else-effects"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-irrefutable-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-let-else-effects", required = false }]
+
+[[implementation]]
+name = "frozen-native-irrefutable-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "irrefutable-let-else-effects", required = false }]
+
+[[check]]
+name = "irrefutable-let-else-effects"
+projection = "irrefutable-let-else-effects"
+subjects = ["krs-irrefutable-guest", "frozen-native-irrefutable-guest"]

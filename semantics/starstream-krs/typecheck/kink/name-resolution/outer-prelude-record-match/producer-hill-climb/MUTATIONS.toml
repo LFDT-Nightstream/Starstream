@@ -1,0 +1,24 @@
+[[mutation]]
+id = "drop-tests-from-closed-projected-tuple"
+misunderstanding = "When the column supplies a closed tuple layout, the original projection's constraints are redundant."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--usable_tuple_layout"
+find = "# plannedProjectedProductField ( Index:Int , Slot:Int , # fixed ( Shape:ValueType ) , Steps:PatternSteps )"
+replace = "# plannedProjectedProductField ( Index:Int , Slot:Int , # fixed ( Shape:ValueType ) , # noBindingSteps )"
+
+[[mutation]]
+id = "name-prelude-record-payload-after-field"
+misunderstanding = "The declared aggregate field label is also the source identity of a record in its Option payload."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--preserve_prelude_field_arguments"
+find = "# preludeEnum ( _:PreludeEnum , _:TypeRefs ) #as Reference:TypeRef"
+replace = "# preludeEnum ( # optionScheme , # typeMember ( # namedRecordType ( _:String , Fields:List ) , # endTypeMembers ) )"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--preserve_prelude_field_arguments"
+find = "# enumSourceRecordField ( Name:String , Reference:TypeRef , Layout:ValueType )"
+replace = "# enumSourceRecordField ( Name:String , # preludeEnum ( # optionScheme , # typeMember ( # namedRecordType ( Name:String , Fields:List ) , # endTypeMembers ) ) , Layout:ValueType )"

@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+pinned_native_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+previous_lock_sha256 = "a4f757699a1409ef254f0cf3de6cb88a446e5920ba1b6fdbc789a585095133a6"
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+lock_sha256 = "53f9481becdb1ab256019946960681488929aa40010f9959933d29abc2fe1feb"
+joined_locked_report_sha256 = "4682f060dcc88739abd2e6d339fc447081f35ab981faf1a88795f773c6b7fe19"
+
+[comparison]
+annotation_admissions_equal = 19
+aggregate_admissions_equal = 27
+call_admissions_equal = 18
+normalized_ast_equal = 53
+report_only_differences = 7

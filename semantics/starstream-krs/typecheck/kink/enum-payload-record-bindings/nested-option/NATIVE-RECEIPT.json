@@ -1,0 +1,118 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "guestSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": [
+    {
+      "name": "positional-let-else",
+      "sourceSha256": "19a36755e68b53e2c2b44140ae0a2a03516a3f8d6c1d7f97d04e3288a8c405c4",
+      "diagnostics": []
+    },
+    {
+      "name": "named-let-else",
+      "sourceSha256": "98af3a1cc2a786ee5845f656a333a8cf5f8af0313e1ba6c1a609f98af91eb118",
+      "diagnostics": []
+    },
+    {
+      "name": "positional-plain-refutable",
+      "sourceSha256": "7c4d4c462f3923e67ebd9a96aa619d951feef51d60c3a95e00ba7f7d83728ff4",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "positional-plain-refutable.star"
+        }
+      ]
+    },
+    {
+      "name": "named-plain-refutable",
+      "sourceSha256": "5f5d4eb9b2ef8c47ff6abec256b13ab75601dfbdce4e20f1d790c0bb5d3732ca",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "named-plain-refutable.star"
+        }
+      ]
+    },
+    {
+      "name": "refutability-before-tail-error",
+      "sourceSha256": "1916d500ed8b197aeaee1c7727035ae965406b89cd67c4a6bbbf7a93444f24d8",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "refutability-before-tail-error.star"
+        }
+      ]
+    },
+    {
+      "name": "fallback-before-payload-error",
+      "sourceSha256": "c93d274bb7033bb6beb6816b1a2954ccbb921f5ff179b4dba86cc6cc53fd31f0",
+      "diagnostics": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "fallback-before-payload-error.star"
+        }
+      ]
+    },
+    {
+      "name": "bad-payload-before-refutability",
+      "sourceSha256": "4f6c0c40533950eb524d95069c6105886df325668f532a0cafb33f925a3d7e89",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "bad-payload-before-refutability.star"
+        }
+      ]
+    },
+    {
+      "name": "bad-payload-before-missing-field",
+      "sourceSha256": "27b1e0731bf1ca3f3063fbf1917823279d4d036141813dec3f45ae567bc2f790",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "bad-payload-before-missing-field.star"
+        }
+      ]
+    },
+    {
+      "name": "positional-let-else-guest",
+      "sourceSha256": "3a9df03101d62e2d785adad1bb1fc179b44ce73d1abd5154fe507f597dbe12dd",
+      "diagnostics": [],
+      "events": [
+        41,
+        -19,
+        -19
+      ]
+    },
+    {
+      "name": "named-let-else-guest",
+      "sourceSha256": "b9d6218df0092b84cb5ac110c9f7815f86207d9372cdbbc5d5cdf96c863c6aaf",
+      "diagnostics": [],
+      "events": [
+        42,
+        -19,
+        -19,
+        -19
+      ]
+    },
+    {
+      "name": "plain-single-nested-variant",
+      "sourceSha256": "a06f60def85092a9d77927615be249efb5036ff58ad9d11105b032b6e0a7c3b3",
+      "diagnostics": []
+    },
+    {
+      "name": "plain-single-nested-variant-guest",
+      "sourceSha256": "fce150834bdad4d352fcd75bc3daa80e1238db87330cc41532e52f8afb6f5692",
+      "diagnostics": [],
+      "events": [
+        43,
+        -19
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@ command = ["bun", "native.ts"]
 given = "inputs"
 omits = [
   "guest.image", "guest.checked",
-  "guest.host", "guest.resources", "guest.trace.next_call_instance",
+  "guest.host", "guest.resources", "guest.live_places", "guest.next_place", "guest.trace.next_call_instance",
   "hydrated_inputs", "host_replies", "observations",
   "resource_call_results", "host_modules", "retained_host_handles", "host_terminal_readings",
 ]

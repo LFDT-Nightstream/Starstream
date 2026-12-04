@@ -40,11 +40,27 @@ projections = [
   { name = "transitive-nominal-admission", status = "killed", killer = "generated/direct-runtime.toml" },
 ]
 
+[[run.mutation]]
+id = "publication-drops-resolved-constructor"
+status = "killed"
+killer = "generated/constructor-argument-type.toml"
+projections = [
+  { name = "transitive-nominal-admission", status = "killed", killer = "generated/constructor-named.toml" },
+]
+
+[[run.mutation]]
+id = "publication-reexports-imported-resource"
+status = "killed"
+killer = "generated/constructor-argument-type.toml"
+projections = [
+  { name = "transitive-nominal-admission", status = "killed", killer = "generated/constructor-hidden-through-bridge.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "transitive-nominal-admission"
-killed = 2
+killed = 4
 survivors = 0
 
 [compare]
@@ -74,12 +90,60 @@ outcome = "admitted"
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
+program = "generated/constructor-argument-type.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"call-argument-type"}'
+outcome = "rejected"
+request_sha256 = "63c5112f1384d9146451f33e8b8eb89f4c570e3574b9b81a1b84419614a16ae3"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/constructor-hidden-parameter-type.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-imported-declaration"}'
+outcome = "rejected"
+request_sha256 = "8da614f2eebba8b09dfae082d1d6fc3dfef47a24b3a19719b2a6bae95ecc1917"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/constructor-hidden-through-bridge.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::module_graph::reject","reason":"unknown-imported-declaration"}'
+outcome = "rejected"
+request_sha256 = "fd446e85e6015e96a2f4576f17957382b653a6c47b794e4f7d78066e0e4ae0b9"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/constructor-named.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4e03a308fe4072514b4b7a57f26dea8c51e7767a53fd9c5e714126cdc950c4a4"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
+program = "generated/constructor-namespace.toml"
+view = "transitive-nominal-admission"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8fdef7eab789854338e974042011f04ff0b1a8b39d6d1ff1eadfb0ed5ce1c40a"
+
+[[compare.verdict]]
+implementation = "pinned-native-transitive-typecheck"
 program = "generated/direct-runtime.toml"
 view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "927111928674be4ff0a26c1e09cc085a599b6dbd01325b7f0df0709fe7ef6829"
+request_sha256 = "92b7330abb5a96272c237d3c1f8470a772e5137976b2147d4fbbafed8f7ed2d2"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -89,7 +153,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"unknown-namespace"}'
 outcome = "rejected"
-request_sha256 = "ea9a371e823bcc6912208b932f292d619d6bf947c3e5ca310528e838f748746d"
+request_sha256 = "596b423e08aa7fa722c61e468e0a0f544421b784878b9192a588edeafe86e407"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -99,7 +163,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"unknown-namespace"}'
 outcome = "rejected"
-request_sha256 = "44321e69d1066389259625b23f5391274e215d5356626408ea3956da72003651"
+request_sha256 = "48a9484a845faf58db73eea119bb9f5aee8da3edb78ff7feafd79cb5252f710a"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -108,7 +172,7 @@ view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "2b52bf25f2617b5dd29fda251b9af8315ea3ca94af1e855de21e8a54ce538647"
+request_sha256 = "236aab7420299204ccbbb7833b79d7a2f30149f5112deb03dcdfd270a6cef4f4"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -117,7 +181,7 @@ view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "dda2d2d1c9220cd8e166eebb268a8a25f736f5021be4b9f98115f9868e1abcbb"
+request_sha256 = "4bbd4ef0b43438f812a0375c57dd6bb0e3875cffc15a09f9e12fbfafc8909a1d"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -126,7 +190,7 @@ view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "602ae209903f802b267e6d73818d42b399a7ed29ae15559448c0c4748d5775ec"
+request_sha256 = "ff1c98b5e6a26502b4e2559285f0431eacb2b926f703c756d9e481b4b61eb5d9"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -145,7 +209,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"abi-method-not-found"}'
 outcome = "rejected"
-request_sha256 = "fe5a05cbffc5947d47a0a8191995e25d0ea1fbc80e255e02c083f2c51b88982e"
+request_sha256 = "90ebb83e4c2617aaa99597eefda73f5fa91bb3f79c35b6c71566fca7664ab8b6"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -154,7 +218,7 @@ view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "f5c8046c589e167ebcead23907ff46e58310dac05c2ac57e2a479b171af78448"
+request_sha256 = "b0ed4e955e29329978e61b3084c067bb7f9aa45a9b6c78dd99ba75c53fd85449"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -163,7 +227,7 @@ view = "transitive-nominal-admission"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "464a666837a44e963e4bc51befcb2cd4f898925bb51dde9604598ad32d8c9afa"
+request_sha256 = "37069b8f52200770d1397955d79bb92671b1bd40cba71f51a9a4438d6d74af7d"
 
 [[compare.verdict]]
 implementation = "pinned-native-transitive-typecheck"
@@ -173,7 +237,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::module_graph::reject","reason":"abi-method-not-found"}'
 outcome = "rejected"
-request_sha256 = "7982bc23a0590ab68b1603ab17133aa112eee0edc41b598c2436c5b3c2e66973"
+request_sha256 = "5cb9484f7155468c9f1994bae1e180b1b6e874c5758d3128affbc4112a48407d"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
@@ -182,5 +246,23 @@ request_sha256 = "7982bc23a0590ab68b1603ab17133aa112eee0edc41b598c2436c5b3c2e669
 implementation = "pinned-native-transitive-typecheck"
 view = "transitive-nominal-admission"
 required = true
-compared = 11
-agreeing = 11
+compared = 16
+agreeing = 16
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "published-constructor-keeps-resolved-signature"
+status = "hit"
+witness = "generated/constructor-named.toml"

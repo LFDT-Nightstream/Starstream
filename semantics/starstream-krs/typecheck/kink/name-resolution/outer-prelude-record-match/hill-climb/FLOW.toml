@@ -1,0 +1,40 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "complete-option"
+file = "fixtures/option-outer-record.star"
+
+[[program]]
+id = "incomplete-option"
+file = "fixtures/option-outer-record-none-missing.star"
+
+[[program]]
+id = "foreign-record"
+file = "fixtures/option-outer-record-foreign.star"
+
+[[program]]
+id = "complete-result"
+file = "fixtures/result-outer-record.star"
+
+[[program]]
+id = "plain-annotated-binding"
+file = "binding/fixtures/option-record-binding-annotated.star"
+
+[[program]]
+id = "annotated-let-else"
+file = "binding/fixtures/option-record-binding-else-annotated.star"
+
+[[projection]]
+name = "outer-prelude-pattern-checking"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["outer-prelude-pattern-checking"]
+
+[[patterns]]
+files = "PATTERNS.toml"

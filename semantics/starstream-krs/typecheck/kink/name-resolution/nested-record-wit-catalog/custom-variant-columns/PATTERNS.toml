@@ -1,0 +1,34 @@
+[[pattern]]
+id = "complete-structural-variant-columns-publish-a-checked-helper"
+programs = ["fixed-custom-variant-in-result", "source-custom-variant-in-result", "structural-named-payload"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("partition", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "missing-structural-enum-tag-leaves-a-residual-row"
+programs = ["fixed-custom-variant-in-result-missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "missing-named-payload-value-leaves-a-residual-row"
+programs = ["structural-named-payload-missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'
+
+[[pattern]]
+id = "complete-root-enum-columns-publish-a-checked-helper"
+programs = ["fixed-custom-enum-root", "source-custom-enum-root"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("inspect", _:List, _:CheckedResult, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "missing-root-enum-member-leaves-a-residual-row"
+programs = ["fixed-custom-enum-root-missing"]
+pattern = '<outcome> "rejected" </outcome> <reason> "non-exhaustive-match" </reason>'

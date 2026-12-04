@@ -1,0 +1,210 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "option-direct-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[43]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e29f65b85534eff578fd3a33ddaaebff93d3aafdb7a80082fa24ad07eadac79b"
+
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "option-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,99,-19,99,-19,99,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0d5bc9283baf2231c1576f53474eefd307201753f793861dbf0c36ac9addb27"
+
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "option-none-literals-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8098c8bc0715f9396e80181cd7cc481d73a7e73f97f38614e2785e1515339615"
+
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "result-direct-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[44]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c403dc4842e4db15e96ed13f1573e914f56911e9a67e809282844da3afdb04dd"
+
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "result-err-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,-17,-17]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b30e10865b40416a434584fa51d09f8a634a51741380fe63dd39be311c35a940"
+
+[[compare.verdict]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+program = "result-ok-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[41,-18,-18]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "742a32fc9c23c4e408bcbd776119a51e4dfd00522719ab60dd4a4c06fc4cc26e"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "option-direct-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[43]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e29f65b85534eff578fd3a33ddaaebff93d3aafdb7a80082fa24ad07eadac79b"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "option-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,99,-19,99,-19,99,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0d5bc9283baf2231c1576f53474eefd307201753f793861dbf0c36ac9addb27"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "option-none-literals-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8098c8bc0715f9396e80181cd7cc481d73a7e73f97f38614e2785e1515339615"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "result-direct-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[44]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c403dc4842e4db15e96ed13f1573e914f56911e9a67e809282844da3afdb04dd"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "result-err-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,-17,-17]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b30e10865b40416a434584fa51d09f8a634a51741380fe63dd39be311c35a940"
+
+[[compare.verdict]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+program = "result-ok-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[41,-18,-18]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "742a32fc9c23c4e408bcbd776119a51e4dfd00522719ab60dd4a4c06fc4cc26e"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "option-direct-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "option-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "option-none-literals-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "result-direct-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "result-err-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+[[compare.check]]
+check = "prelude-tuple-payload-let-else-exits-agree"
+program = "result-ok-guest"
+verdict = "holds"
+classes = [["krs-prelude-tuple-payload-let-else-guest", "pinned-native-prelude-tuple-payload-let-else-guest"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-prelude-tuple-payload-let-else-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+compared = 6
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-prelude-tuple-payload-let-else-guest"
+view = "ordered-prelude-tuple-payload-let-else-events"
+required = false
+compared = 6
+agreeing = 0

@@ -3,17 +3,17 @@
 use crate::host::IsRuntimeCallee;
 use crate::names::IdentifierText;
 use crate::parameters::ParameterTypes;
-use crate::plan::{PlanValue, ValueBindings, ValueScope, WithError,
-    Binding, BindingName, BindingPlace, BoundName, Child, Collect, Pending, Plan, PlanCoercibleValue,
+use crate::plan::{ExpressionOrigin, PlanValue, ValueBindings, ValueScope, WithError,
+    Binding, BindingName, BindingPlace, BoundName, CalleeResultIsKnown, Child, Collect, Pending, Plan, PlanCoercibleValue,
     Qualified,
 };
 use crate::record::{RecordSelection, SelectRecordField, SelectedField};
-use crate::types::{ClassifyMismatch, Equate, Expected, Resolved, Solution, Solved, Substitution, TypeRef};
+use crate::types::{ClassifyMismatch, Equate, Expected, Problem, Resolved, Solution, Solved, Substitution, TypeRef};
 use k::builtin::{Bool, Int, List, Map, kequal, list, map, string};
 use starstream_syntax::{ActualArguments, Arguments, PrimitiveType, SourceExpr, SourceIdentifier};
 use starstream_typed_ast::abi::{AbiMethod, TypedAbiMethod};
 use starstream_typed_ast::aggregate::Payload;
-use starstream_typed_ast::call::{CallTarget, Callee};
+use starstream_typed_ast::call::{CallTarget, Callee, DeclarationId, Origin, SourceOrigin};
 use starstream_typed_ast::token::{TokenAction, TokenOperation};
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
 use starstream_typed_ast::{CheckedResult, ResultType};
@@ -89,7 +89,7 @@ k::equations! {
         Pending::Error("runtime-required");
     #[k::requires(!IsRuntimeCallee(callee))]
     resolved_function: (BoundName::Bound(BindingPlace::Function(callee, parameters), actual, _), args, expected, scope, site) =>
-        Pending::Invoke(callee, PlanCallArguments(args, parameters, scope, site), actual, expected);
+        Pending::Invoke(callee, PlanInvocationArguments(args, parameters, scope, site, callee), actual, expected);
     missing_raise_keyword: (BoundName::Bound(BindingPlace::Effect(_, _), _, _), _, _, _, _) => Pending::Error("raise-required");
     missing_emit_keyword: (BoundName::Bound(BindingPlace::Event(_, _), _, _), _, _, _, _) => Pending::Error("emit-required");
     missing_abi_method: (BoundName::MissingAbiMethod(), _, _, _, _) => Pending::Error("abi-method-not-found");
@@ -131,33 +131,60 @@ pub fn PlanCallArguments(
     scope: k::Term<ValueScope>,
     site: k::Term<Int>,
 ) -> k::Term<List<Plan>> {
+    PrepareArguments(source, parameters, scope, site, ArgumentSite::WithoutTarget())
+}
+
+#[k::function(partial, internal)]
+pub fn PlanInvocationArguments(
+    source: k::Term<Arguments>, parameters: k::Term<List<ValueType>>, scope: k::Term<ValueScope>,
+    site: k::Term<Int>, callee: k::Term<CallTarget>,
+) -> k::Term<List<Plan>> {
+    PrepareArguments(source, parameters, scope, site, ArgumentSite::Target(callee))
+}
+
+k::sorts! { ArgumentContext; }
+
+#[k::constructors(sort = ArgumentContext, result = k::KResult)]
+enum ArgumentSite {
+    #[k::syntax("#argumentWithoutTarget")]
+    WithoutTarget(),
+    #[k::syntax("#argumentForTarget({callee})")]
+    Target { callee: CallTarget },
+}
+
+#[k::function(partial)]
+fn PrepareArguments(
+    source: k::Term<Arguments>, parameters: k::Term<List<ValueType>>, scope: k::Term<ValueScope>,
+    site: k::Term<Int>, target: k::Term<ArgumentContext>,
+) -> k::Term<List<Plan>> {
     if ArgumentCount(source) == list::size(parameters) {
-        PlanMatchedArguments(source, parameters, 0, scope, site)
+        PlanMatchedArguments(source, parameters, 0, scope, site, target)
     } else {
         list::item(Pending::Error("call-argument-count"))
     }
 }
 
-#[k::function(partial, internal)]
-pub fn PlanMatchedArguments(
+#[k::function(partial)]
+fn PlanMatchedArguments(
     source: k::Term<Arguments>,
     parameters: k::Term<List<ValueType>>,
     index: k::Term<Int>,
     scope: k::Term<ValueScope>,
     site: k::Term<Int>,
+    target: k::Term<ArgumentContext>,
 ) -> k::Term<List<Plan>>;
 
 k::equations! {
     for PlanMatchedArguments;
     #[k::requires(index < list::size(parameters))]
-    next_argument: (ActualArguments::More(value, rest), parameters, index, scope, site) =>
-        list::concat(list::item(PlanCoercibleValue(value, Expected::Fixed(list::get(parameters, index)), scope, Child(site, 1))),
-            PlanMatchedArguments(rest, parameters, index + 1, scope, Child(site, 2)));
+    next_argument: (ActualArguments::More(value, rest), parameters, index, scope, site, target) =>
+        list::concat(list::item(PlanArgument(value, list::get(parameters, index), scope, Child(site, 1), target, index + 1)),
+            PlanMatchedArguments(rest, parameters, index + 1, scope, Child(site, 2), target));
     #[k::requires(index + 1 == list::size(parameters))]
-    trailing_argument: (ActualArguments::Trailing(value), parameters, index, scope, site) =>
-        list::item(PlanCoercibleValue(value, Expected::Fixed(list::get(parameters, index)), scope, Child(site, 1)));
+    trailing_argument: (ActualArguments::Trailing(value), parameters, index, scope, site, target) =>
+        list::item(PlanArgument(value, list::get(parameters, index), scope, Child(site, 1), target, index + 1));
     #[k::equation(owise)]
-    incorrect_arity: (_, _, _, _, _) => list::item(Pending::Error("call-argument-count"));
+    incorrect_arity: (_, _, _, _, _, _) => list::item(Pending::Error("call-argument-count"));
 }
 
 #[k::equation]
@@ -168,9 +195,45 @@ fn last_argument(
     index: Int,
     scope: ValueScope,
     site: Int,
-    k::term![PlanMatchedArguments(value, parameters, index, scope, site)]: k::Term<List>,
+    target: ArgumentContext,
+    k::term![PlanMatchedArguments(value, parameters, index, scope, site, target)]: k::Term<List>,
 ) -> k::Term<List> {
-    list::item(PlanCoercibleValue(value, Expected::Fixed(list::get(parameters, index)), scope, Child(site, 1)))
+    list::item(PlanArgument(value, list::get(parameters, index), scope, Child(site, 1), target, index + 1))
+}
+
+#[k::function(partial)]
+fn PlanArgument(
+    value: k::Term<SourceExpr>, ty: k::Term<ValueType>, scope: k::Term<ValueScope>, site: k::Term<Int>,
+    target: k::Term<ArgumentContext>, position: k::Term<Int>,
+) -> k::Term<Plan> {
+    LocateArgument(PlanCoercibleValue(value, Expected::Fixed(ty), scope, site), target, position, ExpressionOrigin(value))
+}
+
+#[k::function(total)]
+fn LocateArgument(
+    value: k::Term<Plan>, target: k::Term<ArgumentContext>, position: k::Term<Int>, origin: k::Term<SourceOrigin>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for LocateArgument;
+    source_argument: (value, ArgumentSite::Target(callee), position, origin @ Origin::Span(_, _, _)) =>
+        Pending::LocatedArgument(value, callee, position, origin);
+    #[k::equation(owise)]
+    unlocated_argument: (value, _, _, _) => value;
+}
+
+#[k::function(total, internal)]
+pub fn AttributeArgumentMismatch(
+    before: k::Term<Solution>, after: k::Term<Solution>, callee: k::Term<CallTarget>,
+    position: k::Term<Int>, origin: k::Term<SourceOrigin>,
+) -> k::Term<Solution>;
+
+k::equations! {
+    for AttributeArgumentMismatch;
+    mismatched_argument: (Solved::Yes(_, _), Solved::Error("type-mismatch", progress), callee, position, origin) =>
+        Solved::Error(Problem::At(Problem::ArgumentMismatch(callee, position), origin), progress);
+    #[k::equation(owise)]
+    other_argument_result: (_, after, _, _, _) => after;
 }
 
 #[k::function(partial, internal)]
@@ -206,11 +269,41 @@ pub fn PlanConstructorCall(
     }
 }
 
-#[k::function(total)]
+#[k::function(partial)]
 fn HasConstructorOwner(
     owner: k::Term<SourceIdentifier>, scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Bool> {
-    map::in_keys(Qualified::Type(IdentifierText(owner)), scope)
+    HasConstructorNamespace(FindBinding(scope, Qualified::Type(IdentifierText(owner))), scope)
+}
+
+#[k::function(total)]
+fn HasConstructorNamespace(binding: k::Term<Binding>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Bool>;
+
+k::equations! {
+    for HasConstructorNamespace;
+    published_utxo_constructor_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Resource(owner)), _), scope) =>
+        map::in_keys(Qualified::ConstructorNamespace(owner), scope);
+    published_token_constructor_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::ConcreteToken(owner)), _), scope) =>
+        map::in_keys(Qualified::ConstructorNamespace(owner), scope);
+    absent_constructor_type: (BoundName::Missing(), _) => false;
+    #[k::equation(owise)]
+    other_constructor_type: (_, _) => true;
+}
+
+#[k::function(partial, internal)]
+pub fn ResourceConstructorNamespace(
+    owner: k::Term<DeclarationId>, scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding> {
+    FindBinding(scope, Qualified::ConstructorNamespace(owner))
+}
+
+#[k::function(partial)]
+fn FindResourceConstructor(namespace: k::Term<Binding>, name: k::Term<SourceIdentifier>) -> k::Term<Binding>;
+
+k::equations! {
+    for FindResourceConstructor;
+    constructor_name: (BoundName::Namespace(constructors), name) => FindBinding(constructors, IdentifierText(name));
+    missing_constructor_namespace: (BoundName::Missing(), _) => BoundName::Missing();
 }
 
 #[k::function(partial, internal)]
@@ -266,9 +359,9 @@ pub fn FindResourceCallable(
 k::equations! {
     for FindResourceCallable;
     concrete_constructor: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Resource(owner)), _), name, scope) =>
-        FindBinding(scope, Qualified::Constructor(owner, IdentifierText(name)));
+        FindResourceConstructor(ResourceConstructorNamespace(owner, scope), name);
     token_mint: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::ConcreteToken(owner)), _), name, scope) =>
-        FindBinding(scope, Qualified::Constructor(owner, IdentifierText(name)));
+        FindResourceConstructor(ResourceConstructorNamespace(owner, scope), name);
     missing_constructor_type: (BoundName::Missing(), _, _) => BoundName::Missing();
 }
 
@@ -392,23 +485,35 @@ pub fn ResolveDeferredMethod(plan: k::Term<Plan>, types: k::Term<Substitution>) 
 k::equations! {
     for ResolveDeferredMethod;
     resolve_on_receiver_type: (Pending::DeferredMethod(receiver, ty, name, scope, args, expected), types) =>
-        ResolveReceiverMethod(Resolved(ty, types), receiver, name, scope, args, expected);
+        ResolveReceiverMethod(Resolved(ty, types), receiver, name, scope, args, expected, types);
 }
 
 #[k::function(partial)]
 fn ResolveReceiverMethod(
     ty: k::Term<ValueType>, receiver: k::Term<Plan>, name: k::Term<string::String>,
     scope: k::Term<Map<BindingName, Binding>>, args: k::Term<List<MethodArgument>>, expected: k::Term<TypeRef>,
+    types: k::Term<Substitution>,
 ) -> k::Term<Plan>;
 
 k::equations! {
     for ResolveReceiverMethod;
-    open_receiver_type: (AggregateType::Variable(_), _, _, _, _, _) => Pending::Unsupported();
-    record_callee: (ty @ AggregateType::Record(_), _, name, _, _, _) =>
+    open_receiver_type: (AggregateType::Variable(_), receiver, _, _, _, _, types) =>
+        ClassifyOpenReceiver(CalleeResultIsKnown(receiver, types));
+    record_callee: (ty @ AggregateType::Record(_), _, name, _, _, _, _) =>
         RejectRecordFieldCall(SelectRecordField(Expected::Fixed(ty), name));
     #[k::equation(owise)]
-    select_receiver_member: (ty, receiver, name, scope, args, expected) =>
+    select_receiver_member: (ty, receiver, name, scope, args, expected, _) =>
         BindPreparedMethod(FindMethodOnType(ty, name, scope), receiver, args, expected);
+}
+
+#[k::function(total)]
+fn ClassifyOpenReceiver(known: k::Term<Bool>) -> k::Term<Plan>;
+
+k::equations! {
+    for ClassifyOpenReceiver;
+    // A checked result can still have an open type, as with a trap.
+    known_nonmember_receiver: (true) => Pending::Error("field-access-requires-record");
+    unresolved_receiver: (false) => Pending::Unsupported();
 }
 
 #[k::function(partial)]

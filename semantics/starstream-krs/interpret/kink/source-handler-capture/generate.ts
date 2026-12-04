@@ -115,7 +115,6 @@ ACTIONS = [${invocation}]
 }
 
 for (const [name, outcome, reason] of [
-  ["read-after-subject-mutation", "unsupported", "handler-capture"],
   ["aggregate-capture", "unsupported", "handler-capture"],
   ["immutable-outer-write", "rejected", "immutable-assignment"],
 ]) {

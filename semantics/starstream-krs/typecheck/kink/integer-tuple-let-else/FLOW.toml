@@ -1,0 +1,55 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "integer-tuple-let-else"
+file = "fixtures/integer-tuple-let-else.star"
+
+[[program]]
+id = "integer-tuple-radix"
+file = "fixtures/integer-tuple-radix.star"
+
+[[program]]
+id = "integer-tuple-narrow-width"
+file = "fixtures/integer-tuple-narrow-width.star"
+
+[[program]]
+id = "integer-tuple-wrong-type"
+text = "script fn select(flag: i64) -> i64 { let (7, value) = (flag == 7, 42) else { return 0; }; value }\n"
+
+[[program]]
+id = "integer-tuple-out-of-range"
+text = "script fn select(flag: i64) -> i64 { let small: u8 = 7; let (256, value) = (small, flag) else { return 0; }; value }\n"
+
+[[program]]
+id = "integer-tuple-fallback-first"
+text = "script fn select(flag: i64) -> i64 { let (7, value) = (flag == 7, 42) else {}; value }\n"
+
+[[program]]
+id = "integer-tuple-plain-refutable"
+text = "script fn select(flag: i64) -> i64 { let (7, value) = (flag, 42); value }\n"
+
+[[program]]
+id = "tuple-independent-integer-boolean"
+file = "fixtures/tuple-independent-integer-boolean.star"
+
+[[projection]]
+name = "integer-tuple-let-else-diagnostic"
+kind = "accepts"
+
+[[implementation]]
+name = "native-frozen-integer-tuple-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "integer-tuple-let-else-diagnostic", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "integer-tuple-let-else-artifact"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["integer-tuple-let-else-artifact"]

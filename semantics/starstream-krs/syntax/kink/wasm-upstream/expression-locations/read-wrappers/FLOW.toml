@@ -1,0 +1,93 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "inputs/effect_outer_handler.star" }
+
+[[program]]
+id = "inputs/if_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_abi.star" }, entry_path = "inputs/if_abi.star" }
+
+[[program]]
+id = "inputs/match_expression.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/match_expression.star" }, entry_path = "inputs/match_expression.star" }
+
+[[program]]
+id = "inputs/multiple_functions.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/multiple_functions.star" }, entry_path = "inputs/multiple_functions.star" }
+
+[[program]]
+id = "inputs/option_result.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/option_result.star" }, entry_path = "inputs/option_result.star" }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", needs_sha256lib = true }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "inputs/score.star" }
+
+[[program]]
+id = "inputs/struct_param.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/struct_param.star" }, entry_path = "inputs/struct_param.star" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "inputs/token_attach.star" }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "inputs/token_mint_burn.star" }
+
+[[program]]
+id = "inputs/tuple.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/tuple.star" }, entry_path = "inputs/tuple.star" }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "inputs/utxo_public.star" }
+
+[[projection]]
+name = "adjacent-bare-read-ranges"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-frozen-main-adjacent-bare-read-ranges"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "adjacent-bare-read-ranges", required = false }]
+
+[[implementation]]
+name = "krs-adjacent-bare-read-ranges"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "adjacent-bare-read-ranges", required = false }]
+
+[[check]]
+name = "target-adjacent-bare-read-range-agreement"
+projection = "adjacent-bare-read-ranges"
+subjects = ["native-frozen-main-adjacent-bare-read-ranges", "krs-adjacent-bare-read-ranges"]
+required = true

@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "two-discarded-initializers"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-wildcard.star" }, entry_path = "ordinary-wildcard.star", fixture_arguments = [0] }
+
+[[program]]
+id = "underscore-prefixed-name"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-wildcard.star" }, entry_path = "ordinary-wildcard.star", fixture_arguments = [4] }
+
+[[projection]]
+name = "ordinary-wildcard-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordinary-wildcard-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-wildcard-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-ordinary-wildcard-core"
+command = ["bun", "../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordinary-wildcard-result", required = false }]
+
+[[check]]
+name = "ordinary-wildcard-results-agree"
+projection = "ordinary-wildcard-result"
+subjects = ["krs-ordinary-wildcard-guest", "pinned-native-ordinary-wildcard-core"]

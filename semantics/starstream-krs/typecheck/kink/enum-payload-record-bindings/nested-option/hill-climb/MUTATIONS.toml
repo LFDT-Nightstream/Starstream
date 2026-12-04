@@ -1,0 +1,19 @@
+[[mutation]]
+id = "projected-record-drops-nested-variant-tests"
+misunderstanding = "A projected record binding can ignore the variant tests in its fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--project_complete_record_fields"
+find = "# patternBound ( Scope:Scope , Prefix:PatternSteps ) , true"
+replace = "# patternBound ( Scope:Scope , Prefix:PatternSteps ) , false"
+
+[[mutation]]
+id = "tested-projected-binding-cannot-cover-a-total-domain"
+misunderstanding = "A plain binding with tests can never cover its whole subject domain."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--projected_record_domain"
+find = "requireIrrefutableVariant ( _:ProductTests ,"
+replace = "requireIrrefutableVariant ( # noProductTests ,"

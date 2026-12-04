@@ -1,0 +1,53 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "enum-record-yield-return"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/enum-record-yield-return.star" }, entry_path = "enum-record-yield-return.star" }
+
+[[program]]
+id = "record-two-yields-return"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-two-yields-return.star" }, entry_path = "record-two-yields-return.star" }
+
+[[program]]
+id = "record-yield-fallthrough"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-yield-fallthrough.star" }, entry_path = "record-yield-fallthrough.star" }
+
+[[program]]
+id = "scalar-yield-only"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-yield-only.star" }, entry_path = "scalar-yield-only.star" }
+
+[[program]]
+id = "scalar-yield-return"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/scalar-yield-return.star" }, entry_path = "scalar-yield-return.star" }
+
+[[projection]]
+name = "constructor-fallback-yield-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-constructor-fallback-yield-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "constructor-fallback-yield-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-constructor-fallback-yield-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "constructor-fallback-yield-diagnostics", required = false }]
+
+[[check]]
+name = "constructor-fallback-yield-diagnostics-agree"
+projection = "constructor-fallback-yield-diagnostics"
+subjects = ["krs-constructor-fallback-yield-checker", "pinned-native-constructor-fallback-yield-checker"]

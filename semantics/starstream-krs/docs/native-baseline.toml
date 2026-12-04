@@ -12,6 +12,7 @@ preparation = [
   "Set only the temporary Cargo.toml workspace member list to the packages below. Keep their manifests, feature defaults, test sources, and fixtures from the archive.",
   "Seed the temporary workspace with Cargo.lock from the pinned archive and let Cargo prune its unused packages. Check that each retained package name, version, source and checksum occurs in the pinned root lock.",
   "When using an external CARGO_TARGET_DIR, point the temporary workspace target directory at it. The upstream hash fixture resolves its Wasm input under the workspace target path.",
+  "When a target directory is reused across revisions, refresh the modification times of archived native Rust sources before building. This prevents Cargo from reusing a workspace artifact that predates the archive's contents while preserving the source bytes.",
 ]
 members = [
   "starstream-compiler",
@@ -144,11 +145,17 @@ check = "checked-guest-boundary-agrees-with-runtime"
 passed = 11
 observations = ["The checked artifact retains Option, Result and Variant separately, including payload and handle classification.", "The native compiler panics when lowering the four tested compound returns after accepting their types. The two same-type returns fail in the same way as the corresponding cross-type returns."]
 
+[main_merge]
+starstream = "35efe1f2480b65723788d59cb81ef25ea42ce0a1"
+merge = "f1b0c133a3bd534b77e1a4e53966fa3eeeab67a3"
+state = "working"
+focus = "The branch includes the generic Wasm and Starstream component extension packages under semantics/. Main updated their paths and configuration for the move. The parity comparison still uses the pinned native revision. Fresh integrated Wasm comparisons are pending."
+
 [wasm_upstream_preview]
 starstream = "991b8b7199a6e83c7b183671032b0e50dcda2a02"
 previous = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
-state = "working"
-focus = "Upstream main separates generic Wasm execution from Starstream component extensions. In an isolated preview, five saved Core cases reproduced their results and the new component implements fixture returned 15 and 42. This revision has yet to be incorporated into the branch."
+state = "verified"
+focus = "In an isolated preview of the Wasm split, five saved Core cases reproduced their results and the new component implements fixture returned 15 and 42. This preview revision is an ancestor of the merged main."
 core_results = ["add ordinary returns i64 42", "add positive overflow traps", "add negative overflow traps", "if_expression returns i64 2", "if_elseif_else completes with Unit"]
 reference_definition = "wasm-krs:main"
 extension_definition = "starstream-wasm-extensions-krs:main"
@@ -187,12 +194,80 @@ ignored = 0
 results_match_baseline_selectors = true
 normalized_selector_sha256 = "04da1b3143c36132db3e9dfbd5b651fe6ccbad37e83566d12b22b73e71a02e72"
 normalization = "SHA-256 of compact JSON with suites sorted by id and keys id, passed, failed and ignored, with each selector list sorted."
+regenerate = "Pass the compiler/interpreter and Wasm/runtime logs to bun native-census.ts with --revision set to this receipt's Starstream commit. The generator reads snapshot sources and contents from that commit."
 reproduction = "Apply core_workspace.preparation to this target archive and run exactly these commands. This receipt covers the compiler, interpreter, Wasm snapshot and runtime suites."
 commands = [
   ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"],
   ["cargo", "build", "--offline", "--locked", "--jobs", "2", "--color", "never", "--release", "--target", "wasm32-unknown-unknown", "-p", "sha256lib"],
   ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "-p", "starstream-runtime", "--tests"],
 ]
+
+[completion_target_bitwise]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+profile = "test"
+environment = { INSTA_UPDATE = "no" }
+retained_locked_packages = 280
+new_or_changed_locked_packages = 0
+passed = 8
+failed = 0
+ignored = 0
+scope = "The seven new Wasm bitwise integration selectors and the new native interpreter unit selector."
+reproduction = "Use core_workspace.preparation with the completion target archive. The scoped commands retain the package identities from the archived lock."
+commands = [
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-to-wasm", "--test", "bitwise"],
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-interpreter", "--lib", "eval_bitwise"],
+]
+
+[[completion_target_bitwise.suite]]
+id = "starstream-interpreter/lib"
+passed = ["eval_bitwise"]
+
+[[completion_target_bitwise.suite]]
+id = "starstream-to-wasm/bitwise"
+passed = [
+  "test_bitwise_precedence_and_comparison",
+  "test_bitwise_rejects_bool_and_mixed_widths",
+  "test_discarded_checked_shift_still_traps",
+  "test_i64_shifts_checked_and_wrapping",
+  "test_nested_generic_still_parses_alongside_shr",
+  "test_sub32_and_32bit_widths_checked_and_wrapping",
+  "test_u64_logical_right_shift_and_bounds",
+]
+
+[completion_target_runtime_token]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+profile = "test"
+environment = { INSTA_UPDATE = "no" }
+passed = 5
+failed = 0
+ignored = 0
+scope = "Native runtime token attachment, movement, loading, mint and burn harnesses. The runtime library harness reported zero tests."
+command = ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-runtime", "--lib", "--test", "token_attach", "--test", "token_mint_burn"]
+
+[[completion_target_runtime_token.suite]]
+id = "starstream-runtime/lib"
+passed = []
+
+[[completion_target_runtime_token.suite]]
+id = "starstream-runtime/token_attach"
+passed = ["attach_minted_token", "move_token"]
+
+[[completion_target_runtime_token.suite]]
+id = "starstream-runtime/token_mint_burn"
+passed = ["call_token_mint", "load", "my_mint"]
+
+[target_core.census_reconciliation]
+historical = "80e891c0d21f80b9ed3238650313df4a4cfa03c6"
+verified_target_archive_blobs = 527
+original_wasm_fixture_rows = 48
+original_wasm_embedded_entries = 20
+compiler_interpreter_log_sha256 = "185ab64b07f8ecee0648bc499342fc00b6d74ec9c88b514db52a6988f467a9f5"
+wasm_runtime_log_sha256 = "e90613646b75a77c2b695bcbe571c862468d066b926209d988eb46e2f3dbb32a"
+sha256lib_log_sha256 = "a179b4883035a58fe48d7ca3a0c93e5a15a5c05b94aaa224f827f35c20cc0ee4"
+archive_lock_sha256 = "5c2b78bf76b282106ce203ad46f66007ed45cb3e93ee0322d6511dd7f1c3c922"
+reduced_lock_sha256 = "44c026095901c74d8c99e584d766f6ea2feb5f8abb2dc263cd07f2befe6d2ac3"
+source_assertions = "The core target receipt reports the same exact selectors and status classes as the historical census. The original Wasm fixture tree, snapshot bytes, wrapper and embedded entries are unchanged. Five runtime selector bodies have only removed rest patterns in test-context destructuring. Target execution supplies their pass receipts against the changed shared runtime."
+scope = "Promote only the saved native core results at the target. Historical supplemental harnesses and boundary passes retain their original revision. KRS comparisons remain scoped to their exact locked observations."
 
 [target_core.checker_snapshots]
 corpus = "typecheck/kink/upstream/native-snapshots"
@@ -219,4 +294,65 @@ added_rust_selectors = 7
 removed_rust_selectors = 0
 added_quint_token_selectors = 10
 assertion_evidence = "kink-upstream-migration.toml"
-proof_disposition = "The existing release plan contains eight exact selectors and remains inactive. Other changed release assertions remain pending separately."
+proof_disposition = "The release plan contains twenty exact selectors and remains inactive. It covers the fourteen pending target rows and six historical circuit assertions. Source and native test registration do not provide executed release receipts."
+
+[completion_target_snapshot_wrappers]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+pinned_lock_sha256 = "c8a3634c4cd03a9a3c85d37c41540d147253fd77a6216a99701e43e843473f70"
+workspace_lock_sha256 = "44c026095901c74d8c99e584d766f6ea2feb5f8abb2dc263cd07f2befe6d2ac3"
+wrapper_sha256 = "293023edf97b8d957001d3f455cd730e70b31fbbdc44dd203fdae0fe34e60e7d"
+sha256lib_wasm_sha256 = "f008d04cb87b772888c59704e2a64449504f19974fcba1da8af3ee42a7647468"
+log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+verified_source_entries = 530
+retained_packages = 280
+environment = { CARGO_NET_OFFLINE = "true", INSTA_UPDATE = "no", CARGO_PROFILE_DEV_DEBUG = "0", CARGO_INCREMENTAL = "0" }
+command = ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-to-wasm", "--test", "snapshots", "--", "--test-threads=1"]
+suite = "starstream-to-wasm/snapshots"
+passed = ["inputs", "multifile"]
+failed = []
+scope = "The native wrapper ran against the original fixture tree and snapshots with updates disabled. Independent KRS location and interface observations have their own receipts."
+
+[completion_target_runtime_score]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+workspace_lock_sha256 = "44c026095901c74d8c99e584d766f6ea2feb5f8abb2dc263cd07f2befe6d2ac3"
+log_sha256 = "ce91cabe7e704145c39989c34b69b08ffb7ecc42a82c7307696dbca1185ca241"
+environment = { CARGO_NET_OFFLINE = "true", CARGO_PROFILE_DEV_DEBUG = "0", CARGO_INCREMENTAL = "0" }
+command = ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "-p", "starstream-runtime", "--test", "score"]
+suite = "starstream-runtime/score"
+passed = ["load", "example"]
+failed = []
+
+[completion_target_core]
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+census = "native-test-completion-census.toml"
+pinned_lock_sha256 = "c8a3634c4cd03a9a3c85d37c41540d147253fd77a6216a99701e43e843473f70"
+workspace_lock_sha256 = "44c026095901c74d8c99e584d766f6ea2feb5f8abb2dc263cd07f2befe6d2ac3"
+static_log_sha256 = "2d7f9fdaf383bcd5ed378c22a6e7637fb18a28a760b6914b815b17f23aed99de"
+runtime_log_sha256 = "ac45d1e8030ce94670ce9e4c87142e6eb02d094fa16389f6bf7dec69a11d441d"
+remaining_wasm_log_sha256 = "ad75ad75a6c2a40580de73f7d27caca9367949ac4294852399ec2c5bdc0174c0"
+normalized_selector_sha256 = "8c862a364431defeee6569a8fa0c4c7dde5d022c715daf693f45e39884177ce6"
+suites = 13
+suite_ids = [
+  "starstream-compiler/lib",
+  "starstream-interpreter/lib",
+  "starstream-runtime/lib",
+  "starstream-runtime/score",
+  "starstream-runtime/token_attach",
+  "starstream-runtime/token_mint_burn",
+  "starstream-to-wasm/bitwise",
+  "starstream-to-wasm/let_patterns",
+  "starstream-to-wasm/lib",
+  "starstream-to-wasm/multifile",
+  "starstream-to-wasm/overflow",
+  "starstream-to-wasm/return_paths",
+  "starstream-to-wasm/snapshots",
+]
+passed = 444
+failed = 0
+ignored = 0
+commands = [
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "--no-fail-fast", "-p", "starstream-compiler", "-p", "starstream-interpreter", "--lib"],
+  ["cargo", "test", "--offline", "--locked", "--jobs", "2", "--color", "never", "--no-fail-fast", "-p", "starstream-to-wasm", "--lib", "--test", "let_patterns", "--test", "multifile", "--test", "overflow", "--test", "return_paths"],
+]
+runtime_log_order = ["bitwise.log", "runtime-delta-retry.log", "runtime-score.log", "snapshot-wrappers.log", "remaining-wasm-core.log"]
+scope = "The original core-only census and the nine added native selectors. Supplemental ledger and proving runs retain their previous evidence pins."

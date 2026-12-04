@@ -1,0 +1,484 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4898c0c2c024fce83d2c68db93cb189791b2e92e3aefe54e5c7713d451c5bed9"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4898c0c2c024fce83d2c68db93cb189791b2e92e3aefe54e5c7713d451c5bed9"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-call-empty"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf2bd7c4f7932024b3890f5bb729d000eefa00c1621907f413f0fcc0cbb5e28d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-call-empty"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf2bd7c4f7932024b3890f5bb729d000eefa00c1621907f413f0fcc0cbb5e28d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-call-arguments"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3f23ea2e366ce1f5c8a5ece42d2f928176e1065774dea2105181764ef97204c"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-call-arguments"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3f23ea2e366ce1f5c8a5ece42d2f928176e1065774dea2105181764ef97204c"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-method"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "67a452c9c5d0ec21139bb5ef0571d91bb65ea5518e85fe964f96c78205b00502"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-method"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "67a452c9c5d0ec21139bb5ef0571d91bb65ea5518e85fe964f96c78205b00502"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-chain"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a6179527a502af0748eba967e826b74b5f942ac947465a8eede2d48b69ee043"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-chain"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a6179527a502af0748eba967e826b74b5f942ac947465a8eede2d48b69ee043"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-disclosure-field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47bef3aabc354e62119c2f724400df7979f30ebc78cea685b7d2ae6988776dd6"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-disclosure-field"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "47bef3aabc354e62119c2f724400df7979f30ebc78cea685b7d2ae6988776dd6"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-disclosure-call"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1b8c7db2c435daa8152074b76e2dd5a1a3c29c6eae12619412e989adcb45f40"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-disclosure-call"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1b8c7db2c435daa8152074b76e2dd5a1a3c29c6eae12619412e989adcb45f40"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-field-disclosure"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34a438eb3725f87349cf73dd85409f0957825120333860d607eed22df8bcdde0"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "grouped-field-disclosure"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34a438eb3725f87349cf73dd85409f0957825120333860d607eed22df8bcdde0"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-operand-field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "21550f04bbc5e05e0193bd69210323d5badd2145b70a0ba4b2c232b9400e005f"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-operand-field"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "21550f04bbc5e05e0193bd69210323d5badd2145b70a0ba4b2c232b9400e005f"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-under-negation"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb39941d7fe7e081627c69e3bb2c67d73b76e9371f9f68f3bde5ed9ab03e8366"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-under-negation"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cb39941d7fe7e081627c69e3bb2c67d73b76e9371f9f68f3bde5ed9ab03e8366"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-before-add"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2088038e94d451fc0ec0a6a13b474335e2a404dbc4bdd1328efd7583454a93b"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-field-before-add"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2088038e94d451fc0ec0a6a13b474335e2a404dbc4bdd1328efd7583454a93b"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "binary-disclosure-operand"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "878f8d0491d006c34b310fb678e21ffcb4312625b75916848c8edef87eb46ffb"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "binary-disclosure-operand"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "878f8d0491d006c34b310fb678e21ffcb4312625b75916848c8edef87eb46ffb"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-before-add"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ededf6c6ee6836bb050dd4e5cdc06e2645aad086ae76d913616fcaf0aaf1931"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-before-add"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7ededf6c6ee6836bb050dd4e5cdc06e2645aad086ae76d913616fcaf0aaf1931"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "bool-disclosure-under-not"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "df94566fbaf9f713481467dba86c7c6bd00615b439a610c3d7424e615674954c"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "bool-disclosure-under-not"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "df94566fbaf9f713481467dba86c7c6bd00615b439a610c3d7424e615674954c"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "nested-disclosure"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5dc0a952fbdc60ea571498e3368373ad45ffa79857140f9e41f7ab2b477cb79b"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "nested-disclosure"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5dc0a952fbdc60ea571498e3368373ad45ffa79857140f9e41f7ab2b477cb79b"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-conditional-operand"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e396371f34e72599af285247fde597b56ac4b750fc148cbac03c43fd0127fc13"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "disclosure-conditional-operand"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e396371f34e72599af285247fde597b56ac4b750fc148cbac03c43fd0127fc13"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "conditional-disclosure-arm"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e06a7f0f2af0d3d2a4697e3d7d27fd6abf9cf5ac0b624e6bb2510edeb809d2d2"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "conditional-disclosure-arm"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e06a7f0f2af0d3d2a4697e3d7d27fd6abf9cf5ac0b624e6bb2510edeb809d2d2"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "conditional-field-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "264076c49f9d32b71a64db8c32669392413bf40d243f6dfecd68eed844db322d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "conditional-field-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "264076c49f9d32b71a64db8c32669392413bf40d243f6dfecd68eed844db322d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "direct-field-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c8e9ac135ec9e10f8f51b35c05847cce8390135053fe27601a000ceffcff1bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "direct-field-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6c8e9ac135ec9e10f8f51b35c05847cce8390135053fe27601a000ceffcff1bf"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "effect-postfix-neighbor"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3ec60212476ae927ac6918057d7f3bab5adc14a3d65402317303c7c45e46b84d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "effect-postfix-neighbor"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3ec60212476ae927ac6918057d7f3bab5adc14a3d65402317303c7c45e46b84d"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-missing-disclosure-close"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9c3a98744e6adfe1e01159deefa1a9bb5645fddb3464f25528959b7421fc61db"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-missing-disclosure-close"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9c3a98744e6adfe1e01159deefa1a9bb5645fddb3464f25528959b7421fc61db"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-missing-field"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "64797d097e0a0257634cb5e489f66c1b5253e84306a8118c23de93a41fa39d91"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-missing-field"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "64797d097e0a0257634cb5e489f66c1b5253e84306a8118c23de93a41fa39d91"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-duplicate-call-separator"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7790d1c8e2e4990ff24d08eb61f8faf1a7732bef546d74c3bf08305b816226e3"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-duplicate-call-separator"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7790d1c8e2e4990ff24d08eb61f8faf1a7732bef546d74c3bf08305b816226e3"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-empty-disclosure"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6dfca065a7bcbb96b51e8d215530a3de3675eae723e0f486c1901e8851ae5be1"
+
+[[compare.verdict]]
+implementation = "frozen-native-disclosure-postfix-parser"
+program = "invalid-empty-disclosure"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6dfca065a7bcbb96b51e8d215530a3de3675eae723e0f486c1901e8851ae5be1"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-disclosure-postfix-parser"
+view = "acceptance"
+required = true
+compared = 24
+agreeing = 24
+
+[[compare.view]]
+implementation = "frozen-native-disclosure-postfix-parser"
+view = "ast"
+required = true
+compared = 20
+agreeing = 20

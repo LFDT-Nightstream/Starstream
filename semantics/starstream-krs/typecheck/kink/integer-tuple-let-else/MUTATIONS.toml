@@ -1,0 +1,29 @@
+[[mutation]]
+id = "skip-integer-literal-range"
+misunderstanding = "An integer pattern needs no range check after the field type is resolved."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--checked_pattern_literal"
+find = "follow ( validate ( Literal:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) )"
+replace = "validate ( Rest:Plan , Types:Substitution )"
+
+[[mutation]]
+id = "drop-product-test-tail"
+misunderstanding = "Only the first refutable field of a product needs a runtime test."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--remaining_field_tests"
+find = "typedProductTests ( Rest:ProductTests , Types:Substitution , Locals:BodySlots )"
+replace = "# typedBoolean ( true )"
+
+[[mutation]]
+id = "check-tuple-pattern-before-fallback"
+misunderstanding = "The success pattern's diagnostics can take precedence over an invalid fallback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--product_let_else_types"
+find = "collect ( Success:Plan , checkFallback ( Fallback:Plan , Solution:Solution ) )"
+replace = "checkFallback ( Fallback:Plan , collect ( Success:Plan , Solution:Solution ) )"

@@ -1,0 +1,52 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = "../../../.."
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[program]]
+id = "boolean-and"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-1.star"
+
+[[program]]
+id = "mixed-left-shift"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-4.star"
+
+[[program]]
+id = "mixed-right-shift"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-5.star"
+
+[[program]]
+id = "precedence"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_precedence_and_comparison.star"
+
+[[program]]
+id = "signed-shifts"
+file = "syntax/kink/bitwise-upstream/fixtures/test_i64_shifts_checked_and_wrapping.star"
+
+[[program]]
+id = "unsigned-shifts"
+file = "syntax/kink/bitwise-upstream/fixtures/test_u64_logical_right_shift_and_bounds.star"
+
+[[program]]
+id = "boolean-or"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-2.star"
+
+[[program]]
+id = "boolean-xor"
+file = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-3.star"
+
+[[program]]
+id = "discarded-shift"
+file = "syntax/kink/bitwise-upstream/fixtures/test_discarded_checked_shift_still_traps.star"
+
+[[projection]]
+name = "checked-bitwise-artifact"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["checked-bitwise-artifact"]

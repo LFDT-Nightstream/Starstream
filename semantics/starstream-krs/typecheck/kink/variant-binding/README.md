@@ -15,7 +15,9 @@ The native comparison checks diagnostic families. Rendered messages and missing-
 A literal or nested payload needs structural exhaustiveness and remains outside the positional identifier/wildcard binder.
 For example, the native compiler reports E0057 for `let Only::Value(true) = wrapped;` on `enum Only { Value(bool) }`.
 The ordinary record-pattern checker is a separate dependency.
-An invalid scrutinee combined with duplicate payload names still exposes the variant binder's diagnostic ordering gap. Native reports E0025 before looking at the repeated name. KRS currently reports `duplicate-local` for that combination.
+An invalid scrutinee combined with duplicate payload names reports E0025 before checking the repeated name.
+With a valid scrutinee type, the binder reports E0002 for the duplicate.
+Both rules agree with the frozen checker across the new positional controls, and all 11 original cases in this leaf replayed locked. [Positional diagnostic order](positional-payload-order/README.md)
 
 Run from `semantics/starstream-krs` with the native oracle built and `KRS` set.
 

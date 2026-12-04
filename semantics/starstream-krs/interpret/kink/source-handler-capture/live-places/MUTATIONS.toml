@@ -1,0 +1,9 @@
+[[mutation]]
+id = "captured-write-leaves-owner-value-unchanged"
+misunderstanding = "Writing through a capture never updates the shared lexical place."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--place--update_live_place"
+find = "Places:Map [ Id:Int <- Value:RuntimeValue ]"
+replace = "Places:Map"

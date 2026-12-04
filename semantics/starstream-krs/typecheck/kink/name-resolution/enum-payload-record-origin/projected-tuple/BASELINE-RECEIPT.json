@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "nativeModuleCheckerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "recordCoverageSourceSha256": "22a85acd69be3a4cfa8a4d8a9ffefca96d255c9cc0cd33adf75278be06de06f3",
+  "evidence": "Pinned native module checks and standalone KRS rule traces on identical source bytes.",
+  "cases": [
+    {
+      "id": "projected-tuple-option",
+      "file": "fixtures/projected-tuple-option.star",
+      "sourceSha256": "1bf1210e6e7152bd938d8b6495a29e3676e828b4b18429fb1835bf965941bf01",
+      "nativeDiagnostics": [],
+      "krsEnd": {
+        "class": "none",
+        "halt": "stuck",
+        "exit": 1,
+        "checkedGraphPublished": false
+      },
+      "applied": [
+        "unrepresentable_enum_row"
+      ],
+      "traceSha256": "cec18a7e41c8148fb202a3b825b2d0b3cdf44c6b0c7da442f1ec6086aabdfc25"
+    },
+    {
+      "id": "projected-tuple-record",
+      "file": "fixtures/projected-tuple-record.star",
+      "sourceSha256": "2911ad14d1dd94555d3f8f001a4160ed089b81fffb6553613f660c3cdfe010b0",
+      "nativeDiagnostics": [],
+      "krsEnd": {
+        "class": "none",
+        "halt": "stuck",
+        "exit": 1,
+        "checkedGraphPublished": false
+      },
+      "applied": [
+        "unrepresentable_enum_row"
+      ],
+      "traceSha256": "3868bbf9f8ad87668d73bab915ce6ed9d690f6a6031aac34749e460106c29c4c"
+    }
+  ]
+}

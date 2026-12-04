@@ -1,0 +1,16 @@
+{
+  "cells": {
+    "ast": {
+      "ImportNamespace": {
+        "namespace": {
+          "$token": {
+            "sort": "Id",
+            "text": "helper"
+          }
+        },
+        "path": "./first\nsecond.star"
+      }
+    }
+  },
+  "end": "final"
+}

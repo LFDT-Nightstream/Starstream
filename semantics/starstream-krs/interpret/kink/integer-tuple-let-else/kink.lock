@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "integer-tuple-let-else/7"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0ce82a0f50cfdc476dc26b516d043d8651bf1112cb0e59ebe05e280ddb96406b\",\"arguments\":[7],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0229811d198fb695da6789c16479dcb6a2aacbd3a734d71cae7434e010926e4b"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "integer-tuple-let-else/6"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0ce82a0f50cfdc476dc26b516d043d8651bf1112cb0e59ebe05e280ddb96406b\",\"arguments\":[6],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6c5cfd4aee7604a0e925a6de1bad8fc8f26ee30225633ff8a86f2c2678d6a8f"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "integer-tuple-radix/7"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"524aeb6bd3d2877378a9bd09cf1d4a325200bc83075d34836ee9dd975db18e55\",\"arguments\":[7],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "79773d9f9f05a83bba1b99e6ec1f1e62d08cc82f0de4e9416d6035ee88608ab0"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "integer-tuple-radix/6"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"524aeb6bd3d2877378a9bd09cf1d4a325200bc83075d34836ee9dd975db18e55\",\"arguments\":[6],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b01ed6f0328a715c042d75292a57d8baec7e7368856e5e105d39cd2307cfd9b4"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "integer-tuple-narrow-width/42"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"23b8798f4558e066daa3a5182e6ce1330c69b4d0b789ad0a556ade3186cc8635\",\"arguments\":[42],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8074323ae3a0beea1b06c679d6cb39fe613dbca1852999ed35b8ba86c276545b"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "tuple-independent-integer-boolean/7-1"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[7,1],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "15f1a7a13f6912dcebe54bd0af425dfa93514c6da0fb352229f9a345aee554d6"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "tuple-independent-integer-boolean/7-0"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[7,0],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "73caaec079ed3f388a1037e13fc509289d7a442f7ed381dcdc0048aed10b846e"
+
+[[compare.verdict]]
+implementation = "krs-integer-tuple-guest"
+program = "tuple-independent-integer-boolean/6-1"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[6,1],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "344b4f735fe72ca8611f9a7fabfa88f634510e2674b79ad06829eba047898d64"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "integer-tuple-let-else/7"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0ce82a0f50cfdc476dc26b516d043d8651bf1112cb0e59ebe05e280ddb96406b\",\"arguments\":[7],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0229811d198fb695da6789c16479dcb6a2aacbd3a734d71cae7434e010926e4b"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "integer-tuple-let-else/6"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"0ce82a0f50cfdc476dc26b516d043d8651bf1112cb0e59ebe05e280ddb96406b\",\"arguments\":[6],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f6c5cfd4aee7604a0e925a6de1bad8fc8f26ee30225633ff8a86f2c2678d6a8f"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "integer-tuple-radix/7"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"524aeb6bd3d2877378a9bd09cf1d4a325200bc83075d34836ee9dd975db18e55\",\"arguments\":[7],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "79773d9f9f05a83bba1b99e6ec1f1e62d08cc82f0de4e9416d6035ee88608ab0"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "integer-tuple-radix/6"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"524aeb6bd3d2877378a9bd09cf1d4a325200bc83075d34836ee9dd975db18e55\",\"arguments\":[6],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b01ed6f0328a715c042d75292a57d8baec7e7368856e5e105d39cd2307cfd9b4"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "integer-tuple-narrow-width/42"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"23b8798f4558e066daa3a5182e6ce1330c69b4d0b789ad0a556ade3186cc8635\",\"arguments\":[42],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8074323ae3a0beea1b06c679d6cb39fe613dbca1852999ed35b8ba86c276545b"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "tuple-independent-integer-boolean/7-1"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[7,1],\"result\":42}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "15f1a7a13f6912dcebe54bd0af425dfa93514c6da0fb352229f9a345aee554d6"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "tuple-independent-integer-boolean/7-0"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[7,0],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "73caaec079ed3f388a1037e13fc509289d7a442f7ed381dcdc0048aed10b846e"
+
+[[compare.verdict]]
+implementation = "pinned-native-integer-tuple-core"
+program = "tuple-independent-integer-boolean/6-1"
+view = "integer-tuple-guest-result"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"source_sha256\":\"8f69a55edd997d6a3906a83897fc0d48c4f5571fbbf790edc3f0f503ee952c12\",\"arguments\":[6,1],\"result\":0}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "344b4f735fe72ca8611f9a7fabfa88f634510e2674b79ad06829eba047898d64"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "integer-tuple-let-else/7"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "integer-tuple-let-else/6"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "integer-tuple-radix/7"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "integer-tuple-radix/6"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "integer-tuple-narrow-width/42"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "tuple-independent-integer-boolean/7-1"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "tuple-independent-integer-boolean/7-0"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+[[compare.check]]
+check = "integer-tuple-guest-results-agree"
+program = "tuple-independent-integer-boolean/6-1"
+verdict = "holds"
+classes = [["krs-integer-tuple-guest", "pinned-native-integer-tuple-core"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-integer-tuple-guest"
+view = "integer-tuple-guest-result"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-integer-tuple-core"
+view = "integer-tuple-guest-result"
+required = false
+compared = 8
+agreeing = 0

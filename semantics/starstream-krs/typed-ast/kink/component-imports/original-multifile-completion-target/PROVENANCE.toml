@@ -1,0 +1,19 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::multifile"
+workspace_census = 8
+compiled_workspaces = 5
+compiled_entries = 6
+event_empty_entries = 5
+coordinator_empty_entries = 5
+native_observer_source_sha256 = "caecd7b00a6c933649eb96cf129634813583b4269b740a6ce7d256f0b48b0c50"
+native_observer_sha256 = "1abd90a0763b52ac6cda75efe470377e1dda662b1c6625470e21abb53c26a6a5"
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+independent_snapshot_receipt_sha256 = "4d3c7a8ab08826144aae06cd1bbd0a07a5e12f6b24150b0c664acdb0d7c8d543"
+
+[comparison]
+check = "original-workspace-event-and-coordinator-imports-agree"
+peer_checks = 6
+lock_sha256 = "55b80e2b08636376b36e2eb01eb1e091395db9d3ed3a606757579c910c102660"
+joined_locked_report_sha256 = "c34e5c684460e46321e8140f7bf002d1000db6b7691a8615620f544575caf8d5"

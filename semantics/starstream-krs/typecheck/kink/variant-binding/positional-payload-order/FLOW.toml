@@ -1,0 +1,71 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "compound"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value) = wrapped; value }\n"
+
+[[program]]
+id = "valid-subject-duplicate-names"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: Pair) -> i64 { let Pair::Item(value, value) = wrapped; value }\n"
+
+[[program]]
+id = "invalid-subject-distinct-names"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, flag) = wrapped; value }\n"
+
+[[program]]
+id = "arity-before-subject-and-binders"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value, flag) = wrapped; value }\n"
+
+[[program]]
+id = "lookup-before-subject-and-binders"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Missing(value, value) = wrapped; value }\n"
+
+[[program]]
+id = "initializer-before-pattern"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value) = missing; value }\n"
+
+[[program]]
+id = "valid-pattern-still-needs-else"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: Pair) -> i64 { let Pair::Item(value, flag) = wrapped; value }\n"
+
+[[program]]
+id = "compound-before-same-body-continuation"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value) = wrapped; missing }\n"
+
+[[program]]
+id = "positional-else-wrong-subject"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value) = wrapped else { return 0; }; value }\n"
+
+[[program]]
+id = "positional-else-fallback-first"
+text = "enum Pair { Item(i64, bool), Empty }\nfn pick(wrapped: i64) -> i64 { let Pair::Item(value, value) = wrapped else {}; value }\n"
+
+[[program]]
+id = "option-payload-name-already-bound"
+text = "fn pick(wrapped: i64) -> i64 { let value = 0; let Option::Some(value) = wrapped; value }\n"
+
+[[program]]
+id = "result-payload-name-already-bound"
+text = "fn pick(wrapped: i64) -> i64 { let value = 0; let Result::Ok(value) = wrapped; value }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "positional-payload-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "positional-payload-reason"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["positional-payload-reason"]
+
+[[implementation]]
+name = "native-frozen-positional-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "positional-payload-diagnostic", required = true }]

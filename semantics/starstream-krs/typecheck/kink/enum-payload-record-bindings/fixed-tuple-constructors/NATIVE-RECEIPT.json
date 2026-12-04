@@ -1,0 +1,222 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "guestSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": [
+    {
+      "name": "option-some-let-else",
+      "sourceSha256": "00c6716c7ff98f74e94c3d7145f6d441cf2cd9e7f48487873d8a99d53545d751",
+      "diagnostics": []
+    },
+    {
+      "name": "annotated-option-some-let-else",
+      "sourceSha256": "253f80084ee78b29b94d7f57aa04d90b4d61178c1df13e2dcb8e42ef42b63a38",
+      "diagnostics": []
+    },
+    {
+      "name": "annotated-option-some-plain-let",
+      "sourceSha256": "45f23b8d4b9ad7cb652da70e95f4b3c034cea116a47a3fb45f1af1d33dd2a4c5",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "annotated-option-some-plain-let.star"
+        }
+      ]
+    },
+    {
+      "name": "option-none-let-else",
+      "sourceSha256": "0018c1749a73826a641e5c9aaf4b6c50ddfb63debb68a7d7ebd86e642d08df37",
+      "diagnostics": []
+    },
+    {
+      "name": "option-bad-fallback-before-arity",
+      "sourceSha256": "ebdc54c57dec95a8d1ac92faaf02f2b30548fbbcb332fe4647277283d1bfc2ec",
+      "diagnostics": [
+        {
+          "code": "E0058",
+          "kind": "error",
+          "module": "option-bad-fallback-before-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "option-wrong-scrutinee-before-arity",
+      "sourceSha256": "4bdeca354bc35826b3c5c7711a89b9695e7aa89b8d6f68599c086864bf5c1625",
+      "diagnostics": [
+        {
+          "code": "E0025",
+          "kind": "error",
+          "module": "option-wrong-scrutinee-before-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "option-arity",
+      "sourceSha256": "9cdb1bd886a0d54d744e105c821db1a65c4e710a9a0116e3bb7765420e55d3c4",
+      "diagnostics": [
+        {
+          "code": "E0024",
+          "kind": "error",
+          "module": "option-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "record-let-else",
+      "sourceSha256": "8d1dba08a56221c6eee3b13f6c1436ebc88c8ff541dab131ae95ed50b0fc1718",
+      "diagnostics": []
+    },
+    {
+      "name": "annotated-record-let-else",
+      "sourceSha256": "d986328edbcb1df167982e8bdc63e5d795f9f9b44d0a24ab8688baf4e91cd19b",
+      "diagnostics": []
+    },
+    {
+      "name": "record-foreign-let-else",
+      "sourceSha256": "da359b1ba4d5a996fd29e14f17032256839c5d346b4ab2f6705c63fb884ac0f0",
+      "diagnostics": []
+    },
+    {
+      "name": "record-irrefutable-let",
+      "sourceSha256": "68c2bd10f670e31a97539d9ba07ea0fa7e62bd10900f76deead8b983e45d7740",
+      "diagnostics": []
+    },
+    {
+      "name": "record-irrefutable-let-else",
+      "sourceSha256": "356f8d901bb7f4eb00c81eb1bc8107de5d7fffd31c88383130ab87611cfd3f7b",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-unit-let-else",
+      "sourceSha256": "42fafa1b87cae636a2b04e7fb5ca0a38530cd262c7ab19dd7483099858a9afe9",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-positional-let-else",
+      "sourceSha256": "fd5be7c4bb4a9558949ab02febe28f7315c80d5edfbbfa7f4e39be645af127bf",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-record-named-outer-let-else",
+      "sourceSha256": "cd6e254ba5764dd5fb4cbe1c486e07c2ab02ab50c1f30698ceeb0e4d90fbbdd5",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-single-tag-plain-let",
+      "sourceSha256": "5adb2c570afe5f5e23cd4c6b4a29f908f9b328bdbffd0d009ee9d15dbf6363d9",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-single-tag-let-else",
+      "sourceSha256": "6b911ac85daf2e48bc77226c724e0f3c6f4b9f3d98a47c81958c16a7bf501910",
+      "diagnostics": []
+    },
+    {
+      "name": "nominal-tag-literal-before-arity",
+      "sourceSha256": "d263ec6c138a39fc4c02a04bac1060d4f5f47e97550253e8d28b8403a09f82ea",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "nominal-tag-literal-before-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "nominal-tag-arity-before-literal",
+      "sourceSha256": "e8c53e3c91359235df8e0fa283b794a0fa0e4094cc86abe246a130432e436a15",
+      "diagnostics": [
+        {
+          "code": "E0024",
+          "kind": "error",
+          "module": "nominal-tag-arity-before-literal.star"
+        }
+      ]
+    },
+    {
+      "name": "deep-fixed-tuple-option-let-else",
+      "sourceSha256": "f40be994a88c70654f47d048172ffdb1f64e919f862fd1e924d6f1dd91e6c251",
+      "diagnostics": []
+    },
+    {
+      "name": "option-guest",
+      "sourceSha256": "190d767b1887a23dbd1b2016ffd865c682efd8bf26b3ca38348fc86d6c1e1125",
+      "diagnostics": [],
+      "events": [
+        37,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "record-guest",
+      "sourceSha256": "774bc6234489c554e7d4c9b13936d9c867e5f997624436a5566527ab9bc170bc",
+      "diagnostics": [],
+      "events": [
+        37,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "nominal-single-tag-plain-guest",
+      "sourceSha256": "46cb85a251438e1c924e3c410fd7a759ddb390ed3e103c753066e567a08055dc",
+      "diagnostics": [],
+      "events": [
+        37
+      ]
+    },
+    {
+      "name": "foreign-record-guest",
+      "sourceSha256": "eb0ca083d74f5340a4fa1246d5000b96e2d859833cb6105a56e6ed6bfbcd3d7e",
+      "diagnostics": [],
+      "events": [
+        51,
+        -1
+      ]
+    },
+    {
+      "name": "mutable-option-guest",
+      "sourceSha256": "89dfd5e0b406261d32fe50bbee6370461ff9e7b35e295b589279d2333d3b3a19",
+      "diagnostics": [],
+      "events": [
+        38,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "nominal-record-single-tag-plain-guest",
+      "sourceSha256": "915e4b6c5d23e2320a2ba397fccaa1d200d3447236418d958bde6a43466ae8ec",
+      "diagnostics": [],
+      "events": [
+        37
+      ]
+    },
+    {
+      "name": "direct-constructor-refutable-plain-let",
+      "sourceSha256": "e28f00a2a425bcd6731ff4bd5efbd0ccd55e5ebf5499ae124cc3a99420d6d5fc",
+      "diagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "direct-constructor-refutable-plain-let.star"
+        }
+      ]
+    },
+    {
+      "name": "fallback-cannot-see-nested-binder",
+      "sourceSha256": "9893bc95169b1682c60665d7b4c2896802d8d7fb870abf2e46cfd69261213adb",
+      "diagnostics": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "fallback-cannot-see-nested-binder.star"
+        }
+      ]
+    }
+  ]
+}

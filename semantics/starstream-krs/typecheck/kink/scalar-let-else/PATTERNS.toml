@@ -1,0 +1,23 @@
+[[pattern]]
+id = "name-fallback-publishes-a-checked-body"
+programs = ["private-inferred-continuing", "public-mutable-annotated-continuing", "wildcardTwice"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "scalar-fallback-must-exit"
+programs = ["fallbackMustExit"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+'''
+
+[[pattern]]
+id = "annotated-wildcard-still-checks-initializer"
+programs = ["wildcardAnnotationMismatch"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "assignment-mismatch" </reason>
+'''

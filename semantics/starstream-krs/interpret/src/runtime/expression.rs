@@ -65,11 +65,13 @@ k::rules! {
         k: [Resolve(Target::Utxo(id), Expression::Load(field), destination, activation), ..], instances,
     } => { k: [Evaluate(Target::Utxo(id), Value(ReadField(map::get(instances, id), field)), destination, activation), ..] };
     resolve_argument: {
-        k: [Resolve(receiver, Expression::Argument(index), destination, Activation(arguments, locals)), ..],
-    } => { k: [Evaluate(receiver, Value(list::get(arguments, index)), destination, Activation(arguments, locals)), ..] };
+        k: [Resolve(receiver, Expression::Argument(index), destination, activation @ Activation(arguments, _)), ..],
+        live_places,
+    } => { k: [Evaluate(receiver, Value(super::place::CurrentValue(list::get(arguments, index), live_places)), destination, activation), ..] };
     resolve_local: {
-        k: [Resolve(receiver, Expression::Local(slot), destination, Activation(arguments, locals)), ..],
-    } => { k: [Evaluate(receiver, Value(map::get(locals, slot)), destination, Activation(arguments, locals)), ..] };
+        k: [Resolve(receiver, Expression::Local(slot), destination, activation @ Activation(_, locals)), ..],
+        live_places,
+    } => { k: [Evaluate(receiver, Value(super::place::CurrentValue(map::get(locals, slot), live_places)), destination, activation), ..] };
     resolve_equal: {
         k: [Resolve(receiver, Expression::Equal(lhs, rhs), destination, activation), ..],
     } => { k: [Resolve(receiver, lhs, ResolveRight(Binary::Equal(), rhs, destination), activation), ..] };

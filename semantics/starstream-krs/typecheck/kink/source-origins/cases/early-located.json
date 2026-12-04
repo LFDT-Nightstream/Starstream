@@ -1,0 +1,56 @@
+{
+  "Modules": {
+    "modules": [
+      {
+        "Module": {
+          "id": "early.star",
+          "source": {
+            "Function": {
+              "body": {
+                "Negate": {
+                  "operand": {
+                    "At": {
+                      "end": 33,
+                      "expression": {
+                        "$token": {
+                          "sort": "Id",
+                          "text": "value"
+                        }
+                      },
+                      "module": "early.star",
+                      "start": 28
+                    }
+                  }
+                }
+              },
+              "name": {
+                "$token": {
+                  "sort": "Id",
+                  "text": "neg"
+                }
+              },
+              "parameters": {
+                "Last": {
+                  "name": {
+                    "$token": {
+                      "sort": "Id",
+                      "text": "value"
+                    }
+                  },
+                  "ty": "U8"
+                }
+              },
+              "ty": "I64"
+            }
+          },
+          "imports": {
+            "$map": []
+          }
+        }
+      }
+    ],
+    "entries": [
+      "early.star"
+    ]
+  }
+}

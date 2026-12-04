@@ -1,0 +1,36 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "all-byte-values-checked-graph"
+text = "compile"
+inputs = { source = { "$file" = "known-boundaries/integer-all-byte-values.star" }, entry_path = "integer-all-byte-values.star" }
+
+[[projection]]
+name = "deep-graph-module-diagnostic"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-deep-checked-graph"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "deep-graph-module-diagnostic", required = false }]
+
+[[implementation]]
+name = "pinned-native-module-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "deep-graph-module-diagnostic", required = false }]
+
+[[check]]
+name = "deep-graph-diagnostic-agreement"
+projection = "deep-graph-module-diagnostic"
+subjects = ["krs-deep-checked-graph", "pinned-native-module-checker"]

@@ -1,0 +1,47 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "option-alias-collision"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/main-option-alias-collision.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/provider-option-alias-collision.star" }] }
+
+[[program]]
+id = "result-alias-collision"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/main-result-alias-collision.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/provider-option-alias-collision.star" }] }
+
+[[program]]
+id = "ordinary-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/main-ordinary-alias.star" }, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/prelude-namespace-shadow/fixtures/provider-option-alias-collision.star" }] }
+
+[[projection]]
+name = "prelude-namespace-shadow-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-prelude-namespace-shadow"
+command = ["bun", "../resource-namespace-collisions/observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-namespace-shadow-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-prelude-namespace-shadow"
+command = ["bun", "../resource-namespace-collisions/observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "prelude-namespace-shadow-diagnostics", required = false }]
+
+[[check]]
+name = "no-shadowing-prelude-enum-namespaces"
+projection = "prelude-namespace-shadow-diagnostics"
+subjects = ["krs-prelude-namespace-shadow", "native-prelude-namespace-shadow"]
+required = true

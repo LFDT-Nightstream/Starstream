@@ -1,8 +1,8 @@
 //! Resolve nested qualified values from the same namespaces used for imports.
 
-use crate::invoke::{FindBinding, FindCallName, PlanCallArguments, PlanNamedCall};
+use crate::invoke::{FindBinding, FindCallName, PlanCallArguments, PlanNamedCall, ResourceConstructorNamespace};
 use crate::names::IdentifierText;
-use crate::plan::{ValueScope, Binding, BindingName, BindingPlace, BoundName, Pending, Plan, PlanRuntimeCall, PlanRuntimeInvocation, PlanScriptCall, Qualified, Read};
+use crate::plan::{ValueScope, Binding, BindingName, BindingPlace, BoundName, Pending, Place, Plan, PlanRuntimeCall, PlanRuntimeInvocation, PlanScriptCall, Qualified, Read};
 use crate::types::{Expected, TypeRef};
 use crate::variants::{PlanUnitVariant, Selected, VariantOfType, VariantSelection};
 use k::builtin::{Bool, Int, List, Map, list, map, string};
@@ -15,17 +15,24 @@ use starstream_typed_ast::value_type::{AggregateType, EnumRepresentation, Member
 pub fn OwnsNamespace(
     name: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Bool> {
-    map::in_keys(Qualified::Namespace(name), scope) || OccupiesTypeNamespace(FindBinding(scope, Qualified::Type(name)))
+    map::in_keys(Qualified::Namespace(name), scope) || OccupiesTypeNamespace(FindBinding(scope, Qualified::Type(name)), scope)
 }
 
 #[k::function(total, internal)]
-pub fn OccupiesTypeNamespace(binding: k::Term<Binding>) -> k::Term<Bool>;
+pub fn OccupiesTypeNamespace(binding: k::Term<Binding>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Bool>;
 
 k::equations! {
     for OccupiesTypeNamespace;
-    prelude_option_namespace: (BoundName::PreludeOption()) => true;
+    prelude_option_namespace: (BoundName::PreludeOption(), _) => true;
+    prelude_result_namespace: (BoundName::PreludeResult(), _) => true;
+    resource_constructor_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Resource(owner)), _), scope) =>
+        map::in_keys(Qualified::ConstructorNamespace(owner), scope);
+    token_constructor_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::ConcreteToken(owner)), _), scope) =>
+        map::in_keys(Qualified::ConstructorNamespace(owner), scope);
+    enum_constructor_namespace: (BoundName::Bound(BindingPlace::EnumDeclaration(owner), _, _), scope) =>
+        map::in_keys(Qualified::ConstructorNamespace(owner), scope);
     #[k::equation(owise)]
-    current_enum_namespace: (binding) => IsEnumType(binding);
+    current_enum_namespace: (binding, _) => IsEnumType(binding);
 }
 
 #[k::function(total, internal)]
@@ -33,7 +40,8 @@ pub fn IsEnumType(binding: k::Term<Binding>) -> k::Term<Bool>;
 
 k::equations! {
     for IsEnumType;
-    enum_defines_namespace: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Enum(_, _)), _)) => true;
+    declared_enum_type: (BoundName::Bound(BindingPlace::EnumDeclaration(_), _, _)) => true;
+    structural_enum_type: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Enum(_, _)), _)) => true;
     #[k::equation(owise)]
     no_enum_namespace: (_) => false;
 }
@@ -77,9 +85,9 @@ k::equations! {
     qualified_keyword_binding: (Lookup::Callable(binding)) => binding;
     missing_keyword_namespace: (Lookup::MissingNamespace(_)) => BoundName::MissingNamespace();
     enum_unit_value: (Lookup::Variant(Selected::Known(index, payload @ Payload::Unit(), ty))) =>
-        BoundName::Bound(BindingPlace::Variant(index, payload), Expected::Fixed(ty), false);
+        BoundName::Bound(BindingPlace::Variant(index, payload), ty, false);
     enum_tuple_function: (Lookup::Variant(Selected::Known(index, payload @ Payload::Tuple(_), ty))) =>
-        BoundName::Bound(BindingPlace::Variant(index, payload), Expected::Fixed(ty), false);
+        BoundName::Bound(BindingPlace::Variant(index, payload), ty, false);
     #[k::equation(owise)]
     missing_enum_value: (Lookup::Variant(_)) => BoundName::Missing();
 }
@@ -90,7 +98,20 @@ pub fn ResolveQualifiedNamespace(
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<QualifiedLookup> {
     ResolveNamespaceBinding(FindBinding(scope, Qualified::Namespace(prefix)),
-        FindBinding(scope, Qualified::Type(prefix)), prefix, rest, scope)
+        EnumVariantBinding(FindBinding(scope, Qualified::Type(prefix)), scope), prefix, rest, scope)
+}
+
+#[k::function(partial, internal)]
+pub fn EnumVariantBinding(
+    binding: k::Term<Binding>, scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding>;
+
+k::equations! {
+    for EnumVariantBinding;
+    declared_enum_namespace: (BoundName::Bound(BindingPlace::EnumDeclaration(owner), _, _), scope) =>
+        ResourceConstructorNamespace(owner, scope);
+    #[k::equation(owise)]
+    other_namespace_binding: (binding, _) => binding;
 }
 
 #[k::function(partial, internal)]
@@ -101,13 +122,24 @@ pub fn ResolveNamespaceBinding(
 
 #[k::equation]
 fn resolve_enum_variant_member(
-    representation: EnumRepresentation, variants: List, prefix: string::String, member: SourceIdentifier, scope: Map,
+    place: Place, representation: EnumRepresentation, variants: List, prefix: string::String, member: SourceIdentifier, scope: Map,
     k::term![ResolveNamespaceBinding(BoundName::Missing(),
-        BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Enum(representation, variants)), false), prefix, member, scope)]: k::Term<QualifiedLookup>,
+        BoundName::Bound(place, Expected::Fixed(AggregateType::Enum(representation, variants)), false), prefix, member, scope)]: k::Term<QualifiedLookup>,
 ) -> k::Term<QualifiedLookup> {
     Lookup::Variant(VariantOfType(
-        BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Enum(representation, variants)), false),
+        BoundName::Bound(place, Expected::Fixed(AggregateType::Enum(representation, variants)), false),
         IdentifierText(member)))
+}
+
+#[k::equation]
+fn resolve_declared_enum_variant_member(
+    owner: DeclarationId, source_owner: DeclarationId, layout: ValueType, variants: List, prefix: string::String, member: SourceIdentifier, scope: Map,
+    k::term![ResolveNamespaceBinding(BoundName::Missing(),
+        BoundName::Bound(BindingPlace::EnumDeclaration(owner), Expected::DeclaredEnum(source_owner, layout, variants), false),
+        prefix, member, scope)]: k::Term<QualifiedLookup>,
+) -> k::Term<QualifiedLookup> {
+    Lookup::Variant(VariantOfType(
+        BoundName::Bound(BindingPlace::EnumDeclaration(owner), Expected::DeclaredEnum(source_owner, layout, variants), false), IdentifierText(member)))
 }
 
 #[k::equation]
@@ -116,14 +148,26 @@ fn resolve_qualified_utxo_constructor(
     k::term![ResolveNamespaceBinding(BoundName::Missing(),
         BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Resource(owner)), false), prefix, member, scope)]: k::Term<QualifiedLookup>,
 ) -> k::Term<QualifiedLookup> {
-    Lookup::Callable(FindBinding(scope, Qualified::Constructor(owner, IdentifierText(member))))
+    ResolveNamespaceBinding(ResourceConstructorNamespace(owner, scope), BoundName::Missing(), prefix, member, scope)
+}
+
+#[k::equation]
+fn resolve_qualified_token_mint(
+    owner: DeclarationId, prefix: string::String, member: SourceIdentifier, scope: Map,
+    k::term![ResolveNamespaceBinding(BoundName::Missing(),
+        BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::ConcreteToken(owner)), false), prefix, member, scope)]: k::Term<QualifiedLookup>,
+) -> k::Term<QualifiedLookup> {
+    ResolveNamespaceBinding(ResourceConstructorNamespace(owner, scope), BoundName::Missing(), prefix, member, scope)
 }
 
 k::equations! {
     for ResolveNamespaceBinding;
     resolve_child_namespace: (BoundName::Namespace(exports), _, _, rest, _) => ResolveQualifiedMember(rest, exports);
+    declared_enum_has_no_child_namespace: (BoundName::Missing(),
+        BoundName::Bound(_, Expected::DeclaredEnum(_, _, _), false), _, Scope::Qualified(child, _), _) =>
+        Lookup::MissingNamespace(IdentifierText(child));
     enum_has_no_child_namespace: (BoundName::Missing(),
-        BoundName::Bound(BindingPlace::Type(), Expected::Fixed(AggregateType::Enum(_, _)), false), _, Scope::Qualified(child, _), _) =>
+        BoundName::Bound(_, Expected::Fixed(AggregateType::Enum(_, _)), false), _, Scope::Qualified(child, _), _) =>
         Lookup::MissingNamespace(IdentifierText(child));
     #[k::equation(owise)]
     missing_namespace_binding: (_, _, prefix, _, _) => Lookup::MissingNamespace(prefix);
@@ -184,7 +228,7 @@ k::equations! {
     qualified_function: (Lookup::Callable(binding), args, expected, scope, site) =>
         PlanNamedCall(binding, args, expected, scope, site);
     qualified_tuple_variant: (Lookup::Variant(Selected::Known(index, Payload::Tuple(members), ty)), args, expected, scope, site) =>
-        Pending::Variant(index, PlanCallArguments(args, VariantParameterTypes(members), scope, site), Expected::Fixed(ty), expected, "call-argument-type");
+        Pending::Variant(index, PlanCallArguments(args, VariantParameterTypes(members), scope, site), ty, expected, "call-argument-type");
     qualified_called_unit_variant: (Lookup::Variant(Selected::Known(_, Payload::Unit(), _)), _, _, _, _) => Pending::Error("not-callable");
     missing_namespace_for_call: (Lookup::MissingNamespace(name), _, _, _, _) => Pending::UnknownNamespace(name);
     #[k::equation(owise)]
@@ -195,7 +239,7 @@ k::equations! {
     for PlanQualifiedCallWithoutArguments;
     qualified_zero_argument_function: (Lookup::Callable(binding), expected, site) => PlanScriptCall(binding, expected, site);
     qualified_empty_tuple_variant: (Lookup::Variant(Selected::Known(index, Payload::Tuple(Members::End()), ty)), expected, _) =>
-        Pending::Variant(index, [], Expected::Fixed(ty), expected, "call-argument-type");
+        Pending::Variant(index, [], ty, expected, "call-argument-type");
     qualified_nonempty_tuple_variant: (Lookup::Variant(Selected::Known(_, Payload::Tuple(Members::More(_, _)), _)), _, _) =>
         Pending::Error("call-argument-count");
     qualified_nullary_unit_variant: (Lookup::Variant(Selected::Known(_, Payload::Unit(), _)), _, _) => Pending::Error("not-callable");

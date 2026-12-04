@@ -1,0 +1,19 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+unicode_version = "18.0.0"
+
+[locked_focused_comparison]
+report = "086182d3-048c-47d6-b7c5-6d19491f60a9"
+report_sha256 = "0803b686e99ac6df74869a1a27b30e4fa4ef48ffc06f3d38f99f0ce22fa18935"
+lock_sha256 = "98811eb74ccac8dfb4fb876c84464b98179fc37ce1572fb821a36002e5814f5c"
+parse_definition_sha256 = "18f014ca9142c500ebe3589e3186b4a1b0665d7462607ed8e0b4cb61c9b6f1c1"
+admission_agrees = 23
+ast_agrees = 16
+
+[locked_original_parser_replay]
+corpus = "../../upstream/completion-target/FLOW.toml"
+report = "0e2bcd38-6d9b-49b6-945b-786824ce5d71"
+report_sha256 = "edd9e012a1a12c8d7bcf20caf8e75dd2c1cab7cfdfcb68d9960ad0ac0045fbf7"
+admission_agrees = 100
+ast_agrees = 94

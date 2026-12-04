@@ -1,0 +1,41 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "exact-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/exact-option-guest.star" }, entry_path = "exact-option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "nested-result-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nested-result-guest.star" }, entry_path = "nested-result-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-nested-prelude-constructors-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-nested-prelude-constructors-guest"
+command = ["bun", "../observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-nested-prelude-constructors-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-nested-prelude-constructors-guest"
+command = ["bun", "../observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-nested-prelude-constructors-events", required = false }]
+
+[[check]]
+name = "match-nested-prelude-constructors-exits-agree"
+projection = "ordered-match-nested-prelude-constructors-events"
+subjects = ["krs-match-nested-prelude-constructors-guest", "pinned-native-match-nested-prelude-constructors-guest"]

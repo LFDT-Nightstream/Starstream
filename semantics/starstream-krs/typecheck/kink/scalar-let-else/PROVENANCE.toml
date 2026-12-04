@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+implementation = "native-frozen-scalar-fallback-checker"
+view = "scalar-fallback-diagnostic"
+agreements = 33
+flow_sha256 = "79687fd7d09d2aa6516d37d963f1ec322291eba425fd54af57dc7792d6fbc4b1"
+joined_locked_report_sha256 = "519f5283c52d649e0b407f07aad245a5013d2a39ed75817efe366392741b14f9"
+
+[locked_mutations]
+killed = 2
+cases = ["fallbackMustExit","wildcardAnnotationMismatch"]
+joined_locked_report_sha256 = "d727335b0c7f3023cd967e4793a84c87213cec45ca1f0969e90fd81ec97dccc6"

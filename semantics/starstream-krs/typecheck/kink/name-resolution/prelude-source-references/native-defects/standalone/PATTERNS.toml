@@ -1,0 +1,24 @@
+[[pattern]]
+id = "different-option-carriers-publish-checked-helper"
+programs = ["different-option-carriers"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("a", 0, _:ValueType))
+    ListItem(# typedValueParameter("b", 1, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+'''
+
+[[pattern]]
+id = "nested-option-source-enum-publishes-checked-helper"
+programs = ["nested-option-source-enum"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose",
+    ListItem(# typedValueParameter("input", 0, _:ValueType)),
+    i64, _:TypedBody)) _:List)
+</typedProgram>
+'''

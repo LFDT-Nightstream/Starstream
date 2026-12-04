@@ -1,0 +1,990 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "correct-named-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b7b460c635de92221c8015404fe9cd6f8b46e0b2061f344955132ead5e86d912"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "correct-positional-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0a291898ac4d772c2ee6bda84174641942c54bda9763d676095f3f988c37d68d"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-scalar-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bacaab03c8b5edc5a35b5e5663dc4b00473ff1bca8f4f6baa1047718a8ecf98"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "positional-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-scalar-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "390aee87c1ed97849bde5cb4f514aa8123674992d0859ed2aed324221dd99d62"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "unit-tag-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unit-tag-scalar-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff8a90d1d5802e79bc0ddaf5f8b4d3540f237d6d683ee989f6e42854cce79621"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-other-enum-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-other-enum-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7d935f709ba2d86d94c52e42ca2b88623af0b3e0648878d547dd67d4b31bb1a"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "positional-other-enum-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-other-enum-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "de1ef0de8a00d2b24509121e2735ed357751e263f7ba17797da48d98802dbc30"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-wrong-subject-and-unknown-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-unknown-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8729e16bd92e9bff966e26ff3facd94645381e018145df1e2c5573770011265"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-unknown-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "41431574106691063bfd89de7a3aebc1eada9b738e53cb17fffddb7f7fe2c8d8"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-wrong-subject-and-missing-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6d2aebd99b84448b7b3125c06c9cde9a33fc99c043ee70e211a60afbdff9e8e"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-missing-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60d20fa912adf8de2c3fcd2f2a1abbc0814fb3bed76c4172a231a0999b2b3eea"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-wrong-subject-and-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-duplicate-binder.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "beb7adc6b72d1af202feff5608b20e7722e3807a4a581635fa69d2003121a40e"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-duplicate-binder.star\",\"E0002\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "29bb816b4e2fd073df999fe286b6986e4833675af43023cf53fde04c93b329b2"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "positional-wrong-subject-and-arity"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-subject-and-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "442f6b9e681afc257ff8590f1b5a0723b8d4c82b54ece4cac441a695b6853609"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "positional-wrong-subject-and-duplicate"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-subject-and-duplicate.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "190e5123ff81de31603c312fe58e356faa53749e9bfc91053523f0798bcd33d3"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "positional-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-duplicate-binder.star\",\"E0002\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5cee90c0a48b965794d24afe8248de3e13f84429dd914965530eb94b904a7821"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "named-unknown-variant"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unknown-variant.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fb4231f1498503704434a44ae5db882f6a7e9e1cf628f85bc23661df7ab86905"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-named-wrong-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-named-wrong-field-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60b79b748193d471691e0e01d42871383ba8f25696f5249efb39f8f30bbd9c5f"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-positional-wrong-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-positional-wrong-field-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "917a6f9ea37203797e64f3462593f622eaf0a050115657faa67e6bd8df7da7c0"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-named-outer-before-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-named-outer-before-field-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "183515b9f825dc6b71fa5b757b7d5ece354a76b2b5a1e388de80cb2c6a475f0a"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-positional-arity-and-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-positional-arity-and-subject.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "737ee946adc6c0ac083c8613363b56427f7fc2e9c5a9f362ad3427440ac48a6a"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-unknown-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-named.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b5ceee238592d67f9039548ec57af57a419d80eeff10e31f4f3a40d539968b0a"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-unknown-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-positional.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b07cdfba1f262a4d31ac70b634268b982812be7878d7633e9f0e516f53b2aa9c"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-unknown-unit"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-unit.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e798c10e963d568e1dc4c13699020224296e45909ec6045535d0a770d3ee661c"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-unknown-namespace-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-namespace-named.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4f346def9a2e08c0163018eed882fcf9acb5537f87f4b91d4ba7056fe686459f"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-outer-subject-before-unknown-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-outer-subject-before-unknown-named.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "135f626747ca5ef3d04714fe0e3eb93ab8eaeb8946545f0bb1c7ace2852f82f5"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-outer-arity-before-unknown-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-outer-arity-before-unknown-positional.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "695871ca7fdcc98a17df037c767cb7c50f8460f2b1f781282e2e7403835747ec"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-named-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-named-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "930fb558be4a350a20ed95d040b563eac0efdfe02b997cc5654519f372e1b5b4"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-positional-used-by-name"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-positional-used-by-name.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2195a399d629433e8e6a3a0b95c203841b5980112328954b877458ddb1c6394c"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-unit-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-unit-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "24163065bdc3c9a1c0d3c96b6341a6eb5702b93c5185c6b728bf305df600409b"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-positional-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-positional-used-bare.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2accfad226578842d14e549b347b3aa2ae1336e9ba30b07f156c3cc31c973536"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-named-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-named-used-bare.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4a0539d4f56bc3519e242d24284feb65deb213677defb80898725ed03af240f6"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-correct-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c593b95d159a600f80bb63c3e45f878e89f95bb1486c2d1e98058abd3aba8553"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "nested-known-correct-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "98ee94bba0940eb131c96e6944a0171e470a0d7e159e7a4c1c04fac2520213d3"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "top-level-known-named-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"top-level-known-named-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57424fa2b3b214984e7245fccc2f01bf724956b6826baa99ca1edc72c8df466f"
+
+[[compare.verdict]]
+implementation = "krs-match-variant-subject-checker"
+program = "top-level-known-positional-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"top-level-known-positional-used-bare.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "44a4873f47154c8b8d1b383822a9721d682997eec66065571e8847c87ca399d2"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "correct-named-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b7b460c635de92221c8015404fe9cd6f8b46e0b2061f344955132ead5e86d912"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "correct-positional-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0a291898ac4d772c2ee6bda84174641942c54bda9763d676095f3f988c37d68d"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-scalar-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2bacaab03c8b5edc5a35b5e5663dc4b00473ff1bca8f4f6baa1047718a8ecf98"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "positional-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-scalar-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "390aee87c1ed97849bde5cb4f514aa8123674992d0859ed2aed324221dd99d62"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "unit-tag-scalar-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unit-tag-scalar-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff8a90d1d5802e79bc0ddaf5f8b4d3540f237d6d683ee989f6e42854cce79621"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-other-enum-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-other-enum-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a7d935f709ba2d86d94c52e42ca2b88623af0b3e0648878d547dd67d4b31bb1a"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "positional-other-enum-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-other-enum-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "de1ef0de8a00d2b24509121e2735ed357751e263f7ba17797da48d98802dbc30"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-wrong-subject-and-unknown-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-unknown-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8729e16bd92e9bff966e26ff3facd94645381e018145df1e2c5573770011265"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-unknown-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "41431574106691063bfd89de7a3aebc1eada9b738e53cb17fffddb7f7fe2c8d8"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-wrong-subject-and-missing-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-missing-field.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b6d2aebd99b84448b7b3125c06c9cde9a33fc99c043ee70e211a60afbdff9e8e"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-missing-field"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60d20fa912adf8de2c3fcd2f2a1abbc0814fb3bed76c4172a231a0999b2b3eea"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-wrong-subject-and-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-wrong-subject-and-duplicate-binder.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "beb7adc6b72d1af202feff5608b20e7722e3807a4a581635fa69d2003121a40e"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-duplicate-binder.star\",\"E0002\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "29bb816b4e2fd073df999fe286b6986e4833675af43023cf53fde04c93b329b2"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "positional-wrong-subject-and-arity"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-subject-and-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "442f6b9e681afc257ff8590f1b5a0723b8d4c82b54ece4cac441a695b6853609"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "positional-wrong-subject-and-duplicate"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-wrong-subject-and-duplicate.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "190e5123ff81de31603c312fe58e356faa53749e9bfc91053523f0798bcd33d3"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "positional-duplicate-binder"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"positional-duplicate-binder.star\",\"E0002\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5cee90c0a48b965794d24afe8248de3e13f84429dd914965530eb94b904a7821"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "named-unknown-variant"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"named-unknown-variant.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "fb4231f1498503704434a44ae5db882f6a7e9e1cf628f85bc23661df7ab86905"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-named-wrong-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-named-wrong-field-subject.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60b79b748193d471691e0e01d42871383ba8f25696f5249efb39f8f30bbd9c5f"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-positional-wrong-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-positional-wrong-field-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "917a6f9ea37203797e64f3462593f622eaf0a050115657faa67e6bd8df7da7c0"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-named-outer-before-field-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-named-outer-before-field-subject.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "183515b9f825dc6b71fa5b757b7d5ece354a76b2b5a1e388de80cb2c6a475f0a"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-positional-arity-and-subject"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-positional-arity-and-subject.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "737ee946adc6c0ac083c8613363b56427f7fc2e9c5a9f362ad3427440ac48a6a"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-unknown-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-named.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b5ceee238592d67f9039548ec57af57a419d80eeff10e31f4f3a40d539968b0a"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-unknown-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-positional.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b07cdfba1f262a4d31ac70b634268b982812be7878d7633e9f0e516f53b2aa9c"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-unknown-unit"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-unit.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e798c10e963d568e1dc4c13699020224296e45909ec6045535d0a770d3ee661c"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-unknown-namespace-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-unknown-namespace-named.star\",\"E0017\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4f346def9a2e08c0163018eed882fcf9acb5537f87f4b91d4ba7056fe686459f"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-outer-subject-before-unknown-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-outer-subject-before-unknown-named.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "135f626747ca5ef3d04714fe0e3eb93ab8eaeb8946545f0bb1c7ace2852f82f5"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-outer-arity-before-unknown-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-outer-arity-before-unknown-positional.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "695871ca7fdcc98a17df037c767cb7c50f8460f2b1f781282e2e7403835747ec"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-named-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-named-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "930fb558be4a350a20ed95d040b563eac0efdfe02b997cc5654519f372e1b5b4"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-positional-used-by-name"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-positional-used-by-name.star\",\"E0016\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2195a399d629433e8e6a3a0b95c203841b5980112328954b877458ddb1c6394c"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-unit-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-unit-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "24163065bdc3c9a1c0d3c96b6341a6eb5702b93c5185c6b728bf305df600409b"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-positional-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-positional-used-bare.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2accfad226578842d14e549b347b3aa2ae1336e9ba30b07f156c3cc31c973536"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-named-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"nested-known-named-used-bare.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4a0539d4f56bc3519e242d24284feb65deb213677defb80898725ed03af240f6"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-correct-positional"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c593b95d159a600f80bb63c3e45f878e89f95bb1486c2d1e98058abd3aba8553"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "nested-known-correct-named"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "98ee94bba0940eb131c96e6944a0171e470a0d7e159e7a4c1c04fac2520213d3"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "top-level-known-named-used-positionally"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"top-level-known-named-used-positionally.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57424fa2b3b214984e7245fccc2f01bf724956b6826baa99ca1edc72c8df466f"
+
+[[compare.verdict]]
+implementation = "pinned-native-match-variant-subject-checker"
+program = "top-level-known-positional-used-bare"
+view = "match-variant-subject-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"top-level-known-positional-used-bare.star\",\"E0025\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "44a4873f47154c8b8d1b383822a9721d682997eec66065571e8847c87ca399d2"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "correct-named-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "correct-positional-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-scalar-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "positional-scalar-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "unit-tag-scalar-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-other-enum-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "positional-other-enum-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-wrong-subject-and-unknown-field"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-unknown-field"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-wrong-subject-and-missing-field"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-missing-field"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-wrong-subject-and-duplicate-binder"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-duplicate-binder"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "positional-wrong-subject-and-arity"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "positional-wrong-subject-and-duplicate"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "positional-duplicate-binder"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "named-unknown-variant"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-named-wrong-field-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-positional-wrong-field-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-named-outer-before-field-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-positional-arity-and-subject"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-unknown-named"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-unknown-positional"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-unknown-unit"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-unknown-namespace-named"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-outer-subject-before-unknown-named"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-outer-arity-before-unknown-positional"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-named-used-positionally"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-positional-used-by-name"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-unit-used-positionally"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-positional-used-bare"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-named-used-bare"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-correct-positional"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "nested-known-correct-named"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "top-level-known-named-used-positionally"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+[[compare.check]]
+check = "match-variant-subject-diagnostics-agree"
+program = "top-level-known-positional-used-bare"
+verdict = "holds"
+classes = [["krs-match-variant-subject-checker", "pinned-native-match-variant-subject-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-match-variant-subject-checker"
+view = "match-variant-subject-diagnostics"
+required = false
+compared = 36
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-match-variant-subject-checker"
+view = "match-variant-subject-diagnostics"
+required = false
+compared = 36
+agreeing = 0

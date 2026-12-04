@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"checker\":{\"diagnostics\":[],\"phase\":\"accepted\"},\"lowering\":{\"errors\":[{\"end\":239,\"message\":\"unknown name \\\"count\\\"\",\"module\":\"nested-captures.star\",\"start\":234}],\"phase\":\"rejected\"}}"
+  },
+  "end": "final"
+}

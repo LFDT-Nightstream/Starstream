@@ -1,0 +1,46 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "conditional-expression-control"
+text = "fn test(input: bool) -> i64 { let val = if (input) { 1 } else { 2 }; choose(val, if (input) { 3 } else { 4 }) }"
+
+[[program]]
+id = "conditional-without-else"
+text = "fn test(flag: bool) { let val = if (flag) {}; val }"
+
+[[program]]
+id = "grouped-initializer-with-fallback"
+text = "fn test(flag: bool) { let val = (if (flag) {}) else { return; }; val }"
+
+[[program]]
+id = "scalar-fallback"
+text = "fn test() -> i64 { let val = 1 else { return 0; }; val }"
+
+[[program]]
+id = "terminal-conditional-binding"
+text = "fn test(flag: bool) { let val = if (flag) { 1 } else { 2 }; }"
+
+[[program]]
+id = "tuple-conditional-binding"
+text = "fn test(flag: bool) -> i64 { let (x, y) = if (flag) { (1,2) } else { (3,4) }; x }"
+
+[[program]]
+id = "else-if-conditional-binding"
+text = "fn test(a: bool, b: bool) -> i64 { let val = if (a) { 1 } else if (b) { 2 } else { 3 }; val }"
+
+[[program]]
+id = "two-elses-with-fallback"
+text = "fn test(flag: bool) -> i64 { let val = if (flag) { 1 } else { 2 } else { return 0; }; val }"
+
+[[projection]]
+name = "conditional-else-ast"
+kind = "end"
+compare = ["ast"]
+
+[[implementation]]
+name = "native-frozen-main-conditional-else"
+command = ["bun", "../../upstream/completion-target/observe.ts", "--parse", "conditional-else"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "conditional-else-ast", required = true }]

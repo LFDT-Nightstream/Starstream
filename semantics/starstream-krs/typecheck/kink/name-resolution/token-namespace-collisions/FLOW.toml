@@ -1,0 +1,82 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "qualified-token-mint"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-qualified-token-mint.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "token-type-without-namespace-can-share-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-token-type-without-namespace-can-share-alias.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-token-type-without-namespace-can-share-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "mint-signature-precedes-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-mint-signature-precedes-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "duplicate-mint-precedes-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-duplicate-mint-precedes-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "token-then-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-token-then-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "namespace-then-token"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-namespace-then-token.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "separate-token-and-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-separate-token-and-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "local-token-collides-with-namespace"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-local-token-collides-with-namespace.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-qualified-token-mint.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "local-token-collision-retains-nominal-type"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-local-token-collision-retains-nominal-type.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-token-type-without-namespace-can-share-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[program]]
+id = "local-token-collision-does-not-publish-mint"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/main-local-token-collision-does-not-publish-mint.star" }, fixture_paths = ["resource.star","functions.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/resource-token-type-without-namespace-can-share-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/token-namespace-collisions/fixtures/functions-qualified-token-mint.star" }] }
+
+[[projection]]
+name = "token-namespace-collisions-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-token-namespace-collisions"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-namespace-collisions-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-token-namespace-collisions"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-namespace-collisions-diagnostics", required = false }]
+
+[[check]]
+name = "mint-namespace-occupancy"
+projection = "token-namespace-collisions-diagnostics"
+subjects = ["krs-token-namespace-collisions", "native-token-namespace-collisions"]
+required = true

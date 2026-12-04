@@ -1,0 +1,287 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "oracle_sha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "programs": [
+    {
+      "id": "correct-named-subject",
+      "source": "fixtures/correct-named-subject.star",
+      "sha256": "fbe76028ce3ca796ef09d9e1794ba6965277b5ee0eb35b871c4361111e406aa6",
+      "codes": []
+    },
+    {
+      "id": "correct-positional-subject",
+      "source": "fixtures/correct-positional-subject.star",
+      "sha256": "3e6454bfc8543db182c8d6513e51f868eedad4470d60f52d39d47617334d118b",
+      "codes": []
+    },
+    {
+      "id": "named-scalar-subject",
+      "source": "fixtures/named-scalar-subject.star",
+      "sha256": "99a4a8c0277bf40f28f84f4a53bd60a4673d0af516e5594b83fbb4bad322e044",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "positional-scalar-subject",
+      "source": "fixtures/positional-scalar-subject.star",
+      "sha256": "692a85b347d8865eab29ba6b3d02a59029f97054fbbdc0ab5a8ce18a43a2c84f",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "unit-tag-scalar-subject",
+      "source": "fixtures/unit-tag-scalar-subject.star",
+      "sha256": "656b50e2b5d15a6f95bd4f7423883d3e636c8403f9289d0b77c9282908273586",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "named-other-enum-subject",
+      "source": "fixtures/named-other-enum-subject.star",
+      "sha256": "ded71e64ab9537f37c9771e15d8127d1a26058688a8b3b37e09a4d02cf5d6195",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "positional-other-enum-subject",
+      "source": "fixtures/positional-other-enum-subject.star",
+      "sha256": "d008a4b1cd422ebb7be62dc4afd661f26853d274d40d5cc1cdaf7e3aa2f5ac81",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "named-wrong-subject-and-unknown-field",
+      "source": "fixtures/named-wrong-subject-and-unknown-field.star",
+      "sha256": "d31010b35a68dfbb89d0b53559fdf8da8bf88176cf277dffdcffb8a845712585",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "named-unknown-field",
+      "source": "fixtures/named-unknown-field.star",
+      "sha256": "01edaa29d6b54f24082d577b53badcedc5cdbf04549aee6170cfe21e29f861d6",
+      "codes": [
+        "E0018"
+      ]
+    },
+    {
+      "id": "named-wrong-subject-and-missing-field",
+      "source": "fixtures/named-wrong-subject-and-missing-field.star",
+      "sha256": "8bcf546e73a7dad887725d8fbb541e648492d726e4432b2ebb2c2c4ed8f5ec5f",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "named-missing-field",
+      "source": "fixtures/named-missing-field.star",
+      "sha256": "62e9c2fe1d3614f19a2822ab020824a66801a5cc54a43375c0569feb9e64b91d",
+      "codes": [
+        "E0020"
+      ]
+    },
+    {
+      "id": "named-wrong-subject-and-duplicate-binder",
+      "source": "fixtures/named-wrong-subject-and-duplicate-binder.star",
+      "sha256": "d744d4de4ee12a7a247fe1138f2019659ee28aa3608212496ec23950d7e43457",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "named-duplicate-binder",
+      "source": "fixtures/named-duplicate-binder.star",
+      "sha256": "15cab61dfac0dc7dff189f94d9c98a0708e7594158660f9f611ae69e9d0eeb85",
+      "codes": [
+        "E0002"
+      ]
+    },
+    {
+      "id": "positional-wrong-subject-and-arity",
+      "source": "fixtures/positional-wrong-subject-and-arity.star",
+      "sha256": "8c9d21b2632e7dd0299ad45455d6dfdf2810122dda4d7ca5b5012f1888ab7592",
+      "codes": [
+        "E0024"
+      ]
+    },
+    {
+      "id": "positional-wrong-subject-and-duplicate",
+      "source": "fixtures/positional-wrong-subject-and-duplicate.star",
+      "sha256": "73707885c4339d34f523649a2a3b4cce0a8e454950b5ccdc9176fdb5b2304e1a",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "positional-duplicate-binder",
+      "source": "fixtures/positional-duplicate-binder.star",
+      "sha256": "bb49b836093e3cf24e675531aad736758e982635c67d47b1f13e780dbc50e98b",
+      "codes": [
+        "E0002"
+      ]
+    },
+    {
+      "id": "named-unknown-variant",
+      "source": "fixtures/named-unknown-variant.star",
+      "sha256": "36a22fb079e681d4929c698c5006117e10b8efb5aa916d97c61472bc3c266804",
+      "codes": [
+        "E0016"
+      ]
+    },
+    {
+      "id": "nested-named-wrong-field-subject",
+      "source": "fixtures/nested-named-wrong-field-subject.star",
+      "sha256": "e3c27440ca60d1090c2cf7706fd4e0c22f11987b83ddf6b7979aeab2b1614fce",
+      "codes": [
+        "E0008"
+      ]
+    },
+    {
+      "id": "nested-positional-wrong-field-subject",
+      "source": "fixtures/nested-positional-wrong-field-subject.star",
+      "sha256": "055dabec3310acf44dda2da8957c228611b4ab38cfa9be6473298717e0297eb4",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "nested-named-outer-before-field-subject",
+      "source": "fixtures/nested-named-outer-before-field-subject.star",
+      "sha256": "ce654e58d9449993ce287d7397747b699d354d3f8c22d633ab611b5eff8398b8",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "nested-positional-arity-and-subject",
+      "source": "fixtures/nested-positional-arity-and-subject.star",
+      "sha256": "daf24a77a9018da7a339b5929dbe98593c8d7d88624e33182d5c58b54df95075",
+      "codes": [
+        "E0024"
+      ]
+    },
+    {
+      "id": "nested-unknown-named",
+      "source": "fixtures/nested-unknown-named.star",
+      "sha256": "9d0d5d20c876c22e2a7c6be54311c4464ebd2e1ee32d7b14cca495ae1cf92665",
+      "codes": [
+        "E0016"
+      ]
+    },
+    {
+      "id": "nested-unknown-positional",
+      "source": "fixtures/nested-unknown-positional.star",
+      "sha256": "32a2141be84b419aecfc8602271dfb3e94ccc34dd247084fdbda0bcb8575cde0",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "nested-unknown-unit",
+      "source": "fixtures/nested-unknown-unit.star",
+      "sha256": "421af8dbf2a8f0e0e2ac23dcbb934ea40a2c0e58f07188dbbab14ff600f57900",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "nested-unknown-namespace-named",
+      "source": "fixtures/nested-unknown-namespace-named.star",
+      "sha256": "6c7767de4b38b49a4caf9ea1af0071b8ae4d2d97677b88f829588e489a8821a8",
+      "codes": [
+        "E0017"
+      ]
+    },
+    {
+      "id": "nested-outer-subject-before-unknown-named",
+      "source": "fixtures/nested-outer-subject-before-unknown-named.star",
+      "sha256": "1b97ca6ff975c73b45de1ed38b6182cfeab515211ac1b76f4b684f02a1eee916",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "nested-outer-arity-before-unknown-positional",
+      "source": "fixtures/nested-outer-arity-before-unknown-positional.star",
+      "sha256": "791322c0dd87caff389cad606ff7f0a58fadb030f194c9ee65f34439172ea649",
+      "codes": [
+        "E0024"
+      ]
+    },
+    {
+      "id": "nested-known-named-used-positionally",
+      "source": "fixtures/nested-known-named-used-positionally.star",
+      "sha256": "5cfcc45c77c5e3faf11a58a9bee13039157ddc0469e85e6e18bc8fecf0e98126",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "nested-known-positional-used-by-name",
+      "source": "fixtures/nested-known-positional-used-by-name.star",
+      "sha256": "572d25581716549d197ab2f508a8ba221820e4a35244edc0495bf2ea58406c7d",
+      "codes": [
+        "E0016"
+      ]
+    },
+    {
+      "id": "nested-known-unit-used-positionally",
+      "source": "fixtures/nested-known-unit-used-positionally.star",
+      "sha256": "2f73cbad9615261a4e3a5d095403eab517d6bb2a4fbb361ea85b045274a6e0ee",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "nested-known-positional-used-bare",
+      "source": "fixtures/nested-known-positional-used-bare.star",
+      "sha256": "b219c486cff1fbafdff94c977d355c8c45e313699f18e1d9f78b1735fe2c48e6",
+      "codes": [
+        "E0025"
+      ]
+    },
+    {
+      "id": "nested-known-named-used-bare",
+      "source": "fixtures/nested-known-named-used-bare.star",
+      "sha256": "0fb63f2cde526d829f57b7051d72d9bcbdf743c3c3fb0c0e510e4935add4aafc",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "nested-known-correct-positional",
+      "source": "fixtures/nested-known-correct-positional.star",
+      "sha256": "3bd15eb091d0ccb8b0ef79ce7e75cccef22cf6da5fab4f93055cd4f0109746f8",
+      "codes": []
+    },
+    {
+      "id": "nested-known-correct-named",
+      "source": "fixtures/nested-known-correct-named.star",
+      "sha256": "3d1f9635bb55a6fcbe6f55701bafe425e8a5b41d67b0544ad14a2949bd689ed7",
+      "codes": []
+    },
+    {
+      "id": "top-level-known-named-used-positionally",
+      "source": "fixtures/top-level-known-named-used-positionally.star",
+      "sha256": "87ff2a1854fc8c0639b6c83234f6e1a2feddee8e2422482307fa16b26d93dc1b",
+      "codes": [
+        "E0001"
+      ]
+    },
+    {
+      "id": "top-level-known-positional-used-bare",
+      "source": "fixtures/top-level-known-positional-used-bare.star",
+      "sha256": "ac7932c90e7be837420fcdbad433814e6877a897f6faa7280d2c42a9c7541182",
+      "codes": [
+        "E0025"
+      ]
+    }
+  ]
+}

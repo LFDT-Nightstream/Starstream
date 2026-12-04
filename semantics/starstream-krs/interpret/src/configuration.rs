@@ -139,6 +139,8 @@ impl Interpret {
                 image: Image::Functions(Entries::End(), Entries::End(), Image::End()),
                 checked: check_overflows,
                 effect_scopes: [],
+                live_places: map::empty(),
+                next_place: 0,
                 host: Host { host_status: host::Status::Idle(), next_request_id: 0 },
                 resources: Resources { instances: map::empty(), next_identity: 0, tokens: map::empty(), next_token_index: 0 },
                 trace: Trace { next_call_instance: 0, instance_events: [], application_events: [] },

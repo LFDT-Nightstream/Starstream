@@ -32,6 +32,14 @@ files = "PATTERNS.toml"
 name = "diagnostic-family"
 kind = "accepts"
 
+[[projection]]
+name = "qualified-diagnostic-reason"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["qualified-diagnostic-reason"]
+
 [[implementation]]
 name = "native-starstream-typechecker"
 command = ["bun", "native.ts"]

@@ -1,0 +1,72 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../.."
+
+[[program]]
+id = "typecheck::tests::if_branch_traces"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/checked-facts/cases/if_branch_traces.star" }, entry_path = "if_branch_traces.star" }
+
+[[program]]
+id = "typecheck::tests::while_loop_traces"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/checked-facts/cases/while_loop_traces.star" }, entry_path = "while_loop_traces.star" }
+
+[[program]]
+id = "typecheck::tests::binary_add_traces"
+text = "compile"
+inputs = { source = { "$file" = "typecheck/kink/upstream/checked-facts/cases/binary_add_traces.star" }, entry_path = "binary_add_traces.star" }
+
+[[program]]
+id = "test_bitwise_precedence_and_comparison"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_precedence_and_comparison.star" }, entry_path = "test_bitwise_precedence_and_comparison.star" }
+
+[[program]]
+id = "test_i64_shifts_checked_and_wrapping"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_i64_shifts_checked_and_wrapping.star" }, entry_path = "test_i64_shifts_checked_and_wrapping.star" }
+
+[[program]]
+id = "test_u64_logical_right_shift_and_bounds"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_u64_logical_right_shift_and_bounds.star" }, entry_path = "test_u64_logical_right_shift_and_bounds.star" }
+
+[[program]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_sub32_and_32bit_widths_checked_and_wrapping.star" }, entry_path = "test_sub32_and_32bit_widths_checked_and_wrapping.star" }
+
+[[program]]
+id = "test_discarded_checked_shift_still_traps"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_discarded_checked_shift_still_traps.star" }, entry_path = "test_discarded_checked_shift_still_traps.star" }
+
+[[projection]]
+name = "completion-target-checked-facts"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-checked-source-facts"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "completion-target-checked-facts", required = false }]
+
+[[implementation]]
+name = "native-frozen-main-checked-source-facts"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "completion-target-checked-facts", required = false }]
+
+[[check]]
+name = "completion-target-checked-facts-agreement"
+projection = "completion-target-checked-facts"
+subjects = ["krs-checked-source-facts", "native-frozen-main-checked-source-facts"]
+required = true

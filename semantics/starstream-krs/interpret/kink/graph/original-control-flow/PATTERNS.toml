@@ -1,0 +1,38 @@
+[[pattern]]
+id = "conditional-error-traps-at-the-threshold"
+programs = ["cases/assert-10.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")),
+    # declared("error.star", # declCoordinator, "assert_small"), ListItem(10)))
+  ListItem(# guestTrap(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")), "explicit-error"))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "conditional-error-falls-through-below-the-threshold"
+programs = ["cases/assert-9.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")),
+    # declared("error.star", # declCoordinator, "assert_small"), ListItem(9)))
+  ListItem(# guestReturn(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")), unitType, unitValue))
+</instanceEvents>
+'''
+
+[[pattern]]
+id = "while-script-exits-and-returns-unit"
+programs = ["cases/while-main.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("while_simple.star", # declCoordinator, "main")),
+    # declared("while_simple.star", # declCoordinator, "main"), .List))
+  ListItem(# guestReturn(# coordinator(0, # declared("while_simple.star", # declCoordinator, "main")), unitType, unitValue))
+</instanceEvents>
+'''

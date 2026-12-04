@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "nativeModuleCheckerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "recordCoverageSourceSha256": "22a85acd69be3a4cfa8a4d8a9ffefca96d255c9cc0cd33adf75278be06de06f3",
+  "precedingJoinedTier1ReportSha256": "1bcfd52183cdbb7b247ab1d18e57b3d69f3d55b560e7b550b0c402be9b861619",
+  "evidence": "Exact source bytes checked by the frozen native module checker and by standalone KRS with rule tracing.",
+  "cases": [
+    {
+      "id": "ordinary-canonical-nested",
+      "file": "enum-payload-record-bindings/fixtures/ordinary-canonical-nested.star",
+      "sourceSha256": "a6beb9609224beb8076e4469e828253224bf973b034209de5c11943482c4cf37",
+      "nativeDiagnostics": [],
+      "krsEnd": {
+        "class": "finished"
+      },
+      "applied": [
+        "crate::record_coverage::source_record_binding",
+        "crate::record_coverage::covered_record_binding",
+        "crate::record_coverage::check_solved_record_binding"
+      ],
+      "traceSha256": "e43b4b014a3c5ff9d6c6f54c88f6947e55ea760b6002dc1e0735fa4abbf837c4"
+    },
+    {
+      "id": "ordinary-foreign-record-without-annotation",
+      "file": "enum-payload-record-bindings/fixtures/ordinary-foreign-record-without-annotation.star",
+      "sourceSha256": "a44a64bf4e2d3ca2c4570a79d8200dbc653710ad96ceae9c72faee49757436f6",
+      "nativeDiagnostics": [
+        {
+          "code": "E0057",
+          "kind": "error",
+          "module": "ordinary-foreign-record-without-annotation.star"
+        }
+      ],
+      "krsEnd": {
+        "class": "refused",
+        "reason": "refutable-let-pattern"
+      },
+      "applied": [
+        "crate::record_coverage::foreign_record_binding",
+        "crate::record_coverage::check_solved_record_binding"
+      ],
+      "traceSha256": "a869870690a780274ea9733febd0a1c2f13cf06bb4c928b347e26957f0786f1d"
+    },
+    {
+      "id": "subject-mismatch",
+      "file": "ordinary-record-bindings/fixtures/subject-mismatch.star",
+      "sourceSha256": "81966bb0c58c13f33fc6636cc692181b9597542e66fca8ef44c61c310b305775",
+      "nativeDiagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "subject-mismatch.star"
+        }
+      ],
+      "krsEnd": {
+        "class": "refused",
+        "reason": "type-mismatch"
+      },
+      "applied": [
+        "crate::record_coverage::earlier_record_binding_failure"
+      ],
+      "traceSha256": "dd92cd06a22520a30d7ec6040807fbf61c4f3bb73d115a6dd5c0fc5da669674d"
+    }
+  ],
+  "kinkQuery": {
+    "reportSha256": "ce1286de8f2073c606e8c3fe5744c318957476754d51e99b469d778713fb3049",
+    "kRust": "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2",
+    "sourceCases": 3,
+    "positiveClaims": 3,
+    "negativeClaims": 1,
+    "refutedClaims": 0,
+    "openRequiredRows": 0
+  },
+  "joinedLockedQuery": {
+    "report": "d0ca9281-e093-444e-a334-ab3c4d8953b8",
+    "reportSha256": "1cc5d3d96273893144861913549fb93edfe94dc298597d6307f60e0322de27c6",
+    "requiredPositiveRows": 3,
+    "requiredNegativeRows": 3
+  }
+}

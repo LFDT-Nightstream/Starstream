@@ -37,7 +37,7 @@ view = "native-signer-collection-and-replay"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "cb187552a330280a5679db75a7b94bc1c481aeedeffa9b2272ab448ec4664550"
+request_sha256 = "c8fd4e1567c693c760ca8f85e62fa29236bc8692e9d4cce3714eb81b62088cd2"
 
 [[compare.verdict]]
 implementation = "native-signer-binding"
@@ -47,7 +47,7 @@ required = false
 verdict = "different"
 difference = '{"also_differ":["required_signers","statement_signers","asserted_signers","removed_signer","rejected_step"],"at":"cell","cell":"consumed_created_output","compared":["consumed_created_output","output_count","required_signers","statement_signers","asserted_signers","removed_signer","rejected_step"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":false,"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","create_export","spend_export"],"outside":"implementation","path":"consumed_created_output","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":true,"offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "cb187552a330280a5679db75a7b94bc1c481aeedeffa9b2272ab448ec4664550"
+request_sha256 = "c8fd4e1567c693c760ca8f85e62fa29236bc8692e9d4cce3714eb81b62088cd2"
 
 [[compare.verdict]]
 implementation = "native-signer-binding"
@@ -77,7 +77,7 @@ required = false
 verdict = "different"
 difference = '{"also_differ":["required_signers","statement_signers","asserted_signers","removed_signer","rejected_step"],"at":"cell","cell":"consumed_created_output","compared":["consumed_created_output","output_count","required_signers","statement_signers","asserted_signers","removed_signer","rejected_step"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":false,"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","create_export","spend_export"],"outside":"implementation","path":"consumed_created_output","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":true,"offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
 outcome = "final"
-request_sha256 = "cb187552a330280a5679db75a7b94bc1c481aeedeffa9b2272ab448ec4664550"
+request_sha256 = "c8fd4e1567c693c760ca8f85e62fa29236bc8692e9d4cce3714eb81b62088cd2"
 
 [[compare.verdict]]
 implementation = "krs-signer-binding"

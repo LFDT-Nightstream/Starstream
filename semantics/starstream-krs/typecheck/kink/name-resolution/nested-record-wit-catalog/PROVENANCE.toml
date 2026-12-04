@@ -1,0 +1,155 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Synthetic typed catalog handoff through a supported named WIT import."
+definition_sha256 = "27763339144a4607dc7475243c3030f3db8ecc1142ba36f8ebec4e76299c0365"
+lock_sha256 = "12fc2fd91bd8259af5462ff76563160c91715c5dad566d80738d4a83381b13ef"
+
+[query]
+report = "145af3a1-f1a6-4bda-8780-d75ac7067867"
+report_sha256 = "f5e29a6f6c5fded66e8b9fbaec75fc03c96ec77d77d1d7b293682af0a05e5d4c"
+patterns = 2
+
+[joined_locked_query]
+report = "61a5b972-920f-49c7-94bf-28dc2aa7edd2"
+report_sha256 = "0a7fea7ef811178e132687df67434803cddc0ce6ccf4917b5f89cd39c431247c"
+patterns = 2
+
+[joined_tier_one]
+report = "ff4ad4b2-d412-4b5f-a09a-333ffa1025d1"
+report_sha256 = "5d89407c6a55db87799428f3ced0e117684f0f55a15705bee5b6a1d0f929b977"
+scope = "The joined matrix reaches all five typed-ingress rules named in the fixture evidence."
+
+[[fixture]]
+id = "fixed-tuple"
+source_sha256 = "5b5e46661ac00d736e29f9dd8d4790183ea99084c6ce88d81b6a4a3bb7aafd1d"
+catalog_sha256 = "dd6ada4ef80eb015ad9ba68beb488f158413939c71d0f2eb1d4ae3b5e5dbe6c2"
+standalone_coverage_sha256 = "a072bf5920ac1484a5b1b0669ca7f7e2a7c13f23d60776193986e805cf411827"
+rules_applied = ["complete_record_tuple_signature","query_anonymous_tuple_head","tuple_constructor_column_names"]
+
+[[fixture]]
+id = "missing-record-origin"
+source_sha256 = "266c1df5e92adff2aa8a082c0fe76e98e7dae769afc2143ccdde75d87602a8ef"
+catalog_sha256 = "4fb7aa012dd6be5e7a752326dc963355139f2fe135065aa391e61b10db0a84f9"
+standalone_coverage_sha256 = "909114e2389f102a41e4f07ab20f56c672854b6288260a2fa60d6b2da2796a68"
+rules_applied = ["missing_record_column_name","nested_record_source_name_unavailable"]
+
+[[fixture]]
+id = "fixed-option-in-result"
+source_sha256 = "0a1a3013836ffd22a3db58d6934ced6790fb143c26d731236c27a3a543bcb93a"
+catalog_sha256 = "8043e6b530857699c20a988eb1408460d83d9f1d58febb5d4bcbeba5aab037f3"
+standalone_coverage_sha256 = "9ecc561a391b23ac1fa9826762ddc014bd05f10f1f6c3fea7f078d76fcfd477a"
+standalone_end_sha256 = "8905f0656119d2ddf979f76212fc20387e2a982748aa77176f25bfcde33505a1"
+rules_applied = ["closed_prelude_tag_column_names", "ClosedPreludeVariants", "complete_closed_prelude_signature", "query_closed_prelude_tag_head"]
+scope = "Structural Option input from a synthetic catalog. The outer Result and named error record still carry source provenance."
+
+[[fixture]]
+id = "fixed-option-in-result-missing"
+source_sha256 = "a4ebe9d29685261e7535f06c9cacd0ca1279407d3c7866bbc385f6e9d6713d10"
+catalog_sha256 = "8043e6b530857699c20a988eb1408460d83d9f1d58febb5d4bcbeba5aab037f3"
+expected_reason = "non-exhaustive-match"
+
+[fixed_prelude_joined_locked_query]
+report = "93d2a4f9-81e8-418c-8eaa-c8d6260a36e2"
+report_sha256 = "04bee90d89f1f562996b3e466d4d55fce91b47af268fa224080dbe7566ff1601"
+definition_sha256 = "05a3225398a6ae9860eeb9e1c98f333312d37061e8ea4373bfdbd758d1069005"
+lock_sha256 = "29c5bf887a2c00b01d6a0192af7ad19b3f8304a899caa8f1872eff06f807ace2"
+required_hits = 5
+
+[[fixture]]
+id = "plain-structural-record"
+source_sha256 = "81b624917965350504143fa232009ae47c8a76574899ba5bf043629f36079a36"
+catalog_sha256 = "4fb7aa012dd6be5e7a752326dc963355139f2fe135065aa391e61b10db0a84f9"
+standalone_coverage_sha256 = "22a2daa61ae3c66b4b32f8276fe88e439ab27929b65975935dff4644690db4d8"
+rules_applied = ["existing_structural_binding_checks"]
+
+[[fixture]]
+id = "plain-nested-structural-record"
+source_sha256 = "69f1e5ddad686d49ff7f9183e41a73083a51b34ba27628770ea7813fd83369c4"
+catalog_sha256 = "4fb7aa012dd6be5e7a752326dc963355139f2fe135065aa391e61b10db0a84f9"
+standalone_coverage_sha256 = "a560040204e253c850590b125d7af0efe27b376385cc4216b1a87800849df483"
+rules_applied = ["existing_structural_field_checks"]
+
+[fixed_prelude_locked_mutation]
+report = "f62dbaed-8dfc-4348-a216-62abebf3a1ed"
+report_sha256 = "c4876025817999f4b38eadd28ed0c87a92aed12821c3b01d1e60debc599eb3b9"
+lock_sha256 = "a5aa6e91c3537178a01107561481e5dff2c66c19342101b9e3301ceec4c6aaaf"
+mutant = "treat-a-closed-prelude-column-as-open"
+witness = "fixed-option-in-result"
+
+[plain_bindings_locked_query]
+report = "3f66dbf6-c62a-4eab-a5b1-6eeb5e2762aa"
+report_sha256 = "3d65eaf37389e4c9ab1f937fa459f82cff67fa9788f41e8a08fa8cc239c14d1f"
+lock_sha256 = "fc0c991297a4d338b1fb78f003a9386fafe3259b7cc809de4fc3ef7c53b0aca3"
+required_hits = 2
+
+[structural_prelude_representation_probe]
+program = "fixed-option-in-result"
+synthetic_variant_catalog = "fixtures/fixed-option-shaped-variant.catalog.json"
+synthetic_variant_catalog_sha256 = "d655d2b426991e01c1f40ce64f1b45848739cdebfd994c851def3dd9efa3fbb3"
+standalone_coverage_sha256 = "d7b22bfbb344ac9418857fcb452f8480b5259b3853ba43dd11cda730afed854a"
+rules_reached_before_indeterminate = ["unavailable_closed_prelude", "unavailable_prelude_tag_columns"]
+scope = "The typed catalog changes only the representation from Option to Variant. Shape matching accepts the tag and payload layout, then the coverage matrix cannot select columns under the representation guard. The run is indeterminate."
+native_source_control = "../../match-prelude-nominal-payload/fixtures/source-option-shaped-variant.star"
+native_source_control_sha256 = "56476920be0afe13d77c25d5048b541634fc25942740193eee0638619d192007"
+native_control_diagnostics = []
+krs_control_checked_sha256 = "9cd2e6736969dafa0538db717568e59580d02d7c12ec6952cfa4a06766ad30a9"
+
+[representation_independent_column_join]
+definition_sha256 = "4d249c0466bf91e3cb87420351db77c92a86a76487ca85a3bacf053018b30aa3"
+query_report = "3ed59f72-9434-4e78-a7ab-358b45d3f5e4"
+query_report_sha256 = "57b9fc87b1e00628f8da2dc7d58bf9419893c4eabac4e8473aed0c32c78959b7"
+required_hits = 11
+checker_report = "0dff5c7e-f0b3-4c42-b289-34073c25c6d2"
+checker_report_sha256 = "a2d0d65e01435ba49262781b84b5a3a9e2aa488059522a99633a44245eff4f2c"
+checker_checks = 16
+guest_report = "c0dc5272-e9f7-48b2-88fa-4d3e0569152d"
+guest_report_sha256 = "c659a6d5269fb769b2a44e332dd4e0f36be92a3fa58e106152d46e2f9d6a00e1"
+guest_checks = 4
+
+[initial_representation_mutation_selection]
+report_sha256 = "47efdcfe50002f1ee03f37f0886c69a432f8eee2ddf8c3c7ef5706f128b6bc92"
+killed = ["treat-a-closed-prelude-column-as-open"]
+undecided = ["require-option-component-encoding", "require-result-component-encoding"]
+reason = "The old representation requirements reached the missing-column case and left a subsequent operand's definedness undecided. The later row-staging change requires a fresh focused replay."
+
+[outer_prelude_record_origin_join]
+definition_sha256 = "12ae37ea1b5fddfb617408e1eab3190bb9b3cabebfdeece01d6474185f5de9d2"
+query_report = "9bc6ba18-a78d-4c3c-8d10-c35888d7035a"
+query_report_sha256 = "415bb007694e3a64d559f0aa7d5eabb0def3fbede99650d4e3398697287a4db4"
+required_hits = 13
+plain_binding_report = "511f0cf4-2787-4b00-b535-ba3cb736cfd2"
+plain_binding_report_sha256 = "13488dcaa62061d6989b67b65e2cb5517a2ec9df91207788f8e3378e51347285"
+plain_binding_lock_sha256 = "30660799c1c7045beb1b91c4913c82b09d72d6bb610a6b54fe5f1ac945acb7fe"
+plain_binding_required_hits = 3
+scope = "A closed prelude supplies row shape even if its structural payload lacks a record declaration name. Missing names refuse before usefulness or checked publication."
+
+[representation_mutation_selection_after_row_staging]
+report = "867fd3ab-a4da-4156-8e38-b81cd5caffcb"
+report_sha256 = "e0893accef5367ff1535afbfa11184a325735799ed05f5dc07735d1260e1134b"
+killed = ["treat-a-closed-prelude-column-as-open", "require-option-component-encoding", "require-result-component-encoding"]
+unknown = 0
+
+[representation_locked_hill_climb]
+definition_sha256 = "12ae37ea1b5fddfb617408e1eab3190bb9b3cabebfdeece01d6474185f5de9d2"
+query_report = "35dd7b4d-8410-4677-8e42-347623376e7a"
+query_report_sha256 = "bce6af8823c60b084bed06f4b513611bcdeac9ac12bf3cd3da74f3c2bc03e5a7"
+required_hits = 13
+mutation_report = "37b89e9a-d358-4ef5-a732-c02e7de5f743"
+mutation_report_sha256 = "ae9ecd6ac5aa8f8fe5050e1eb1ba5b5526fae0eb907801951a4e5ef82db3215c"
+lock_sha256 = "5663fa671235e937a62c626f32c452413d197311557c2b6037da953180945014"
+killed = ["treat-a-closed-prelude-column-as-open", "require-option-component-encoding", "require-result-component-encoding"]
+unknown = 0
+
+[general_structural_column_join]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+query_report = "28cf63c6-045f-447d-b406-4ed786ba67bb"
+query_report_sha256 = "e4d2dd8ac865a83a902e3434cbacb5b57634907f81667dc1a22975fe6a407267"
+required_hits = 14
+result_subject_source_sha256 = "1038bc6def30dcdd7fc01b5835ee7c8366b6e98f9bdefb93ccf2e6e9166073bd"
+result_subject_catalog_sha256 = "4805050226ef6a753c2bcb6096aaf3a7cb76edba1041de6fb358c17b165044e9"
+mutation_report = "dc6674e8-bc3c-480a-bee3-93389613e7c5"
+mutation_report_sha256 = "6e1aa9698ea2bcc95783df75087019e38a20d5a0fcd8a11ceec9cd04566e1aef"
+lock_sha256 = "6f2fea5056de4dbda1da5b877ef85f5c2c381bb9a947f9dc12754ceb5e1a7538"
+killed = ["treat-a-closed-prelude-column-as-open", "require-option-component-encoding", "require-result-component-encoding"]
+unknown = 0

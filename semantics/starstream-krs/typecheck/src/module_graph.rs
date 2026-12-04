@@ -1,8 +1,8 @@
 //! Check dependency-ordered source modules with the same declaration rules as single files.
 
 use crate::abi::CollectAbis;
-use crate::aggregate::{AggregateRegistrationError, AggregateRegistry, AggregateTypes, ImportTypeScope, RegisteredAggregates, RegisteredCallableNames, RegisteredTypeScope, RegistrationFailureOutcome, DeclarationIssues};
-use crate::calls::{CallableRegistration, Callables, FunctionNames, ModuleExports, ModuleBodyScope, ReserveCallableNames, SignatureError, SignatureIssue};
+use crate::aggregate::{AggregateRegistrationError, AggregateRegistry, AggregateTypes, ImportTypeScope, RegisteredGraphAggregates, RegisteredCallableNames, RegisteredTypeScope, RegistrationFailureOutcome, DeclarationIssues};
+use crate::calls::{CallableRegistration, Callables, ModuleExports, ModuleBodyScope, ReserveLocalAbiConstants, SignatureError, SignatureIssue};
 use crate::declaration::{CheckDeclaration, DeclarationCheck, DeclarationWarnings, DefinitionResult, FailureOutcome, FirstReason, LocateReportedDeclaration};
 use crate::effects::{EffectDeclarations, EffectDefinitions};
 use crate::host::{CatalogWithStandardEffects, NamedWitOutcome, TypedWitNamespaceImports, WitInterface, WitInterfaceMembers};
@@ -12,6 +12,7 @@ use crate::link::{
 };
 use crate::names::IdentifierText;
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName};
+use crate::resource_flow::HasDefiniteResourceReuse;
 use crate::resource_scope::EventDefinitions;
 use crate::types::Expected;
 use k::builtin::{Bool, Int, KSequence, List, Map, Set, list, map, set, string};
@@ -21,7 +22,7 @@ use starstream_syntax::module_graph::{
     Graph as SourceGraph, Module as SourceModule, ModuleNode, SourceModuleGraph,
 };
 use starstream_syntax::{SourceDeclaration, SourceDeclarations, SourceProgram};
-use starstream_typed_ast::call::Callee;
+use starstream_typed_ast::call::{CallTarget, Callee, DeclarationId};
 use starstream_typed_ast::host::HostSignature;
 use starstream_typed_ast::module_graph::{
     CheckedImport, Graph as CheckedGraph, Module as CheckedModule, TypedModule, TypedModuleGraph,
@@ -40,6 +41,8 @@ pub enum ModuleWarning {
 
 #[k::constructors(sort = ModuleDiagnostic, result = k::KResult, internal)]
 pub enum Diagnostic {
+    #[k::syntax("#moduleDiagnosticAt({diagnostic}, {origin})")]
+    At { diagnostic: ModuleDiagnostic, origin: starstream_typed_ast::call::SourceOrigin },
     #[k::syntax("#noModuleDiagnostic")]
     None(),
     #[k::syntax("#moduleDiagnostic({module}, {issue})")]
@@ -48,6 +51,22 @@ pub enum Diagnostic {
     Signature { module: string::String, name: string::String, reason: string::String },
     #[k::syntax("#moduleBodyDiagnostic({module}, {reason})")]
     Body { module: string::String, reason: string::String },
+    #[k::syntax("#moduleArgumentMismatch({module}, {callee}, {position})")]
+    ArgumentMismatch { module: string::String, callee: CallTarget, position: Int },
+    #[k::syntax("#moduleAbiMethodArity({module}, {abi}, {method}, {expected}, {found})")]
+    AbiMethodArity {
+        module: string::String,
+        abi: DeclarationId,
+        method: string::String,
+        expected: Int,
+        found: Int,
+    },
+    #[k::syntax("#moduleAbiMethodReturn({module}, {abi}, {method})")]
+    AbiMethodReturn {
+        module: string::String,
+        abi: DeclarationId,
+        method: string::String,
+    },
     #[k::syntax("#moduleUnknownNamespace({module}, {name})")]
     UnknownNamespace { module: string::String, name: string::String },
 }
@@ -209,13 +228,13 @@ k::rules! {
         k: [Control::RegisterModule(ast)], imports: edges, module_declarations: declarations, wit_bindings,
     } => {
         k: [Control::OpenModule(ast, LinkImports(ast, edges, declarations, wit_bindings, Linked::Ready(
-            ReserveCallableNames(FunctionNames(ast), ImportTypeScope()), [])))],
+            ReserveLocalAbiConstants(ast, ImportTypeScope()), [])))],
     };
 
     register_local_types: {
         k: [Control::OpenModule(ast, Linked::Ready(scope, bindings))], module_id: id,
     } => {
-        k: [Control::RegisterLocalTypes(ast, bindings, RegisteredAggregates(ast, id, scope))],
+        k: [Control::RegisterLocalTypes(ast, bindings, RegisteredGraphAggregates(ast, id, scope))],
     };
 
     #[k::requires(string::eq(AggregateRegistrationError(registration), ""))]
@@ -234,7 +253,7 @@ k::rules! {
         k: [Control::CheckBodies(ast, types, issues)],
         callable_bindings: scope, resolved_imports: bindings,
         module_declarations: map::update(declarations, id,
-            Published::Exports(ExportLocalTypes(ast, types,
+            Published::Exports(ExportLocalTypes(ast, types, scope,
                 ModuleExports(ast, id, set::contains(id, set::from_list(entries)), scope, names)), names)),
     };
 
@@ -333,6 +352,7 @@ k::rules! {
         k: [Control::Append(DeclarationCheck::Unsupported(error)), ..], outcome: _, reason,
     } => { k: [Control::Stop(), ..], outcome: FailureOutcome(reason, "unsupported"), reason: FirstReason(reason, error) };
 
+    #[k::requires(!HasDefiniteResourceReuse(id, definitions))]
     seal_module: {
         k: [Control::Seal()], module_id: id, module_body_failed: false,
         definitions, imports, resolved_imports, seen, modules,
@@ -340,6 +360,16 @@ k::rules! {
         k: [Control::Next()],
         seen: set::union(seen, set::item(id)),
         modules: list::concat(modules, list::item(PublishModule(id, Program::Definitions(definitions), imports, resolved_imports))),
+    };
+
+    #[k::requires(HasDefiniteResourceReuse(id, definitions))]
+    reject_resource_reuse: {
+        k: [Control::Seal()], module_id: id, module_body_failed: false,
+        definitions, seen, reason, module_diagnostics: diagnostics,
+    } => {
+        k: [Control::Next()], seen: set::union(seen, set::item(id)), definitions: [],
+        reason: FirstReason(reason, "consumed-resource-reuse"),
+        module_diagnostics: list::concat(diagnostics, list::item(Diagnostic::Body(id, "consumed-resource-reuse"))),
     };
 
     discard_failed_module_body: {
@@ -379,6 +409,14 @@ pub fn BodyDiagnostic(module: k::Term<string::String>, problem: k::Term<crate::t
 
 k::equations! {
     for BodyDiagnostic;
+    located_body_diagnostic: (module, crate::types::Problem::At(problem, origin)) =>
+        Diagnostic::At(BodyDiagnostic(module, problem), origin);
+    argument_mismatch_diagnostic: (module, crate::types::Problem::ArgumentMismatch(callee, position)) =>
+        Diagnostic::ArgumentMismatch(module, callee, position);
+    abi_method_arity_diagnostic: (module, crate::types::Problem::AbiMethodArity(abi, method, expected, found)) =>
+        Diagnostic::AbiMethodArity(module, abi, method, expected, found);
+    abi_method_return_diagnostic: (module, crate::types::Problem::AbiMethodReturn(abi, method)) =>
+        Diagnostic::AbiMethodReturn(module, abi, method);
     name_resolution_diagnostic: (module, crate::types::Problem::UnknownNamespace(name)) =>
         Diagnostic::UnknownNamespace(module, name);
     #[k::equation(owise)]

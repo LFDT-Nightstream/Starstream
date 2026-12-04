@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "native-nested-option-lowering"
+kind = "accepts"
+relation = "snapshot"
+
+[[implementation]]
+name = "frozen-nested-option-codegen"
+command = ["bun", "native.ts"]
+given = "inputs"
+time_ms = 120000
+views = [{ projection = "native-nested-option-lowering", required = true }]

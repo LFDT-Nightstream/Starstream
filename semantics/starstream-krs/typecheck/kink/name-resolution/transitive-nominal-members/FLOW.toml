@@ -7,6 +7,9 @@ time_ms = 120000
 [[program]]
 cases = "generated/*.toml"
 
+[[patterns]]
+files = "PATTERNS.toml"
+
 [[projection]]
 name = "transitive-nominal-admission"
 kind = "accepts"

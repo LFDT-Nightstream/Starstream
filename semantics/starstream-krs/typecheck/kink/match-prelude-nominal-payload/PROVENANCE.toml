@@ -1,0 +1,69 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+annotation_model_patch_sha256 = "024d3d8071cc23be90c0072987e55e8b1c06d37c6e12d17c820424e6c25cd44d"
+joined_callable_result_patch_sha256 = "a04601b52bbc36da880bfd5774783e8a0092a1cfcfd4dc98f50c6b8c3a714524"
+
+[joined_locked_checker]
+report = "f94ea4eb-452f-459b-b82e-fb06d99db68c"
+report_sha256 = "da5716325e8cf76817c68f75d678b4d5ddd8ad8eaa100010d41bf857bcc5337f"
+lock_sha256 = "18969fe8ee1d02b69ce5c71dd787d38308ecaaaeb20a1eb5316e68be93c7680d"
+observations = 12
+
+[joined_locked_checker_with_option_control]
+report = "b8aa08fd-ee80-4ff2-8fbc-32ffbaa73af5"
+report_sha256 = "5be6e38e6e1cf02fa37561d75cbd98b7878f830cffc4178bd56e3b863283c677"
+lock_sha256 = "e040e5cbc4e428db4017aef797609f035d3016738fa802008d52750d537b0972"
+observations = 13
+added_program = "option-declared-tuple-member"
+
+[layout_only_mutation_initial_scope]
+report = "b138908b-421c-4893-b23c-99cb15aab916"
+report_sha256 = "614a10665a01657a23e21c53f583db1caee986ac46b27b3a0edc247c64d34e00"
+mutant = "erase-declared-tuple-member-identities"
+programs = ["complete", "missing", "wrong-member"]
+verdict = "unknown"
+reason = "The complete and missing rows reach undecided operand definedness in CanBuildRecordFields and EnumPayloadColumnTypes under the layout-only mutation. The unrelated wrong-member refusal agrees. Try the other admitted structural prelude controls before closing the mutation row."
+
+[layout_only_mutation_additional_controls]
+report = "ea0dba49-dec3-486b-af50-7e86bbc4fca7"
+report_sha256 = "3850bc132b686918f48c05af851b1a27d9a4515bd1cb65ff92ca273510dd6278"
+programs = ["option-containing-result", "result-error-containing-option", "structural-result-helper"]
+verdict = "not-killed-on-selection"
+option_witness_report = "a7c37657-f17d-4417-8926-e45f71915b62"
+option_witness_report_sha256 = "63d94592e7df486e4860df27ab91667a0fc2fdac0a1c8f81fe6800007a2a2440"
+option_witness_verdict = "undecided-on-selection"
+option_witness_failure = "short-circuit-reading"
+
+[tuples_without_members_mutation]
+report = "743f0fda-3bc5-407b-b2ce-c73ce7aad274"
+report_sha256 = "4559967571fe1466e4bfbf88bb0fba5422478d111082baa0f08314fa60977985"
+mutant = "omit-annotated-tuple-members"
+killed_by = ["complete", "option-containing-result", "option-declared-tuple-member"]
+
+[expanded_locked_hill_climb]
+query_report = "7b997cd0-2df0-4282-9b4e-035f7427220e"
+query_report_sha256 = "a27210fdc035751a78cc595915aab6f1d584f3014d66bda5e8b5f6035669bb8c"
+mutation_report = "310c6458-bee8-4fbb-b43a-a95a35fd3a9c"
+mutation_report_sha256 = "dc4f0a9c343256e6fd1767d7d90cd61c6e5df8a823180f1eef6860cbaa64d342"
+lock_sha256 = "30c17aeab94cd53801c658c21536ecea9c046ae6b01e56aef33e2bad475f83a9"
+positive_hits = 7
+negative_rows = 7
+killed = ["omit-annotated-tuple-members"]
+undecided = ["erase-declared-tuple-member-identities"]
+reason = "The expanded locked replay still reports undecided operand definedness for the layout-only mutation. The mutation remains an open obligation."
+
+[row_staging_join]
+definition_sha256 = "12ae37ea1b5fddfb617408e1eab3190bb9b3cabebfdeece01d6474185f5de9d2"
+checker_report = "2caa0570-d017-4bee-8be3-28aedaca76fb"
+checker_report_sha256 = "2041f984727fefd4637037cdc7f46e23eeb4dcad4880988d2fad27fabfb5c456"
+checker_observations = 15
+query_report = "b62dfaed-755f-4a22-8151-3aa113a2dc1a"
+query_report_sha256 = "f3d5959b25d46b49b6463260b0f999a8602c14aa401c75e4d1593f7bdd270f30"
+positive_hits = 7
+negative_rows = 7
+mutation_report = "16296b5a-6ede-42c2-8a81-8b50d171f2d6"
+mutation_report_sha256 = "e7ff8922e3468a6ec06f0e4da30e2b09e2293403550ffad460a40fc178d57aeb"
+mutation_lock_sha256 = "e1bf8ab7411617b5b7017c702a7db4b48f9556fc0590eb5160002843b6f0d2c2"
+killed = ["erase-declared-tuple-member-identities", "omit-annotated-tuple-members"]
+unknown = 0

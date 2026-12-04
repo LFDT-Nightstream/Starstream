@@ -1,0 +1,9 @@
+[[mutation]]
+id = "publish-layout-only-helper-result"
+misunderstanding = "The helper's public value layout contains the constructor identity needed when checking its use."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--source_helper_result"
+find = "scopedKnownTypeReference ( Annotation:TypeAnnotation , Layout:ValueType , Scope:Map )"
+replace = "# fixed ( Layout:ValueType )"

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "nativeStarstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkedReceiptSha256": "3519137188f94f9ce2063a9e365758e9af3065bf0759a07c23e9accf7e799615",
+  "expandedCheckedReceiptSha256": "d20ae548d1e8da84261ff70d8c4afe06a11bab3a5eee89eac5b5c57719a20291",
+  "modelPatchSha256": "383ccac28793dd57d14f6410ec879b5610cab4982ba064ba5221a0c78d0d3173",
+  "sourceCases": 17,
+  "checkedGraphsPublished": 11,
+  "diagnosticRefusals": 6,
+  "guestCases": 2,
+  "kinkChecker": {
+    "cases": 17,
+    "sha256": "d2d5e68d93ae22c360b48b1c010d149176fda1146a4d30bb7bbfc3451b7f9b96"
+  },
+  "kinkGuest": {
+    "cases": 2,
+    "sha256": "24f090d8212e3066e7d3924225e9603275b8e51667e33b060435b15d5a88752a"
+  },
+  "joinedLockedChecker": {
+    "report": "0f898a10-f268-4aa7-b0b4-2273343939f8",
+    "reportSha256": "490cd7158e4c4b99c1180a61a43bc5f4b0a761242cfd6c1bd7cb94d8d248c36d",
+    "lockSha256": "0d4a317ab4521480541ebd5b9ae122c07366b62247c3b10602493528aadceed6",
+    "cases": 17
+  },
+  "joinedLockedGuest": {
+    "report": "f5d140d9-6714-48ed-91fb-d6871fae6df7",
+    "reportSha256": "d35439026211069b7830b53f66b512e818c7721bbb99aaf4498530cdf359ae1e",
+    "lockSha256": "a6d7f89c3700a5a0155790259d85e98e534f67dd563b08a4e074f5b0a6b2f487",
+    "cases": 2
+  },
+  "joinedLockedPatterns": {
+    "report": "b21d11f7-75a4-4892-b8d6-466e142a2d87",
+    "reportSha256": "9b6a2ff897712f48f8db3df7333cdc5756bc7f6742f56e360959d9d537e1f662",
+    "requiredPositiveRows": 6,
+    "requiredNegativeRows": 6
+  },
+  "selectedMutationWitness": {
+    "report": "7a454a20-81cc-4019-905b-390da3f10910",
+    "reportSha256": "62884c55b54b8a2910c587378b29c6bda54aad6285eeed3920d59ff01cb56697",
+    "program": "incomplete-tuple-arm",
+    "killed": 1
+  },
+  "joinedLockedMutations": {
+    "report": "aff2d19c-2798-4feb-b134-fd14d0a84ea7",
+    "reportSha256": "e89c578f795addcf6eb0b5fd60e2d302bfd3501871d56b9c396bac349556e740",
+    "killed": 1,
+    "survived": 0
+  }
+}

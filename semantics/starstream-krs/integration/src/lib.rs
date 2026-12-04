@@ -76,6 +76,8 @@ impl Machine {
         Self {
             guest: Guest {
                 effect_scopes: [],
+                live_places: map::empty(),
+                next_place: 0,
                 k: k::k![input::Start::Load(pgm), driver::Control::Dispatch()],
                 image: Image::Functions(
                     image::Entries::End(),

@@ -1,0 +1,68 @@
+[[mutation]]
+id = "shift-binds-before-addition"
+misunderstanding = "A shift binds more tightly than addition."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-32638862ba42de58cb7f934f > krsgroup-a8b3240a081d1a8d8e5b48c9"
+replace = "syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-32638862ba42de58cb7f934f"
+
+[[mutation]]
+id = "bit-and-binds-before-shift"
+misunderstanding = "Bitwise and binds more tightly than a shift."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-88bda6bb488eacb8df9da1d7"
+replace = "syntax priority krsgroup-88bda6bb488eacb8df9da1d7 > krsgroup-a8b3240a081d1a8d8e5b48c9"
+
+[[mutation]]
+id = "xor-binds-before-bit-and"
+misunderstanding = "Exclusive or binds more tightly than bitwise and."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-88bda6bb488eacb8df9da1d7 > krsgroup-488c717350015b706aa669b0"
+replace = "syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-88bda6bb488eacb8df9da1d7"
+
+[[mutation]]
+id = "bit-or-binds-before-xor"
+misunderstanding = "Bitwise or binds more tightly than exclusive or."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-45b0de503d51251d8f01b00c"
+replace = "syntax priority krsgroup-45b0de503d51251d8f01b00c > krsgroup-488c717350015b706aa669b0"
+
+[[mutation]]
+id = "ordering-binds-before-bit-or"
+misunderstanding = "The ordering comparison binds more tightly than bitwise or."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-45b0de503d51251d8f01b00c > krsgroup-27658b7dd17aab15427560af"
+replace = "syntax priority krsgroup-27658b7dd17aab15427560af > krsgroup-45b0de503d51251d8f01b00c"
+
+[[mutation]]
+id = "shifts-associate-right"
+misunderstanding = "Adjacent shifts associate from right to left."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax left krsgroup-a8b3240a081d1a8d8e5b48c9"
+replace = "syntax right krsgroup-a8b3240a081d1a8d8e5b48c9"
+
+[[mutation]]
+id = "right-shift-accepts-separate-angle-tokens"
+misunderstanding = "The right shift can be spelled with two separated generic closer tokens."
+expect = "kill"
+
+[[mutation.edit]]
+production = "exprShiftRight"
+find = 'SourceExpr ">>" SourceExpr'
+replace = 'SourceExpr ">" ">" SourceExpr'
+
+[[mutation.edit]]
+production = "exprShiftRight"
+find = 'format(%1 %2 %3)'
+replace = 'format(%1 %2%3 %4)'

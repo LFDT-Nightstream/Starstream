@@ -1,0 +1,262 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "tag-only-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[45,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ce62dde2d0ca450247ea933425a54ff440e86aedc192b38de6de419e19a2e74"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "mutable-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[48]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "845fe4f868b38c01d855bb062cb4616c086ced5bdb21a77dc1cd8f018f50a91d"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "mutable-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[49,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6b0eabb71d1767c3cfebd131e318c5e9bcb1e11ab05a070216035a5c348505b"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "nested-record-chain-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[54,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c880998ec359bd0ef7e058e29c4f60ca9ae1a7ad573a175256d9a2e13272313c"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "named-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[41,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05b1da93b4f4d6952ceae2e1b2a636f5f27b3d50bbda2a9d7093d37bd784520e"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "positional-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9a0ac554d6801c159315257905b5fbef3f428760866ac9de49e46d1ea9aa45fb"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "positional-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[43,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "146e799adf7ddc4726f367db6bada97e98f858046df1cd5d08af1dc75f797b16"
+
+[[compare.verdict]]
+implementation = "krs-enum-record-binding-guest"
+program = "named-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[44,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee9e227140f367df51f8678fcee47f7c0839d450c7a7538741da3ea09ac1e54b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "tag-only-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[45,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ce62dde2d0ca450247ea933425a54ff440e86aedc192b38de6de419e19a2e74"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "mutable-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[48]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "845fe4f868b38c01d855bb062cb4616c086ced5bdb21a77dc1cd8f018f50a91d"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "mutable-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[49,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a6b0eabb71d1767c3cfebd131e318c5e9bcb1e11ab05a070216035a5c348505b"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "nested-record-chain-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[54,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c880998ec359bd0ef7e058e29c4f60ca9ae1a7ad573a175256d9a2e13272313c"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "named-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[41,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "05b1da93b4f4d6952ceae2e1b2a636f5f27b3d50bbda2a9d7093d37bd784520e"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "positional-let-else-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[42,-19,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9a0ac554d6801c159315257905b5fbef3f428760866ac9de49e46d1ea9aa45fb"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "positional-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[43,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "146e799adf7ddc4726f367db6bada97e98f858046df1cd5d08af1dc75f797b16"
+
+[[compare.verdict]]
+implementation = "native-enum-record-binding-guest"
+program = "named-plain-let-guest"
+view = "ordered-guest-events"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[44,-19]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee9e227140f367df51f8678fcee47f7c0839d450c7a7538741da3ea09ac1e54b"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "tag-only-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "mutable-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "mutable-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "nested-record-chain-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "named-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "positional-let-else-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "positional-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+[[compare.check]]
+check = "enum-record-binding-guest-agrees"
+program = "named-plain-let-guest"
+verdict = "holds"
+classes = [["krs-enum-record-binding-guest", "native-enum-record-binding-guest"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-enum-record-binding-guest"
+view = "ordered-guest-events"
+required = false
+compared = 8
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-enum-record-binding-guest"
+view = "ordered-guest-events"
+required = false
+compared = 8
+agreeing = 0

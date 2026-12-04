@@ -1,0 +1,82 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../"
+
+[[program]]
+id = "imported-coordinator-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-imported-coordinator-alias.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-imported-coordinator-alias.star" }] }
+
+[[program]]
+id = "imported-event-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-imported-event-alias.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-imported-event-alias.star" }] }
+
+[[program]]
+id = "imported-effect-alias"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-imported-effect-alias.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-imported-effect-alias.star" }] }
+
+[[program]]
+id = "named-later-export"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-named-later-export.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "namespace-later-export"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-namespace-later-export.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "later-export-keeps-signature"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-later-export-keeps-signature.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "colliding-name-not-published"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-colliding-name-not-published.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imported-coordinator-alias.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "invalid-annotation-before-collision"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-invalid-annotation-before-collision.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-invalid-annotation-before-collision.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "imports-still-first"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-imports-still-first.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-imports-still-first.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[program]]
+id = "missing-import-erases-module-exports"
+text = "compile"
+inputs = { workspace = true, entry_path = "main.star", source = { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/main-missing-import-erases-module-exports.star" }, fixture_paths = ["middle.star","provider.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/middle-missing-import-erases-module-exports.star" }, { "$file" = "semantics/starstream-krs/typecheck/kink/name-resolution/import-local-callable-publication/fixtures/provider-named-later-export.star" }] }
+
+[[projection]]
+name = "import-local-callable-publication-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-import-local-callable-publication"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "import-local-callable-publication-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-import-local-callable-publication"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "import-local-callable-publication-diagnostics", required = false }]
+
+[[check]]
+name = "local-callable-collision-recovery"
+projection = "import-local-callable-publication-diagnostics"
+subjects = ["krs-import-local-callable-publication", "native-import-local-callable-publication"]
+required = true

@@ -1,0 +1,84 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+initial_joined_checker_definition_sha256 = "12ae37ea1b5fddfb617408e1eab3190bb9b3cabebfdeece01d6474185f5de9d2"
+joined_graph_receipt_sha256 = "a41e0e10ef9d412d44ad6a52a4426b82d16ff9012377db7372abd099004abc46"
+
+[[fixture]]
+id = "inferred-constructor-match"
+source_sha256 = "3d6707ecceb0eb42fdf2c315f12aad5f8d9de007cbbc82aef6a66ef3bf52479a"
+native_diagnostics = []
+initial_krs_reason = "enum-record-coverage-required"
+
+[joined_checker]
+model_patch_sha256 = "44b335d95b733196a2eb9db2618b68b576808e9b2a46c0d29d1b9c5a31d8cf9c"
+report = "b7dbe3aa-6746-4f37-a250-432641150e4c"
+report_sha256 = "728b3d89a5610f3cb2c349889b94fb9a7b4b89bca642df875c31494b6904632a"
+lock_sha256 = "8955b24d74e7916560380cda76d95a595849f06b4a05f20f93867f93a17d02d1"
+observations = 4
+
+[[fixture]]
+id = "inferred-conditional-match"
+source_sha256 = "42ba28714505347ecb6237e368b18988b1c370df7dcabb2869009fce5d934545"
+native_diagnostics = []
+initial_krs_reason = "enum-record-coverage-required"
+
+[[fixture]]
+id = "inferred-conditional-local"
+source_sha256 = "5ccb4b1898d1dcf5a55d6ff1634916bf4675bb7979b094eb009cbdc26b7e83ed"
+native_diagnostics = []
+initial_krs_outcome = "completed"
+
+[[fixture]]
+id = "closed-conditional-record-tuple-match"
+source_sha256 = "b6eb293b366448e455297593b18325382f5dbc2d61effa3c5f29b0843f599ca3"
+native_diagnostics = []
+initial_krs_reason = "enum-record-coverage-required"
+
+[[fixture]]
+id = "conditional-mismatched-operand"
+source_sha256 = "b823576933c7fbdac596cf704f087a8e0079f856e55db855569d6dba6c7f6a85"
+native_diagnostic = "E0008"
+krs_reason = "branch-type-mismatch"
+
+[structural_column_joined_checker]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+report = "c329c8aa-0575-48ee-8648-e80047053335"
+report_sha256 = "2a7a2673469af4843db2106e3b97e4a2b334bd1c7b00eb203d61923e18840de4"
+lock_sha256 = "74bd13f67e65bbd70dfece9f3ab2cc658f23e0485b1f23b8cdf82cffb156137b"
+observations = 5
+
+[structural_column_joined_mutations]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+report = "fadbf265-019e-4588-9444-928bcfee1fb3"
+report_sha256 = "98fb1927667640f539b1a3c74045c5de99dc399424dc68c7afe0b2857c00affb"
+lock_sha256 = "b27719ca52f22db5a6c77f35c0a64ba39f661a7daadf33742605f4b3305ef12b"
+killed = 3
+survived = 0
+unknown = 0
+
+[inferred_lexical_carrier_probe]
+definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+observations_sha256 = "327c6919155c7512318a40450e9851b5bd37c18597f2e217260c4e80f4a322ae"
+unsupported_end_sha256 = "cdb0b04508f6fe09babdf0da1b31d1d08e75ec89435110426570affc91b2e3de"
+unsupported_reason = "polymorphic-lexical-carrier"
+status = "open-krs-publication-and-diagnostic-gap"
+valid_local_fixture = "../fixtures/local-inferred-tuple-in-uncovered-variant.star"
+valid_local_sha256 = "5968a88ae75ddfff28d54895e72519856cddd5e823005ad4373081c864b9c803"
+valid_local_native_diagnostics = []
+ambiguous_arithmetic_fixture = "../fixtures/constraint-in-other-result-branch.star"
+ambiguous_arithmetic_sha256 = "9c79e3dbe8f8a4e8cd23c39e8838103b808db145ba906b994c5f12bdf651614b"
+ambiguous_arithmetic_native_diagnostic = "E0006"
+direct_control_fixture = "../fixtures/unknown-tuple-members.star"
+direct_control_sha256 = "9d62c3e8e672301a0ae6fd325076a88f858a2bc6f9ad68302093e340c0877866"
+direct_control_native_diagnostics = []
+direct_control_krs_outcome = "completed"
+
+[root_and_match_layout_mutation_selection]
+definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+report = "7826cab2-c982-415b-90e4-26bedfbd367b"
+report_sha256 = "c273ed271dbfd62a23134d67cceff578a64a14dd52dcc0f73a6effff66b08725"
+alias_killed = "forget-the-closed-prelude-type-of-an-alias"
+conditional_killed = ["discard-the-common-conditional-layout", "require-identical-source-types-at-a-conditional-join"]
+scope = "Only the alias and conditional witnesses were selected. The other mutations require their own cases."

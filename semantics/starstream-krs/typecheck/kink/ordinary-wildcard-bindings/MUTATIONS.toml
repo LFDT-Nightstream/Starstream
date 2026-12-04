@@ -1,0 +1,23 @@
+[[mutation]]
+id = "ordinary-wildcard-introduces-local"
+misunderstanding = "A wildcard in a continuing declaration introduces an ordinary local named underscore."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--discard_ordinary_wildcard"
+delete = true
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bind_local"
+find = '(notBool (identifierText ( Name:SourceIdentifier ) ==String #token("\"_\"","String")::String)) andThenBool '
+replace = ""
+
+[[mutation]]
+id = "discarded-annotation-is-ignored"
+misunderstanding = "The type annotation may be ignored when the initializer value is discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--discarded_binding_initializer"
+find = "planCoercibleValue ( Value:SourceExpr , Ty:TypeRef ,"
+replace = 'planCoercibleValue ( Value:SourceExpr , # inferred ( Id:Int ) ,'

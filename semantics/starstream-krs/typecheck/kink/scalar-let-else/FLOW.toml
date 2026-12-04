@@ -1,0 +1,155 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[[program]]
+id = "private-inferred-continuing"
+text = "fn f(p: i64) -> i64 { let a = p else { return 0; }; a }\n"
+
+[[program]]
+id = "private-inferred-terminal"
+text = "fn f(p: i64) { let a = p else { return; }; }\n"
+
+[[program]]
+id = "private-annotated-continuing"
+text = "fn f(p: i64) -> i64 { let a: i64 = p else { return 0; }; a }\n"
+
+[[program]]
+id = "private-annotated-terminal"
+text = "fn f(p: i64) { let a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-inferred-continuing"
+text = "fn f(p: i64) -> i64 { let mut a = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "private-mutable-inferred-terminal"
+text = "fn f(p: i64) { let mut a = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-annotated-continuing"
+text = "fn f(p: i64) -> i64 { let mut a: i64 = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "private-mutable-annotated-terminal"
+text = "fn f(p: i64) { let mut a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "public-inferred-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub a = p else { return 0; }; a }\n"
+
+[[program]]
+id = "public-inferred-terminal"
+text = "fn f(pub p: i64) { let pub a = p else { return; }; }\n"
+
+[[program]]
+id = "public-annotated-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub a: i64 = p else { return 0; }; a }\n"
+
+[[program]]
+id = "public-annotated-terminal"
+text = "fn f(pub p: i64) { let pub a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-inferred-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub mut a = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "public-mutable-inferred-terminal"
+text = "fn f(pub p: i64) { let pub mut a = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-annotated-continuing"
+text = "fn f(pub p: i64) -> i64 { let pub mut a: i64 = p else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "public-mutable-annotated-terminal"
+text = "fn f(pub p: i64) { let pub mut a: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "wildcard"
+text = "fn f(p: i64) { let _ = p else { return; }; }\n"
+
+[[program]]
+id = "wildcard-annotated"
+text = "fn f(p: i64) { let _: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "underscore-name"
+text = "fn f(p: i64) { let _name = p else { return; }; }\n"
+
+[[program]]
+id = "underscore-name-annotated"
+text = "fn f(p: i64) { let _name: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "fallbackCannotReadBinding"
+text = "fn f(p: i64) -> i64 { let a = p else { return a; }; a }\n"
+
+[[program]]
+id = "fallbackChecksOuterBinding"
+text = "fn f(a: bool) -> i64 { { let a = 42 else { let ignored: bool = a; return 0; }; a } }\n"
+
+[[program]]
+id = "fallbackMustExit"
+text = "fn f(p: i64) -> i64 { let a = p else {}; a }\n"
+
+[[program]]
+id = "publicBeforeFallback"
+text = "fn f(p: i64) -> i64 { let pub a = p else {}; a }\n"
+
+[[program]]
+id = "duplicateBeforeFallback"
+text = "fn f(p: i64) -> i64 { let a = p; let a: i64 = p else {}; p }\n"
+
+[[program]]
+id = "readonlyBinding"
+text = "fn f(p: i64) -> i64 { let a = p else { return 0; }; a = 2; a }\n"
+
+[[program]]
+id = "invalidInitializer"
+text = "fn f(p: i64) -> i64 { let a = unknown else {}; a }\n"
+
+[[program]]
+id = "annotationMismatch"
+text = "fn f(p: i64) -> i64 { let a: bool = p else { return 0; }; p }\n"
+
+[[program]]
+id = "wildcardAnnotationMismatch"
+text = "fn f(p: i64) -> i64 { let _: bool = p else { return 0; }; p }\n"
+
+[[program]]
+id = "wildcardTwice"
+text = "fn f(p: i64) { let _ = p else { return; }; let _ = p else { return; }; }\n"
+
+[[program]]
+id = "terminalNeedsValue"
+text = "fn f(p: i64) -> i64 { let a = p else { return 0; }; }\n"
+
+[[program]]
+id = "invalidAnnotation"
+text = "fn f(p: i64) -> i64 { let a: Missing = p else {}; p }\n"
+
+[[program]]
+id = "initializerBeforeInvalidAnnotation"
+text = "fn f(p: i64) -> i64 { let a: Missing = unknown else {}; p }\n"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "scalar-fallback-diagnostic"
+kind = "accepts"
+
+[[projection]]
+name = "scalar-fallback-checker-reason"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[run]
+projections = ["scalar-fallback-checker-reason"]
+
+[[implementation]]
+name = "native-frozen-scalar-fallback-checker"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "scalar-fallback-diagnostic", required = true }]

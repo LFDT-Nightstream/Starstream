@@ -1,0 +1,10 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867"
+
+[comparison]
+check = "enum-record-literal-fallback-exits-agree"
+peer_checks = 3
+joined_locked_report_sha256 = "4bea16d04558f802b5143d74eb0b3d23cdf3fa47d03f53ae41a371c9acc02a2f"

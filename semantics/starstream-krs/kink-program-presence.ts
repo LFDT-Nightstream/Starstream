@@ -73,7 +73,8 @@ export async function checkProgramInputs(program: Program, root: string, flow: F
   if (program.text === undefined && !paths.length && !Object.keys(program.inputs ?? {}).length) {
     return { ...details, inputReady: false, reason: "no program source or input is declared" };
   }
-  if (program.inputs?.test_suite && program.inputs.test_name) {
+  const comparesSemantics = flow.projection?.some(({ relation }) => relation !== "snapshot") ?? false;
+  if (program.inputs?.test_suite && program.inputs.test_name && !comparesSemantics) {
     return { ...details, inputReady: false, reason: "native harness registration" };
   }
   if (missingInputs.length) return { ...details, inputReady: false, reason: "required input unavailable" };

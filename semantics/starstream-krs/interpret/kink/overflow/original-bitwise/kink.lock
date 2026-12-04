@@ -1,0 +1,491 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_bitwise_precedence_and_comparison/1.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f2642fd1955af383efe86b1592867b1fd6b14db9cfe383319499cf3357b07f37"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_bitwise_precedence_and_comparison/2.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "be57706c7c2458c5455f56a5e9d90c33020a4f3fafa65334e13103368eaf41f1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_bitwise_precedence_and_comparison/3.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d22b482b865109993fa4bedfb6cd9aab9102d9e3ea123d881ef1fa1d534e934"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_discarded_checked_shift_still_traps/1.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fdb523b499f91000470515197b9733d19e9888c6cb4fdfb58acab18a6d31f217"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/1.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8fcad223fea72d104cab9cada5818920c264bc954524f0a7150bff143305785c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/10.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b3fe0acff4b2384a0522614ca6fbc4399116a84042d0a71b2f33958487e98c2f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/11.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "779ac079ae316791db6480abbf9d7891c384664c0c1484fa8b4b9a737e7f23f7"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/12.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "17bbfc32eed23a6b14b79a4df624aa14560a40988c7f2d480e98e3dc11075808"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/13.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aae45e06647f29a8e6c35dd38a2aa1c7b1b88eb452434bb76ea253ae06927b4c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/2.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e046e5a315035daa017ecd56e3843971a7d7e3dc72186dbaaa4777cc986e018"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/3.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "00ebf7e8b617a9a30039dfc5afda04eb4e69cfa71a71ff52049c08658413b89f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/4.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bd62556500ae9e31b5465a2026576d51889abbdacf6de8508aaaacf4ad8c2e97"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/5.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c8e9f360607969591f2029867c70fe954641040ca9a048031aad3c6074008816"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/6.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "370b69f87c0e4e0dc390ddb4665d1815dcf232774949b683498f369a8102f8ae"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/7.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2737f2bbb44f055d92d92bc50934b771377717f987d0ff6ed80a094bed764f0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/8.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40dc406cbb487378a89ab7ea1ac1833b4cb218b52eea82a1cd08273277b701b6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_i64_shifts_checked_and_wrapping/9.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "725bf365939b9b6f3f4b59894008c525bb44671502e445145ac49b555a568f16"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/1.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fd33ded83ba1b7d44b2f965fb899af8a2ec89e8ec50e85758764adfd7470efe6"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/10.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "907931d1750c307a873253973d8ab0ecb6abd5743a64ce45f51fb1b8aa2c43ed"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/11.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9e407e0ce0648214de032bc205e9ab7537ce8eb71242f73236a10721494d7656"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/12.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "906e5f80323281e6d2a32f9ec3bad909247f2ab2b6a50bc46f5a227cfe415658"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/13.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "17f19bd22993451ee00df48d4c24aea81d4b04e749247a21a16eefac1c856dee"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/14.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "75837ca33eca0b6e23f129854350ac42318c4967f8bf173e77f98599076f5edd"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/15.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ea809a768854c3042a44cb7fd433477a8054423c5a8219d7a426fb37ccb219cf"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/16.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dc83671aa916c3b8c4cf9bb9e881f8be98a701639d6568b842013ffd90b355ed"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/17.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cee3bbdd3dbe84d6e7973124e2c016197a2b63446329ead9f17bf074f65b29a7"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/18.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ad5e43fe498005b71ee82573be0689d055822c9e13568bb4896fa9b0845439d8"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/19.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "53b44594f9ab46c4ce1bc9d9d2c268a7493a1cfa3f0e701f4f0291539d87ea2e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/2.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2f65fc806feb2ed3aa4d164099bdab4e2f8a2237d9bc730bc0128203e3558e81"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/20.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "498a6f18fc2e3fad1f22b2e2c5b8afd063800507416d4b9e2c88b77f947f7c0e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/21.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1aecb2f42d41dcd7f8308229728cf6d758429f1bdc7100be1dbde18d398dcf51"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/22.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "73edccec3b86ae776aa2172d2326874725b2f2c1f647f6ef9725b775f74ee64d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/23.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5a1ae287af54b58370293d9b776c2a05ea68f01c8b509335f1404e34d8adb3f9"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/24.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3a973c4287bb5cc20edd6ed3bb1020dc483b41e6f8f200fb2c8d34828958e823"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/25.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1c4b2c84565d7adee7c2f09d35006fc36d947e5bee4a573d5356b30d9e18deba"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/26.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ac035a0cf9ed520cd22d947768c715d6d2deef282cefa47499d16aa05b7f7550"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/3.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b75f560f28711b9bf27f6463e19d06ba9d34f881c5d533b930edf4efacf3a8ae"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/4.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6b11c571bd84028806237415d6b495e47391e12fd566f701854bc06d4b5c313d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/5.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a0627b10526bb5c5c464dabb58992ebe2294b46480287d5d95922f11a678087d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/6.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "60f8a65b952d32681ca5c26916ffc21ac8c009e7c6cdd17e85c6704019178a09"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/7.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7801de82fae1c98b1f6d5d8f2b7a1dee3d3fdacdeff1b1e493b6c8a5802b6b41"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/8.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86bec11fc0cf3c4d4ba72a598e962b7dacf6463637aba9261cd0f3fce9b8d4a3"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/9.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c340cc69cb2755a477d8e90dbaefd8af8f996b28214a8502932d000fe4488543"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/1.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfddd39de980ca1a1c221975bf983e180105270c2ac8d78c84be9fecfa9d344c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/2.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "da8979941cb26674d563b9b2baf1d3a47d0fcfe75d52c92111f174a0fefa1d4b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/3.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9af956887cb305c63bfbb18f4a0074e7f63adc204920cea460f6d0eb1d9dd760"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/4.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3274224a8ce5713864fb9c99701fb9d59d6de8cd870fd539a5352186665dc5a1"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/5.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "db7353a0d9a87fe076b2384212f7f9c3c819717b234deb01b26b3b2f304af80a"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/6.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c3986f5ee894cb34c9877b3ca4bfe9d760de46bb3b2948af8593d4692754f23f"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-core"
+program = "generated/cases/test_u64_logical_right_shift_and_bounds/7.toml"
+view = "original-bitwise-guest"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "162a0216526016f865f87f1d2bee44e13a11efe76101567610d8fa67a24a10b4"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-main-bitwise-core"
+view = "original-bitwise-guest"
+required = true
+compared = 50
+agreeing = 50

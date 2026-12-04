@@ -1,0 +1,9 @@
+[[mutation]]
+id = "report-invalid-payload-before-subject-type"
+misunderstanding = "Reject duplicate payload names before resolving the positional pattern subject type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_subject_before_positional_payload_error"
+find = '''withError ( classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , #token("\"enum-scrutinee-mismatch\"","String")::String ) , Reason:String )'''
+replace = "withError ( Solution:Solution , Reason:String )"

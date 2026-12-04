@@ -30,7 +30,6 @@ status = "killed"
 killer = "import-wit-package-names"
 projections = [
   { name = "acceptance", status = "killed", killer = "import-wit-package-names" },
-  { name = "path-string-lexical-differences", status = "survived" },
   { name = "ast", status = "killed", killer = "import-wit-package-names" },
 ]
 
@@ -40,7 +39,6 @@ status = "killed"
 killer = "import-wit-package-names"
 projections = [
   { name = "acceptance", status = "killed", killer = "import-wit-package-names" },
-  { name = "path-string-lexical-differences", status = "survived" },
   { name = "ast", status = "killed", killer = "import-wit-package-names" },
 ]
 
@@ -50,7 +48,6 @@ status = "killed"
 killer = "import-empty-path-selection"
 projections = [
   { name = "acceptance", status = "killed", killer = "import-empty-path-selection" },
-  { name = "path-string-lexical-differences", status = "killed", killer = "different-import-path-form-feed-escape" },
   { name = "ast", status = "killed", killer = "import-empty-path-selection" },
 ]
 
@@ -60,7 +57,6 @@ status = "killed"
 killer = "import-wit-interface-namespace"
 projections = [
   { name = "acceptance", status = "killed", killer = "import-wit-interface-namespace" },
-  { name = "path-string-lexical-differences", status = "survived" },
   { name = "ast", status = "killed", killer = "import-wit-interface-namespace" },
 ]
 
@@ -70,7 +66,6 @@ status = "killed"
 killer = "package-namespace-import-fz-4652400e"
 projections = [
   { name = "acceptance", status = "killed", killer = "package-namespace-import-fz-4652400e" },
-  { name = "path-string-lexical-differences", status = "survived" },
   { name = "ast", status = "killed", killer = "package-namespace-import-fz-4652400e" },
 ]
 
@@ -80,11 +75,6 @@ projections = [
 name = "acceptance"
 killed = 5
 survivors = 0
-
-[[run.projection]]
-name = "path-string-lexical-differences"
-killed = 1
-survivors = 4
 
 [[run.projection]]
 name = "ast"
@@ -97,7 +87,11 @@ survivors = 0
 # waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
 # where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
 [[run.program]]
-id = "different-import-path-literal-newline"
+id = "different-import-path-form-feed-escape"
+expectation = "holds"
+
+[[run.program]]
+id = "different-import-path-unicode-escape"
 expectation = "holds"
 
 [[run.program]]
@@ -518,30 +512,10 @@ request_sha256 = "fa1a6861d64baf7a57519f2a18ad4b8bbe53010d4a64ae2f68400580618116
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-empty-path-selection"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "fa1a6861d64baf7a57519f2a18ad4b8bbe53010d4a64ae2f684005806181165a"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "import-empty-wit-package-selection"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "a8da0c47aa2e052fa03da88f55f66ad9fdf9bad36168baea7612dce14f392684"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "import-empty-wit-package-selection"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "a8da0c47aa2e052fa03da88f55f66ad9fdf9bad36168baea7612dce14f392684"
 
@@ -556,30 +530,10 @@ request_sha256 = "a527e9e91c91d30be0d5305c1e2af0d57e5863cfdffba5f722072e5d0dc23c
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-empty-wit-interface-selection"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "a527e9e91c91d30be0d5305c1e2af0d57e5863cfdffba5f722072e5d0dc23c4b"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "import-wit-package-names"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "a919b19c40d0b9835f04d8adc200e0b624053d965bcad2d58007ea6723a5342e"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "import-wit-package-names"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "a919b19c40d0b9835f04d8adc200e0b624053d965bcad2d58007ea6723a5342e"
 
@@ -594,30 +548,10 @@ request_sha256 = "e5d8269aa4296d703f4d8deb9e0823023aad230605fa879d12e2a0e10b0216
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-wit-interface-namespace"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "e5d8269aa4296d703f4d8deb9e0823023aad230605fa879d12e2a0e10b0216f1"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "package-namespace-import-fz-4652400e"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "package-namespace-import-fz-4652400e"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "c72ed73e512899a077bcaf397bbc8fa8abd517cfe1adfa5c9d8226d7fef258c9"
 
@@ -632,30 +566,10 @@ request_sha256 = "d2274f8fd9894420038567821fb5aab810e57ae3682920dc83c1e445afdaaf
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-path-identical-alias-and-bare-name"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "d2274f8fd9894420038567821fb5aab810e57ae3682920dc83c1e445afdaaf88"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "import-interface-identical-alias-trailing"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "e2e14f899dea20140558e3de635df14822cf7fd7ca14aa05537a1ad04ff66626"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "import-interface-identical-alias-trailing"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "e2e14f899dea20140558e3de635df14822cf7fd7ca14aa05537a1ad04ff66626"
 
@@ -670,30 +584,10 @@ request_sha256 = "425c7cd6b8e0635eaa6febb901fe102d668e628d341818aead7e6396ee41f4
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-path-escaped-backslash"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "425c7cd6b8e0635eaa6febb901fe102d668e628d341818aead7e6396ee41f4d2"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "import-path-escaped-quote"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "9431d1d5cd81fedce8a43b1656e5c4a2c6c5b9967ab547be34bded49c81d330f"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "import-path-escaped-quote"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "9431d1d5cd81fedce8a43b1656e5c4a2c6c5b9967ab547be34bded49c81d330f"
 
@@ -708,30 +602,10 @@ request_sha256 = "0cfb3c0abefed5a5cd192b33019554484ffb49f61cc26c64faecc9190af67e
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-path-escaped-control-characters"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "0cfb3c0abefed5a5cd192b33019554484ffb49f61cc26c64faecc9190af67e07"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "import-path-comment-markers"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "final"
-request_sha256 = "4d6558a47c1cb368ff73ccfedd99e66caf6e300af8a29f12aad1a7290a6c4781"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "import-path-comment-markers"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "final"
 request_sha256 = "4d6558a47c1cb368ff73ccfedd99e66caf6e300af8a29f12aad1a7290a6c4781"
 
@@ -746,30 +620,10 @@ request_sha256 = "0a617a4912ad6d7a2d6a26298178344fab10c86fc124016ef795fac5c08985
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "import-empty-quoted-path"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "0a617a4912ad6d7a2d6a26298178344fab10c86fc124016ef795fac5c0898512"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "invalid-import-path-unknown-escape"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "rejected"
-request_sha256 = "6d5f74f8a8c4b4bdbee7cf12a7611c57d73172315cc5123e1ac1851fd616e81e"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-path-unknown-escape"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "rejected"
 request_sha256 = "6d5f74f8a8c4b4bdbee7cf12a7611c57d73172315cc5123e1ac1851fd616e81e"
 
@@ -784,30 +638,10 @@ request_sha256 = "d3101c9d1497cb4d26ed98e423469f5d07e1501ad9bc4c5e14b6e30a28e70c
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-path-unclosed-quote"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "d3101c9d1497cb4d26ed98e423469f5d07e1501ad9bc4c5e14b6e30a28e70c53"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "invalid-import-missing-selection-comma"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "rejected"
-request_sha256 = "b27881bb08ae2b1fac4c74764d6e85ea36029d1806857df9a1bbe955c8fca311"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-missing-selection-comma"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "rejected"
 request_sha256 = "b27881bb08ae2b1fac4c74764d6e85ea36029d1806857df9a1bbe955c8fca311"
 
@@ -822,30 +656,10 @@ request_sha256 = "fe7ef78a60e0e18f0fa5532b917b1cc2d06c387eaff9567876aafc98ea95e5
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-selection-comma-only"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "fe7ef78a60e0e18f0fa5532b917b1cc2d06c387eaff9567876aafc98ea95e5d5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "invalid-import-reserved-alias"
 view = "acceptance"
 required = true
 verdict = "equal"
-outcome = "rejected"
-request_sha256 = "d98e3f1b3ce4320c133c460c34e30b6f3dab4c622394c5693a20020fa078b81d"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-reserved-alias"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
 outcome = "rejected"
 request_sha256 = "d98e3f1b3ce4320c133c460c34e30b6f3dab4c622394c5693a20020fa078b81d"
 
@@ -860,31 +674,10 @@ request_sha256 = "bd520792e63c63ad7d82b4454f825ab0cac8d2d9d8096e8dec31162b240394
 
 [[compare.verdict]]
 implementation = "native-starstream-parser-acceptance"
-program = "invalid-import-missing-interface"
-view = "path-string-lexical-differences"
-required = false
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "bd520792e63c63ad7d82b4454f825ab0cac8d2d9d8096e8dec31162b2403944e"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
 program = "different-import-path-form-feed-escape"
 view = "acceptance"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "0cf5c01f00835fbf228fae984ae6028c804af30305d3ba5b510664028eb0c0f5"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "different-import-path-form-feed-escape"
-view = "path-string-lexical-differences"
-required = false
-verdict = "different"
-difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "0cf5c01f00835fbf228fae984ae6028c804af30305d3ba5b510664028eb0c0f5"
 
@@ -893,18 +686,7 @@ implementation = "native-starstream-parser-acceptance"
 program = "different-import-path-unicode-escape"
 view = "acceptance"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "rejected"
-request_sha256 = "953adafeef0c266efc9dd9e541b28a82b64cff80b33885c1b42ef16c43584f0b"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "different-import-path-unicode-escape"
-view = "path-string-lexical-differences"
-required = false
-verdict = "different"
-difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "953adafeef0c266efc9dd9e541b28a82b64cff80b33885c1b42ef16c43584f0b"
 
@@ -913,18 +695,7 @@ implementation = "native-starstream-parser-acceptance"
 program = "different-import-path-literal-newline"
 view = "acceptance"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "final"
-request_sha256 = "ed6d91995a152ecd27c8411243fd9acb146eb8fd6558858e2e075018a8a7cd6c"
-
-[[compare.verdict]]
-implementation = "native-starstream-parser-acceptance"
-program = "different-import-path-literal-newline"
-view = "path-string-lexical-differences"
-required = false
-verdict = "different"
-difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+verdict = "equal"
 outcome = "final"
 request_sha256 = "ed6d91995a152ecd27c8411243fd9acb146eb8fd6558858e2e075018a8a7cd6c"
 
@@ -1122,9 +893,9 @@ implementation = "native-starstream-ast"
 program = "different-import-path-literal-newline"
 view = "ast"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
-outcome = "not-asked"
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ed6d91995a152ecd27c8411243fd9acb146eb8fd6558858e2e075018a8a7cd6c"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
@@ -1133,22 +904,15 @@ outcome = "not-asked"
 implementation = "native-starstream-parser-acceptance"
 view = "acceptance"
 required = true
-compared = 19
-agreeing = 19
-
-[[compare.view]]
-implementation = "native-starstream-parser-acceptance"
-view = "path-string-lexical-differences"
-required = false
-compared = 3
-agreeing = 0
+compared = 22
+agreeing = 22
 
 [[compare.view]]
 implementation = "native-starstream-ast"
 view = "ast"
 required = true
-compared = 13
-agreeing = 13
+compared = 14
+agreeing = 14
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next

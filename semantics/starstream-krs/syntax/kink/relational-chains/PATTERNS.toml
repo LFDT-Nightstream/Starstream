@@ -1,0 +1,20 @@
+[[pattern]]
+id = "mixed-relational-chain"
+programs = ["relational-mixed-left"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr < B:SourceExpr <= C:SourceExpr > D:SourceExpr >= E:SourceExpr } </ast>
+'''
+
+[[pattern]]
+id = "right-grouped-relational-operand"
+programs = ["relational-right-group"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr < B:GroupedExpr } </ast>
+'''
+
+[[pattern]]
+id = "shift-and-relational-prefixes"
+programs = ["relational-shift-prefix"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr << B:SourceExpr < C:SourceExpr >> D:SourceExpr >= E:SourceExpr } </ast>
+'''

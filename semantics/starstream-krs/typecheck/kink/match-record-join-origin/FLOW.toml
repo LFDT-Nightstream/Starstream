@@ -1,0 +1,109 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "conditional-left-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-left-local.star" }, entry_path = "conditional-left-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "conditional-left-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/conditional-left-provider.star" }, entry_path = "conditional-left-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "match-right-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-right-provider.star" }, entry_path = "match-right-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "match-right-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-right-local.star" }, entry_path = "match-right-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "if-reverse-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/if-reverse-provider.star" }, entry_path = "if-reverse-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "if-reverse-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/if-reverse-local.star" }, entry_path = "if-reverse-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "match-reverse-local"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-reverse-local.star" }, entry_path = "match-reverse-local.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "match-reverse-provider"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-reverse-provider.star" }, entry_path = "match-reverse-provider.star", workspace = true, fixture_paths = ["provider.star"], fixture_sources = [{ "$file" = "fixtures/provider.star" }] }
+
+[[program]]
+id = "if-mixed-divergent"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/if-mixed-divergent.star" }, entry_path = "if-mixed-divergent.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "match-mixed-divergent"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-mixed-divergent.star" }, entry_path = "match-mixed-divergent.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "if-all-divergent"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/if-all-divergent.star" }, entry_path = "if-all-divergent.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "match-all-divergent"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-all-divergent.star" }, entry_path = "match-all-divergent.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "if-non-record-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/if-non-record-result.star" }, entry_path = "if-non-record-result.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "match-non-record-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-non-record-result.star" }, entry_path = "match-non-record-result.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "match-incompatible-records"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-incompatible-records.star" }, entry_path = "match-incompatible-records.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[program]]
+id = "match-result-before-coverage"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/match-result-before-coverage.star" }, entry_path = "match-result-before-coverage.star", workspace = false, fixture_paths = [], fixture_sources = [] }
+
+[[projection]]
+name = "match-record-join-origin-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-record-join-origin-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-record-join-origin-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-record-join-origin-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "match-record-join-origin-diagnostics", required = false }]
+
+[[check]]
+name = "match-record-join-origin-diagnostics-agree"
+projection = "match-record-join-origin-diagnostics"
+subjects = ["krs-match-record-join-origin-checker", "pinned-native-match-record-join-origin-checker"]
+required = true

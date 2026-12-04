@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "utxo_public.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "token_attach.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs", needs_sha256lib = true }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "score.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[projection]]
+name = "whole-checked-bodies"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-whole-checked-body"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "whole-checked-bodies", required = false }]
+
+[[implementation]]
+name = "krs-whole-checked-body"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "whole-checked-bodies", required = false }]
+
+[[check]]
+name = "original-whole-checked-bodies-agree"
+projection = "whole-checked-bodies"
+subjects = ["native-whole-checked-body", "krs-whole-checked-body"]
+required = true

@@ -1,7 +1,7 @@
 //! Guest state used by the interpreter rules and by integration configurations.
 
 use crate::host::HostStatus;
-use crate::image::Program;
+use crate::image::{Program, RuntimeValue};
 use crate::runtime::effect::EffectScope;
 use crate::runtime::observation::{ApplicationEvent, InstanceEvent};
 use crate::runtime::token::TokenState;
@@ -48,6 +48,10 @@ pub struct Guest {
     pub checked: Bool,
     #[k::cell(name = "effectScopes")]
     pub effect_scopes: List<EffectScope>,
+    #[k::cell(name = "livePlaces")]
+    pub live_places: Map<Int, RuntimeValue>,
+    #[k::cell(name = "nextPlace")]
+    pub next_place: Int,
     #[k::cell(nested)]
     pub resources: Resources,
     #[k::cell(nested)]

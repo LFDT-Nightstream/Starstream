@@ -21,6 +21,8 @@ omits = [
     "guest.image",
     "guest.checked",
     "guest.effect_scopes",
+    "guest.live_places",
+    "guest.next_place",
     "guest.host",
     "guest.resources",
     "guest.trace.next_call_instance",

@@ -1,0 +1,212 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "record-matches",
+      "files": [
+        {
+          "file": "record-matches.star",
+          "sha256": "7c6c4ae09cc00d91f7f0e3b079aa58bef75222e663a179d45da196f8631dc35d"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "record-alternate",
+      "files": [
+        {
+          "file": "record-alternate.star",
+          "sha256": "6d0df5bfd0b393c25b51f523924af6dd070b4b933b46f5460d199f002fb71736"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "record-alternate.star"
+        }
+      ]
+    },
+    {
+      "id": "record-mixed",
+      "files": [
+        {
+          "file": "record-mixed.star",
+          "sha256": "145cdf27ba94be0fa058f33f94a38a2f104c119d283a0322b7c23e49b26bf81d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "record-mixed.star"
+        }
+      ]
+    },
+    {
+      "id": "record-alternate-with-default",
+      "files": [
+        {
+          "file": "record-alternate-with-default.star",
+          "sha256": "82c36cc1eaa565d89bc04378c004dd0229a6363f1cda18b66d7c57e5892eff4c"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "record-import-ascription-matches",
+      "files": [
+        {
+          "file": "record-import-ascription-matches.star",
+          "sha256": "fd3c04c29d2a3cc3133d0a20bc87150f3aff9aabfcffc04e19c558ba4eeeb0ed"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "e70de81929e9cb613fa5d4a8037f7dca815ac07fa556099b611e87ee9c5aa953"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "record-import-ascription-alternate",
+      "files": [
+        {
+          "file": "record-import-ascription-alternate.star",
+          "sha256": "510db6315bcaebff4032138a4e3f5b8cc5399dea25cb938727450a581df802d6"
+        },
+        {
+          "file": "provider.star",
+          "sha256": "e70de81929e9cb613fa5d4a8037f7dca815ac07fa556099b611e87ee9c5aa953"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "record-import-ascription-alternate.star"
+        }
+      ]
+    },
+    {
+      "id": "correlated-canonical-then-foreign-same-name-count",
+      "files": [
+        {
+          "file": "correlated-canonical-then-foreign-same-name-count.star",
+          "sha256": "a83957ecb1cde6f32951273be9a06ed907f640f780b0a527a393f94b7ceaefe1"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "correlated-canonical-then-foreign-same-name-count.star"
+        }
+      ]
+    },
+    {
+      "id": "correlated-mixed-with-local-default",
+      "files": [
+        {
+          "file": "correlated-mixed-with-local-default.star",
+          "sha256": "e20a53da8ec8adb21f2f4706e6af588058e30e05e5d040c2204eaa12607183b6"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "correlated-wildcard-before-canonical",
+      "files": [
+        {
+          "file": "correlated-wildcard-before-canonical.star",
+          "sha256": "ff8c7f086ba0d073ae1be155ec3858bdc138e9456264407cd193fe300fd04d31"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "correlated-wildcard-before-canonical.star"
+        }
+      ]
+    },
+    {
+      "id": "correlated-wildcard-before-foreign",
+      "files": [
+        {
+          "file": "correlated-wildcard-before-foreign.star",
+          "sha256": "348eaaf7faa4e6672c192e96f5df6104ddfb6931c0895bf9dd93c87f30a0c3b9"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "duplicate-nested-integer",
+      "files": [
+        {
+          "file": "duplicate-nested-integer.star",
+          "sha256": "0b47113d590fe64e9c8bcd49a3bf463d99fd6b380f0caf2d23fb42aa82d9976c"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "duplicate-nested-integer.star"
+        }
+      ]
+    },
+    {
+      "id": "mixed-record-and-tuple",
+      "files": [
+        {
+          "file": "mixed-record-and-tuple.star",
+          "sha256": "9fcc329aecac4f2c59cec7a28c6a90582771c3681671063d9c8e522990e4f29c"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "open-nested-integer",
+      "files": [
+        {
+          "file": "open-nested-integer.star",
+          "sha256": "5bb1cc72b1420e479149ec4cd12cba264ef2b2a8a3d84490197d3bf56faaf80d"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "open-nested-integer.star"
+        }
+      ]
+    },
+    {
+      "id": "reordered-after-wildcard",
+      "files": [
+        {
+          "file": "reordered-after-wildcard.star",
+          "sha256": "983b210b62a502a6a194a9a6c2a10862463630f3ddf4e37339dd481a3b077e9a"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "reordered-after-wildcard.star"
+        }
+      ]
+    },
+    {
+      "id": "reordered-fields",
+      "files": [
+        {
+          "file": "reordered-fields.star",
+          "sha256": "ffc3944c9b6274c87f0799ab3ec3e43dbbfb1dc5b7a17c14df221006b0011c83"
+        }
+      ],
+      "diagnostics": []
+    }
+  ]
+}

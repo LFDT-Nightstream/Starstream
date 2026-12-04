@@ -1,0 +1,20 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-output-tail" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "token-output-storage-tail"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "pinned-native-interleaver"
+command = ["bun", "observe-native.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "token-output-storage-tail", required = true }]

@@ -1,0 +1,37 @@
+schema = 1
+definition = "starstream-syntax:parse"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+emitted_k_sha256 = "01bc8954beee53c8ca8aa71795af0639ae3cf5ecbacea3ba442955acab7dce2b"
+lock_sha256 = "c1327411bce130b06827664ba96ce1f7ada122653a5ce7f95dd430dfb83a0e28"
+
+[before]
+programs = 24
+acceptance_equal = 14
+native_admitted_without_krs_end = 10
+
+[locked]
+acceptance_equal = 24
+acceptance_required = 24
+ast_equal = 15
+ast_required = 15
+malformed_equal = 9
+pattern_obligations_hit = 2
+pattern_obligations = 2
+mutations_killed = 2
+mutations = 2
+
+[tier1]
+covered = 7
+obligations = 326
+open = 319
+
+[[mutation]]
+id = "resume-continuation-uses-comma"
+admitted_witness = "resume-then-return"
+malformed_witness = "invalid-resume-comma"
+
+[[mutation]]
+id = "terminal-mutable-tuple-uses-comma"
+admitted_witness = "mutable-tuple-terminal"
+malformed_witness = "invalid-mutable-tuple-comma-delimiter"

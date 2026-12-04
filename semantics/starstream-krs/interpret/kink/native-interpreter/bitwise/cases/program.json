@@ -1,0 +1,209 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "bit-and-i64",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "BitAnd",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 12
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "bit-xor-i64",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "BitXor",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 12
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "bit-or-i64",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "BitOr",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 12
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "shift-left-i64-sign",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "ShiftLeft",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 1
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 63
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "shift-right-i64-negative",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "ShiftRight",
+                  "ty": "I64",
+                  "left": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": -8
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "shift-right-u8-logical",
+          "parameters": [],
+          "result": "U8",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "ShiftRight",
+                  "ty": "U8",
+                  "left": {
+                    "Integer": {
+                      "ty": "U8",
+                      "value": 128
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "U8",
+                      "value": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "name": "shift-left-i8-sign",
+          "parameters": [],
+          "result": "I8",
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "op": "ShiftLeft",
+                  "ty": "I8",
+                  "left": {
+                    "Integer": {
+                      "ty": "I8",
+                      "value": 1
+                    }
+                  },
+                  "right": {
+                    "Integer": {
+                      "ty": "I8",
+                      "value": 7
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

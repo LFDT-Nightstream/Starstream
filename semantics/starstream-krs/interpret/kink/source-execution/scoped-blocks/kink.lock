@@ -1,0 +1,122 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-krs:typed-runtime"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-branch-no.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1c47e502a5570f730a196d89350ff9bc51775558527b6b9a1d71b0fac2056e7b"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-branch-yes.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "56e9afeafa2c2541aeb80b8ee8418cb6ded9e34617f217255eade3abf5b6f782"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-explicit-return.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2558ad5ca8486cf0512767b401030ec0dd526994b08f2ce7d8695548b27ee1e2"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-local-value.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5bd151eb12b37affb0424b20d08bb431bea4a6d9f20dcefe581f9cb317a318dc"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-match-continue.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "94a8e81692ddbc1b6f2c7e8beffbf630fc59e216a98f7bc11d5d770f71a58ad7"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-match-return.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa6f83751f8e4106974af3d9ee13d6a399044630edcce32699c4a2318bd8ca9a"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-match-update-no.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "574f5d19592cd632215164dfd1256c7efeb216db5c33f91c617fe4ce8fa38a57"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-match-update-yes.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "991519ae83e2931925899335f567f202cc97d53bbffe243604a63d6188e7deb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-scoped-blocks"
+program = "generated/scoped-block-statement-scope.toml"
+view = "scoped-block-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e93e15744687448777123619cf170b4187cfd6296bddb3cbacceba990fbfb43"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-scoped-blocks"
+view = "scoped-block-execution"
+required = true
+compared = 9
+agreeing = 9

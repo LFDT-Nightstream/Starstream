@@ -1,0 +1,90 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "module-check",
+  "programs": [
+    {
+      "id": "ordinary-unit-binding",
+      "files": [
+        {
+          "file": "ordinary-unit-binding.star",
+          "sha256": "a4f45d2a6c10a29440fd7b42b9edc7ed10a43588e09806db86234f4d6448a8eb"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "ordinary-unit-match",
+      "files": [
+        {
+          "file": "ordinary-unit-match.star",
+          "sha256": "5220fb39bbf581554fe5e50cbd74b1c7acc1cb517adfa0cf17fbf9ad6d6a899a"
+        }
+      ],
+      "diagnostics": []
+    },
+    {
+      "id": "unit-binding-wrong-type",
+      "files": [
+        {
+          "file": "unit-binding-wrong-type.star",
+          "sha256": "008e983d54c1768e9fc3e6fa97644eb090af3c687b4e432bd3f075978b9f0088"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "unit-binding-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "id": "unit-match-wrong-type",
+      "files": [
+        {
+          "file": "unit-match-wrong-type.star",
+          "sha256": "93efeedeb3ef839c741cfd552631d3a7b0bb3bd15f7470e49d51189f5eb46f58"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "unit-match-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "id": "unit-before-unknown-field",
+      "files": [
+        {
+          "file": "unit-before-unknown-field.star",
+          "sha256": "a67849b095c407ab7ac77234979e6dea6a959b6f753e04fd983269bf49b560ea"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "unit-before-unknown-field.star"
+        }
+      ]
+    },
+    {
+      "id": "unknown-field-before-unit",
+      "files": [
+        {
+          "file": "unknown-field-before-unit.star",
+          "sha256": "96c230acf3e3add21848e86126d3e417b8702bff0f8c61664ad8d03e453d0eb9"
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "E0018",
+          "kind": "error",
+          "module": "unknown-field-before-unit.star"
+        }
+      ]
+    }
+  ]
+}

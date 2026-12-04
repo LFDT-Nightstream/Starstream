@@ -1,0 +1,256 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "public-fallback-binder-accepts-a-private-initializer"
+status = "killed"
+killer = "publicPrivate"
+projections = [
+  { name = "tuple-fallback-mode-checker-reason", status = "killed", killer = "publicPrivate" },
+]
+
+[[run.mutation]]
+id = "public-mutable-fallback-binder-is-immutable"
+status = "killed"
+killer = "publicMutable"
+projections = [
+  { name = "tuple-fallback-mode-checker-reason", status = "killed", killer = "publicMutable" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "tuple-fallback-mode-checker-reason"
+killed = 2
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotated"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e2bd2eccce1fe0a77824ef734696f8f6fb72e7fa211864bc0c3e010fe9b7a31f"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedMutable"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "dbca4470dbc86e7397568b5642ac727a3d0d214bc8ddd0f8835d29e3903ef7a4"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedPublic"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cc1290e814aceb57a56f6368102edd7807c0afc064c5ada3a0b7ff6ee29085e7"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedPublicMutable"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "14839b3465094978bc850132fffb29de7d6d7b70ad4a9435fa4342e8b89b9049"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "privateMutable"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d331bda023d361fad87ad3722f8f37f47a72dbb0749e42651efa7f86e1857b86"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "public"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0c0ec47be49433b02fc96e9ddb6b2fe84e04fc1abd476e6c21da1866dbd0ba0d"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "publicMutable"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7e917ce90bd4ffbeda5e45a351e8a5036e008bb6a46a7cbc9fdb5c16871c5cf7"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "publicPrivate"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "cba26623668292f243e9032dd32f4b17f5dc0a22ba4f1e16a41cdf180485d79d"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "readonlyAssignment"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"immutable-assignment"}'
+outcome = "rejected"
+request_sha256 = "f10cc9aa6cc652dfa3494a084bfbb63d77f1b7e843089d978e30fb93c382b59e"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedWrongType"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "965d0dc152e015e2e53d72fd27e49d943acf26a616293109002d26829717f2b1"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedRefutable"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f9f1123993d5ab7baee9948ef6fe30993aa76b8c3fd22a3b648429ccb7ef139a"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedTerminal"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96e35c36f8e6dc4f15b55edfdf9d79f803ca779a3b99703002bd0c5bd7c9687c"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "mutableTerminal"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "55004ee1b85fd507649028f9399b54510626d450e6e76ccb99aa07a0e33905b9"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedUnknownType"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"unknown-parameter-type"}'
+outcome = "rejected"
+request_sha256 = "d8b5985695aba89cb07a1aed0e3e65f80e0129678da79908aca54664004c51e2"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "annotatedPublicPrivate"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "e8f0e639aba958d146f54e3119e1e122c8f9a6dfd8a57e593e00b82614887f32"
+
+[[compare.verdict]]
+implementation = "native-frozen-tuple-fallback-checker"
+program = "publicBeforeFallback"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"public-binding-requires-disclosure"}'
+outcome = "rejected"
+request_sha256 = "e69b6148d2ddf59a3aaeaa3b78bbd147bd1c0698312912461b6bee661a47de08"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-frozen-tuple-fallback-checker"
+view = "tuple-fallback-mode-diagnostic"
+required = true
+compared = 16
+agreeing = 16
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "tuple-fallback-mode-publishes-a-bindable-body"
+status = "hit"
+witness = "annotated"
+
+[[query.pattern]]
+id = "public-tuple-initializer-must-be-public"
+status = "hit"
+witness = "publicPrivate"

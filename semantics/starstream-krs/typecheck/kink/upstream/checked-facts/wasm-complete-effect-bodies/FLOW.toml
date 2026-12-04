@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../.."
+
+[[program]]
+id = "inputs/effect_early_return.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_early_return.star" }, entry_path = "effect_early_return.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "effect_outer_handler.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/effect_raise.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise.star" }, entry_path = "effect_raise.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/effect_raise_params.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise_params.star" }, entry_path = "effect_raise_params.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[program]]
+id = "inputs/effect_recursion.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_recursion.star" }, entry_path = "effect_recursion.star", test_suite = "starstream-to-wasm/snapshots", test_name = "inputs" }
+
+[[projection]]
+name = "complete-effect-bodies"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-complete-effect-body"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "complete-effect-bodies", required = false }]
+
+[[implementation]]
+name = "krs-complete-effect-body"
+command = ["bun", "observe.ts"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "complete-effect-bodies", required = false }]
+
+[[check]]
+name = "original-complete-effect-bodies-agree"
+projection = "complete-effect-bodies"
+subjects = ["native-complete-effect-body", "krs-complete-effect-body"]
+required = true

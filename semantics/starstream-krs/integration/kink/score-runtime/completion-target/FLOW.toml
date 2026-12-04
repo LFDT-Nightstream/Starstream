@@ -1,0 +1,47 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 240000
+
+[[program]]
+id = "starstream-runtime/score/example"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", test_name = "example" }
+
+[[program]]
+id = "starstream-runtime/score/load#active-method-replays"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", test_name = "load-active" }
+
+[[program]]
+id = "starstream-runtime/score/load#terminal-getter-replays"
+text = "run-test"
+inputs = { source = { "$file" = "examples/score.star" }, entry_path = "score.star", test_name = "load-terminal" }
+
+[[projection]]
+name = "score-runtime-observations"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "completion-target-native-score"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-runtime-observations", required = false }]
+
+[[implementation]]
+name = "completion-target-krs-score"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "score-runtime-observations", required = false }]
+
+[[check]]
+name = "completion-target-score-agrees"
+projection = "score-runtime-observations"
+subjects = ["completion-target-native-score", "completion-target-krs-score"]

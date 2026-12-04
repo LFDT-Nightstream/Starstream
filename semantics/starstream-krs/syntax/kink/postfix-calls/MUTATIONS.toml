@@ -1,0 +1,19 @@
+[[mutation]]
+id = "computed-calls-require-arguments"
+misunderstanding = "Only a directly named callee or a method can take an empty argument list."
+expect = "kill"
+
+[[mutation.edit]]
+production = "callSuffixEmpty"
+find = '"(" ")" [symbol(callSuffixEmpty), format(%1%2)]'
+replace = '"(" ";" ")" [symbol(callSuffixEmpty), format(%1%2%3)]'
+
+[[mutation]]
+id = "computed-calls-use-index-delimiters"
+misunderstanding = "Applying a computed function takes brackets around the arguments."
+expect = "kill"
+
+[[mutation.edit]]
+production = "callSuffixPositional"
+find = '"(" Arguments ")"'
+replace = '"[" Arguments "]"'

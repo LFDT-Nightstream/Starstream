@@ -1,0 +1,168 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-some-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-some-let-else.star" }, entry_path = "option-some-let-else.star" }
+
+[[program]]
+id = "annotated-option-some-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-option-some-let-else.star" }, entry_path = "annotated-option-some-let-else.star" }
+
+[[program]]
+id = "annotated-option-some-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-option-some-plain-let.star" }, entry_path = "annotated-option-some-plain-let.star" }
+
+[[program]]
+id = "option-none-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-none-let-else.star" }, entry_path = "option-none-let-else.star" }
+
+[[program]]
+id = "option-bad-fallback-before-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-bad-fallback-before-arity.star" }, entry_path = "option-bad-fallback-before-arity.star" }
+
+[[program]]
+id = "option-wrong-scrutinee-before-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-wrong-scrutinee-before-arity.star" }, entry_path = "option-wrong-scrutinee-before-arity.star" }
+
+[[program]]
+id = "option-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-arity.star" }, entry_path = "option-arity.star" }
+
+[[program]]
+id = "record-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-let-else.star" }, entry_path = "record-let-else.star" }
+
+[[program]]
+id = "annotated-record-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/annotated-record-let-else.star" }, entry_path = "annotated-record-let-else.star" }
+
+[[program]]
+id = "record-foreign-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-foreign-let-else.star" }, entry_path = "record-foreign-let-else.star" }
+
+[[program]]
+id = "record-irrefutable-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-irrefutable-let.star" }, entry_path = "record-irrefutable-let.star" }
+
+[[program]]
+id = "record-irrefutable-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-irrefutable-let-else.star" }, entry_path = "record-irrefutable-let-else.star" }
+
+[[program]]
+id = "nominal-unit-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-unit-let-else.star" }, entry_path = "nominal-unit-let-else.star" }
+
+[[program]]
+id = "nominal-positional-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-positional-let-else.star" }, entry_path = "nominal-positional-let-else.star" }
+
+[[program]]
+id = "nominal-record-named-outer-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-record-named-outer-let-else.star" }, entry_path = "nominal-record-named-outer-let-else.star" }
+
+[[program]]
+id = "nominal-single-tag-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-single-tag-plain-let.star" }, entry_path = "nominal-single-tag-plain-let.star" }
+
+[[program]]
+id = "nominal-single-tag-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-single-tag-let-else.star" }, entry_path = "nominal-single-tag-let-else.star" }
+
+[[program]]
+id = "nominal-tag-literal-before-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-tag-literal-before-arity.star" }, entry_path = "nominal-tag-literal-before-arity.star" }
+
+[[program]]
+id = "nominal-tag-arity-before-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-tag-arity-before-literal.star" }, entry_path = "nominal-tag-arity-before-literal.star" }
+
+[[program]]
+id = "deep-fixed-tuple-option-let-else"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/deep-fixed-tuple-option-let-else.star" }, entry_path = "deep-fixed-tuple-option-let-else.star" }
+
+[[program]]
+id = "option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-guest.star" }, entry_path = "option-guest.star" }
+
+[[program]]
+id = "record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-guest.star" }, entry_path = "record-guest.star" }
+
+[[program]]
+id = "nominal-single-tag-plain-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-single-tag-plain-guest.star" }, entry_path = "nominal-single-tag-plain-guest.star" }
+
+[[program]]
+id = "foreign-record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/foreign-record-guest.star" }, entry_path = "foreign-record-guest.star" }
+
+[[program]]
+id = "mutable-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/mutable-option-guest.star" }, entry_path = "mutable-option-guest.star" }
+
+[[program]]
+id = "nominal-record-single-tag-plain-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/nominal-record-single-tag-plain-guest.star" }, entry_path = "nominal-record-single-tag-plain-guest.star" }
+
+[[program]]
+id = "direct-constructor-refutable-plain-let"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/direct-constructor-refutable-plain-let.star" }, entry_path = "direct-constructor-refutable-plain-let.star" }
+
+[[program]]
+id = "fallback-cannot-see-nested-binder"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-cannot-see-nested-binder.star" }, entry_path = "fallback-cannot-see-nested-binder.star" }
+
+[[projection]]
+name = "checker-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-enum-record-binding-checker"
+command = ["bun", "../observe.ts", "--krs", "fixed-tuple-constructors"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[implementation]]
+name = "native-enum-record-binding-checker"
+command = ["bun", "../observe.ts", "--native", "fixed-tuple-constructors"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "checker-diagnostics", required = false }]
+
+[[check]]
+name = "enum-record-binding-checker-agrees"
+projection = "checker-diagnostics"
+subjects = ["krs-enum-record-binding-checker", "native-enum-record-binding-checker"]

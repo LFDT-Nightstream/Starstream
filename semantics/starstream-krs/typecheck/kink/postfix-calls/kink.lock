@@ -1,0 +1,1080 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "named"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6b4af87ccb100ab08d935d703806060a05efe810a52755311852e203afe5b37d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "named"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6b4af87ccb100ab08d935d703806060a05efe810a52755311852e203afe5b37d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "nested-named"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "73a485473aa0260543f5da6ce5c5c3d22860619b7f28bacafd9d5ab01e8c9173"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "nested-named"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "73a485473aa0260543f5da6ce5c5c3d22860619b7f28bacafd9d5ab01e8c9173"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "qualified-variant"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0469fd75d33403c3127a5f36d4f28f668a5bbfbc490680c7c5d4fa82506ad1d5"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "qualified-variant"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0469fd75d33403c3127a5f36d4f28f668a5bbfbc490680c7c5d4fa82506ad1d5"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "qualified-imported-constructor"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d694f4602ee78d1313e3f9c78facc1cda2062522f9bf174067013d3e184bf093"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "qualified-imported-constructor"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d694f4602ee78d1313e3f9c78facc1cda2062522f9bf174067013d3e184bf093"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-method"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1998d2d776e4a2163060914305e9809de071f63013b28f11238fea1a174f4ac"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-method"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a1998d2d776e4a2163060914305e9809de071f63013b28f11238fea1a174f4ac"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-method-empty"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f914f33425df292120e722208e6cb18a0000ab9e4d8add199d09347c10c672f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-method-empty"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9f914f33425df292120e722208e6cb18a0000ab9e4d8add199d09347c10c672f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-constructor"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5b66323ead4e3513c6b9323d38067cf8ac8becf8e3b4aa6ef1cbc20b8c5ac4c1"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-constructor"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5b66323ead4e3513c6b9323d38067cf8ac8becf8e3b4aa6ef1cbc20b8c5ac4c1"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "scalar-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "39269c61ad40acf37f5dfdfd58f0fcbc283355246523b3fb3f5ecc7b14fb058d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "scalar-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "39269c61ad40acf37f5dfdfd58f0fcbc283355246523b3fb3f5ecc7b14fb058d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "scalar-before-continuation"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a6b93408e5bc1f31f7644fdec30a014f2809f69bfc4e6c9fcc48ec51c15129a"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "scalar-before-continuation"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3a6b93408e5bc1f31f7644fdec30a014f2809f69bfc4e6c9fcc48ec51c15129a"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-unbound"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0001\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08daef3fba68ac7bc3d1b9dbf39bd162f24becc1048e9924f25dc5c87106e47e"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-unbound"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08daef3fba68ac7bc3d1b9dbf39bd162f24becc1048e9924f25dc5c87106e47e"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-arity"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0030\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91a7e335c4f8a1b9bf82012cdcf9f45864076ea487607238d438e81d8cf2a00e"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-arity"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "91a7e335c4f8a1b9bf82012cdcf9f45864076ea487607238d438e81d8cf2a00e"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0031\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2dfa4b8571405e96e314f2eb9823ca55fce8c5c9cb724583986cc2a44d8a8ccc"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "call-inner-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2dfa4b8571405e96e314f2eb9823ca55fce8c5c9cb724583986cc2a44d8a8ccc"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "callee-conditional-error"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0007\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cb52cbf4bab87aa650ee338b8561a3ad2217b83759547be4dedf3126632895c2"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "callee-conditional-error"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cb52cbf4bab87aa650ee338b8561a3ad2217b83759547be4dedf3126632895c2"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "callee-width"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d2f4451936ca91f261beb0ed0c66196062ffc5500e1294027ed2ebd6b55eb63"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "callee-width"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7d2f4451936ca91f261beb0ed0c66196062ffc5500e1294027ed2ebd6b55eb63"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "first-class-block"
+view = "checked-call-outcome"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff70b4760ceef143cea4602f5fe5ffadec3c530de9008af29949c986713ceefb"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "first-class-block"
+view = "computed-call-open"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"unsupported\",\"reason\":\"body-form\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff70b4760ceef143cea4602f5fe5ffadec3c530de9008af29949c986713ceefb"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "first-class-branch"
+view = "checked-call-outcome"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4816635e8260952fcb32bc38542e66cd3eba22693a3be8a92d667be9b8335846"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "first-class-branch"
+view = "computed-call-open"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"unsupported\",\"reason\":\"body-form\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4816635e8260952fcb32bc38542e66cd3eba22693a3be8a92d667be9b8335846"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "inference-only-callee"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "150a60251b35862fae4fd13ec2e5ea4cf0bd2d7e35cdf8f76708216c01e34e7d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "inference-only-callee"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "150a60251b35862fae4fd13ec2e5ea4cf0bd2d7e35cdf8f76708216c01e34e7d"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-trap-callee-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85c4f291b6a8f03f3629a0252fdbed34f57ee13ad22e4520bab97f70af4f4f61"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "grouped-trap-callee-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "85c4f291b6a8f03f3629a0252fdbed34f57ee13ad22e4520bab97f70af4f4f61"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-trap-callee-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8c8a7ca12d15367bebd8e4ad4d15863f8fe3db343eb342806a59f0283d6b814f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-trap-callee-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8c8a7ca12d15367bebd8e4ad4d15863f8fe3db343eb342806a59f0283d6b814f"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-trap-callee-before-width"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c653319befc44e09a3d0f2fa8eb416d275aafa880e136e3bdfd422a0ad8dfac1"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-trap-callee-before-width"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c653319befc44e09a3d0f2fa8eb416d275aafa880e136e3bdfd422a0ad8dfac1"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "conditional-trap-callee"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a9d269883c41004862aa282d8e776890dc638456c97088960edda4b6ee2b064"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "conditional-trap-callee"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3a9d269883c41004862aa282d8e776890dc638456c97088960edda4b6ee2b064"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-callee-inner-unbound"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0001\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b352150c70de978407409d73806a4803c98997e7efbdb13dbd9bc03c31e01970"
+
+[[compare.verdict]]
+implementation = "krs-postfix-checker"
+program = "block-callee-inner-unbound"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b352150c70de978407409d73806a4803c98997e7efbdb13dbd9bc03c31e01970"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "named"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6b4af87ccb100ab08d935d703806060a05efe810a52755311852e203afe5b37d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "named"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6b4af87ccb100ab08d935d703806060a05efe810a52755311852e203afe5b37d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "nested-named"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "73a485473aa0260543f5da6ce5c5c3d22860619b7f28bacafd9d5ab01e8c9173"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "nested-named"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "73a485473aa0260543f5da6ce5c5c3d22860619b7f28bacafd9d5ab01e8c9173"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "qualified-variant"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0469fd75d33403c3127a5f36d4f28f668a5bbfbc490680c7c5d4fa82506ad1d5"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "qualified-variant"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "0469fd75d33403c3127a5f36d4f28f668a5bbfbc490680c7c5d4fa82506ad1d5"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "qualified-imported-constructor"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d694f4602ee78d1313e3f9c78facc1cda2062522f9bf174067013d3e184bf093"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "qualified-imported-constructor"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d694f4602ee78d1313e3f9c78facc1cda2062522f9bf174067013d3e184bf093"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-method"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a1998d2d776e4a2163060914305e9809de071f63013b28f11238fea1a174f4ac"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-method"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a1998d2d776e4a2163060914305e9809de071f63013b28f11238fea1a174f4ac"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-method-empty"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9f914f33425df292120e722208e6cb18a0000ab9e4d8add199d09347c10c672f"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-method-empty"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9f914f33425df292120e722208e6cb18a0000ab9e4d8add199d09347c10c672f"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-constructor"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5b66323ead4e3513c6b9323d38067cf8ac8becf8e3b4aa6ef1cbc20b8c5ac4c1"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-constructor"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5b66323ead4e3513c6b9323d38067cf8ac8becf8e3b4aa6ef1cbc20b8c5ac4c1"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "scalar-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "39269c61ad40acf37f5dfdfd58f0fcbc283355246523b3fb3f5ecc7b14fb058d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "scalar-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "39269c61ad40acf37f5dfdfd58f0fcbc283355246523b3fb3f5ecc7b14fb058d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "scalar-before-continuation"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a6b93408e5bc1f31f7644fdec30a014f2809f69bfc4e6c9fcc48ec51c15129a"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "scalar-before-continuation"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3a6b93408e5bc1f31f7644fdec30a014f2809f69bfc4e6c9fcc48ec51c15129a"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-unbound"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0001\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "08daef3fba68ac7bc3d1b9dbf39bd162f24becc1048e9924f25dc5c87106e47e"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-unbound"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "08daef3fba68ac7bc3d1b9dbf39bd162f24becc1048e9924f25dc5c87106e47e"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-arity"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0030\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "91a7e335c4f8a1b9bf82012cdcf9f45864076ea487607238d438e81d8cf2a00e"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-arity"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "91a7e335c4f8a1b9bf82012cdcf9f45864076ea487607238d438e81d8cf2a00e"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0031\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2dfa4b8571405e96e314f2eb9823ca55fce8c5c9cb724583986cc2a44d8a8ccc"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "call-inner-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "2dfa4b8571405e96e314f2eb9823ca55fce8c5c9cb724583986cc2a44d8a8ccc"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "callee-conditional-error"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0007\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cb52cbf4bab87aa650ee338b8561a3ad2217b83759547be4dedf3126632895c2"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "callee-conditional-error"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "cb52cbf4bab87aa650ee338b8561a3ad2217b83759547be4dedf3126632895c2"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "callee-width"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7d2f4451936ca91f261beb0ed0c66196062ffc5500e1294027ed2ebd6b55eb63"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "callee-width"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7d2f4451936ca91f261beb0ed0c66196062ffc5500e1294027ed2ebd6b55eb63"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "first-class-block"
+view = "checked-call-outcome"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "ff70b4760ceef143cea4602f5fe5ffadec3c530de9008af29949c986713ceefb"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "first-class-block"
+view = "computed-call-open"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ff70b4760ceef143cea4602f5fe5ffadec3c530de9008af29949c986713ceefb"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "first-class-branch"
+view = "checked-call-outcome"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "4816635e8260952fcb32bc38542e66cd3eba22693a3be8a92d667be9b8335846"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "first-class-branch"
+view = "computed-call-open"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4816635e8260952fcb32bc38542e66cd3eba22693a3be8a92d667be9b8335846"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "inference-only-callee"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "150a60251b35862fae4fd13ec2e5ea4cf0bd2d7e35cdf8f76708216c01e34e7d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "inference-only-callee"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "150a60251b35862fae4fd13ec2e5ea4cf0bd2d7e35cdf8f76708216c01e34e7d"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-trap-callee-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85c4f291b6a8f03f3629a0252fdbed34f57ee13ad22e4520bab97f70af4f4f61"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "grouped-trap-callee-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "85c4f291b6a8f03f3629a0252fdbed34f57ee13ad22e4520bab97f70af4f4f61"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-trap-callee-before-argument"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8c8a7ca12d15367bebd8e4ad4d15863f8fe3db343eb342806a59f0283d6b814f"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-trap-callee-before-argument"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "8c8a7ca12d15367bebd8e4ad4d15863f8fe3db343eb342806a59f0283d6b814f"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-trap-callee-before-width"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c653319befc44e09a3d0f2fa8eb416d275aafa880e136e3bdfd422a0ad8dfac1"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-trap-callee-before-width"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c653319befc44e09a3d0f2fa8eb416d275aafa880e136e3bdfd422a0ad8dfac1"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "conditional-trap-callee"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0029\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a9d269883c41004862aa282d8e776890dc638456c97088960edda4b6ee2b064"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "conditional-trap-callee"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "3a9d269883c41004862aa282d8e776890dc638456c97088960edda4b6ee2b064"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-callee-inner-unbound"
+view = "checked-call-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0001\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b352150c70de978407409d73806a4803c98997e7efbdb13dbd9bc03c31e01970"
+
+[[compare.verdict]]
+implementation = "native-postfix-checker"
+program = "block-callee-inner-unbound"
+view = "computed-call-open"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b352150c70de978407409d73806a4803c98997e7efbdb13dbd9bc03c31e01970"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "checked-call-peers"
+program = "named"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "nested-named"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "qualified-variant"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "qualified-imported-constructor"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "grouped-method"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "grouped-method-empty"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "grouped-constructor"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "scalar-before-argument"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "scalar-before-continuation"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "call-inner-unbound"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "call-inner-arity"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "call-inner-argument"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "callee-conditional-error"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "callee-width"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "computed-call-frontier"
+program = "first-class-block"
+verdict = "does-not-hold"
+classes = [["krs-postfix-checker"], ["native-postfix-checker"]]
+
+[[compare.check]]
+check = "computed-call-frontier"
+program = "first-class-branch"
+verdict = "does-not-hold"
+classes = [["krs-postfix-checker"], ["native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "inference-only-callee"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "grouped-trap-callee-before-argument"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "block-trap-callee-before-argument"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "block-trap-callee-before-width"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "conditional-trap-callee"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+[[compare.check]]
+check = "checked-call-peers"
+program = "block-callee-inner-unbound"
+verdict = "holds"
+classes = [["krs-postfix-checker", "native-postfix-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-postfix-checker"
+view = "checked-call-outcome"
+required = false
+compared = 20
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-postfix-checker"
+view = "computed-call-open"
+required = false
+compared = 2
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-postfix-checker"
+view = "checked-call-outcome"
+required = false
+compared = 20
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-postfix-checker"
+view = "computed-call-open"
+required = false
+compared = 2
+agreeing = 0

@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "prelude-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-option-guest.star" }, entry_path = "prelude-option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "prelude-result-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-result-guest.star" }, entry_path = "prelude-result-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-prelude-tuple-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-prelude-tuple-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-prelude-tuple-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-prelude-tuple-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-prelude-tuple-payload-events", required = false }]
+
+[[check]]
+name = "match-prelude-tuple-payload-exits-agree"
+projection = "ordered-match-prelude-tuple-payload-events"
+subjects = ["krs-match-prelude-tuple-payload-guest", "pinned-native-match-prelude-tuple-payload-guest"]

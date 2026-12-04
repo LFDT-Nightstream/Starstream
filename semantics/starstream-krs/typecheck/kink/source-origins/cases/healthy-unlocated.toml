@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "healthy-unlocated.json" }
+
+[provenance]
+found_by = "Scoped successful unlocated signed operand control"
+reason = "Reference checked artifact for the paired source annotation control."

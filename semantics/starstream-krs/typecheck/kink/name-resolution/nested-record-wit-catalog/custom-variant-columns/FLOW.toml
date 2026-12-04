@@ -1,0 +1,54 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "fixed-custom-variant-in-result"
+file = "fixtures/fixed-custom-variant-in-result.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-custom-variant-in-result.catalog.json" } }
+
+[[program]]
+id = "source-custom-variant-in-result"
+file = "fixtures/source-custom-variant-in-result.star"
+
+[[program]]
+id = "fixed-custom-variant-in-result-missing"
+file = "fixtures/fixed-custom-variant-in-result-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-custom-variant-in-result.catalog.json" } }
+
+[[program]]
+id = "structural-named-payload"
+file = "fixtures/structural-named-payload.star"
+inputs = { catalog = { "$data-file" = "fixtures/structural-named-payload.catalog.json" } }
+
+[[program]]
+id = "structural-named-payload-missing"
+file = "fixtures/structural-named-payload-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/structural-named-payload.catalog.json" } }
+
+[[program]]
+id = "fixed-custom-enum-root"
+file = "fixtures/fixed-custom-enum-root.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-custom-enum-root.catalog.json" } }
+
+[[program]]
+id = "fixed-custom-enum-root-missing"
+file = "fixtures/fixed-custom-enum-root-missing.star"
+inputs = { catalog = { "$data-file" = "fixtures/fixed-custom-enum-root.catalog.json" } }
+
+[[program]]
+id = "source-custom-enum-root"
+file = "fixtures/source-custom-enum-root.star"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "structural-enum-column-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["structural-enum-column-outcome"]

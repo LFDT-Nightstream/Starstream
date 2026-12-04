@@ -1,0 +1,119 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "annotated-continuing"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _): (i64, bool) = pair else { return 0; }; value }\n"
+
+[[program]]
+id = "annotated-mutable"
+text = "fn f(pair: (i64, bool)) -> i64 { let mut (value, _): (i64, bool) = pair else { return 0; }; value = 9; value }\n"
+
+[[program]]
+id = "annotated-nested-tuple"
+text = "fn f(pair: ((i64, bool), i64)) -> i64 { let ((value, _), other): ((i64, bool), i64) = pair else { return 0; }; value + other }\n"
+
+[[program]]
+id = "annotated-no-fallback"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _): (i64, bool) = pair; value }\n"
+
+[[program]]
+id = "annotated-public-mutable"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (value, _): (i64, bool) = pair else { return 0; }; value = 9; value }\n"
+
+[[program]]
+id = "annotated-public"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub (value, _): (i64, bool) = pair else { return 0; }; value }\n"
+
+[[program]]
+id = "annotated-terminal"
+text = "fn f(pair: (i64, bool)) { let (value, _): (i64, bool) = pair else { return; }; }\n"
+
+[[program]]
+id = "bare-unit-fallback"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return 0; }; 1 }"
+
+[[program]]
+id = "conditional-initializer"
+text = "fn f(choose: bool, pair: (i64, bool)) -> i64 {\n    let (value, _): (i64, bool) = if (choose) { pair } else { (7, false) } else { return 0; };\n    value\n}\n"
+
+[[program]]
+id = "mutable-continuing"
+text = "fn f(pair: (i64, bool)) -> i64 { let mut (value, _) = pair else { return 0; }; value = 9; value }\n"
+
+[[program]]
+id = "mutable-no-fallback"
+text = "fn f(pair: (i64, bool)) -> i64 { let mut (value, _) = pair; value = 9; value }\n"
+
+[[program]]
+id = "mutable-terminal"
+text = "fn f(pair: (i64, bool)) { let mut (value, _) = pair else { return; }; }\n"
+
+[[program]]
+id = "ordinary-tuple-fallback"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _) = pair else { return 0; }; value }\n"
+
+[[program]]
+id = "positional-variant-fallback"
+text = "enum Inner { Value(i64) } enum Choice { Pick(Inner), Missing } fn f(choice: Choice) -> i64 { let Choice::Pick(Inner::Value(value)) = choice else { return 0; }; value }"
+
+[[program]]
+id = "public-continuing"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub (a,b) = pair else { return 0; }; a }\n"
+
+[[program]]
+id = "public-mutable-continuing"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (a,b) = pair else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "public-mutable-terminal"
+text = "fn f(pub pair: (i64, bool)) { let pub mut (value, _) = pair else { return; }; }\n"
+
+[[program]]
+id = "public-private-initializer"
+text = "fn f(pair: (i64, bool)) -> i64 { let pub (a,b) = pair else { return 0; }; a }\n"
+
+[[program]]
+id = "public-terminal"
+text = "fn f(pub pair: (i64, bool)) { let pub (value, _) = pair else { return; }; }\n"
+
+[[program]]
+id = "record-variant-fallback"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(choice: Choice) -> i64 { let Choice::Pick { value } = choice else { return 0; }; value }"
+
+[[program]]
+id = "invalid-no-annotation"
+text = "fn f(pair: (i64, bool)) { let (value, _): = pair else { return; }; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-no-delimiters"
+text = "fn f(pair: (i64, bool)) { let mut (value, _) = pair else return; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-modifier-order"
+text = "fn f(pair: (i64, bool)) { let mut pub (value, _): (i64, bool) = pair else { return; }; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-no-terminator"
+text = "fn f(pair: (i64, bool)) { let (value, _): (i64, bool) = pair else { return; } }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-tuple-let-else-parser"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

@@ -1,0 +1,37 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[locked_native_comparison]
+report = "010431b7-5632-4974-966e-64f4272419e3"
+report_sha256 = "6839f95e4d355fdc67cac56c1d545c676a5d983f28ab7fdf12bafd21c95c33cd"
+lock_sha256 = "c6218b724ef9b517d9bf2cfe5b90e4eef9fc12de11acfb8dc7ef1062be45d93a"
+held_required_peers = 10
+
+[locked_source_patterns]
+report = "45c8f16b-654c-47b0-9965-e423f5e748bb"
+report_sha256 = "986b907e317c510afc6d46d9265933c42d6588a2f57a9d646b036d74d691dd0d"
+required_positive_rows = 4
+required_negative_rows = 4
+
+[selected_mutation_witness]
+report = "1b74e3a6-4b57-4a16-bb37-4a8ad325029f"
+report_sha256 = "ffd85ba9b1eaac64c55b1b914d3de15a61d096d0d50aafb7a49ff079db8fde65"
+program = "written-alias"
+killed = 1
+
+[locked_mutation]
+report = "0f835962-1278-4f96-b9ca-41adb96eebd6"
+report_sha256 = "a3a84ce5e5f1b1379a23644699a87e668e208b09aecf4cf294b0d8afcf7ae71d"
+killed = 1
+survived = 0
+
+[[locked_neighbor_query]]
+corpus = "../wit-packages"
+report_sha256 = "6408d8d8995e1d13f2b42bb825f28eaaf5818f3396d1a0973e87fba5cf854fa0"
+required_positive_rows = 1
+
+[[locked_neighbor_query]]
+corpus = "../nested-record-wit-catalog"
+report_sha256 = "9c06fa64cbbb041bff739a0537fc194e4f81c19356bb2c6da0ccaad1f0c38466"
+required_positive_rows = 2

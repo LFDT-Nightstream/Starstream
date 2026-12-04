@@ -1,0 +1,29 @@
+[[mutation]]
+id = "keep-exhausted-finite-axis"
+misunderstanding = "A finite Boolean or enum axis leaves another possibility after every value is covered."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--finite_values_left"
+find = "size(Omitted:Set) <Int Count:Int"
+replace = "size(Omitted:Set) <=Int Count:Int"
+
+[[mutation]]
+id = "exhaust-integer-axis-at-first-literal"
+misunderstanding = "One tested integer literal exhausts a payload axis."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--integer_literals_leave_values"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "try-fallback-on-a-matching-payload"
+misunderstanding = "A matching payload advances to the next source row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--probe_in_source_order"
+find = "typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots ) , typedVariantDecisions ( Subject:TypedExpression , Rest:ArmPlan , Types:Substitution , Locals:BodySlots )"
+replace = "typedVariantDecisions ( Subject:TypedExpression , Rest:ArmPlan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots )"

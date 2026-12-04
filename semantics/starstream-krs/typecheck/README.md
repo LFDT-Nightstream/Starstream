@@ -2,6 +2,8 @@
 
 The standalone checker consumes source terms from `syntax/` and publishes shared `typed-ast/` terms.
 The graph entry point checks dependency-ordered modules and preserves call targets and import bindings.
+Grouped direct callees retain the same checked call targets as their ungrouped forms.
+For a computed callee the checker collects its constraints and errors before classifying a known non-callable value. [Postfix call comparisons](kink/postfix-calls/README.md)
 Named and aliased WIT functions carry their parameter and result types. A runtime call checks arity and argument types, then publishes the resolved host function and typed arguments. [Source handoff](../interpret/kink/runtime-arguments/README.md)
 The host catalog can also supply a named structural record. The checker registers imported types before local aggregate declarations and retains the WIT identity in the typed import.
 Record literals check field names and types. The checked fields follow declaration order, which is the native Wasm evaluation order. Constructor parameters and UTXO storage can carry the record shape.
@@ -38,6 +40,7 @@ Source origins are currently unlocated in the checked artifact. The native snaps
 
 ## Static work still open
 
+- Check first-class callable values and retain the callee computation in the checked artifact. Match the native diagnosis of a callee with an unresolved inferred type. [Postfix call comparisons](kink/postfix-calls/README.md)
 - Extend checked aggregate terms for refutable tuple patterns in match arms, record and nested payload bindings, generic enum constructors, and aggregate result types. A refutable named binding without `else` still needs the source form that reaches native E0057. [Native type inference cases](../../../starstream-compiler/src/typecheck/tests.rs)
 - Model ownership, borrows, capability narrowing, imported effects, and handler captures. Constructor and public-local disclosure checks cover only the currently modeled forms. Use the native [inference rules](../../../starstream-compiler/src/typecheck/infer.rs) and the [resource and ABI specification](../../../docs/language-spec.md#public-utxo-methods) to scope additional witnesses.
 - Check token signature registration, member bodies, storage, and ABI conformance. Native registration can report `E0011` for an unknown mint result type before checking declaration shape. An invalid preceding ABI implementation can report `E0048` before the checker reaches an annotated mint. Tokens that pass the structural checks still require a checked artifact representation.

@@ -29,7 +29,7 @@ id = "qualified-value-loses-namespace-error"
 status = "killed"
 killer = "typecheck::tests::unknown_enum_error"
 projections = [
-  { name = "diagnostic-family", status = "survived" },
+  { name = "qualified-diagnostic-reason", status = "killed", killer = "typecheck::tests::unknown_enum_error" },
 ]
 
 [[run.mutation]]
@@ -37,7 +37,7 @@ id = "unknown-call-owner-is-a-missing-constructor"
 status = "killed"
 killer = "typecheck::tests::unknown_namespace_lowercase_error"
 projections = [
-  { name = "diagnostic-family", status = "survived" },
+  { name = "qualified-diagnostic-reason", status = "killed", killer = "typecheck::tests::unknown_namespace_lowercase_error" },
 ]
 
 [[run.mutation]]
@@ -45,7 +45,7 @@ id = "qualified-pattern-loses-namespace-error"
 status = "killed"
 killer = "typecheck::tests::unknown_struct_pattern_error"
 projections = [
-  { name = "diagnostic-family", status = "survived" },
+  { name = "qualified-diagnostic-reason", status = "killed", killer = "typecheck::tests::unknown_struct_pattern_error" },
 ]
 
 [[run.mutation]]
@@ -53,15 +53,15 @@ id = "unknown-member-loses-known-owner"
 status = "killed"
 killer = "typecheck::tests::unknown_enum_variant_error"
 projections = [
-  { name = "diagnostic-family", status = "survived" },
+  { name = "qualified-diagnostic-reason", status = "killed", killer = "typecheck::tests::unknown_enum_variant_error" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "diagnostic-family"
-killed = 0
-survivors = 4
+name = "qualified-diagnostic-reason"
+killed = 4
+survivors = 0
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run

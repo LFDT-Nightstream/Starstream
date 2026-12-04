@@ -1,0 +1,21 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::multifile"
+original_workspaces = 8
+emitted_workspaces = 5
+emitted_entries = 6
+refused_workspaces = 3
+observed_scopes = ["explicit_host_imports", "dynamic_utxo_imports", "effect_imports", "effect_handler_exports"]
+empty_entries_per_scope = 6
+native_observer_source_sha256 = "caecd7b00a6c933649eb96cf129634813583b4269b740a6ce7d256f0b48b0c50"
+native_observer_sha256 = "1abd90a0763b52ac6cda75efe470377e1dda662b1c6625470e21abb53c26a6a5"
+verified_native_files = 526
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+isolated_receipt_sha256 = "c079dd50de7aa374b9489c83261f0c21309c6b0e898f220d5482147beab6c0ba"
+
+[comparison]
+check = "original-workspace-host-and-abi-membership-agrees"
+peer_checks = 6
+lock_sha256 = "76f116c2d257c7353bbb1bddefaf27a2058ef07b6b87c84849c109c238ec30c8"
+joined_locked_report_sha256 = "3f1a440a0117adeb26bccb3bb28ea310818c0c7295b75d4832f6ed7e9bd15b06"

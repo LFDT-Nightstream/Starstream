@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+
+[[fixture]]
+id = "exact-option-guest"
+source_sha256 = "c22999244dffbf1f0cd223e4b7584d1088b7a863486663dbd39adb5bde0945ff"
+native_receipt_sha256 = "8f0cf4e3109ea98346dd4db244b0c48c6d209d57576410311c5a3b2597a15218"
+
+[[fixture]]
+id = "nested-result-guest"
+source_sha256 = "2ba2fb140029a430d73a13d8adc52d5b493e7cddac5025093cc80a333cfe9c22"
+native_receipt_sha256 = "d5ec736e53a036288106299185082e2d0ab3b130ac5c49d3c29e559b9ee2e9b6"
+
+[comparison]
+check = "match-nested-prelude-constructors-exits-agree"
+peer_checks = 2
+lock_sha256 = "befb4295f997702b1f36739ec85c744bc8ac97255eaa3bcbcd7fff1a7d2247a5"
+joined_locked_report_sha256 = "7c60b6ec8ce53d7635d41caa67c9eaa6b864e25bec02610121dafdd96ff2124a"

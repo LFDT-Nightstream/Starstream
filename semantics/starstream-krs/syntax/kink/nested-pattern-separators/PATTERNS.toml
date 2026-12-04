@@ -1,0 +1,41 @@
+[[pattern]]
+id = "commas-stay-with-their-nested-products"
+programs = ["all-trailing"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("pkg","Id")::Id :: #token("Root","Id")::Id :: #token("Wrap","Id")::Id (( #token("pkg","Id")::Id :: #token("Leaf","Id")::Id  {  #token("value","Id")::Id :  #token("pkg","Id")::Id :: #token("Tag","Id")::Id :: #token("On","Id")::Id ( #token("x","Id")::Id ,), }, (),),) => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''
+
+[[pattern]]
+id = "named-empty-tuple-and-unit-distinct"
+programs = ["named-empty-vs-unit"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("Root","Id")::Id :: #token("Wrap","Id")::Id (( #token("Tag","Id")::Id :: #token("Empty","Id")::Id (), ()),) => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''
+
+[[pattern]]
+id = "outer-named-variant-retains-tuple-field"
+programs = ["outer-named-field"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("Root","Id")::Id :: #token("Wrap","Id")::Id  {  #token("fields","Id")::Id : ( #token("Option","Id")::Id :: #token("None","Id")::Id ,  #token("Leaf","Id")::Id  {  #token("value","Id")::Id  },), } => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''

@@ -1,6 +1,11 @@
 //! Transaction interleaving checkpoints for process replay.
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 use k::builtin::{Bool, Int, KSequence, List, Map, kequal, list, map};
 
 #[cfg(interleaving_mode = "utxo-scan")]
@@ -9,11 +14,26 @@ mod utxo_scan;
 #[cfg(interleaving_mode = "token-attach")]
 mod token_attach;
 
+#[cfg(interleaving_mode = "transaction-commitment")]
+pub mod transaction_commitment;
+
+#[cfg(interleaving_mode = "token-output-tail")]
+mod token_output_tail;
+
+#[cfg(not(any(
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::sorts! {
     TransactionPhase;
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::sorts! {
     DeclaredTokenOutput;
     TokenGetterCheckpoint;
@@ -21,6 +41,10 @@ k::sorts! {
     TokenGetterResult;
 }
 
+#[cfg(not(any(
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::constructors(sort = TransactionPhase, result = k::KResult, internal)]
 pub enum Phase {
     #[k::syntax("#loading")]
@@ -31,7 +55,12 @@ pub enum Phase {
     Finished(),
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::constructors(sort = DeclaredTokenOutput, result = k::KResult, internal)]
 pub enum Output {
     #[k::syntax("#declaredTokenOutput({token}, {owner}, {storage})")]
@@ -42,7 +71,12 @@ pub enum Output {
     },
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::constructors(sort = TokenGetterCheckpoint, result = k::KResult, internal)]
 pub enum Checkpoint {
     #[k::syntax(
@@ -61,7 +95,12 @@ pub enum Checkpoint {
     },
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::constructors(sort = TokenGetterStep, result = k::KResult, internal)]
 pub enum Step {
     #[k::syntax("#getTokenStorage({checkpoint}, {interface}, {storage})")]
@@ -72,7 +111,12 @@ pub enum Step {
     },
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::constructors(sort = TokenGetterResult, result = k::KResult, internal)]
 pub enum Result {
     #[k::syntax("#tokenGetterPending")]
@@ -83,7 +127,12 @@ pub enum Result {
     Disabled(),
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::configuration]
 pub struct TokenGetter {
     #[k::cell]
@@ -92,7 +141,12 @@ pub struct TokenGetter {
     pub result: TokenGetterResult,
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 impl TokenGetter {
     #[k::init]
     pub fn init(#[k::config_var(name = "PGM", main)] step: TokenGetterStep) -> Self {
@@ -103,7 +157,12 @@ impl TokenGetter {
     }
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::rules! {
     for TokenGetter;
 
@@ -111,21 +170,36 @@ k::rules! {
         => { k: [], result: ReadToken(checkpoint, interface, storage) };
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::end(finished)]
 pub fn getter_advanced(
     k::cells! { result: k::configuration::Cell(Result::Advanced(_)), .. }: TokenGetter,
 ) {
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::end(finished)]
 pub fn getter_disabled(
     k::cells! { result: k::configuration::Cell(Result::Disabled()), .. }: TokenGetter,
 ) {
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn ReadToken(
     checkpoint: k::Term<TokenGetterCheckpoint>,
@@ -133,7 +207,12 @@ fn ReadToken(
     storage: k::Term<List<Int>>,
 ) -> k::Term<TokenGetterResult>;
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::equations! {
     for ReadToken;
     ready: (Checkpoint::Before(Phase::Running(), true, 0, cursor, next_utxo, next_token, interfaces, owners, outputs), interface, storage) =>
@@ -142,7 +221,12 @@ k::equations! {
     not_ready: (_, _, _) => Result::Disabled();
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn ReadAt(
     outputs: k::Term<List<DeclaredTokenOutput>>,
@@ -166,7 +250,12 @@ fn ReadAt(
     }
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn MatchOutput(
     output: k::Term<k::KItem>,
@@ -176,7 +265,12 @@ fn MatchOutput(
     storage: k::Term<List<Int>>,
 ) -> k::Term<TokenGetterResult>;
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::equations! {
     for MatchOutput;
     #[k::requires(token == index && HasBinding(owners, index, declared_owner) && kequal::eq(declared_storage, storage))]
@@ -186,7 +280,12 @@ k::equations! {
     wrong_output: (_, _, _, _, _) => Result::Disabled();
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn HasBinding(
     entries: k::Term<Map<Int, k::KItem>>,
@@ -196,11 +295,21 @@ fn HasBinding(
     map::in_keys(key, entries) && kequal::eq(map::get_or_default(entries, key, value), value)
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn ValidStorage(storage: k::Term<List<Int>>) -> k::Term<Bool>;
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 k::equations! {
     for ValidStorage;
     four_words: ([a, b, c, d]) => FieldWord(a) && FieldWord(b) && FieldWord(c) && FieldWord(d);
@@ -208,7 +317,12 @@ k::equations! {
     wrong_size: (_) => false;
 }
 
-#[cfg(not(any(interleaving_mode = "utxo-scan", interleaving_mode = "token-attach")))]
+#[cfg(not(any(
+    interleaving_mode = "utxo-scan",
+    interleaving_mode = "token-attach",
+    interleaving_mode = "transaction-commitment",
+    interleaving_mode = "token-output-tail"
+)))]
 #[k::function(total)]
 fn FieldWord(word: k::Term<Int>) -> k::Term<Bool> {
     word >= -9_223_372_034_707_292_160 && word <= 9_223_372_034_707_292_160

@@ -1,0 +1,19 @@
+[[mutation]]
+id = "discard-named-fields-of-a-structural-variant"
+misunderstanding = "The tag alone determines a structural enum column, even when its variant has named fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--structural_record_variant"
+find = "# sourceEnumRecord ( Fields:List )"
+replace = "# sourceEnumUnit"
+
+[[mutation]]
+id = "refuse-structural-enum-root-columns"
+misunderstanding = "The root of a record-pattern matrix must have a named source enum or a prelude reference."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--fixed_enum_record_columns"
+find = "canBuildEnumRecordRows ( Arms:ArmPlan , structuralEnumVariants ( Variants:List ) )"
+replace = "false"

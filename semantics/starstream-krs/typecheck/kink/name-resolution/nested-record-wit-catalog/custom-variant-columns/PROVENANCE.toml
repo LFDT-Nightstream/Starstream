@@ -1,0 +1,60 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[typed_catalog_fixture]
+source_sha256 = "86aea71a307e12e682123c110af39ba98dcfb791d66da5bd849309dd747e9f48"
+catalog_sha256 = "eb6a5b9d3654b9438a22035cf96e36b393febdd966c4dcf8fe4591bd2764e4d1"
+initial_coverage_sha256 = "b6117ae67a8028d27dc724ccecbe8b5cf308bac3248fac82e8de390c1e1864b2"
+initial_reason = "unsupported-nested-record-match-provenance"
+scope = "Only the enum column comes from the typed catalog. The record column in the other Result arm has a source declaration."
+
+[native_source_control]
+source_sha256 = "4667d849169d474cd8d0be77c730fec01f77128f90ede3fe2560c61ba91ce48d"
+oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+diagnostics = []
+
+[scratch_candidate]
+patch_sha256 = "e8d5926d220a497f21f187c0ab7ac4abb38f458a1502c1e707cc3497730fbe50"
+typed_fixture_outcome = "completed"
+source_control_outcome = "completed"
+prelude_control_outcome = "completed"
+missing_record_origin_control = "unsupported-nested-record-match-provenance"
+
+[joined_locked_query]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+report = "ca4e9500-8f4c-4fdb-9ed7-cf051a4da7bf"
+report_sha256 = "8c6367584e2b81e65e15f384d7ef741b8efa1beb3128def2432640498919f85d"
+lock_sha256 = "516284db18516b7b0ac94a8444e2a77434894160d6a1ff696ef4650981013ed0"
+required_hits = 3
+missing_tag_source_sha256 = "7a4801242d60f37ec23739e3721d6ef56446bcb2e8f5076506a4c3dfc487b715"
+missing_tag_reason = "non-exhaustive-match"
+
+[joined_named_payload]
+definition_sha256 = "597adc2a095e7b628bbe40a51614027d9c4b84741283e1e4842d258daf98d8ff"
+source_sha256 = "bc8be92e890320968937a32f55e834427bd29e86afe871decebe8a65ae7bd09d"
+catalog_sha256 = "b00eecc950f3fe0e8a8b728836f557f2ca41f9b754aaf490b2ab0a8c5212a8fc"
+missing_named_field_source_sha256 = "0ccbdb5af9a100c0512b62c9d9624ce688a3d9b99f6aa3e5d5aefd2f57446ee1"
+missing_named_field_reason = "non-exhaustive-match"
+declared_control_sha256 = "3b3a14aa477e2cb190f28f05eb101aa07b0d3b00061d2d16fae3bd731b3bec71"
+declared_control_diagnostics = []
+coverage_log_sha256 = "4f2a87622d2b84820de473f8558d49e8200b5c29ac3dc4a3c6b82a429839756d"
+covered_named_variant_equation = "structural_record_variant"
+named_variant_applications = 7
+query_report = "42891a6c-6a71-484e-94b5-c3161aca269c"
+query_report_sha256 = "dfc5853fc458e05d77ba1b4af618270a31d4fe1f96044dc253c654f47a1970"
+required_hits = 6
+required_negatives = 2
+mutation_report = "9f5f4df2-3839-425d-912e-4f76037686df"
+mutation_report_sha256 = "245a0283f104e7ebd29dc920dede830178188ddb7c764a1fb44e21875494b47d"
+lock_sha256 = "24e1299f74b564c5e06dd7065ae994a6f6af16c4c1a34c269a8ad5c0857c3707"
+killed = ["discard-named-fields-of-a-structural-variant"]
+survived = 0
+unknown = 0
+
+[structural_root_mutation_selection]
+definition_sha256 = "d0de3e40a8752360a2b398974665775437c2ad4126e8cb4140d5ccffff798cc3"
+report = "b80e368b-ed6a-4e43-8125-a5270670c6de"
+report_sha256 = "7b05f61d443d56d9d476416a001ce4890d8788398732bd270ef176786405036a"
+program = "fixed-custom-enum-root"
+killed = "refuse-structural-enum-root-columns"

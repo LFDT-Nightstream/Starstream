@@ -5,6 +5,61 @@
 schema = "kink-flow-verdicts"
 definition = "starstream-krs:typed-runtime"
 
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "generated/cases/abi-then-plain-yield.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/add.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/blockheight.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/if_elseif_else.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/if_expression.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/integer-matrix-u64.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/overflow-i64-max-plus-one.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/runtime-cardano-context.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/scalar-locals.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "generated/cases/source-utxo-continuation.toml"
+expectation = "holds"
+
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
 # without --locked rewrites this section, and `compare --locked` checks that it is current.
@@ -93,3 +148,66 @@ view = "execution"
 required = true
 compared = 6
 agreeing = 6
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "if_elseif_else"
+status = "hit"
+witness = "generated/cases/if_elseif_else.toml"
+
+[[query.pattern]]
+id = "scalar-locals"
+status = "hit"
+witness = "generated/cases/scalar-locals.toml"
+
+[[query.pattern]]
+id = "add"
+status = "hit"
+witness = "generated/cases/add.toml"
+
+[[query.pattern]]
+id = "if_expression"
+status = "hit"
+witness = "generated/cases/if_expression.toml"
+
+[[query.pattern]]
+id = "overflow-i64-max-plus-one"
+status = "hit"
+witness = "generated/cases/overflow-i64-max-plus-one.toml"
+
+[[query.pattern]]
+id = "integer-matrix-u64"
+status = "hit"
+witness = "generated/cases/integer-matrix-u64.toml"
+
+[[query.pattern]]
+id = "source-utxo-continuation"
+status = "hit"
+witness = "generated/cases/source-utxo-continuation.toml"
+
+[[query.pattern]]
+id = "abi-then-plain-yield"
+status = "hit"
+witness = "generated/cases/abi-then-plain-yield.toml"
+
+[[query.pattern]]
+id = "runtime-cardano-context"
+status = "hit"
+witness = "generated/cases/runtime-cardano-context.toml"
+
+[[query.pattern]]
+id = "blockheight"
+status = "hit"
+witness = "generated/cases/blockheight.toml"

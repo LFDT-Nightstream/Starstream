@@ -7,6 +7,7 @@ use crate::declaration::{CheckDeclaration, DeclarationWarnings, DeclarationCheck
 use crate::effects::{EffectDeclarations, EffectDefinitions};
 use crate::host::{CatalogWithStandardEffects, NamedWitOutcome, LinkWitPackageImports, PackageScope, WitPackageScope};
 use crate::plan::{Binding, BindingName};
+use crate::resource_flow::HasDefiniteResourceReuse;
 use crate::resource_scope::EventDefinitions;
 use k::builtin::{Int, KSequence, List, Map, list, map, string};
 use starstream_syntax::{SourceDeclaration, SourceDeclarations, SourceProgram, abi::AbiSignatures};
@@ -140,9 +141,15 @@ k::rules! {
         k: [Control::Publish(DeclarationCheck::Unsupported(error)), ..], outcome: _, reason, typed_program: _,
     } => { k: [Control::Stop(), ..], outcome: FailureOutcome(reason, "unsupported"), reason: FirstReason(reason, error), typed_program: Program::Definitions([]) };
     #[k::requires(string::eq(reason, ""))]
+    #[k::requires(!HasDefiniteResourceReuse("", definitions))]
     finish_program: {
-        k: [Control::Finish()], outcome: _, reason,
+        k: [Control::Finish()], outcome: _, reason, typed_program: Program::Definitions(definitions),
     } => { k: [], outcome: "completed" };
+    #[k::requires(string::eq(reason, ""))]
+    #[k::requires(HasDefiniteResourceReuse("", definitions))]
+    reject_resource_reuse: {
+        k: [Control::Finish()], outcome: _, reason, typed_program: Program::Definitions(definitions),
+    } => { k: [], outcome: "rejected", reason: "consumed-resource-reuse", typed_program: Program::Definitions([]) };
     #[k::requires(string::ne(reason, ""))]
     finish_failed_program: {
         k: [Control::Finish()], outcome: _, reason, typed_program: _,

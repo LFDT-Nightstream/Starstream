@@ -1,0 +1,19 @@
+[[mutation]]
+id = "named-enum-import-discards-value"
+misunderstanding = "Importing an enum binds only the type and namespace, even when it shares the imported spelling with a value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--link--named_enum_and_value"
+find = "linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , linkImportName ( Local:SourceIdentifier , Value:Binding , Current:ImportCheck ) )"
+replace = "linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , Current:ImportCheck )"
+
+[[mutation]]
+id = "named-enum-import-checks-namespace-first"
+misunderstanding = "If a named enum import also binds a value, an existing namespace takes precedence over an existing value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--link--named_enum_and_value"
+find = "linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , linkImportName ( Local:SourceIdentifier , Value:Binding , Current:ImportCheck ) )"
+replace = "linkImportName ( Local:SourceIdentifier , Value:Binding , linkDeclaredType ( identifierText ( Local:SourceIdentifier ) , Ty:Binding , Current:ImportCheck ) )"

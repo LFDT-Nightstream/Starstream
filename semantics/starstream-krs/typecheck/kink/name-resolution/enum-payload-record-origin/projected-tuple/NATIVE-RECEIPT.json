@@ -1,0 +1,127 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "projected-tuple-option.star",
+      "sourceSha256": "1bf1210e6e7152bd938d8b6495a29e3676e828b4b18429fb1835bf965941bf01",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-record.star",
+      "sourceSha256": "2911ad14d1dd94555d3f8f001a4160ed089b81fffb6553613f660c3cdfe010b0",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-integer.star",
+      "sourceSha256": "a4e582a1a4c374b9de983a1fc09e3a8f32cee8fe211d8fe3ee3761db483aabdf",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-option-incomplete.star",
+      "sourceSha256": "e6d4569332b7c346234a8da349addeb09bc4b40e862e718ca4bb4eb22ba71b4f",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "projected-tuple-option-incomplete.star"
+        }
+      ]
+    },
+    {
+      "source": "projected-tuple-option-redundant.star",
+      "sourceSha256": "47ffed316ff9f915a8a921587de2423dc25500d908e44961c61b5a34b2b03ce5",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "projected-tuple-option-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "projected-tuple-option-arity.star",
+      "sourceSha256": "a4f1395277f1af8d34b28212971925d3090f695655fcc75d81aa680da5fd808a",
+      "native": [
+        {
+          "code": "E0024",
+          "kind": "error",
+          "module": "projected-tuple-option-arity.star"
+        }
+      ]
+    },
+    {
+      "source": "projected-tuple-record-unknown-field.star",
+      "sourceSha256": "3de847880ed4b8f1e7b341adff26ed010d6a5c1b3e6ced1992a0347d5bcd894e",
+      "native": [
+        {
+          "code": "E0018",
+          "kind": "error",
+          "module": "projected-tuple-record-unknown-field.star"
+        }
+      ]
+    },
+    {
+      "source": "projected-tuple-record-alone.star",
+      "sourceSha256": "06cb86acfa4cc59a38da15fae6cf20459c738f855177bc72ffe2d584ec5ae98e",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-option-guest.star",
+      "sourceSha256": "7a786a400a7551bda797cb6132c14614bd155465f7fdfce992064aeafe7748de",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-record-guest.star",
+      "sourceSha256": "d95bb252ad41abe987600c5988a2942acc179b4519867eeebb744367b1307895",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-nominal-unit-tag.star",
+      "sourceSha256": "e07f8731312557fc33dab287ff611dede306728b2bfd46a0d2a74c9f667763ef",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-nominal-positional-tag.star",
+      "sourceSha256": "388a9fa06b79fbdcce17979b7a4d64fa34307ceb12bf2fc3301f4cccc3c4f08c",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-nominal-record-tag.star",
+      "sourceSha256": "688027559cbf6bc4e4de351f8f5948166b284f6749350cb48005179e2d52bd1b",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-named-payload-option.star",
+      "sourceSha256": "a2233fea840add8abd8026e0aa69023b29025ae3a5920597c9ad645ea384051c",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-option-none.star",
+      "sourceSha256": "f3c454e98cdc6778b5a87a767fb1e05fa569bd7f7caa0872f2041e28049e4e30",
+      "native": []
+    },
+    {
+      "source": "projected-tuple-literal-before-record-field.star",
+      "sourceSha256": "1cba2dc495cac0af87f64becff81cb9db108eec6a861ba4bd152bc5d2b55e61b",
+      "native": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "projected-tuple-literal-before-record-field.star"
+        }
+      ]
+    },
+    {
+      "source": "projected-tuple-record-field-before-literal.star",
+      "sourceSha256": "b04938783944b2b0a3b79f31b0f9e17151ce7dfd7f59791b940b6ec7be93cacc",
+      "native": [
+        {
+          "code": "E0018",
+          "kind": "error",
+          "module": "projected-tuple-record-field-before-literal.star"
+        }
+      ]
+    }
+  ]
+}

@@ -24,8 +24,8 @@ The pinned compiler source-checks the [mutable capture controls](../../../../typ
 | `assignment-unknown-name.star` | Unknown `count` at 140–145 | Write in the handler followed by enclosing read |
 | `nested-captures.star` | Unknown `count` at 234–239 | Nested write to the enclosing binding using an outer handler argument |
 
-The existing KRS source checks report `unsupported/handler-capture` for these mutable cases.
-Mutation visibility and lifetime across suspension remain open.
+KRS publishes shared places for these scalar captures. [The mutable place corpus](../live-places/README.md) independently exercises the resulting guest behavior.
+Lifetime across UTXO suspension remains open.
 
 Run from `semantics/starstream-krs` with `KRS` configured.
 The native peers reuse the pinned checked-integer and embedded-test observers from the [binder corpus](../../handler-binders/README.md).

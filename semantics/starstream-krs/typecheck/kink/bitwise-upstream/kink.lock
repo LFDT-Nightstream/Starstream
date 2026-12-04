@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_precedence_and_comparison"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63e1a99680b885010a567fae0df55d969642018664bca2334f61770c5002a765"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_i64_shifts_checked_and_wrapping"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7bf781717b18bf7d781996326e98d919fbe0f43c4f504d4b2396a330bb52b48c"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_u64_logical_right_shift_and_bounds"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8b857acada52a3be6cf168dbf3b09a2871191b82f32dbf4febcf525f86ac39d"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_sub32_and_32bit_widths_checked_and_wrapping"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "987c235beca25314f50c5aadf6a138986ef283126b770db1ab973948a0d08e0e"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-1"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c81778ce2c0a2aab97db2cd55c0560ae252c57412ef0b4ba922ba77a8fb1721b"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-2"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47e18bc5827de3df654c3338e9d7fa2b718f6c582256f90c2c85651f52c67476"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-3"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96b1b0c27033667ae99bc2eaf18bd4cd056b1ed894562c51efac1d620dc80090"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-4"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f0c39c33bf07872b6baf305768cbb7a361a0a6e8be5cf16e80b5982c7d406c74"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-5"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60f07345ca156d9f3a11fff1c78f3e4a5ceeb5c4372c5c367a565dbdf84b613b"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_nested_generic_still_parses_alongside_shr"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e426e315a8760a1df45b1eaa62ee28324f369c0d6e77a64d09a5232e67d8881e"
+
+[[compare.verdict]]
+implementation = "krs-bitwise-checker"
+program = "test_discarded_checked_shift_still_traps"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b696516dc6783ce6e960bd31dc03893568f770cfa5eb3669053bf05d865281b0"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_precedence_and_comparison"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "63e1a99680b885010a567fae0df55d969642018664bca2334f61770c5002a765"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_i64_shifts_checked_and_wrapping"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7bf781717b18bf7d781996326e98d919fbe0f43c4f504d4b2396a330bb52b48c"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_u64_logical_right_shift_and_bounds"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8b857acada52a3be6cf168dbf3b09a2871191b82f32dbf4febcf525f86ac39d"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_sub32_and_32bit_widths_checked_and_wrapping"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "987c235beca25314f50c5aadf6a138986ef283126b770db1ab973948a0d08e0e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-1"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c81778ce2c0a2aab97db2cd55c0560ae252c57412ef0b4ba922ba77a8fb1721b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-2"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "47e18bc5827de3df654c3338e9d7fa2b718f6c582256f90c2c85651f52c67476"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-3"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "96b1b0c27033667ae99bc2eaf18bd4cd056b1ed894562c51efac1d620dc80090"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-4"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f0c39c33bf07872b6baf305768cbb7a361a0a6e8be5cf16e80b5982c7d406c74"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_bitwise_rejects_bool_and_mixed_widths-5"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0006\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "60f07345ca156d9f3a11fff1c78f3e4a5ceeb5c4372c5c367a565dbdf84b613b"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_nested_generic_still_parses_alongside_shr"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e426e315a8760a1df45b1eaa62ee28324f369c0d6e77a64d09a5232e67d8881e"
+
+[[compare.verdict]]
+implementation = "native-frozen-main-bitwise-checker"
+program = "test_discarded_checked_shift_still_traps"
+view = "original-bitwise-checker"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "b696516dc6783ce6e960bd31dc03893568f770cfa5eb3669053bf05d865281b0"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_precedence_and_comparison"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_i64_shifts_checked_and_wrapping"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_u64_logical_right_shift_and_bounds"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_sub32_and_32bit_widths_checked_and_wrapping"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_rejects_bool_and_mixed_widths-1"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_rejects_bool_and_mixed_widths-2"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_rejects_bool_and_mixed_widths-3"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_rejects_bool_and_mixed_widths-4"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_bitwise_rejects_bool_and_mixed_widths-5"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_nested_generic_still_parses_alongside_shr"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+[[compare.check]]
+check = "original-bitwise-checker-agreement"
+program = "test_discarded_checked_shift_still_traps"
+verdict = "holds"
+classes = [["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-bitwise-checker"
+view = "original-bitwise-checker"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-frozen-main-bitwise-checker"
+view = "original-bitwise-checker"
+required = false
+compared = 11
+agreeing = 0

@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "starstream-to-wasm/inputs/utxo_impl_abi_err.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_impl_abi_err.star" }, entry_path = "utxo_impl_abi_err.star", test_suite = "starstream-to-wasm/inputs", test_name = "utxo_impl_abi_err.star" }
+
+[[program]]
+id = "abi-method-arity-selects-second-method-of-target-abi"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/kink/source-origins/source/abi-method-arity-same-name.star" }, entry_path = "abi-method-arity-same-name.star" }
+
+[[projection]]
+name = "ordered-abi-conformance-labels"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "pinned-native-abi-diagnostics"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-abi-conformance-labels", required = false }]
+
+[[implementation]]
+name = "krs-abi-diagnostics"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-abi-conformance-labels", required = false }]
+
+[[check]]
+name = "abi-conformance-labels-agree"
+projection = "ordered-abi-conformance-labels"
+subjects = ["pinned-native-abi-diagnostics", "krs-abi-diagnostics"]
+required = true

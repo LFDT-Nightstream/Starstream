@@ -1,0 +1,808 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea7940f7f805a4c38f51de2ee46335775cd1920ed85e94cf1e45a82cd26de303"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-annotated-option"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a4cbf43b9e734b3ea65438ef439d99297bf03d7504e2b65466bdc74ffae1404e"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6be1053974f5f7cc61f66f89369ba560b09666e48bda8e187ba9f935e3aedce0"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-fallback"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-fallback.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dcee7af7ef4521c34afa207649e95a6b2f80eb680d0093a7d9a98ab19e0fdfef"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-fallback-scope"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-fallback-scope.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85533138f340ba7aee168b575d1a35d05f97e9ad97691e25f720a5d078e74f52"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9794465dffba3b4f90d8c0c4865d80a4932b16464224dc93f2d76786f755e841"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-nominal-tag"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57ae5dcdfdb95ed03a0972ca562a22b8a9a20f4c0b0865b97e499e256dd02457"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5984eae25f7c77df0c28746f2f7e13a8cc7e9eed5fb21ff0f8048a2422158e43"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ffd176d9bb478df3061c0403b6b3df57ea78f9c5512bd316acc036611ec39b90"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-grouped-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f4e69b9c046bfa8964d08601caed4faf6321460d26ab2cbe5ad3655820be590"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d14192c5060257b3b698f0f72c9f06e79808a31cf82286ae83cba140cae8211"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-incompatible-branches"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-conditional-incompatible-branches.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f07cc3ef161c8448b574ac767fdba51f52e4112116c459943c2681db2978370"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-helper-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "569004fcb5f40c60aef68347ed4d46ef2ce8ae2cdc76be12ddfc9eeb57d85af3"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-annotated-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d807a60702bf6109bcda22c535ed1f5e75fcb68c425bc8b008ba405cd9850da7"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-repeated-grouped-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4bfba65dd8b3c799c3721a2bd8c30f1cf0f1a56e3c26ab9a450650852369afe0"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-repeated-grouped-alias-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "748441dc9049ee4685830373bd93b893493b57f57a7ac07fd4986477019f65fa"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-non-tuple-subject"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-non-tuple-subject.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "396137204fedc8ece2cce174533affe09d0912acd3db7bf1c31273a0fc19561e"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-tuple-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-tuple-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0ad609f740491d34859da54bfa3ac7600560293073c733b323d4a0e39245c3b4"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-bad-fallback-before-non-tuple"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-bad-fallback-before-non-tuple.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8a40c591a4c80b1d00cb9eec93c655c7904f4610479cc26d0d9a7b28309acad9"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-bad-fallback-before-wrong-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-bad-fallback-before-wrong-arity.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6249037d27dda4601f38c2073b36cb6b4223ef5c66bf004f5a0b021a75a44ca7"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-result-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c6836ffdfe759d76454bbad61258955ccf2ca9bade70c4be03357cae908e2c7f"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-annotation.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6dc6d62d00988dfe01c4f6bcf6cce83f75cbdf7b1861d6fe51005c382b6ed62"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-arity.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1d7e8e2db2c151eb39a61a9266b693738645a718d2205be9dd2d5e26eabe10b"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-outer-type"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-outer-type.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5dc2d56bb157c0aa591606c93afc84b1b822373d973cb609176a4c3c4b32f853"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-grouped-alias-member"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-grouped-alias-member.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "aa6a06da7a21097df10697c7a5671897f8e213d83d968a429ea88fcfa5ec27f2"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-helper-result-member"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-helper-result-member.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0a88f37a35d86996beedb5bf5703a786ceffa92415ace9f736760b7c056d66a"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-result-alias-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e8856052bbe096d824e5cb7b16f8189871c7c5444cd741b77705be87bd08e8d"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-scalar-assignment-wrong-type"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-scalar-assignment-wrong-type.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee979983eef9d048e2cfa73ead5a1ec3dc4a48b2939640512a260f837079e201"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-assignment-wrong-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-assignment-wrong-arity.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40d0a4fce969c465f86514b01c93d0c958066d86a0df3fddfbe81c343da8ad65"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-let-else"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ea7940f7f805a4c38f51de2ee46335775cd1920ed85e94cf1e45a82cd26de303"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-annotated-option"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a4cbf43b9e734b3ea65438ef439d99297bf03d7504e2b65466bdc74ffae1404e"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-arity.star\",\"E0024\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6be1053974f5f7cc61f66f89369ba560b09666e48bda8e187ba9f935e3aedce0"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-fallback"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-fallback.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "dcee7af7ef4521c34afa207649e95a6b2f80eb680d0093a7d9a98ab19e0fdfef"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-fallback-scope"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-option-fallback-scope.star\",\"E0001\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "85533138f340ba7aee168b575d1a35d05f97e9ad97691e25f720a5d078e74f52"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9794465dffba3b4f90d8c0c4865d80a4932b16464224dc93f2d76786f755e841"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-nominal-tag"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "57ae5dcdfdb95ed03a0972ca562a22b8a9a20f4c0b0865b97e499e256dd02457"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-option-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5984eae25f7c77df0c28746f2f7e13a8cc7e9eed5fb21ff0f8048a2422158e43"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ffd176d9bb478df3061c0403b6b3df57ea78f9c5512bd316acc036611ec39b90"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-grouped-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1f4e69b9c046bfa8964d08601caed4faf6321460d26ab2cbe5ad3655820be590"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-initializer"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9d14192c5060257b3b698f0f72c9f06e79808a31cf82286ae83cba140cae8211"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-incompatible-branches"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-conditional-incompatible-branches.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6f07cc3ef161c8448b574ac767fdba51f52e4112116c459943c2681db2978370"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-conditional-helper-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "569004fcb5f40c60aef68347ed4d46ef2ce8ae2cdc76be12ddfc9eeb57d85af3"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-annotated-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d807a60702bf6109bcda22c535ed1f5e75fcb68c425bc8b008ba405cd9850da7"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-repeated-grouped-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "4bfba65dd8b3c799c3721a2bd8c30f1cf0f1a56e3c26ab9a450650852369afe0"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-repeated-grouped-alias-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "748441dc9049ee4685830373bd93b893493b57f57a7ac07fd4986477019f65fa"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-non-tuple-subject"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-non-tuple-subject.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "396137204fedc8ece2cce174533affe09d0912acd3db7bf1c31273a0fc19561e"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-tuple-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-tuple-arity.star\",\"E0056\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0ad609f740491d34859da54bfa3ac7600560293073c733b323d4a0e39245c3b4"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-bad-fallback-before-non-tuple"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-bad-fallback-before-non-tuple.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8a40c591a4c80b1d00cb9eec93c655c7904f4610479cc26d0d9a7b28309acad9"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-bad-fallback-before-wrong-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-bad-fallback-before-wrong-arity.star\",\"E0058\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "6249037d27dda4601f38c2073b36cb6b4223ef5c66bf004f5a0b021a75a44ca7"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-result-alias"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c6836ffdfe759d76454bbad61258955ccf2ca9bade70c4be03357cae908e2c7f"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-annotation"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-annotation.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e6dc6d62d00988dfe01c4f6bcf6cce83f75cbdf7b1861d6fe51005c382b6ed62"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-arity.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f1d7e8e2db2c151eb39a61a9266b693738645a718d2205be9dd2d5e26eabe10b"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-alias-outer-type"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-alias-outer-type.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5dc2d56bb157c0aa591606c93afc84b1b822373d973cb609176a4c3c4b32f853"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-grouped-alias-member"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-grouped-alias-member.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "aa6a06da7a21097df10697c7a5671897f8e213d83d968a429ea88fcfa5ec27f2"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-wrong-helper-result-member"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-wrong-helper-result-member.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d0a88f37a35d86996beedb5bf5703a786ceffa92415ace9f736760b7c056d66a"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-helper-result-alias-guest"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3e8856052bbe096d824e5cb7b16f8189871c7c5444cd741b77705be87bd08e8d"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-scalar-assignment-wrong-type"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-scalar-assignment-wrong-type.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ee979983eef9d048e2cfa73ead5a1ec3dc4a48b2939640512a260f837079e201"
+
+[[compare.verdict]]
+implementation = "native-ordinary-tuple-constructor-checker"
+program = "ordinary-tuple-assignment-wrong-arity"
+view = "checker-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"ordinary-tuple-assignment-wrong-arity.star\",\"E0003\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "40d0a4fce969c465f86514b01c93d0c958066d86a0df3fddfbe81c343da8ad65"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-let-else"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-annotated-option"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-arity"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-fallback"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-fallback-scope"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-alias"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-nominal-tag"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-option-guest"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-helper-initializer"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-grouped-initializer"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-conditional-initializer"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-conditional-incompatible-branches"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-conditional-helper-guest"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-annotated-alias"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-repeated-grouped-alias"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-repeated-grouped-alias-guest"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-non-tuple-subject"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-tuple-arity"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-bad-fallback-before-non-tuple"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-bad-fallback-before-wrong-arity"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-helper-result-alias"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-alias-annotation"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-alias-arity"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-alias-outer-type"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-grouped-alias-member"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-wrong-helper-result-member"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-helper-result-alias-guest"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-scalar-assignment-wrong-type"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+[[compare.check]]
+check = "ordinary-tuple-constructor-checker-agrees"
+program = "ordinary-tuple-assignment-wrong-arity"
+verdict = "holds"
+classes = [["krs-ordinary-tuple-constructor-checker", "native-ordinary-tuple-constructor-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-ordinary-tuple-constructor-checker"
+view = "checker-diagnostics"
+required = false
+compared = 29
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-ordinary-tuple-constructor-checker"
+view = "checker-diagnostics"
+required = false
+compared = 29
+agreeing = 0

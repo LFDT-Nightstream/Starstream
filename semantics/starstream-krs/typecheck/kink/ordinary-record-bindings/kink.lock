@@ -1,0 +1,340 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "plain-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d00065ed43ede52fb51906e0400b6dff28535153a0dc6088e01410f90c1cd06"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "annotated-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9a7a42f563a7294a359a41396d70f55b57e071201b9ee623a822f0490beeeb3b"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "terminal-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c6ea40d16b59075af8d5bba236e1d7e5a317bb5b26e98c1483a84eb10ab78bb7"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "reordered-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71f176e2b5522b276451635fa12dcfdb9ca636288ea345931168078b7f7f2b97"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "empty-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a3d42ed2d5d92c0dfc67849c16abeec034a0e83746c834abd4e9e42c667d77f"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "subject-mismatch"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-mismatch.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a3c1413076f8f5cb9160fe9916423bdff49be2622a322428e1a5f5d3fee3a30"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "missing-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca559fa6798bd7166521b80b1bc98932de8bcb3bf594225fe835f2f99f8c31f5"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "unknown-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "621ab0721c4ae7aec6662d2a662d45aeecc248e5a108088a0de4d208f58f1b7a"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "duplicate-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"duplicate-field.star\",\"E0019\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8a970e18e5f3afc21af1b9b52cf05694aa781748b5800e13e002708e8ffbe9a"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "refutable-variant"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"refutable-variant.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d162adb0d463f58fe7e352890cd803edf5769abd9b4b0fdf6080909e987ddc2a"
+
+[[compare.verdict]]
+implementation = "krs-ordinary-record-checker"
+program = "irrefutable-variant"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2a5e5909b254218c174bc259362fc1bb46d0a2fea3416adf9a48e3113ee85f8"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "plain-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8d00065ed43ede52fb51906e0400b6dff28535153a0dc6088e01410f90c1cd06"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "annotated-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9a7a42f563a7294a359a41396d70f55b57e071201b9ee623a822f0490beeeb3b"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "terminal-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c6ea40d16b59075af8d5bba236e1d7e5a317bb5b26e98c1483a84eb10ab78bb7"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "reordered-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "71f176e2b5522b276451635fa12dcfdb9ca636288ea345931168078b7f7f2b97"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "empty-record"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "7a3d42ed2d5d92c0dfc67849c16abeec034a0e83746c834abd4e9e42c667d77f"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "subject-mismatch"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"subject-mismatch.star\",\"E0008\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5a3c1413076f8f5cb9160fe9916423bdff49be2622a322428e1a5f5d3fee3a30"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "missing-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"missing-field.star\",\"E0020\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "ca559fa6798bd7166521b80b1bc98932de8bcb3bf594225fe835f2f99f8c31f5"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "unknown-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"unknown-field.star\",\"E0018\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "621ab0721c4ae7aec6662d2a662d45aeecc248e5a108088a0de4d208f58f1b7a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "duplicate-field"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"duplicate-field.star\",\"E0019\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f8a970e18e5f3afc21af1b9b52cf05694aa781748b5800e13e002708e8ffbe9a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "refutable-variant"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[[\"refutable-variant.star\",\"E0057\",\"error\"]]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d162adb0d463f58fe7e352890cd803edf5769abd9b4b0fdf6080909e987ddc2a"
+
+[[compare.verdict]]
+implementation = "pinned-native-ordinary-record-checker"
+program = "irrefutable-variant"
+view = "ordinary-record-binding-diagnostics"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"[]","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e2a5e5909b254218c174bc259362fc1bb46d0a2fea3416adf9a48e3113ee85f8"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "plain-record"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "annotated-record"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "terminal-record"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "reordered-record"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "empty-record"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "subject-mismatch"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "missing-field"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "unknown-field"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "duplicate-field"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "refutable-variant"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+[[compare.check]]
+check = "ordinary-record-binding-diagnostics-agree"
+program = "irrefutable-variant"
+verdict = "holds"
+classes = [["krs-ordinary-record-checker", "pinned-native-ordinary-record-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-ordinary-record-checker"
+view = "ordinary-record-binding-diagnostics"
+required = false
+compared = 11
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-ordinary-record-checker"
+view = "ordinary-record-binding-diagnostics"
+required = false
+compared = 11
+agreeing = 0

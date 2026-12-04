@@ -1,0 +1,550 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:transaction-commitment"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "entry-uses-finish-tag"
+status = "killed"
+killer = "cases/empty.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/empty.toml" },
+]
+
+[[run.mutation]]
+id = "record-padding-uses-one"
+status = "killed"
+killer = "cases/empty.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/empty.toml" },
+]
+
+[[run.mutation]]
+id = "ignored-extra-packed-root"
+status = "killed"
+killer = "cases/reserved-owner-tag.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/max-packed-utxo-gap.toml" },
+]
+
+[[run.mutation]]
+id = "token-refusal-is-commitment"
+status = "killed"
+killer = "cases/invalid-token-owner.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/invalid-token-owner.toml" },
+]
+
+[[run.mutation]]
+id = "skip-utxo-input-validation"
+status = "killed"
+killer = "cases/noncanonical-utxo-input.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/noncanonical-utxo-input.toml" },
+]
+
+[[run.mutation]]
+id = "skip-utxo-output-storage-validation"
+status = "killed"
+killer = "cases/noncanonical-utxo-output.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/noncanonical-utxo-output.toml" },
+]
+
+[[run.mutation]]
+id = "skip-event-root-validation"
+status = "killed"
+killer = "cases/noncanonical-root.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/noncanonical-root.toml" },
+]
+
+[[run.mutation]]
+id = "skip-token-input-storage-validation"
+status = "killed"
+killer = "cases/noncanonical-token-input.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/noncanonical-token-input.toml" },
+]
+
+[[run.mutation]]
+id = "skip-method-selector-validation"
+status = "killed"
+killer = "cases/out-of-range-method-selector.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/out-of-range-method-selector.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "commitment-result"
+killed = 9
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "no-z3"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--at_output_slot_1+at_output_slot_2--IntLess"
+negates = "index < list::size(outputs)"
+rules = [
+  "rule:crate::transaction_commitment::at_output_slot_1",
+  "rule:crate::transaction_commitment::at_output_slot_2",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--check_packed_key--IntGreaterEqual"
+negates = "key >= 0"
+rules = [
+  "rule:crate::transaction_commitment::check_packed_key",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--check_packed_key--IntLessEqual"
+negates = "key <= 4_294_967_295"
+rules = [
+  "rule:crate::transaction_commitment::check_packed_key",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--check_token_inputs_1+check_token_inputs_2--IntEqual"
+negates = "index == list::size(inputs)"
+rules = [
+  "rule:crate::transaction_commitment::check_token_inputs_1",
+  "rule:crate::transaction_commitment::check_token_inputs_2",
+]
+status = "distinguished"
+killer = "cases/missing-token-output-owner.toml"
+
+[[coverage.flip]]
+id = "flip--check_token_outputs_1+check_token_outputs_2--IntEqual"
+negates = "index == list::size(tokens)"
+rules = [
+  "rule:crate::transaction_commitment::check_token_outputs_1",
+  "rule:crate::transaction_commitment::check_token_outputs_2",
+]
+status = "distinguished"
+killer = "cases/missing-token-output-owner.toml"
+
+[[coverage.flip]]
+id = "flip--coordinator_blocks_1+coordinator_blocks_2--IntEqual"
+negates = "index == end"
+rules = [
+  "rule:crate::transaction_commitment::coordinator_blocks_1",
+  "rule:crate::transaction_commitment::coordinator_blocks_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--count_roots_1+count_roots_2--atom"
+negates = "map::in_keys(Packed(owner), roots)"
+rules = [
+  "rule:crate::transaction_commitment::count_roots_1",
+  "rule:crate::transaction_commitment::count_roots_2",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--find_output_1+3--IntEqual"
+negates = "size == 0"
+rules = [
+  "rule:crate::transaction_commitment::find_output_1",
+  "rule:crate::transaction_commitment::find_output_2",
+  "rule:crate::transaction_commitment::find_output_3",
+  "rule:crate::transaction_commitment::find_output_4",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--find_output_2+find_output_3+find_output_4--IntEqual"
+negates = "size == 1"
+rules = [
+  "rule:crate::transaction_commitment::find_output_2",
+  "rule:crate::transaction_commitment::find_output_3",
+  "rule:crate::transaction_commitment::find_output_4",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--find_output_3+find_output_4--OutputIndex"
+negates = "OutputIndex(list::get(outputs, base + size / 2)) > owner"
+rules = [
+  "rule:crate::transaction_commitment::find_output_3",
+  "rule:crate::transaction_commitment::find_output_4",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--input_blocks_1+input_blocks_2--IntEqual"
+negates = "index == list::size(inputs)"
+rules = [
+  "rule:crate::transaction_commitment::input_blocks_1",
+  "rule:crate::transaction_commitment::input_blocks_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--method_blocks_1+method_blocks_2--IntEqual"
+negates = "index == list::size(methods)"
+rules = [
+  "rule:crate::transaction_commitment::method_blocks_1",
+  "rule:crate::transaction_commitment::method_blocks_2",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--pad_block_1+pad_block_2--IntGreaterEqual"
+negates = "list::size(block) >= 8"
+rules = [
+  "rule:crate::transaction_commitment::pad_block_1",
+  "rule:crate::transaction_commitment::pad_block_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--split_record_1+split_record_2--IntLessEqual"
+negates = "list::size(record) <= 8"
+rules = [
+  "rule:crate::transaction_commitment::split_record_1",
+  "rule:crate::transaction_commitment::split_record_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--token_input_blocks_1+token_input_blocks_2--IntEqual"
+negates = "index == list::size(inputs)"
+rules = [
+  "rule:crate::transaction_commitment::token_input_blocks_1",
+  "rule:crate::transaction_commitment::token_input_blocks_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--token_output_blocks_1+token_output_blocks_2--IntEqual"
+negates = "index == list::size(outputs)"
+rules = [
+  "rule:crate::transaction_commitment::token_output_blocks_1",
+  "rule:crate::transaction_commitment::token_output_blocks_2",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--utxo_blocks_1+utxo_blocks_2+utxo_blocks_3--IntEqual"
+negates = "slot == count"
+rules = [
+  "rule:crate::transaction_commitment::utxo_blocks_1",
+  "rule:crate::transaction_commitment::utxo_blocks_2",
+  "rule:crate::transaction_commitment::utxo_blocks_3",
+]
+status = "distinguished"
+killer = "cases/empty.toml"
+
+[[coverage.flip]]
+id = "flip--utxo_blocks_2+utxo_blocks_3--AtOutputSlot"
+negates = "AtOutputSlot(outputs, index, slot)"
+rules = [
+  "rule:crate::transaction_commitment::utxo_blocks_2",
+  "rule:crate::transaction_commitment::utxo_blocks_3",
+]
+status = "distinguished"
+killer = "cases/token-and-consumed-slot.toml"
+
+[[coverage.flip]]
+id = "flip--words_below_1+words_below_2--IntEqual"
+negates = "index == list::size(words)"
+rules = [
+  "rule:crate::transaction_commitment::words_below_1",
+  "rule:crate::transaction_commitment::words_below_2",
+]
+status = "distinguished"
+killer = "cases/noncanonical-root.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/empty.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/invalid-token-owner.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/max-packed-utxo-gap.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "10797226c8769f75f2860bc2fa755ebd1c0da40862a93913f80419da4757c710"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/missing-token-output-owner.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/negative-packed-root.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/noncanonical-root.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "05bb5de5fdd1420e55a70f31c21f352efc3d2faafdb3968da67a25e35dd3281c"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/noncanonical-token-input.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "971e712286100ab6f1fd19fe2a6f22e318d7b52721fceba199aa5ca526804d92"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/noncanonical-utxo-input.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "d9fab72f929e6667726ee2f5e6469abe40b0bb4424d5423ca89df4ef2e861dc4"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/noncanonical-utxo-output.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "a174d774f42274d9a1f77bd0e1b485317b15dce02ce503d9cd6f0223f0818386"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/out-of-range-method-selector.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/overflow-packed-root.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/reserved-owner-tag.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "pinned-commitment"
+program = "cases/token-and-consumed-slot.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-commitment"
+view = "native-verifier-refusal"
+required = true
+compared = 5
+agreeing = 5
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "exact-pinned-empty-transaction-blocks"
+status = "hit"
+witness = "cases/empty.toml"
+
+[[query.pattern]]
+id = "reserved-owner-tag-refuses-commitment"
+status = "hit"
+witness = "cases/reserved-owner-tag.toml"
+
+[[query.pattern]]
+id = "unknown-token-owner-refuses-statement"
+status = "hit"
+witness = "cases/invalid-token-owner.toml"
+
+[[query.pattern]]
+id = "noncanonical-field-word-refuses-commitment"
+status = "hit"
+witness = "cases/noncanonical-root.toml"
+
+[[query.pattern]]
+id = "packed-key-domain-and-contiguity"
+status = "hit"
+witness = "cases/max-packed-utxo-gap.toml"
+
+[[query.pattern]]
+id = "native-canonical-input-and-output-words"
+status = "hit"
+witness = "cases/max-packed-utxo-gap.toml"
+
+[[query.pattern]]
+id = "input-method-words-fit-u32"
+status = "hit"
+witness = "cases/max-packed-utxo-gap.toml"

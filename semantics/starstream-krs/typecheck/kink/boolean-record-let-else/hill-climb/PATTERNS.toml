@@ -1,0 +1,40 @@
+[[pattern]]
+id = "wrong-field-type"
+programs = ["wrong-field-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "fallback-first"
+programs = ["fallback-first"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "let-else-fallthrough" </reason>
+'''
+
+[[pattern]]
+id = "no-else"
+programs = ["no-else"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "both-boolean-record-projections-and-fallback"
+programs = ["two-fields"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(_:List ListItem(# typedHelper("choose", _:List, i64,
+    # checkedAssign(_:Int, _:TypedExpression,
+      # typedIf(# typedIfExpr(
+        # typedBinary(# typedEqual, bool, # typedRecordField(_:TypedExpression, 2, bool), # typedBoolean(false)),
+        # typedBinary(# typedEqual, bool, # typedRecordField(_:TypedExpression, 1, bool), # typedBoolean(true)),
+        # typedBoolean(false), bool),
+        # checkedAssign(_:Int, # typedRecordField(_:TypedExpression, 0, i64), _:TypedBody),
+        # typedReturn(# typedInteger(-25, i64)))))) _:List)
+</typedProgram>
+'''

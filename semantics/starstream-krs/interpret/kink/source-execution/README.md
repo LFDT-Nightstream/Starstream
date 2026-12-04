@@ -44,6 +44,41 @@ Copy it to `starstream-runtime/tests/semantics_ordering.rs` in that checkout, th
 cargo test --locked --release -p starstream-runtime --test semantics_ordering -- --exact scalar_ordering --nocapture
 ```
 
+The ordering hill-climb selects the original six case documents and an equality control with two equal signed i64 values and two equal u64 values above the signed maximum. [Manifest](ordering-hill-climb/FLOW.toml) · [Equality control](../fixtures/execution/ordering-integer-equality.star)
+The integer mutations change direction or treatment of equality. The Boolean mutations reverse ordering or make an inclusive operator strict. [Mutation list](ordering-hill-climb/MUTATIONS.toml)
+The effectful case also checks that calls observe their left and right operands in order.
+All seven programs are comparable. All eight ordering equations fired, three patterns hit, and all ten authored mutations were killed. The equality case killed both mutations that made strict integer comparisons inclusive. [Coverage summary](ordering-hill-climb/evidence.toml) · [Pattern and mutation lock](ordering-hill-climb/kink.lock)
+
+Run the focused campaign from `semantics/starstream-krs`.
+
+```sh
+bun interpret/kink/source-execution/generate.ts ordering-integer-comparisons ordering-integer-equality ordering-operand-order \
+  ordering-less ordering-less-equal ordering-greater ordering-greater-equal
+leaf=interpret/kink/source-execution/ordering-hill-climb
+"$KRS" kink coverage --corpus "$leaf" --tier 1 --output json
+"$KRS" kink query --corpus "$leaf" --locked
+"$KRS" kink run --corpus "$leaf" --locked --jobs 2 --compile-workers 2
+```
+
+## Scoped blocks
+
+The checker plans a nonempty block in its own lexical scope. It infers the block's tail type and checks an explicit return against the enclosing callable. The checked graph ships a block value, which the interpreter already uses for match expressions. A block in statement position evaluates before execution continues with the following statement. [Checker rules](../../../typecheck/src/plan.rs) · [Source fixture](../fixtures/execution/scoped-block-values.star)
+
+The scoped execution cases observe five returns. An assigned outer local remains visible after an initializer block, both branches evaluate their own locals, a semicolonless block applies its assignment, and a nested explicit return supplies the callable result. A fresh native run at `87d5d7ad` returned `15`, `13`, `10`, `3`, and `31` for the same source and inputs. [Execution lock](scoped-blocks/kink.lock)
+
+A semicolonless match uses the same plan as an expression statement with a semicolon. The scrutinee's increment occurs once, and the chosen arm updates the enclosing local before the next statement reads it. An explicit return from an arm bypasses the next statement. A fresh pinned native run returned `12`, `22`, `27`, and `4` for these four controls. [Match statement source](../fixtures/execution/match-statements.star) · [Execution lock](scoped-blocks/kink.lock)
+
+The checker compares two accepted sources and five refusals. Native reports `E0001` when a block, branch or match-arm local escapes and `E0009` when a nested explicit return has the wrong callable result type. [Checker manifest](../../../typecheck/kink/scoped-blocks/FLOW.toml) · [Checker lock](../../../typecheck/kink/scoped-blocks/kink.lock)
+
+Tier-one coverage fired all five scoped planning rules. Both patterns hit, including the checked artifact's match body before the continuation. The statement cases killed mutations that skip the scoped block or the match. All four authored mutations were killed. [Checker coverage](../../../typecheck/kink/scoped-blocks/evidence.toml)
+
+```sh
+bun interpret/kink/source-execution/generate.ts scoped-block-{local-value,branch-yes,branch-no,statement-scope,explicit-return}
+bun interpret/kink/source-execution/generate.ts scoped-block-match-{update-yes,update-no,return,continue}
+"$KRS" kink compare --corpus interpret/kink/source-execution/scoped-blocks --locked --jobs 1
+"$KRS" kink compare --corpus typecheck/kink/scoped-blocks --locked --jobs 1
+```
+
 ### Trap across a resumed UTXO
 
 The original resume-overflow source passes through the same checked module graph used by the guest.
@@ -77,7 +112,7 @@ The checker validates literal ranges, exhaustiveness, and arm reachability. The 
 
 ### Early return
 
-The checker checks the tail after `return` and publishes the reachable body. The canonical interpreter returns `42` for input `41` without evaluating the division in the tail. The pinned native compiler accepts the source through typechecking and fails during code generation. [Source](../fixtures/execution/return-unreachable-tail.star) · [KRS query](RETURNS.toml) · [Native diagnostic snapshot](snapshots/native-return-codegen/generated/return-unreachable-tail.toml.json)
+The checker validates the tail after `return` and publishes it as an unreachable suffix. The canonical interpreter returns `42` for input `41` without evaluating the division in the tail. The pinned native compiler accepts the source through typechecking and fails during code generation. [Source](../fixtures/execution/return-unreachable-tail.star) · [KRS query](RETURNS.toml) · [Native diagnostic snapshot](snapshots/native-return-codegen/generated/return-unreachable-tail.toml.json)
 
 ### Ordered UTXO storage
 

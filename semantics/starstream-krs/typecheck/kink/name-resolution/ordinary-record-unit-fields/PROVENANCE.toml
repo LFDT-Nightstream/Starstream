@@ -1,0 +1,20 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_receipt_sha256 = "ecdba7d27ff656e5c911313e8e95aa3193f2abf045e5307887a36021cae44594"
+cases = 6
+
+[locked_comparison]
+report = "8ff05c21-dd85-412b-8a21-ec7c2e684d13"
+report_sha256 = "5b1ca4e3b6007d121ee6752df07972ff6aa3e589490726035d58276daa0557c4"
+lock_sha256 = "552aea3e8c86e2f289f17bb5683497b521ae49c2112bd12eb9f3ec10223713ee"
+required_peers = 6
+
+[standalone_rule_observation]
+fixture = "ordinary-unit-match"
+item = "crate::record_coverage::index_record_unit"
+step_result = "finished"
+applications = 1
+report_sha256 = "338f7bf2bbb1d7dc1c1749954eb9495f323b240d632ee75eabc845e53a1256d2"

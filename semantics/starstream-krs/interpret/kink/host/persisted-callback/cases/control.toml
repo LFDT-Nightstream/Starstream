@@ -1,0 +1,11 @@
+[provenance]
+found_by = "Authored persisted UTXO callback lifetime control (control)"
+
+[inputs]
+PGM = { "$data-file" = "../generated/checked.json" }
+ENTRY = "persisted-coordinator.star"
+HYDRATED = { "$data-file" = "../generated/hydrated.json" }
+ACTIONS = [
+  { CallExport = { name = "control", arguments = [{ Handle = { id = 5, resource = { Declared = { module = "persisted-coordinator.star", kind = "Utxo", name = "Counter" } } } }] } },
+  { CallResourceMethod = { handle = 5, target = { Declared = { module = "persisted-coordinator.star", kind = "Method", name = "Counter::get" } }, arguments = [] } },
+]

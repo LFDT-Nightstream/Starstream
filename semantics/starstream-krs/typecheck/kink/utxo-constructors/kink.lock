@@ -1,0 +1,522 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "original-utxo-with-public-methods"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "770143edeabc82159ce1407230481b40089c249bb109ac28f613b06585e48663"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "empty-constructor"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a3015685377510ad3592deb557b7f750f4b2c2d3cbedb3d495c7e2b453e70b0"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "empty-private-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ed8ae36e0d57cf32793ec0ee7054c5bf5e1987aac1ffeb43278e6d517ff18d6"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "empty-public-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0dd7b692616dd9a25eaeba74bdcdb0b1f800c32ab2fdc3eccda9dd62ff32a102"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "explicit-unit-empty"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "04f0f5fd4d901371a4b1867d2d084ad45b755ae3d2a86e4e6bca9ce69efa8984"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "explicit-aggregate-public-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "da7387fc5c30af1c2314c01b5c2f6be0961d8b26eb921e861864df008d06642f"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "explicit-unknown-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "950f3627a899dbf4151d2f410fdb6948dab7fb96f5aa53e366678fc8306bd2d9"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "explicit-result-unknown-parameter"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3d6c7a206236118af4d2fd1a23c7cae49997aa5f989ebeda4e01beadcfdd5b26"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "explicit-result-precedes-body"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "77ed1fa1db6e3b64948a44feb60d0ff7a9043ed5b47f48b3aac2eafddab47dd9"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "header-precedes-earlier-body"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0ee08c1d01a0dfcaf51d5c7f47fd7e5ef38cd1c13495340782aebbad74fd43a"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "constructor-cannot-see-later-type"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a46e2e0eb5f0b71e9cd65af3c27e35364dd6aacd0a04c47c69183a0f849bf19"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "constructor-sees-own-type"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "88ab484cb0ee5aabe9e2e325dbd3c46adce83733d934a290988363142c9e3f54"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "duplicate-constructor-name"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0013\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e238d7ca4a53308de3842583f9b4418e98435ac8f1f11b786597d7f50173b0bc"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "duplicate-name-with-invalid-header"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "364abb28f675d5bcf5b990ad1def24424a1d148257f26851d830bedd84791df7"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "public-name-collides-with-constructor"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0002\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a41c57676fd9b4293b3f12f229f3b7a82b5e12767aab9c964f78fbd65d2f0f4"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "registered-constructor-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f04c2bebb2fbe9461b4f05809ef1c91a01912b4fa0911dd554ef930e4d36e793"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "duplicate-formal-written-unit"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95a8fd5162993daa2f6c76f109043ded75eba40d3f1f0059f895fa3701e55208"
+
+[[compare.verdict]]
+implementation = "krs-utxo-constructor-checker"
+program = "duplicate-formal-unknown-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "463764934be2d17206be13818a0c6689ae8535145c047d78d6ecdc03556d3c80"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "original-utxo-with-public-methods"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "770143edeabc82159ce1407230481b40089c249bb109ac28f613b06585e48663"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "empty-constructor"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a3015685377510ad3592deb557b7f750f4b2c2d3cbedb3d495c7e2b453e70b0"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "empty-private-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "9ed8ae36e0d57cf32793ec0ee7054c5bf5e1987aac1ffeb43278e6d517ff18d6"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "empty-public-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0dd7b692616dd9a25eaeba74bdcdb0b1f800c32ab2fdc3eccda9dd62ff32a102"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "explicit-unit-empty"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "04f0f5fd4d901371a4b1867d2d084ad45b755ae3d2a86e4e6bca9ce69efa8984"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "explicit-aggregate-public-parameters"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "da7387fc5c30af1c2314c01b5c2f6be0961d8b26eb921e861864df008d06642f"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "explicit-unknown-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "950f3627a899dbf4151d2f410fdb6948dab7fb96f5aa53e366678fc8306bd2d9"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "explicit-result-unknown-parameter"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3d6c7a206236118af4d2fd1a23c7cae49997aa5f989ebeda4e01beadcfdd5b26"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "explicit-result-precedes-body"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "77ed1fa1db6e3b64948a44feb60d0ff7a9043ed5b47f48b3aac2eafddab47dd9"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "header-precedes-earlier-body"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e0ee08c1d01a0dfcaf51d5c7f47fd7e5ef38cd1c13495340782aebbad74fd43a"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "constructor-cannot-see-later-type"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "3a46e2e0eb5f0b71e9cd65af3c27e35364dd6aacd0a04c47c69183a0f849bf19"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "constructor-sees-own-type"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "88ab484cb0ee5aabe9e2e325dbd3c46adce83733d934a290988363142c9e3f54"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "duplicate-constructor-name"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0013\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "e238d7ca4a53308de3842583f9b4418e98435ac8f1f11b786597d7f50173b0bc"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "duplicate-name-with-invalid-header"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "364abb28f675d5bcf5b990ad1def24424a1d148257f26851d830bedd84791df7"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "public-name-collides-with-constructor"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0002\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "1a41c57676fd9b4293b3f12f229f3b7a82b5e12767aab9c964f78fbd65d2f0f4"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "registered-constructor-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"accepted\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f04c2bebb2fbe9461b4f05809ef1c91a01912b4fa0911dd554ef930e4d36e793"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "duplicate-formal-written-unit"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0043\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "95a8fd5162993daa2f6c76f109043ded75eba40d3f1f0059f895fa3701e55208"
+
+[[compare.verdict]]
+implementation = "native-utxo-constructor-checker"
+program = "duplicate-formal-unknown-result"
+view = "constructor-check-outcome"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"phase\":\"type-rejected\",\"code\":\"E0011\"}","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "463764934be2d17206be13818a0c6689ae8535145c047d78d6ecdc03556d3c80"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "constructor-check-peers"
+program = "original-utxo-with-public-methods"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "empty-constructor"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "empty-private-parameters"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "empty-public-parameters"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "explicit-unit-empty"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "explicit-aggregate-public-parameters"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "explicit-unknown-result"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "explicit-result-unknown-parameter"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "explicit-result-precedes-body"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "header-precedes-earlier-body"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "constructor-cannot-see-later-type"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "constructor-sees-own-type"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "duplicate-constructor-name"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "duplicate-name-with-invalid-header"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "public-name-collides-with-constructor"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "registered-constructor-result"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "duplicate-formal-written-unit"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+[[compare.check]]
+check = "constructor-check-peers"
+program = "duplicate-formal-unknown-result"
+verdict = "holds"
+classes = [["krs-utxo-constructor-checker", "native-utxo-constructor-checker"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-utxo-constructor-checker"
+view = "constructor-check-outcome"
+required = false
+compared = 18
+agreeing = 0
+
+[[compare.view]]
+implementation = "native-utxo-constructor-checker"
+view = "constructor-check-outcome"
+required = false
+compared = 18
+agreeing = 0

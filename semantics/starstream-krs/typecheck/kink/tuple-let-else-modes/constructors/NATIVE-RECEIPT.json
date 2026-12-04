@@ -1,0 +1,266 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "checkerSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "guestSha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "cases": [
+    {
+      "name": "ordinary-tuple-option-let-else",
+      "sourceSha256": "55cd929fa0289990de85efd3b9b157a0603064dc4579bb9a1de7dc705ff277a3",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-annotated-option",
+      "sourceSha256": "9d27b2c83bbd3058b9988f72b0390ba5f0ad30db612e38517f39e1984e312462",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-option-arity",
+      "sourceSha256": "efd950b2e2b1fa9b7a78524ccfd85750e04d36f386c6b76915bbb1f32807ab2c",
+      "diagnostics": [
+        {
+          "code": "E0024",
+          "kind": "error",
+          "module": "ordinary-tuple-option-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-option-fallback",
+      "sourceSha256": "0f08f95dcd9d471e172c949aaca919cbdd4466d474b6ecc84acfd561b8a3d965",
+      "diagnostics": [
+        {
+          "code": "E0058",
+          "kind": "error",
+          "module": "ordinary-tuple-option-fallback.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-option-fallback-scope",
+      "sourceSha256": "dd9a2c1a0f9ea7ae12301ebd8dd4f740031e61152a79fb80ff358ec9e8971575",
+      "diagnostics": [
+        {
+          "code": "E0001",
+          "kind": "error",
+          "module": "ordinary-tuple-option-fallback-scope.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-option-alias",
+      "sourceSha256": "9f7e9ce45854dbcebacdc34c75c095ca8c459f312dfb560b19257c4039a8731e",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-nominal-tag",
+      "sourceSha256": "f036698e541e60c7e80114581f16c41d41e7f2f9ee0a7112a4e7cb8744f4b1c5",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-option-guest",
+      "sourceSha256": "e7319e4c86f37cedd294fe50f6b5486f16e310cf99668058c1b4e0516bd32edc",
+      "diagnostics": [],
+      "events": [
+        37,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "ordinary-tuple-helper-initializer",
+      "sourceSha256": "faacf1454f539b2c41343ca1061a1e62fb1314a8d3a971411c3576ebb7f28260",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-grouped-initializer",
+      "sourceSha256": "78db240318406ba96e8c4cf6f9097742dcc7cb26edf9afbabfa265bcd7296e36",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-conditional-initializer",
+      "sourceSha256": "bde0aa98ef7e7a9843318e23acaf020e9616764c0ae2f6401f00fcf7600550bf",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-conditional-incompatible-branches",
+      "sourceSha256": "8820137074df12d7da15af4f1fc68b9e7e5a8e2e84ad389dc7813c617d217481",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "ordinary-tuple-conditional-incompatible-branches.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-conditional-helper-guest",
+      "sourceSha256": "33143cc704e49483e017851d0ffa59c20ce19e7f3973b6fae33c1b057b7efb8c",
+      "diagnostics": [],
+      "events": [
+        10,
+        37,
+        10,
+        -1
+      ]
+    },
+    {
+      "name": "ordinary-tuple-annotated-alias",
+      "sourceSha256": "b5f0d277d0892f93c38d9789a39eaf4d24b2b75a8057eabacb9a72acd78c1465",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-repeated-grouped-alias",
+      "sourceSha256": "7e3977fe127753347af1dbc935ba7a9b86cea26844a0bfd0d9d74b175b2a8e27",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-repeated-grouped-alias-guest",
+      "sourceSha256": "8085f6cd892a0445ebe6cc4685f39c1957cabe58ed41d19b62a551f384e0903a",
+      "diagnostics": [],
+      "events": [
+        37,
+        -1,
+        -1
+      ]
+    },
+    {
+      "name": "ordinary-tuple-non-tuple-subject",
+      "sourceSha256": "fe077723cc3feb9f0b06d9fefe6152bfab83a112034f478451d8af9c1c6ffaa3",
+      "diagnostics": [
+        {
+          "code": "E0056",
+          "kind": "error",
+          "module": "ordinary-tuple-non-tuple-subject.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-wrong-tuple-arity",
+      "sourceSha256": "572d3df84efc55b0d75dc647bc057736be660b8dadf2b33e85690ed1cb40dfe9",
+      "diagnostics": [
+        {
+          "code": "E0056",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-tuple-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-bad-fallback-before-non-tuple",
+      "sourceSha256": "8d562f8f31d784141c51a3db57576b93832844c59515481dbf326ca97f265d92",
+      "diagnostics": [
+        {
+          "code": "E0058",
+          "kind": "error",
+          "module": "ordinary-tuple-bad-fallback-before-non-tuple.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-bad-fallback-before-wrong-arity",
+      "sourceSha256": "8d072348958387efaf20d4951103fc5c2f3e028a8addb4f4324452244420b18a",
+      "diagnostics": [
+        {
+          "code": "E0058",
+          "kind": "error",
+          "module": "ordinary-tuple-bad-fallback-before-wrong-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-helper-result-alias",
+      "sourceSha256": "365f810ad1a1aab1afeea7425179856bf706ef064cea78839c489b90cc642a7e",
+      "diagnostics": []
+    },
+    {
+      "name": "ordinary-tuple-wrong-alias-annotation",
+      "sourceSha256": "cb3e194134082a17568aa483fa954571ab845b0b0a45cd3763ced32395099388",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-alias-annotation.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-wrong-alias-arity",
+      "sourceSha256": "db780a4bd8f632d81e4317dc7eeae062fd3d7a38d0a5b5842fc143cccec675c7",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-alias-arity.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-wrong-alias-outer-type",
+      "sourceSha256": "46cb855593c2f8f15dc3e52c70b2137f46c1cfa69e40983d333e9a8c7b6ac95f",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-alias-outer-type.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-wrong-grouped-alias-member",
+      "sourceSha256": "de3f0cb8613e35e2a1190bd43d6d1fe6ba9eca39352a955331833251820b7207",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-grouped-alias-member.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-wrong-helper-result-member",
+      "sourceSha256": "86f168d11933071e332fa9b09380aa173ed7f788a2be960170611da8c5eda07a",
+      "diagnostics": [
+        {
+          "code": "E0008",
+          "kind": "error",
+          "module": "ordinary-tuple-wrong-helper-result-member.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-helper-result-alias-guest",
+      "sourceSha256": "550bda0d6d555355bf573b2c22ce2fda2195964cd2c9d5dcb45cf214b1aa97ae",
+      "diagnostics": [],
+      "events": [
+        10,
+        37,
+        10,
+        -1,
+        10,
+        -1
+      ]
+    },
+    {
+      "name": "ordinary-scalar-assignment-wrong-type",
+      "sourceSha256": "7f5c352b9d620874c4ad5478e2cbbd97620fd179ae6e3e1f482629324efcc317",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "ordinary-scalar-assignment-wrong-type.star"
+        }
+      ]
+    },
+    {
+      "name": "ordinary-tuple-assignment-wrong-arity",
+      "sourceSha256": "00f0cd5d8de22bfb585f386a07fb89f9f70dd328914ba8593b4d460a5238521f",
+      "diagnostics": [
+        {
+          "code": "E0003",
+          "kind": "error",
+          "module": "ordinary-tuple-assignment-wrong-arity.star"
+        }
+      ]
+    }
+  ]
+}

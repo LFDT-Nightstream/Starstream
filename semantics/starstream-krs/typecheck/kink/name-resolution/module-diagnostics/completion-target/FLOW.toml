@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "module-recovery" }
+
+[corpus]
+root = "../../../../../../../"
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "typecheck::tests::module_does_not_export_prelude_items/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/1/helper.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_does_not_reexport_imports/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/1/helper.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_does_not_reexport_imports/2"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/main.star" }, fixture_paths = ["leaf.star","mid.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/mid.star" }] }
+
+[[program]]
+id = "typecheck::tests::duplicate_path_namespace_import_error/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/duplicate_path_namespace_import_error/1/main.star" }, fixture_paths = ["a.star","b.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/duplicate_path_namespace_import_error/1/a.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/duplicate_path_namespace_import_error/1/b.star" }] }
+
+[[program]]
+id = "typecheck::tests::named_enum_import_and_namespace_import_collision/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/1/main.star" }, fixture_paths = ["colors.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/1/colors.star" }] }
+
+[[program]]
+id = "typecheck::tests::named_enum_import_and_namespace_import_collision/2"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/2/main.star" }, fixture_paths = ["colors.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/2/colors.star" }] }
+
+[[program]]
+id = "typecheck::tests::named_enum_import_and_namespace_import_collision/3"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/3/main.star" }, fixture_paths = ["a.star","b.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/3/a.star" }, { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/named_enum_import_and_namespace_import_collision/3/b.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_exports_all_local_definition_kinds/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/main.star" }, fixture_paths = ["defs.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_exports_all_local_definition_kinds/1/defs.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_body_error_keeps_local_exports_without_leaking_prelude/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_body_error_keeps_local_exports_without_leaking_prelude/1/helper.star" }] }
+
+[[program]]
+id = "typecheck::tests::module_does_not_export_prelude_items/2"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/2/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_export_prelude_items/2/helper.star" }] }
+
+[[program]]
+id = "typecheck::tests::helper_import_error_does_not_panic_importers/1"
+text = "compile"
+inputs = { workspace = true, source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/helper_import_error_does_not_panic_importers/1/main.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/helper_import_error_does_not_panic_importers/1/helper.star" }] }
+
+[[projection]]
+name = "module-diagnostic"
+kind = "end"
+compare = ["diagnostics"]
+
+[[implementation]]
+name = "krs-module-checker"
+command = ["bun", "../../module-recovery/observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "module-diagnostic", required = false }]
+
+[[implementation]]
+name = "native-module-checker"
+command = ["bun", "../../module-recovery/observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace"]
+views = [{ projection = "module-diagnostic", required = false }]
+
+[[check]]
+name = "structured-module-diagnostics"
+projection = "module-diagnostic"
+subjects = ["krs-module-checker", "native-module-checker"]

@@ -1,0 +1,19 @@
+[[mutation]]
+id = "skip-nested-discriminant"
+misunderstanding = "A single outer constructor makes the selected inner constructor exhaustive."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "variantTests ( # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int , Count:Int , Children:List ) variantFieldTests ( Rest:List , Path:PatternPath , Variant:Int )"
+replace = "variantFieldTests ( Rest:List , Path:PatternPath , Variant:Int )"
+
+[[mutation]]
+id = "skip-outer-discriminant"
+misunderstanding = "Exhaustive payload patterns cover an unselected outer constructor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--subtract_variant"
+find = "variantTests ( # patternSubject , Index:Int , Variants:Int , Bindings:List )"
+replace = "variantFieldTests ( Bindings:List , # patternSubject , Index:Int )"

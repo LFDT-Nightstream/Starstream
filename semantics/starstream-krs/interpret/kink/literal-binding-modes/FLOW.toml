@@ -1,0 +1,38 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "matched-literal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/literal-bindings.star" }, entry_path = "literal-bindings.star", fixture_arguments = [1] }
+
+[[program]]
+id = "literal-fallback"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/literal-bindings.star" }, entry_path = "literal-bindings.star", fixture_arguments = [0] }
+
+[[projection]]
+name = "literal-binding-result"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-literal-binding-guest"
+command = ["bun", "../checked-core-i64.ts", "--krs"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "literal-binding-result", required = false }]
+
+[[implementation]]
+name = "pinned-native-literal-binding-core"
+command = ["bun", "../checked-core-i64.ts", "--native"]
+given = "inputs"
+time_ms = 240000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "literal-binding-result", required = false }]
+
+[[check]]
+name = "literal-binding-results-agree"
+projection = "literal-binding-result"
+subjects = ["krs-literal-binding-guest", "pinned-native-literal-binding-core"]

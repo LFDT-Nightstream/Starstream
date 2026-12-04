@@ -1,0 +1,29 @@
+[[mutation]]
+id = "skip-boolean-field-type-constraint"
+misunderstanding = "A Boolean field test is allowed against any field type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--type_boolean_test"
+find = "# checkBindingType ( Ty:TypeRef , # fixed ( bool ) , Body:Plan )"
+replace = "Body:Plan"
+
+[[mutation]]
+id = "check-record-pattern-before-fallback"
+misunderstanding = "The Boolean pattern type is checked before the fallback's exit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--product_let_else_types"
+find = "collect ( Success:Plan , checkFallback ( Fallback:Plan , Solution:Solution ) )"
+replace = "checkFallback ( Fallback:Plan , collect ( Success:Plan , Solution:Solution ) )"
+
+[[mutation]]
+id = "project-fixed-boolean-record-field"
+misunderstanding = "Every Boolean test reads the same declared record field."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record--test_boolean_field"
+find = "productFieldPlace ( Owner:TypeRef , Place:Place , Index:Int )"
+replace = "productFieldPlace ( Owner:TypeRef , Place:Place , #token(\"1\",\"Int\")::Int )"

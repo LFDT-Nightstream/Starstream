@@ -1,0 +1,31 @@
+[[pattern]]
+id = "ordinary-nested-record-binds"
+programs = ["ordinary-canonical-nested"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "foreign-record-binding-is-refutable"
+programs = ["ordinary-foreign-record-without-annotation"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "ordinary-record-subject-fails-first"
+programs = ["subject-mismatch"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "rejected-ordinary-record-binding-publishes-typed-definitions"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

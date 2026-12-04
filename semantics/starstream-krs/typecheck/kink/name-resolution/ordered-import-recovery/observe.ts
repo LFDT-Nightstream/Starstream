@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { packageDirectory } from "../../../../krs-run";
-import { loadFixtureGraph, type WorkspaceFixture } from "../../../../syntax/kink/workspace-fixture";
+import { loadFixtureGraph, type WorkspaceFixture, withWorkspaceFixture } from "../../../../syntax/kink/workspace-fixture";
 import { checkGraph } from "../../../run";
 import { moduleDiagnosticBindings } from "../module-diagnostics/observe";
 
 type ImportIssue = Record<string, { name: string }>;
 type Diagnostic =
   | { Import: { module: string; issue: ImportIssue } }
-  | { Signature: { module: string; name: string; reason: string } };
+  | { Signature: { module: string; name: string; reason: string } }
+  | { Body: { module: string; reason: string } };
 
 const request = await Bun.stdin.text();
 const { protocol, inputs } = JSON.parse(request) as { protocol: string; inputs: WorkspaceFixture };
@@ -19,6 +20,8 @@ const declarationCases = {
   "declaration-ordered.star": { signatureNames: ["MissingField", "Broken"], callables: ["after"], importerPublishes: false },
   "declaration-no-reexport.star": { signatureNames: ["Collision"], callables: ["after"], importerPublishes: false },
   "declaration-cross-kind.star": { signatureNames: ["first", "Token"], callables: [], importerPublishes: false },
+  "resource-recovery.star": { signatureNames: ["Counter"], callables: ["before", "after"], importerPublishes: true },
+  "resource-hidden-constructor.star": { signatureNames: ["Counter"], callables: ["before", "after"], importerPublishes: false },
 } as const;
 type DeclarationCase = keyof typeof declarationCases;
 const declaration = Object.hasOwn(declarationCases, inputs.entry_path);
@@ -33,7 +36,14 @@ function runNative(mode: string) {
   return JSON.parse(result.stdout.toString());
 }
 
-if (native) {
+if (native && main.startsWith("resource-")) {
+  const oracle = Bun.env.STARSTREAM_MODULE_CHECK_ORACLE ?? join(import.meta.dir, ".native-check-oracle");
+  diagnostics = await withWorkspaceFixture(inputs, (root, entry) => {
+    const result = Bun.spawnSync([oracle, entry, root]);
+    assert.equal(result.exitCode, 0, result.stderr.toString());
+    return JSON.parse(result.stdout.toString()).diagnostics;
+  });
+} else if (native) {
   const acceptance = runNative("--graph-check");
   if (acceptance.end === "final") {
     assert.equal(main, "mixed-valid.star");
@@ -84,6 +94,10 @@ if (native) {
           const code = signatureCodes[reason];
           assert.ok(code, reason);
           return { module, code, kind: "error" };
+        }
+        if ("Body" in item) {
+          assert.equal(item.Body.reason, "unknown-constructor");
+          return { module: item.Body.module, code: "E0001", kind: "error" };
         }
         assert.ok(item.Import.issue.UnknownImportName);
         return { module: item.Import.module, code: "E0037", kind: "error" };

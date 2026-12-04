@@ -1,0 +1,7 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/while_simple.star#main"
+
+[inputs]
+PGM = { "$data-file" = "../generated/while_simple.star.json" }
+ENTRY = "while_simple.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

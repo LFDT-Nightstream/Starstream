@@ -16,6 +16,7 @@ type Delta = {
   observation: string;
   evidence: Disposition;
   native_evidence?: string;
+  native_release_required?: true;
   input_cases?: Record<string, InputCase[]>;
   locked_cases?: Record<string, string[]>;
   locked_peers?: Record<string, PeerWitness[]>;
@@ -42,6 +43,12 @@ type NativeDocument = {
   ci_only?: (NativeReceipt & { registration: string; execution: string })[];
   native_ledger?: { source: string; passed: string[]; command: string[] };
 };
+export type NativeReleaseAssertion = {
+  source: string;
+  selector: string;
+  scope: "target-delta" | "original";
+};
+export type NativeReleaseStatus = NativeReleaseAssertion & { status: "passed" | "ci-registered" | "missing" };
 type Row = {
   source: string;
   selector: string;
@@ -53,6 +60,7 @@ type Row = {
   nativeEvidenceAvailable: boolean;
   nativeReceipt?: "passed" | "ci-registered";
   intendedRejection?: boolean;
+  fixtureReady: boolean;
   krsVerified: boolean;
   links: LinkedEvidence[];
 } & SavedEvidence & Pick<CasePresence, "present" | "inputReady">;
@@ -61,6 +69,7 @@ export type ReferenceFamilyReport = {
   revision: string;
   denominator: number;
   present: number;
+  fixtureReady: number;
   inputReady: number;
   savedRun: number;
   compared: number;
@@ -74,6 +83,47 @@ export type ReferenceFamilyReport = {
 const workspace = import.meta.dir;
 const repository = resolve(workspace, "../..");
 const noEvidence = { savedRun: false, compared: false, agreed: false };
+
+function releaseCommand(source: string, selector: string, command: string[]) {
+  const separator = command.indexOf("--");
+  if (separator < 0 || command[0] !== "cargo" || command[1] !== "test") return false;
+  const build = command.slice(2, separator);
+  const [exact, test, ...harnessFlags] = command.slice(separator + 1);
+  const packageFlag = build.findIndex((argument) => argument === "-p" || argument === "--package");
+  const testFlag = build.indexOf("--test");
+  return build.includes("--locked") && build.includes("--release") && !build.includes("--no-run") &&
+    packageFlag >= 0 && build[packageFlag + 1] === source.split("/")[0] &&
+    testFlag >= 0 && build[testFlag + 1] === basename(source, ".rs") &&
+    exact === "--exact" && test === selector &&
+    harnessFlags.every((flag) => flag === "--ignored" || flag === "--include-ignored" || flag === "--nocapture");
+}
+
+function nativeReceipt(document: NativeDocument, source: string, selector: string, release = false): Row["nativeReceipt"] {
+  const exact = ({ source: path, selector: name, command }: NativeReceipt) =>
+    source === path && selector === name && (release
+      ? releaseCommand(source, selector, command)
+      : command.some((argument) => argument === selector || argument === `^${selector}$`));
+  if (document.executed?.some((row) => exact(row) && (release ? row.result === "1 passed" : /^1 pass(?:ed|ing)$/.test(row.result)))) {
+    return "passed";
+  }
+  if (!release && document.native_ledger?.source === source && document.native_ledger.passed.includes(selector) &&
+      document.native_ledger.command.includes(selector)) return "passed";
+  if (document.ci_only?.some((row) => exact(row) && row.registration && row.execution === "pending")) return "ci-registered";
+  return undefined;
+}
+
+export async function auditNativeReleaseAssertions(
+  assertions: NativeReleaseAssertion[], target: string, receipt: string | undefined,
+): Promise<NativeReleaseStatus[]> {
+  if (!assertions.length) return [];
+  const path = receipt && resolve(repository, receipt);
+  const document = path && await Bun.file(path).exists() ? await readToml<NativeDocument>(path) : undefined;
+  if (document && document.starstream_revision !== target) throw new Error(`Wrong native release receipt revision in ${receipt}`);
+  return assertions.map((assertion) => {
+    const status = document ? nativeReceipt(document, assertion.source, assertion.selector, true) : undefined;
+    return { ...assertion, status: status ?? "missing" };
+  });
+}
 
 async function fileSha256(file: string): Promise<string> {
   return new Bun.CryptoHasher("sha256").update(await Bun.file(file).arrayBuffer()).digest("hex");
@@ -104,10 +154,10 @@ function linkReader(corpora: Record<string, string>, issues: SavedEvidenceIssue[
   const corpus = corpusReader(corpora, issues, preloaded);
   const cachedPatterns = new Map<string, Promise<{ id: string; programs?: string[] }[]>>();
 
-  async function patternFound(flow: Flow, root: string, { pattern, program }: QueryWitness) {
+  async function patternFound(flow: Flow, directory: string, { pattern, program }: QueryWitness) {
     for (const { files } of flow.patterns ?? []) {
-      for await (const file of new Bun.Glob(files).scan({ cwd: root, onlyFiles: true })) {
-        const path = join(root, file);
+      for await (const file of new Bun.Glob(files).scan({ cwd: directory, onlyFiles: true })) {
+        const path = join(directory, file);
         let pending = cachedPatterns.get(path);
         if (!pending) {
           pending = readToml<{ pattern: { id: string; programs?: string[] }[] }>(path).then(({ pattern }) => pattern);
@@ -144,7 +194,10 @@ function linkReader(corpora: Record<string, string>, issues: SavedEvidenceIssue[
     const registration = await checkProgramInputs(found.program, root, flow, found.document ? [found.document] : [], found.root);
     if (!registration.present) return { ...reference, ...registration, ...noEvidence };
     if (reference.kind === "input") {
-      if (!registration.inputReady) return absent(registration.reason ?? "registered proof input unavailable", registration.missingInputs);
+      const pinnedHarnessInput = registration.reason === "native harness registration" && !registration.missingInputs.length;
+      if (!registration.inputReady && !pinnedHarnessInput) {
+        return absent(registration.reason ?? "registered proof input unavailable", registration.missingInputs);
+      }
       const { requiredInputs } = registration;
       if (!requiredInputs.length || Object.keys(reference.sha256).length !== requiredInputs.length) {
         return absent("incomplete proof input digests");
@@ -153,7 +206,7 @@ function linkReader(corpora: Record<string, string>, issues: SavedEvidenceIssue[
         const digest = reference.sha256[relative(repository, file)];
         if (await fileSha256(file) !== digest) return absent("pinned proof input digest mismatch", [file]);
       }
-      return { ...reference, ...registration, ...noEvidence, inputReady: false, reason: "proof observation pending" };
+      return { ...reference, ...registration, ...noEvidence, inputReady: true, reason: "proof observation pending" };
     }
     const peers = reference.kind === "peer" ? [reference.peer] : [];
     const comparisons = reference.kind === "compare" ?
@@ -163,7 +216,7 @@ function linkReader(corpora: Record<string, string>, issues: SavedEvidenceIssue[
       flow.projection?.some(({ name, relation }) => name === row.projection && relation !== "snapshot")))) {
       return { ...reference, ...registration, inputReady: false, ...noEvidence, reason: "exact independent peer check missing" };
     }
-    if (reference.kind === "query" && !await patternFound(flow, root, reference.query)) {
+    if (reference.kind === "query" && !await patternFound(flow, join(workspace, directory), reference.query)) {
       return { ...reference, ...registration, inputReady: false, ...noEvidence, reason: "pattern does not select the exact program" };
     }
     if (reference.kind === "compare" && !flow.implementation?.some(({ name, views }) =>
@@ -173,26 +226,32 @@ function linkReader(corpora: Record<string, string>, issues: SavedEvidenceIssue[
       return { ...reference, ...registration, inputReady: false, ...noEvidence, reason: "exact independent comparison view missing" };
     }
     const evidence = savedEvidence(program, flow, alias, witnesses, peers, comparisons, reference.kind === "query" ? [reference.query] : []);
+    // An exact peer check can carry native selector metadata alongside its runnable inputs.
+    const readyPeer = reference.kind === "peer" && registration.reason === "native harness registration" &&
+      registration.missingInputs.length === 0;
     return {
       ...reference, ...registration, ...evidence,
+      inputReady: registration.inputReady || readyPeer,
       agreed: reference.kind === "query" ? evidence.savedRun : evidence.agreed,
-      reason: registration.reason ?? (evidence.savedRun ? undefined : "saved independent witness missing"),
+      reason: (readyPeer ? undefined : registration.reason) ?? (evidence.savedRun ? undefined : "saved independent witness missing"),
     };
   };
 }
 
 function linkedResults(disposition: Disposition, links: LinkedEvidence[]) {
   const present = links.length > 0 && links.every(({ present }) => present);
+  const fixtures = links.filter(({ kind }) => kind === "input");
   const observations = links.filter(({ kind }) => kind !== "input");
   const observable = present && observations.length > 0;
   const inputReady = observable && observations.every(({ inputReady }) => inputReady);
+  const fixtureReady = fixtures.length ? fixtures.every(({ inputReady }) => inputReady) : inputReady;
   const savedRun = observations.some(({ savedRun }) => savedRun);
   const verifiedScope = disposition === "verified" && observable;
   const krsVerified = verifiedScope && observations.every(({ agreed }) => agreed);
   const comparisons = observations.filter(({ kind }) => kind === "compare" || kind === "peer");
   const compared = verifiedScope && comparisons.length > 0 && comparisons.every((link) => link.compared);
   return {
-    present, inputReady, savedRun, krsVerified, compared,
+    present, fixtureReady, inputReady, savedRun, krsVerified, compared,
     agreed: krsVerified && compared,
   };
 }
@@ -201,6 +260,7 @@ function summarize(id: ReferenceFamilyReport["id"], revision: string, rows: Row[
   return {
     id, revision, denominator: rows.length, rows,
     present: rows.filter(({ present }) => present).length,
+    fixtureReady: rows.filter(({ fixtureReady }) => fixtureReady).length,
     inputReady: rows.filter(({ inputReady }) => inputReady).length,
     savedRun: rows.filter(({ savedRun }) => savedRun).length,
     compared: rows.filter(({ compared }) => compared).length,
@@ -243,7 +303,7 @@ export async function auditTargetPresence(
       ].map(evidence));
       const location = delta.native_evidence;
       const nativeEvidenceAvailable = !!location && await Bun.file(join(repository, location)).exists();
-      let nativeReceipt: Row["nativeReceipt"];
+      let receipt: Row["nativeReceipt"];
       if (nativeEvidenceAvailable && location.endsWith(".toml")) {
         let pending = receipts.get(location);
         if (!pending) {
@@ -252,16 +312,11 @@ export async function auditTargetPresence(
         }
         const document = await pending;
         if (document.starstream_revision !== target.starstream) throw new Error(`Wrong native receipt revision in ${location}`);
-        const exact = ({ source: path, selector: name, command }: NativeReceipt) =>
-          source === path && selector === name && command.some((argument) => argument === selector || argument === `^${selector}$`);
-        if (document.executed?.some((row) => exact(row) && /^1 pass(?:ed|ing)$/.test(row.result)) ||
-            (document.native_ledger?.source === source && document.native_ledger.passed.includes(selector) &&
-              document.native_ledger.command.includes(selector))) nativeReceipt = "passed";
-        else if (document.ci_only?.some((row) => exact(row) && row.registration && row.execution === "pending")) nativeReceipt = "ci-registered";
+        receipt = nativeReceipt(document, source, selector);
       }
       return {
         source, selector, disposition: delta.evidence, observation: delta.observation, owner: delta.owner,
-        obligations: delta.obligations, nativeEvidence: location, nativeEvidenceAvailable, nativeReceipt, links,
+        obligations: delta.obligations, nativeEvidence: location, nativeEvidenceAvailable, nativeReceipt: receipt, links,
         ...linkedResults(delta.evidence, links),
       };
     });

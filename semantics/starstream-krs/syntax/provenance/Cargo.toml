@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "starstream-located-parser"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+k-rust = { git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c", default-features = false }
+krs-exec = { git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c", default-features = false }
+krs-ir = { git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+krs-ir-levels = { git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+serde_json = "1"

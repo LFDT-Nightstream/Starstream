@@ -1,0 +1,44 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "main" }
+
+[corpus]
+root = ".."
+
+[[program]]
+id = "complete"
+file = "fixtures/structural-nominal-complete.star"
+
+[[program]]
+id = "missing"
+file = "fixtures/structural-nominal-missing.star"
+
+[[program]]
+id = "wrong-member"
+file = "fixtures/nominal-wrong-order.star"
+
+[[program]]
+id = "option-containing-result"
+file = "fixtures/option-result-complete.star"
+
+[[program]]
+id = "option-declared-tuple-member"
+file = "fixtures/option-declared-tuple-member.star"
+
+[[program]]
+id = "result-error-containing-option"
+file = "fixtures/result-error-option-complete.star"
+
+[[program]]
+id = "structural-result-helper"
+file = "fixtures/result-option-helper-subject.star"
+
+[[projection]]
+name = "nominal-prelude-row-outcome"
+kind = "end"
+compare = ["outcome", "reason"]
+
+[run]
+projections = ["nominal-prelude-row-outcome"]
+
+[[patterns]]
+files = "PATTERNS.toml"

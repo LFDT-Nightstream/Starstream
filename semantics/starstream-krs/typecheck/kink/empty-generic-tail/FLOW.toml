@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "compact"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/compact.star" }, entry_path = "compact.star" }
+
+[[program]]
+id = "spaced"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/spaced.star" }, entry_path = "spaced.star" }
+
+[[program]]
+id = "filled"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/filled.star" }, entry_path = "filled.star" }
+
+[[projection]]
+name = "nested-generic-annotation-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-nested-generic-annotations"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-generic-annotation-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-nested-generic-annotations"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "nested-generic-annotation-diagnostics", required = false }]
+
+[[check]]
+name = "nested-generic-annotation-diagnostics-agree"
+projection = "nested-generic-annotation-diagnostics"
+subjects = ["krs-nested-generic-annotations", "pinned-native-nested-generic-annotations"]

@@ -1,0 +1,9 @@
+struct Inner { value: i64 }
+enum Choice { Item(Inner) }
+
+fn produce(input: Choice) -> Choice { input }
+
+fn choose(input: Choice) -> i64 {
+    let Choice::Item(Inner { value }) = produce(1);
+    value
+}

@@ -1,0 +1,47 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../.."
+
+[budget]
+time_ms = 150000
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/my_mint"
+text = "run-test"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star", test_name = "my_mint" }
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/load"
+text = "run-test"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star", test_name = "load" }
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/call_token_mint"
+text = "run-test"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "token_mint_burn.star", test_name = "call_token_mint" }
+
+[[projection]]
+name = "token-mint-load-burn-observations"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "completion-target-native-token-mint-burn"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-mint-load-burn-observations", required = false }]
+
+[[implementation]]
+name = "completion-target-krs-token-mint-burn"
+command = ["bun", "observe.ts"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "token-mint-load-burn-observations", required = false }]
+
+[[check]]
+name = "completion-target-token-mint-and-burn"
+projection = "token-mint-load-burn-observations"
+subjects = ["completion-target-native-token-mint-burn", "completion-target-krs-token-mint-burn"]

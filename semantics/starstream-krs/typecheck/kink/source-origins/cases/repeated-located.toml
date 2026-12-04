@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "repeated-located.json" }
+
+[provenance]
+found_by = "Scoped unsigned negation occurrence control"
+reason = "The same literal occurs in a valid signed initializer and an invalid unsigned tail after multibyte layout."

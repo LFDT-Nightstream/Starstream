@@ -1,0 +1,48 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/effect_raise_params.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_raise_params.star" }, entry_path = "inputs/effect_raise_params.star" }
+
+[[program]]
+id = "inputs/integer_radix.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/integer_radix.star" }, entry_path = "inputs/integer_radix.star" }
+
+[[program]]
+id = "inputs/multiple_functions.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/multiple_functions.star" }, entry_path = "inputs/multiple_functions.star" }
+
+[[projection]]
+name = "binary-integer-right-edge"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "native-frozen-main-binary-integer-right-edge"
+command = ["bun", "observe.ts", "native"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "binary-integer-right-edge", required = false }]
+
+[[implementation]]
+name = "krs-binary-integer-right-edge"
+command = ["bun", "observe.ts", "krs"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "binary-integer-right-edge", required = false }]
+
+[[check]]
+name = "target-binary-integer-right-edge-agreement"
+projection = "binary-integer-right-edge"
+subjects = ["native-frozen-main-binary-integer-right-edge", "krs-binary-integer-right-edge"]
+required = true

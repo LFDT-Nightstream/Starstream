@@ -1,0 +1,9 @@
+[[mutation]]
+id = "ignore-projected-tuple-members-in-coverage"
+misunderstanding = "Once a tuple has the right layout, every value of that tuple satisfies the row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_closed_projected_tuple"
+find = "# plannedNestedProductField ( Index:Int , # fixed ( tupleType ( Members:ValueTypes ) ) , Children:List )"
+replace = "# plannedNestedProductField ( Index:Int , # fixed ( tupleType ( Members:ValueTypes ) ) , .List )"

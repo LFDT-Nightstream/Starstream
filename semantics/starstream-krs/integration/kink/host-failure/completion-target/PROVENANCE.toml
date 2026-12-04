@@ -1,0 +1,54 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[native]
+executable_sha256 = "937c170301f6390ce49d2e22cad010c84751bb388ee36f50c9ed873d79df0290"
+cargo_lock_blob = "f36f65cab412948593344c54c872798bfd7d5c05"
+snapshot_sha256 = "30439889ed4bb4b598d8e0564633ff60ca90bfcc41b43d328b4a8948071645c1"
+scope = "Six native invocation experiments, including four refused entries after a failed call in the same Store."
+
+[comparison]
+flow_sha256 = "4f36688cf0865fe573e3bdcd10244d978e17eb3ace5a2b0cb26ed45c68ada7a5"
+lock_sha256 = "438b046abc10027222e35807c295b250c5b3f82b29e7df52f69e9b17f4b29d83"
+locked_report_sha256 = "f54960b90a00adea046ed63bc0de2bb9d0d77ebb089c48481a4f9be76bdfe90a"
+snapshot_projection = "pinned-native-invocations"
+snapshot_implementation = "pinned-native-snapshot"
+peer_checks = 2
+native_snapshots = 1
+scope = "Initial failed invocation and two fresh invocations. Peers agree on outcomes, application event counts and zero remaining effect frames or scopes."
+
+[[comparison.peer]]
+check = "invocation-outcomes-and-events-agree"
+subjects = ["pinned-native-invocations", "krs-invocations"]
+
+[[comparison.peer]]
+check = "remaining-effect-frames-agree"
+subjects = ["pinned-native-effect-frames", "krs-effect-scopes"]
+
+[[fixture]]
+path = "semantics/starstream-krs/integration/kink/host-failure/reentry.star"
+sha256 = "1ac24cd035279b312cf7dd051d7ee968fec6d4faa65b7f2b521c620dc908c2f5"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/host-failure/native.rs"
+sha256 = "047f3a6244fda5ecd793b1e10696d4006bafaf2d6b482530fe89a33584da03f4"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/src/bin/starstream-native-oracle/runtime_fixture.rs"
+sha256 = "bbb785f3c1a1265e4becf314d54ced0400524d6d0875f08a10f2c36e3a8c0745"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/host-failure/target-pin/provenance.ts"
+sha256 = "bf0591f4c7484c786bdeefa5dc1c5575a64dafb7fc94fe56f118b1d9f02bbd35"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/host-failure/target-pin/observe.ts"
+sha256 = "7cf361e1fada009222bc805fc81b641df9b5c67dbf99d0ef42261e34ea57d902"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/host-failure/observe.ts"
+sha256 = "3a5d0131eac30ea039e33e829b5747b7038edf98a2ebed18b193f1fbb0ec9179"
+
+[[program]]
+id = "host/unhandled-effect-and-fresh-invocations"

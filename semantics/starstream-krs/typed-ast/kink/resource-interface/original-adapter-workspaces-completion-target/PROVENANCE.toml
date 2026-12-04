@@ -1,0 +1,29 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+original_selector = "starstream-to-wasm/snapshots::multifile"
+original_fixtures = 8
+emitted_entries = 6
+entries_with_resource_adapters = 1
+entries_without_resource_adapters = 5
+resources = 1
+utxos = 1
+tokens = 0
+signatures = 3
+downcasts = 0
+documentation_sha256 = "5cb917307f5a371e51ba547d65cc284ba307fc6610e434b151bc4161617642b0"
+wit_parser_sha256 = "1f527148a7b27f3324217150cfd6e10835f674f371da7bbbeedbd10de5d39a9b"
+native_observer_sha256 = "1abd90a0763b52ac6cda75efe470377e1dda662b1c6625470e21abb53c26a6a5"
+native_observer_source_sha256 = "caecd7b00a6c933649eb96cf129634813583b4269b740a6ce7d256f0b48b0c50"
+cargo_artifact_receipt_sha256 = "1098530ab8d64001171b87508f229e3f88b817a6b3925e1362c90098f4fab9c2"
+native_wrapper_log_sha256 = "b3d897992f3549e498e4f5820bff8362d5f23c64fc9344ae8c354a17f1ff18c9"
+isolated_census_receipt_sha256 = "3dbe604d96b2a0fcf21e245b7b8f11368f48dd98a36a9e58627fc4bedb20d319"
+
+[comparison]
+checks = ["original-resource-adapter-signatures-agree", "original-resource-adapter-applicability-agrees"]
+peer_checks = 12
+lock_sha256 = "fb0b3f045b4570f5aeb71e3acfffae68585b6e21ff5208f4a3e5feb5f1aea115"
+isolated_definition_sha256 = "b24606cd626aee96c8f44533eceff345c5467a6b27e672ecdac31189a68670d7"
+isolated_locked_report_sha256 = "512ea96c0b610330d6adde8f40128036ada6cb79d1598b439cf38fce8dd62d4e"
+joined_definition_sha256 = "b24606cd626aee96c8f44533eceff345c5467a6b27e672ecdac31189a68670d7"
+joined_locked_report_sha256 = "327a846521b61c153b40dde0ae702cdd7d7510f4914728544bcd422413e16e0e"

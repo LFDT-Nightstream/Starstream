@@ -1,6 +1,19 @@
 use crate::{SourceDeclaration, SourceDeclarations, SourceProgram};
 use k::builtin::KSequence;
 
+mod identifier_lexicals;
+
+// Use the pinned Unicode source classes while preserving the builtin Id term.
+#[k::token(regex = r"{StarstreamXidStart}{StarstreamXidContinue}*")]
+pub type UnicodeId = k::builtin::Id;
+
+// Match Starstream's White_Space characters while preserving K's comment boundaries.
+k::layout! {
+    r"(\/\*([^\*]|(\*+([^\*\/])))*\*+\/)",
+    "(\\/\\/[^\\n-\\r\u{0085}\u{2028}\u{2029}]*)",
+    "[\\ \\t\\n-\\r\u{0085}\u{00A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}]",
+}
+
 k::sorts! {
     SourceFile;
     impl SourceFile for ParsedDeclarations;

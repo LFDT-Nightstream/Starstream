@@ -1,0 +1,29 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_mode": "test",
+  "oracle_sha256": "ee381875b253b2b320214577fdef084abf8d877e228f2dca096800c131afa867",
+  "programs": [
+    {
+      "id": "prelude-option-guest",
+      "source": "fixtures/prelude-option-guest.star",
+      "sha256": "0ac20265b212479c5c67c7229df8af6fafdfc5b7e4af4b92c744e7a84007059f",
+      "events": [
+        21,
+        22,
+        9,
+        51
+      ]
+    },
+    {
+      "id": "prelude-result-guest",
+      "source": "fixtures/prelude-result-guest.star",
+      "sha256": "7f3299568d3478e156266f030ca361b1f73164552c0132969d6e8a9126c8c95f",
+      "events": [
+        31,
+        33,
+        44,
+        45
+      ]
+    }
+  ]
+}

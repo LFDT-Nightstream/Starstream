@@ -1,0 +1,100 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "original/refutable-named-binding"
+text = "fn unwrap(result: Result<i64, i64>) -> i64 {\n    let Result::Ok(value) = result;\n    value\n}\n"
+
+[[program]]
+id = "control/annotated-anonymous-tuple"
+text = "fn get(data: (i64, bool)) -> i64 { let (x, active): (i64, bool) = data; x }"
+
+[[program]]
+id = "record-annotated-continuing"
+text = "fn get(data: Point) -> i64 { let Point { left, right }: Point = data; left }"
+
+[[program]]
+id = "record-annotated-terminal"
+text = "fn get(data: Point) { let Point { left, right }: Point = data; }"
+
+[[program]]
+id = "record-public-annotated"
+text = "fn get(data: Point) -> i64 { let pub Point { left, right, }: Point = data; left }"
+
+[[program]]
+id = "record-public-mutable-annotated-terminal"
+text = "fn get(data: Point) { let pub mut Point { left: x, right }: Point = data; }"
+
+[[program]]
+id = "record-qualified-nested-annotated"
+text = "fn get(data: pkg::Point) -> i64 { let mut pkg::Point { payload: Other::Item((x, y),), right, }: pkg::Point = data; x }"
+
+[[program]]
+id = "record-empty-annotated-terminal"
+text = "fn get(data: Empty) { let Empty {}: Empty = data; }"
+
+[[program]]
+id = "variant-annotated-continuing"
+text = "fn get(data: Option<i64>) -> i64 { let Option::Some(x): Option<i64> = data; x }"
+
+[[program]]
+id = "variant-annotated-terminal"
+text = "fn get(data: Only) { let Only::Value(x): Only = data; }"
+
+[[program]]
+id = "variant-mutable-annotated"
+text = "fn get(data: Only) { let mut Only::Value(x,): Only = data; x = 2; }"
+
+[[program]]
+id = "variant-public-mutable-empty-annotated"
+text = "fn get(data: Empty) { let pub mut Empty::Value(): Empty = data; }"
+
+[[program]]
+id = "invalid-missing-type"
+text = "fn get(data: Point) { let Point { left }: = data; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-colon"
+text = "fn get(data: Point) { let Point { left } Point = data; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-field-value"
+text = "fn get(data: Point) { let Point { left: }: Point = data; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-pattern-comma"
+text = "fn get(data: Only) { let Only::Value(x,,): Only = data; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-modifier-order"
+text = "fn get(data: Point) { let mut pub Point { left }: Point = data; }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "fn get(data: Only) { let Only::Value(x): Only = data }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "native-starstream-named-binding-parser"
+command = ["bun", "../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]
+
+[[patterns]]
+files = "PATTERNS.toml"

@@ -1,0 +1,1 @@
+fn inspect(value: Outer<pkg::Empty<>, i64<>>) -> Empty<> {}

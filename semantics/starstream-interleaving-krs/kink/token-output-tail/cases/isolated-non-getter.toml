@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "isolated-non-getter.json" }
+
+[provenance]
+found_by = "Pinned native attached-token capture and scheduler"
+reason = "The authored scheduler control retains a single ordinary return in place of the captured getter."

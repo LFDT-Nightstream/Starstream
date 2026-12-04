@@ -1,0 +1,42 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../typecheck/kink/match-named-record"
+
+[[program]]
+id = "record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-guest.star" }, entry_path = "record-guest.star", workspace = false, fixture_paths = [], fixture_sources = [], test_name = "Observe" }
+
+[[program]]
+id = "alternate-name-field-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/alternate-name-field-guest.star" }, entry_path = "alternate-name-field-guest.star", workspace = false, fixture_paths = [], fixture_sources = [], test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-named-record-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-named-record-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-named-record-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-named-record-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-named-record-events", required = false }]
+
+[[check]]
+name = "match-named-record-exits-agree"
+projection = "ordered-match-named-record-events"
+subjects = ["krs-match-named-record-guest", "pinned-native-match-named-record-guest"]
+required = true

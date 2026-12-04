@@ -1,0 +1,88 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[corpus]
+root = ".."
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[program]]
+id = "mixed-precedence"
+file = "fixtures/test_bitwise_precedence_and_comparison.star"
+
+[[program]]
+id = "nested-generic-and-shift"
+file = "fixtures/test_nested_generic_still_parses_alongside_shr.star"
+
+[[program]]
+id = "discarded-shift"
+file = "fixtures/test_discarded_checked_shift_still_traps.star"
+
+[[program]]
+id = "left-associated-shifts"
+text = "script fn chain(a: i64, b: i64, c: i64) -> i64 { a >> b << c }"
+
+[[program]]
+id = "bitwise-before-ordering"
+text = "script fn ordered(a: i64, b: i64, c: i64) -> bool { a | b < c }"
+
+[[program]]
+id = "split-left-shift"
+text = "script fn split(a: i64, b: i64) -> i64 { a < < b }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "split-right-shift"
+text = "script fn split(a: i64, b: i64) -> i64 { a > > b }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "right-shift-without-count"
+text = "script fn no_count(a: i64) -> i64 { a >> }"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "unclosed-nested-generic"
+text = "fn f(x: Option<Option<i64>, a: i64) -> i64 { a >> 1 }"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "bitwise-syntax-tree"
+kind = "end"
+compare = ["ast"]
+
+[run]
+projections = ["bitwise-syntax-tree"]
+
+[[projection]]
+name = "supplemental-bitwise-admission"
+kind = "accepts"
+domain = [
+  "left-associated-shifts",
+  "bitwise-before-ordering",
+  "split-left-shift",
+  "split-right-shift",
+  "right-shift-without-count",
+  "unclosed-nested-generic",
+]
+
+[[projection]]
+name = "supplemental-bitwise-ast"
+kind = "end"
+domain = ["left-associated-shifts", "bitwise-before-ordering"]
+compare = ["ast"]
+
+[[implementation]]
+name = "native-frozen-main-bitwise-admission"
+command = ["bun", "../../observe-native-ast.ts", "--parse-acceptance"]
+given = "inputs"
+omits = ["k", "ast"]
+views = [{ projection = "supplemental-bitwise-admission", required = true }]
+
+[[implementation]]
+name = "native-frozen-main-bitwise-ast"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "supplemental-bitwise-ast", required = true }]

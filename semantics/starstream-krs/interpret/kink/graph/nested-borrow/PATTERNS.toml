@@ -1,0 +1,62 @@
+[[pattern]]
+id = "left-helper-and-owner-access-the-same-live-utxo"
+programs = ["cases/left.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::increment"), ListItem(3)))
+  Between:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::get"), .List))
+  After:List
+</instanceEvents>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 13), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "right-helper-and-owner-access-the-same-live-utxo"
+programs = ["cases/right.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::increment"), ListItem(5)))
+  Between:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::get"), .List))
+  After:List
+</instanceEvents>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 15), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "untaken-retirement-leaves-owner-and-methods-live"
+programs = ["cases/untaken.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 10), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>
+'''
+
+[[pattern]]
+id = "nested-resume-retires-handle-and-refuses-owner-getter"
+programs = ["cases/retired.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unavailable-resource-method") </guestOutcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::finish"), .List))
+  ListItem(# guestRetire(0))
+  ListItem(# guestReturn(# utxo(0), unitType, unitValue))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), unitType, unitValue))
+  ListItem(# guestTrap(_:Receiver, "unavailable-resource-method"))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("nested-borrow.star", "Trace", "Mark"), ListItem(81)))
+</applicationEvents>
+'''

@@ -1,0 +1,66 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+fixture_origin = "authored source grammar controls"
+native_observer_sha256 = "5bfd82503f67d2ffc4ea3f97d3309987fa38dc1deeebbac63e85c937ef010466"
+native_observer_source_sha256 = "0ed0864d3a57c461b528da27ea1646c3f6bcfbae56e72a4317962511c5b60e3b"
+definition_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+definition_ir_sha256 = "452830e7d71737b99065b0c91f435630df8d394bb1fd358db1256146311fa47d"
+direct_audit_sha256 = "596df1e7812a369f20e863ceded4d8bfd6d0d44c8c0576d4309be08d9532bf06"
+
+[[case]]
+id = "handler-nested-bare-wildcard"
+source_sha256 = "c560c2453f062116ab28a76eded391266e071a33bfad03ae20e18b2ce38f9930"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-underscore-letter"
+source_sha256 = "2de36ea5f8b0af78c346a96326bc80e61199df25630d1a4656fe49ef5d05c13e"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-qualified-underscore-digit"
+source_sha256 = "15b2488a15edd63083518f4a9e2d36be5f9b0fd052362949260de7464a3a8c88"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-shorthand-underscore-digit"
+source_sha256 = "bd8133b6e09ff5bba91b78f635caea7da32aba49f6685d3e71e14328f25ed4dc"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "underscore-digit-function-identifier"
+source_sha256 = "b6c772543dc5c36d3c1c5212939cb4c0226b93050be71cd84a5da6c1eb107ee4"
+native_accepts = true
+krs_accepts = true
+ast_agrees = true
+
+[[case]]
+id = "handler-nested-underscore-digit"
+source_sha256 = "f8dd5f1f2a444d78eadc2dee895a59c1605ef88c07a5e468d9b651b831dc02e1"
+native_accepts = false
+krs_accepts = true
+native_message = "found '0' expected ',', or ')'"
+
+[[case]]
+id = "handler-nested-explicit-underscore-digit"
+source_sha256 = "656949e22245a12de96938fde39cfc33f344cac8eb37ecee9f05da50929eca3a"
+native_accepts = false
+krs_accepts = true
+native_message = "found '0' expected ',', or '}'"
+
+[joined]
+locked_comparison_sha256 = "db36310503296e661914f9e8cfae3b1c83a87ce4500114bdfa4c447fa5794168"
+locked_query_sha256 = "9ba46873f1c317a2cef9520cdd1db15c451e3347e87708341da323815381689e"
+lock_sha256 = "90b60095f96bf90d630d08c9b940182e57dd8ef9fbc4cc4de37871bcff901150"
+required_equal = 12
+ast_witnesses = 2
+report_only_native_refusals = 2

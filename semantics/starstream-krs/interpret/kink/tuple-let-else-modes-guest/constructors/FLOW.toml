@@ -1,0 +1,51 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../typecheck/kink/tuple-let-else-modes/constructors"
+
+[[program]]
+id = "ordinary-tuple-option-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-option-guest.star" }, entry_path = "ordinary-tuple-option-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "ordinary-tuple-conditional-helper-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-conditional-helper-guest.star" }, entry_path = "ordinary-tuple-conditional-helper-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "ordinary-tuple-repeated-grouped-alias-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-repeated-grouped-alias-guest.star" }, entry_path = "ordinary-tuple-repeated-grouped-alias-guest.star", test_name = "Observe" }
+
+[[program]]
+id = "ordinary-tuple-helper-result-alias-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/ordinary-tuple-helper-result-alias-guest.star" }, entry_path = "ordinary-tuple-helper-result-alias-guest.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-guest-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-ordinary-tuple-constructor-guest"
+command = ["bun", "../../enum-payload-record-bindings/observe.ts", "--krs", "ordinary-tuple-constructors"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[implementation]]
+name = "native-ordinary-tuple-constructor-guest"
+command = ["bun", "../../enum-payload-record-bindings/observe.ts", "--native", "ordinary-tuple-constructors"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-guest-events", required = false }]
+
+[[check]]
+name = "ordinary-tuple-constructor-guest-agrees"
+projection = "ordered-guest-events"
+subjects = ["krs-ordinary-tuple-constructor-guest", "native-ordinary-tuple-constructor-guest"]

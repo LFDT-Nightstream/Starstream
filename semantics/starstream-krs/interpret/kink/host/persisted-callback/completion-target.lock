@@ -1,0 +1,184 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interpret:run"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "krs-persisted-callback"
+program = "cases/control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "797822e05fac447188175ffa7cbb360b5fa939e32205fdd0a6807d73c2a8ff9b"
+
+[[compare.verdict]]
+implementation = "krs-persisted-callback"
+program = "cases/fresh.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":7}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "006f48afb677ea50436fe8e58c13c2e91accd7302c566d5957fbbfc5b5482d59"
+
+[[compare.verdict]]
+implementation = "krs-persisted-callback"
+program = "cases/run.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "8bad7ce24cdfde0a236a68623708ca20b491055b6dfe5140ebbf150096de6f07"
+
+[[compare.verdict]]
+implementation = "krs-persisted-callback"
+program = "cases/control-then-control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[17,81,99,17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17},\"followup\":\"returned\"}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "41cac5ce45248229b74bf5b4909d3441a122af4f696308f54a9eb09724cca6ac"
+
+[[compare.verdict]]
+implementation = "krs-persisted-callback"
+program = "cases/run-then-control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7},\"followup\":\"unentered\",\"recovery\":{\"rejected\":{\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7}},\"freshRead\":{\"outcome\":\"returned\",\"events\":[],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":7}},\"freshRepeat\":{\"outcome\":\"returned\",\"events\":[17,81,99,17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17},\"followup\":\"returned\"}}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "251353a0f32fbedf583e058f017283de8dd94f9d975268099007bdcdaabde6be"
+
+[[compare.verdict]]
+implementation = "pinned-native-persisted-callback"
+program = "cases/control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "797822e05fac447188175ffa7cbb360b5fa939e32205fdd0a6807d73c2a8ff9b"
+
+[[compare.verdict]]
+implementation = "pinned-native-persisted-callback"
+program = "cases/fresh.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":7}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "006f48afb677ea50436fe8e58c13c2e91accd7302c566d5957fbbfc5b5482d59"
+
+[[compare.verdict]]
+implementation = "pinned-native-persisted-callback"
+program = "cases/run.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "8bad7ce24cdfde0a236a68623708ca20b491055b6dfe5140ebbf150096de6f07"
+
+[[compare.verdict]]
+implementation = "pinned-native-persisted-callback"
+program = "cases/control-then-control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"returned\",\"events\":[17,81,99,17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17},\"followup\":\"returned\"}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "41cac5ce45248229b74bf5b4909d3441a122af4f696308f54a9eb09724cca6ac"
+
+[[compare.verdict]]
+implementation = "pinned-native-persisted-callback"
+program = "cases/run-then-control.toml"
+view = "persisted-callback"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"sourceDigest\":\"a485653170378d06771d3731a345d4482cad6816b9733c30a9456bd421e6f046\",\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7},\"followup\":\"unentered\",\"recovery\":{\"rejected\":{\"outcome\":\"unhandled-effect\",\"events\":[17,81],\"original\":{\"point\":1,\"value\":7}},\"freshRead\":{\"outcome\":\"returned\",\"events\":[],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":7}},\"freshRepeat\":{\"outcome\":\"returned\",\"events\":[17,81,99,17,81,99],\"original\":{\"point\":1,\"value\":7},\"after\":{\"point\":1,\"value\":17},\"followup\":\"returned\"}}}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+outcome = "final"
+request_sha256 = "251353a0f32fbedf583e058f017283de8dd94f9d975268099007bdcdaabde6be"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "callback-after-restored-resource-write"
+program = "cases/control.toml"
+verdict = "holds"
+classes = [["krs-persisted-callback", "pinned-native-persisted-callback"]]
+
+[[compare.check]]
+check = "callback-after-restored-resource-write"
+program = "cases/fresh.toml"
+verdict = "holds"
+classes = [["krs-persisted-callback", "pinned-native-persisted-callback"]]
+
+[[compare.check]]
+check = "callback-after-restored-resource-write"
+program = "cases/run.toml"
+verdict = "holds"
+classes = [["krs-persisted-callback", "pinned-native-persisted-callback"]]
+
+[[compare.check]]
+check = "callback-after-restored-resource-write"
+program = "cases/control-then-control.toml"
+verdict = "holds"
+classes = [["krs-persisted-callback", "pinned-native-persisted-callback"]]
+
+[[compare.check]]
+check = "callback-after-restored-resource-write"
+program = "cases/run-then-control.toml"
+verdict = "holds"
+classes = [["krs-persisted-callback", "pinned-native-persisted-callback"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "krs-persisted-callback"
+view = "persisted-callback"
+required = false
+compared = 5
+agreeing = 0
+
+[[compare.view]]
+implementation = "pinned-native-persisted-callback"
+view = "persisted-callback"
+required = false
+compared = 5
+agreeing = 0

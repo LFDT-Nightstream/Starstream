@@ -1,0 +1,148 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-else-first"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-else-first.star" }, entry_path = "option-else-first.star" }
+
+[[program]]
+id = "option-subject-before-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-subject-before-shape.star" }, entry_path = "option-subject-before-shape.star" }
+
+[[program]]
+id = "source-outer-option-shape"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-outer-option-shape.star" }, entry_path = "source-outer-option-shape.star" }
+
+[[program]]
+id = "source-outer-option-shape-reversed"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-outer-option-shape-reversed.star" }, entry_path = "source-outer-option-shape-reversed.star" }
+
+[[program]]
+id = "source-outer-option-shape-wrong-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-outer-option-shape-wrong-payload.star" }, entry_path = "source-outer-option-shape-wrong-payload.star" }
+
+[[program]]
+id = "source-custom-variant-in-result"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-custom-variant-in-result.star" }, entry_path = "source-custom-variant-in-result.star" }
+
+[[program]]
+id = "declared-named-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/declared-named-payload.star" }, entry_path = "declared-named-payload.star" }
+
+[[program]]
+id = "aliased-prelude-layout"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/aliased-prelude-layout.star" }, entry_path = "aliased-prelude-layout.star" }
+
+[[program]]
+id = "structural-conditional-layouts"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/structural-conditional-layouts.star" }, entry_path = "structural-conditional-layouts.star" }
+
+[[program]]
+id = "source-custom-enum-root"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/source-custom-enum-root.star" }, entry_path = "source-custom-enum-root.star" }
+
+[[program]]
+id = "prelude-binding-controls"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/prelude-binding-controls.star" }, entry_path = "prelude-binding-controls.star" }
+
+[[program]]
+id = "result-option-branches-without-record-pattern"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-branches-without-record-pattern.star" }, entry_path = "result-option-branches-without-record-pattern.star" }
+
+[[program]]
+id = "result-option-complete"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-complete.star" }, entry_path = "result-option-complete.star" }
+
+[[program]]
+id = "result-option-grouped"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-grouped.star" }, entry_path = "result-option-grouped.star" }
+
+[[program]]
+id = "result-option-helper-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-helper-subject.star" }, entry_path = "result-option-helper-subject.star" }
+
+[[program]]
+id = "result-option-missing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-missing.star" }, entry_path = "result-option-missing.star" }
+
+[[program]]
+id = "result-option-nested-value"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-nested-value.star" }, entry_path = "result-option-nested-value.star" }
+
+[[program]]
+id = "result-option-redundant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-redundant.star" }, entry_path = "result-option-redundant.star" }
+
+[[program]]
+id = "result-option-short-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-short-tuple.star" }, entry_path = "result-option-short-tuple.star" }
+
+[[program]]
+id = "result-option-wrong-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-wrong-arity.star" }, entry_path = "result-option-wrong-arity.star" }
+
+[[program]]
+id = "result-option-wrong-nested-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-wrong-nested-tag.star" }, entry_path = "result-option-wrong-nested-tag.star" }
+
+[[program]]
+id = "result-option-wrong-nested-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-wrong-nested-type.star" }, entry_path = "result-option-wrong-nested-type.star" }
+
+[[program]]
+id = "result-option-wrong-outer-precedence"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-wrong-outer-precedence.star" }, entry_path = "result-option-wrong-outer-precedence.star" }
+
+[[program]]
+id = "result-option-wrong-outer-tag"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/result-option-wrong-outer-tag.star" }, entry_path = "result-option-wrong-outer-tag.star" }
+
+[[projection]]
+name = "closed-prelude-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-closed-prelude-payload"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "closed-prelude-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "frozen-closed-prelude-payload"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "closed-prelude-payload-diagnostics", required = false }]
+
+[[check]]
+name = "closed-prelude-payload-diagnostics-agree"
+projection = "closed-prelude-payload-diagnostics"
+subjects = ["krs-closed-prelude-payload", "frozen-closed-prelude-payload"]

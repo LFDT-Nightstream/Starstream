@@ -1,0 +1,49 @@
+{
+  "pin": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracleSha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "cases": [
+    {
+      "source": "record-declared-tuple.star",
+      "sourceSha256": "ce075354eab5dc9efd6cae4cc268fc81651f3fc00e0581b7c5587543ec5139d1",
+      "native": []
+    },
+    {
+      "source": "record-declared-tuple-missing.star",
+      "sourceSha256": "b833226a9d6e24dcae2946a4c61144876702381107fdf5aa5bcb9c8740c99852",
+      "native": [
+        {
+          "code": "E0027",
+          "kind": "error",
+          "module": "record-declared-tuple-missing.star"
+        }
+      ]
+    },
+    {
+      "source": "record-declared-tuple-redundant.star",
+      "sourceSha256": "ea1c5fcdb32b908659eb95b8fb620e44791faaa18d7eb79d0f909f4c1e955a8e",
+      "native": [
+        {
+          "code": "E0028",
+          "kind": "error",
+          "module": "record-declared-tuple-redundant.star"
+        }
+      ]
+    },
+    {
+      "source": "record-declared-tuple-wrong-arity.star",
+      "sourceSha256": "dbce03b6fb6849bb3491cca6ba1db970a41fc717e53782055ee2fa8f62064072",
+      "native": [
+        {
+          "code": "E0024",
+          "kind": "error",
+          "module": "record-declared-tuple-wrong-arity.star"
+        }
+      ]
+    },
+    {
+      "source": "record-declared-tuple-guest.star",
+      "sourceSha256": "73cd7a1463ef976e6aefaf2ed3d09a232200fbd8fb729b2a041386edee7838c3",
+      "native": []
+    }
+  ]
+}

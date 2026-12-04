@@ -1,0 +1,207 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typecheck:main"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "semicolon-sends-conditional-through-value-planning"
+status = "killed"
+killer = "returnAfterBinding"
+projections = [
+  { name = "conditional-statement-diagnostic", status = "killed", killer = "returnAfterBinding" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "conditional-statement-diagnostic"
+killed = 1
+survivors = 0
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "returnAfterBinding"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "eafcdbdf2d43e09e26ec6b54346f60018656b803324325c6cb99fe1b20b85f95"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "returnWithoutSemicolon"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f3c8cf23edba3072285c91c8e836c1087751511a25364d06ea9b2e342289091b"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "bothArmsReturn"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4b4ea0ae97da2bde8ac3175e71b6366e54f84b37d97a958bfe71904a6731fb32"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "bothArmsHaveValue"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "97b082c0cb2d380249758d0c0a3133e8762fb3ede66b36ad55876870843a489f"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "noElseValue"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"value-in-if-without-else"}'
+outcome = "rejected"
+request_sha256 = "7f9eed6c0df10b02cf09b15620750bea828ce3d7a1f00663fddd449bb197c089"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "oneArmReturns"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"branch-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "18a0fd4a8d50887f1d2589642790b8b0239b3e99948c2af612a3337ff5a13741"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "incompatibleArmTypes"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"branch-type-mismatch"}'
+outcome = "rejected"
+request_sha256 = "6b738c98e75d41e51a2f0f5e6a436b92ae0aedf00131fd0edf3460aac6938d86"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "notABooleanCondition"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"condition-not-bool"}'
+outcome = "rejected"
+request_sha256 = "4f3d1fee85c2758666fdfc8c2af874799bf33219072c713394e89e44f54fea67"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "incorrectReturnType"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::configuration::rejected","reason":"return-mismatch"}'
+outcome = "rejected"
+request_sha256 = "00ebdbb7b2ffd3f0b55b617b174c71acef47679a8736838c7150be49486daaf4"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "emptyBranchTail"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d45b38aa8bd74193192f8a98f37bb6f57be032c132ec937975ce5589912cc9b"
+
+[[compare.verdict]]
+implementation = "frozen-native-conditional-statement-checker"
+program = "returnAfterScalarFallback"
+view = "conditional-statement-diagnostic"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "86270284c8f59437f296ffe66bfed5311f549dd6feb3045f0b39b26947afbccc"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-conditional-statement-checker"
+view = "conditional-statement-diagnostic"
+required = true
+compared = 11
+agreeing = 11
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "continued-condition-is-a-checked-statement"
+status = "hit"
+witness = "returnAfterBinding"
+
+[[query.pattern]]
+id = "one-arm-conditional-requires-unit"
+status = "hit"
+witness = "noElseValue"
+
+[[query.pattern]]
+id = "return-still-uses-function-result-type"
+status = "hit"
+witness = "incorrectReturnType"

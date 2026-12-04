@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "healthy-located.json" }
+
+[provenance]
+found_by = "Scoped successful located signed operand control"
+reason = "Adding a source range to legal signed negation must preserve the checked artifact."

@@ -2,13 +2,13 @@
 
 use super::invocation::ValidInvocation;
 use super::observation::Event;
-use super::{Activation, Destination, Environment, Receiver, Step};
+use super::{place, Activation, Destination, Environment, Receiver, Step};
 use crate::guest::Guest;
 use crate::image::{
     Application, Arguments, Code, CompiledHandler, EvaluatedValue, HandlerCode, Instruction, LinkedEntry, RuntimeValue,
     ValueType,
 };
-use k::builtin::{Int, List, kequal, list, map};
+use k::builtin::{Int, List, Map, kequal, list, map};
 use starstream_typed_ast::effect::{Capture, CaptureSource, EffectIdentity};
 use starstream_typed_ast::structural_type::StructuralType;
 use starstream_typed_ast::TypedParameter;
@@ -56,8 +56,10 @@ pub enum Selection {
 
 #[k::constructors(sort = EffectStep, result = k::KResult, internal)]
 pub enum Control {
-    #[k::syntax("#leaveTryScope({owner}, {next})")]
-    LeaveScope { owner: Receiver, next: Code },
+    #[k::syntax("#installEffectScope({owner}, {subject}, {handlers}, {next}, {promotion})")]
+    InstallScope { owner: Receiver, subject: Code, handlers: List<HandlerCode>, next: Code, promotion: place::Promotion },
+    #[k::syntax("#leaveTryScope({owner}, {next}, {owned})")]
+    LeaveScope { owner: Receiver, next: Code, owned: Map<Int, Int> },
     #[k::syntax("#searchEffect({call}, {scopes})")]
     Search { call: EffectCall, scopes: List<EffectScope> },
     #[k::syntax("#tryEffectHandler({call}, {owner}, {selected}, {visible})")]
@@ -157,6 +159,8 @@ k::equations! {
     argument_value: (Capture::Argument(slot, _), Environment::Activation(arguments, _)) => list::get(arguments, slot);
     forwarded_capture: (Capture::Inherited(slot, _), Environment::Activation(arguments, _)) => list::get(arguments, slot);
     local_value: (Capture::Local(slot, _), Environment::Activation(_, locals)) => map::get(locals, slot);
+    local_place: (Capture::LocalPlace(slot, _), Environment::Activation(_, locals)) => map::get(locals, slot);
+    inherited_place: (Capture::InheritedPlace(slot, _), Environment::Activation(arguments, _)) => list::get(arguments, slot);
 }
 
 k::rules! {
@@ -166,30 +170,41 @@ k::rules! {
 
     open_effect_scope: {
         k: [Execute(owner, Instruction::Try(subject, handlers, next), activation), ..],
-        effect_scopes, instance_events,
+        live_places, next_place,
     } => {
-        k: [Execute(owner, subject, activation), Control::LeaveScope(owner, next), ..],
+        k: [Control::InstallScope(owner, subject, handlers, next, place::PromoteHandlers(handlers, 0,
+            place::Promoted::Scope(activation, live_places, next_place, map::empty()))), ..],
+    };
+    install_effect_scope: {
+        k: [Control::InstallScope(owner, subject, handlers, next,
+            place::Promoted::Scope(activation, places, following, owned)), ..],
+        effect_scopes, instance_events, live_places: _, next_place: _,
+    } => {
+        k: [Execute(owner, subject, activation), Control::LeaveScope(owner, next, owned), ..],
         effect_scopes: list::concat(list::item(Scope::Active(owner, CloseHandlers(handlers, activation, 0))), effect_scopes),
         instance_events: list::concat(instance_events, list::item(Event::OpenEffectScope(owner, RegisteredEffects(handlers, 0)))),
+        live_places: places, next_place: following,
     };
     finish_try_subject: {
-        k: [Execute(owner, Instruction::FinishTry(), activation), Control::LeaveScope(owner, next), ..],
-        effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events,
+        k: [Execute(owner, Instruction::FinishTry(), activation), Control::LeaveScope(owner, next, owned), ..],
+        effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events, live_places,
     } => {
-        k: [Execute(owner, next, activation), ..], effect_scopes: parents,
+        k: [Execute(owner, next, place::RestoreLocals(activation, owned, live_places)), ..], effect_scopes: parents,
+        live_places: place::ReleasePlaces(owned, live_places),
         instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(owner))),
     };
     return_through_try: {
-        k: [Returned(owner, ty, value), Control::LeaveScope(owner, _), ..],
-        effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events,
+        k: [Returned(owner, ty, value), Control::LeaveScope(owner, _, owned), ..],
+        effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events, live_places,
     } => {
         k: [Returned(owner, ty, value), ..], effect_scopes: parents,
+        live_places: place::ReleasePlaces(owned, live_places),
         instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(owner))),
     };
     trap_through_try: {
-        k: [Trapped(), Control::LeaveScope(owner, _), ..],
-        effect_scopes: [Scope::Active(owner, _), parents @ ..],
-    } => { k: [Trapped(), ..], effect_scopes: parents };
+        k: [Trapped(), Control::LeaveScope(owner, _, owned), ..],
+        effect_scopes: [Scope::Active(owner, _), parents @ ..], live_places,
+    } => { k: [Trapped(), ..], effect_scopes: parents, live_places: place::ReleasePlaces(owned, live_places) };
 
     raise_effect: {
         k: [Apply(raiser, Application::Raise(effect, result), Arguments::End(), args, destination, activation), ..],

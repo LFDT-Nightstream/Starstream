@@ -113,7 +113,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "e6f9fd92bc3cafc6b0597d70b9b638f3e17abd53b7b2ef72c631198e7e8fdb5c"
+request_sha256 = "18f3e5593867ace39ade3c41f6737039a31fd75517eb9a109c101ca40a1d2118"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-events"
@@ -122,7 +122,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "fb7bba53d7d7fada08e050acff298492cab79bd8d0284595bb7d464a59a93e77"
+request_sha256 = "18f71b9b1359633089b999f1ac6d62012054dc598c053d48495d311795826ef3"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-events"
@@ -131,7 +131,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "5e1b27c048133808e168b1fdf93106c8c67c676034bc1ecc5286dccda77a9c5d"
+request_sha256 = "0523522ba4bde2686931cdad8cc8eeed4ccf725a7fc6134eeb3c9183484ee655"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-events"
@@ -149,7 +149,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "de54ae6033324cd65c751a8f8ebb854bfbdec92950b361d7bcbaad045cddd2be"
+request_sha256 = "01033b58cc19b28094a446d70bf2a48d6696c2fe76cdd68f64ca86df61bc99ac"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-events"
@@ -158,7 +158,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "e822679ed93d6589b1682fe559d46063533bbffb4293e59cee913c9921061dcb"
+request_sha256 = "6b53d45548260581f90847351711c500a907a17f99d9fe59c99d81c7c125f824"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-events"
@@ -167,7 +167,7 @@ view = "public-utxo-events"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "b537562d55ad9534cb3a8b99af9dbae60d3bdc66e8dceda2b9d6029ab6fe23d5"
+request_sha256 = "6c0a72486df125df3908854406968a96d57eb24b987f565cbeb903743c9ae79f"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -175,9 +175,9 @@ program = "generated/chained-call.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "e6f9fd92bc3cafc6b0597d70b9b638f3e17abd53b7b2ef72c631198e7e8fdb5c"
+request_sha256 = "18f3e5593867ace39ade3c41f6737039a31fd75517eb9a109c101ca40a1d2118"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -185,9 +185,9 @@ program = "generated/empty-yield.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "fb7bba53d7d7fada08e050acff298492cab79bd8d0284595bb7d464a59a93e77"
+request_sha256 = "18f71b9b1359633089b999f1ac6d62012054dc598c053d48495d311795826ef3"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -195,9 +195,9 @@ program = "generated/explicit-abi.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\",\"7802059248105938632,10982337533174028424,10515840903691555002,10843683647952059197\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\",\"7802059248105938632,10982337533174028424,10515840903691555002,10843683647952059197\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "5e1b27c048133808e168b1fdf93106c8c67c676034bc1ecc5286dccda77a9c5d"
+request_sha256 = "0523522ba4bde2686931cdad8cc8eeed4ccf725a7fc6134eeb3c9183484ee655"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -205,7 +205,7 @@ program = "generated/imported-utxo.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"14723865125752685261,11928490445703387898,2262953834422274688,1803183780567105468\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"14723865125752685261,11928490445703387898,2262953834422274688,1803183780567105468\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
 request_sha256 = "13bcebe180135201b55c439466a940e97a620734ce5c488554d8d781be3d3105"
 
@@ -215,9 +215,9 @@ program = "generated/nested-yield.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "de54ae6033324cd65c751a8f8ebb854bfbdec92950b361d7bcbaad045cddd2be"
+request_sha256 = "01033b58cc19b28094a446d70bf2a48d6696c2fe76cdd68f64ca86df61bc99ac"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -225,9 +225,9 @@ program = "generated/score.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"10031671596645923877,5859691412821126436,14636224297006305312,18400238348769808647\",\"10486967187806387020,13073113330981563051,14419176846782403470,15804774841702521566\",\"5384737671178596162,7822374597054249491,11449494298339117153,15762863519083182186\",\"9984741223472054651,3777191895585416912,11414430493733454782,17853027721887758589\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"10031671596645923877,5859691412821126436,14636224297006305312,18400238348769808647\",\"10486967187806387020,13073113330981563051,14419176846782403470,15804774841702521566\",\"5384737671178596162,7822374597054249491,11449494298339117153,15762863519083182186\",\"9984741223472054651,3777191895585416912,11414430493733454782,17853027721887758589\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "e822679ed93d6589b1682fe559d46063533bbffb4293e59cee913c9921061dcb"
+request_sha256 = "6b53d45548260581f90847351711c500a907a17f99d9fe59c99d81c7c125f824"
 
 [[compare.verdict]]
 implementation = "native-public-utxo-outputs"
@@ -235,9 +235,9 @@ program = "generated/three-yields.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "b537562d55ad9534cb3a8b99af9dbae60d3bdc66e8dceda2b9d6029ab6fe23d5"
+request_sha256 = "6c0a72486df125df3908854406968a96d57eb24b987f565cbeb903743c9ae79f"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -245,9 +245,9 @@ program = "generated/chained-call.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "e6f9fd92bc3cafc6b0597d70b9b638f3e17abd53b7b2ef72c631198e7e8fdb5c"
+request_sha256 = "18f3e5593867ace39ade3c41f6737039a31fd75517eb9a109c101ca40a1d2118"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -255,9 +255,9 @@ program = "generated/empty-yield.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "fb7bba53d7d7fada08e050acff298492cab79bd8d0284595bb7d464a59a93e77"
+request_sha256 = "18f71b9b1359633089b999f1ac6d62012054dc598c053d48495d311795826ef3"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -265,9 +265,9 @@ program = "generated/explicit-abi.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\",\"7802059248105938632,10982337533174028424,10515840903691555002,10843683647952059197\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\",\"7802059248105938632,10982337533174028424,10515840903691555002,10843683647952059197\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "5e1b27c048133808e168b1fdf93106c8c67c676034bc1ecc5286dccda77a9c5d"
+request_sha256 = "0523522ba4bde2686931cdad8cc8eeed4ccf725a7fc6134eeb3c9183484ee655"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -275,7 +275,7 @@ program = "generated/imported-utxo.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"14723865125752685261,11928490445703387898,2262953834422274688,1803183780567105468\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"14723865125752685261,11928490445703387898,2262953834422274688,1803183780567105468\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
 request_sha256 = "13bcebe180135201b55c439466a940e97a620734ce5c488554d8d781be3d3105"
 
@@ -285,9 +285,9 @@ program = "generated/nested-yield.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "de54ae6033324cd65c751a8f8ebb854bfbdec92950b361d7bcbaad045cddd2be"
+request_sha256 = "01033b58cc19b28094a446d70bf2a48d6696c2fe76cdd68f64ca86df61bc99ac"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -295,9 +295,9 @@ program = "generated/score.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"10031671596645923877,5859691412821126436,14636224297006305312,18400238348769808647\",\"10486967187806387020,13073113330981563051,14419176846782403470,15804774841702521566\",\"5384737671178596162,7822374597054249491,11449494298339117153,15762863519083182186\",\"9984741223472054651,3777191895585416912,11414430493733454782,17853027721887758589\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"10031671596645923877,5859691412821126436,14636224297006305312,18400238348769808647\",\"10486967187806387020,13073113330981563051,14419176846782403470,15804774841702521566\",\"5384737671178596162,7822374597054249491,11449494298339117153,15762863519083182186\",\"9984741223472054651,3777191895585416912,11414430493733454782,17853027721887758589\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "e822679ed93d6589b1682fe559d46063533bbffb4293e59cee913c9921061dcb"
+request_sha256 = "6b53d45548260581f90847351711c500a907a17f99d9fe59c99d81c7c125f824"
 
 [[compare.verdict]]
 implementation = "krs-public-utxo-outputs"
@@ -305,9 +305,9 @@ program = "generated/three-yields.toml"
 view = "public-utxo-outputs"
 required = false
 verdict = "different"
-difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
+difference = '{"also_differ":[],"at":"cell","cell":"observations","compared":["observations"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":null},"not_compared":["guest.k","guest.image","guest.checked","guest.effect_scopes","guest.live_places","guest.next_place","guest.resources.instances","guest.resources.next_identity","guest.resources.tokens","guest.resources.next_token_index","guest.host.host_status","guest.host.next_request_id","guest.trace.next_call_instance","guest.trace.instance_events","guest.trace.application_events","hydrated_inputs","invocations","host_replies","outcome","reason","guest_outcome","resource_call_results","host_modules","retained_host_handles","host_terminal_readings"],"outside":"implementation","path":"observations[0]","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"{\"dropped\":false,\"methods\":[\"13454256118461042148,15960079323170627318,6169022919517591603,9619313162469964915\",\"18236801192180751998,3273890352309065231,3729828498835407705,7442122955733531148\"]}","offset":0,"rendering":"document","truncated":false}},"segments":["[0]"],"views":{}}'
 outcome = "final"
-request_sha256 = "b537562d55ad9534cb3a8b99af9dbae60d3bdc66e8dceda2b9d6029ab6fe23d5"
+request_sha256 = "6c0a72486df125df3908854406968a96d57eb24b987f565cbeb903743c9ae79f"
 
 # Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
 # specification and implementations) give one value of its projection, before any waiver:

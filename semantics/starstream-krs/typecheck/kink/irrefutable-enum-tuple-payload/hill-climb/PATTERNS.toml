@@ -1,0 +1,102 @@
+[[pattern]]
+id = "single-tag-named-product-binds"
+programs = ["named-let-single-irrefutable"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "single-tag-positional-product-with-unit-binds"
+programs = ["positional-let-single-unit-test"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''
+
+[[pattern]]
+id = "binding-must-cover-other-variant-tags"
+programs = ["named-let-multiple-tags"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "refutability-precedes-range"
+programs = ["named-let-range-vs-refutable"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "literal-type-precedes-refutability-and-range"
+programs = ["positional-let-range-vs-wrong-type"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "named-enum-subject-mismatch-precedes-shape"
+programs = ["named-let-subject-before-shape"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "positional-enum-subject-mismatch-precedes-shape"
+programs = ["positional-let-subject-before-shape"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "payload-shape-precedes-refutability"
+programs = ["positional-let-shape-before-refutability"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+'''
+
+[[pattern]]
+id = "named-enum-subject-mismatch-precedes-missing-field"
+programs = ["named-let-subject-before-missing-field"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "type-mismatch" </reason>
+'''
+
+[[pattern]]
+id = "outer-positional-arity-precedes-subject-mismatch"
+programs = ["positional-let-subject-before-arity"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+'''
+[[pattern]]
+id = "inferred-prelude-tuple-pattern-requires-fallback"
+programs = ["prelude-known-option", "prelude-known-result", "prelude-literal-none", "prelude-wildcard-none"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+'''
+
+[[pattern]]
+id = "inferred-prelude-tuple-shape-precedes-refutability"
+programs = ["prelude-wrong-shape"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "tuple-pattern-shape" </reason>
+'''
+
+[[pattern]]
+id = "inferred-prelude-literal-type-precedes-refutability"
+programs = ["prelude-wrong-literal"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<reason> "pattern-literal-type-mismatch" </reason>
+'''

@@ -1,0 +1,87 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../.."
+
+[[program]]
+id = "test_bitwise_precedence_and_comparison"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_precedence_and_comparison.star" }, entry_path = "test_bitwise_precedence_and_comparison.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_precedence_and_comparison" }
+
+[[program]]
+id = "test_i64_shifts_checked_and_wrapping"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_i64_shifts_checked_and_wrapping.star" }, entry_path = "test_i64_shifts_checked_and_wrapping.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_i64_shifts_checked_and_wrapping" }
+
+[[program]]
+id = "test_u64_logical_right_shift_and_bounds"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_u64_logical_right_shift_and_bounds.star" }, entry_path = "test_u64_logical_right_shift_and_bounds.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_u64_logical_right_shift_and_bounds" }
+
+[[program]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_sub32_and_32bit_widths_checked_and_wrapping.star" }, entry_path = "test_sub32_and_32bit_widths_checked_and_wrapping.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_sub32_and_32bit_widths_checked_and_wrapping" }
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-1"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-1.star" }, entry_path = "test_bitwise_rejects_bool_and_mixed_widths-1.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_rejects_bool_and_mixed_widths" }
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-2"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-2.star" }, entry_path = "test_bitwise_rejects_bool_and_mixed_widths-2.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_rejects_bool_and_mixed_widths" }
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-3"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-3.star" }, entry_path = "test_bitwise_rejects_bool_and_mixed_widths-3.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_rejects_bool_and_mixed_widths" }
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-4"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-4.star" }, entry_path = "test_bitwise_rejects_bool_and_mixed_widths-4.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_rejects_bool_and_mixed_widths" }
+
+[[program]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-5"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_bitwise_rejects_bool_and_mixed_widths-5.star" }, entry_path = "test_bitwise_rejects_bool_and_mixed_widths-5.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_bitwise_rejects_bool_and_mixed_widths" }
+
+[[program]]
+id = "test_nested_generic_still_parses_alongside_shr"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_nested_generic_still_parses_alongside_shr.star" }, entry_path = "test_nested_generic_still_parses_alongside_shr.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_nested_generic_still_parses_alongside_shr" }
+
+[[program]]
+id = "test_discarded_checked_shift_still_traps"
+text = "compile"
+inputs = { source = { "$file" = "syntax/kink/bitwise-upstream/fixtures/test_discarded_checked_shift_still_traps.star" }, entry_path = "test_discarded_checked_shift_still_traps.star", test_suite = "starstream-to-wasm/bitwise", test_name = "test_discarded_checked_shift_still_traps" }
+
+[[projection]]
+name = "original-bitwise-checker"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-bitwise-checker"
+command = ["bun", "../postfix-calls/observe.ts", "krs"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-bitwise-checker", required = false }]
+
+[[implementation]]
+name = "native-frozen-main-bitwise-checker"
+command = ["bun", "../postfix-calls/observe.ts", "native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "original-bitwise-checker", required = false }]
+
+[[check]]
+name = "original-bitwise-checker-agreement"
+projection = "original-bitwise-checker"
+subjects = ["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]
+required = true

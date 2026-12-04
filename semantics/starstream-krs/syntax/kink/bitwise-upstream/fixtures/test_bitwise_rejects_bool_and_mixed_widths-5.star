@@ -1,0 +1,1 @@
+script fn bad(a: u8, b: u16) -> u8 { a >> b }

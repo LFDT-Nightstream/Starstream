@@ -1,0 +1,20 @@
+[[pattern]]
+id = "literal-fallback-at-end-of-body"
+programs = ["literal-terminal", "literal-empty-terminal"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let 1 = VALUE:SourceExpr else FALLBACK:BracedBlock; } </ast>
+'''
+
+[[pattern]]
+id = "explicit-empty-fallback-retains-following-body"
+programs = ["typed-literal-empty-continuing"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) -> TYPE:TypeAnnotation { let 1 : i64 = VALUE:SourceExpr else { }; NEXT:Body } </ast>
+'''
+
+[[pattern]]
+id = "explicit-empty-fallback-after-named-pattern"
+programs = ["variant-empty-terminal"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let PATTERN:DestructuringPattern = VALUE:SourceExpr else { }; } </ast>
+'''

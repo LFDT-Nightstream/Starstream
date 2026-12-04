@@ -1,0 +1,47 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+quint = "0.32.0"
+
+[observer]
+quint_source = "starstream-interleaving-spec/src/quint.rs"
+quint_source_blob = "6fce6f748033b50fc59d91e268ff307741068670"
+quint_spec_tree = "35e29bb0734da8ab28211eb5248f23a694f04b2c"
+token_binding_source = "semantics/starstream-krs/integration/kink/handoffs/native-ledger-oracle/src/token_bindings.rs"
+token_binding_source_blob = "76ce946ddb669cd8260a69d1993222320b28128e"
+native_cargo_lock_blob = "679aeaf7dd9aeb3577bba8df9c1f0a104406c47a"
+native_executable_sha256 = "0dad61924b9752c84617a4e838d711a834bc5ba0b6e71d52c9200e1e2d945a04"
+
+[comparison]
+flow_sha256 = "3402a59000eb6b0be483f84b69b269c76df4b9f9fbae2bc4e5e42cb85dc9b9c8"
+transport_definition_blob = "d32400eb1a380552d3af5d84496f3c803cdc353a"
+historical_lock_sha256 = "419b923d303af05fff3421d6d3cfc1d94b48ece9766cd74def93a39c478d6ad3"
+check = "token-resource-bindings"
+snapshot_projection = "native-token-bindings"
+peer_checks = 2
+native_snapshots = 2
+lock_status = "unchanged"
+
+[[fixture]]
+path = "examples/pay_to_public_key.star"
+sha256 = "bf29d50d94d7a39ac41577ff756110ea330f5dad728cd30b85ec3d0ee7ef0f62"
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/token_attach.star"
+sha256 = "7f7c2675fb39d4a710badadda571ad996a57f4020cceccd568509ed5d307ee5e"
+
+[[fixture]]
+path = "semantics/starstream-krs/integration/kink/signer-token-statement/confirm-payment.star"
+sha256 = "ee0b2e2f02e0aa01dc8a5ee27d536b1678b4de2461aa9d89883500f9bd5c28d4"
+
+[[program]]
+id = "proving/loaded-token-entry-bindings"
+step_state_api = "transaction_step_states"
+native_aliases = [1,2]
+krs_aliases = [1,2]
+
+[[program]]
+id = "proving/detached-token-attachment-bindings"
+step_state_api = "execution_step_states"
+native_aliases = [1,3,1]
+krs_aliases = [1,2,1]

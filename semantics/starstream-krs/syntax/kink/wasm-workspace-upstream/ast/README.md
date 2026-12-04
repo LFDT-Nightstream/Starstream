@@ -5,7 +5,7 @@ The cases reuse the exact source files at Starstream revision `87d5d7ad9a1d3a939
 The observers are the `starstream-syntax:parse` facet and the existing native `--parse` adapter.
 The [workspace loader comparison](../direct/README.md) covers import resolution and module ownership separately.
 
-The native diagnostic labels are open at the canonical KRS checker boundary.
+The [checker source-origin comparisons](../../../../typecheck/kink/source-origins/source-comparison/README.md) independently check the original labels.
 The ranges below use half-open UTF-8 byte offsets relative to each source file.
 
 | Original assertion | Module | Range | Source slice |
@@ -16,7 +16,7 @@ The ranges below use half-open UTF-8 byte offsets relative to each source file.
 
 These expectations come from the [original multifile snapshot](../../../../../../starstream-to-wasm/tests/snapshots/multifile@cross_file_argument_label.snap) and [helper regression](../../../../../../starstream-to-wasm/tests/multifile.rs#L115).
 The AST projection omits locations.
-The [typed source origins request](../../../../docs/krs-typed-source-origins.md) tracks the transport and checker work required for label parity.
+The [typed source origins notes](../../../../docs/krs-typed-source-origins.md) describe the location transport and remaining source occurrence work.
 
 From `semantics/starstream-krs`, replay with the existing native oracle and configured KRS executable.
 

@@ -1,0 +1,29 @@
+[[mutation]]
+id = "plain-let-skips-residual-coverage"
+misunderstanding = "An enum binding is irrefutable as soon as field type checking finishes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--binding_must_cover_enum_domain"
+find = 'finishRecordCoverage ( recordRowUseful ( ListItem(# recordCoverageRow ( ListItem(enumRecordPattern ( Index:Int , Fields:List , Variants:List )) )) , ListItem(# recordCoverageAny) , ListItem(Subject:TypeRef) ) , #token("\"refutable-let-pattern\"","String")::String , Solution:Solution )'
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "ascription-erases-enum-member-origins"
+misunderstanding = "Only the runtime layout of an explicitly ascribed enum is needed for a structured binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--annotated_enum_pattern"
+find = "Pattern:DestructuringPattern , Reference:TypeRef , tupleBindingContext"
+replace = "Pattern:DestructuringPattern , # fixed ( variantLayout ( Reference:TypeRef ) ) , tupleBindingContext"
+
+[[mutation]]
+id = "constructor-erases-enum-member-origins"
+misunderstanding = "A qualified tuple constructor publishes only the runtime layout of its enum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--qualified_tuple_variant"
+find = ", Ty:TypeRef , Expected:TypeRef ,"
+replace = ", # fixed ( variantLayout ( Ty:TypeRef ) ) , Expected:TypeRef ,"

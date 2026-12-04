@@ -1,0 +1,16 @@
+[[pattern]]
+id = "ordered-nested-option-binds-and-falls-through"
+programs = ["generated/option-ordered-fallback-guest.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(41)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(170)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(57)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(-19)))
+</applicationEvents>
+'''

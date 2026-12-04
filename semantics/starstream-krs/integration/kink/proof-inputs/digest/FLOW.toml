@@ -1,0 +1,26 @@
+# Exported from Starstream 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a.
+# Source bytes carry native circuit inputs for the pinned harness.
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+[corpus]
+root = "../../../../../.."
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/retained-utxo-0"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/retained-utxo-0.json" }, entry_path = "retained-utxo-0.json", test_suite = "starstream-interleaving-prover/transaction_conformance", test_name = "transaction_digest_rejects_wrong_instance_roots" }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/retained-coord-1"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/retained-coord-1.json" }, entry_path = "retained-coord-1.json", test_suite = "starstream-interleaving-prover/transaction_conformance", test_name = "transaction_digest_rejects_wrong_instance_roots" }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-utxo-0"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/consumed-utxo-0.json" }, entry_path = "consumed-utxo-0.json", test_suite = "starstream-interleaving-prover/transaction_conformance", test_name = "transaction_digest_rejects_wrong_instance_roots" }
+
+[[program]]
+id = "proving/transaction_digest_rejects_wrong_instance_roots/consumed-coord-1"
+text = "run-test"
+inputs = { source = { "$file" = "semantics/starstream-krs/integration/kink/proof-inputs/digest/consumed-coord-1.json" }, entry_path = "consumed-coord-1.json", test_suite = "starstream-interleaving-prover/transaction_conformance", test_name = "transaction_digest_rejects_wrong_instance_roots" }

@@ -1,0 +1,34 @@
+schema = 1
+definition = "starstream-syntax:parse"
+starstream = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+emitted_k_sha256 = "8e9e41bc0f91fdee3b05ddfec60692e0e520ddd1e4897ae26083b94e234acba4"
+lock_sha256 = "a59391cb6faf726c5b1c724d0f107d4db45c497c849255986c30780b0c67b7ee"
+
+[before]
+programs = 25
+acceptance_equal = 14
+native_admitted_without_krs_end = 11
+
+[locked]
+acceptance_equal = 25
+acceptance_required = 25
+ast_equal = 16
+ast_required = 16
+malformed_equal = 9
+pattern_obligations_hit = 2
+pattern_obligations = 2
+mutations_killed = 2
+mutations = 2
+
+[[mutation]]
+id = "constructor-takes-script-modifier"
+locked_witness = "original-utxo-with-public-methods"
+focused_witness = "original-utxo-with-public-methods"
+malformed_case = "invalid-main-script"
+malformed_mutant_status = "reparsed; execution unknown: unsupported-claims"
+
+[[mutation]]
+id = "empty-function-body-needs-semicolon"
+locked_witness = "original-token-mint-and-burn"
+focused_witness = "empty-constructor"

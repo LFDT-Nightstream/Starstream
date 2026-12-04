@@ -1,15 +1,15 @@
 import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { checkedFacts, leadingDiagnostic, normalize, canonicalJSON } from "./signatures";
-import { ledgerRuntimeBindings } from "../../../../../starstream-ledger-krs/wit-bindings";
+import { checkedFacts, leadingDiagnostic, normalize, canonicalJSON, hasCheckerWarnings } from "./signatures";
+import { fixtureCatalog } from "./fixture-catalog";
 
 type Request = { protocol: string; inputs: {
   entry_path: string; source: { $hex: string }; needs_sha256lib: boolean;
 } };
 type NativeResult =
-  | { outcome: "accepted"; facts: Parameters<typeof normalize>[0] }
-  | { outcome: "rejected"; codes: string[] }
+  | { outcome: "accepted"; facts: Parameters<typeof normalize>[0]; warningsPresent: boolean }
+  | { outcome: "rejected"; codes: string[]; warningsPresent: boolean }
   | { outcome: "unavailable"; reason: string };
 const root = resolve(import.meta.dir, "../../../..");
 const repository = resolve(root, "../..");
@@ -17,33 +17,19 @@ const dependencies = "target/wasm32-unknown-unknown/release/sha256lib.wasm";
 const sourceModel = Bun.env.STARSTREAM_SOURCE_MODEL ?? root;
 const checkerModel = Bun.env.STARSTREAM_CHECKER_MODEL ?? root;
 
-async function catalog(entry: string) {
-  if (entry === "blockheight.star") {
-    return Bun.file(join(root, "../cardano-ledger-krs/starstream-wit-bindings.json")).json();
-  }
-  if (entry === "import_public_key.star") {
-    return { $map: Object.entries(ledgerRuntimeBindings()).map(([name, signature]) => [
-      name, "Type" in signature ? {
-        $ctor: { "starstream_typed_ast::host::Signature::Type": [
-          signature.Type.interface, signature.Type.name, signature.Type.ty,
-        ] },
-      } : signature,
-    ]) };
-  }
-  return undefined;
-}
-
 async function native(entry: string) {
   const oracle = Bun.env.STARSTREAM_CHECKED_SIGNATURES_ORACLE ?? join(import.meta.dir, ".native-oracle");
   const child = Bun.spawnSync([oracle, entry]);
   if (child.exitCode !== 0) throw Error(child.stderr.toString().trim());
   const { observation } = JSON.parse(child.stdout.toString()) as { observation: NativeResult };
   if (observation.outcome === "unavailable") throw Error(observation.reason);
+  const { warningsPresent } = observation;
+  if (typeof warningsPresent !== "boolean") throw Error("Native checker observation is missing warning presence");
   if (observation.outcome === "rejected") {
     if (!observation.codes.length) throw Error("Native checker rejection has no diagnostic");
-    return { outcome: "rejected", leadingDiagnostic: observation.codes[0] };
+    return { outcome: "rejected", leadingDiagnostic: observation.codes[0], warningsPresent };
   }
-  return { outcome: "admitted", ...normalize(observation.facts) };
+  return { outcome: "admitted", ...normalize(observation.facts), warningsPresent };
 }
 
 async function krs(entry: string, directory: string, name: string) {
@@ -51,11 +37,12 @@ async function krs(entry: string, directory: string, name: string) {
     await import(join(sourceModel, "syntax/module-graph.ts"));
   const { checkGraph }: typeof import("../../../run") =
     await import(join(checkerModel, "typecheck/run.ts"));
-  const end = checkGraph(loadModuleGraph(entry, directory), await catalog(name)) as Parameters<typeof checkedFacts>[0];
+  const end = checkGraph(loadModuleGraph(entry, directory), await fixtureCatalog(name)) as Parameters<typeof checkedFacts>[0];
+  const warningsPresent = hasCheckerWarnings(end.cells.warnings);
   if (end.class === "refused") {
-    return { outcome: "rejected", leadingDiagnostic: leadingDiagnostic(end) };
+    return { outcome: "rejected", leadingDiagnostic: leadingDiagnostic(end), warningsPresent };
   }
-  return { outcome: "admitted", ...normalize(checkedFacts(end)) };
+  return { outcome: "admitted", ...normalize(checkedFacts(end)), warningsPresent };
 }
 
 async function observe(request: Request, side: string) {

@@ -1,0 +1,233 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "bare-annotated-option"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-annotated-option.star" }, entry_path = "bare-annotated-option.star" }
+
+[[program]]
+id = "bare-annotated-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-annotated-payload.star" }, entry_path = "bare-annotated-payload.star" }
+
+[[program]]
+id = "bare-annotation-before-disclosure"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-annotation-before-disclosure.star" }, entry_path = "bare-annotation-before-disclosure.star" }
+
+[[program]]
+id = "bare-disclosure-before-fallthrough"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-disclosure-before-fallthrough.star" }, entry_path = "bare-disclosure-before-fallthrough.star" }
+
+[[program]]
+id = "bare-fallthrough-before-pattern"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-fallthrough-before-pattern.star" }, entry_path = "bare-fallthrough-before-pattern.star" }
+
+[[program]]
+id = "bare-modified-option"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-modified-option.star" }, entry_path = "bare-modified-option.star" }
+
+[[program]]
+id = "bare-private-annotated-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-annotated-continuing.star" }, entry_path = "bare-private-annotated-continuing.star" }
+
+[[program]]
+id = "bare-private-annotated-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-annotated-terminal.star" }, entry_path = "bare-private-annotated-terminal.star" }
+
+[[program]]
+id = "bare-private-inferred-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-inferred-continuing.star" }, entry_path = "bare-private-inferred-continuing.star" }
+
+[[program]]
+id = "bare-private-inferred-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-inferred-terminal.star" }, entry_path = "bare-private-inferred-terminal.star" }
+
+[[program]]
+id = "bare-private-mutable-annotated-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-mutable-annotated-continuing.star" }, entry_path = "bare-private-mutable-annotated-continuing.star" }
+
+[[program]]
+id = "bare-private-mutable-annotated-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-mutable-annotated-terminal.star" }, entry_path = "bare-private-mutable-annotated-terminal.star" }
+
+[[program]]
+id = "bare-private-mutable-inferred-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-mutable-inferred-continuing.star" }, entry_path = "bare-private-mutable-inferred-continuing.star" }
+
+[[program]]
+id = "bare-private-mutable-inferred-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-private-mutable-inferred-terminal.star" }, entry_path = "bare-private-mutable-inferred-terminal.star" }
+
+[[program]]
+id = "bare-public-annotated-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-annotated-continuing.star" }, entry_path = "bare-public-annotated-continuing.star" }
+
+[[program]]
+id = "bare-public-annotated-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-annotated-terminal.star" }, entry_path = "bare-public-annotated-terminal.star" }
+
+[[program]]
+id = "bare-public-inferred-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-inferred-continuing.star" }, entry_path = "bare-public-inferred-continuing.star" }
+
+[[program]]
+id = "bare-public-inferred-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-inferred-terminal.star" }, entry_path = "bare-public-inferred-terminal.star" }
+
+[[program]]
+id = "bare-public-mutable-annotated-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-mutable-annotated-continuing.star" }, entry_path = "bare-public-mutable-annotated-continuing.star" }
+
+[[program]]
+id = "bare-public-mutable-annotated-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-mutable-annotated-terminal.star" }, entry_path = "bare-public-mutable-annotated-terminal.star" }
+
+[[program]]
+id = "bare-public-mutable-inferred-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-mutable-inferred-continuing.star" }, entry_path = "bare-public-mutable-inferred-continuing.star" }
+
+[[program]]
+id = "bare-public-mutable-inferred-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-mutable-inferred-terminal.star" }, entry_path = "bare-public-mutable-inferred-terminal.star" }
+
+[[program]]
+id = "bare-public-private-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/bare-public-private-subject.star" }, entry_path = "bare-public-private-subject.star" }
+
+[[program]]
+id = "modified-anonymous-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-anonymous-tuple.star" }, entry_path = "modified-anonymous-tuple.star" }
+
+[[program]]
+id = "modified-empty-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-empty-record.star" }, entry_path = "modified-empty-record.star" }
+
+[[program]]
+id = "modified-irrefutable-record-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-irrefutable-record-variant.star" }, entry_path = "modified-irrefutable-record-variant.star" }
+
+[[program]]
+id = "modified-irrefutable-tuple-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-irrefutable-tuple-variant.star" }, entry_path = "modified-irrefutable-tuple-variant.star" }
+
+[[program]]
+id = "modified-record-with-trailing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-record-with-trailing-field.star" }, entry_path = "modified-record-with-trailing-field.star" }
+
+[[program]]
+id = "modified-refutable-record-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-refutable-record-variant.star" }, entry_path = "modified-refutable-record-variant.star" }
+
+[[program]]
+id = "modified-refutable-tuple-variant"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/modified-refutable-tuple-variant.star" }, entry_path = "modified-refutable-tuple-variant.star" }
+
+[[program]]
+id = "neighbor-annotated-variant-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/neighbor-annotated-variant-record.star" }, entry_path = "neighbor-annotated-variant-record.star" }
+
+[[program]]
+id = "neighbor-private-mutable-annotated-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/neighbor-private-mutable-annotated-continuing.star" }, entry_path = "neighbor-private-mutable-annotated-continuing.star" }
+
+[[program]]
+id = "record-immutable-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-immutable-field.star" }, entry_path = "record-immutable-field.star" }
+
+[[program]]
+id = "record-initializer-before-disclosure"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-initializer-before-disclosure.star" }, entry_path = "record-initializer-before-disclosure.star" }
+
+[[program]]
+id = "record-private-mutable-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-private-mutable-continuing.star" }, entry_path = "record-private-mutable-continuing.star" }
+
+[[program]]
+id = "record-private-mutable-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-private-mutable-terminal.star" }, entry_path = "record-private-mutable-terminal.star" }
+
+[[program]]
+id = "record-public-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-public-continuing.star" }, entry_path = "record-public-continuing.star" }
+
+[[program]]
+id = "record-public-field-visibility"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-public-field-visibility.star" }, entry_path = "record-public-field-visibility.star" }
+
+[[program]]
+id = "record-public-mutable-continuing"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-public-mutable-continuing.star" }, entry_path = "record-public-mutable-continuing.star" }
+
+[[program]]
+id = "record-public-mutable-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-public-mutable-terminal.star" }, entry_path = "record-public-mutable-terminal.star" }
+
+[[program]]
+id = "record-public-terminal"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/record-public-terminal.star" }, entry_path = "record-public-terminal.star" }
+
+[[projection]]
+name = "ordered-binding-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-qualified-variant-record-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-binding-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-qualified-variant-record-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-binding-diagnostics", required = false }]
+
+[[check]]
+name = "ordered-binding-diagnostics-agree"
+projection = "ordered-binding-diagnostics"
+subjects = ["krs-qualified-variant-record-checker", "pinned-native-qualified-variant-record-checker"]

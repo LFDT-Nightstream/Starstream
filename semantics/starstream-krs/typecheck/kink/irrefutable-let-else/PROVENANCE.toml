@@ -1,0 +1,22 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+check = "irrefutable-let-else-diagnostics"
+peer_checks = 14
+observer_failures = 0
+lock_status = "unchanged"
+lock_sha256 = "cf166d10a55fd542e8bd7bd4f7f8a03c4f79c627e744107b8703f801b8abfb47"
+report_sha256 = "c903cb994570a46d2b317c6d528fa401e5f05fa8de77a3cea238bcfc7326508b"
+joined_report_sha256 = "0ad16b0ce33408d85816ac166641732d328d5f53cfe007368c3fcd9023d29bcb"
+
+[[checked_definition_match]]
+with_fallback = "record-fallback"
+plain_binding = "annotated-record-plain"
+
+[[checked_definition_match]]
+with_fallback = "tuple-fallback"
+plain_binding = "tuple-plain"

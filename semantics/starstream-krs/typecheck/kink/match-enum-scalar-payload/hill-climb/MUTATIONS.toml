@@ -1,0 +1,29 @@
+[[mutation]]
+id = "omit-direct-boolean-field-discriminant"
+misunderstanding = "A direct Boolean field pattern only tests the outer enum tag."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--test_boolean_field"
+find = "productDiscriminants ( # testProductBoolean ( # localPlace ( Slot:Int ) , Ty:TypeRef , Value:Bool , # noProductTests ) , # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) ) "
+replace = ""
+
+[[mutation]]
+id = "omit-direct-integer-field-discriminant"
+misunderstanding = "A direct integer field pattern only tests the outer enum tag."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--test_integer_field"
+find = "productDiscriminants ( # testProductInteger ( # localPlace ( Slot:Int ) , Ty:TypeRef , Literal:Plan , # noProductTests ) , # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) ) "
+replace = ""
+
+[[mutation]]
+id = "disallow-fixed-enum-scalar-match-field"
+misunderstanding = "Fixed enum match payloads cannot use direct scalar patterns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--fixed_enum_match_payload"
+find = "=> true"
+replace = "=> false"

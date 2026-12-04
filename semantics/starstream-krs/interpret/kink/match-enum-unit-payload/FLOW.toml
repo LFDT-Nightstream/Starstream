@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "unit-payload"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/unit-payload.star" }, entry_path = "unit-payload.star", test_name = "Observe" }
+
+[[projection]]
+name = "ordered-match-enum-unit-payload-events"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-match-enum-unit-payload-guest"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-unit-payload-events", required = false }]
+
+[[implementation]]
+name = "pinned-native-match-enum-unit-payload-guest"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "ordered-match-enum-unit-payload-events", required = false }]
+
+[[check]]
+name = "match-enum-unit-payload-exits-agree"
+projection = "ordered-match-enum-unit-payload-events"
+subjects = ["krs-match-enum-unit-payload-guest", "pinned-native-match-enum-unit-payload-guest"]

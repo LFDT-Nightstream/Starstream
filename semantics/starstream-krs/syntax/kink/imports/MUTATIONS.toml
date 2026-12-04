@@ -24,7 +24,7 @@ misunderstanding = "An import that only declares a path dependency uses empty pa
 expect = "kill"
 
 [[mutation.edit]]
-production = "moduleDeclarationImportDependency"
+production = "moduleDeclarationParsedImportDependency"
 find = '"{" "}"'
 replace = '"(" ")"'
 

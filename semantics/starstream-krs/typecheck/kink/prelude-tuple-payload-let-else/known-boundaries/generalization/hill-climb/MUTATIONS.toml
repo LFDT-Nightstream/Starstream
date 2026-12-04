@@ -1,0 +1,19 @@
+[[mutation]]
+id = "reuse-one-scheme-instance"
+misunderstanding = "Reads and writes can share one scheme instance across use sites."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--schemes--instantiate_at_use_site"
+find = "# instantiateLexicalType ( Quantified:Map , Site:Int )"
+replace = '''# instantiateLexicalType ( Quantified:Map , #token("0","Int")::Int )'''
+
+[[mutation]]
+id = "generalize-integer-representatives"
+misunderstanding = "An integer-constrained representative can be quantified and specialized independently at each use."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--schemes--generalize_solved_type"
+find = "Environment:Set |Set Integers:Set"
+replace = "Environment:Set"

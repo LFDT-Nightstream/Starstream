@@ -1,0 +1,41 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_observer_mode = "module-check"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_observations_sha256 = "fb3109ced6b9d6be681861bbff8e6a9b7e2439283f4ee6e50b85ef0d552f5e1f"
+entry_fixtures = "authored"
+
+[locked_comparison]
+report = "e2dbcf88-a8fb-4db5-9909-4ea8785e7cdc"
+report_sha256 = "673402b620461d6ecb50da8839edf8e3897b1b8f7bc81afabe89c140b8b0a099"
+lock_sha256 = "d26c54ed16633e5e78e7751d6acb052fef056f71741cc5b04ef2f9afcd9c5384"
+required_peers = 4
+
+[[provider]]
+path = "semantics/starstream-krs/typecheck/kink/name-resolution/path-namespace/fixtures/north.star"
+sha256 = "f831d2e696cc9f4e28aeb4f8a0a9adca5969a6dbef19571f6d170b6235cbfc62"
+
+[[provider]]
+path = "semantics/starstream-krs/typecheck/diagnostics-kink/upstream/fixtures/module_does_not_reexport_imports/2/leaf.star"
+sha256 = "b90b7814058d77c899ac954606e1ad35b417c34d43b716df60384ca874d74771"
+
+[[fixture]]
+id = "named-then-namespace"
+source_sha256 = "c1e35d260d5198234fd10922e86e3d17d271bbe419bb1bc2626ca583cf93f385"
+native_diagnostics = []
+
+[[fixture]]
+id = "namespace-then-named"
+source_sha256 = "01bda77dea726ff2e0e737392bbf2755c0e32af8e83222a10bc3d90ddb97bf64"
+native_diagnostics = []
+
+[[fixture]]
+id = "bare-binding-required"
+source_sha256 = "9d1894398d4d21ba4dcc307c2309c59152f5793331aef85e1547e3a314e2ca17"
+native_diagnostics = [{ code = "E0001", kind = "error", module = "main.star" }]
+
+[[fixture]]
+id = "namespace-binding-required"
+source_sha256 = "985e583ffd9e068f3a697fa567c8479ebcf084dd7d64c8b45a2f9c2a4e86531f"
+native_diagnostics = [{ code = "E0017", kind = "error", module = "main.star" }]

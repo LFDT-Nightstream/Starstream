@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 use std::pin::Pin;
 use std::sync::{Arc, LazyLock, Mutex, Weak};
 
+use serde_json::Value;
 use sha2::{Digest as _, Sha256};
 use starstream_compiler::typecheck::TypecheckSuccess;
 use starstream_compiler::{TypecheckFailure, TypecheckOptions, parse_program, typecheck_program};
@@ -16,7 +17,7 @@ use starstream_runtime::{
 use tracing::instrument;
 use wasmtime::component::{Resource, ResourceAny, ResourceTable, Val, types};
 use wasmtime::error::Context as _;
-use wasmtime::{StoreContextMut, bail, ensure, format_err};
+use wasmtime::{StoreContextMut, Trap, bail, ensure, format_err};
 
 pub static ENGINE: LazyLock<wasmtime::Engine> = LazyLock::new(|| {
     let mut engine_config = wasmtime::Config::default();
@@ -93,7 +94,25 @@ pub struct CardanoFixture {
     pub calls: Vec<&'static str>,
 }
 
+pub fn cardano_fixture(inputs: &Value) -> wasmtime::Result<Option<CardanoFixture>> {
+    let Some(entries) = inputs["host_replies"].as_array().filter(|entries| !entries.is_empty()) else {
+        return Ok(None);
+    };
+    let mut fixture = CardanoFixture::default();
+    for (index, entry) in entries.iter().enumerate() {
+        let reply = &entry["Result"];
+        ensure!(reply["id"].as_u64() == Some(index as u64), "fixture response IDs must follow request order");
+        fixture.replies.push_back(reply["value"].as_i64().context("expected an i64 Cardano response")?);
+    }
+    Ok(Some(fixture))
+}
+
 impl CardanoFixture {
+    pub fn append_observations(&mut self, observations: &mut Vec<String>) {
+        observations.extend(self.calls.drain(..)
+            .map(|name| format!("host:starstream:std/cardano:{name}")));
+    }
+
     fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
         self.calls.push(function);
         self.replies
@@ -392,4 +411,63 @@ async fn observe_attachment<'a>(
         .resources
         .record_attachment(attach, token_identity, &context);
     Ok(())
+}
+
+pub fn scalar_result_reading(value: &Val) -> Option<String> {
+    Some(match value {
+        Val::S8(value) => format!("i8:{value}"),
+        Val::S16(value) => format!("i16:{value}"),
+        Val::S32(value) => format!("i32:{value}"),
+        Val::S64(value) => format!("i64:{value}"),
+        Val::U8(value) => format!("u8:{value}"),
+        Val::U16(value) => format!("u16:{value}"),
+        Val::U32(value) => format!("u32:{value}"),
+        Val::U64(value) => format!("u64:{value}"),
+        Val::Bool(value) => format!("bool:{value}"),
+        _ => return None,
+    })
+}
+
+pub fn scalar_argument(value: &Value, ty: types::Type) -> Option<Val> {
+    use types::Type;
+    match ty {
+        Type::Bool => value.as_bool().map(Val::Bool),
+        Type::S8 => value
+            .as_i64()
+            .and_then(|value| i8::try_from(value).ok())
+            .map(Val::S8),
+        Type::S16 => value
+            .as_i64()
+            .and_then(|value| i16::try_from(value).ok())
+            .map(Val::S16),
+        Type::S32 => value
+            .as_i64()
+            .and_then(|value| i32::try_from(value).ok())
+            .map(Val::S32),
+        Type::U8 => value
+            .as_u64()
+            .and_then(|value| u8::try_from(value).ok())
+            .map(Val::U8),
+        Type::U16 => value
+            .as_u64()
+            .and_then(|value| u16::try_from(value).ok())
+            .map(Val::U16),
+        Type::U32 => value
+            .as_u64()
+            .and_then(|value| u32::try_from(value).ok())
+            .map(Val::U32),
+        Type::S64 => value.as_i64().map(Val::S64),
+        Type::U64 => value
+            .as_u64()
+            .or_else(|| value["$int"].as_str()?.parse().ok())
+            .map(Val::U64),
+        _ => None,
+    }
+}
+
+pub fn is_language_trap(error: &wasmtime::Error) -> bool {
+    matches!(
+        error.downcast_ref::<Trap>(),
+        Some(Trap::UnreachableCodeReached | Trap::IntegerOverflow | Trap::IntegerDivisionByZero)
+    )
 }

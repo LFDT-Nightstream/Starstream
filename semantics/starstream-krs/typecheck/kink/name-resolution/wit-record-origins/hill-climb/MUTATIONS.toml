@@ -1,0 +1,9 @@
+[[mutation]]
+id = "erase-the-declared-wit-record-name"
+misunderstanding = "A WIT record layout alone determines whether a written constructor pattern is irrefutable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--host--declared_wit_record"
+find = "declaredRecordBinding ( Name:String , Fields:List )"
+replace = "declaredTypeBinding ( # recordShape ( Fields:List ) )"

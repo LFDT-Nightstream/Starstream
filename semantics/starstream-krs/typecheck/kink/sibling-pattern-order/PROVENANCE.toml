@@ -1,0 +1,17 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+check = "sibling-pattern-order-diagnostics-agree"
+peer_checks = 9
+lock_sha256 = "b0ef71f7232925b6e6029f79f1e773aba1d003fc2f10a9921908ec625a3746f0"
+joined_locked_report_sha256 = "6b3a89601dc266519f74eeb7207be5954ec0a3dcd8faf49f1ec4d3623e3ef1b4"
+
+[mutation]
+id = "later-shape-drops-completed-siblings"
+killer = "generated/literal-before-shape.toml"
+lock_sha256 = "5c42c3f0d33f6f8f25bd21c3fa5a6598fee91966934c3727f542cfe5b28e890b"
+joined_locked_report_sha256 = "882ea503a459f83ffc994fcbd02e2b578ff9ebb8fdecc78bd058daf91c396f79"

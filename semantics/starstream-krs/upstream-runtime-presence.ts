@@ -1,7 +1,7 @@
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { exactInteger } from "./interpret/kink/overflow/matrix-source.ts";
-import { hasComparisonWitness, loadWitnesses, readToml, type ComparisonWitness } from "./kink-evidence.ts";
+import { hasComparisonWitness, loadWitnesses, readToml, type ComparisonWitness, type PeerWitness } from "./kink-evidence.ts";
 import {
   checkProgramInputs, corpusReader, findProgram, missingProgram, references, savedEvidence,
   type CasePresence, type Program, type SavedEvidence, type SavedEvidenceIssue,
@@ -12,7 +12,8 @@ type Test = { name: string; line: number; direct_assertion_lines: number[]; stat
 type AssertionMap = { suite: { path: string; tests: Test[] }[] };
 type Family = { id: string; native_suite: string; selector_count: number; variant_count: number; compatibility_corpus?: string };
 type ExactComparison = Omit<ComparisonWitness, "corpus" | "program"> & { outcome?: "final" | "rejected" };
-type Canonical = ExactComparison & {
+type ExactPeer = Pick<PeerWitness, "check" | "subjects">;
+type Canonical = (ExactComparison | (ExactPeer & { inputs: string[] })) & {
   variant: string; corpus: string; program: string; observation?: string; export?: string;
   arguments?: unknown[]; inputs?: string[];
 };
@@ -172,8 +173,10 @@ export async function auditRuntimePresence(
   const scopedVariants = new Set(map.suite.filter(({ path }) => scopedSources.has(path))
     .flatMap(({ tests }) => tests.flatMap(({ evidence }) => evidence)));
   const replacements = Map.groupBy(settings.canonical, ({ variant }) => variant);
-  const identities = new Set(settings.canonical.map(({ variant, corpus, program, view, implementation }) =>
-    JSON.stringify([variant, corpus, program, view, implementation])));
+  const identities = new Set(settings.canonical.map((entry) =>
+    JSON.stringify([entry.variant, entry.corpus, entry.program,
+      ...("check" in entry ? [entry.check, ...entry.subjects] : [entry.view, entry.implementation])]),
+  ));
   if (identities.size !== settings.canonical.length || [...replacements.keys()].some((id) => !scopedVariants.has(id))) {
     throw new Error("Canonical runtime cases must name mapped assertion variants without duplicate comparisons");
   }
@@ -200,7 +203,7 @@ export async function auditRuntimePresence(
   async function asset(
     kind: Kind, corpus: string, id: string,
     provenance: (program: Program, root: string) => boolean,
-    comparison?: ExactComparison,
+    comparison?: ExactComparison | ExactPeer,
     extraInputs: string[] = [],
     validateGenerated?: (program: Program, document: string) => Promise<boolean>,
     observation?: string,
@@ -227,8 +230,10 @@ export async function auditRuntimePresence(
       return absent("generated source or invocation differs from the mapped assertion");
     }
     const ref = comparison && alias ? { ...comparison, corpus: alias, program: id } : undefined;
-    const evidence = ref ? savedEvidence(id, flow, alias, witnesses, [], [ref], []) : noEvidence;
-    if (ref?.outcome) evidence.agreed &&= hasComparisonWitness(witnesses, ref, ref.outcome);
+    const evidence = !ref ? noEvidence : "check" in ref
+      ? savedEvidence(id, flow, alias, witnesses, [ref], [], [])
+      : savedEvidence(id, flow, alias, witnesses, [], [ref], []);
+    if (ref && "outcome" in ref && ref.outcome) evidence.agreed &&= hasComparisonWitness(witnesses, ref, ref.outcome);
     return { report: { ...identity, ...registration, ...evidence }, program, root: found.root };
   }
 
@@ -265,13 +270,22 @@ export async function auditRuntimePresence(
             row.observations?.includes(current.observation!)))) {
             throw new Error(`Missing exact migration observation ${current.observation} for ${suite.id}::${test.name}`);
           }
-          const candidate = await asset("canonical", current.corpus, current.program, (program) => {
+          const candidate = await asset("canonical", current.corpus, current.program, (program, root) => {
+            if ("check" in current) {
+              const inputs = program.inputs;
+              if (inputs?.test_suite !== suite.id || inputs?.test_name !== test.name) return false;
+              const source = [...references(inputs.source), ...references(inputs.fixture_sources)];
+              return (current.inputs?.length ?? 0) > 0 && isDeepStrictEqual(
+                source.map(file => resolve(root, file)).sort(),
+                current.inputs.map(file => resolve(repository, file)).sort(),
+              );
+            }
             if (!current.export) return true;
             const [action, ...rest] = program.inputs?.ACTIONS as { CallExport?: { name: string; arguments: unknown[] } }[] ?? [];
             return program.provenance?.found_by === `${suite.source}::${test.name}` && action?.CallExport?.name === current.export &&
               isDeepStrictEqual(action.CallExport.arguments, current.arguments ?? []) && !rest.length;
           }, current, current.inputs?.map((file) => join(repository, file)) ?? (sourceFile ? [sourceFile] : []),
-          current.export ? undefined : (program, document) => !!sourceFile && !!compatibility ?
+          "check" in current || current.export ? undefined : (program, document) => !!sourceFile && !!compatibility ?
             sourceCallMatches(program, document, sourceFile, compatibility) : Promise.resolve(false), current.observation);
           assets.push(candidate.report);
         }

@@ -1,0 +1,40 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+
+[pre_join_boundary]
+source_sha256 = "ce075354eab5dc9efd6cae4cc268fc81651f3fc00e0581b7c5587543ec5139d1"
+trace_sha256 = "ad1df8058c33ca8b96875c3a0f573234284d13c25e0edf43b649196c16cb5af7"
+target = "unsupported_projected_tuple_test"
+outcome = "The frozen checker admitted the source. The old KRS trace used the unsupported tuple-test fallback and had no declared checker end."
+
+[joined_locked_checker]
+report = "62843c16-8e11-4cac-881b-8fd794324464"
+report_sha256 = "09e35271c0c1e9ca3a9628cb5a5879bc8597ecb78d0f9261f64876e3830e30f3"
+lock_sha256 = "1b014b82c19680fdd1499956d7d925202263ed4edc398d95ccb2535178b6f408"
+held_required_peers = 5
+
+[joined_locked_guest]
+report = "e2f2292a-7d35-496e-bb8a-e661a7859bec"
+report_sha256 = "145f560d32f2fae4c8b49f6197b15c2f39d213263f9048f0258ed8f77907876f"
+lock_sha256 = "8992168bb933e64676942e9297e2f92ff2b410f0ed7324aec693908f4602341c"
+held_required_peers = 1
+guest_events = [41, -1, -1]
+
+[joined_locked_patterns]
+report = "e39d536b-d4de-49c5-aad8-ab441d98f4b9"
+report_sha256 = "8103088ab6798009ca638704fde2df7ffdd6ee5de621c59349a6741881a8c9af"
+required_positive_rows = 4
+required_negative_rows = 4
+
+[selected_mutation_witness]
+report = "a9d9ae0f-584d-4e36-89a5-c7f8fee8fcaf"
+report_sha256 = "3a65f3a56ee9ffd4850684e4320b50a44a0b89a9638ba6eb4434d4f6cc3c1430"
+program = "incomplete"
+killed = 1
+
+[joined_locked_mutations]
+report = "31ba9ff1-02cb-4d29-9713-280c8ce19cbe"
+report_sha256 = "d4f9de335a6cd9c5ffbc332012f3abdedeabbaf8a6a337b8df824fc08b2a713a"
+killed = 1
+survived = 0

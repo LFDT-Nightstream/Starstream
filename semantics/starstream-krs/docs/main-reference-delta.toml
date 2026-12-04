@@ -1,0 +1,1278 @@
+# Source assertion census at the frozen completion target. Earlier comparison evidence retains its original pin.
+schema = 1
+previous = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+target = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+reuse_policy = [ "Confirm relevant transitive native dependencies and source at the observation boundary before carrying historical evidence. Compiler formatting and parser/typecheck code, interpreter eval, codegen/intrinsics, runtime ownership and Quint verification are changed.", "Original proof selectors and payload files carry source identity only. Existing release evidence rules still apply and a changed transitive runtime/codegen path needs a target receipt.", "Merged Wasm KRS work and its directory move belong to the separate Wasm proposal suites. Native Starstream observers may use compiled Wasm as the oracle; exact Starstream execution cases can use the KRS interpreter instead of changing the emitter." ]
+no_native_semantic_delta_by_source = [ "starstream-proving-runtime", "starstream-interleaving-prover", "starstream-interleaving-spec/spec", "starstream-ledger/tests", "starstream-compiler/src/typecheck/tests.rs", "starstream-to-wasm/tests/{inputs,multifile,snapshots}" ]
+
+[[inputs]]
+id = "test_bitwise_precedence_and_comparison"
+sha256 = "7222822fbf1b86197253a96e96b094448d0f65cb69a73ef88f4f2979035f36f9"
+sourceLine = 85
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_i64_shifts_checked_and_wrapping"
+sha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+sourceLine = 104
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_u64_logical_right_shift_and_bounds"
+sha256 = "2c2267b18dbe46758f1b9012bff312503a8e2462526923aa2f964616a12980a5"
+sourceLine = 129
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping"
+sha256 = "5a544bb98a9a8678cb4b0dd519265cf92f940293506c35757023939d2bbc13e2"
+sourceLine = 160
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-1"
+sha256 = "33ce2ec4bc05194d4275ae646afb84b97dcfe37c2a066361eee69427fbd25415"
+sourceLine = 210
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-2"
+sha256 = "0c8d588e3fb87b0dd267ddfd06446ce872d2b503f51fe93113eb6f78113a45a6"
+sourceLine = 211
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-3"
+sha256 = "29b0a73047605c40f1b034ffea63cbf428f865c7191d7b16d2a28d827f2d3dd6"
+sourceLine = 212
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-4"
+sha256 = "a6b65b3feea9efc0fc96f3e5a41867bb6b06a59464f10c87bb1c1e96163b9d83"
+sourceLine = 213
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_bitwise_rejects_bool_and_mixed_widths-5"
+sha256 = "3f879fc2d2b1758f3ebce917fec5f3b78e93a82b2c1d54f0c0e0af33faf16aa3"
+sourceLine = 214
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_nested_generic_still_parses_alongside_shr"
+sha256 = "13deb11f6bb0e8cde92a1c213ae762e6b1c657623af44e3a92c1eb09910b216a"
+sourceLine = 231
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[inputs]]
+id = "test_discarded_checked_shift_still_traps"
+sha256 = "d566ae33b2cca6d17e9a6eb99ba2ebc3d6401580fb5e605615d7970a7d9a0635"
+sourceLine = 250
+nativePath = "starstream-to-wasm/tests/bitwise.rs"
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_bitwise_precedence_and_comparison"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 84
+batches = [ "bitwise-syntax", "bitwise-guest" ]
+
+[[selectors.observations]]
+id = "test_bitwise_precedence_and_comparison/1"
+nativeLine = 96
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "12"
+assertion = "assert_eq!(eval_i64(&wasm, \"prec\", &[4, 72, 127]).unwrap(), 12);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_bitwise_precedence_and_comparison/1.toml"
+priorRelatedCase = "bitwise/precedence"
+input = "test_bitwise_precedence_and_comparison"
+carrier = "i64"
+export = "prec"
+overflow = "checked"
+argumentExpressions = [ "4", "72", "127" ]
+
+[[selectors.observations]]
+id = "test_bitwise_precedence_and_comparison/2"
+nativeLine = 98
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "true"
+assertion = "assert!(eval_i64_to_bool(&wasm, \"mask-eq\", &[0b1010, 0b0101]).unwrap());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_bitwise_precedence_and_comparison/2.toml"
+input = "test_bitwise_precedence_and_comparison"
+carrier = "i64_to_bool"
+export = "mask-eq"
+overflow = "checked"
+argumentExpressions = [ "0b1010", "0b0101" ]
+
+[[selectors.observations]]
+id = "test_bitwise_precedence_and_comparison/3"
+nativeLine = 99
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "false"
+assertion = "assert!(!eval_i64_to_bool(&wasm, \"mask-eq\", &[0b1010, 0b0010]).unwrap());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_bitwise_precedence_and_comparison/3.toml"
+input = "test_bitwise_precedence_and_comparison"
+carrier = "i64_to_bool"
+export = "mask-eq"
+overflow = "checked"
+argumentExpressions = [ "0b1010", "0b0010" ]
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_i64_shifts_checked_and_wrapping"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 103
+batches = [ "bitwise-guest" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/1"
+nativeLine = 109
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "48"
+assertion = "assert_eq!(eval_i64(&checked, \"shl\", &[3, 4]).unwrap(), 48);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/1.toml"
+priorRelatedCase = "bitwise/shl-normal"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "3", "4" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/2"
+nativeLine = 110
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "i64::MIN"
+assertion = "assert_eq!(eval_i64(&checked, \"shl\", &[1, 63]).unwrap(), i64::MIN);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/2.toml"
+priorRelatedCase = "bitwise/shl-sign-bit"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "1", "63" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/3"
+nativeLine = 111
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shl\", &[1, 64]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/3.toml"
+priorRelatedCase = "bitwise/shl-oob-high"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/4"
+nativeLine = 112
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shl\", &[1, -1]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/4.toml"
+priorRelatedCase = "bitwise/shl-oob-neg"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "1", "-1" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/5"
+nativeLine = 114
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "4"
+assertion = "assert_eq!(eval_i64(&checked, \"shr\", &[16, 2]).unwrap(), 4);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/5.toml"
+priorRelatedCase = "bitwise/shr-positive"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "16", "2" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/6"
+nativeLine = 115
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-4"
+assertion = "assert_eq!(eval_i64(&checked, \"shr\", &[-8, 1]).unwrap(), -4);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/6.toml"
+priorRelatedCase = "bitwise/shr-arithmetic-neg"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "-8", "1" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/7"
+nativeLine = 116
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i64(&checked, \"shr\", &[i64::MIN, 63]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/7.toml"
+priorRelatedCase = "bitwise/shr-min-63"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "i64::MIN", "63" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/8"
+nativeLine = 117
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shr\", &[1, 64]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/8.toml"
+priorRelatedCase = "bitwise/shr-oob-high"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/9"
+nativeLine = 118
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shr\", &[-8, -1]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/9.toml"
+priorRelatedCase = "bitwise/shr-oob-neg"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "-8", "-1" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/10"
+nativeLine = 121
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i64(&wrapping, \"shl\", &[1, 64]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/10.toml"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "wrapping"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/11"
+nativeLine = 122
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "i64::MIN"
+assertion = "assert_eq!(eval_i64(&wrapping, \"shl\", &[1, -1]).unwrap(), i64::MIN);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/11.toml"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shl"
+overflow = "wrapping"
+argumentExpressions = [ "1", "-1" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/12"
+nativeLine = 123
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "4"
+assertion = "assert_eq!(eval_i64(&wrapping, \"shr\", &[16, 66]).unwrap(), 4);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/12.toml"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "wrapping"
+argumentExpressions = [ "16", "66" ]
+
+[[selectors.observations]]
+id = "test_i64_shifts_checked_and_wrapping/13"
+nativeLine = 124
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i64(&wrapping, \"shr\", &[-8, -1]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_i64_shifts_checked_and_wrapping/13.toml"
+input = "test_i64_shifts_checked_and_wrapping"
+carrier = "i64"
+export = "shr"
+overflow = "wrapping"
+argumentExpressions = [ "-8", "-1" ]
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_u64_logical_right_shift_and_bounds"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 128
+batches = [ "bitwise-guest" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/1"
+nativeLine = 135
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1u64 << 63"
+assertion = "assert_eq!(\n        eval_i64(&checked, \"shl\", &[1, 63]).unwrap() as u64,\n        1u64 << 63\n    );"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/1.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "1", "63" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/2"
+nativeLine = 139
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1u64"
+assertion = "assert_eq!(\n        eval_i64(&checked, \"shr\", &[(1u64 << 63) as i64, 63]).unwrap() as u64,\n        1u64\n    );"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/2.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "(1u64 << 63) as i64", "63" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/3"
+nativeLine = 143
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "0b0110"
+assertion = "assert_eq!(\n        eval_i64(&checked, \"ops\", &[0b1100, 0b1010]).unwrap(),\n        0b0110\n    );"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/3.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "ops"
+overflow = "checked"
+argumentExpressions = [ "0b1100", "0b1010" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/4"
+nativeLine = 147
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shl\", &[1, 64]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/4.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shl"
+overflow = "checked"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/5"
+nativeLine = 148
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"shr\", &[1, 64]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/5.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shr"
+overflow = "checked"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/6"
+nativeLine = 151
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i64(&wrapping, \"shl\", &[1, 64]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/6.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shl"
+overflow = "wrapping"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors.observations]]
+id = "test_u64_logical_right_shift_and_bounds/7"
+nativeLine = 152
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1u64"
+assertion = "assert_eq!(\n        eval_i64(&wrapping, \"shr\", &[(1u64 << 63) as i64, 127]).unwrap() as u64,\n        1u64\n    );"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_u64_logical_right_shift_and_bounds/7.toml"
+input = "test_u64_logical_right_shift_and_bounds"
+carrier = "i64"
+export = "shr"
+overflow = "wrapping"
+argumentExpressions = [ "(1u64 << 63) as i64", "127" ]
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_sub32_and_32bit_widths_checked_and_wrapping"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 159
+batches = [ "bitwise-guest" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/1"
+nativeLine = 172
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-128"
+assertion = "assert_eq!(eval_i32(&checked, \"shl-i8\", &[1, 7]).unwrap(), -128);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/1.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i8"
+overflow = "checked"
+argumentExpressions = [ "1", "7" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/2"
+nativeLine = 173
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i32(&checked, \"shr-i8\", &[-128, 7]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/2.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i8"
+overflow = "checked"
+argumentExpressions = [ "-128", "7" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/3"
+nativeLine = 174
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shl-i8\", &[1, 8]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/3.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i8"
+overflow = "checked"
+argumentExpressions = [ "1", "8" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/4"
+nativeLine = 175
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shl-i8\", &[1, -1]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/4.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i8"
+overflow = "checked"
+argumentExpressions = [ "1", "-1" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/5"
+nativeLine = 176
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-i8\", &[-1, 8]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/5.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i8"
+overflow = "checked"
+argumentExpressions = [ "-1", "8" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/6"
+nativeLine = 177
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-i8\", &[-1, -1]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/6.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i8"
+overflow = "checked"
+argumentExpressions = [ "-1", "-1" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/7"
+nativeLine = 179
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "128"
+assertion = "assert_eq!(eval_i32(&checked, \"shl-u8\", &[1, 7]).unwrap(), 128);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/7.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-u8"
+overflow = "checked"
+argumentExpressions = [ "1", "7" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/8"
+nativeLine = 180
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&checked, \"shr-u8\", &[255, 7]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/8.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u8"
+overflow = "checked"
+argumentExpressions = [ "255", "7" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/9"
+nativeLine = 181
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shl-u8\", &[1, 8]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/9.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-u8"
+overflow = "checked"
+argumentExpressions = [ "1", "8" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/10"
+nativeLine = 182
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-u8\", &[255, 8]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/10.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u8"
+overflow = "checked"
+argumentExpressions = [ "255", "8" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/11"
+nativeLine = 184
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-32768"
+assertion = "assert_eq!(eval_i32(&checked, \"shl-i16\", &[1, 15]).unwrap(), -32768);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/11.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i16"
+overflow = "checked"
+argumentExpressions = [ "1", "15" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/12"
+nativeLine = 185
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shl-i16\", &[1, 16]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/12.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i16"
+overflow = "checked"
+argumentExpressions = [ "1", "16" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/13"
+nativeLine = 186
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&checked, \"shr-u16\", &[0x8000, 15]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/13.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u16"
+overflow = "checked"
+argumentExpressions = [ "0x8000", "15" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/14"
+nativeLine = 187
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-u16\", &[0x8000, 16]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/14.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u16"
+overflow = "checked"
+argumentExpressions = [ "0x8000", "16" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/15"
+nativeLine = 189
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i32(&checked, \"shr-i32\", &[i32::MIN, 31]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/15.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i32"
+overflow = "checked"
+argumentExpressions = [ "i32::MIN", "31" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/16"
+nativeLine = 190
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&checked, \"shr-u32\", &[i32::MIN, 31]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/16.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u32"
+overflow = "checked"
+argumentExpressions = [ "i32::MIN", "31" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/17"
+nativeLine = 191
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-i32\", &[1, 32]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/17.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i32"
+overflow = "checked"
+argumentExpressions = [ "1", "32" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/18"
+nativeLine = 192
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i32(&checked, \"shr-u32\", &[1, 32]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/18.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u32"
+overflow = "checked"
+argumentExpressions = [ "1", "32" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/19"
+nativeLine = 194
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i32(&checked, \"bitops-i8\", &[-1, 0x0f]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/19.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "bitops-i8"
+overflow = "checked"
+argumentExpressions = [ "-1", "0x0f" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/20"
+nativeLine = 198
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shl-i8\", &[1, 8]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/20.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i8"
+overflow = "wrapping"
+argumentExpressions = [ "1", "8" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/21"
+nativeLine = 199
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-128"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shl-i8\", &[1, -1]).unwrap(), -128);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/21.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i8"
+overflow = "wrapping"
+argumentExpressions = [ "1", "-1" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/22"
+nativeLine = 200
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "-1"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shr-i8\", &[-128, 15]).unwrap(), -1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/22.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-i8"
+overflow = "wrapping"
+argumentExpressions = [ "-128", "15" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/23"
+nativeLine = 201
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "2"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shl-u8\", &[1, 9]).unwrap(), 2);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/23.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-u8"
+overflow = "wrapping"
+argumentExpressions = [ "1", "9" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/24"
+nativeLine = 202
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shr-u8\", &[255, 15]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/24.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u8"
+overflow = "wrapping"
+argumentExpressions = [ "255", "15" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/25"
+nativeLine = 203
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shl-i16\", &[1, 16]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/25.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shl-i16"
+overflow = "wrapping"
+argumentExpressions = [ "1", "16" ]
+
+[[selectors.observations]]
+id = "test_sub32_and_32bit_widths_checked_and_wrapping/26"
+nativeLine = 204
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "1"
+assertion = "assert_eq!(eval_i32(&wrapping, \"shr-u16\", &[0x8000, 31]).unwrap(), 1);"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_sub32_and_32bit_widths_checked_and_wrapping/26.toml"
+input = "test_sub32_and_32bit_widths_checked_and_wrapping"
+carrier = "i32"
+export = "shr-u16"
+overflow = "wrapping"
+argumentExpressions = [ "0x8000", "31" ]
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_bitwise_rejects_bool_and_mixed_widths"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 208
+batches = [ "bitwise-checker" ]
+
+[[selectors.observations]]
+id = "test_bitwise_rejects_bool_and_mixed_widths/1"
+nativeLine = 219
+observer = "KRS parse and checker versus native parse and checker"
+expected = "parse accepted, typecheck rejected"
+assertion = "assert!(errors.is_empty()); assert!(res.is_err());"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_bitwise_rejects_bool_and_mixed_widths-1"
+input = "test_bitwise_rejects_bool_and_mixed_widths-1"
+
+[[selectors.observations]]
+id = "test_bitwise_rejects_bool_and_mixed_widths/2"
+nativeLine = 219
+observer = "KRS parse and checker versus native parse and checker"
+expected = "parse accepted, typecheck rejected"
+assertion = "assert!(errors.is_empty()); assert!(res.is_err());"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_bitwise_rejects_bool_and_mixed_widths-2"
+input = "test_bitwise_rejects_bool_and_mixed_widths-2"
+
+[[selectors.observations]]
+id = "test_bitwise_rejects_bool_and_mixed_widths/3"
+nativeLine = 219
+observer = "KRS parse and checker versus native parse and checker"
+expected = "parse accepted, typecheck rejected"
+assertion = "assert!(errors.is_empty()); assert!(res.is_err());"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_bitwise_rejects_bool_and_mixed_widths-3"
+input = "test_bitwise_rejects_bool_and_mixed_widths-3"
+
+[[selectors.observations]]
+id = "test_bitwise_rejects_bool_and_mixed_widths/4"
+nativeLine = 219
+observer = "KRS parse and checker versus native parse and checker"
+expected = "parse accepted, typecheck rejected"
+assertion = "assert!(errors.is_empty()); assert!(res.is_err());"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_bitwise_rejects_bool_and_mixed_widths-4"
+input = "test_bitwise_rejects_bool_and_mixed_widths-4"
+
+[[selectors.observations]]
+id = "test_bitwise_rejects_bool_and_mixed_widths/5"
+nativeLine = 219
+observer = "KRS parse and checker versus native parse and checker"
+expected = "parse accepted, typecheck rejected"
+assertion = "assert!(errors.is_empty()); assert!(res.is_err());"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_bitwise_rejects_bool_and_mixed_widths-5"
+input = "test_bitwise_rejects_bool_and_mixed_widths-5"
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_nested_generic_still_parses_alongside_shr"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 230
+batches = [ "bitwise-syntax", "bitwise-checker" ]
+
+[[selectors.observations]]
+id = "test_nested_generic_still_parses_alongside_shr/parse"
+nativeLine = 238
+observer = "Typed KRS parser versus native AST"
+expected = "nested generic plus shift accepted"
+assertion = "assert!(errors.is_empty(), \"Parse errors: {errors:?}\");"
+state = "joined-locked"
+kinkCorpus = "syntax/kink/bitwise-upstream"
+kinkProgram = "test_nested_generic_still_parses_alongside_shr"
+input = "test_nested_generic_still_parses_alongside_shr"
+
+[[selectors.observations]]
+id = "test_nested_generic_still_parses_alongside_shr/check"
+nativeLine = 245
+observer = "KRS checked module graph versus native typechecker"
+expected = "checked admission"
+assertion = "typecheck_program(...).expect(\"Typecheck failed\");"
+state = "joined-locked"
+kinkCorpus = "typecheck/kink/bitwise-upstream"
+kinkProgram = "test_nested_generic_still_parses_alongside_shr"
+input = "test_nested_generic_still_parses_alongside_shr"
+
+[[selectors]]
+suite = "starstream-to-wasm/bitwise"
+name = "test_discarded_checked_shift_still_traps"
+source = "starstream-to-wasm/tests/bitwise.rs"
+sourceLine = 249
+batches = [ "bitwise-guest" ]
+
+[[selectors.observations]]
+id = "test_discarded_checked_shift_still_traps/1"
+nativeLine = 257
+observer = "KRS checked guest versus native Wasmtime Core"
+expected = "integer-trap"
+assertion = "assert!(eval_i64(&checked, \"discard-oob\", &[1, 64]).is_err());"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/overflow/original-bitwise"
+kinkProgram = "generated/cases/test_discarded_checked_shift_still_traps/1.toml"
+input = "test_discarded_checked_shift_still_traps"
+carrier = "i64"
+export = "discard-oob"
+overflow = "checked"
+argumentExpressions = [ "1", "64" ]
+
+[[selectors]]
+suite = "starstream-interpreter/lib"
+name = "eval_bitwise"
+source = "starstream-interpreter/src/lib.rs"
+sourceLine = 363
+batches = [ "bitwise-typed-tree-walker" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/1"
+nativeLine = 385
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I64), BinaryOp::BitAnd, 0b1100, 0b1010),\n        ControlFlow::Continue(Value::Number(0b1000))\n    );"
+expected = "0b1000"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/bit-and-i64.toml"
+carrier = "I64"
+export = "BitAnd"
+argumentExpressions = [ "0b1100", "0b1010" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/2"
+nativeLine = 389
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I64), BinaryOp::BitXor, 0b1100, 0b1010),\n        ControlFlow::Continue(Value::Number(0b0110))\n    );"
+expected = "0b0110"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/bit-xor-i64.toml"
+carrier = "I64"
+export = "BitXor"
+argumentExpressions = [ "0b1100", "0b1010" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/3"
+nativeLine = 393
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I64), BinaryOp::BitOr, 0b1100, 0b1010),\n        ControlFlow::Continue(Value::Number(0b1110))\n    );"
+expected = "0b1110"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/bit-or-i64.toml"
+carrier = "I64"
+export = "BitOr"
+argumentExpressions = [ "0b1100", "0b1010" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/4"
+nativeLine = 397
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I64), BinaryOp::ShiftLeft, 1, 63),\n        ControlFlow::Continue(Value::Number(i64::MIN))\n    );"
+expected = "i64::MIN"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/shift-left-i64-sign.toml"
+carrier = "I64"
+export = "ShiftLeft"
+argumentExpressions = [ "1", "63" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/5"
+nativeLine = 401
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I64), BinaryOp::ShiftRight, -8, 1),\n        ControlFlow::Continue(Value::Number(-4))\n    );"
+expected = "-4"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/shift-right-i64-negative.toml"
+carrier = "I64"
+export = "ShiftRight"
+argumentExpressions = [ "-8", "1" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/6"
+nativeLine = 405
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::U8), BinaryOp::ShiftRight, 0x80, 1),\n        ControlFlow::Continue(Value::Number(0x40))\n    );"
+expected = "0x40"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/shift-right-u8-logical.toml"
+carrier = "U8"
+export = "ShiftRight"
+argumentExpressions = [ "0x80", "1" ]
+
+[[selectors.observations]]
+id = "eval_bitwise/7"
+nativeLine = 409
+observer = "KRS typed guest versus native tree-walking interpreter eval API"
+assertion = "assert_eq!(\n        bin(Type::Int(IntWidth::I8), BinaryOp::ShiftLeft, 1, 7),\n        ControlFlow::Continue(Value::Number(-128))\n    );"
+expected = "-128"
+state = "joined-locked"
+kinkCorpus = "interpret/kink/native-interpreter/bitwise"
+kinkProgram = "cases/shift-left-i8-sign.toml"
+carrier = "I8"
+export = "ShiftLeft"
+argumentExpressions = [ "1", "7" ]
+
+[prior_related_corpus]
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise"
+evidence = "saved reduced-source lock"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/precedence"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/precedence.star"
+sourceSha256 = "633610a9ec5b84199365dd5319fba885962ebf295587c0abd497dd1285658f29"
+exactSourceSha256 = "7222822fbf1b86197253a96e96b094448d0f65cb69a73ef88f4f2979035f36f9"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shl-normal"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star"
+sourceSha256 = "0e894a84b5c10369c44949e532a0d6d891a5f2d74bc91563d9ab84a820680d74"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shl-sign-bit"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star"
+sourceSha256 = "0e894a84b5c10369c44949e532a0d6d891a5f2d74bc91563d9ab84a820680d74"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shl-oob-high"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star"
+sourceSha256 = "0e894a84b5c10369c44949e532a0d6d891a5f2d74bc91563d9ab84a820680d74"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shl-oob-neg"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shl.star"
+sourceSha256 = "0e894a84b5c10369c44949e532a0d6d891a5f2d74bc91563d9ab84a820680d74"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shr-positive"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star"
+sourceSha256 = "ff7b6363dae33385e82bb5d7f20ca321e803f927042eb8bf39c32f5a3ce6f765"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shr-arithmetic-neg"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star"
+sourceSha256 = "ff7b6363dae33385e82bb5d7f20ca321e803f927042eb8bf39c32f5a3ce6f765"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shr-min-63"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star"
+sourceSha256 = "ff7b6363dae33385e82bb5d7f20ca321e803f927042eb8bf39c32f5a3ce6f765"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shr-oob-high"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star"
+sourceSha256 = "ff7b6363dae33385e82bb5d7f20ca321e803f927042eb8bf39c32f5a3ce6f765"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[prior_related_corpus.cases]]
+id = "bitwise/shr-oob-neg"
+path = "semantics/starstream-krs/emit-wasm/kink/typed-bitwise/fixtures/shr.star"
+sourceSha256 = "ff7b6363dae33385e82bb5d7f20ca321e803f927042eb8bf39c32f5a3ce6f765"
+exactSourceSha256 = "a5e12e689c73e12fba17aefb135f9526fa9ce76c9d198a1884dee8634dde6d68"
+
+[[pre_bitwise_cohorts]]
+id = "failed-call-effect-cleanup"
+commit = "f5aff34e776d0a3ac932567cf9b4c41904212e55"
+area = "host call and guest teardown"
+source = "starstream-runtime/src/lib.rs"
+symbol = "call_func"
+selectors = []
+priorEvidenceRevision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+candidates = [ "integration/kink/host-failure", "integration/kink/host-failure/target-pin" ]
+completionTargetReceipt = "../integration/kink/host-failure/completion-target/PROVENANCE.toml"
+next = "The completion replay verifies zero remaining effect frames or scopes, outcomes and application event counts. The native snapshot retains same-Store reuse refusal. Broader guest and ledger re-entry remains in host.reject-and-reenter."
+
+[[pre_bitwise_cohorts]]
+id = "owning-token-dispatch"
+commit = "deb1f8795f82fc3cf58324f17a226cef119268c5"
+area = "token burn, attach and detach export identity"
+source = "starstream-runtime/src/lib.rs"
+selectors = [ "starstream-runtime/token_attach::attach_minted_token", "starstream-runtime/token_attach::move_token", "starstream-runtime/token_mint_burn::call_token_mint", "starstream-runtime/token_mint_burn::load", "starstream-runtime/token_mint_burn::my_mint" ]
+priorEvidenceRevision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+candidates = [ "interpret/kink/token-load-burn", "integration/kink/token-bindings", "integration/kink/token-callbacks", "integration/kink/loaded-token-transfer" ]
+completionTargetPeers = ["integration/kink/token-host-inputs/direct/completion-target", "integration/kink/token-callbacks/completion-target"]
+partialCompletionTargetReceipts = ["../integration/kink/token-host-inputs/direct/completion-target/completion-target.toml", "../integration/kink/token-callbacks/completion-target/completion-target.toml"]
+next = "All five original selectors passed in the native harnesses and have joined locked KINK observations. The distinct-component native burn preflight and call observations are recorded in integration/kink/token-host-inputs/typed-cross-component-burn/PROVENANCE.toml."
+pending_reconciliation = "The two authored components instantiate successfully. Both borrowed-token calls stop at the canonical ABI ownership check before typed burn dispatch. Comparing distinct export spaces requires an owned-token path into the callback. Typed attach and detach still need separate observations."
+
+[[pre_bitwise_cohorts]]
+id = "coordination-signatures"
+commit = "02d6d24debed05514e8ced5ee58a6008cecbafb8"
+area = "ordered coordination parameter and result types"
+source = "starstream-runtime/src/lib.rs"
+selectors = []
+priorEvidenceRevision = "9a13dc8aa368549756f0fbbe559b12cc45ca9f3f"
+candidates = [ "typed-ast/kink/coordination-signatures" ]
+completionTargetReceipt = "../typed-ast/kink/coordination-signatures/completion-target/completion-target.toml"
+next = "The eleven completion-target peers agree on selected script names, ordered parameter and result carriers and handle classification. Four separate exact native controls preserve the boundary between source admission and unsupported compound result lowering."
+
+[[pre_bitwise_cohorts]]
+id = "quint-itf-state-observer"
+commit = "50e5a89bbe815cf0edea350a7658fb93daedd647"
+area = "Quint per-step verifier evidence"
+source = "starstream-interleaving-spec/src/quint.rs"
+selectors = []
+candidates = [ "integration/kink/token-bindings" ]
+completionTargetReceipt = "../integration/kink/token-bindings/completion-target.toml"
+next = "Both existing token binding cases pass a locked replay through the frozen ITF extraction implementation. The unchanged Quint model distinguishes transaction and execution step observations. The historical lock retains the raw aliases and normalized resource agreement."
+
+[[pre_bitwise_cohorts]]
+id = "runtime-and-snapshot-harness-preservation"
+commits = [ "50e5a89b", "faa734ce" ]
+area = "Existing source selectors with harness or runtime dependency changes"
+selectors = [ "starstream-runtime/score::load", "starstream-runtime/score::example", "starstream-runtime/token_mint_burn::my_mint", "starstream-runtime/token_mint_burn::load", "starstream-runtime/token_mint_burn::call_token_mint", "starstream-to-wasm/snapshots::inputs", "starstream-to-wasm/snapshots::multifile" ]
+nativeReceipts = ["native-baseline.toml#completion_target_runtime_token", "native-baseline.toml#completion_target_runtime_score", "native-baseline.toml#completion_target_snapshot_wrappers"]
+completionTargetPeers = ["../integration/kink/score-runtime/completion-target", "../syntax/kink/wasm-upstream/expression-locations/completion-target", "../typed-ast/kink/event-interface/original-inputs-completion-target"]
+partialCompletionTargetReceipts = ["../integration/kink/score-runtime/completion-target/completion-target.toml", "../integration/kink/token-callbacks/completion-target/completion-target.toml", "../syntax/kink/wasm-upstream/block-origins/completion-target.toml", "../syntax/kink/wasm-upstream/pattern-constructor-origins/completion-target.toml", "../syntax/kink/wasm-upstream/named-declaration-origins/completion-target.toml"]
+next = "Both snapshot wrappers and both Score selectors passed at the completion target. The Score peer covers the example output and each active and terminal call. The atomic range peer covers all 40 original single-file sources. The block peer compares 20 exact adjacent-delimiter ranges and one empty fixture. The event interface peer covers 12 signatures across 11 event-bearing single-file originals and one event-free control."
+pending_reconciliation = "Audited partial receipts bind the Score and token-mint/burn semantic peers, exact adjacent-delimiter block spans, and constructor, aggregate and resource identifier ranges across all 40 single-file fixtures. The multifile wrapper has scoped closure. The single-file wrapper still needs exact padded source ranges and a scoped audit of its remaining component assertions."
+
+[[pre_bitwise_cohorts]]
+id = "sdk-genesis-digest-boundary"
+commit = "689e0ffc795e339661a688994f4a6fc762f4b57f"
+area = "SDK argument representation and exact ledger-facing assertion provenance"
+selectors = [ "starstream-js/test/ledger.test.ts::genesis", "starstream-js/test/ledger.test.ts::genesis failure" ]
+completionTargetReceipt = "../integration/kink/sdk-genesis/completion-target.toml"
+next = "Both decoded cases pass fresh locked comparison on the exact original compiler input and contract digest. The peer observes logical guest execution separately from preservation of the opaque native snapshot. sdk-genesis-fixture.toml accounts for all thirteen assertion anchors, including SDK transport, global WIT delivery and schema decoding at the native SDK boundary."
+
+[[bitwise_stage]]
+corpus = "syntax/kink/bitwise-upstream"
+view = "original-bitwise-ast"
+implementation = "native-frozen-main-bitwise-ast"
+
+[[bitwise_stage]]
+corpus = "typecheck/kink/bitwise-upstream"
+check = "original-bitwise-checker-agreement"
+subjects = ["krs-bitwise-checker", "native-frozen-main-bitwise-checker"]
+
+[[bitwise_stage]]
+corpus = "interpret/kink/overflow/original-bitwise"
+view = "original-bitwise-guest"
+implementation = "native-frozen-main-bitwise-core"
+
+[[bitwise_stage]]
+corpus = "interpret/kink/native-interpreter/bitwise"
+view = "native-interpreter-results"
+implementation = "starstream-pinned-bitwise-tree-walker"
+
+[original_parser]
+corpus = "syntax/kink/upstream/completion-target"
+original_corpus = "syntax/kink/upstream"
+acceptance = { view = "acceptance", implementation = "native-frozen-main-parser-acceptance" }
+ast = { view = "ast", implementation = "native-frozen-main-parser-ast" }
+scope = "Joined locked comparison on the original parser registrations and wrapper bytes. Rust debug snapshot text and comment spans have separate assertion evidence."
+
+[original_parser.assertion_audit]
+native_suite = "starstream-compiler/lib"
+native_log_sha256 = "2d7f9fdaf383bcd5ed378c22a6e7637fb18a28a760b6914b815b17f23aed99de"
+debug_snapshot_count = 90
+debug_snapshot_bundle_sha256 = "25dce830bcaa778a669dbbd7d51527da0d9ba8bc7d56adb81c7f6ce06ad85ca3"
+admission_only_success = [
+  "parser::definition::contract::tests::bare_contract",
+  "parser::definition::contract::tests::contract_with_whitespace",
+]
+admission_only_rejection = [
+  "parser::definition::contract::tests::rejects_missing_semicolon",
+  "parser::definition::abi::tests::public_function_modifier_rejected",
+  "parser::definition::function::tests::public_function_modifier_rejected",
+  "parser::definition::token::tests::public_function_modifier_rejected",
+  "parser::definition::utxo::tests::public_modifier_rejected_inside_abi_impl",
+  "parser::definition::utxo::tests::public_modifier_rejected_on_main_function",
+]
+
+[[original_parser.pending_layout]]
+selector = "parser::comment::tests::comment_span_includes_full_text"
+source = "/// This is a doc comment\n"
+native_assertion = "The raw comment parser accepts and its span slice starts with three slashes."
+native_observed_range = [0, 26]
+missing = "The pinned KRS parser exposes no scanner occurrence for the comment."
+
+[[original_parser.pending_layout]]
+selector = "parser::comment::tests::regular_comment_does_not_start_with_triple_slash"
+source = "// Regular comment\n"
+native_assertion = "The raw comment parser accepts and its span slice starts with two slashes and does not start with three."
+native_observed_range = [0, 19]
+missing = "The pinned KRS parser exposes no scanner occurrence for the comment."
+
+[formal_comment_placement]
+corpus = "syntax/kink/formal-lists/comment-placement"
+implementation = "native-starstream-parser"
+receipt = "completion-target.toml"
+
+[original_event_imports]
+corpus = "typed-ast/kink/event-interface/original-inputs-completion-target"
+check = "original-event-import-agrees-with-checked-declaration"
+subjects = ["decoded-pinned-component", "checked-event-interface"]
+programs = [
+  "inputs/effect_outer_handler.star",
+  "inputs/effect_raise.star",
+  "inputs/effect_raise_params.star",
+  "inputs/effect_recursion.star",
+  "inputs/events.star",
+  "inputs/score.star",
+  "inputs/token_attach.star",
+  "inputs/token_mint_burn.star",
+  "inputs/utxo_fn.star",
+  "inputs/utxo_main_fn.star",
+  "inputs/utxo_public.star",
+  "inputs/effect_early_return.star",
+]
+
+[checked_facts]
+corpus = "typecheck/kink/upstream/checked-facts/completion-target"
+check = "completion-target-checked-facts-agreement"
+subjects = ["krs-checked-source-facts", "native-frozen-main-checked-source-facts"]
+historical_static_snapshots_unchanged = 169
+historical_static_selectors_passed = 169
+historical_native_fact_rows_equal = 32
+scope = "Exact checked shapes and types for the five positive bitwise fixtures and three historical integer controls. The checked projection omits checker inference logs. Historical locks retain their prior revision."

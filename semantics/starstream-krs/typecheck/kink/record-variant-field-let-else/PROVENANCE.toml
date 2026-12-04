@@ -1,0 +1,79 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_mode = "module-check"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+native_probe_sha256 = "cda7dbd8c02887a99c82e917d4c5ce28e0c3ee73c066668346405dfb4ad7cd2f"
+direct_native_replay_sha256 = "f306e53757782145c6a1f40929af145fc1a5880592c589db68b748f965e961f2"
+
+[[fixture]]
+id = "record-closed-payload"
+source_sha256 = "dc799cbddb2d91dda5fc6f2672fe3698b1a8e7bdaffaf3be40e628bc468322f0"
+direct_request_sha256 = "3083d4d56382393940eb2a5f710465ddcf1dd214b0ce612aaa6f8851f3b73e97"
+native_diagnostics = []
+
+[[fixture]]
+id = "record-closed-unit"
+source_sha256 = "fb00f3026cdcced9c1de8ddfdcb981d52f5640e5e691bc210ac9737e99b8a848"
+direct_request_sha256 = "a2483814087ca991dfc0eded3c6025c9f368e21bbacde1ec311b997fc1bdf46a"
+native_diagnostics = []
+
+[[fixture]]
+id = "record-closed-payload-without-fallback"
+source_sha256 = "2de3045e9c46909eba5fb017a040a4a0afbc141f5acac1c482b61b2c50951a99"
+direct_request_sha256 = "0965fda302d8981610c6147b503c42969c4f91743d7bb32584f7eaef879581d0"
+native_diagnostics = [{ code = "E0057", kind = "error", module = "record-closed-payload-without-fallback.star" }]
+
+[[fixture]]
+id = "record-nested-variant-arity"
+source_sha256 = "a4dbcde1be61d885f3d663c91af1575694442fddecd2196dce80da1b8c526973"
+direct_request_sha256 = "a0aadd7a1700704c719c9d1192add79f211cc94efa99e651222fbcf384be220a"
+native_diagnostics = [{ code = "E0024", kind = "error", module = "record-nested-variant-arity.star" }]
+
+[[fixture]]
+id = "record-nested-variant-subject"
+source_sha256 = "476107795a2ed8466d6b9c03c9b557b73df130ef47474ef629c1d42b18a28484"
+direct_request_sha256 = "d1fa2ac54817d2a0e9a5e7e9730b87381558ce892ed1740e7c7e1173cafaf0c4"
+native_diagnostics = [{ code = "E0025", kind = "error", module = "record-nested-variant-subject.star" }]
+
+[[fixture]]
+id = "record-tuple-closed-payload"
+source_sha256 = "6c72102b3f9dc615a70cd599a24f93e24df77d5c5f6beee58e50781b146ec086"
+direct_request_sha256 = "49443dbda06d8eac27905c4479e562c1df5680b385faa0ab553fce29fcf25dbc"
+native_diagnostics = []
+
+[[fixture]]
+id = "record-closed-prelude-control"
+source_sha256 = "b31d187929e5d9dd21e3b9441e90d6651312cee34e0a9fd54de4c010662cf7d4"
+direct_request_sha256 = "c1d6286aab42206eb734b44f83eabdaced023b8ec0f7d4c744d0e4c9b84dd8b8"
+native_diagnostics = []
+[syntax_probe]
+phase = "parsed"
+inputs = 7
+definition_k_sha256 = "3730b7a0f34a59d7b40668bdeec2291d3bf63a69d2c9abbf370c652f7d7cf469"
+direct_parser_receipt_sha256 = "905d796ef3d3ba1e582117a6f4bf53b1b6fc618dd122b711137830da1f594cf0"
+
+[[fixture]]
+id = "single-variant"
+source_sha256 = "adbb5cc051063de56a803dc22481dc0f0911b0301b12f01d57c130f54e362520"
+direct_request_sha256 = "1205cffd2f9260e86f9420cffcdcc09fe085c524e971abf796baf2b2d5dd2758"
+native_diagnostics = []
+
+[[fixture]]
+id = "single-variant-with-fallback"
+source_sha256 = "c13d3ed1189a132eb75f4112be9e177c7013bfda1c65b03257fe0f0a3469c4cc"
+direct_request_sha256 = "df5e61a8c2cf69c64badc8c927c1a44a4aba538af1085bfd6d18f11e40d32c5d"
+native_diagnostics = []
+
+[[fixture]]
+id = "record-nested-enum-payload"
+source_sha256 = "8b681818a85d5e68be95ee813a76c0531b2930f82f3936b7c8dd76f30723f56a"
+direct_request_sha256 = "31c120ed0cdc03db34b69b99d6ee87f692207ca97a9127599e8dae8cd85474bd"
+native_diagnostics = []
+
+[locked_comparison]
+report = "4464cecc-3048-4e61-a2e3-42b8848b1367"
+report_sha256 = "79806a9578f559d6d74ff12f2b7b0b8c12f061cda2d4718be0223d7e8235bc3d"
+lock_sha256 = "5cc4db9530dad3acac5dd249ed0839feb292a1db38aab359a312ba66e4081a8e"
+required_peers = 10

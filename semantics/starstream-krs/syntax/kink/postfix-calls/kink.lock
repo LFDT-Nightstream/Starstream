@@ -1,0 +1,577 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "computed-calls-require-arguments"
+status = "killed"
+killer = "postfix-grouped-empty"
+projections = [
+  { name = "source-acceptance", status = "killed", killer = "postfix-grouped-empty" },
+  { name = "source-ast", status = "killed", killer = "postfix-grouped-empty" },
+]
+
+[[run.mutation]]
+id = "computed-calls-use-index-delimiters"
+status = "killed"
+killer = "postfix-grouped-qualified"
+projections = [
+  { name = "source-acceptance", status = "killed", killer = "postfix-grouped-qualified" },
+  { name = "source-ast", status = "killed", killer = "postfix-grouped-qualified" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "source-acceptance"
+killed = 2
+survivors = 0
+
+[[run.projection]]
+name = "source-ast"
+killed = 2
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "invalid-postfix-double-argument-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-postfix-missing-argument-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-postfix-only-argument-separator"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-postfix-unclosed-arguments"
+expectation = "holds"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-empty"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ea6b3fea8035f954149cdb9e05aa9fcf061802727d78e9a592f13cf016d04d6"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-empty"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1ea6b3fea8035f954149cdb9e05aa9fcf061802727d78e9a592f13cf016d04d6"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-qualified"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4935edf87dbf67d8accd460f8856c1d31f9b7ceeece40d53d295280755126293"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-qualified"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4935edf87dbf67d8accd460f8856c1d31f9b7ceeece40d53d295280755126293"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-call-result"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d310743f9b2bd7660a338c3393bbc50d5c39519a421eaf1c51fde31e6672110"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-call-result"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8d310743f9b2bd7660a338c3393bbc50d5c39519a421eaf1c51fde31e6672110"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-method-result"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9fa9356183cd9e603bd9f7d5e894980550a55e091b82a574d2f615243751e72d"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-method-result"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9fa9356183cd9e603bd9f7d5e894980550a55e091b82a574d2f615243751e72d"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-field"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "589cf5b76f957a68f3d0351d5191da7eed811a6a3e18fcfb8b89ce056020a3e0"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-field"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "589cf5b76f957a68f3d0351d5191da7eed811a6a3e18fcfb8b89ce056020a3e0"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-literal"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8071c2d021d15440d984521f47b5203406e7663664c34e3f328292b1726a443"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-literal"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8071c2d021d15440d984521f47b5203406e7663664c34e3f328292b1726a443"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-boolean"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1f4509a7bb76308b6fd46ea7300e298afdda0180d18f8f6b88a1dd6127997f2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-boolean"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1f4509a7bb76308b6fd46ea7300e298afdda0180d18f8f6b88a1dd6127997f2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-unit"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7c1c886244c19396a31f55235c85e41c0052ac3232c40a86180cc2f6074957d9"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-unit"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7c1c886244c19396a31f55235c85e41c0052ac3232c40a86180cc2f6074957d9"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-tuple"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa616af2d9f02ee92b32bfe5a6d091b10e136646ff72e66fde8da77dd1e9e60a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-tuple"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa616af2d9f02ee92b32bfe5a6d091b10e136646ff72e66fde8da77dd1e9e60a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-record"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5aa8efd350149a776be98617bd21e3bcb899cd2c89776d6a7a9b9b33cb73de84"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-record"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5aa8efd350149a776be98617bd21e3bcb899cd2c89776d6a7a9b9b33cb73de84"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-block"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1962cc0917f5ea12101c42417e0adfc689fd2ed8897e683a6d3a662d252a2d2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-block"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b1962cc0917f5ea12101c42417e0adfc689fd2ed8897e683a6d3a662d252a2d2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-block-with-space"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b131868bedd979c8d9552d053b9ee54b532a3138caceea745c8cd24b00a2eae0"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-block-with-space"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b131868bedd979c8d9552d053b9ee54b532a3138caceea745c8cd24b00a2eae0"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-conditional"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9bb59c6a1b1d595214c6acb51ae31fa7709c46404d9dc2b1b6c84e724993c959"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-conditional"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9bb59c6a1b1d595214c6acb51ae31fa7709c46404d9dc2b1b6c84e724993c959"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-match"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b132b19c44df0c3a3d3897940bc48916078634d635ab4107eb338b6c6fc44435"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-match"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b132b19c44df0c3a3d3897940bc48916078634d635ab4107eb338b6c6fc44435"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-negation"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3283e8f63c0d9c9110e63974b558a68ec68472c65b2e4748ada974b91b374c0a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-negation"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3283e8f63c0d9c9110e63974b558a68ec68472c65b2e4748ada974b91b374c0a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-not"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2bd9e872181f0012be9e5aa1397545404df4347755243857d44b5705ec3e87e"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-not"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2bd9e872181f0012be9e5aa1397545404df4347755243857d44b5705ec3e87e"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-negation"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1053972c6b977410896a862938f91dbd9769e782dbba587abf8b4ada361421a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-grouped-negation"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f1053972c6b977410896a862938f91dbd9769e782dbba587abf8b4ada361421a"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-runtime-call-result"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b5c5f221915b32e97fcd6859a5b8f6c5e84c1ea0d24916bae1c930a7466763c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-runtime-call-result"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b5c5f221915b32e97fcd6859a5b8f6c5e84c1ea0d24916bae1c930a7466763c2"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-error"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bcff9adff3ed875173df328f93cdc6f633e32df38a6480d5d7da323da14a2346"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-error"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bcff9adff3ed875173df328f93cdc6f633e32df38a6480d5d7da323da14a2346"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-method-and-field"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aff7b3258fef54226ac52a03e574652ca93b9eba3b519637782498004b3be842"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "postfix-method-and-field"
+view = "source-ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "aff7b3258fef54226ac52a03e574652ca93b9eba3b519637782498004b3be842"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-only-argument-separator"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b5c932d65df0a049a66f5c6c78c34bd30a3271c49780fa46f6f3fcc104c0b904"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-only-argument-separator"
+view = "source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b5c932d65df0a049a66f5c6c78c34bd30a3271c49780fa46f6f3fcc104c0b904"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-double-argument-separator"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "b0ce8c5bb127d703f154e08ee32bb13b39beb4bbbda3a7da2e11964f66d56594"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-double-argument-separator"
+view = "source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "b0ce8c5bb127d703f154e08ee32bb13b39beb4bbbda3a7da2e11964f66d56594"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-missing-argument-separator"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0390512dc650d646490dca546e8fca7d83dc85b5276ec5d10c727ce835be75a6"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-missing-argument-separator"
+view = "source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0390512dc650d646490dca546e8fca7d83dc85b5276ec5d10c727ce835be75a6"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-unclosed-arguments"
+view = "source-acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6224248337638831f77bf804c57a06d670ef9cb8b9b1b1b0106e654619d69ce5"
+
+[[compare.verdict]]
+implementation = "pinned-native-postfix-parser"
+program = "invalid-postfix-unclosed-arguments"
+view = "source-ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6224248337638831f77bf804c57a06d670ef9cb8b9b1b1b0106e654619d69ce5"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "pinned-native-postfix-parser"
+view = "source-acceptance"
+required = true
+compared = 24
+agreeing = 24
+
+[[compare.view]]
+implementation = "pinned-native-postfix-parser"
+view = "source-ast"
+required = true
+compared = 20
+agreeing = 20
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "grouped-named-value-keeps-general-call"
+status = "hit"
+witness = "postfix-grouped-empty"
+
+[[query.pattern]]
+id = "optional-trailing-comma-in-computed-call"
+status = "hit"
+witness = "postfix-grouped-qualified"

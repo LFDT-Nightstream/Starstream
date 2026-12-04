@@ -49,6 +49,16 @@ id = "declaration-cross-kind"
 text = "compile"
 inputs = { workspace = true, entry_path = "declaration-cross-kind.star", source = { "$file" = "fixtures/declarations/callable-before-abi-error.star" }, fixture_paths = [], fixture_sources = [] }
 
+[[program]]
+id = "resource-recovery"
+text = "compile"
+inputs = { workspace = true, entry_path = "resource-recovery.star", source = { "$file" = "fixtures/resources/kept.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "fixtures/resources/helper.star" }] }
+
+[[program]]
+id = "resource-hidden-constructor"
+text = "compile"
+inputs = { workspace = true, entry_path = "resource-hidden-constructor.star", source = { "$file" = "fixtures/resources/hidden.star" }, fixture_paths = ["helper.star"], fixture_sources = [{ "$file" = "fixtures/resources/helper.star" }] }
+
 [[projection]]
 name = "ordered-import-and-declaration-diagnostics"
 kind = "end"

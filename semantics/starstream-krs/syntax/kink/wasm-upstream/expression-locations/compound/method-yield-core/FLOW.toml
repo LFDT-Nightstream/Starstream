@@ -1,0 +1,137 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[corpus]
+root = "../../../../../../../.."
+
+[budget]
+time_ms = 120000
+
+[[program]]
+id = "inputs/effect_outer_handler.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/effect_outer_handler.star" }, entry_path = "inputs/effect_outer_handler.star" }
+
+[[program]]
+id = "inputs/if_abi.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/if_abi.star" }, entry_path = "inputs/if_abi.star" }
+
+[[program]]
+id = "inputs/require_hash_preimage.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/require_hash_preimage.star" }, entry_path = "inputs/require_hash_preimage.star", needs_sha256lib = true }
+
+[[program]]
+id = "inputs/score.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/score.star" }, entry_path = "inputs/score.star" }
+
+[[program]]
+id = "inputs/token_attach.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_attach.star" }, entry_path = "inputs/token_attach.star" }
+
+[[program]]
+id = "inputs/token_mint_burn.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/token_mint_burn.star" }, entry_path = "inputs/token_mint_burn.star" }
+
+[[program]]
+id = "inputs/utxo_public.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/utxo_public.star" }, entry_path = "inputs/utxo_public.star" }
+
+[[program]]
+id = "inputs/yield.star"
+text = "compile"
+inputs = { source = { "$file" = "starstream-to-wasm/tests/inputs/yield.star" }, entry_path = "inputs/yield.star" }
+
+[[program]]
+id = "method-heads.star"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/wasm-upstream/expression-locations/compound/method-yield-core/fixtures/method-heads.star" }, entry_path = "method-heads.star" }
+
+[[program]]
+id = "yield-wrappers.star"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/syntax/kink/wasm-upstream/expression-locations/compound/method-yield-core/fixtures/yield-wrappers.star" }, entry_path = "yield-wrappers.star" }
+
+[[projection]]
+name = "method-head-core-ranges"
+kind = "end"
+compare = ["diagnostic"]
+domain = { include = ["inputs/effect_outer_handler.star", "inputs/if_abi.star", "inputs/require_hash_preimage.star", "inputs/score.star", "inputs/token_attach.star", "inputs/token_mint_burn.star", "inputs/utxo_public.star", "method-heads.star"] }
+
+[[projection]]
+name = "standalone-yield-core-ranges"
+kind = "end"
+compare = ["diagnostic"]
+domain = { include = ["inputs/effect_outer_handler.star", "inputs/require_hash_preimage.star", "inputs/score.star", "inputs/token_attach.star", "inputs/utxo_public.star", "inputs/yield.star", "yield-wrappers.star"] }
+
+[[projection]]
+name = "padded-wrapper-ranges"
+kind = "end"
+compare = ["diagnostic"]
+domain = { include = ["method-heads.star", "yield-wrappers.star"] }
+
+[[implementation]]
+name = "native-method-head-core-ranges"
+command = ["bun", "observe.ts", "native", "method-head"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "method-head-core-ranges", required = false }]
+
+[[implementation]]
+name = "krs-method-head-core-ranges"
+command = ["bun", "observe.ts", "krs", "method-head"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "method-head-core-ranges", required = false }]
+
+[[check]]
+name = "target-method-head-core-ranges"
+projection = "method-head-core-ranges"
+subjects = ["native-method-head-core-ranges", "krs-method-head-core-ranges"]
+required = true
+
+[[implementation]]
+name = "native-standalone-yield-core-ranges"
+command = ["bun", "observe.ts", "native", "standalone-yield"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "standalone-yield-core-ranges", required = false }]
+
+[[implementation]]
+name = "krs-standalone-yield-core-ranges"
+command = ["bun", "observe.ts", "krs", "standalone-yield"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "standalone-yield-core-ranges", required = false }]
+
+[[check]]
+name = "target-standalone-yield-core-ranges"
+projection = "standalone-yield-core-ranges"
+subjects = ["native-standalone-yield-core-ranges", "krs-standalone-yield-core-ranges"]
+required = true
+
+[[implementation]]
+name = "native-padded-wrapper-ranges"
+command = ["bun", "observe.ts", "native", "padded-wrapper"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "padded-wrapper-ranges", required = false }]
+
+[[implementation]]
+name = "krs-padded-wrapper-ranges"
+command = ["bun", "observe.ts", "krs", "padded-wrapper"]
+given = "inputs"
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "padded-wrapper-ranges", required = false }]
+
+[[check]]
+name = "target-padded-wrapper-ranges"
+projection = "padded-wrapper-ranges"
+subjects = ["native-padded-wrapper-ranges", "krs-padded-wrapper-ranges"]
+required = false
+reason = "The native parser preserves trailing layout in these envelopes. Each observer independently asserts its exact padded control."

@@ -1,0 +1,9 @@
+[[mutation]]
+id = "named-catchall-keeps-one-scrutinee-instance"
+misunderstanding = "A named match catchall can share the scrutinee type across all reads in its body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--bind_subject"
+find = "# planLexicalScope ( Slot:Int , Ty:TypeRef , planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , .Set ) , Id:Int ) )"
+replace = "planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , .Set ) , Id:Int )"

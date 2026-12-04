@@ -1,0 +1,1 @@
+script fn bad(a: bool, b: bool) -> bool { a | b }

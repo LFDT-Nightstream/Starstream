@@ -1,0 +1,21 @@
+[spec]
+krs = { package = "starstream-typecheck", definition = "graph" }
+
+[budget]
+time_ms = 120000
+
+[[program]]
+cases = "generated/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "lexical-abi-use"
+kind = "accepts"
+
+[[implementation]]
+name = "pinned-native-abi-use"
+command = ["bun", "native.ts"]
+given = "inputs"
+views = [{ projection = "lexical-abi-use", required = true }]

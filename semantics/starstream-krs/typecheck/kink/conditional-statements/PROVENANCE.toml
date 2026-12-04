@@ -1,0 +1,33 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+native_observer_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+
+[comparison]
+view = "conditional-statement-diagnostic"
+agreements = 11
+flow_sha256 = "b28018da40ca93c6f1118d8269eacd933bb21da287b9b2bd17955cd658dbff1a"
+joined_locked_report_sha256 = "8a12a1268af7af956ae4f1098969b13a9aa8ad166373ffef2fad59073c923e9c"
+
+[patterns]
+claimed_hits = 6
+obligations = 3
+joined_locked_report_sha256 = "aa24152c989e8709bfb56c6f0e48a8479f33486014cf60d805a83489d57b7134"
+
+[coverage]
+tier = 1
+covered = 398
+open = 3930
+target = "crate::plan::followed_terminated_conditional"
+target_witnesses = 10
+joined_report_sha256 = "c14122ef7bcb8532185371c732fc1b011f6c5da92a2c468dbb63a273476041"
+
+[targeted_mutation]
+id = "semicolon-sends-conditional-through-value-planning"
+killer = "returnAfterBinding"
+joined_report_sha256 = "cf6b411f2df0a6ec6bb887d97e5abd42b31e31375ac9a82e28da3ae77cafe677"
+
+[mutations]
+killed = 1
+joined_locked_report_sha256 = "eeb373add63e88ac950b3e467d3f159ce2b44c5ee84b10a0a4342d66a205b062"

@@ -1,0 +1,83 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "enum-payload-tuple"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/enum-payload-tuple.star" }, entry_path = "enum-payload-tuple.star" }
+
+[[program]]
+id = "fallback-before-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/fallback-before-subject.star" }, entry_path = "fallback-before-subject.star" }
+
+[[program]]
+id = "non-tuple-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/non-tuple-field.star" }, entry_path = "non-tuple-field.star" }
+
+[[program]]
+id = "positional-order-control"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/positional-order-control.star" }, entry_path = "positional-order-control.star" }
+
+[[program]]
+id = "subject-before-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-before-arity.star" }, entry_path = "subject-before-arity.star" }
+
+[[program]]
+id = "subject-before-missing-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-before-missing-field.star" }, entry_path = "subject-before-missing-field.star" }
+
+[[program]]
+id = "subject-before-unknown-field"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/subject-before-unknown-field.star" }, entry_path = "subject-before-unknown-field.star" }
+
+[[program]]
+id = "wrong-literal-type"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-literal-type.star" }, entry_path = "wrong-literal-type.star" }
+
+[[program]]
+id = "wrong-subject"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-subject.star" }, entry_path = "wrong-subject.star" }
+
+[[program]]
+id = "wrong-tuple-arity"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/wrong-tuple-arity.star" }, entry_path = "wrong-tuple-arity.star" }
+
+[[program]]
+id = "radix-overflow"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/radix-overflow.star" }, entry_path = "radix-overflow.star" }
+
+[[projection]]
+name = "named-enum-tuple-payload-diagnostics"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-named-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--krs"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "named-enum-tuple-payload-diagnostics", required = false }]
+
+[[implementation]]
+name = "pinned-native-named-enum-tuple-payload-checker"
+command = ["bun", "observe.ts", "--native"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "named-enum-tuple-payload-diagnostics", required = false }]
+
+[[check]]
+name = "named-enum-tuple-payload-diagnostics-agree"
+projection = "named-enum-tuple-payload-diagnostics"
+subjects = ["krs-named-enum-tuple-payload-checker", "pinned-native-named-enum-tuple-payload-checker"]

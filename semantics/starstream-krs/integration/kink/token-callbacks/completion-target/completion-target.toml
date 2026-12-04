@@ -1,0 +1,86 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+scope = "Host mint and host load followed by burn, and guest mint/burn in one component instance. Compare typed results, storage, qualified events and empty outputs where applicable."
+
+[native_harness]
+suite = "starstream-runtime/token_mint_burn"
+source = "starstream-runtime/tests/token_mint_burn.rs"
+source_blob = "d5f2eaeeffb64b6f50dc6877337c4cb831a9d43d"
+passed = ["call_token_mint","load","my_mint"]
+harness_log_sha256 = "67801471c519f9456b9fb665f64de937cd6d8e299db13c8f8ce40dec827f8d31"
+
+[observer]
+verified_native_source_entries = 525
+native_build_log_sha256 = "ce145fea5deb49b10a345fbeabd8ebac38af8d02df6c4de83182f771c3127a16"
+runtime_common_blob = "9b23b2346e0e7d57c501dd54751a62446d72b2a2"
+mint_sha256 = "24dc056e23d4eb65fda9ddd9fea4bf3b8f0ffeda8b256c4acb6bbede75cd89a1"
+load_sha256 = "2d50d80cd127bad334d498feec27708abe2d31f2c83498989da2f59566168f89"
+mint_source_sha256 = "d574061645853b30edd24f4bf4c8d26a84d202cd62d0c563dce5254853ed631b"
+load_source_sha256 = "9bce8befc10d0fdae5eef6511454fdfc33ebadd26ce36b134b44fe59ac1431c8"
+launcher_sha256 = "bde990ba9ec5671630777e9375c980101929781d00639fa06a7f0ae78473d1b8"
+
+[comparison]
+flow_sha256 = "444afcbf2231322c3f473c0d13d88326f2cd44d20717472838339d639e8fe610"
+lock_sha256 = "556661bd35484d8b32c931e7b597673585e9c4bc08cf6f6349ebba6dc2cdb76a"
+locked_report_sha256 = "14246db18844178ae0a8d44965b64b5aa64ce61f7789dea0bd40eab96360deaa"
+k_rust_report_revision = "0.8.0+src.af61941028fb3cb16cbd4cf84c0d07c2"
+peer_checks = 3
+native_snapshots = 0
+
+[[comparison.peer]]
+check = "completion-target-token-mint-and-burn"
+subjects = ["completion-target-native-token-mint-burn","completion-target-krs-token-mint-burn"]
+
+[[fixture]]
+path = "starstream-to-wasm/tests/inputs/token_mint_burn.star"
+sha256 = "10d6d2e4705077a064c9864e7c6e5ffb8aa157f7d7901033d56eaed9961d75e2"
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/my_mint"
+native_selector = "starstream-runtime/token_mint_burn::my_mint"
+native_source_line = 125
+request_sha256 = "652d313a03881d013e274aab5f6df33c5d5576027e724e7e02fa92ba662cfc3f"
+native_observation_sha256 = "74f36391ca587e0f611b6fe1408b14f12708f886267c0932e95cd9cff802b3cb"
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/load"
+native_selector = "starstream-runtime/token_mint_burn::load"
+native_source_line = 165
+request_sha256 = "f664b32fc7d7f1859c0fc2cb043079003d61189d503c41b23a79022f1e3ddb3d"
+native_observation_sha256 = "9d5a19951042ba1fab8a62ce8e9dd19cf077d6f46625386d7f14b2a9e67779fc"
+
+[[program]]
+id = "starstream-runtime/token_mint_burn/call_token_mint"
+native_selector = "starstream-runtime/token_mint_burn::call_token_mint"
+native_source_line = 210
+request_sha256 = "10f46c10ec89ecc6b33884a90c3295a5310da8e01aa3164408cc6fa1e117be67"
+native_observation_sha256 = "7b34127598bf8d2fe25c8be98645aed149e369f29d982c0f5017d73d69887765"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/observe.ts"
+sha256 = "f22a3ac7d123e96faa44a7c84c4066e87f72d9020bdffdf2b520e4a4e1088587"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/provenance.ts"
+sha256 = "c66c8bf5f2cc64aa6169385e8635891ef2d2ed91b4022eae00e40d56976fb8b5"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/build-native.ts"
+sha256 = "0d9e695bcce2b13c4f54a43f52bb3e5fbbe35d351bcbdb91ac0b6831e6a58ea6"
+
+[[observer_source]]
+path = "semantics/starstream-krs/interpret/kink/token-host-mint/observe.ts"
+sha256 = "31894a52bed3a51ff7c8dcda216f7681e6f2a898ebb85ed0a2d6c83d1b2f07c5"
+
+[[observer_source]]
+path = "semantics/starstream-krs/interpret/kink/token-host-mint/native.rs"
+sha256 = "d574061645853b30edd24f4bf4c8d26a84d202cd62d0c563dce5254853ed631b"
+
+[[observer_source]]
+path = "semantics/starstream-krs/interpret/kink/upstream/native-token-load-burn.rs"
+sha256 = "9bce8befc10d0fdae5eef6511454fdfc33ebadd26ce36b134b44fe59ac1431c8"
+
+[[observer_source]]
+path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/native-load.rs"
+sha256 = "bde990ba9ec5671630777e9375c980101929781d00639fa06a7f0ae78473d1b8"

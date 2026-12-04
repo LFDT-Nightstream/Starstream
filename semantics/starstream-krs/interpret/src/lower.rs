@@ -141,6 +141,9 @@ k::equations! {
     assign_local: (Body::Assign(slot, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
             Use::Local(slot, LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
+    assign_captured_place: (Body::AssignCapture(slot, value, next), result, exit, site, context) =>
+        UseValue(PlanValue(value, Child(site, 1)),
+            Use::Capture(slot, LowerAt(next, result, exit, Child(site, 2), context)), result, context);
     assign_storage: (Body::StorageWrite(field, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
             Use::Storage(field, LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
@@ -157,6 +160,8 @@ k::equations! {
     result_after_tail: (Body::Tail(value), result, Exit::Store(slot, next), site, context) =>
         UseValue(PlanValue(value, Child(site, 1)), Use::Local(slot, next), result, context);
     explicit_return: (Body::Return(value), result, _, site, context) => LowerReturn(value, result, site, context);
+    unreachable_suffix: (Body::UnreachableSuffix(terminal, _), result, exit, site, context) =>
+        LowerAt(terminal, result, exit, site, context);
     conditional: (Body::If(condition, yes, no), result, exit, site, context) =>
         LowerConditional(condition, yes, no, result, exit, site, context);
     conditional_statement: (Body::IfThen(condition, yes, no, next), result, exit, site, context) =>
@@ -318,6 +323,7 @@ k::equations! {
     in_discard: (Body::Discard(value, next)) => ExpressionYields(value) + BodyYields(next);
     in_tail: (Body::Tail(value)) => ExpressionYields(value);
     in_return: (Body::Return(value)) => ExpressionYields(value);
+    before_unreachable_suffix: (Body::UnreachableSuffix(terminal, _)) => BodyYields(terminal);
     in_branch: (Body::If(condition, yes, no)) => ExpressionYields(condition) + BodyYields(yes) + BodyYields(no);
     in_followed_branch: (Body::IfThen(condition, yes, no, next)) =>
         ExpressionYields(condition) + BodyYields(yes) + BodyYields(no) + BodyYields(next);

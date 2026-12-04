@@ -1,0 +1,1411 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-diagnostic-input:main"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfb5f58009bf8c873e9065a8d05ba4750419e757e577c6441ac71493d74bfa04"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22e58f98e9878f227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3896c616e227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22e58f98e9878f227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cfb5f58009bf8c873e9065a8d05ba4750419e757e577c6441ac71493d74bfa04"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-continuation"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c9fcb96f4cbfc0d62bf7cb0501fff56789c318c918ad29a0d55b32e29a00534e"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-continuation"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261f0909080227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c9fcb96f4cbfc0d62bf7cb0501fff56789c318c918ad29a0d55b32e29a00534e"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-after-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a513ac667f7db21a7c91e67f8d76b737d7ecda17ca620406c89d5c06a32522b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode-after-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2266756e6374696f6e227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a513ac667f7db21a7c91e67f8d76b737d7ecda17ca620406c89d5c06a32522b4"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "initial-bmp"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f928acb0deccc1b7f7b08595df75e9c573e04c9e479e93dedb14730b4d79a4cb"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "initial-bmp"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3896c616e227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f928acb0deccc1b7f7b08595df75e9c573e04c9e479e93dedb14730b4d79a4cb"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "continuation-supplementary"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b7df0961372ef9718681bd70736f00361a63c3681ee65df698f8b76a3010af7"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "continuation-supplementary"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261f0909080227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5b7df0961372ef9718681bd70736f00361a63c3681ee65df698f8b76a3010af7"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "combining-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "65404b470581596ab62416d09b5cf4007f65630899e5657f8de8ea6f665ecf28"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "combining-continue"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "65404b470581596ab62416d09b5cf4007f65630899e5657f8de8ea6f665ecf28"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "strict-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "662bb62970c7de954d1683c2f144c470622602bfe43a59f3a92afa844ed1588c"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "strict-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "662bb62970c7de954d1683c2f144c470622602bfe43a59f3a92afa844ed1588c"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "weak-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "283939515cea089c8e48c57deac2f3141fce55396ea6d470a73921f5727205fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "weak-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2274657374cf80227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "283939515cea089c8e48c57deac2f3141fce55396ea6d470a73921f5727205fc"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "reserved-exact"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "77a3e1a71b5200564fa13e8ca0b35341f8dd9c178a4a3ec97ce6a5dba1fefb60"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "reserved-exact"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "77a3e1a71b5200564fa13e8ca0b35341f8dd9c178a4a3ec97ce6a5dba1fefb60"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "weak-token-exact"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "42fa98a7cf31016781a0096e8fca5c46cd284b7f2258bfbd4e9b60672f32f28a"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "weak-token-exact"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a2274657374227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "42fa98a7cf31016781a0096e8fca5c46cd284b7f2258bfbd4e9b60672f32f28a"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "native-test-declaration"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "792c0cf4edc14c5eceef9be9018f6b0fb35f2a3e37539b14b54c6b9f6ce3f512"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "native-test-declaration"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d7074794e616d656454657374223a7b226465736372697074696f6e223a22736f6d65206c6162656c222c226b6579776f7264223a2274657374227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "792c0cf4edc14c5eceef9be9018f6b0fb35f2a3e37539b14b54c6b9f6ce3f512"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "emoji-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "0d9e9658fc30276c18e44d6b5bb536da3a132678336a26a8d8c5f471038a6002"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "emoji-invalid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0d9e9658fc30276c18e44d6b5bb536da3a132678336a26a8d8c5f471038a6002"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "combining-initial-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "bdb0b2cf4ccdc97ff1e0da99776978064104c4d4ccf5841c0956e6a76905f99b"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "combining-initial-invalid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "bdb0b2cf4ccdc97ff1e0da99776978064104c4d4ccf5841c0956e6a76905f99b"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "halfway-mark"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8280c7c6754b7218c4c8bc55626b3074d0e5a85c2c95e59f8e1eeaba642fee3e"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "halfway-mark"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261c2b7227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8280c7c6754b7218c4c8bc55626b3074d0e5a85c2c95e59f8e1eeaba642fee3e"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "halfway-mark-initial"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "f3bd8a95f84c223ae5ba9304a15affed0d6b9bc8b8fa25a3e3ee9bc49b6b0190"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "halfway-mark-initial"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f3bd8a95f84c223ae5ba9304a15affed0d6b9bc8b8fa25a3e3ee9bc49b6b0190"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "alphabetic-without-xid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "462ea581a321d54fd17b5dd0a67cf859e46da0d7d7bb8f49352eb61ebb36b19f"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "alphabetic-without-xid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "462ea581a321d54fd17b5dd0a67cf859e46da0d7d7bb8f49352eb61ebb36b19f"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "538d49ceb16b15381ee012b969e679ed912bf902fd6e0e0c6e48931ae68ef981"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22d5987a227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "538d49ceb16b15381ee012b969e679ed912bf902fd6e0e0c6e48931ae68ef981"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0cd65aec2ed70c04ee9e3ff212c55809cb063aa2160d5b4f68832895627063df"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-continue"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a227ae0ad93227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0cd65aec2ed70c04ee9e3ff212c55809cb063aa2160d5b4f68832895627063df"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-continue-invalid-start"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "5dc02de8414e94f94d217bc30201d27a49bb8b2167f785a5a66dbbd4919639fe"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "unicode18-continue-invalid-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "5dc02de8414e94f94d217bc30201d27a49bb8b2167f785a5a66dbbd4919639fe"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "precomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fdff41ad48375886577ca55a48160cea1268866b8aad75526d88b12de7e7dee"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "precomposed"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3a9227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2fdff41ad48375886577ca55a48160cea1268866b8aad75526d88b12de7e7dee"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "decomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ccbdf96529e796475e105ab220d637559797610f50b0674ae15d9a890c2a276"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "decomposed"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2265cc81227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5ccbdf96529e796475e105ab220d637559797610f50b0674ae15d9a890c2a276"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "underscore-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8fd0518815b81a69e081c763b93818338ae156add86de13bcf69cbcfab481cf"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "underscore-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a225f76616c756539227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d8fd0518815b81a69e081c763b93818338ae156add86de13bcf69cbcfab481cf"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "leading-numeric-rejected"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "afdafcbc2f9ed443a5d8ecfec7937cc707e17c244b61876ad9a1fd74535300f9"
+
+[[compare.verdict]]
+implementation = "frozen-native-identifier"
+program = "leading-numeric-rejected"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "afdafcbc2f9ed443a5d8ecfec7937cc707e17c244b61876ad9a1fd74535300f9"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfb5f58009bf8c873e9065a8d05ba4750419e757e577c6441ac71493d74bfa04"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22e58f98e9878f227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3896c616e227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22e58f98e9878f227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "cfb5f58009bf8c873e9065a8d05ba4750419e757e577c6441ac71493d74bfa04"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-continuation"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c9fcb96f4cbfc0d62bf7cb0501fff56789c318c918ad29a0d55b32e29a00534e"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-continuation"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261f0909080227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "c9fcb96f4cbfc0d62bf7cb0501fff56789c318c918ad29a0d55b32e29a00534e"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-after-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a513ac667f7db21a7c91e67f8d76b737d7ecda17ca620406c89d5c06a32522b4"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode-after-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b2246756e6374696f6e223a7b22626f6479223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d2c226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2266756e6374696f6e227d7d2c22706172616d6574657273223a7b224c617374223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d2c227479223a22493634227d7d2c227479223a22493634227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "a513ac667f7db21a7c91e67f8d76b737d7ecda17ca620406c89d5c06a32522b4"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "initial-bmp"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f928acb0deccc1b7f7b08595df75e9c573e04c9e479e93dedb14730b4d79a4cb"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "initial-bmp"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3896c616e227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f928acb0deccc1b7f7b08595df75e9c573e04c9e479e93dedb14730b4d79a4cb"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "continuation-supplementary"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b7df0961372ef9718681bd70736f00361a63c3681ee65df698f8b76a3010af7"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "continuation-supplementary"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261f0909080227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5b7df0961372ef9718681bd70736f00361a63c3681ee65df698f8b76a3010af7"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "combining-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "65404b470581596ab62416d09b5cf4007f65630899e5657f8de8ea6f665ecf28"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "combining-continue"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226e616dcc81227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "65404b470581596ab62416d09b5cf4007f65630899e5657f8de8ea6f665ecf28"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "strict-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "662bb62970c7de954d1683c2f144c470622602bfe43a59f3a92afa844ed1588c"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "strict-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a226c6574cf80227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "662bb62970c7de954d1683c2f144c470622602bfe43a59f3a92afa844ed1588c"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "weak-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "283939515cea089c8e48c57deac2f3141fce55396ea6d470a73921f5727205fc"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "weak-keyword-prefix"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2274657374cf80227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "283939515cea089c8e48c57deac2f3141fce55396ea6d470a73921f5727205fc"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "reserved-exact"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "77a3e1a71b5200564fa13e8ca0b35341f8dd9c178a4a3ec97ce6a5dba1fefb60"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "reserved-exact"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "77a3e1a71b5200564fa13e8ca0b35341f8dd9c178a4a3ec97ce6a5dba1fefb60"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "weak-token-exact"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "42fa98a7cf31016781a0096e8fca5c46cd284b7f2258bfbd4e9b60672f32f28a"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "weak-token-exact"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a2274657374227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "42fa98a7cf31016781a0096e8fca5c46cd284b7f2258bfbd4e9b60672f32f28a"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "native-test-declaration"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "792c0cf4edc14c5eceef9be9018f6b0fb35f2a3e37539b14b54c6b9f6ce3f512"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "native-test-declaration"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d7074794e616d656454657374223a7b226465736372697074696f6e223a22736f6d65206c6162656c222c226b6579776f7264223a2274657374227d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "792c0cf4edc14c5eceef9be9018f6b0fb35f2a3e37539b14b54c6b9f6ce3f512"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "emoji-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "0d9e9658fc30276c18e44d6b5bb536da3a132678336a26a8d8c5f471038a6002"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "emoji-invalid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0d9e9658fc30276c18e44d6b5bb536da3a132678336a26a8d8c5f471038a6002"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "combining-initial-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "bdb0b2cf4ccdc97ff1e0da99776978064104c4d4ccf5841c0956e6a76905f99b"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "combining-initial-invalid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "bdb0b2cf4ccdc97ff1e0da99776978064104c4d4ccf5841c0956e6a76905f99b"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "halfway-mark"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8280c7c6754b7218c4c8bc55626b3074d0e5a85c2c95e59f8e1eeaba642fee3e"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "halfway-mark"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2261c2b7227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "8280c7c6754b7218c4c8bc55626b3074d0e5a85c2c95e59f8e1eeaba642fee3e"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "halfway-mark-initial"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "f3bd8a95f84c223ae5ba9304a15affed0d6b9bc8b8fa25a3e3ee9bc49b6b0190"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "halfway-mark-initial"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f3bd8a95f84c223ae5ba9304a15affed0d6b9bc8b8fa25a3e3ee9bc49b6b0190"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "alphabetic-without-xid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "462ea581a321d54fd17b5dd0a67cf859e46da0d7d7bb8f49352eb61ebb36b19f"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "alphabetic-without-xid"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "462ea581a321d54fd17b5dd0a67cf859e46da0d7d7bb8f49352eb61ebb36b19f"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "538d49ceb16b15381ee012b969e679ed912bf902fd6e0e0c6e48931ae68ef981"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22d5987a227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "538d49ceb16b15381ee012b969e679ed912bf902fd6e0e0c6e48931ae68ef981"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0cd65aec2ed70c04ee9e3ff212c55809cb063aa2160d5b4f68832895627063df"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-continue"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a227ae0ad93227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "0cd65aec2ed70c04ee9e3ff212c55809cb063aa2160d5b4f68832895627063df"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-continue-invalid-start"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "5dc02de8414e94f94d217bc30201d27a49bb8b2167f785a5a66dbbd4919639fe"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "unicode18-continue-invalid-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "5dc02de8414e94f94d217bc30201d27a49bb8b2167f785a5a66dbbd4919639fe"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "precomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fdff41ad48375886577ca55a48160cea1268866b8aad75526d88b12de7e7dee"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "precomposed"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a22c3a9227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2fdff41ad48375886577ca55a48160cea1268866b8aad75526d88b12de7e7dee"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "decomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ccbdf96529e796475e105ab220d637559797610f50b0674ae15d9a890c2a276"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "decomposed"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a2265cc81227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "5ccbdf96529e796475e105ab220d637559797610f50b0674ae15d9a890c2a276"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "underscore-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8fd0518815b81a69e081c763b93818338ae156add86de13bcf69cbcfab481cf"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "underscore-start"
+view = "normalized-ast-utf8"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"7b22456d70747946756e6374696f6e223a7b226e616d65223a7b2224746f6b656e223a7b22736f7274223a224964222c2274657874223a225f76616c756539227d7d7d7d","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "d8fd0518815b81a69e081c763b93818338ae156add86de13bcf69cbcfab481cf"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "leading-numeric-rejected"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "afdafcbc2f9ed443a5d8ecfec7937cc707e17c244b61876ad9a1fd74535300f9"
+
+[[compare.verdict]]
+implementation = "krs-cli-identifier"
+program = "leading-numeric-rejected"
+view = "normalized-ast-utf8"
+required = false
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "afdafcbc2f9ed443a5d8ecfec7937cc707e17c244b61876ad9a1fd74535300f9"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cfb5f58009bf8c873e9065a8d05ba4750419e757e577c6441ac71493d74bfa04"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode-continuation"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c9fcb96f4cbfc0d62bf7cb0501fff56789c318c918ad29a0d55b32e29a00534e"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode-after-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a513ac667f7db21a7c91e67f8d76b737d7ecda17ca620406c89d5c06a32522b4"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "initial-bmp"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f928acb0deccc1b7f7b08595df75e9c573e04c9e479e93dedb14730b4d79a4cb"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "continuation-supplementary"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5b7df0961372ef9718681bd70736f00361a63c3681ee65df698f8b76a3010af7"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "combining-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "65404b470581596ab62416d09b5cf4007f65630899e5657f8de8ea6f665ecf28"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "strict-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "662bb62970c7de954d1683c2f144c470622602bfe43a59f3a92afa844ed1588c"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "weak-keyword-prefix"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "283939515cea089c8e48c57deac2f3141fce55396ea6d470a73921f5727205fc"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "reserved-exact"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "77a3e1a71b5200564fa13e8ca0b35341f8dd9c178a4a3ec97ce6a5dba1fefb60"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "weak-token-exact"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "42fa98a7cf31016781a0096e8fca5c46cd284b7f2258bfbd4e9b60672f32f28a"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "native-test-declaration"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "792c0cf4edc14c5eceef9be9018f6b0fb35f2a3e37539b14b54c6b9f6ce3f512"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "emoji-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "0d9e9658fc30276c18e44d6b5bb536da3a132678336a26a8d8c5f471038a6002"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "combining-initial-invalid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "bdb0b2cf4ccdc97ff1e0da99776978064104c4d4ccf5841c0956e6a76905f99b"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "halfway-mark"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8280c7c6754b7218c4c8bc55626b3074d0e5a85c2c95e59f8e1eeaba642fee3e"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "halfway-mark-initial"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "f3bd8a95f84c223ae5ba9304a15affed0d6b9bc8b8fa25a3e3ee9bc49b6b0190"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "alphabetic-without-xid"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "462ea581a321d54fd17b5dd0a67cf859e46da0d7d7bb8f49352eb61ebb36b19f"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode18-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "538d49ceb16b15381ee012b969e679ed912bf902fd6e0e0c6e48931ae68ef981"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode18-continue"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0cd65aec2ed70c04ee9e3ff212c55809cb063aa2160d5b4f68832895627063df"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "unicode18-continue-invalid-start"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "5dc02de8414e94f94d217bc30201d27a49bb8b2167f785a5a66dbbd4919639fe"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "precomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2fdff41ad48375886577ca55a48160cea1268866b8aad75526d88b12de7e7dee"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "decomposed"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5ccbdf96529e796475e105ab220d637559797610f50b0674ae15d9a890c2a276"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "underscore-start"
+view = "source-admission"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8fd0518815b81a69e081c763b93818338ae156add86de13bcf69cbcfab481cf"
+
+[[compare.verdict]]
+implementation = "krs-wasm-identifier"
+program = "leading-numeric-rejected"
+view = "source-admission"
+required = false
+verdict = "different"
+difference = '{"definition":"accepts","format":"kink-accepts/1","implementation":"rejects"}'
+outcome = "rejected"
+request_sha256 = "afdafcbc2f9ed443a5d8ecfec7937cc707e17c244b61876ad9a1fd74535300f9"
+
+# Each [[compare.check]] is one [[check]] on one program: whether its subjects (the
+# specification and implementations) give one value of its projection, before any waiver:
+# holds, does-not-hold or inconclusive (`reason` says why). `classes` are the subjects that
+# gave a value, grouped by the value they gave; `incomplete` the subjects at an end the flow
+# declares incomplete. A subject that gave no answer is in neither; a row one of whose
+# subjects gave no answer keeps its recorded row where nothing this run decided contradicts it.
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "unicode-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode-continuation"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "unicode-continuation"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode-after-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "unicode-after-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "initial-bmp"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "initial-bmp"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "continuation-supplementary"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "continuation-supplementary"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "combining-continue"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "combining-continue"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "strict-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "strict-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "weak-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "weak-keyword-prefix"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "reserved-exact"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "weak-token-exact"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "weak-token-exact"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "native-test-declaration"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "native-test-declaration"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "emoji-invalid"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "combining-initial-invalid"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "halfway-mark"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "halfway-mark"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "halfway-mark-initial"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "alphabetic-without-xid"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode18-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "unicode18-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode18-continue"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "unicode18-continue"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "unicode18-continue-invalid-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "precomposed"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "precomposed"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "decomposed"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "decomposed"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "underscore-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+[[compare.check]]
+check = "normalized-identifier-ast-agrees"
+program = "underscore-start"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier"]]
+
+[[compare.check]]
+check = "parsers-agree-on-admission"
+program = "leading-numeric-rejected"
+verdict = "holds"
+classes = [["frozen-native-identifier", "krs-cli-identifier", "krs-wasm-identifier"]]
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-native-identifier"
+view = "source-admission"
+required = false
+compared = 23
+agreeing = 16
+
+[[compare.view]]
+implementation = "frozen-native-identifier"
+view = "normalized-ast-utf8"
+required = false
+compared = 16
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-cli-identifier"
+view = "source-admission"
+required = false
+compared = 23
+agreeing = 16
+
+[[compare.view]]
+implementation = "krs-cli-identifier"
+view = "normalized-ast-utf8"
+required = false
+compared = 16
+agreeing = 0
+
+[[compare.view]]
+implementation = "krs-wasm-identifier"
+view = "source-admission"
+required = false
+compared = 23
+agreeing = 16

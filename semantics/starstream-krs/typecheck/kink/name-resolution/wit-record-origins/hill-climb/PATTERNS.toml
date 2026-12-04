@@ -1,0 +1,17 @@
+[[pattern]]
+id = "original-wit-record-name-or-fallback-completes"
+programs = ["original-imported-name", "explicit-fallback"]
+pattern = '<outcome> "completed" </outcome>'
+
+[[pattern]]
+id = "an-import-alias-does-not-cover-the-record"
+programs = ["written-alias", "written-nested-alias"]
+pattern = '<outcome> "rejected" </outcome> <reason> "refutable-let-pattern" </reason>'
+
+[[pattern]]
+id = "refused-wit-pattern-does-not-publish-a-program"
+expect = "no"
+pattern = '''
+<outcome> "rejected" </outcome>
+<typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
+'''

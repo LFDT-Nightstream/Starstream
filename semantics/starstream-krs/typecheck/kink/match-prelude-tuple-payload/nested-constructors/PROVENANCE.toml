@@ -1,0 +1,83 @@
+schema = 1
+starstream = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+source = "authored"
+
+[[fixture]]
+id = "exact-option-guest"
+source_sha256 = "c22999244dffbf1f0cd223e4b7584d1088b7a863486663dbd39adb5bde0945ff"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+
+[[fixture]]
+id = "missing-option-tag"
+source_sha256 = "d8846063ad2c687b3c828f71de9d5f940d11b826407593e0d66984134c7c3193"
+native_receipt_sha256 = "b7e86e3442ce73be23a2dfb9bacc82d3899c7a5fe5c5bf2205df3c9f86cfa035"
+
+[[fixture]]
+id = "nested-binder-field-unification"
+source_sha256 = "55004da85049c4339137fca004c4675a6f2ae974e038f0e668537af10c543373"
+native_receipt_sha256 = "bc786dfb72ef746dc67631ac606a3e507919bbee77ccf29f350bb824fde9557f"
+
+[[fixture]]
+id = "nested-result-guest"
+source_sha256 = "2ba2fb140029a430d73a13d8adc52d5b493e7cddac5025093cc80a333cfe9c22"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+
+[[fixture]]
+id = "option-none-used-positionally"
+source_sha256 = "f6bf5041e4dcf79888ba0246bde9ce321afe12ea9f6be49fb1e5b6371869fe2d"
+native_receipt_sha256 = "3cad8f3566b23bf9e2a94a7fb8b2522350c664773bccd4eebb4600282ede5c18"
+
+[[fixture]]
+id = "option-some-used-bare"
+source_sha256 = "0a703a21c1f36f0fb3e05c42ea5ba345f2dc1db13a51a0802b4fcbbc18117d80"
+native_receipt_sha256 = "69c284c847d8a8b1368afd75ae519af790c7715e46f1f291be2f21a7fff2120a"
+
+[[fixture]]
+id = "option-some-used-by-name"
+source_sha256 = "991406c1641adde429412e4649c0affecd8f6f6ac0ad8eff958327a1f16fbabd"
+native_receipt_sha256 = "a3a50922ee45d4260620b1d181883c6758c2b0d3773de7962b2243b9671eea0a"
+
+[[fixture]]
+id = "reordered-option-view"
+source_sha256 = "f1366aeed9322aff3ad596dd832738348a15322acf84f608847fa8f2cf08d789"
+native_receipt_sha256 = "e4ac1eb47a5ee155769b6708404110058f438b700f540bda229ad32dda0e459b"
+
+[[fixture]]
+id = "scalar-field-missing-tag"
+source_sha256 = "ff818715f7838d37ad0f1f51ee0f79beb8305ac413d012c47cb9fab1fd23ccd0"
+native_receipt_sha256 = "c9f4a240ad092dbb64fe421870ab452c48acc6acd4fb34475c238045a0ac3d60"
+
+[[fixture]]
+id = "scalar-field-subject"
+source_sha256 = "2b846d775a68b1a9b89b2e50da9e531837c665d1f257044a612dd1cd37e2b446"
+native_receipt_sha256 = "9dd0d2e3e2a80618fffa508b2ad2f5d026f21183423ede3a445d33337ad03f4f"
+
+[[fixture]]
+id = "scalar-field-wrong-arity"
+source_sha256 = "e653b01cd2146dae7a26db801d0dbd5e2992052cf121d9a47e44887e6f312e1d"
+native_receipt_sha256 = "211ec9884a459f2b4bb7c8728dbe51959474eae38beae024637fd0082d7ae7a2"
+
+[[fixture]]
+id = "structural-option-field"
+source_sha256 = "3be67a488b1316ac82ee656df79ef119829128159693a141edd8d9415672aabc"
+native_receipt_sha256 = "60326e4e048106d4366a2fd8fe472ccfdf06667fcd0f234977febfeaa38f31b8"
+
+[[fixture]]
+id = "wrong-child-domain"
+source_sha256 = "f3608874302f0f80f5df58f93d22d8a78acc9488c101acc56af3a27f7171aace"
+native_receipt_sha256 = "9cfd8c7207d4adb631900733812f8ab3d21e6079ff6f6c7cf9dbda646eae02a3"
+
+[comparison]
+check = "match-nested-prelude-constructors-diagnostics-agree"
+peer_checks = 13
+lock_sha256 = "bfc511334ff8afe713f1956ddf35ce381d4b770d0df09aeae2e5232ab825ff34"
+joined_locked_report_sha256 = "82af7c311f6ee6c5c1335e23b9d245c398aeb16836ca5ae85975ef8ec69efb04"
+
+[hill_climb]
+locked_pattern_obligations = 5
+explicit_fixture_claims = 5
+authored_mutants_killed = 2
+lock_sha256 = "e9e7c32c6711421649b57462ce64b16652ad13e09a82a9053063746e7174ca4b"
+joined_locked_query_sha256 = "be7fae0f9aea7e863056f068a7c14f1987ff21d15c72fbb68877708589fb9312"
+joined_locked_mutation_sha256 = "cf3eeb54e63813b7f34129e4a95230fd97b19282580bac3691fe060504fe85a4"

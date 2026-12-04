@@ -38,6 +38,8 @@ pub enum Values {
 
 #[k::constructors(sort = ValueUse, result = k::KResult, internal)]
 pub enum Use {
+    #[k::syntax("#useCapturedPlace({slot}, {next})")]
+    Capture { slot: Int, next: Code },
     #[k::syntax("#useLocal({slot}, {next})")]
     Local { slot: Int, next: Code },
     #[k::syntax("#useStorage({field}, {next})")]
@@ -224,6 +226,7 @@ k::equations! {
 k::equations! {
     for UseOperand;
     assign: (value, Use::Local(slot, next)) => Instruction::SetLocal(slot, value, next);
+    store_capture: (value, Use::Capture(slot, next)) => Instruction::SetCapture(slot, value, next);
     store: (value, Use::Storage(field, next)) => Instruction::Store(field, value, next);
     discard: (value, Use::Ignore(next)) => Instruction::Discard(value, next);
     return_value: (value, Use::Return(ty)) => Instruction::Return(ty, value);

@@ -1,0 +1,43 @@
+[spec]
+krs = { package = "starstream-diagnostic-input", definition = "main" }
+
+[[program]]
+id = "option-payload-foreign-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-payload-foreign-record.star" }, entry_path = "option-payload-foreign-record.star" }
+
+[[program]]
+id = "option-payload-record-guest"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-payload-record-guest.star" }, entry_path = "option-payload-record-guest.star" }
+
+[[program]]
+id = "option-payload-record"
+text = "compile"
+inputs = { source = { "$file" = "fixtures/option-payload-record.star" }, entry_path = "option-payload-record.star" }
+
+[[projection]]
+name = "outer-prelude-deep-observation"
+kind = "end"
+compare = ["diagnostic"]
+
+[[implementation]]
+name = "krs-outer-prelude-deep"
+command = ["bun", "../observe.ts", "--krs", "deep"]
+given = "inputs"
+time_ms = 180000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-deep-observation", required = false }]
+
+[[implementation]]
+name = "frozen-outer-prelude-deep"
+command = ["bun", "../observe.ts", "--native", "deep"]
+given = "inputs"
+time_ms = 120000
+omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
+views = [{ projection = "outer-prelude-deep-observation", required = false }]
+
+[[check]]
+name = "outer-prelude-deep-diagnostics-and-guest-agree"
+projection = "outer-prelude-deep-observation"
+subjects = ["krs-outer-prelude-deep", "frozen-outer-prelude-deep"]

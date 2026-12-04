@@ -1,0 +1,12 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "oracle_sha256": "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754",
+  "source_sha256": "34740d044599607dc587e9ec213b32903b111c968d98dc87c57f38a63b2bd6ce",
+  "diagnostics": [
+    {
+      "code": "E0027",
+      "kind": "error",
+      "module": "integer-all-byte-values.star"
+    }
+  ]
+}

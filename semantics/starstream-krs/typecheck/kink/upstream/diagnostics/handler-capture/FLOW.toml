@@ -103,7 +103,13 @@ domain = ["local-shadow","parameter-shadow"]
 name = "capture-publication-boundary"
 kind = "end"
 compare = ["diagnostic"]
-domain = ["assignment-unknown-name","read-after-subject-mutation","capture-public-read-warning","nested-captures","narrowed-receiver-capture"]
+domain = ["narrowed-receiver-capture"]
+
+[[projection]]
+name = "capture-mutable-publication"
+kind = "end"
+compare = ["diagnostic"]
+domain = ["assignment-unknown-name","read-after-subject-mutation","capture-public-read-warning","nested-captures"]
 
 [[projection]]
 name = "capture-immutable-publication"
@@ -116,14 +122,14 @@ name = "krs-handler-checker"
 command = ["bun", "observe.ts"]
 given = "inputs"
 omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
-views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }]
+views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }, { projection = "capture-mutable-publication", required = false }]
 
 [[implementation]]
 name = "pinned-native-handler-checker"
 command = ["bun", "observe.ts", "--native"]
 given = "inputs"
 omits = ["k", "operation", "source", "entry_path", "fixture_paths", "fixture_sources", "workspace", "needs_sha256lib", "test_name", "test_suite", "fixture_arguments"]
-views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }]
+views = [{ projection = "capture-static-diagnostic", required = false }, { projection = "capture-shadowing-control", required = false }, { projection = "capture-publication-boundary", required = false }, { projection = "capture-immutable-publication", required = false }, { projection = "capture-mutable-publication", required = false }]
 
 [[check]]
 name = "capture-static-diagnostic"
@@ -140,9 +146,14 @@ name = "capture-publication-boundary"
 projection = "capture-publication-boundary"
 subjects = ["krs-handler-checker", "pinned-native-handler-checker"]
 required = false
-reason = "The native source checker accepts these capture forms. KRS explicitly defers mutable and unsupported captures."
+reason = "The native source checker accepts the narrowed receiver. KRS explicitly defers capturing that resource form."
 
 [[check]]
 name = "capture-immutable-publication"
 projection = "capture-immutable-publication"
+subjects = ["krs-handler-checker", "pinned-native-handler-checker"]
+
+[[check]]
+name = "capture-mutable-publication"
+projection = "capture-mutable-publication"
 subjects = ["krs-handler-checker", "pinned-native-handler-checker"]

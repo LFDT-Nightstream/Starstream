@@ -1,0 +1,180 @@
+[spec]
+krs = { package = "starstream-syntax", definition = "parse" }
+
+[[program]]
+id = "private-inferred-continuing"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let Point { value } = p else { return 0; }; value }\n"
+
+[[program]]
+id = "private-inferred-terminal"
+text = "struct Point { value: i64 } fn f(p: Point) { let Point { value } = p else { return; }; }\n"
+
+[[program]]
+id = "private-annotated-continuing"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let Point { value }: Point = p else { return 0; }; value }\n"
+
+[[program]]
+id = "private-annotated-terminal"
+text = "struct Point { value: i64 } fn f(p: Point) { let Point { value }: Point = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-inferred-continuing"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let mut Point { value } = p else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "private-mutable-inferred-terminal"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut Point { value } = p else { return; }; }\n"
+
+[[program]]
+id = "private-mutable-annotated-continuing"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let mut Point { value }: Point = p else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "private-mutable-annotated-terminal"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut Point { value }: Point = p else { return; }; }\n"
+
+[[program]]
+id = "public-inferred-continuing"
+text = "struct Point { value: i64 } fn f(pub p: Point) -> i64 { let pub Point { value } = p else { return 0; }; value }\n"
+
+[[program]]
+id = "public-inferred-terminal"
+text = "struct Point { value: i64 } fn f(pub p: Point) { let pub Point { value } = p else { return; }; }\n"
+
+[[program]]
+id = "public-annotated-continuing"
+text = "struct Point { value: i64 } fn f(pub p: Point) -> i64 { let pub Point { value }: Point = p else { return 0; }; value }\n"
+
+[[program]]
+id = "public-annotated-terminal"
+text = "struct Point { value: i64 } fn f(pub p: Point) { let pub Point { value }: Point = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-inferred-continuing"
+text = "struct Point { value: i64 } fn f(pub p: Point) -> i64 { let pub mut Point { value } = p else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "public-mutable-inferred-terminal"
+text = "struct Point { value: i64 } fn f(pub p: Point) { let pub mut Point { value } = p else { return; }; }\n"
+
+[[program]]
+id = "public-mutable-annotated-continuing"
+text = "struct Point { value: i64 } fn f(pub p: Point) -> i64 { let pub mut Point { value }: Point = p else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "public-mutable-annotated-terminal"
+text = "struct Point { value: i64 } fn f(pub p: Point) { let pub mut Point { value }: Point = p else { return; }; }\n"
+
+[[program]]
+id = "renamed-and-trailing"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let mut Point { value: x, }: Point = p else { return 0; }; x = x + 1; x }\n"
+
+[[program]]
+id = "empty-fields-terminal"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut Point {}: Point = p else { return; }; }\n"
+
+[[program]]
+id = "nested-record"
+text = "struct Point { inner: Value } struct Value { data: i64 } fn f(p: Point) { let mut Point { inner: Value { data } } = p else { return; }; }\n"
+
+[[program]]
+id = "ordinary-record-no-fallback"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let Point { value } = p; value }\n"
+
+[[program]]
+id = "annotated-record-no-fallback"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let mut Point { value }: Point = p; value = value + 1; value }\n"
+
+[[program]]
+id = "public-private-initializer"
+text = "struct Point { value: i64 } fn f(p: Point) -> i64 { let pub Point { value } = p else { return 0; }; value }\n"
+
+[[program]]
+id = "unannotated-variant-record"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(c: Choice) -> i64 { let Choice::Pick { value } = c else { return 0; }; value }\n"
+
+[[program]]
+id = "modified-variant-record"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(c: Choice) -> i64 { let mut Choice::Pick { value } = c else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "annotated-variant-record"
+text = "enum Choice { Pick { value: i64 }, Missing } fn f(c: Choice) -> i64 { let Choice::Pick { value }: Choice = c else { return 0; }; value }\n"
+
+[[program]]
+id = "modified-variant-tuple"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let mut Choice::Pick(value) = c else { return 0; }; value = value + 1; value }\n"
+
+[[program]]
+id = "annotated-variant-tuple"
+text = "enum Choice { Pick(i64), Missing } fn f(c: Choice) -> i64 { let Choice::Pick(value): Choice = c else { return 0; }; value }\n"
+
+[[program]]
+id = "ordinary-tuple-fallback"
+text = "fn f(pair: (i64, bool)) -> i64 { let (value, _) = pair else { return 0; }; value }\n"
+
+[[program]]
+id = "annotated-public-mutable"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (value, _): (i64, bool) = pair else { return 0; }; value = 9; value }\n"
+
+[[program]]
+id = "public-mutable-continuing"
+text = "fn f(pub pair: (i64, bool)) -> i64 { let pub mut (a,b) = pair else { return 0; }; a = a + 1; a }\n"
+
+[[program]]
+id = "bare-unit-fallback"
+text = "enum Choice { Pick(i64), Missing } fn f(choice: Choice) -> i64 { let Choice::Missing = choice else { return 0; }; 1 }"
+
+[[program]]
+id = "neighbor-private-annotated-continuing"
+text = "fn f(p: i64) -> i64 { let a: i64 = p else { return 0; }; a }\n"
+
+[[program]]
+id = "neighbor-scalar-literal-integer"
+text = "fn f(p: i64) -> i64 { let 1 = p else { return 0; }; 1 }\n"
+
+[[program]]
+id = "neighbor-wildcard-annotated"
+text = "fn f(p: i64) { let _: i64 = p else { return; }; }\n"
+
+[[program]]
+id = "invalid-missing-type"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut Point { value }: = p else { return; }; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-record-field"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut Point { value: } = p else { return; }; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-fallback-braces"
+text = "struct Point { value: i64 } fn f(p: Point) { let pub Point { value } = p else return; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-modifier-order"
+text = "struct Point { value: i64 } fn f(p: Point) { let mut pub Point { value }: Point = p else { return; }; }\n"
+expect = { rejected = "parse" }
+
+[[program]]
+id = "invalid-missing-semicolon"
+text = "struct Point { value: i64 } fn f(p: Point) { let Point { value }: Point = p else { return; } }\n"
+expect = { rejected = "parse" }
+
+[[projection]]
+name = "acceptance"
+kind = "accepts"
+
+[[projection]]
+name = "ast"
+kind = "end"
+compare = ["ast"]
+domain = { exclude = ["invalid-*"] }
+
+[[implementation]]
+name = "frozen-native-record-let-else-parser"
+command = ["bun", "../../observe-native-ast.ts", "--parse"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "acceptance", required = true }, { projection = "ast", required = true }]

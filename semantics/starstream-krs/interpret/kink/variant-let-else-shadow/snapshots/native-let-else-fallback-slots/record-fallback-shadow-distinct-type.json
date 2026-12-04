@@ -1,0 +1,6 @@
+{
+  "cells": {
+    "diagnostic": "{\"source_sha256\":\"9d8cae3e2422abc1a83348b7a2cae6e66719a29869c5d44be1129650b602f9fe\",\"typed\":{\"fallback\":{\"name\":\"value\",\"type\":\"bool\"},\"parameter\":{\"name\":\"value\",\"type\":\"bool\"},\"phase\":\"accepted\",\"success\":{\"name\":\"value\",\"type\":\"i64\"}},\"lowering\":{\"phase\":\"component-validation\",\"message\":\"type mismatch: expected i32, found i64\"}}"
+  },
+  "end": "final"
+}

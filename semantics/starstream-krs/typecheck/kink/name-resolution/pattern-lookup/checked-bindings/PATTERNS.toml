@@ -1,0 +1,61 @@
+[[pattern]]
+id = "scalar-pattern-arm-reads-scrutinee-binding"
+programs = ["module-helper-match-name"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedParameter("input", 0, i64)), i64,
+      # checkedAssign(Binding:Int, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+'''
+
+[[pattern]]
+id = "tuple-pattern-arm-reads-first-component-binding"
+programs = ["module-helper-tuple-pattern"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedValueParameter("input", 0, Tuple:ValueType)), i64,
+      # checkedAssign(Subject:Int, # typedValueArgument(0, Tuple:ValueType),
+        # checkedAssign(Binding:Int, # typedTupleElement(# typedValueLocal(Subject:Int, Tuple:ValueType), 0, i64),
+          # typedTail(# checkedLocal(Binding:Int, i64))))))
+  )
+</typedProgram>
+'''
+
+[[pattern]]
+id = "scalar-pattern-arm-reads-binding-shadowing-outer-formal"
+programs = ["module-helper-outer-local"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project",
+      ListItem(# typedParameter("input", 0, i64)) ListItem(# typedParameter("chosen", 1, i64)), i64,
+      # checkedAssign(Binding:Int, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+'''
+
+[[pattern]]
+id = "let-continuation-reads-binding-shadowing-helper"
+programs = ["module-helper-let-binding"]
+pattern = '''
+<outcome> "completed" </outcome>
+<typedProgram>
+  # typedProgram(
+    ListItem(# typedHelper("chosen", .List, i64, _:TypedBody))
+    ListItem(# typedHelper("project", ListItem(# typedParameter("input", 0, i64)), i64,
+      # checkedLet("chosen", Binding:Int, i64, false, # typedArgument(0, i64),
+        # typedTail(# checkedLocal(Binding:Int, i64)))))
+  )
+</typedProgram>
+'''

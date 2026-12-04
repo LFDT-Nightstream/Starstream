@@ -1,0 +1,73 @@
+starstream_revision = "583a8b2511f3ada84e9d10e2977b357e8bbc468a"
+k_rust_revision = "69d19e5b4ad58098c3338947be32229ab6a20e2c"
+native_oracle_sha256 = "0a62ce1c2144c7a9ab2cfb525bad81c3191bc593d73996e50857da3516751754"
+origin = "authored module input pairs observed by the frozen native checker"
+
+[locked_replay]
+run = "182ba7e7-5273-45c2-abe0-f8a1e2912ba7"
+report_sha256 = "368b9b6ace4199a4b0df14fd71764860fecdc1599894d267d225f562df843ca6"
+lock_sha256 = "d48bcb37fc9eed13a53acde8753482460c5fa17837689a98f146ed6b3c7df3eb"
+required_agreement = 5
+
+[module_visibility_regression]
+run = "9119e652-e54f-4554-aeae-0a8359de1f57"
+report_sha256 = "29fe288c1569303dbb6f98a9052ecdb811b42ba2485f60df4fc456d0efcc3258"
+required_agreement = 11
+
+[standalone_regression]
+selector = "typecheck::tests::duplicate_function_error"
+source_sha256 = "0f799d3c80b825e9938188b3831dc1e728bcb242cd555957cf7da91d1bc27c95"
+end_sha256 = "d68d54d61c183547133dfb5f98528244ffa25d61d31a279e92555f44a4d32d39"
+reason = "function-already-defined"
+
+[[fixture]]
+id = "named-first-signature"
+entry = "fixtures/named-first-signature.star"
+entry_sha256 = "e56abf030986a47f6dddb216c017ff805a8705d3a0beeef3825fda9b4f8e7b18"
+companion = "fixtures/provider.star"
+companion_sha256 = "2bf8d7298e287c595dea5b17e28a877082b6db584407b244ea99e92511f3f968"
+ordered_native_diagnostics = [
+  { module = "helper.star", code = "E0013", kind = "error" },
+]
+
+[[fixture]]
+id = "named-second-signature"
+entry = "fixtures/named-second-signature.star"
+entry_sha256 = "0a7f9db3c43e1ee916525cc9a7875a15ebd40ccc65508ec29094dd0b5fdfeeba"
+companion = "fixtures/provider.star"
+companion_sha256 = "2bf8d7298e287c595dea5b17e28a877082b6db584407b244ea99e92511f3f968"
+ordered_native_diagnostics = [
+  { module = "helper.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+
+[[fixture]]
+id = "namespace-first-signature"
+entry = "fixtures/namespace-first-signature.star"
+entry_sha256 = "ca263b98c84f5ae4bc0a79307366d7ef41c57b50c8e6012e66174b17a3d3515e"
+companion = "fixtures/provider.star"
+companion_sha256 = "2bf8d7298e287c595dea5b17e28a877082b6db584407b244ea99e92511f3f968"
+ordered_native_diagnostics = [
+  { module = "helper.star", code = "E0013", kind = "error" },
+]
+
+[[fixture]]
+id = "namespace-second-signature"
+entry = "fixtures/namespace-second-signature.star"
+entry_sha256 = "5aee57519c67e7dae61b85cc2aa968370a3d163e259deaaabb6268edd66c117b"
+companion = "fixtures/provider.star"
+companion_sha256 = "2bf8d7298e287c595dea5b17e28a877082b6db584407b244ea99e92511f3f968"
+ordered_native_diagnostics = [
+  { module = "helper.star", code = "E0013", kind = "error" },
+  { module = "main.star", code = "E0031", kind = "error" },
+]
+
+[[fixture]]
+id = "reversed-provider-first-signature"
+entry = "fixtures/reversed-provider-first-signature.star"
+entry_sha256 = "0a7f9db3c43e1ee916525cc9a7875a15ebd40ccc65508ec29094dd0b5fdfeeba"
+companion = "fixtures/provider-reversed.star"
+companion_sha256 = "b1de631fb70e9f8513a418576839955ccee8f45a5c66f23fb5773b3d7051e493"
+ordered_native_diagnostics = [
+  { module = "helper.star", code = "E0013", kind = "error" },
+]

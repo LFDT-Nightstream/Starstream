@@ -1,0 +1,602 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-syntax:parse"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "no-z3"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "resume-continuation-uses-comma"
+status = "killed"
+killer = "resume-then-return"
+projections = [
+  { name = "acceptance", status = "killed", killer = "resume-then-return" },
+  { name = "ast", status = "killed", killer = "resume-then-return" },
+]
+
+[[run.mutation]]
+id = "terminal-mutable-tuple-uses-comma"
+status = "killed"
+killer = "mutable-tuple-terminal"
+projections = [
+  { name = "acceptance", status = "killed", killer = "mutable-tuple-terminal" },
+  { name = "ast", status = "killed", killer = "mutable-tuple-terminal" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "acceptance"
+killed = 2
+survivors = 0
+
+[[run.projection]]
+name = "ast"
+killed = 2
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "invalid-mutable-tuple-comma-delimiter"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-mutable-tuple-missing-initializer"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-mutable-tuple-missing-semicolon"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-mutable-tuple-modifier-order"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-mutable-tuple-singleton"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-resume-comma"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-resume-extra-delimiter"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-resume-missing-semicolon"
+expectation = "holds"
+
+[[run.program]]
+id = "invalid-resume-operand"
+expectation = "holds"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "no-z3"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a5e461266e4eed35ddc082fe4b1383c97f9b12ef7b186f4ddd3952b8677f66c"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2a5e461266e4eed35ddc082fe4b1383c97f9b12ef7b186f4ddd3952b8677f66c"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-return"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12780309f1f0c555af2cdc2ec9180f944697e2ea6f4e8f2830d634308ac86dbf"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-return"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "12780309f1f0c555af2cdc2ec9180f944697e2ea6f4e8f2830d634308ac86dbf"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-binding"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7f580e6b34d21d5383d62f35666c96541ea633d9d25c2f13cb9276f6a55e41d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-binding"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f7f580e6b34d21d5383d62f35666c96541ea633d9d25c2f13cb9276f6a55e41d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-tail"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c73e29e1fa9208decf91a17bd39d719c0e139aa52934f5b9528ab8b3dc406a03"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-then-tail"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c73e29e1fa9208decf91a17bd39d719c0e139aa52934f5b9528ab8b3dc406a03"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-after-and-before"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ec9771c6bb9e537261597d1e44d2cf67cad78472463ee313a1baf5c00c7df495"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-after-and-before"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ec9771c6bb9e537261597d1e44d2cf67cad78472463ee313a1baf5c00c7df495"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-in-while"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bb87c80e6c63e08e9667eaeae0b7619140016a4c11485ee8a2115f251721f59"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-in-while"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2bb87c80e6c63e08e9667eaeae0b7619140016a4c11485ee8a2115f251721f59"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-double"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c9197d8704a03295e89b2454600aaa51986cb24b59d8353c7da322e73c9544cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-double"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "c9197d8704a03295e89b2454600aaa51986cb24b59d8353c7da322e73c9544cf"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-ordinary-function"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2581db6e333d9a901c16028cd2bb336a7c2e92a1d23450151fe779e7080722bd"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "resume-ordinary-function"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2581db6e333d9a901c16028cd2bb336a7c2e92a1d23450151fe779e7080722bd"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8274b68e1237ca794fb7851bc8f8ff18ab925d971f14775e5cf5693925b94095"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8274b68e1237ca794fb7851bc8f8ff18ab925d971f14775e5cf5693925b94095"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal-trailing"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a85c98ff16404a240591ed80935f5263d588e1214e8b50e5288e1734389c125d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal-trailing"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a85c98ff16404a240591ed80935f5263d588e1214e8b50e5288e1734389c125d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal-nested"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f57bd0e3e2e6921e6698385f1e19cd3fe84475ee7a6c43365b2435cd3e03f110"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-terminal-nested"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f57bd0e3e2e6921e6698385f1e19cd3fe84475ee7a6c43365b2435cd3e03f110"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-then-assignment"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8ef10f4007462a1d83b8392c43c8da3a2b62edb6c2754dab610dc00756dab4e"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-tuple-then-assignment"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8ef10f4007462a1d83b8392c43c8da3a2b62edb6c2754dab610dc00756dab4e"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-typed-tuple-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3293f968aa3a1efe725839eeb6393b37730452a4cc69c535d5c91e7b07177fea"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "mutable-typed-tuple-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3293f968aa3a1efe725839eeb6393b37730452a4cc69c535d5c91e7b07177fea"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "public-mutable-tuple-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f976f01cd454865fcd29344d4be49b338765c895a176f16bbd929e18076d9c08"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "public-mutable-tuple-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f976f01cd454865fcd29344d4be49b338765c895a176f16bbd929e18076d9c08"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "private-tuple-terminal"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "85b469f7dfe017a386586a143479ea6ebe98016f1841e30d47ce5dbbfa6d6057"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "private-tuple-terminal"
+view = "ast"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "85b469f7dfe017a386586a143479ea6ebe98016f1841e30d47ce5dbbfa6d6057"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-missing-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6932c7cc3be164195f5cf504033bf588df5b1a57e91117eae4f54425f4e11d2b"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-missing-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6932c7cc3be164195f5cf504033bf588df5b1a57e91117eae4f54425f4e11d2b"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-operand"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "9000380e72c44fdb2be44b2be2e50eb3269bdf91c580bd97da3a58294f582302"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-operand"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "9000380e72c44fdb2be44b2be2e50eb3269bdf91c580bd97da3a58294f582302"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-extra-delimiter"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "934f4069c407aca62e139ac75b62bb58b9b1cc721cea054c484a30268df61515"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-extra-delimiter"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "934f4069c407aca62e139ac75b62bb58b9b1cc721cea054c484a30268df61515"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-comma"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f71345b3c0bd9f0951fa62594daf6a6d857002a50313940ff19361c72fe9b5bd"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-resume-comma"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "f71345b3c0bd9f0951fa62594daf6a6d857002a50313940ff19361c72fe9b5bd"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-singleton"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "ceee942ab83264af60bbefe72c71b1e8e3467a18830be463eebfb33e6eb49f1d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-singleton"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ceee942ab83264af60bbefe72c71b1e8e3467a18830be463eebfb33e6eb49f1d"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-missing-initializer"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "87076b35ec85c0c140717008e5e02a0727704c27dbe06200fc0b650e4c3cc9be"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-missing-initializer"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "87076b35ec85c0c140717008e5e02a0727704c27dbe06200fc0b650e4c3cc9be"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-missing-semicolon"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1ade259e66c3f64adedaa6eaa44cbeb1d56d1aea8a7793f1ca5eede2d3e289c8"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-missing-semicolon"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1ade259e66c3f64adedaa6eaa44cbeb1d56d1aea8a7793f1ca5eede2d3e289c8"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-comma-delimiter"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7ca90ba31d37e31d51d1c2f49e7dd4dadc4f424216a0256b05b938ea2609b5eb"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-comma-delimiter"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7ca90ba31d37e31d51d1c2f49e7dd4dadc4f424216a0256b05b938ea2609b5eb"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-modifier-order"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1c50b12c402eb762bcbe1ef97dfc1728fe766e99d3997f92961f5f2e0e4f8201"
+
+[[compare.verdict]]
+implementation = "native-starstream-body-parser"
+program = "invalid-mutable-tuple-modifier-order"
+view = "ast"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1c50b12c402eb762bcbe1ef97dfc1728fe766e99d3997f92961f5f2e0e4f8201"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-body-parser"
+view = "acceptance"
+required = true
+compared = 24
+agreeing = 24
+
+[[compare.view]]
+implementation = "native-starstream-body-parser"
+view = "ast"
+required = true
+compared = 15
+agreeing = 15
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "no-z3"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no).
+[[query.pattern]]
+id = "resume-retains-following-body"
+status = "hit"
+witness = "resume-then-return"
+
+[[query.pattern]]
+id = "terminal-mutable-pattern-retains-tuple"
+status = "hit"
+witness = "mutable-tuple-terminal"
