@@ -26,7 +26,7 @@ export async function buildNativeObserver(
   executable: string,
   source: string,
   output: string,
-  runtimeFixture?: string,
+  runtimeFixture?: Uint8Array,
   revision = hostFailureRevision,
 ) {
   const scratch = await mkdtemp(join(tmpdir(), "starstream-host-failure-"));
@@ -47,7 +47,8 @@ export async function buildNativeObserver(
     await Promise.all([
       Bun.write(manifestPath, stringify(manifest)),
       copyFile(source, join(tool, "src/main.rs")),
-      copyFile(runtimeFixture ?? join(scratch, "starstream-runtime/tests/common/mod.rs"), join(tool, "src/runtime_common.rs")),
+      Bun.write(join(tool, "src/runtime_common.rs"),
+        runtimeFixture ?? Bun.file(join(scratch, "starstream-runtime/tests/common/mod.rs"))),
       Bun.write(join(tool, "Cargo.toml"), `[package]
   name = "${executable}"
   version = "0.1.0"

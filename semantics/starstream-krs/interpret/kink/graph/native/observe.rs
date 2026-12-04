@@ -1,4 +1,4 @@
-#[path = "../../../../integration/src/bin/starstream-native-oracle/runtime_fixture.rs"]
+#[path = "runtime_fixture.rs"]
 #[allow(dead_code)]
 mod common;
 

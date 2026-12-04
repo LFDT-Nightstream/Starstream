@@ -1,8 +1,12 @@
 import { join } from "node:path";
+import { frozenObserverSource } from "../../../../kink-evidence";
 
 export const fixture = join(import.meta.dir, "../reentry.star");
 export const nativeSource = join(import.meta.dir, "../native.rs");
-export const runtimeFixture = join(import.meta.dir, "../../../src/bin/starstream-native-oracle/runtime_fixture.rs");
+export const runtimeFixture = frozenObserverSource(
+  "semantics/starstream-krs/integration/src/bin/starstream-native-oracle/runtime_fixture.rs",
+  "bbb785f3c1a1265e4becf314d54ced0400524d6d0875f08a10f2c36e3a8c0745",
+);
 const originalReference = await Bun.file(join(import.meta.dir, "../target-pin-discrepancy.json")).json() as {
   fixture_sha256: string;
   reference_revision: string;
@@ -26,10 +30,10 @@ export function sha256(bytes: ArrayBufferView | ArrayBuffer) {
 }
 
 export async function sourceHashes() {
-  const [main, host, input] = await Promise.all([nativeSource, runtimeFixture, fixture].map(path => Bun.file(path).arrayBuffer()));
+  const [main, input] = await Promise.all([nativeSource, fixture].map(path => Bun.file(path).arrayBuffer()));
   return {
     "native/main.rs": sha256(main),
-    "native/runtime_common.rs": sha256(host),
+    "native/runtime_common.rs": sha256(runtimeFixture),
     "reentry.star": sha256(input),
   };
 }

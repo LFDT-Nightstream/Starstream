@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { copyFile, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { frozenObserverSource } from "../../../../kink-evidence";
 import { definitions, packageDirectory, repository } from "./fixture";
 
 const pin = definitions.revision;
@@ -57,7 +58,8 @@ try {
     .replace(/path = "(?:\.\.\/)+([^"]+)"/g, (_entry, crate) => `path = ${JSON.stringify(join(source, crate))}`);
   assert.notEqual(manifest, inputManifest, "Expected to reuse the standalone ledger observer manifest");
   assert.ok(!/path = "\.\.\//.test(manifest), "Expected all local native crates to use the pinned source");
-  const base = await Bun.file(join(packageDirectory, "interpret/kink/coordinator-calls/native.rs")).text();
+  const base = frozenObserverSource("semantics/starstream-krs/interpret/kink/coordinator-calls/native.rs",
+    "4e767c325ab79760defdf06a23eeb14b66d11fed7c49cd2660c9f649a9ee6db9").toString();
   const extension = await Bun.file(join(import.meta.dir, "native-scope.rs")).text();
   const pinnedHarness = join(source, "starstream-proving-runtime/tests/common/mod.rs");
   const fixture = join(packageDirectory, "integration/src/bin/starstream-native-oracle/fixture.rs");

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, readdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { frozenObserverSource } from "../../../../kink-evidence";
 import { nativePin } from "../native";
 
 const [input, output, mode, ...extra] = Bun.argv.slice(2);
@@ -98,25 +99,33 @@ assert.deepEqual([...linked.keys()].sort(), [...libraries].sort(), "missing warm
 
 const toolchain = (await Bun.file(join(archive, "rust-toolchain.toml")).text()).match(/^channel\s*=\s*"([^"]+)"/m)?.[1];
 assert.ok(toolchain, "missing pinned Rust toolchain");
-const scratch = mode === "--utxo-driver" ? await mkdtemp(join(tmpdir(), "starstream-pinned-utxo-driver-")) : undefined;
+const scratch = await mkdtemp(join(tmpdir(), "starstream-pinned-graph-observer-"));
 let driverSources;
 try {
-  let source = join(import.meta.dir, "observe.rs");
-  if (scratch) {
+  let source = join(scratch, "observe.rs");
+  if (mode === "--utxo-driver") {
     const { prepareUtxoDriver } = await import("../../pinned-utxo-runtime/prepare-driver");
     const driver = await prepareUtxoDriver(archive, scratch);
     source = driver.entry;
     driverSources = driver.sources;
+  } else {
+    await Promise.all([
+      Bun.write(source, Bun.file(join(import.meta.dir, "observe.rs"))),
+      Bun.write(join(scratch, "runtime_fixture.rs"), frozenObserverSource(
+        "semantics/starstream-krs/integration/src/bin/starstream-native-oracle/runtime_fixture.rs",
+        "bbb785f3c1a1265e4becf314d54ced0400524d6d0875f08a10f2c36e3a8c0745",
+      )),
+    ]);
   }
   const arguments_ = [...linked].flatMap(([name, file]) => [
-    "--extern", `${scratch && name === "starstream_to_wasm" ? "pinned_codegen" : name}=${file}`,
+    "--extern", `${mode === "--utxo-driver" && name === "starstream_to_wasm" ? "pinned_codegen" : name}=${file}`,
   ]);
   const command = ["rustup", "run", toolchain, "rustc", "--edition", "2024", "-L", "dependency=" + deps,
     ...arguments_, source, "-o", oracle];
   const child = Bun.spawn(command, { stdout: "inherit", stderr: "inherit" });
   assert.equal(await child.exited, 0, "pinned observer link");
 } finally {
-  if (scratch) await rm(scratch, { recursive: true, force: true });
+  await rm(scratch, { recursive: true, force: true });
 }
 const digest = new Bun.CryptoHasher("sha256").update(await Bun.file(oracle).arrayBuffer()).digest("hex");
 await Bun.write(oracle + ".provenance.json", JSON.stringify({
