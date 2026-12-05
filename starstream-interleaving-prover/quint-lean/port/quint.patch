@@ -1,0 +1,51 @@
+--- a/lean/lake-manifest.json
++++ b/lean/lake-manifest.json
+@@ -8,8 +8,8 @@
+    "subDir": null,
+    "scope": "",
+-   "rev": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
++   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+    "name": "proofwidgets",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
++   "inputRev": "main",
+    "inherited": true,
+    "configFile": "lakefile.lean"
+@@ -20,8 +20,8 @@
+    "subDir": null,
+    "scope": "",
+-   "rev": "4a174c490d8707121c4a9290800489f105d85e07",
++   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "name": "aesop",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.35.0",
++   "inputRev": "master",
+    "inherited": true,
+    "configFile": "lakefile.toml"
+@@ -32,8 +32,8 @@
+    "subDir": null,
+    "scope": "",
+-   "rev": "66e469188fe07963e5cf666c7d4433f45b8131c5",
++   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.35.0",
++   "inputRev": "main",
+    "inherited": true,
+    "configFile": "lakefile.toml"
+@@ -104,8 +104,8 @@
+    "subDir": null,
+    "scope": "",
+-   "rev": "dce0ad79c486cb1fb504af04f953c3466b0c6db8",
++   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "name": "Qq",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "v4.35.0",
++   "inputRev": "master",
+    "inherited": true,
+    "configFile": "lakefile.toml"
+--- a/lean/lean-toolchain
++++ b/lean/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.35.0
++leanprover/lean4:v4.36.0

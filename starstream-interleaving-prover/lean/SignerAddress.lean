@@ -11,7 +11,8 @@ private def index := (circuit.column? "COL_METHOD_INDEX").get!
 private def selector := (circuit.column? "COL_SEL_ASSERT_SIGNED_BY").get!
 private def addr (i : Nat) := (circuit.column? "COL_SIGNER_KEY_ADDR" i).get!
 
-private theorem index_bound (w : circuit.Assignment) (sat : circuit.Sat w) :
+/-- The method-index advice doubles as the signer slot on a signer row. -/
+theorem index_bound (w : circuit.Assignment) (sat : circuit.Sat w) :
     (circuit.env w index).val < 2^29 := by
   let terms := termsFor rows68 "COL_METHOD_INDEX" index
   apply bounded w sat index 29 terms (fromChunk _ rfl 68 (chunk := rows68) rfl (by decide))

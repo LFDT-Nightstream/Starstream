@@ -74,8 +74,11 @@ The proof checks the inventory of column families. New obligations need proof
 coverage. Each family proof also checks its exported name, column count and
 width annotation so removing its obligation flags the stale proof. If constraints
 move between exporter chunks, update the lookup hints in `SignerAddress.lean`
-or `SavedPhase.lean`. Refinement against the Quint transition relation is a
-separate theorem.
+or `SavedPhase.lean`.
+
+The [Quint–Lean trace experiment](../starstream-interleaving-prover/quint-lean/README.md)
+checks segments of signer and effect-frame pop rows against the embedded
+Quint actions, subject to the documented state-decoding premises.
 
 ## Layout
 
