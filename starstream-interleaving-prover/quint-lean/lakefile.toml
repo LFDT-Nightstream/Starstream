@@ -1,0 +1,25 @@
+name = "starstream_quint"
+defaultTargets = ["TraceRefinement"]
+
+[[require]]
+name = "quint-lean"
+path = "../../target/quint-lean-436/quint/lean"
+
+[[require]]
+name = "starstream_interleaving"
+path = "../lean"
+
+[[lean_lib]]
+name = "SignerROM"
+
+[[lean_lib]]
+name = "SignerBridge"
+
+[[lean_lib]]
+name = "CircuitRow"
+
+[[lean_lib]]
+name = "PopEffectHandlerFrame"
+
+[[lean_lib]]
+name = "TraceRefinement"
