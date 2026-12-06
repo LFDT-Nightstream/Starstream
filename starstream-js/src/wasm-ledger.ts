@@ -169,15 +169,6 @@ export class WasmLedger {
       cardanoCurrentSlot,
     }: WasmLedgerOptions,
   ): Promise<WasmLedger> {
-    const ledger = new WasmLedger();
-    await ledger.instantiate(module);
-    ledger.busy = true;
-    for (const wasm of imports ?? []) {
-      const ptr = ledger.write(wasm);
-      await ledger.call(async () =>
-        ledger.exports.ledger_import(ptr, wasm.length),
-      );
-    }
     const config = encoder.encode(
       JSON.stringify({
         network,
@@ -203,6 +194,15 @@ export class WasmLedger {
             : rawJSON(String(cardanoCurrentSlot)),
       }),
     );
+    const ledger = new WasmLedger();
+    await ledger.instantiate(module);
+    ledger.busy = true;
+    for (const wasm of imports ?? []) {
+      const ptr = ledger.write(wasm);
+      await ledger.call(async () =>
+        ledger.exports.ledger_import(ptr, wasm.length),
+      );
+    }
     const ptr = ledger.write(config);
     await ledger.call(() => ledger.startLedger(ptr, config.length));
     ledger.busy = false;
