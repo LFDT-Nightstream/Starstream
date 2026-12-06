@@ -207,7 +207,7 @@ impl Ledger {
         let mut blocks = {
             let accounts = self.accounts.read().await;
             let Some(account) = accounts.get(&account) else {
-                return Err(PublishPostError::AccountNotFound(account));
+                return Err(PublishPostError::AccountNotFound(account.to_bytes()));
             };
             let blocks = self.blocks.write().await;
             if let Err(last_nonce) = try_update_nonce(&account.last_nonce, nonce) {
@@ -266,7 +266,7 @@ impl Ledger {
         }
 
         if key != self.admin.key {
-            return Err(FundPostError::NotAdmin(key));
+            return Err(FundPostError::NotAdmin(key.to_bytes()));
         }
         let mut accounts = self.accounts.write().await;
         let mut blocks = self.blocks.write().await;
