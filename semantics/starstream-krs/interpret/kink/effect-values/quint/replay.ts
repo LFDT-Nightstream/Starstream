@@ -1,11 +1,12 @@
 import { deepStrictEqual, notDeepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { join, resolve } from "node:path";
-import { centeredWord, gitSource, qnt, stageExecution, type NativeStep, type RootWord } from "../../../../integration/kink/quint-replay";
+import { centeredWord, qnt, stageExecution, type NativeStep, type RootWord } from "../../../../integration/kink/quint-replay";
+import { nativeSource } from "../../../../native-revision";
 
 const repository = resolve(Bun.env.STARSTREAM_REPO ?? join(import.meta.dir, "../../../../../.."));
 const revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a";
 const selector = "outer_handler_receives_arguments_and_returns_a_wide_scalar";
-const nativeTest = gitSource(repository, revision, "starstream-proving-runtime/tests/effect_values.rs").toString();
+const nativeTest = nativeSource(repository, revision, "starstream-proving-runtime/tests/effect_values.rs").toString();
 const original = nativeTest.slice(nativeTest.indexOf("async fn " + selector)).match(/r#"([\s\S]*?)"#/)?.[1];
 ok(original);
 const effectDirectory = join(repository, "semantics/starstream-krs/interpret/kink/effect-values");

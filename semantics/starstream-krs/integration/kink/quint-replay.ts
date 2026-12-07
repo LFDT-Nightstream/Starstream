@@ -2,6 +2,7 @@ import { ok, strictEqual } from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { nativeFiles, nativeSource } from "../../native-revision";
 
 export type RootWord = number | bigint;
 export type NativeStep = {
@@ -31,10 +32,6 @@ function invoke(repository: string, command: string[]) {
   const result = Bun.spawnSync(command, { cwd: repository, stdout: "pipe", stderr: "pipe" });
   strictEqual(result.exitCode, 0, result.stdout.toString() + result.stderr.toString());
   return result.stdout;
-}
-
-export function gitSource(repository: string, revision: string, path: string) {
-  return invoke(repository, ["git", "show", `${revision}:${path}`]);
 }
 
 function uint(value?: number) {
@@ -82,18 +79,18 @@ export function qnt(step: NativeStep) {
 
 export async function stageExecution(repository: string, revision: string, prefix: string, initial = "new_tx") {
   const cli = Bun.env.QUINT ?? join(repository, "starstream-interleaving-spec/node_modules/.bin/quint");
-  const pinned = (path: string) => gitSource(repository, revision, path);
-  const quintManifest = JSON.parse(pinned("starstream-interleaving-spec/package.json").toString());
+  const quintManifest = JSON.parse(nativeSource(repository, revision, "starstream-interleaving-spec/package.json").toString());
   strictEqual(invoke(repository, [cli, "--version"]).toString().trim(), quintManifest.devDependencies["@informalsystems/quint"]);
   const evidence = await mkdtemp(join(tmpdir(), prefix));
   const spec = join(evidence, "spec");
   await mkdir(spec);
   const specPrefix = "starstream-interleaving-spec/spec/";
-  const files = invoke(repository, ["git", "ls-tree", "-r", "--name-only", revision, specPrefix]).toString().trim().split("\n");
+  const files = nativeFiles(repository, revision, specPrefix).filter((file) => file.endsWith(".qnt"));
+  ok(files.length > 0, `No Quint specification at ${revision}`);
   for (const file of files) {
     const name = file.slice(specPrefix.length);
     ok(/^[a-z_]+\.qnt$/.test(name), file);
-    await Bun.write(join(spec, name), pinned(file));
+    await Bun.write(join(spec, name), nativeSource(repository, revision, file));
   }
 
   async function run<State>(name: string, actions: string[], expectRejection = false): Promise<State[]> {
