@@ -589,7 +589,7 @@ async fn pay_to_public_key_workflow(prove: bool) -> anyhow::Result<()> {
     use starstream_ledger::client::runtime::ProofEngine;
     let mut prover = prove.then(|| TransactionProver::new(ProofEngine::Optimized));
     let wasm = common::compile_contract(&format!(
-        "{}\nscript fn create() {{ let output = PayToPublicKey::start(PublicKey {{ dummy: 17 }}); }}\nscript fn spend(input: PayToPublicKey) {{ input.consume(); }}",
+        "{}\nscript fn create() {{ let output = PayToPublicKey::new(PublicKey {{ dummy: 17 }}); }}\nscript fn spend(input: PayToPublicKey) {{ input.consume(); }}",
         include_str!("../../examples/pay_to_public_key.star"),
     ))?;
     let mut config = wasmtime::Config::default();
