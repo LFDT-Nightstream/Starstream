@@ -47,6 +47,8 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
 }
 
@@ -77,13 +79,15 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
 }
 
 
 package starstream:contract {
   interface scripts {
-    @external-id("bciqg4argp6tfoevbdooebxhyp7sppufedzdp5ur3c57klv2sc7gx3qi")
+    @external-id("bciqlfaumg4j3ugqymj7xaqbwulobuxnbdc7qobbki5iwqwjpdry6n2i")
     helper: func() -> s64;
   }
 }

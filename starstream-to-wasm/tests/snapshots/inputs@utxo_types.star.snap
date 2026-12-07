@@ -173,43 +173,44 @@ TypedProgram {
   (import "starstream:std/builtin" "push-effect-handler-frame" (func (;4;) (type 0) (param i32)))
   (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
-  (import "starstream:std/utxo-context" "[resource-drop]utxo-context" (func (;7;) (type 0) (param i32)))
-  (import "starstream:std/utxo-context" "[method]utxo-context.resume" (func (;8;) (type 0) (param i32)))
-  (import "starstream:std/utxo-context" "[method]utxo-context.implements-method" (func (;9;) (type 5) (param i32 i64 i64 i64 i64)))
-  (import "starstream:self/my-utxo" "[resource-drop]utxo" (func (;10;) (type 0) (param i32)))
-  (import "[export]my-utxo" "[resource-new]utxo" (func (;11;) (type 6) (param i32) (result i32)))
-  (import "[export]my-utxo" "[resource-drop]utxo" (func (;12;) (type 0) (param i32)))
-  (import "starstream:self/my-utxo" "upcast" (func (;13;) (type 6) (param i32) (result i32)))
+  (import "starstream:std/builtin" "assert-coordination-script-is-from-this-contract" (func (;7;) (type 4)))
+  (import "starstream:std/utxo-context" "[resource-drop]utxo-context" (func (;8;) (type 0) (param i32)))
+  (import "starstream:std/utxo-context" "[method]utxo-context.resume" (func (;9;) (type 0) (param i32)))
+  (import "starstream:std/utxo-context" "[method]utxo-context.implements-method" (func (;10;) (type 5) (param i32 i64 i64 i64 i64)))
+  (import "starstream:self/my-utxo" "[resource-drop]utxo" (func (;11;) (type 0) (param i32)))
+  (import "[export]my-utxo" "[resource-new]utxo" (func (;12;) (type 6) (param i32) (result i32)))
+  (import "[export]my-utxo" "[resource-drop]utxo" (func (;13;) (type 0) (param i32)))
+  (import "starstream:self/my-utxo" "upcast" (func (;14;) (type 6) (param i32) (result i32)))
   (global (;0;) (mut i32) (i32.const 0))
   (global (;1;) (mut i32) (i32.const 0))
-  (export "my-utxo#get-storage" (func 15))
-  (export "my-utxo#set-storage" (func 16))
-  (export "script-accepts-utxos" (func 18))
-  (func (;14;) (type 4)
-    (call 8
+  (export "my-utxo#get-storage" (func 16))
+  (export "my-utxo#set-storage" (func 17))
+  (export "script-accepts-utxos" (func 19))
+  (func (;15;) (type 4)
+    (call 9
       (global.get 1))
     (unreachable)
   )
-  (func (;15;) (type 6) (param i32) (result i32)
+  (func (;16;) (type 6) (param i32) (result i32)
     (global.get 0)
   )
-  (func (;16;) (type 7) (param i32 i32) (result i32)
+  (func (;17;) (type 7) (param i32 i32) (result i32)
     (global.set 1
       (local.get 0))
     (global.set 0
       (local.get 1))
     (return
-      (call 11
+      (call 12
         (i32.const 0)))
   )
-  (func (;17;) (type 2) (param i32 i32))
-  (func (;18;) (type 2) (param i32 i32)
-    (call 17
+  (func (;18;) (type 2) (param i32 i32))
+  (func (;19;) (type 2) (param i32 i32)
+    (call 18
       (local.get 0)
       (local.get 1))
     (call 0
       (local.get 0))
-    (call 10
+    (call 11
       (local.get 1))
   )
   (@custom "component-type"
@@ -238,6 +239,8 @@ TypedProgram {
                   (export (;3;) "add-effect-handler" (func (type 10)))
                   (type (;11;) (func))
                   (export (;4;) "pop-effect-handler-frame" (func (type 11)))
+                  (type (;12;) (func))
+                  (export (;5;) "assert-coordination-script-is-from-this-contract" (func (type 12)))
                 )
               )
               (import "starstream:std/builtin" (instance (;0;) (type 0)))
@@ -355,6 +358,8 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
   interface utxo-context {
     resource utxo-context {

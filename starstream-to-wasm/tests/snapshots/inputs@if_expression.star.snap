@@ -313,8 +313,9 @@ TypedProgram {
   (import "starstream:std/builtin" "push-effect-handler-frame" (func (;4;) (type 0) (param i32)))
   (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
-  (export "main" (func 7))
-  (func (;7;) (type 5) (result i64)
+  (import "starstream:std/builtin" "assert-coordination-script-is-from-this-contract" (func (;7;) (type 4)))
+  (export "main" (func 8))
+  (func (;8;) (type 5) (result i64)
     (block (result i64) ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -354,6 +355,8 @@ TypedProgram {
                   (export (;3;) "add-effect-handler" (func (type 10)))
                   (type (;11;) (func))
                   (export (;4;) "pop-effect-handler-frame" (func (type 11)))
+                  (type (;12;) (func))
+                  (export (;5;) "assert-coordination-script-is-from-this-contract" (func (type 12)))
                 )
               )
               (import "starstream:std/builtin" (instance (;0;) (type 0)))
@@ -401,5 +404,7 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
 }
