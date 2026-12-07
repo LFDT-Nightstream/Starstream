@@ -68,6 +68,8 @@ impl CoroutineKind {
     }
 }
 
+pub(crate) const COROUTINE_ID_RADIX: u32 = 4;
+
 impl CoroutineId {
     /// Decode a local index and its kind, rejecting the reserved tag.
     pub fn from_packed(packed: u32) -> Option<Self> {
@@ -94,7 +96,8 @@ impl CoroutineId {
             Self::Token(id) => (id, CoroutineKind::Token),
         };
 
-        id.checked_mul(4).and_then(|id| id.checked_add(kind.tag()))
+        id.checked_mul(COROUTINE_ID_RADIX)
+            .and_then(|id| id.checked_add(kind.tag()))
     }
 
     pub(crate) fn field(self) -> F {

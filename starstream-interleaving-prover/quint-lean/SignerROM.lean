@@ -1,4 +1,5 @@
 import CircuitRow
+import ReplayFrame
 import SignerAddress
 
 open NightstreamFPrime.Spec NightstreamFPrime.Spec.Nebula.MemoryTrace
@@ -24,8 +25,7 @@ theorem address (w : circuit.Assignment) (sat : circuit.Sat w)
   have bound : (circuit.env w signerSlot).val < 2^29 := SignerAddress.index_bound w sat
   let row (j : Fin 2) : Row :=
     ⟨varLC assertSignedBySelector, lc [(signerSlot, 2), (one, Fin.ofNat fieldModulus j.val)], varLC (signerKeyAddress j)⟩
-  have mem : ∀ j, row j ∈ rows2.map TaggedRow.row := by decide
-  have eq := sat.2 _ (fromChunk _ rfl 2 rfl (mem i))
+  have eq : (row i).Holds (circuit.env w) := SignerAddress.addressRows w sat i
   have hone : circuit.env w one = 1 := sat.1
   simp [row, Row.Holds, lc, varLC, LinearCombination.eval, active, hone] at eq
   unfold word
@@ -58,49 +58,21 @@ private theorem hasRead (w : circuit.Assignment) (active : circuit.env w assertS
   exact List.mem_cons_self
 
 -- All catalog entries with these IDs have read ports only.
-private def ro (id : Nat) : Event → Prop
-  | .read .. => True
-  | .write m .. => m ≠ id
-
-private def isRead : PortKind → Bool
-  | .read => true
-  | .write _ => false
-
 private theorem readsOnly (id : Nat) (hid : id = 18 ∨ id = 19) (w : circuit.Assignment) :
-    ∀ e ∈ circuit.events w, ro id e := by
-  have chk : ∀ m ∈ circuit.catalog, m.memoryId = id →
-      ∀ p ∈ m.ports, isRead p.portKind = true := by
-    rcases hid with rfl | rfl <;> decide
-  intro e he
-  obtain ⟨m, hm, he⟩ := List.mem_flatMap.mp he
-  obtain ⟨p, hp, he⟩ := List.mem_flatMap.mp he
-  by_cases act : NightstreamFPrime.Spec.Nebula.MemoryTrace.active (circuit.memoryWitness w) p.activation
-  · cases hk : p.portKind with
-    | read =>
-      simp only [portEvent, act, ite_true, hk, List.mem_singleton] at he
-      subst e; trivial
-    | write prior =>
-      simp only [portEvent, act, ite_true, hk, List.mem_singleton] at he
-      subst e
-      exact fun h => by simpa [hk, isRead] using chk m hm h p hp
-  · simp [portEvent, act] at he
+    ∀ e ∈ circuit.events w, ReplayFrame.Keeps id e :=
+  ReplayFrame.rowKeeps id w [] (by simp) (by rcases hid with rfl | rfl <;> decide)
 
-private theorem fromReplay {s f : MemoryState} {events : List Event} (h : Replay s events f)
-    (id : Nat) (a : Address) (v : Int) (safe : ∀ e ∈ events, ro id e)
-    (member : .read id a v ∈ events) : s id a = some v := by
-  induction h with
-  | nil => simp at member
-  | @cons s mid f e es step rest ih =>
-    have tail := fun x hx => safe x (List.mem_cons_of_mem e hx)
-    rcases List.mem_cons.mp member with he | ht
-    · subst e; cases step; assumption
-    · have read := ih tail ht
-      cases step with
-      | read => exact read
-      | write =>
-        have hn := safe _ List.mem_cons_self
-        simp only [ro] at hn
-        simpa [update, Ne.symm hn] using read
+private theorem traceReadsOnly (id : Nat) (hid : id = 18 ∨ id = 19) (trace : List circuit.Assignment) :
+    ∀ e ∈ trace.flatMap circuit.events, ReplayFrame.Keeps id e := by
+  intro e he
+  obtain ⟨w, _, he⟩ := List.mem_flatMap.mp he
+  exact readsOnly id hid w e he
+
+/-- Both signer memories retain their transaction preload through a valid run. -/
+theorem preserved {initial final : MemoryState} {trace : List circuit.Assignment}
+    (replay : Replay initial (trace.flatMap circuit.events) final)
+    (id : Nat) (isSigner : id = 18 ∨ id = 19) : final id = initial id :=
+  (ReplayFrame.unwritten replay (traceReadsOnly id isSigner trace)).1
 
 /-- Concrete facts about the initial signer ROMs for an arbitrary active row
 anywhere in an accepted trace. -/
@@ -114,12 +86,11 @@ theorem initialReads {input output initial final trace w}
   have sat := (rowsSat w hw).1
   have fromRow (id : Nat) (hi : id = 18 ∨ id = 19) (a : Address) (v : Int)
       (h : .read id a v ∈ circuit.events w) : initial id a = some v := by
-    apply fromReplay replay id a v
-    · intro e he
-      obtain ⟨z, hz, he⟩ := List.mem_flatMap.mp he
-      obtain ⟨u, _, rfl⟩ := List.mem_map.mp hz
-      exact readsOnly id hi u e he
-    · exact List.mem_flatMap.mpr ⟨_, List.mem_map_of_mem hw, h⟩
+    have replay' : Replay initial (trace.flatMap circuit.events) final := by
+      rw [eventsForTrace, List.flatMap_map] at replay
+      exact replay
+    exact (ReplayFrame.unwritten replay' (traceReadsOnly id hi trace)).2 a v
+      (List.mem_flatMap.mpr ⟨w, hw, h⟩)
   have keyMem : ("signer_key", keyROM) ∈ circuit.memories := by
     apply List.mem_of_getElem? (i := 18); rfl
   have presMem : ("signer_present", presentROM) ∈ circuit.memories := by

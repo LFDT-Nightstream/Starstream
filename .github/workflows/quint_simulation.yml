@@ -28,7 +28,7 @@ jobs:
             version=$(node -p "require('@informalsystems/quint/dist/src/rust/binaryManager').QUINT_EVALUATOR_VERSION")
             dir="$HOME/.quint/rust-evaluator-$version"
             mkdir -p "$dir"
-            gh release download "evaluator/$version" -R informalsystems/quint \
+            gh release download "evaluator/$version" -R quint-co/quint \
               -p 'quint_evaluator-x86_64-unknown-linux-gnu.tar.gz' -O - | tar -xzf - -C "$dir"
             chmod +x "$dir/quint_evaluator"
           working-directory: starstream-interleaving-spec

@@ -7,11 +7,11 @@ namespace SignerBridge
 
 /-- Representation relation on the initial signer ROMs. A populated slot stores
 the low and high words of one member of the transaction's abstract signer set. -/
-private def Preloaded (initial : MemoryState) (signers : Quint.Set Int) : Prop :=
+def Preloaded (initial : MemoryState) (signers : Quint.Set Int) : Prop :=
   ∀ i, initial presentROM.memoryId [i] = some 1 → ∃ k ∈ signers,
     initial keyROM.memoryId [2 * i] = some (k % 2^32) ∧ initial keyROM.memoryId [2 * i + 1] = some (k / 2^32)
 
-private theorem signerMember {input output initial final ws w}
+theorem signerMember {input output initial final ws w}
     (run : circuit.ValidRun input output initial final ws) (member : w ∈ ws)
     (selected : circuit.env w assertSignedBySelector = 1) {signers}
     (preload : Preloaded initial signers) : requestedSigner w ∈ signers := by
@@ -40,7 +40,7 @@ def withSignerROM (rest : MemoryState) (keys : List UInt64) : MemoryState :=
 def signerSet (keys : List UInt64) : Quint.Set Int :=
   Quint.Set.ofList (keys.map fun k => (k.toNat : Int))
 
-private theorem preload_signers (rest : MemoryState) (keys : List UInt64) :
+theorem preload_signers (rest : MemoryState) (keys : List UInt64) :
     Preloaded (withSignerROM rest keys) (signerSet keys) := by
   intro i present
   simp [withSignerROM] at present
@@ -54,10 +54,15 @@ private theorem preload_signers (rest : MemoryState) (keys : List UInt64) :
       show 0 ≤ 2*i+1 by omega, show (2*i+1)/2 = i by omega,
       show (2*i+1)%2 = 1 by omega, List.getElem?_eq_getElem bound]
 
-theorem requestedSigner_mem {input output final ws w} (rest : MemoryState) (keys : List UInt64)
-    (run : circuit.ValidRun input output (withSignerROM rest keys) final ws) (member : w ∈ ws)
-    (selected : circuit.env w assertSignedBySelector = 1) :
-    requestedSigner w ∈ signerSet keys :=
-  signerMember run member selected (preload_signers rest keys)
+theorem preloadPreserved {initial final : MemoryState} {ws : List circuit.Assignment} {signers}
+    (replay : Replay initial (ws.flatMap circuit.events) final) (h : Preloaded initial signers) :
+    Preloaded final signers := by
+  unfold Preloaded at *
+  rwa [SignerROM.preserved replay presentROM.memoryId (Or.inr rfl),
+    SignerROM.preserved replay keyROM.memoryId (Or.inl rfl)]
+
+/-- info: 'SignerBridge.preload_signers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms preload_signers
 
 end SignerBridge

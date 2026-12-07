@@ -14,7 +14,7 @@
    "name": "«quint-lean»",
    "manifestFile": "lake-manifest.json",
    "inherited": false,
-   "dir": "../../target/quint-lean-436/quint/lean",
+   "dir": ".lake/quint/lean",
    "copy": false,
    "configFile": "lakefile.lean"},
   {"url": "https://github.com/LFDT-Nightstream/Nightstream.git",

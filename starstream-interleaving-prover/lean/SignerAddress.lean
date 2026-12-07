@@ -24,6 +24,14 @@ theorem index_bound (w : circuit.Assignment) (sat : circuit.Sat w) :
 private def addressRow (i : Nat) : Row :=
   ⟨varLC selector, lc [(index, 2), (one, Fin.ofNat fieldModulus i)], varLC (addr i)⟩
 
+/-- The exported address rows: `selector * (2 * index + i) = address i`. -/
+theorem addressRows (w : circuit.Assignment) (sat : circuit.Sat w) (i : Fin 2) :
+    (⟨varLC ((circuit.column? "COL_SEL_ASSERT_SIGNED_BY").get!),
+      lc [((circuit.column? "COL_METHOD_INDEX").get!, 2), (one, Fin.ofNat fieldModulus i.val)],
+      varLC ((circuit.column? "COL_SIGNER_KEY_ADDR" i.val).get!)⟩ : Row).Holds (circuit.env w) := by
+  have mem : ∀ j : Fin 2, addressRow j.val ∈ rows2.map TaggedRow.row := by decide
+  exact sat.2 _ (fromChunk _ rfl 2 rfl (mem i))
+
 /-- Each column of the exported implied signer-address family fits in 32 bits
 on every satisfying assignment, including rows with an inactive lookup. -/
 theorem implied (w : circuit.Assignment) (sat : circuit.Sat w)
@@ -40,8 +48,7 @@ theorem implied (w : circuit.Assignment) (sat : circuit.Sat w)
     simp [addr, Description.column?, hf.1, show i < f.count by omega] at lookup ⊢
     exact lookup.symm
   rw [col]
-  have mem : ∀ j : Fin 2, addressRow j.val ∈ rows2.map TaggedRow.row := by decide
-  have eq := sat.2 _ (fromChunk _ rfl 2 rfl (mem ⟨i, hi⟩))
+  have eq : (addressRow i).Holds (circuit.env w) := addressRows w sat ⟨i, hi⟩
   have hone : circuit.env w one = 1 := sat.1
   simp [Row.Holds, addressRow, varLC, lc, LinearCombination.eval, hone] at eq
   have active := bit_of_row w sat selector (fromChunk _ rfl 49 (chunk := rows49) rfl (by decide))

@@ -2,7 +2,7 @@ mod batch;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
-pub use batch::{export_lean, proving};
+pub use batch::{lean::export_lean, proving};
 mod ccs;
 mod commitment;
 mod transaction_commitment;

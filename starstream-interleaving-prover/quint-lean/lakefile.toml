@@ -3,11 +3,15 @@ defaultTargets = ["TraceRefinement"]
 
 [[require]]
 name = "quint-lean"
-path = "../../target/quint-lean-436/quint/lean"
+# Linked by check.sh to the shared patched Quint checkout.
+path = ".lake/quint/lean"
 
 [[require]]
 name = "starstream_interleaving"
 path = "../lean"
+
+[[lean_lib]]
+name = "ReplayFrame"
 
 [[lean_lib]]
 name = "SignerROM"
@@ -23,3 +27,9 @@ name = "PopEffectHandlerFrame"
 
 [[lean_lib]]
 name = "TraceRefinement"
+
+[[lean_lib]]
+name = "ExecutionRows"
+
+[[lean_lib]]
+name = "BoundaryReplay"

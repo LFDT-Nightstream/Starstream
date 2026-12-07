@@ -20,6 +20,7 @@ use crate::{
 use crate::step::normalize;
 use std::collections::BTreeSet;
 
+pub(crate) mod lean;
 pub mod proving;
 
 /// One witness row per circuit slot, in execution order.
@@ -41,19 +42,6 @@ struct Batch {
     relation: ApplicationRelation<ConstraintScope>,
     memory: MemoryCatalog<MemoryId>,
     continuity: ContinuityCatalog,
-}
-
-/// Export the single-step circuit used by the batched prover as Lean modules.
-pub fn export_lean() -> Result<std::collections::BTreeMap<std::path::PathBuf, String>, Error> {
-    let batch = Batch::new(1)?;
-    Ok(neo_application::export_lean(
-        "StarstreamCircuit",
-        &batch.relation,
-        &batch.memory,
-        &batch.continuity,
-        |owner| format!("{owner:?}"),
-        MemoryId::to_string,
-    )?)
 }
 
 impl Batch {

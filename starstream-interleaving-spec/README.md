@@ -78,7 +78,8 @@ or `SavedPhase.lean`.
 
 The [Quint–Lean trace experiment](../starstream-interleaving-prover/quint-lean/README.md)
 checks segments of signer and effect-frame pop rows against the embedded
-Quint actions, subject to the documented state-decoding premises.
+Quint actions. It constructs the abstract steps from a represented incoming
+boundary and proves the outgoing boundary satisfies the same projection.
 
 ## Layout
 
