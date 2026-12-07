@@ -2575,7 +2575,7 @@ impl Inferencer {
                 let (_, unify_trace) = self.unify(
                     &Type::Unit,
                     &ctx.expected_return,
-                    ctx.return_span,
+                    *span,
                     ctx.return_span,
                     TypeErrorKind::ReturnMismatch {
                         expected: self.apply_for_display(&ctx.expected_return),
