@@ -145,6 +145,19 @@ impl Compiler {
             Some(self.import_function(module, "pop-effect-handler-frame", &FuncType::new([], [])));
         builtin.export_fn_2("pop-effect-handler-frame", [], None);
 
+        // Same-contract assertion.
+        let assert_this_contract = self.import_function(
+            module,
+            "assert-coordination-script-is-from-this-contract",
+            &FuncType::new([], []),
+        );
+        builtin.export_fn_2("assert-coordination-script-is-from-this-contract", [], None);
+        self.callables.insert(
+            NameId::ASSERT_COORDNATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+            assert_this_contract,
+        );
+
+        // Finish.
         self.world_type.import_interface(module, &builtin);
     }
 
