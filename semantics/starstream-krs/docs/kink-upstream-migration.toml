@@ -1889,7 +1889,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "../starstream-ledger-krs/kink/publication/score-http"
 run_status = "locked"
-fixture_adaptation = "The native observer runs the original Score publication sequence through the pinned in-memory HTTP handlers. KRS receives the decoded, validated component and the independently observed starting account state for each request."
+fixture_adaptation = "The native observer runs the original Score publication sequence through the in-memory HTTP handlers of the checkout. KRS receives the decoded, validated component and the independently observed starting account state for each request."
 cases = [
   { test = "http", line = 334, case = "cases/unfunded-score.toml", observations = ["original-score-publication-transition"] },
   { test = "http", line = 434, case = "cases/fee-refusal.toml", observations = ["original-score-publication-transition"] },
@@ -1915,7 +1915,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "../starstream-ledger-krs/kink/funding"
 run_status = "locked"
-fixture_adaptation = "The pinned native observer submits the original signed Score funding requests and observes the read handlers. The decoded KRS definition checks admin and transaction nonce roles, account creation and credit, and the ordered action list."
+fixture_adaptation = "The native observer, built from the checkout, submits the original signed Score funding requests and observes the read handlers. The decoded KRS definition checks admin and transaction nonce roles, account creation and credit, and the ordered action list."
 cases = [
   { test = "http", line = 307, case = "cases/initial-height.toml", observations = ["decoded-account-and-block-state"] },
   { test = "http", line = 321, case = "cases/initial-block-zero.toml", observations = ["decoded-account-and-block-state"] },
@@ -1957,7 +1957,7 @@ native_source = "starstream-ledger/tests/ledger.rs"
 native_suite = "starstream-ledger/ledger"
 corpus = "integration/kink/score-runtime/http-live"
 run_status = "locked"
-fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the pinned ledger. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters. A follow-on control resubmits the exact signed creation envelope and compares rejection and preserved state."
+fixture_adaptation = "Recreate the original Score component, Wizer snapshots and signed requests in the ledger of the checkout. KRS preserves the captured physical snapshots in decoded ledger state and independently derives the logical checkpoint before invoking both getters. A follow-on control resubmits the exact signed creation envelope and compares rejection and preserved state."
 cases = [
   { test = "http", line = 599, case = "starstream-ledger/http#score-live-getter-and-lineage", observations = ["score-http-live-getter-and-lineage"] },
 ]

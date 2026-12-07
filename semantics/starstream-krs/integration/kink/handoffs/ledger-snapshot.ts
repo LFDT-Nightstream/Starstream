@@ -32,9 +32,6 @@ export type Output = {
 };
 
 export const transaction = (digest: string, index = 0): OutputReference => ({ Transaction: { digest: bytes(digest), index } });
-/** Digest of the fixture transaction creating the initial outputs. */
-export const SETUP = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
-export const setup = (index: number): OutputReference => transaction(SETUP, index);
 export function bytes($hex: string): Bytes {
   ok(/^(?:[a-f0-9]{2})*$/.test($hex), "Expected lower-case hex bytes");
   return { $hex };

@@ -146,7 +146,7 @@ view = "decoded-account-and-block-state"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "52c9eded2d76bf86838b85cb9e6e864603bd438b642113c31bfe4984d7ad6d9a"
+request_sha256 = "f3830548611bbe38a3f855277a41d9f9e3bc46ad327a595bbf3817a8cc8312ba"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-http-funding"
@@ -182,7 +182,7 @@ view = "decoded-account-and-block-state"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "6f501a0e6a295d1dee8e336a2ad21aaac1d470adefd085d2b38637a21d5e977f"
+request_sha256 = "544bbf39e0d6e75df34a7f9e66bbd9650e6cfc3bb460ded74e910a1150409cb7"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-http-funding"
@@ -209,7 +209,7 @@ view = "decoded-account-and-block-state"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "544bbf39e0d6e75df34a7f9e66bbd9650e6cfc3bb460ded74e910a1150409cb7"
+request_sha256 = "1fd451da4fad44bea02ac5a8f71193f8b2ced54f9dc345a1d799f03d1af08ff9"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-http-funding"
@@ -296,7 +296,7 @@ status = "hit"
 witness = "cases/saturating-credit.toml"
 
 [[query.pattern]]
-id = "block-three-resolves-the-original-score-publication"
+id = "block-two-resolves-the-original-score-publication"
 status = "hit"
 witness = "cases/publication-block.toml"
 

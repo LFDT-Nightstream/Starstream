@@ -12,7 +12,7 @@ import { entry, exportName } from "../fixture";
 import { hostExecutionTrace } from "../guest-observation";
 import { checkGraph } from "../load-terminal/guest";
 import {
-  bytes, decimal, encodeSnapshot, methodSet, normalizeSnapshot, outputInput, SETUP, setup, transaction,
+  bytes, decimal, encodeSnapshot, methodSet, normalizeSnapshot, outputInput, transaction,
   type Bytes, type Capture, type Output, type OutputReference, type Rejection, type WireInt,
 } from "./capture";
 
@@ -204,7 +204,7 @@ function submittedHeight(state: State, digest: string) {
   const height = runLedger("funding", { PGM: "GetHeight", ADMIN: admin, BLOCKS: state.blocks })
     .cells.result as { Height: { height: number } };
   const block = runLedger("funding", {
-    PGM: { GetBlock: { height: height.Height.height } }, ADMIN: admin, BLOCKS: state.blocks,
+    PGM: { GetBlock: { height: height.Height.height - 1 } }, ADMIN: admin, BLOCKS: state.blocks,
   }).cells.result;
   deepStrictEqual(block, { BlockFound: { action: { Submitted: { digest: bytes(digest) } } } });
   return height.Height.height;
@@ -349,46 +349,38 @@ export async function replay(capture: Capture, source: Buffer) {
   const { checkpoint } = capturedCheckpoint(script);
   deepStrictEqual(checkpoint.resource, { Declared: { module: entry, kind: "Utxo", name: "ScoreProgress" } });
 
-  const [g0, g1] = [setup(0), setup(1)];
+  const [g0, g1] = [transaction(capture.setup, 0), transaction(capture.setup, 1)];
   const fresh = transaction(capture.published);
-  const originalSetup = capture.genesis.map(encodeSnapshot);
-  const setupTransaction: Contents = {
-    Contents: { inputs: [], outputs: originalSetup, events: [], nonces: [], required_signers: [] },
-  };
-  const published: State["published"] = [[bytes(SETUP), setupTransaction]];
-  const snapshotSetup = [g0, g1].map(reference => (read({ GetInput: { reference } }, {
-    TRANSACTIONS: publishedTransactions({ published } as State),
-  }) as { Output: { output: Output } }).Output.output).map(outputInput);
-  deepStrictEqual(snapshotSetup.map(normalizeSnapshot), originalSetup.map(normalizeSnapshot));
   const initial: State = {
-    live: [g0, g1].map((reference, index) => [reference, { Unspent: { coroutine: reference, output: snapshotSetup[index] } }]),
-    tips: [[g0, g0], [g1, g1]], published, blocks, account_nonces: ACCOUNT_NONCES.$map as [Bytes, number][],
+    live: [], tips: [], published: [], blocks, account_nonces: ACCOUNT_NONCES.$map as [Bytes, number][],
   };
   const created = encodeSnapshot(capture.created);
   const continued = encodeSnapshot({ ...capture.created, input: 0 });
   const rejectedDigests = capture.rejected_digests;
   const rejections = {} as Record<Rejection, string>;
   rejections.missing_nonce = rejected(submission(rejectedDigests.missing_nonce, [], [created]), initial);
-  rejections.duplicate_input = rejected(submission(rejectedDigests.duplicate_input, [g0, g0], [created], 3), initial);
-  const creation = submission(capture.published, [g0], [created], 3);
-  const afterCreate = accepted(creation, initial);
-  deepStrictEqual(afterCreate.account_nonces, [[admin, 3]]);
+  const afterSetup = accepted(submission(capture.setup, [], capture.setup_outputs.map(encodeSnapshot), 3), initial);
+  deepStrictEqual(afterSetup.account_nonces, [[admin, 3]]);
+  rejections.duplicate_input = rejected(submission(rejectedDigests.duplicate_input, [g0, g0], [created], 4), afterSetup);
+  const creation = submission(capture.published, [g0], [created], 4);
+  const afterCreate = accepted(creation, afterSetup);
+  deepStrictEqual(afterCreate.account_nonces, [[admin, 4]]);
   const replay = rejectWithoutChanges(creation, afterCreate);
   strictEqual(replay.reason, "already-exists");
-  rejections.reused_nonce = rejected(submission(rejectedDigests.reused_nonce, [g0], [], 3), afterCreate);
-  rejections.spent_input = rejected(submission(rejectedDigests.spent_input, [g0], [], 4), afterCreate);
+  rejections.reused_nonce = rejected(submission(rejectedDigests.reused_nonce, [g0], [], 4), afterCreate);
+  rejections.spent_input = rejected(submission(rejectedDigests.spent_input, [g0], [], 5), afterCreate);
 
   const getters = [g1, fresh].map(reference => liveGetter(reference, afterCreate, contracts, artifact, checkpoint));
   const missing = encodeSnapshot({ ...capture.created, input: 1 });
   const changed = encodeSnapshot({ ...capture.created, input: 0, instance: "other" });
-  rejections.missing_continuation = rejected(submission(rejectedDigests.missing_continuation, [g1], [missing], 4), afterCreate);
-  rejections.changed_instance = rejected(submission(rejectedDigests.changed_instance, [g1], [changed], 4), afterCreate);
-  const afterContinue = accepted(submission(capture.continued, [g1], [continued], 4), afterCreate);
-  deepStrictEqual(afterContinue.account_nonces, [[admin, 4]]);
+  rejections.missing_continuation = rejected(submission(rejectedDigests.missing_continuation, [g1], [missing], 5), afterCreate);
+  rejections.changed_instance = rejected(submission(rejectedDigests.changed_instance, [g1], [changed], 5), afterCreate);
+  const afterContinue = accepted(submission(capture.continued, [g1], [continued], 5), afterCreate);
+  deepStrictEqual(afterContinue.account_nonces, [[admin, 5]]);
   return {
-    setup: snapshotSetup.map(normalizeSnapshot),
     heights: { created: submittedHeight(afterCreate, capture.published), continued: submittedHeight(afterContinue, capture.continued) },
     submissions: {
+      setup: readTransaction(capture.setup, afterSetup),
       created: readTransaction(capture.published, afterCreate),
       continued: readTransaction(capture.continued, afterContinue),
     },

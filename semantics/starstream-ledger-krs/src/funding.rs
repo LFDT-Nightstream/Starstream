@@ -138,8 +138,8 @@ k::rules! {
 
 #[k::function(partial)]
 fn LedgerBlock(height: k::Term<Int>, blocks: k::Term<List<LedgerAction>>) -> k::Term<FundingResult> {
-    if height >= 1 && height <= list::size(blocks) {
-        Decision::BlockFound(list::get(blocks, height - 1))
+    if height >= 0 && height < list::size(blocks) {
+        Decision::BlockFound(list::get(blocks, height))
     } else {
         Decision::BlockAbsent(height)
     }

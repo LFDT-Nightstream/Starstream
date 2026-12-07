@@ -2,18 +2,18 @@ import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { blockInputs } from "../block-actions";
+import { checkout, nativeSource } from "../../../starstream-krs/native-revision";
 import { componentMethods } from "../rpc-interface/component-methods";
+import { target } from "../rpc-interface/native-fixtures";
 import { fixtureAccountInputs, initialBalance, publishCase, published, rpcFixture, type Observation } from "./observe-native";
 
 const workspace = resolve(import.meta.dir, "../..");
 const cases = join(import.meta.dir, "cases");
 const generated = join(import.meta.dir, "generated");
-const revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a";
+const revision = checkout;
 const known = Bun.env.STARSTREAM_LEDGER_RPC_FIXTURES ?? join(workspace, "kink/rpc-interface");
 const repository = Bun.env.STARSTREAM_SOURCE_REPOSITORY ?? resolve(workspace, "../..");
-const original = Bun.spawnSync(["git", "show", `${revision}:starstream-ledger/tests/ledger.rs`], { cwd: repository });
-strictEqual(original.exitCode, 0, original.stderr.toString());
-const tests = original.stdout.toString();
+const tests = nativeSource(repository, revision, "starstream-ledger/tests/ledger.rs").toString();
 const cycle = /async fn publish_package_cycle\(\) \{\s*let wasm = wat::parse_str\(\s*r#"([\s\S]*?)"#,/.exec(tests)?.[1];
 ok(cycle);
 strictEqual(await Bun.file(join(cases, "publish_package_cycle.wat")).text(), cycle);
@@ -26,7 +26,7 @@ async function component(selector: "rpc_get_utxo_wit" | "publish_unsupported_utx
   ok(source, selector);
   const prior = await Bun.file(join(known, `generated/${selector}.native.json`)).json();
   const bytes = Buffer.from(await Bun.file(join(known, `generated/${selector}.component.wasm`)).arrayBuffer());
-  strictEqual(prior.target, revision);
+  strictEqual(prior.target, target);
   strictEqual(prior.selector, selector);
   strictEqual(prior.source_sha256, sha256(source));
   strictEqual(prior.component_sha256, sha256(bytes));
@@ -101,8 +101,8 @@ for (const { id, selector, native, rpc, nonce = 2, seed } of publications) {
     await Bun.write(join(cases, `${id}.contracts.json`), JSON.stringify(contracts, null, 2) + "\n");
   }
   const reason = id === selector
-    ? `Pinned component publication and observed post-state at ${revision}`
-    : `Authored signed-envelope and account control using the exact pinned component for ${selector}`;
+    ? `Component publication and post-state observed with the native ledger built from the ${revision}`
+    : `Authored signed-envelope and account control using the exact component for ${selector}`;
   await Bun.write(join(cases, `${id}.toml`), `[inputs]
 PGM = { "$data-file" = "${id}.json" }${seed ? `\nCONTRACTS = { "$data-file" = "${id}.contracts.json" }` : ""}
 ${fixtureAccountInputs(native.before)}

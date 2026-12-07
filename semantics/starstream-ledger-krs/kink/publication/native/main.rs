@@ -10,6 +10,7 @@ use std::task::{Context, Poll};
 use anyhow::{Context as _, Result, ensure};
 use bytes::Bytes;
 use ed25519_dalek::SigningKey;
+use futures::stream;
 use http::{Request, Response, StatusCode, Uri, header::LOCATION};
 use http_body_util::{BodyExt as _, Full, Limited};
 use serde_json::{Value, json};
@@ -72,7 +73,7 @@ impl<'a> Service<Request<OutgoingParams>> for LocalLedger<'a> {
             if response.status().is_success() {
                 return Ok(response);
             }
-            // Preserve the pinned TCP client's status and error-body handling.
+            // Preserve the TCP client's status and error-body handling.
             let (parts, body) = response.into_parts();
             let status = parts.status;
             let Ok(body) = Limited::new(body, 1 << 16).collect().await else {
@@ -87,6 +88,12 @@ impl<'a> Service<Request<OutgoingParams>> for LocalLedger<'a> {
 }
 
 impl Transport for LocalLedger<'_> {
+    type Wrpc = Self;
+
+    fn wrpc(&self) -> Self::Wrpc {
+        *self
+    }
+
     async fn request(&self, req: Request<Full<Bytes>>) -> Result<(http::response::Parts, Bytes)> {
         let response = self.0.handle_http(req).await?;
         let (parts, body) = response.into_parts();
@@ -246,7 +253,7 @@ async fn read_rpc_for_new_output(
         };
         Some(json!({
             "digest": hex::encode(spent_digest), "nonces": observed_nonces(&observed),
-            "input": {"transaction": input.transaction.map(hex::encode), "index": input.index},
+            "input": {"transaction": hex::encode(input.transaction), "index": input.index},
         }))
     } else {
         None
@@ -383,11 +390,14 @@ async fn score_publish_attempt_with_blocks(
         ensure!(body == encode_digest(&digest).as_bytes());
         ensure!(lookup_status == 200 && bytes == wasm);
         let height = after["height"].as_u64().context("invalid ledger height")?;
+        let last = height
+            .checked_sub(1)
+            .context("publication added no block")?;
         let (block,): (Option<Vec<Bytes>>,) =
-            rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height,)).await?;
+            rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (last,)).await?;
         ensure!(block.as_deref() == Some(std::slice::from_ref(&envelope)));
         let (next,): (Option<Vec<Bytes>>,) =
-            rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height + 1,)).await?;
+            rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height,)).await?;
         ensure!(next.is_none());
         let default = ledger
             .handle_http(build_contract_get_request(base, &digest, None)?)
@@ -422,13 +432,13 @@ async fn recorded_actions(
     height: u64,
     seen: &ObservedBlocks,
 ) -> Result<Vec<Value>> {
-    let (zero,): (Option<Vec<Bytes>>,) =
-        rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (0_u64,)).await?;
     let (next,): (Option<Vec<Bytes>>,) =
+        rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height,)).await?;
+    let (after,): (Option<Vec<Bytes>>,) =
         rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height + 1,)).await?;
-    ensure!(zero.is_none() && next.is_none());
+    ensure!(next.is_none() && after.is_none());
     let mut blocks = Vec::new();
-    for index in 1..=height {
+    for index in 0..height {
         let (block,): (Option<Vec<Bytes>>,) =
             rpc(ledger, LEDGER_BLOCK_INSTANCE, "get-block", (index,)).await?;
         let block = block.context("block below the observed height missing")?;
@@ -487,24 +497,25 @@ async fn capture_funding(
     }))
 }
 
-fn score_ledger(admin: &SigningKey) -> Result<Ledger> {
+async fn score_ledger(admin: &SigningKey) -> Result<Ledger> {
     let mut config = wasmtime::Config::default();
     starstream_ledger::server::configure_wasmtime(&mut config);
     let engine = wasmtime::Engine::new(&config).map_err(|error| anyhow::anyhow!("{error:#}"))?;
-    Ok(Ledger::new(
+    Ledger::new(
         engine,
         128,
         u64::MAX,
         NETWORK,
         admin.verifying_key(),
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    ))
+    )
+    .await
 }
 
 async fn saturation_observation() -> Result<Value> {
     let admin = SigningKey::from_bytes(&[0x42; 32]);
-    let ledger = score_ledger(&admin)?;
+    let ledger = score_ledger(&admin).await?;
     let base = Uri::from_static("/");
     let mut seen = Vec::new();
     let initial = capture_funding(&ledger, &base, &admin, 1, u64::MAX - 5, &mut seen).await?;
@@ -516,7 +527,7 @@ async fn saturation_observation() -> Result<Value> {
 
 async fn original_score_publication(wasm: &[u8]) -> Result<Value> {
     let admin = SigningKey::from_bytes(&[0x42; 32]);
-    let ledger = score_ledger(&admin)?;
+    let ledger = score_ledger(&admin).await?;
     let account_key = admin.verifying_key().to_bytes();
     let mut seen = Vec::new();
     let initial = funding_state(&ledger, account_key, &seen).await?;
@@ -676,9 +687,10 @@ async fn main() -> Result<()> {
         1_000_000,
         NETWORK,
         admin.verifying_key(),
-        [],
+        stream::empty(),
         CardanoCtx::default(),
-    );
+    )
+    .await?;
     let base = Uri::from_static("/");
     let mut seen = Vec::new();
     let funded = capture_funding(&ledger, &base, &admin, 1, balance, &mut seen).await?;
@@ -725,8 +737,11 @@ async fn main() -> Result<()> {
     .await?;
     if status == 201 {
         let height = after["height"].as_u64().context("invalid ledger height")?;
+        let last = height
+            .checked_sub(1)
+            .context("publication added no block")?;
         let (block,): (Option<Vec<Bytes>>,) =
-            rpc(&ledger, LEDGER_BLOCK_INSTANCE, "get-block", (height,)).await?;
+            rpc(&ledger, LEDGER_BLOCK_INSTANCE, "get-block", (last,)).await?;
         ensure!(
             block.as_deref() == Some(std::slice::from_ref(&envelope)),
             "publication did not append the submitted envelope"
