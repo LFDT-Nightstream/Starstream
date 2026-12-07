@@ -787,21 +787,28 @@ function walletSeed(): Uint8Array {
 }
 
 /**
- * Get the secret key of the wallet, like `walletSeed`, funding its account on
- * the in-browser ledger if it has no balance. A remote ledger needs an existing
- * wallet.
+ * Get the secret key of the wallet, like `walletSeed`, but require an existing
+ * wallet on a remote ledger.
+ */
+function signingWallet(): Uint8Array {
+  if (info.remote && !(lookup(WALLET) instanceof File)) {
+    throw new Error(
+      "create a wallet, or upload the secret key of a funded account of the remote ledger as your wallet",
+    );
+  }
+  return walletSeed();
+}
+
+/**
+ * Get the secret key of the wallet, like `signingWallet`, funding its account
+ * on the in-browser ledger if it has no balance.
  */
 async function wallet(): Promise<Uint8Array> {
   const { ledger, client } = running();
+  const seed = signingWallet();
   if (info.remote) {
-    if (!(lookup(WALLET) instanceof File)) {
-      throw new Error(
-        "create a wallet, or upload the secret key of a funded account of the remote ledger as your wallet",
-      );
-    }
-    return secretKey(WALLET);
+    return seed;
   }
-  const seed = walletSeed();
   const account = await publicKey(seed);
   const balance = await ledger.getAccountBalance(account);
   if (!balance) {
@@ -945,7 +952,7 @@ async function perform(call: LedgerCall): Promise<unknown> {
       return undefined;
     case "script": {
       const { client } = running();
-      const key = call.signer === "admin" ? secretKey(ADMIN) : await wallet();
+      const key = call.signer === "admin" ? secretKey(ADMIN) : signingWallet();
       const signer = client.publicKey(key);
       const { transaction, result } = await client.callCoordinationScript(
         parseDigest(call.contract),
