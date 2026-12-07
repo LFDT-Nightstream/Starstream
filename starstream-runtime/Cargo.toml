@@ -27,6 +27,7 @@ wasmtime = { workspace = true, features = [
 sha2 = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-to-wasm = { workspace = true }
+starstream-types = { workspace = true }
 test-log = { workspace = true, features = ["color", "trace"] }
 tokio = { workspace = true, features = ["macros", "rt"] }
 wit-component = { workspace = true }

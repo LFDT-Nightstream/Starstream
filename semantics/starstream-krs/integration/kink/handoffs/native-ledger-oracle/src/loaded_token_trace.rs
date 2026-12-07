@@ -10,6 +10,7 @@ use starstream_proving_runtime::{
     flat_value_root, register_tracing_component,
 };
 use starstream_runtime::{Contract, Host};
+use starstream_types::encode_digest;
 use wasmparser::ValType;
 use wasmtime::component::{Component, Val};
 use wasmtime::{Engine, Store};
@@ -38,13 +39,14 @@ pub(super) fn registered_contract<H: Host + WasmTraceSink>(
     store: &mut Store<H>,
 ) -> Result<Contract<H>> {
     let wasm = compile_component(source)?;
+    let digest = Sha256::digest(&wasm).into();
     let contract = Contract::new(
         &Component::from_binary(store.engine(), &wasm)?,
-        None,
+        &encode_digest(&digest),
         NoopContractLookup,
     )?;
     let scripts = contract.coordination_script_names().collect::<Vec<_>>();
-    let templates = build_component_templates(&wasm, &scripts, &Sha256::digest(&wasm).into())?;
+    let templates = build_component_templates(&wasm, &scripts, &digest)?;
     register_tracing_component(store.data_mut(), &wasm, &templates.bindings)?;
     Ok(contract)
 }

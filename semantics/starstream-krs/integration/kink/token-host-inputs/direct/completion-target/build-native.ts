@@ -94,7 +94,7 @@ dependencies = ["hex"]
   const source = join(temporary, "main.rs");
   const output = resolve(destination);
   await copyFile(launcher, source);
-  await copyFile(nativeSource, join(temporary, "token_host_inputs.rs"));
+  await Bun.write(join(temporary, "token_host_inputs.rs"), nativeSource);
   await copyFile(join(archive, "starstream-runtime/tests/common/mod.rs"), join(temporary, "runtime_common.rs"));
   const lookup = [...new Set(dependencies.map(([, path]) => dirname(path)))];
   const build = Bun.spawnSync(["rustc", "--edition=2024", source,

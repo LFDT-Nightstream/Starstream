@@ -23,6 +23,7 @@ use starstream_proving_runtime::{
 use starstream_runtime::{
     Contract, ContractLookup, Host, StarstreamCtx, StorageExport, Token, Utxo, UtxoExport, bindings,
 };
+use starstream_types::encode_digest;
 use wasmtime::component::{Component, Resource, ResourceTable, Val, types};
 use wasmtime::error::Context as _;
 use wasmtime::{AsContextMut, Engine, Store, StoreContextMut, bail};
@@ -209,8 +210,6 @@ impl Host for Ctx {
 
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -271,8 +270,6 @@ impl Host for Ctx {
 
     async fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
         mint: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )
@@ -439,7 +436,7 @@ pub async fn trace_coordination_script_with_registry(
     starstream_runtime::configure_wasmtime(&mut engine_config);
     let engine = Engine::new(&engine_config)?;
     let component = Component::from_binary(&engine, &wasm)?;
-    let contract = Contract::new(&component, None, NoopContractLookup)?;
+    let contract = Contract::new(&component, &encode_digest(&digest), NoopContractLookup)?;
     let scripts = contract.coordination_script_names().collect::<Vec<_>>();
     let templates = build_component_templates(&wasm, &scripts, &digest)
         .map_err(|error| wasmtime::format_err!("failed to build templates: {error}"))?;

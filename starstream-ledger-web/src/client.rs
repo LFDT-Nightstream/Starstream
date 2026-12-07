@@ -235,7 +235,7 @@ async fn compiled(
         client.engine(),
         client.wizer(),
         &wasm,
-        None,
+        &digest,
         &mut imports,
     )
     .await?;
@@ -442,12 +442,13 @@ async fn contract_scripts(
             )
         })
         .collect();
+    let digest = Sha256::digest(&wasm).into();
     let contract = compile_contract(
         client,
         client.engine(),
         client.wizer(),
         &wasm,
-        None,
+        &digest,
         &mut imports,
     )
     .await?;

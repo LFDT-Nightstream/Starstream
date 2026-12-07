@@ -15,7 +15,7 @@ cargo build --locked -p starstream-krs --features native-oracle --bin starstream
 "$KRS" kink query --package starstream-interpret --definition run --corpus interpret/kink/borrowed-abi --locked
 ```
 
-For the exact pinned check, copy `pinned.rs` into that checkout as `starstream-runtime/tests/krs_borrowed_abi.rs` and `native.rs` as `starstream-runtime/tests/borrowed_abi_observer/mod.rs`. Set `STARSTREAM_BORROWED_ABI_FIXTURES` to this workspace's `semantics/starstream-krs/integration/kink/fixtures/host` directory and run the test in the pinned checkout.
+For the exact pinned check, copy `pinned.rs` into that checkout as `starstream-runtime/tests/krs_borrowed_abi.rs` and `native.rs` from Starstream `a34f1181765c16dbb82a1f8828bc3f9d1fcec303` as `starstream-runtime/tests/borrowed_abi_observer/mod.rs`. Set `STARSTREAM_BORROWED_ABI_FIXTURES` to this workspace's `semantics/starstream-krs/integration/kink/fixtures/host` directory and run the test in the pinned checkout.
 
 ```sh
 cargo test --locked --release -p starstream-runtime --test krs_borrowed_abi \

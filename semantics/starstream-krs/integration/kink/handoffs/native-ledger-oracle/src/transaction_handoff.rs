@@ -150,7 +150,8 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     let engine = Engine::new(&config)?;
     let wizer = Wizer::new();
     let mut imports = HashMap::new();
-    let root = compile_contract(&client, &engine, &wizer, &root_bytes, None, &mut imports).await?;
+    let digest = Sha256::digest(&root_bytes).into();
+    let root = compile_contract(&client, &engine, &wizer, &root_bytes, &digest, &mut imports).await?;
     let counter = root.get_utxo("counter")?;
     let storage = counter.storage().context("Counter has no storage export")?;
     let storage_ty = Type::Record(storage.ty().clone());

@@ -63,11 +63,11 @@ sha256 = "f22a3ac7d123e96faa44a7c84c4066e87f72d9020bdffdf2b520e4a4e1088587"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/provenance.ts"
-sha256 = "c66c8bf5f2cc64aa6169385e8635891ef2d2ed91b4022eae00e40d56976fb8b5"
+sha256 = "b8b9c6f1d8be0d9e02c8e998d62c5a2c93dda3d990033c589ae686fd8081f54c"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/build-native.ts"
-sha256 = "0d9e695bcce2b13c4f54a43f52bb3e5fbbe35d351bcbdb91ac0b6831e6a58ea6"
+sha256 = "29ab78860d985d0574d470e0c1983f8bfbdcc6696233631bad8c157797b9c6fc"
 
 [[observer_source]]
 path = "semantics/starstream-krs/interpret/kink/token-host-mint/observe.ts"
@@ -80,6 +80,7 @@ sha256 = "d574061645853b30edd24f4bf4c8d26a84d202cd62d0c563dce5254853ed631b"
 [[observer_source]]
 path = "semantics/starstream-krs/interpret/kink/upstream/native-token-load-burn.rs"
 sha256 = "9bce8befc10d0fdae5eef6511454fdfc33ebadd26ce36b134b44fe59ac1431c8"
+revision = "a34f1181765c16dbb82a1f8828bc3f9d1fcec303"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/native-load.rs"
