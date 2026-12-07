@@ -1869,7 +1869,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "neo-ajtai"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "keccak 0.2.2",
  "neo-ccs",
@@ -1886,7 +1886,7 @@ dependencies = [
 [[package]]
 name = "neo-application"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-ccs",
  "neo-math",
@@ -1898,7 +1898,7 @@ dependencies = [
 [[package]]
 name = "neo-ccs"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-math",
  "neo-params",
@@ -1913,7 +1913,7 @@ dependencies = [
 [[package]]
 name = "neo-math"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-params",
  "num-bigint",
@@ -1926,7 +1926,7 @@ dependencies = [
 [[package]]
 name = "neo-params"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "num-bigint",
  "thiserror 2.0.21",
@@ -1935,7 +1935,7 @@ dependencies = [
 [[package]]
 name = "neo-reductions"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-ajtai",
  "neo-ccs",
@@ -1951,7 +1951,7 @@ dependencies = [
 [[package]]
 name = "neo-transcript"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-ccs",
  "neo-math",
@@ -1961,7 +1961,7 @@ dependencies = [
 [[package]]
 name = "neo-wasm"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "futures",
  "neo-application",
@@ -1977,7 +1977,7 @@ dependencies = [
 [[package]]
 name = "nightstream"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "bincode",
  "neo-ajtai",
@@ -2000,7 +2000,7 @@ dependencies = [
 [[package]]
 name = "nightstream-fprime"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "neo-ajtai",
  "neo-ccs",
@@ -2017,7 +2017,7 @@ dependencies = [
 [[package]]
 name = "ns-compress"
 version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/Nightstream.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
+source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
 dependencies = [
  "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
  "akita-config 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
@@ -2845,8 +2845,6 @@ name = "starstream-proving-runtime"
 version = "0.0.0"
 dependencies = [
  "minicbor",
- "multibase",
- "multihash",
  "neo-wasm",
  "nightstream",
  "rayon",
@@ -2854,6 +2852,7 @@ dependencies = [
  "starstream-interleaving-prover",
  "starstream-interleaving-spec",
  "starstream-runtime",
+ "starstream-types",
  "thiserror 2.0.21",
  "wasm-encoder 0.263.0",
  "wasmparser 0.263.0",
@@ -4026,7 +4025,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[patch.unused]]
-name = "krs"
-version = "0.1.0"

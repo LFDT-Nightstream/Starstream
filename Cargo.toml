@@ -102,11 +102,11 @@ wit-parser = { version = "0.263.0", default-features = false }
 wrpc = { version = "0.19.0-rc.3", default-features = false }
 zeroize = { version = "1.8.2", default-features = false }
 
-nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-application = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+nightstream = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-math = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-ccs = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-application = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+neo-wasm = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
 k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
 
 [profile.dev.package]

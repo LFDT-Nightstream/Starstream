@@ -133,11 +133,15 @@ fn events(steps: &[Step], identities: &HashMap<ScriptIdentity, Value>) -> Result
     let mut events = Vec::new();
     for step in steps {
         let event = match step {
-            Step::CallCoordinator { script, arguments } => json!({ "Call": {
+            Step::CallCoordinator {
+                script, arguments, ..
+            } => json!({ "Call": {
                 "target": identities.get(script).context("unknown called coordinator identity")?,
                 "value": value_bytes(arguments),
             } }),
-            Step::EnterCall { method, arguments } => json!({ "Enter": {
+            Step::EnterCall {
+                method, arguments, ..
+            } => json!({ "Enter": {
                 "target": identities.get(method).context("unknown entered coordinator identity")?,
                 "value": value_bytes(arguments),
             } }),
@@ -179,12 +183,12 @@ fn project(
     let statement = &execution.transaction.statement.entry;
     let steps = &execution.transaction.trace.0;
     ensure!(
-        matches!(steps.first(), Some(Step::BeginExecution { script, arguments })
+        matches!(steps.first(), Some(Step::BeginExecution { script, arguments, .. })
         if *script == statement.script && *arguments == statement.arguments),
         "native begin does not bind the selected statement"
     );
     ensure!(
-        matches!(steps.get(1), Some(Step::EnterCall { method, arguments })
+        matches!(steps.get(1), Some(Step::EnterCall { method, arguments, .. })
         if *method == statement.script && *arguments == statement.arguments),
         "native root entry differs from the statement"
     );
@@ -246,7 +250,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
                 .0
                 .iter()
                 .any(|step| matches!(step,
-            Step::CallCoordinator { script, arguments }
+            Step::CallCoordinator { script, arguments, .. }
                 if *script == statement.script && *arguments == statement.arguments)),
             "native imported call differs from direct script identity or arguments"
         );
