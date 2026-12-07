@@ -110,6 +110,14 @@ module starstream_sim_core {
     }
   }
 
+  action simulate_has_method: bool = {
+    nondet key = state.resource_resolver.keys().filter(k =>
+      k.holder == state.curr and state.resource_resolver.get(k).is_utxo()).oneOf()
+    val target = state.resource_resolver.get(key)
+    nondet method = SIM_IDENTITIES.oneOf()
+    has_method(key.handle, method, { value: state.enabled_methods.get(target).contains(method) })
+  }
+
   action simulate_call_method: bool = {
     val callable_resources = state.resource_resolver.keys().filter(key =>
       key.holder == state.curr
@@ -242,6 +250,7 @@ module starstream_sim_core {
       yield_begin,
       simulate_register_method,
       simulate_return,
+      simulate_has_method,
       simulate_call_method,
       simulate_receive_call_result,
       simulate_enter_call,

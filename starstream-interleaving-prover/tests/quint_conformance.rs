@@ -476,8 +476,27 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
     trace
 }
 
-fn cases() -> [Case; 32] {
+fn cases() -> [Case; 35] {
     let accepted = constructor_trace([0, 1, 2, 3]);
+    let query = |method, present: bool| Step::HasMethod {
+        resource: ResourceHandle(0),
+        method,
+        present: present.into(),
+    };
+    let Step::RegisterMethod { method } = accepted.0[4] else {
+        unreachable!()
+    };
+    let absent = MethodHash([0; 8]);
+    let mut queries = accepted.clone();
+    let before_return = queries.0.len() - 1;
+    queries.0.splice(
+        before_return..before_return,
+        [query(method, true), query(absent, false)],
+    );
+    let mut false_negative = queries.clone();
+    false_negative.0[before_return] = query(method, false);
+    let mut false_positive = queries.clone();
+    false_positive.0[before_return + 1] = query(absent, true);
     let repeated_arguments = constructor_trace([7, 7, 7, 7]);
     let full_root = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
     let full_result = method_call_result_trace(true, full_root.clone(), full_root.clone());
@@ -555,6 +574,24 @@ fn cases() -> [Case; 32] {
     ]);
 
     [
+        Case {
+            name: "query registered and absent methods",
+            trace: queries,
+            expected: Outcome::Accept,
+            rejected_step: None,
+        },
+        Case {
+            name: "report a registered method as absent",
+            trace: false_negative,
+            expected: Outcome::Reject,
+            rejected_step: Some(before_return),
+        },
+        Case {
+            name: "report an absent method as present",
+            trace: false_positive,
+            expected: Outcome::Reject,
+            rejected_step: Some(before_return + 1),
+        },
         Case {
             name: "execution without the entry call",
             trace: execution_without_entry,

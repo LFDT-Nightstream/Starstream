@@ -8,21 +8,18 @@ pub(crate) use crate::ccs::layout::{COL_ONE, PUBLIC_INPUTS};
 use crate::{
     ccs::{
         layout::{
-            COL_ABI_GENERATION_ADDR, COL_ABI_GENERATION_AFTER, COL_ABI_GENERATION_BEFORE,
+            COL_ABI_GENERATION_AFTER, COL_ABI_GENERATION_BEFORE, COL_ABI_UTXO_INDEX,
             COL_CALL_FRAME_CONSTRUCTOR, COL_CALL_FRAME_IS_EFFECT, COL_CALL_FRAME_SAVED_PHASE,
             COL_CALL_SP_AFTER, COL_CALL_SP_BEFORE, COL_CALL_SP_BEFORE_INVERSE,
             COL_CALL_STACK_MUL_STRIDE_8, COL_CALL_STACK_POP, COL_CALL_STACK_PUSH,
             COL_CALL_STACK_TOP, COL_CALL_TARGET, COL_CURR_AFTER, COL_CURR_BEFORE,
             COL_CURR_PHASE_AFTER, COL_CURR_PHASE_BEFORE, COL_EFFECT_HANDLED,
-            COL_ENABLED_METHOD_LOG_ADDR, COL_ENABLED_METHOD_LOG_GENERATION,
-            COL_ENABLED_METHOD_LOG_LEN_AFTER, COL_ENABLED_METHOD_LOG_LEN_BEFORE,
-            COL_ENABLED_METHOD_LOG_UTXO, COL_EVENT_OWNER_STRIDE_8, COL_METHOD_INDEX,
-            COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR, COL_NEXT_TOKEN_ID_BEFORE,
-            COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE, COL_RESOURCE_RESOLVER_ADDR_CID,
-            COL_RESOURCE_RESOLVER_READ, COL_RESOURCE_RESOLVER_VALUE, COL_RESOURCE_RESOLVER_WRITE,
-            COL_RESULT_ROOT, COL_SEL_CALL_METHOD, COL_SEL_NEW_UTXO,
-            COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, COL_UNIT_RETURN_WEIGHT, SELECTORS,
-            range_check_layout,
+            COL_EVENT_OWNER_STRIDE_8, COL_METHOD_INDEX, COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR,
+            COL_NEXT_TOKEN_ID_BEFORE, COL_NEXT_UTXO_ID_AFTER, COL_NEXT_UTXO_ID_BEFORE,
+            COL_RESOURCE_RESOLVER_ADDR_CID, COL_RESOURCE_RESOLVER_READ,
+            COL_RESOURCE_RESOLVER_VALUE, COL_RESOURCE_RESOLVER_WRITE, COL_RESULT_ROOT,
+            COL_SEL_CALL_METHOD, COL_SEL_NEW_UTXO, COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE,
+            COL_UNIT_RETURN_WEIGHT, SELECTORS, range_check_layout,
         },
         tags::{ConstraintScope, always, opcode_tag, opcode_tags},
     },
@@ -274,6 +271,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         b.push_linear_zero([
             (COL_RESOURCE_RESOLVER_READ, F::ONE),
             (COL_SEL_CALL_METHOD, -F::ONE),
+            (layout::COL_SEL_HAS_METHOD, -F::ONE),
             (layout::COL_SEL_ATTACH, -F::ONE),
         ]);
         b.push_linear_zero([
@@ -284,12 +282,13 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         ]);
     });
 
-    b.with_tag(always("enabled method log transition"), |b| {
+    b.with_tag(always("method lookup selectors"), |b| {
         b.push_linear_zero([
             (COL_METHOD_LOOKUP, F::ONE),
             (Opcode::RegisterMethod.selector(), -F::ONE),
             (Opcode::PreloadMethod.selector(), -F::ONE),
             (Opcode::CallMethod.selector(), -F::ONE),
+            (layout::COL_SEL_HAS_METHOD, -F::ONE),
             (Opcode::ReadAbi.selector(), -F::ONE),
             (Opcode::RaiseEffect.selector(), -F::ONE),
             (Opcode::EnterEffectHandler.selector(), -F::ONE),
@@ -301,16 +300,25 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             (Opcode::RegisterMethod.selector(), -F::ONE),
             (Opcode::PreloadMethod.selector(), -F::ONE),
             (Opcode::CallMethod.selector(), -F::ONE),
-            (Opcode::ReadAbi.selector(), -F::ONE),
-        ]);
-        b.push_linear_zero([
-            (COL_ENABLED_METHOD_LOG_LEN_AFTER, F::ONE),
-            (COL_ENABLED_METHOD_LOG_LEN_BEFORE, -F::ONE),
-            (Opcode::RegisterMethod.selector(), -F::ONE),
-            (Opcode::PreloadMethod.selector(), -F::ONE),
+            (layout::COL_SEL_HAS_METHOD, -F::ONE),
         ]);
     });
 
+    b.with_tag(always("method dictionary length"), |b| {
+        b.push_linear_zero([
+            (layout::COL_METHOD_DICTIONARY_LEN_BEFORE, F::ONE),
+            (layout::COL_METHOD_DICTIONARY_LEN_AFTER, -F::ONE),
+        ]);
+        b.push_gated_linear_zero(
+            COL_METHOD_LOOKUP,
+            [
+                (layout::COL_METHOD_DICTIONARY_LEN_BEFORE, F::ONE),
+                (COL_METHOD_INDEX, -F::ONE),
+                (COL_ONE, -F::ONE),
+                (layout::COL_METHODS_AFTER_INDEX, -F::ONE),
+            ],
+        );
+    });
     b.with_tag(always("method table lookup addresses"), |b| {
         for (offset, address) in COL_METHOD_TABLE_ADDR.iter().enumerate() {
             b.push_row(
@@ -403,6 +411,7 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
                 (layout::COL_SEL_ENTER_ATTACH, -F::ONE),
                 (layout::COL_SEL_ENTER_MINT, -F::ONE),
                 (layout::COL_SEL_GET_TOKEN_STORAGE, -F::ONE),
+                (layout::COL_SEL_HAS_METHOD, -F::ONE),
                 (layout::COL_SEL_UPCAST, -F::ONE),
                 (layout::COL_SEL_ASSERT_SIGNED_BY, -F::ONE),
                 (layout::COL_SEL_RETURN, -F::ONE),
@@ -631,6 +640,39 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         visit_call_method,
     );
     b.with_tag(
+        opcode_tags(
+            "current ABI membership",
+            &[
+                Opcode::RegisterMethod,
+                Opcode::PreloadMethod,
+                Opcode::CallMethod,
+                Opcode::HasMethod,
+            ],
+        ),
+        |b| {
+            let op = Opcode::HasMethod;
+            require_equal(b, op, COL_RESOURCE_RESOLVER_ADDR_CID, COL_CURR_BEFORE);
+            require_utxo_index(b, op, COL_ABI_UTXO_INDEX, COL_RESOURCE_RESOLVER_VALUE);
+            // Unwritten RAM cells are zero. Store generation + 1 so generation zero works too.
+            let difference = [
+                (COL_ABI_GENERATION_BEFORE, F::ONE),
+                (COL_ONE, F::ONE),
+                (layout::COL_MEMBERSHIP_VERSION, -F::ONE),
+            ];
+            b.push_gated_linear_zero(layout::COL_METHOD_APPEND, difference);
+            b.push_gated_linear_zero(Opcode::CallMethod.selector(), difference);
+            b.push_row(difference, [(layout::COL_METHOD_PRESENT, F::ONE)], []);
+            b.push_row(
+                difference,
+                [(layout::COL_MEMBERSHIP_DIFF_INVERSE, F::ONE)],
+                [
+                    (op.selector(), F::ONE),
+                    (layout::COL_METHOD_PRESENT, -F::ONE),
+                ],
+            );
+        },
+    );
+    b.with_tag(
         opcode_tag("receive call result constraints", Opcode::ReceiveCallResult),
         visit_receive_call_result,
     );
@@ -844,24 +886,7 @@ fn visit_call_method(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         COL_RESOURCE_RESOLVER_VALUE,
         COL_CALL_TARGET,
     );
-    require_utxo_index(
-        b,
-        Opcode::CallMethod,
-        COL_ABI_GENERATION_ADDR,
-        COL_CALL_TARGET,
-    );
-    require_equal(
-        b,
-        Opcode::CallMethod,
-        COL_ENABLED_METHOD_LOG_UTXO,
-        COL_CALL_TARGET,
-    );
-    require_equal(
-        b,
-        Opcode::CallMethod,
-        COL_ENABLED_METHOD_LOG_GENERATION,
-        COL_ABI_GENERATION_BEFORE,
-    );
+    require_utxo_index(b, Opcode::CallMethod, COL_ABI_UTXO_INDEX, COL_CALL_TARGET);
 }
 
 fn visit_return(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
@@ -938,26 +963,8 @@ fn visit_register_method(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     require_utxo_index(
         b,
         Opcode::RegisterMethod,
-        COL_ABI_GENERATION_ADDR,
+        COL_ABI_UTXO_INDEX,
         COL_CURR_BEFORE,
-    );
-    require_equal(
-        b,
-        Opcode::RegisterMethod,
-        COL_ENABLED_METHOD_LOG_ADDR,
-        COL_ENABLED_METHOD_LOG_LEN_BEFORE,
-    );
-    require_equal(
-        b,
-        Opcode::RegisterMethod,
-        COL_ENABLED_METHOD_LOG_UTXO,
-        COL_CURR_BEFORE,
-    );
-    require_equal(
-        b,
-        Opcode::RegisterMethod,
-        COL_ENABLED_METHOD_LOG_GENERATION,
-        COL_ABI_GENERATION_BEFORE,
     );
 }
 
@@ -973,12 +980,7 @@ fn visit_yield_begin(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         Opcode::YieldBegin,
         crate::ivc_state::CurrPhase::Registering,
     );
-    require_utxo_index(
-        b,
-        Opcode::YieldBegin,
-        COL_ABI_GENERATION_ADDR,
-        COL_CURR_BEFORE,
-    );
+    require_utxo_index(b, Opcode::YieldBegin, COL_ABI_UTXO_INDEX, COL_CURR_BEFORE);
     b.push_gated_linear_zero(
         Opcode::YieldBegin.selector(),
         [
@@ -1361,11 +1363,16 @@ fn effect_scope_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     let enter = Opcode::EnterEffectHandler;
     let exit = Opcode::ExitEffectHandler;
 
+    let guest_ops = [
+        push,
+        add,
+        pop,
+        Opcode::AssertSignedBy,
+        Opcode::Upcast,
+        Opcode::HasMethod,
+    ];
     b.with_tag(
-        opcode_tags(
-            "scope changes and signer assertions require a live guest body",
-            &[push, add, pop, Opcode::AssertSignedBy, Opcode::Upcast],
-        ),
+        opcode_tags("host operations within a live guest body", &guest_ops),
         |b| {
             // Allowed: Executing, ConstructorExecuting, Registering and
             // EffectHandlerExecuting. Bit 3 rejects the receive/effect pending
@@ -1377,14 +1384,14 @@ fn effect_scope_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                 [(COL_PHASE_BEFORE_BITS_1_AND_2, F::ONE)],
             );
             b.push_row(
-                selector_sum([push, add, pop, Opcode::AssertSignedBy, Opcode::Upcast]),
+                selector_sum(guest_ops),
                 [(bits[3], F::ONE), (COL_PHASE_BEFORE_BITS_1_AND_2, F::ONE)],
                 [],
             );
             // The body keeps running: a mutation cannot fake a handler
             // exit or any other phase change.
             b.push_row(
-                selector_sum([push, add, pop, Opcode::AssertSignedBy, Opcode::Upcast]),
+                selector_sum(guest_ops),
                 [
                     (COL_CURR_PHASE_AFTER, F::ONE),
                     (COL_CURR_PHASE_BEFORE, -F::ONE),

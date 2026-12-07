@@ -132,6 +132,7 @@ struct Root {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ImportKind {
+    HasMethod,
     Upcast,
     Attach,
     AssertSignedBy,
@@ -1006,6 +1007,9 @@ fn classify_import(
     if import.module == "starstream:std/ledger" && import.field == "assert-transaction-signed-by" {
         return Ok(ImportKind::AssertSignedBy);
     }
+    if import.module == BUILTIN_INTERFACE && import.field == "[method]utxo.has-method" {
+        return Ok(ImportKind::HasMethod);
+    }
     if import.field == "upcast"
         && [
             SELF_INTERFACE_PREFIX,
@@ -1108,6 +1112,32 @@ fn build_import_template(
 ) -> Result<ImportEvents, TemplateBuildError> {
     let kind = classify_import(import, abis)?;
     let call = match kind {
+        ImportKind::HasMethod => {
+            require_signature(
+                import,
+                &[
+                    ValType::I32,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                ],
+                &[ValType::I32],
+            )?;
+            let mut seq = Sequence::op(EventKind::HasMethod).arg_i32(0)?;
+            for i in 1..=4 {
+                seq = seq.arg_i64(i)?;
+            }
+            let mut events = seq
+                .map(1, |b| b.push(SlotBinding::ResultElem { limb: Limb::Lo }))?
+                .finish()?;
+            events.extend(
+                EventSequenceBuilder::advice()
+                    .push(SlotBinding::ResultElem { limb: Limb::Hi })?
+                    .finish()?,
+            );
+            Ok(events)
+        }
         ImportKind::Upcast => {
             require_signature(import, &[ValType::I32], &[ValType::I32])?;
             let mut events = Sequence::op(EventKind::Upcast)
@@ -2438,14 +2468,27 @@ mod tests {
     }
 
     #[test]
-    fn builtin_has_method_is_advice_only() {
+    fn builtin_has_method_binds_receiver_selector_and_result() {
         let templates = counter();
-        let (_, template) = import(
-            &templates,
-            "starstream:std/builtin",
-            "[method]utxo.has-method",
-        );
-        assert!(template.events.iter().all(|event| !event.absorb));
+        let method = method_hash("add");
+        let mut args = vec![(17, 0)];
+        args.extend(method.0.chunks_exact(2).map(|pair| (pair[0], pair[1])));
+        for present in [false, true] {
+            assert_eq!(
+                call(
+                    &templates,
+                    "starstream:std/builtin",
+                    "[method]utxo.has-method",
+                    &args,
+                    Some((u32::from(present), 0))
+                ),
+                Trace::new([Step::HasMethod {
+                    resource: ResourceHandle(17),
+                    method,
+                    present: present.into()
+                }])
+            );
+        }
     }
 
     #[test]

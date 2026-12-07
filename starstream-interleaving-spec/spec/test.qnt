@@ -146,6 +146,22 @@ module replay_trace {
 
   action init_empty_transaction = { state' = new_transaction(TX_ENTRY, List(), List()) }
 
+  run test_has_method_tracks_input_abi_across_yield = init_transaction
+    .then(set_storage(UNIT_VALUE))
+    .then(preload_method(method))
+    .then(enter_utxo(0))
+    .then(has_method(0, method, { value: true }))
+    .then(has_method(0, other_method, { value: false }))
+    .then(call_method(0, method, UNIT_VALUE))
+    .then(enter_call(method, UNIT_VALUE))
+    .then(yield_begin)
+    .then(register_method(other_method))
+    .then(return({value: UNIT_VALUE}))
+    .then(receive_call_result({value: UNIT_VALUE}))
+    .then(has_method(0, method, { value: false }))
+    .then(has_method(0, other_method, { value: true }))
+    .then(has_method(0, method, { value: true }).fail())
+
   run test_constructor_cannot_rebind_even_consumed_resource = init
     .then(new_utxo(CTOR, UNIT_VALUE))
     .then(enter_constructor(CTOR, UNIT_VALUE))

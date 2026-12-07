@@ -15,6 +15,7 @@ use crate::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EventKind {
+    HasMethod,
     Upcast,
     Attach,
     EnterAttach,
@@ -57,6 +58,7 @@ pub enum Word {
     IsToken,
     TokenInterface,
     Destination,
+    MethodPresent,
     SourceHandle,
 }
 
@@ -64,6 +66,7 @@ impl EventKind {
     #[must_use]
     pub const fn from_tag(tag: u64) -> Option<Self> {
         Some(match tag {
+            27 => Self::HasMethod,
             25 => Self::Mint,
             26 => Self::EnterMint,
             24 => Self::GetTokenStorage,
@@ -109,6 +112,7 @@ impl EventKind {
             Step::YieldBegin => Self::YieldBegin,
             Step::RegisterMethod { .. } => Self::RegisterMethod,
             Step::Return { .. } => Self::Return,
+            Step::HasMethod { .. } => Self::HasMethod,
             Step::Upcast { .. } => Self::Upcast,
             Step::Attach { .. } => Self::Attach,
             Step::EnterAttach { .. } => Self::EnterAttach,
@@ -141,6 +145,7 @@ impl EventKind {
             Self::RegisterMethod => 4,
             Self::Return => 5,
             Self::CallMethod => 6,
+            Self::HasMethod => 27,
             Self::Upcast => 23,
             Self::Attach => 21,
             Self::EnterAttach => 22,
@@ -195,6 +200,11 @@ impl EventKind {
             Self::PushEffectHandlerFrame => words.push(FrameId),
             Self::RegisterMethod | Self::AddEffectHandler => {
                 words.extend((0..METHOD_WORDS).map(Method))
+            }
+            Self::HasMethod => {
+                words.push(Resource);
+                words.extend((0..METHOD_WORDS).map(Method));
+                words.push(MethodPresent);
             }
             Self::Upcast => words.extend([SourceHandle, Resource]),
             Self::Attach => words.extend([Resource, Destination]),
@@ -262,6 +272,7 @@ impl EventKind {
         let mut method = [0_u32; METHOD_WORDS];
         let mut argument = [0_u64; 4];
         let mut result = [0_u64; 4];
+        let mut present = false;
         let mut handled = false;
         for (block_index, (layout_block, block)) in layout.iter().zip(blocks).enumerate() {
             for (word_index, (word, &value)) in layout_block.iter().zip(block).enumerate() {
@@ -333,6 +344,20 @@ impl EventKind {
                                 value,
                             }
                         })?
+                    }
+                    Word::MethodPresent => {
+                        present = match value {
+                            0 => false,
+                            1 => true,
+                            _ => {
+                                return Err(EventCodecError::NamedArgumentOutOfRange {
+                                    block: block_index,
+                                    word: word_index,
+                                    name: "method present",
+                                    value,
+                                });
+                            }
+                        }
                     }
                     Word::SourceHandle => source = named("source")?,
                     Word::Destination => destination = named("destination")?,
@@ -439,6 +464,11 @@ impl EventKind {
             EventKind::Return => Step::Return {
                 result: Out(result),
             },
+            EventKind::HasMethod => Step::HasMethod {
+                resource: ResourceHandle(resource),
+                method,
+                present: Out(present),
+            },
             EventKind::Upcast => Step::Upcast {
                 source: ResourceHandle(source),
                 result: Out(ResourceHandle(resource)),
@@ -505,6 +535,9 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
             signer = EventIdentity::from_u64_words([*key, 0, 0, 0]);
             (0, Some(&signer), None, None)
         }
+        Step::HasMethod {
+            resource, method, ..
+        } => (resource.0, Some(method), None, None),
         Step::Upcast { result, .. } => (result.0.0, None, None, None),
         Step::Attach { token, .. } => (token.0, None, None, None),
         Step::EnterAttach { destination, .. } => (destination.0, None, None, None),
@@ -594,6 +627,13 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                     _ => unreachable!(),
                 },
                 Word::Resource => u64::from(resource),
+                Word::MethodPresent => u64::from(matches!(
+                    step,
+                    Step::HasMethod {
+                        present: Out(true),
+                        ..
+                    }
+                )),
                 Word::FrameId => u64::from(frame_id),
                 Word::Method(i) => u64::from(method.unwrap().0[i]),
                 Word::Argument(i) => argument.unwrap().0[i],
@@ -690,6 +730,16 @@ mod test {
             },
             Step::YieldBegin,
             Step::RegisterMethod { method: METHOD },
+            Step::HasMethod {
+                resource: ResourceHandle(7),
+                method: METHOD,
+                present: Out(true),
+            },
+            Step::HasMethod {
+                resource: ResourceHandle(7),
+                method: METHOD,
+                present: Out(false),
+            },
             Step::Upcast {
                 source: ResourceHandle(7),
                 result: Out(ResourceHandle(8)),
@@ -875,6 +925,26 @@ mod test {
             Err(EventCodecError::WrongDiscriminant {
                 expected: 5,
                 actual: 6
+            })
+        );
+    }
+
+    #[test]
+    fn has_method_rejects_a_non_boolean_result() {
+        let mut blocks = encode(&Step::HasMethod {
+            resource: ResourceHandle(7),
+            method: METHOD,
+            present: Out(false),
+        });
+        assert_eq!(blocks.len(), 2);
+        blocks[1][2] = 2;
+        assert_eq!(
+            EventKind::HasMethod.decode(&blocks, None, None),
+            Err(EventCodecError::NamedArgumentOutOfRange {
+                block: 1,
+                word: 2,
+                name: "method present",
+                value: 2,
             })
         );
     }

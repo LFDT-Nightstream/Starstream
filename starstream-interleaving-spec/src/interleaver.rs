@@ -638,7 +638,8 @@ fn schedule_execution(
                 registrations[current].push(method);
                 merged.push(step);
             }
-            Step::AssertSignedBy { .. }
+            Step::HasMethod { .. }
+            | Step::AssertSignedBy { .. }
             | Step::EnterMint { .. }
             | Step::EnterConstructor { .. }
             | Step::EnterCall { .. } => merged.push(step),
