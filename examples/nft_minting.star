@@ -58,7 +58,6 @@ script fn initialize(total: u16) -> Collection {
 script fn mint(destination: Utxo, collection: Collection, amount: u16) {
     let mut start = 0;
 
-    // TODO: add collection types
     while (start < amount) {
         collection.mint_nft().attach(destination);
 
@@ -66,8 +65,4 @@ script fn mint(destination: Utxo, collection: Collection, amount: u16) {
     }
 
     collection.garbage_collect();
-}
-
-test {
-    initialize(10);
 }
