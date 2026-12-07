@@ -80,7 +80,7 @@ static CLIENT: OnceLock<Client<FetchTransport>> = OnceLock::new();
 static ENTERED: AtomicBool = AtomicBool::new(false);
 static FUEL: AtomicU64 = AtomicU64::new(0);
 
-/// Published contract compiled with the contracts it imports.
+/// Contract compiled with the contracts it imports.
 struct Compiled {
     wasm: Bytes,
     contract: CompiledContract,
@@ -218,18 +218,53 @@ fn start(url: Vec<u8>, fuel: u64) -> anyhow::Result<Outcome> {
     Ok(Outcome::default())
 }
 
-/// Get the published contract with `contract` digest compiled, from the
-/// contracts compiled before or by fetching and compiling it.
+/// Decode `imports`, a wRPC-encoded `list<list<u8>>` of components, by their
+/// SHA-256 digest.
+fn decode_imports(imports: Vec<u8>) -> anyhow::Result<HashMap<[u8; 32], Contract>> {
+    let mut imports = BytesMut::from(&imports[..]);
+    let Some(imported) = <Vec<Bytes> as Decode>::Decoder::default()
+        .decode(&mut imports)
+        .context("failed to decode imports")?
+    else {
+        bail!("imports incomplete");
+    };
+    ensure!(imports.is_empty(), "trailing imports");
+    let imports = imported
+        .into_iter()
+        .map(|wasm| {
+            let digest = Sha256::digest(&wasm).into();
+            (
+                digest,
+                Contract {
+                    contract: None,
+                    wasm,
+                },
+            )
+        })
+        .collect();
+    Ok(imports)
+}
+
+/// Get the contract with `contract` digest compiled, from the contracts
+/// compiled before unless there are `imports`, or by compiling it from
+/// `imports` or the ledger, resolving the contracts it imports from `imports`
+/// or the ledger. Only contracts compiled without `imports` are kept.
 async fn compiled(
     client: &Client<FetchTransport>,
     contract: &[u8],
+    mut imports: HashMap<[u8; 32], Contract>,
 ) -> anyhow::Result<Rc<Compiled>> {
     let digest = <[u8; 32]>::try_from(contract).context("contract digest is not 32 bytes")?;
-    if let Some(compiled) = CONTRACTS.with_borrow(|contracts| contracts.get(&digest).cloned()) {
+    let cacheable = imports.is_empty();
+    if cacheable
+        && let Some(compiled) = CONTRACTS.with_borrow(|contracts| contracts.get(&digest).cloned())
+    {
         return Ok(compiled);
     }
-    let wasm = runtime::Client::get_contract(client, digest).await?;
-    let mut imports = HashMap::default();
+    let wasm = match imports.remove(&digest) {
+        Some(Contract { wasm, .. }) => wasm,
+        None => runtime::Client::get_contract(client, digest).await?,
+    };
     let contract = compile_contract(
         client,
         client.engine(),
@@ -244,7 +279,9 @@ async fn compiled(
         contract,
         imports,
     });
-    CONTRACTS.with_borrow_mut(|contracts| contracts.insert(digest, Rc::clone(&compiled)));
+    if cacheable {
+        CONTRACTS.with_borrow_mut(|contracts| contracts.insert(digest, Rc::clone(&compiled)));
+    }
     Ok(compiled)
 }
 
@@ -369,9 +406,11 @@ async fn script_type(
     client: &Client<FetchTransport>,
     contract: Vec<u8>,
     script: Vec<u8>,
+    imports: Vec<u8>,
 ) -> anyhow::Result<Outcome> {
     let name = string(script, "script name")?;
-    let compiled = compiled(client, &contract).await?;
+    let imports = decode_imports(imports)?;
+    let compiled = compiled(client, &contract, imports).await?;
     let script = compiled.contract.get_coordination_script(&name)?;
     let signature = script_signature(&name, &script)?;
     let value = serde_json::to_vec(&signature)?;
@@ -407,7 +446,7 @@ fn list_scripts(engine: &wasmtime::Engine, contract: &CompiledContract) -> Vec<V
 }
 
 async fn scripts(client: &Client<FetchTransport>, contract: Vec<u8>) -> anyhow::Result<Outcome> {
-    let compiled = compiled(client, &contract).await?;
+    let compiled = compiled(client, &contract, HashMap::default()).await?;
     let scripts = list_scripts(client.engine(), &compiled.contract);
     let value = serde_json::to_vec(&scripts)?;
     Ok(Outcome {
@@ -421,27 +460,7 @@ async fn contract_scripts(
     wasm: Vec<u8>,
     imports: Vec<u8>,
 ) -> anyhow::Result<Outcome> {
-    let mut imports = BytesMut::from(&imports[..]);
-    let Some(imported) = <Vec<Bytes> as Decode>::Decoder::default()
-        .decode(&mut imports)
-        .context("failed to decode imports")?
-    else {
-        bail!("imports incomplete");
-    };
-    ensure!(imports.is_empty(), "trailing imports");
-    let mut imports = imported
-        .into_iter()
-        .map(|wasm| {
-            let digest = Sha256::digest(&wasm).into();
-            (
-                digest,
-                Contract {
-                    contract: None,
-                    wasm,
-                },
-            )
-        })
-        .collect();
+    let mut imports = decode_imports(imports)?;
     let digest = Sha256::digest(&wasm).into();
     let contract = compile_contract(
         client,
@@ -466,7 +485,7 @@ async fn utxo_methods(
     instance: Vec<u8>,
 ) -> anyhow::Result<Outcome> {
     let instance = string(instance, "UTXO instance")?;
-    let compiled = compiled(client, &contract).await?;
+    let compiled = compiled(client, &contract, HashMap::default()).await?;
     let utxo = compiled
         .contract
         .get_utxo(&instance)
@@ -495,6 +514,7 @@ async fn utxo_methods(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn call(
     client: &Client<FetchTransport>,
     contract: Vec<u8>,
@@ -502,10 +522,12 @@ async fn call(
     args: Vec<u8>,
     signer: Vec<u8>,
     nonce: Option<u64>,
+    imports: Vec<u8>,
     cardano: CardanoCtx,
 ) -> anyhow::Result<Outcome> {
     let script = string(script, "script name")?;
-    let compiled = compiled(client, &contract).await?;
+    let imports = decode_imports(imports)?;
+    let compiled = compiled(client, &contract, imports).await?;
     let mut contracts = compiled.imports.clone();
     let script = compiled.contract.get_coordination_script(&script)?;
     ensure!(script.results().len() <= 1, MULTIPLE_RESULTS);
@@ -682,22 +704,28 @@ pub unsafe extern "C" fn client_start(url: *mut u8, len: usize, fuel: u64, has_f
 /// object with a `kind`: a primitive (`bool`, `s8` to `u64`), `record` with
 /// `fields`, `tuple` with `elements`, `variant` with `cases`, `option` with
 /// `some`, `result` with `ok` and `err`, or `utxo` for UTXOs.
-/// The client keeps the contracts it compiles.
+/// The contract and the contracts it imports are resolved from the components
+/// in `imports`, a wRPC-encoded `list<list<u8>>`, by their SHA-256 digest, and
+/// fetched from the ledger otherwise.
+/// The client keeps the contracts it compiles without `imports`.
 ///
 /// # Safety
 ///
-/// `contract` and `script` must be results of `client_alloc`, written in
-/// full, with their lengths.
+/// `contract`, `script` and `imports` must be results of `client_alloc`,
+/// written in full, with their lengths.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn client_script_type(
     contract: *mut u8,
     contract_len: usize,
     script: *mut u8,
     script_len: usize,
+    imports: *mut u8,
+    imports_len: usize,
 ) -> i32 {
     let contract = unsafe { take(contract, contract_len) };
     let script = unsafe { take(script, script_len) };
-    run(|client| script_type(client, contract, script))
+    let imports = unsafe { take(imports, imports_len) };
+    run(|client| script_type(client, contract, script, imports))
 }
 
 /// Get the coordination scripts of the contract with `contract` digest, as the
@@ -764,8 +792,9 @@ pub unsafe extern "C" fn client_utxo_methods(
 /// Call the coordination script `script` of the contract with `contract`
 /// digest with the Cardano context `cardano_block_height` and
 /// `cardano_current_slot` and the wRPC-encoded arguments `args`, each UTXO
-/// argument encoded as a `transaction-input` of the ledger WIT. Unless empty,
-/// `signer` is the public key whose nonce the transaction carries: `nonce` if
+/// argument encoded as a `transaction-input` of the ledger WIT, resolving
+/// contracts like `client_script_type` with `imports`. Unless empty, `signer`
+/// is the public key whose nonce the transaction carries: `nonce` if
 /// `has_nonce` is not 0, defaulting to the one following the last one used by
 /// the key. The outcome carries the CBOR-encoded transaction the call
 /// produces, without signing or submitting it, as its value, and the
@@ -774,7 +803,7 @@ pub unsafe extern "C" fn client_utxo_methods(
 ///
 /// # Safety
 ///
-/// `contract`, `script`, `args` and `signer` must be results of
+/// `contract`, `script`, `args`, `signer` and `imports` must be results of
 /// `client_alloc`, written in full, with their lengths.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn client_call(
@@ -788,6 +817,8 @@ pub unsafe extern "C" fn client_call(
     signer_len: usize,
     nonce: u64,
     has_nonce: u32,
+    imports: *mut u8,
+    imports_len: usize,
     cardano_block_height: i64,
     cardano_current_slot: i64,
 ) -> i32 {
@@ -796,11 +827,16 @@ pub unsafe extern "C" fn client_call(
     let args = unsafe { take(args, args_len) };
     let signer = unsafe { take(signer, signer_len) };
     let nonce = (has_nonce != 0).then_some(nonce);
+    let imports = unsafe { take(imports, imports_len) };
     let cardano = CardanoCtx {
         block_height: cardano_block_height,
         current_slot: cardano_current_slot,
     };
-    run(|client| call(client, contract, script, args, signer, nonce, cardano))
+    run(|client| {
+        call(
+            client, contract, script, args, signer, nonce, imports, cardano,
+        )
+    })
 }
 
 /// Credit the account with key `account` with `amount`, signed by the admin

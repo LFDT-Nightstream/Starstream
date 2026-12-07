@@ -332,6 +332,31 @@ test("missing", async () => {
   );
 });
 
+test("unpublished contract script call", async () => {
+  const height = await ledger.getBlockHeight();
+  const client = await starstream.WasmClient.instantiate(
+    module,
+    "http://ledger",
+    { fetch: node.fetch },
+  );
+  await expect(
+    client.callCoordinationScript(contract, "example", []),
+  ).rejects.toThrow("failed to get coordination script type");
+  const call = await client.callCoordinationScript(contract, "example", [], {
+    imports: [wasm],
+    signer: ADMIN_PUBLIC_KEY,
+  });
+  const transaction = await client.submitTransaction(
+    ADMIN_SEED,
+    call.transaction,
+  );
+  const tx = await ledger.getTransaction(transaction);
+  expect(tx?.outputs.map((output) => output.contract)).toEqual([contract]);
+  expect(await ledger.getBlockHeight()).toBe(height + 1n);
+  expect(await ledger.getContractWasm(contract)).toBeUndefined();
+  client.dispose();
+}, 600_000);
+
 test("contract and UTXO method calls", async () => {
   const height = await ledger.getBlockHeight();
   const adminNonce = await ledger.getAdminNonce();

@@ -29,6 +29,8 @@ interface Exports extends RuntimeWebExports {
     contractLen: number,
     script: number,
     scriptLen: number,
+    imports: number,
+    importsLen: number,
   ): number;
   client_scripts(contract: number, contractLen: number): number;
   client_contract_scripts(
@@ -54,6 +56,8 @@ interface Exports extends RuntimeWebExports {
     signerLen: number,
     nonce: bigint,
     hasNonce: number,
+    imports: number,
+    importsLen: number,
     cardanoBlockHeight: bigint,
     cardanoCurrentSlot: bigint,
   ): number;
@@ -225,6 +229,11 @@ export interface CoordinationScriptOptions {
   cardanoBlockHeight?: bigint;
   /** Cardano current slot reported to the script (`cardano#current-slot`). */
   cardanoCurrentSlot?: bigint;
+  /**
+   * Wasm components to resolve the contract and the contracts it imports from
+   * by their digest before the ledger, so that they need not be published.
+   */
+  imports?: Uint8Array[];
 }
 
 /** Result of `WasmClient.callCoordinationScript`. */
@@ -245,6 +254,13 @@ export interface EnvelopeOptions {
 export interface NonceOptions extends EnvelopeOptions {
   /** Nonce, defaults to the one following the last one used by the key. */
   nonce?: bigint;
+}
+
+/** Encode the Wasm components `imports` as a wRPC `list<list<u8>>`. */
+function encodeImports(imports: Uint8Array[]): Uint8Array {
+  const w = new Writer();
+  pack(valueEncoder(t.list(t.list(t.u8))), imports, w);
+  return w.finish();
 }
 
 function ledgerImport(): never {
@@ -369,23 +385,25 @@ export class WasmClient {
   }
 
   /**
-   * Get the type of the coordination script `script` of the published
-   * contract with `contract` digest. UTXO parameters are of type
+   * Get the type of the coordination script `script` of the contract with
+   * `contract` digest, published or taken from the Wasm components `imports`
+   * like by `callCoordinationScript`. UTXO parameters are of type
    * `TransactionInput`, and UTXO results are the index of their output in the
    * transaction, of type `UtxoOutput`.
    */
   async getCoordinationScriptType(
     contract: Uint8Array,
     script: string,
+    imports: Uint8Array[] = [],
   ): Promise<FuncType> {
     const hex = Array.from(contract, (b) => b.toString(16).padStart(2, "0"));
-    const key = `${hex.join("")}#${script}`;
+    const key = `${hex.join("")}#${script}${imports.length ? "#imports" : ""}`;
     let ty = this.scriptTypes.get(key);
     if (!ty) {
       ty = this.run(
         "failed to get coordination script type",
         "client_script_type",
-        [contract, encoder.encode(script)],
+        [contract, encoder.encode(script), encodeImports(imports)],
       ).then(({ value }) => {
         const { params, result } = signature(
           JSON.parse(decoder.decode(value)) as DescribedSignature,
@@ -423,12 +441,10 @@ export class WasmClient {
     wasm: Uint8Array,
     imports: Uint8Array[] = [],
   ): Promise<Signature[]> {
-    const w = new Writer();
-    pack(valueEncoder(t.list(t.list(t.u8))), imports, w);
     const { value } = await this.run(
       "failed to get coordination scripts",
       "client_contract_scripts",
-      [wasm, w.finish()],
+      [wasm, encodeImports(imports)],
     );
     return (JSON.parse(decoder.decode(value)) as DescribedSignature[]).map(
       signature,
@@ -454,10 +470,10 @@ export class WasmClient {
   }
 
   /**
-   * Call the coordination script `script` of the published contract with
-   * `contract` digest with `args` and return the transaction it produces,
-   * without submitting it, and its result, of the types given by
-   * `getCoordinationScriptType`.
+   * Call the coordination script `script` of the contract with `contract`
+   * digest, published or one of `options.imports`, with `args` and return the
+   * transaction it produces, without submitting it, and its result, of the
+   * types given by `getCoordinationScriptType`.
    */
   async callCoordinationScript(
     contract: Uint8Array,
@@ -465,7 +481,8 @@ export class WasmClient {
     args: unknown[],
     options?: CoordinationScriptOptions,
   ): Promise<CoordinationScriptCall> {
-    const ty = await this.getCoordinationScriptType(contract, script);
+    const imports = options?.imports ?? [];
+    const ty = await this.getCoordinationScriptType(contract, script, imports);
     const params = ty.params ?? [];
     if (args.length !== params.length) {
       throw new Error(
@@ -485,6 +502,7 @@ export class WasmClient {
         options?.signer ?? new Uint8Array(),
         nonce ?? 0n,
         nonce === undefined ? 0 : 1,
+        encodeImports(imports),
         options?.cardanoBlockHeight ?? 0n,
         options?.cardanoCurrentSlot ?? 0n,
       ],
