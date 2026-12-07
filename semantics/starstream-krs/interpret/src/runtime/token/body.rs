@@ -3,15 +3,18 @@
 use super::{Control as TransferControl, KnownLiveToken, State, TokenOwner, TokenState, Transition};
 use crate::guest::Guest;
 use crate::image::{
-    AggregateType, Application, Arguments, EntryCode, EvaluatedValue, Expression, HasDeclaration, LinkedDeclaration,
-    LinkedEntry, LookupDeclaration, Program, RuntimeValue, ValueData, ValueType, ZeroStorage,
+    AggregateType, Application, Arguments, Code, EntryCode, EvaluatedValue, Expression, HasDeclaration, LinkedDeclaration,
+    LinkedEntry, LookupDeclaration, Members, Program, RuntimeValue, ValueData, ValueType, ValueTypes, ZeroStorage,
 };
-use crate::runtime::invocation::ValidInvocation;
+use crate::runtime::invocation::{UsesResourceHandle, ValidInvocation};
 use crate::runtime::observation::{Event, InstanceEvent};
+use crate::runtime::utxo::Instance;
 use crate::runtime::{Activation, Destination, DestinationKind, Environment, Receiver, Step, Target};
 use k::builtin::{Bool, Int, List, Map, kequal, list, map, string};
+use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
 use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
 use starstream_typed_ast::token::{TokenAction, TokenOperation};
+use starstream_typed_ast::{Parameter, TypedParameter};
 
 k::sorts! { TokenBodyStep: k::KItem; MintContext; BurnContext; }
 
@@ -39,9 +42,10 @@ pub enum Frame {
     },
     #[k::syntax("#completeTokenMint({context}, {id}, {token})")]
     FinishMint { context: MintContext, id: Int, token: DeclarationId },
-    #[k::syntax("#resolveTokenBurn({context}, {target}, {entry}, {id}, {state}, {valid})")]
+    #[k::syntax("#resolveTokenBurn({context}, {target}, {entry}, {id}, {state}, {arguments}, {valid})")]
     Burn {
-        context: BurnContext, target: DeclarationId, entry: LinkedDeclaration, id: Int, state: TokenState, valid: Bool,
+        context: BurnContext, target: DeclarationId, entry: LinkedDeclaration, id: Int, state: TokenState,
+        arguments: List<RuntimeValue>, valid: Bool,
     },
     #[k::syntax("#completeTokenBurn({context}, {id}, {index}, {token})")]
     FinishBurn { context: BurnContext, id: Int, index: Int, token: DeclarationId },
@@ -79,6 +83,36 @@ pub fn SetTokenOwner(token: k::Term<TokenState>, owner: k::Term<TokenOwner>) -> 
 pub fn ValidBurn(entry: k::Term<LinkedDeclaration>, state: k::Term<TokenState>) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
+pub fn ValueParameters(parameters: k::Term<List<TypedParameter>>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn HoldsHandle(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn MembersHoldHandle(members: k::Term<ValueTypes>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn FieldsHoldHandle(fields: k::Term<List<RecordField>>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn VariantsHoldHandle(variants: k::Term<List<EnumVariant>>) -> k::Term<Bool>;
+
+#[k::function(total, internal)]
+pub fn PayloadHoldsHandle(payload: k::Term<VariantPayload>) -> k::Term<Bool>;
+
+#[k::function(partial, internal)]
+pub fn ValidBurnArguments(
+    parameters: k::Term<List<TypedParameter>>, body: k::Term<Code>, arguments: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+) -> k::Term<Bool> {
+    if ValueParameters(parameters) {
+        ValidInvocation(LinkedEntry::Code(parameters, body), arguments, instances, tokens)
+    } else {
+        false
+    }
+}
+
+#[k::function(total, internal)]
 pub fn IsBurnTarget(target: k::Term<DeclarationId>) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
@@ -91,6 +125,7 @@ pub fn AvailableBurn(
 #[k::function(total, internal)]
 pub fn BurnEntryEvents(
     context: k::Term<BurnContext>, id: k::Term<Int>, index: k::Term<Int>, target: k::Term<DeclarationId>,
+    arguments: k::Term<List<RuntimeValue>>,
 ) -> k::Term<List<InstanceEvent>>;
 
 #[k::function(total, internal)]
@@ -155,10 +190,65 @@ k::equations! {
 
 k::equations! {
     for ValidBurn;
-    declared_burn_receiver: (LinkedEntry::TokenMember(token, [], _), State::Declared(_, declaration, _, _)) =>
+    declared_burn_receiver: (LinkedEntry::TokenMember(token, _, _), State::Declared(_, declaration, _, _)) =>
         kequal::eq(token, declaration);
     #[k::equation(owise)]
     invalid_burn_receiver: (_, _) => false;
+}
+
+k::equations! {
+    for ValueParameters;
+    no_parameters: ([]) => true;
+    scalar_parameter: ([Parameter::Parameter(_, _, _), rest @ ..]) => ValueParameters(rest);
+    #[k::requires(!HoldsHandle(ty))]
+    value_parameter: ([Parameter::Value(_, _, ty), rest @ ..]) => ValueParameters(rest);
+    #[k::equation(owise)]
+    handle_parameter: (_) => false;
+}
+
+k::equations! {
+    for HoldsHandle;
+    tuple_holds_handle: (AggregateType::Tuple(members)) => MembersHoldHandle(members);
+    record_holds_handle: (AggregateType::Record(fields)) => FieldsHoldHandle(fields);
+    enum_holds_handle: (AggregateType::Enum(_, variants)) => VariantsHoldHandle(variants);
+    resource_handle: (AggregateType::Resource(_)) => true;
+    abi_handle: (AggregateType::Abi(_)) => true;
+    #[k::equation(owise)]
+    other_type: (ty) => UsesResourceHandle(ty);
+}
+
+k::equations! {
+    for MembersHoldHandle;
+    #[k::requires(HoldsHandle(head))]
+    member_holds_handle: (Members::More(head, _)) => true;
+    #[k::requires(!HoldsHandle(head))]
+    next_member: (Members::More(head, rest)) => MembersHoldHandle(rest);
+    no_members: (Members::End()) => false;
+}
+
+k::equations! {
+    for FieldsHoldHandle;
+    #[k::requires(HoldsHandle(ty))]
+    field_holds_handle: ([Field::Named(_, ty), _rest @ ..]) => true;
+    #[k::requires(!HoldsHandle(ty))]
+    next_field: ([Field::Named(_, ty), rest @ ..]) => FieldsHoldHandle(rest);
+    no_fields: ([]) => false;
+}
+
+k::equations! {
+    for VariantsHoldHandle;
+    #[k::requires(PayloadHoldsHandle(payload))]
+    variant_holds_handle: ([Variant::Case(_, payload), _rest @ ..]) => true;
+    #[k::requires(!PayloadHoldsHandle(payload))]
+    next_variant: ([Variant::Case(_, payload), rest @ ..]) => VariantsHoldHandle(rest);
+    no_variants: ([]) => false;
+}
+
+k::equations! {
+    for PayloadHoldsHandle;
+    unit_payload: (Payload::Unit()) => false;
+    tuple_payload: (Payload::Tuple(members)) => MembersHoldHandle(members);
+    record_payload: (Payload::Record(fields)) => FieldsHoldHandle(fields);
 }
 
 k::equations! {
@@ -186,10 +276,10 @@ k::equations! {
 
 k::equations! {
     for BurnEntryEvents;
-    enter_guest_burn: (BurnFrom::Guest(caller, _, _), id, index, target) => [
-        Event::TokenBurnStarted(caller, id, index, target), Event::Enter(Target::Token(id), target, []),
+    enter_guest_burn: (BurnFrom::Guest(caller, _, _), id, index, target, arguments) => [
+        Event::TokenBurnStarted(caller, id, index, target), Event::Enter(Target::Token(id), target, arguments),
     ];
-    enter_host_burn: (BurnFrom::Host(), id, _, target) => [Event::Enter(Target::Token(id), target, [])];
+    enter_host_burn: (BurnFrom::Host(), id, _, target, arguments) => [Event::Enter(Target::Token(id), target, arguments)];
 }
 
 k::equations! {
@@ -259,43 +349,49 @@ k::rules! {
     #[k::requires(AvailableBurn(image, target, tokens, id))]
     resolve_token_burn: {
         k: [Apply(caller, Application::Call(Callee::TokenBurn(target), _), Arguments::End(),
-            [ValueData::TokenHandle(id)], destination, activation), ..], image, tokens,
+            [ValueData::TokenHandle(id), args @ ..], destination, activation), ..], image, tokens,
     } => {
         k: [Frame::Burn(BurnFrom::Guest(caller, destination, activation),
-            target, LookupDeclaration(image, target), id, map::get(tokens, id),
+            target, LookupDeclaration(image, target), id, map::get(tokens, id), args,
             ValidBurn(LookupDeclaration(image, target), map::get(tokens, id))), ..],
     };
     #[k::requires(AvailableBurn(image, target, tokens, id))]
     resolve_host_token_burn: {
-        k: [TransferControl::BurnFromHost(id, target), ..], image, tokens,
+        k: [TransferControl::BurnFromHost(id, target, args), ..], image, tokens,
     } => {
         k: [Frame::Burn(BurnFrom::Host(), target, LookupDeclaration(image, target), id,
-            map::get(tokens, id), ValidBurn(LookupDeclaration(image, target), map::get(tokens, id))), ..],
+            map::get(tokens, id), args, ValidBurn(LookupDeclaration(image, target), map::get(tokens, id))), ..],
     };
     #[k::requires(!AvailableBurn(image, target, tokens, id))]
     unavailable_host_token_burn: {
-        k: [TransferControl::BurnFromHost(id, target), ..], image, tokens,
+        k: [TransferControl::BurnFromHost(id, target, _), ..], image, tokens,
     } => { k: [SignalTrap(Token(id), "unavailable-token-burn"), ..] };
     #[k::rule(owise)]
     unavailable_token_burn: {
         k: [Apply(caller, Application::Call(Callee::TokenBurn(_), _), Arguments::End(), _, _, _), ..],
     } => { k: [SignalTrap(caller, "unavailable-token-burn"), ..] };
     invalid_token_burn_receiver: {
-        k: [Frame::Burn(BurnFrom::Guest(caller, _, _), _, _, _, _, false), ..],
+        k: [Frame::Burn(BurnFrom::Guest(caller, _, _), _, _, _, _, _, false), ..],
     } => { k: [SignalTrap(caller, "invalid-token-burn-receiver"), ..] };
     invalid_host_token_burn_receiver: {
-        k: [Frame::Burn(BurnFrom::Host(), _, _, id, _, false), ..],
+        k: [Frame::Burn(BurnFrom::Host(), _, _, id, _, _, false), ..],
     } => { k: [SignalTrap(Token(id), "invalid-token-burn-receiver"), ..] };
+    #[k::requires(ValidBurnArguments(parameters, body, args, instances, tokens))]
     enter_token_burn: {
-        k: [Frame::Burn(context, target, LinkedEntry::TokenMember(token, [], body),
-            id, State::Declared(index, token, storage, _), true), ..],
-        tokens, instance_events,
+        k: [Frame::Burn(context, target, LinkedEntry::TokenMember(token, parameters, body),
+            id, State::Declared(index, token, storage, _), args, true), ..],
+        instances, tokens, instance_events,
     } => {
-        k: [Execute(Token(id), body, Activation([], map::empty())),
+        k: [Execute(Token(id), body, Activation(args, map::empty())),
             Frame::FinishBurn(context, id, index, token), ..],
         tokens: map::update(tokens, id, State::Burning(index, token, storage)),
-        instance_events: list::concat(instance_events, BurnEntryEvents(context, id, index, target)),
+        instance_events: list::concat(instance_events, BurnEntryEvents(context, id, index, target, args)),
     };
+    #[k::requires(!ValidBurnArguments(parameters, body, args, instances, tokens))]
+    invalid_token_burn_arguments: {
+        k: [Frame::Burn(BurnFrom::Guest(caller, _, _), _, LinkedEntry::TokenMember(_, parameters, body), _, _, args, true), ..],
+        instances, tokens,
+    } => { k: [SignalTrap(caller, "invalid-token-burn-arguments"), ..] };
     finish_token_burn: {
         k: [Returned(Token(id), ty, value), Frame::FinishBurn(context, id, index, token), ..],
         tokens, instance_events,

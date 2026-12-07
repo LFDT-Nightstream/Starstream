@@ -37,4 +37,4 @@ export const burnTarget = declaration("TokenBurn", "MyToken::my_burn");
 export function mint(target = mintTarget, arguments_: unknown[] = []) {
   return { MintToken: { target, arguments: arguments_ } };
 }
-export const mintAndBurn = [mint(), { BurnToken: { id: 0, target: burnTarget } }];
+export const mintAndBurn = [mint(), { BurnToken: { id: 0, target: burnTarget, arguments: [] } }];

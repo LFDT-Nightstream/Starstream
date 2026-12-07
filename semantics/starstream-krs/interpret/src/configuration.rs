@@ -15,7 +15,7 @@ use crate::runtime::snapshot::{
     Hydrate, HydratedInput, Hydration, Input, Loaded, NextIdentity, ResourceOutcome, ResourceViews,
 };
 use crate::runtime::token::{self, LoadedToken, ValidDeclaredTokenInput, ValidTokenInput};
-use crate::runtime::token::body::{Frame as TokenBodyFrame, MintFrom};
+use crate::runtime::token::body::{BurnFrom, Frame as TokenBodyFrame, MintFrom, ValidBurnArguments};
 use crate::runtime::utxo::{Frame, Lifecycle, Resource};
 use crate::runtime::{Environment, Step, Target};
 use k::builtin::{Bool, Int, List, Map, Set, list, map, set, string};
@@ -44,8 +44,8 @@ pub enum Request {
     RestoreTerminalResource { handle: Int, checkpoint: HostTerminalCheckpoint },
     #[k::syntax("mintToken({target}, {arguments})")]
     MintToken { target: DeclarationId, arguments: List<RuntimeValue> },
-    #[k::syntax("burnToken({id}, {target})")]
-    BurnToken { id: Int, target: DeclarationId },
+    #[k::syntax("burnToken({id}, {target}, {arguments})")]
+    BurnToken { id: Int, target: DeclarationId, arguments: List<RuntimeValue> },
     /// The index counts test declarations in source order within the checked module.
     #[k::syntax("runTest({module}, {index})")]
     RunTest { module: string::String, index: Int },
@@ -292,8 +292,17 @@ k::rules! {
         guest_outcome: Outcome::Refused("invalid-host-token-mint-arguments"),
     };
     invoke_host_token_burn: {
-        k: [Control::Next()], invocations: [Request::BurnToken(id, target), rest @ ..],
-    } => { k: [token::Control::BurnFromHost(id, target), Control::Next()], invocations: rest };
+        k: [Control::Next()], invocations: [Request::BurnToken(id, target, arguments), rest @ ..],
+    } => { k: [token::Control::BurnFromHost(id, target, arguments), Control::Next()], invocations: rest };
+    #[k::requires(!ValidBurnArguments(parameters, body, arguments, instances, tokens))]
+    refuse_invalid_host_token_burn_arguments: {
+        k: [TokenBodyFrame::Burn(BurnFrom::Host(), _, LinkedEntry::TokenMember(_, parameters, body), _, _, arguments, true),
+            Control::Next()],
+        instances, tokens, outcome: _, reason: _, guest_outcome: _,
+    } => {
+        k: [], outcome: "refused", reason: "invalid-host-token-burn-arguments",
+        guest_outcome: Outcome::Refused("invalid-host-token-burn-arguments"),
+    };
     #[k::requires(HasDeclaration(image, DeclId::EmbeddedTest(module, index)))]
     prepare_test: {
         k: [Control::Next()], image,

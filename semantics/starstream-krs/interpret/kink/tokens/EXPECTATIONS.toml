@@ -111,6 +111,27 @@ pattern = '''
 '''
 
 [[pattern]]
+id = "declared-token-burn-passes-values-after-the-token"
+programs = ["generated/declared-token-burn-args.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token_burn_args.star", # declToken, "Coin")) </tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTokenBurnStarted(P:Receiver, 0, 0, # declared("token_burn_args.star", # declTokenBurn, "Coin::burn")))
+  ListItem(# guestEnter(# token(0), # declared("token_burn_args.star", # declTokenBurn, "Coin::burn"), ListItem(3)))
+  ListItem(# guestReturn(# token(0), u64, 7))
+  ListItem(# guestTokenBurned(P:Receiver, 0, 0))
+  ListItem(# guestReceive(P:Receiver, # token(0), u64, 7))
+  After:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent ("token_burn_args.star", "CoinEvents", "Burned"), ListItem(3) ListItem(7)))
+  ListItem(# guestEmit(P:Receiver, # declaredAbiEvent ("token_burn_args.star", "CoinEvents", "Burned"), ListItem(0) ListItem(7)))
+</applicationEvents>
+'''
+
+[[pattern]]
 id = "declared-token-can-burn-while-attached"
 programs = ["generated/burn_attached.toml"]
 pattern = '''
@@ -140,6 +161,15 @@ pattern = '''
 <applicationEvents>
   ListItem(# guestEmit(# token(0), # declaredAbiEvent ("burn-handle.star", "TokenEvents", "Burned"), ListItem(7)))
 </applicationEvents>
+'''
+
+[[pattern]]
+id = "declared-token-burn-refuses-handle-parameters"
+programs = ["generated/burn_with_handle.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-burn-arguments") </guestOutcome>
+<tokens> 0 |-> # declaredTokenState(0, # declared("burn-handle.star", # declToken, "Payment"), _:Map, _:TokenOwner) </tokens>
 '''
 
 [[pattern]]
