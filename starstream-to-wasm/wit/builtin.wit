@@ -21,4 +21,13 @@ interface builtin {
     /// Attempt to attach a Token to a Utxo.
     attach: func(t: borrow<token>, u: borrow<utxo>);
     // ^ TODO: `own<token>` might be more proper, but could need extra compiler handling.
+
+    /// Usable from within a Utxo or Token method to assert that the calling
+    /// coordination script is from the same contract as the Utxo or Token.
+    /// This allows some of the Utxo or Token's invariants to be actually
+    /// enforced by a paired coordination script.
+    ///
+    /// Throws an error if called from within a coordination script directly,
+    /// which is a programming error.
+    assert-coordination-script-is-from-this-contract: func();
 }

@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use starstream_types::{
     DUMMY_SPAN, EnumType, EnumVariantKind, EnumVariantType, FunctionKind, FunctionType, Identifier,
-    IntWidth, NameIdGen, RecordFieldType, RecordType, StaticFunction, Type, TypeParam,
+    IntWidth, NameId, NameIdGen, RecordFieldType, RecordType, StaticFunction, Type, TypeParam,
     TypeVarIdGen, TypedFunctionParam,
 };
 
@@ -174,6 +174,27 @@ fn register_prelude(
     prelude.types.insert(
         "Token".to_owned(),
         TypeEntry::from(Type::from(Type::token())),
+    );
+
+    // "assert_coordination_script_is_from_this_contract" always available,
+    // since it belongs to the mandatory runtime, not the ledger, and may need
+    // to be a compiler builtin in the future.
+    prelude.constants.insert(
+        "assert_coordination_script_is_from_this_contract".to_owned(),
+        ConstantInfo {
+            span: DUMMY_SPAN,
+            ty: Type::Function(Arc::new(FunctionType {
+                kind: FunctionKind::Runtime,
+                name_span: DUMMY_SPAN,
+                params: vec![],
+                result: Type::Unit,
+                callee: Some(StaticFunction::Named(
+                    NameId::ASSERT_COORDNATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+                )),
+            })),
+            type_params: vec![],
+            variant: 0,
+        },
     );
 }
 

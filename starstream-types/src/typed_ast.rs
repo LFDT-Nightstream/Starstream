@@ -404,6 +404,8 @@ pub struct NameId(pub u32);
 impl NameId {
     pub const TOKEN_ATTACH: NameId = NameId(u32::MAX - 1);
     pub const TOKEN_DETACH: NameId = NameId(u32::MAX - 2);
+    pub const ASSERT_COORDNATION_SCRIPT_IS_FROM_THIS_CONTRACT: NameId = NameId(u32::MAX - 3);
+    const MAX: u32 = u32::MAX - 4;
 }
 
 pub struct NameIdGen(NameId);
@@ -416,6 +418,7 @@ impl Default for NameIdGen {
 
 impl NameIdGen {
     pub fn fresh(&mut self) -> NameId {
+        assert!(self.0.0 <= NameId::MAX, "NameId overflow");
         let id = self.0;
         self.0.0 += 1;
         id

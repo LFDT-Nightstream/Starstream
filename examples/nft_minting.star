@@ -6,7 +6,7 @@ token Nft {
     }
 
     mint fn create(pub identifier: u16) {
-        assert_coordination_script_is_from_this_contract();
+        runtime assert_coordination_script_is_from_this_contract();
 
         id = identifier;
     }
