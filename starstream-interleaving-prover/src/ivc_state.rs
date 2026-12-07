@@ -117,6 +117,14 @@ const fn link(previous_step_column: usize, next_step_column: usize) -> Continuit
 pub(crate) fn build_ivc_state_continuity_links() -> Vec<ContinuityGroup> {
     vec![
         ContinuityGroup {
+            name: "method_dictionary_length",
+            role: "each lookup uses the verifier's dictionary length",
+            links: vec![link(
+                COL_METHOD_DICTIONARY_LEN_AFTER,
+                COL_METHOD_DICTIONARY_LEN_BEFORE,
+            )],
+        },
+        ContinuityGroup {
             name: "transaction_digest",
             role: "transaction IO and final instance roots in scan order",
             links: COL_IO_AFTER
@@ -168,6 +176,11 @@ pub(crate) fn build_ivc_state_continuity_links() -> Vec<ContinuityGroup> {
                 .into_iter()
                 .zip(COL_PENDING_VALUE_BEFORE)
                 .chain(
+                    COL_PENDING_RESOURCES_AFTER
+                        .into_iter()
+                        .zip(COL_PENDING_RESOURCES_BEFORE),
+                )
+                .chain(
                     COL_PENDING_METHOD_AFTER
                         .into_iter()
                         .zip(COL_PENDING_METHOD_BEFORE),
@@ -194,14 +207,6 @@ pub(crate) fn build_ivc_state_continuity_links() -> Vec<ContinuityGroup> {
             name: "next_coordinator_id_continuity",
             role: "the coordinator allocator must carry across adjacent rows",
             links: vec![link(COL_NEXT_COORD_ID_AFTER, COL_NEXT_COORD_ID_BEFORE)],
-        },
-        ContinuityGroup {
-            name: "enabled_method_log_length_continuity",
-            role: "the next free enabled-method log entry must carry across adjacent rows",
-            links: vec![link(
-                COL_ENABLED_METHOD_LOG_LEN_AFTER,
-                COL_ENABLED_METHOD_LOG_LEN_BEFORE,
-            )],
         },
     ]
 }

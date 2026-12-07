@@ -24,6 +24,8 @@ struct SubmittedProof {
     outputs: Vec<(u32, Vec<[u32; 8]>)>,
     #[n(4)]
     proof: EncodedTransactionProof,
+    #[n(5)]
+    resource_ids: [u32; 4],
 }
 
 pub fn attach_proof(
@@ -37,6 +39,7 @@ pub fn attach_proof(
         contract,
         script: script.into(),
         arguments: statement.entry.arguments.0,
+        resource_ids: statement.entry.resource_ids,
         outputs: statement
             .outputs
             .iter()
@@ -106,9 +109,18 @@ pub async fn verify_transaction_proof(
         "entry contract digest mismatch"
     );
     let mut imports = HashMap::new();
-    let root = compile_contract(client, engine, wizer, &wasm, None, &mut imports).await?;
+    let root = compile_contract(
+        client,
+        engine,
+        wizer,
+        &wasm,
+        &submitted.contract,
+        &mut imports,
+    )
+    .await?;
     root.get_coordination_script(&submitted.script)?;
     let entry = EntryCall {
+        resource_ids: submitted.resource_ids,
         script: coordination_script_identity(
             &root.instrumented,
             &submitted.contract,
@@ -135,14 +147,12 @@ pub async fn verify_transaction_proof(
             "input contract digest mismatch"
         );
         let snapshot = apply_state(&original, &utxo.state)?;
-        let external_id =
-            (utxo.contract != submitted.contract).then(|| encode_digest(&utxo.contract));
         let contract = compile_contract(
             client,
             engine,
             wizer,
             &snapshot,
-            external_id.as_deref(),
+            &utxo.contract,
             &mut imports,
         )
         .await?;

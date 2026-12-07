@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::coordinator_abi::{
-    CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
+    CoordinatorAbis, SCRIPT_INTERFACE, ScriptAbi, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
 };
 use crate::effect_abi::{EffectAbi, EffectAbis};
 use neo_wasm::host_event_bindings::{
@@ -11,8 +11,8 @@ use neo_wasm::host_event_bindings::{
 use sha2::{Digest as _, Sha256};
 use starstream_interleaving_spec::events::EventKind;
 use starstream_interleaving_spec::{
-    BLOCK_SIZE, ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, ScriptIdentity,
-    StarstreamValue, StorageKind,
+    BLOCK_SIZE, ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, StarstreamValue,
+    StorageKind,
 };
 use wasmparser::{CompositeInnerType, Parser, Payload, TypeRef, ValType};
 
@@ -132,6 +132,7 @@ struct Root {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ImportKind {
+    HasMethod,
     Upcast,
     Attach,
     AssertSignedBy,
@@ -216,7 +217,7 @@ fn build_templates(
             classified,
             &exports,
             effect_abis.exports.get(&export.name),
-            coordinator_abis.exports.get(&export.name).copied(),
+            coordinator_abis.exports.get(&export.name),
         )?;
         bindings
             .export(fref, export_events.entry, export_events.exit)
@@ -245,7 +246,7 @@ fn build_templates(
                     ),
                 }
             })?;
-            build_coordinator_template(&import, *script)?
+            build_coordinator_template(&import, script)?
         } else {
             build_import_template(&import, coordinator_abis)?
         };
@@ -527,6 +528,42 @@ impl Sequence {
         self.map(ROOT_WORDS, |builder| builder.opaque(root.schema, sources))
     }
 
+    fn call_arguments(
+        self,
+        params: &[ValType],
+        root: Root,
+        resources: &[(usize, u8)],
+    ) -> Result<Self, neo_wasm::WasmBuildError> {
+        let mut sources = root.sources.into_iter();
+        let mut values = Vec::new();
+        let mut types = Vec::new();
+        let mut handles = Vec::new();
+        let mut kinds = 0;
+        for (index, &ty) in params.iter().enumerate() {
+            if let Some(&(_, kind)) = resources
+                .get(handles.len())
+                .filter(|(param, _)| *param == index)
+            {
+                kinds |= u32::from(kind) << (2 * handles.len());
+                handles.push(sources.next().expect("a direct handle is one i32"));
+            } else {
+                types.push(ty);
+                values.extend(sources.by_ref().take(flat_limbs(ty).len()));
+            }
+        }
+        let mut sequence = self
+            .root(Root::value(&types, values))?
+            .constant_i32(kinds)?;
+        let count = handles.len();
+        for handle in handles {
+            sequence = sequence.map(1, |builder| builder.push(handle))?;
+        }
+        for _ in count..4 {
+            sequence = sequence.constant_i32(0)?;
+        }
+        Ok(sequence)
+    }
+
     fn finish(self) -> Result<Vec<EventBlock>, neo_wasm::WasmBuildError> {
         self.builder.finish()
     }
@@ -775,7 +812,7 @@ fn build_export_events(
     kind: ExportKind,
     exports: &[FunctionExport],
     effect_abi: Option<&EffectAbi>,
-    script: Option<ScriptIdentity>,
+    script: Option<&ScriptAbi>,
 ) -> Result<ExportEvents, TemplateBuildError> {
     let mut inputs = EntryInputs { next: 0 };
     match kind {
@@ -832,7 +869,11 @@ fn build_export_events(
             for word in method.0 {
                 entry = entry.constant_i32(word)?;
             }
-            entry = entry.root(entry_arguments_root(export, &mut inputs, 1)?)?;
+            entry = entry.call_arguments(
+                &export.params[1..],
+                entry_arguments_root(export, &mut inputs, 1)?,
+                &[],
+            )?;
             let mut entry = entry.finish()?;
             entry.extend(bootstrap_receiver(export, &mut inputs)?);
             Ok(ExportEvents {
@@ -848,11 +889,15 @@ fn build_export_events(
                 message: format!("script export {} has no identity", export.name),
             })?;
             let mut entry = Sequence::op(EventKind::EnterCall);
-            for word in script.0 {
+            for word in script.identity.0 {
                 entry = entry.constant_i32(word)?;
             }
             let entry = entry
-                .root(entry_arguments_root(export, &mut inputs, 0)?)?
+                .call_arguments(
+                    &export.params,
+                    entry_arguments_root(export, &mut inputs, 0)?,
+                    &script.resources,
+                )?
                 .finish()?;
             Ok(ExportEvents {
                 entry,
@@ -962,6 +1007,9 @@ fn classify_import(
     if import.module == "starstream:std/ledger" && import.field == "assert-transaction-signed-by" {
         return Ok(ImportKind::AssertSignedBy);
     }
+    if import.module == BUILTIN_INTERFACE && import.field == "[method]utxo.has-method" {
+        return Ok(ImportKind::HasMethod);
+    }
     if import.field == "upcast"
         && [
             SELF_INTERFACE_PREFIX,
@@ -1064,6 +1112,32 @@ fn build_import_template(
 ) -> Result<ImportEvents, TemplateBuildError> {
     let kind = classify_import(import, abis)?;
     let call = match kind {
+        ImportKind::HasMethod => {
+            require_signature(
+                import,
+                &[
+                    ValType::I32,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                    ValType::I64,
+                ],
+                &[ValType::I32],
+            )?;
+            let mut seq = Sequence::op(EventKind::HasMethod).arg_i32(0)?;
+            for i in 1..=4 {
+                seq = seq.arg_i64(i)?;
+            }
+            let mut events = seq
+                .map(1, |b| b.push(SlotBinding::ResultElem { limb: Limb::Lo }))?
+                .finish()?;
+            events.extend(
+                EventSequenceBuilder::advice()
+                    .push(SlotBinding::ResultElem { limb: Limb::Hi })?
+                    .finish()?,
+            );
+            Ok(events)
+        }
         ImportKind::Upcast => {
             require_signature(import, &[ValType::I32], &[ValType::I32])?;
             let mut events = Sequence::op(EventKind::Upcast)
@@ -1136,13 +1210,19 @@ fn memory_read(base: MemoryBase, byte_offset: u32, width: u8) -> SlotBinding {
 
 fn build_coordinator_template(
     import: &FunctionImport,
-    script: ScriptIdentity,
+    script: &ScriptAbi,
 ) -> Result<ImportEvents, TemplateBuildError> {
     let mut call = Sequence::op(EventKind::CallCoordinator);
-    for word in script.0 {
+    for word in script.identity.0 {
         call = call.constant_i32(word)?;
     }
-    let call = call.root(import_arguments_root(import, 0)?)?.finish()?;
+    let call = call
+        .call_arguments(
+            &import.params,
+            import_arguments_root(import, 0)?,
+            &script.resources,
+        )?
+        .finish()?;
     let (result, high_lane) = import_result_root(import)?;
     let mut returned = Sequence::op(EventKind::ReceiveCallResult)
         .root(result)?
@@ -1729,7 +1809,7 @@ mod tests {
     };
     use starstream_interleaving_spec::MethodHash;
     use starstream_interleaving_spec::Trace;
-    use starstream_interleaving_spec::{Out, ResourceHandle, Step};
+    use starstream_interleaving_spec::{Out, ResourceArguments, ResourceHandle, Step};
 
     use super::*;
 
@@ -1762,7 +1842,7 @@ mod tests {
 
     /// Identity of a script in these fixtures. Core modules carry no
     /// component metadata, so the tests supply identities directly.
-    fn script_identity(name: &str) -> ScriptIdentity {
+    fn script_identity(name: &str) -> crate::ScriptIdentity {
         method_hash(&format!("script:{name}"))
     }
 
@@ -1778,7 +1858,15 @@ mod tests {
         let abis = CoordinatorAbis {
             exports: scripts
                 .iter()
-                .map(|name| (name.to_string(), script_identity(name)))
+                .map(|name| {
+                    (
+                        name.to_string(),
+                        ScriptAbi {
+                            identity: script_identity(name),
+                            resources: Vec::new(),
+                        },
+                    )
+                })
                 .collect(),
             contract_digest: CONTRACT_DIGEST,
             ..Default::default()
@@ -2316,7 +2404,11 @@ mod tests {
         assert_eq!(bootstrap_writes(template), [(2, 0, false)]);
         assert_eq!(
             enter(&templates, "counter#[method]utxo.add", &[13, 0, 0]),
-            Trace::new([Step::EnterCall { method, arguments }])
+            Trace::new([Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
+                method,
+                arguments
+            }])
         );
     }
 
@@ -2376,14 +2468,27 @@ mod tests {
     }
 
     #[test]
-    fn builtin_has_method_is_advice_only() {
+    fn builtin_has_method_binds_receiver_selector_and_result() {
         let templates = counter();
-        let (_, template) = import(
-            &templates,
-            "starstream:std/builtin",
-            "[method]utxo.has-method",
-        );
-        assert!(template.events.iter().all(|event| !event.absorb));
+        let method = method_hash("add");
+        let mut args = vec![(17, 0)];
+        args.extend(method.0.chunks_exact(2).map(|pair| (pair[0], pair[1])));
+        for present in [false, true] {
+            assert_eq!(
+                call(
+                    &templates,
+                    "starstream:std/builtin",
+                    "[method]utxo.has-method",
+                    &args,
+                    Some((u32::from(present), 0))
+                ),
+                Trace::new([Step::HasMethod {
+                    resource: ResourceHandle(17),
+                    method,
+                    present: present.into()
+                }])
+            );
+        }
     }
 
     #[test]
@@ -2483,6 +2588,7 @@ mod tests {
         assert_eq!(
             enter(&templates, "example", &[7, u64::from(lo), u64::from(hi)]),
             Trace::new([Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: script_identity("example"),
                 arguments: flat_value_root(
                     &[ValType::I32, ValType::I64],
@@ -2499,6 +2605,7 @@ mod tests {
         assert_eq!(
             enter(&templates, "example_unit", &[]),
             Trace::new([Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: script_identity("example_unit"),
                 arguments: StarstreamValue::UNIT_VALUE,
             }])

@@ -16,7 +16,7 @@ Build the observer from the repository root with the same completed native censu
 bun semantics/starstream-krs/interpret/kink/graph/native/build.ts "$census_archive" "$utxo_oracle" --utxo-driver
 ```
 
-The adapter links the unmodified integration driver against the verified warm libraries.
+The adapter links the unmodified integration driver from Starstream `a34f1181765c16dbb82a1f8828bc3f9d1fcec303` against the verified warm libraries.
 The Rust shim re-exports the pinned code generator and supplies its private component-name helper from the verified archive, along with hex decoding for the KINK input transport.
 
 From `semantics/starstream-krs`, use the parent typed-runtime definition and replay the scoped corpus.

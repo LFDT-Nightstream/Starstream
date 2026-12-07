@@ -234,8 +234,6 @@ impl Host for Ctx {
 
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -313,8 +311,6 @@ impl Host for Ctx {
 
     async fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _instance_name: &Arc<str>,
-        _external_id: Option<&Arc<str>>,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )

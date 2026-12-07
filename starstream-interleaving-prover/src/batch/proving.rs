@@ -263,9 +263,8 @@ pub struct Limits {
     pub methods: usize,
     /// Distinct signer IDs in the verifier-owned ROM.
     pub signers: usize,
-    /// Method registrations over the whole transaction, duplicates and
-    /// preloaded input ABIs included.
-    pub registrations: usize,
+    /// Maximum registrations in one UTXO ABI generation, including duplicates.
+    pub methods_per_utxo: usize,
 }
 
 impl Limits {
@@ -278,7 +277,7 @@ impl Limits {
         effect_scopes: 16,
         methods: 32,
         signers: 32,
-        registrations: 128,
+        methods_per_utxo: 16,
     };
 
     fn address_widths(&self, memory: MemoryId) -> Vec<usize> {
@@ -300,12 +299,10 @@ impl Limits {
             | MemoryId::EffectScopeFrameId => vec![bits(self.effect_scopes)],
             MemoryId::EffectRegistered => vec![bits(self.effect_scopes), bits(self.methods)],
             MemoryId::AbiMethodCount | MemoryId::AbiGeneration => vec![bits(self.utxos)],
-            MemoryId::EnabledMethodLogUtxo
-            | MemoryId::EnabledMethodLogMethod
-            | MemoryId::EnabledMethodLogGeneration
-            | MemoryId::EnabledMethodLogOrdinal => vec![bits(self.registrations)],
+            MemoryId::AbiMethodByOrdinal => vec![bits(self.utxos), bits(self.methods_per_utxo)],
             MemoryId::SignerKey => vec![bits(self.signers * crate::ccs::layout::SIGNER_KEY_LIMBS)],
             MemoryId::SignerPresent => vec![bits(self.signers)],
+            MemoryId::MethodMembership => vec![bits(self.utxos), bits(self.methods)],
             MemoryId::MethodTable => vec![bits(self.methods) + 3],
             MemoryId::ResourceResolver => vec![packed_id, bits(self.handles_per_holder)],
             MemoryId::TokenOwner | MemoryId::TokenInterface => vec![bits(self.tokens) + 2],
@@ -469,6 +466,7 @@ impl InterleavingProofContext {
             .last()
             .ok_or(ProvingError::EmptyTrace)?
             .padding_after();
+        let initial = initial_state(&normalized.method_table);
         let program = program(&self.app, &normalized.method_table, statement)?;
         let mut packed = super::check_normalized(
             &self.batch,
@@ -479,7 +477,7 @@ impl InterleavingProofContext {
         )?;
         let final_state = final_state(&self.batch, &packed);
         pad_to_segments(&self.batch, &mut packed, padding, &self.config.geometry)?;
-        let mut run = self.prover.start(&program, state_words(&initial_state()))?;
+        let mut run = self.prover.start(&program, state_words(&initial))?;
         let segment_rows = self.config.geometry.n * self.batch.size;
         for segment in packed.rows.chunks(segment_rows) {
             run.segment(&step_inputs(&self.batch, segment)?)?;
@@ -501,7 +499,7 @@ impl InterleavingProofContext {
         check_transaction_claim(&proof.final_state, statement, roots)?;
         self.verifier.verify(
             &program(&self.app, methods, statement)?,
-            &state_words(&initial_state()),
+            &state_words(&initial_state(methods)),
             &state_words(&proof.final_state),
             &proof.proof,
         )?;
@@ -542,7 +540,7 @@ impl InterleavingProofContext {
         check_transaction_claim(&proof.final_state, statement, roots)?;
         self.verifier.verify_final(
             &program(&self.app, methods, statement)?,
-            &state_words(&initial_state()),
+            &state_words(&initial_state(methods)),
             &state_words(&proof.final_state),
             key,
             &proof.proof,
@@ -611,11 +609,12 @@ fn state_words(state: &[F]) -> Vec<u64> {
 
 // Verifier-owned initial state, independent of the witness being proved.
 // An added carried column must acquire an explicit initialization here.
-fn initial_state() -> Vec<F> {
+fn initial_state(methods: &[MethodHash]) -> Vec<F> {
     build_ivc_state_continuity_links()
         .iter()
         .flat_map(|group| &group.links)
         .map(|link| match link.next_step_column {
+            COL_METHOD_DICTIONARY_LEN_BEFORE => F::from_usize(methods.len()),
             // The transaction context has the turn, with an empty call stack.
             COL_CURR_BEFORE => crate::ivc_state::CoroutineId::Coord(0).field(),
             COL_CURR_PHASE_BEFORE => F::from_u8(crate::ivc_state::CurrPhase::Executing.value()),
@@ -632,10 +631,10 @@ fn initial_state() -> Vec<F> {
             | COL_TX_PHASE_BEFORE
             | COL_ABI_READ_REMAINING_BEFORE
             | COL_ABI_READ_ORDINAL_BEFORE
-            | COL_OUTPUT_CURSOR_BEFORE
-            | COL_ENABLED_METHOD_LOG_LEN_BEFORE => F::ZERO,
+            | COL_OUTPUT_CURSOR_BEFORE => F::ZERO,
             column
-                if COL_IO_BEFORE.contains(&column)
+                if COL_PENDING_RESOURCES_BEFORE.contains(&column)
+                    || COL_IO_BEFORE.contains(&column)
                     || COL_PENDING_VALUE_BEFORE.contains(&column)
                     || COL_PENDING_METHOD_BEFORE.contains(&column) =>
             {

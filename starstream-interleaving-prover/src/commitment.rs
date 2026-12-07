@@ -25,6 +25,7 @@ fn kind(op: Opcode) -> Option<EventKind> {
         Opcode::YieldBegin => EventKind::YieldBegin,
         Opcode::RegisterMethod => EventKind::RegisterMethod,
         Opcode::Return => EventKind::Return,
+        Opcode::HasMethod => EventKind::HasMethod,
         Opcode::Upcast => EventKind::Upcast,
         Opcode::Attach => EventKind::Attach,
         Opcode::EnterAttach => EventKind::EnterAttach,
@@ -73,6 +74,8 @@ fn output_columns(block_count: usize) -> [usize; 4] {
 
 fn source(word: Word) -> (usize, F) {
     match word {
+        Word::ResourceKinds => (COL_CALL_RESOURCE_KINDS, F::ONE),
+        Word::ArgumentHandle(i) => (COL_CALL_HANDLE[i], F::ONE),
         Word::Constant(x) => (COL_ONE, F::new(u64::from(x))),
         Word::SourceHandle | Word::Destination => {
             (COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE, F::ONE)
@@ -83,6 +86,7 @@ fn source(word: Word) -> (usize, F) {
         Word::Result(i) => (COL_RESULT_ROOT[i], F::ONE),
         Word::TokenInterface => (COL_TOKEN_INTERFACE, F::ONE),
         Word::IsToken => (COL_TOKEN_LOAD, F::ONE),
+        Word::MethodPresent => (COL_METHOD_PRESENT, F::ONE),
         Word::Handled => (COL_EFFECT_HANDLED, F::ONE),
         Word::FrameId => (COL_EFFECT_FRAME_ID, F::ONE),
     }

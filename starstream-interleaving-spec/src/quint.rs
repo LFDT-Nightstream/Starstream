@@ -11,7 +11,9 @@ use serde::{Deserialize, de::DeserializeOwned};
 use tempfile::TempDir;
 
 use crate::FIELD_MODULUS;
-use crate::trace::{MethodHash, Out, ResourceHandle, StarstreamValue, Step, Trace};
+use crate::trace::{
+    MethodHash, Out, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
+};
 
 const SPEC_MODULE: &str = "starstream";
 const MODULE_NAME: &str = "replay_trace";
@@ -483,7 +485,8 @@ fn render_with_statement(
                 .collect::<Vec<_>>()
                 .join(", ");
             format!(
-                "{{ tx_signers: Set({signers}), input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ script: {}, arguments: {} }}, List({inputs}), List({outputs})) }}",
+                "{{ tx_signers: Set({signers}), input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs})) }}",
+                statement.entry.resource_ids.map(|index| index.to_string()).join(", "),
                 Qnt(&statement.entry.script),
                 Qnt(&statement.entry.arguments)
             )
@@ -600,6 +603,12 @@ impl fmt::Display for Qnt<&StarstreamValue> {
     }
 }
 
+impl fmt::Display for Qnt<&bool> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
 impl fmt::Display for Qnt<&ResourceHandle> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.0.0)
@@ -621,30 +630,61 @@ where
     }
 }
 
+impl fmt::Display for Qnt<&ResourceArguments> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let args = self.0;
+        let lanes = (0..4)
+            .map(|i| format!("{{kind: {}, handle: {}}}", args.kind(i), args.handles[i]))
+            .collect::<Vec<_>>()
+            .join(", ");
+        write!(f, "List({lanes})")
+    }
+}
+
 impl fmt::Display for Qnt<&Step> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self.0 {
-            Step::CallCoordinator { script, arguments } => {
-                write!(f, "call_coordinator({}, {})", Qnt(script), Qnt(arguments))
-            }
-            Step::BeginExecution { script, arguments } => {
-                write!(f, "begin_execution({}, {})", Qnt(script), Qnt(arguments))
-            }
-            Step::SetStorage {
-                kind,
-                storage,
-                entry_handle,
-            } => match kind {
-                crate::StorageKind::Utxo => {
-                    write!(f, "set_storage({}, {})", Qnt(storage), Qnt(entry_handle))
+            Step::CallCoordinator {
+                resources,
+                script,
+                arguments,
+            } => {
+                if *resources == ResourceArguments::EMPTY {
+                    write!(f, "call_coordinator({}, {})", Qnt(script), Qnt(arguments))
+                } else {
+                    write!(
+                        f,
+                        "call_coordinator_resources({}, {}, {})",
+                        Qnt(script),
+                        Qnt(arguments),
+                        Qnt(resources)
+                    )
                 }
-                crate::StorageKind::Token { interface } => write!(
-                    f,
-                    "set_token_storage({}, {}, {})",
-                    Qnt(storage),
-                    Qnt(entry_handle),
-                    interface
-                ),
+            }
+            Step::BeginExecution {
+                resource_ids,
+                script,
+                arguments,
+            } => {
+                if *resource_ids == [0; 4] {
+                    write!(f, "begin_execution({}, {})", Qnt(script), Qnt(arguments))
+                } else {
+                    write!(
+                        f,
+                        "begin_execution_resources({}, {}, List({}))",
+                        Qnt(script),
+                        Qnt(arguments),
+                        resource_ids.map(|id| id.to_string()).join(", ")
+                    )
+                }
+            }
+            Step::SetStorage { kind, storage, .. } => match kind {
+                crate::StorageKind::Utxo => {
+                    write!(f, "set_storage({})", Qnt(storage))
+                }
+                crate::StorageKind::Token { interface } => {
+                    write!(f, "set_token_storage({}, {})", Qnt(storage), interface)
+                }
             },
             Step::PreloadMethod { method } => write!(f, "preload_method({})", Qnt(method)),
             Step::GetTokenStorage { interface, storage } => {
@@ -686,6 +726,17 @@ impl fmt::Display for Qnt<&Step> {
                 Qnt(constructor),
                 Qnt(arguments)
             ),
+            Step::HasMethod {
+                resource,
+                method,
+                present,
+            } => write!(
+                f,
+                "has_method({}, {}, {})",
+                Qnt(resource),
+                Qnt(method),
+                Qnt(present)
+            ),
             Step::Upcast { source, result } => {
                 write!(f, "upcast({}, {})", Qnt(source), Qnt(&result.0))
             }
@@ -713,8 +764,22 @@ impl fmt::Display for Qnt<&Step> {
             Step::ReceiveCallResult { result } => {
                 write!(f, "receive_call_result({})", Qnt(result))
             }
-            Step::EnterCall { method, arguments } => {
-                write!(f, "enter_call({}, {})", Qnt(method), Qnt(arguments))
+            Step::EnterCall {
+                resources,
+                method,
+                arguments,
+            } => {
+                if *resources == ResourceArguments::EMPTY {
+                    write!(f, "enter_call({}, {})", Qnt(method), Qnt(arguments))
+                } else {
+                    write!(
+                        f,
+                        "enter_call_resources({}, {}, {})",
+                        Qnt(method),
+                        Qnt(arguments),
+                        Qnt(resources)
+                    )
+                }
             }
             Step::PushEffectHandlerFrame { frame_id } => {
                 write!(f, "push_effect_handler_frame({frame_id})")
@@ -753,7 +818,7 @@ mod tests {
     use Step::*;
 
     use super::*;
-    use crate::trace::{MethodHash, ResourceHandle, StarstreamValue};
+    use crate::trace::{MethodHash, ResourceArguments, ResourceHandle, StarstreamValue};
 
     #[test]
     fn opaque_roots_use_canonical_centered_words() {
@@ -779,6 +844,7 @@ mod tests {
     // Middleware smoke tests: one accepted trace and one rejected trace ensure
     // the Rust-to-Quint translation, CLI invocation, and error mapping work.
     const ENTRY: crate::EntryCall = crate::EntryCall {
+        resource_ids: [0; 4],
         script: MethodHash([7; 8]),
         arguments: StarstreamValue::UNIT_VALUE,
     };
@@ -788,6 +854,7 @@ mod tests {
     fn replays_a_utxo_constructor() {
         let trace = Trace::with_entry(
             &ENTRY,
+            ResourceArguments::EMPTY,
             [
                 NewUtxo {
                     constructor: MethodHash([2; 8]),
@@ -823,6 +890,7 @@ mod tests {
     fn rejects_a_return_without_entering_constructor() {
         let trace = Trace::with_entry(
             &ENTRY,
+            ResourceArguments::EMPTY,
             [
                 NewUtxo {
                     constructor: MethodHash([2; 8]),

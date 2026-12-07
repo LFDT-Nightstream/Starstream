@@ -58,8 +58,11 @@ fn bindings_require_empty_keys_at_both_write_sites() {
         // Supplying the actual old target must not bypass the freshness rule.
         let second_write = rows
             .iter_mut()
-            .filter(|row| row[COL_RESOURCE_RESOLVER_WRITE] == F::ONE)
-            .nth(1)
+            .filter(|row| {
+                row[COL_RESOURCE_RESOLVER_WRITE] == F::ONE
+                    || row[COL_CALL_HANDLE_WRITE[0]] == F::ONE
+            })
+            .last()
             .unwrap();
         second_write[COL_UNBOUND_VALUE] = F::ONE; // Utxo(0)
         assert!(matches!(
@@ -113,20 +116,18 @@ fn storage_loads_bind_each_kind_in_its_own_index_space() {
     crate::verify_sat_with_commitments(&trace, 3, &roots, &Default::default()).unwrap();
     let (rows, preload) = build_witness_rows(&trace);
     verify_witness_rows(&rows, &preload).unwrap();
-    for (row, (target, handle)) in rows
+    let entry = rows
         .iter()
-        .filter(|row| row[COL_SEL_SET_STORAGE] == F::ONE)
-        .zip([(Utxo(0), 8), (Token(0), 7), (Token(1), 9)])
+        .find(|row| row[COL_SEL_ENTER_CALL] == F::ONE)
+        .unwrap();
+    for (lane, (id, handle)) in [(Utxo(0), 8), (Token(0), 7), (Token(1), 9)]
+        .into_iter()
+        .enumerate()
     {
-        assert_eq!(row[COL_RESOURCE_RESOLVER_ADDR_CID], Coord(1).field());
-        assert_eq!(row[COL_RESOURCE_RESOLVER_ADDR_HANDLE], F::new(handle));
-        assert_eq!(row[COL_RESOURCE_RESOLVER_VALUE], target.field());
-        assert_eq!(row[COL_EVENT_OWNER], target.field());
+        assert_eq!(entry[COL_CALL_RESOURCE_ID[lane]], id.field());
+        assert_eq!(entry[COL_CALL_HANDLE[lane]], F::new(handle));
+        assert_eq!(entry[COL_CALL_HANDLE_WRITE[lane]], F::ONE);
     }
-
-    let mut duplicate = trace.clone();
-    duplicate.0[0] = load(StorageKind::Utxo, 7);
-    assert!(crate::verify_sat(&duplicate, &Default::default()).is_err());
 
     let mut late_utxo = trace.clone();
     late_utxo.0[..3].rotate_right(1);
@@ -480,4 +481,80 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
     assert_eq!(row, position(&trace, &getter));
     assert_eq!(address, [Token(0).encoded()]);
     assert_eq!(actual, Utxo(0).encoded());
+}
+
+#[test]
+fn coordinator_passes_four_handles_in_wit_order() {
+    use crate::CoroutineId::{Token, Utxo};
+    use starstream_interleaving_spec::{ResourceArguments, StorageKind};
+
+    let kinds = 0b10_01_10_01;
+    let args = |handles| ResourceArguments { kinds, handles };
+    let load = |kind, handle| Step::SetStorage {
+        kind,
+        storage: StarstreamValue::UNIT_VALUE,
+        entry_handle: ResourceHandle(handle),
+    };
+    let method = MethodHash([1; 8]);
+    let returned = Step::Return {
+        result: StarstreamValue::UNIT_VALUE.into(),
+    };
+    let trace = crate::tests::loaded(
+        [
+            load(StorageKind::Utxo, 0),
+            Step::PreloadMethod { method },
+            load(StorageKind::Token { interface: 1 }, 7),
+            load(StorageKind::Token { interface: 1 }, 8),
+        ],
+        [
+            Step::CallCoordinator {
+                script: method,
+                arguments: StarstreamValue::UNIT_VALUE,
+                resources: args([0, 8, 0, 7]),
+            },
+            Step::EnterCall {
+                method,
+                arguments: StarstreamValue::UNIT_VALUE,
+                resources: args([0, 1, 2, 3]),
+            },
+            returned.clone(),
+            Step::ReceiveCallResult {
+                result: StarstreamValue::UNIT_VALUE.into(),
+            },
+            returned,
+        ],
+    );
+    let (rows, preload) = build_witness_rows(&trace);
+    verify_witness_rows(&rows, &preload).unwrap();
+    let entry = rows
+        .iter()
+        .position(|row| row[COL_CALL_HANDLE_WRITE[3]] == F::ONE)
+        .unwrap();
+    let ids = [Utxo(0), Token(1), Utxo(0), Token(0)];
+    assert_eq!(
+        COL_CALL_RESOURCE_ID.map(|c| rows[entry][c]),
+        ids.map(|id| id.field())
+    );
+    let mut forged = rows.clone();
+    // Substitute another live token without changing either guest's argument event.
+    forged[entry][COL_CALL_RESOURCE_ID[1]] = Token(0).field();
+    crate::ccs::layout::range_check_layout()
+        .assign_bits(&mut forged[entry])
+        .unwrap();
+    assert!(verify_witness_rows(&forged, &preload).is_err());
+
+    for invalid in [
+        args([0, 1, 2, 1]),
+        ResourceArguments {
+            kinds: 0b10_01_01_01,
+            handles: [0, 1, 2, 3],
+        },
+    ] {
+        let mut wrong = trace.clone();
+        let Step::EnterCall { resources, .. } = &mut wrong.0[entry] else {
+            unreachable!()
+        };
+        *resources = invalid;
+        assert!(crate::verify_sat(&wrong, &Default::default()).is_err());
+    }
 }

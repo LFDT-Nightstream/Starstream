@@ -18,21 +18,23 @@ use crate::ccs::layout::{
 use crate::opcode::Opcode;
 
 use crate::ccs::layout::{
-    COL_ABI_GENERATION_ADDR, COL_ABI_GENERATION_AFTER, COL_ABI_GENERATION_BEFORE,
-    COL_ABI_METHOD_COUNT_ADDR, COL_ABI_METHOD_COUNT_AFTER, COL_ABI_METHOD_COUNT_BEFORE,
-    COL_ABI_METHOD_COUNT_READ, COL_ABI_METHOD_COUNT_WRITE, COL_CALL_FRAME_CONSTRUCTOR,
-    COL_CALL_FRAME_IS_EFFECT, COL_CALL_FRAME_SAVED_PHASE, COL_CALL_STACK_EXPECTED_ARG_VALUE,
-    COL_CALL_STACK_FRAME, COL_CALL_STACK_MUL_STRIDE_8, COL_CALL_STACK_POP, COL_CALL_STACK_PUSH,
-    COL_CALL_TARGET, COL_CURR_BEFORE, COL_ENABLED_METHOD_LOG_ADDR,
-    COL_ENABLED_METHOD_LOG_GENERATION, COL_ENABLED_METHOD_LOG_ORDINAL, COL_ENABLED_METHOD_LOG_UTXO,
-    COL_EVENT_OWNER_STRIDE_8, COL_IN_WORDS, COL_METHOD_APPEND, COL_METHOD_HASH_VALUE,
-    COL_METHOD_INDEX, COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR, COL_ONE, COL_OUT_WORDS,
+    COL_ABI_GENERATION_AFTER, COL_ABI_GENERATION_BEFORE, COL_ABI_METHOD_COUNT_ADDR,
+    COL_ABI_METHOD_COUNT_AFTER, COL_ABI_METHOD_COUNT_BEFORE, COL_ABI_METHOD_COUNT_READ,
+    COL_ABI_METHOD_COUNT_WRITE, COL_ABI_READ_ORDINAL_BEFORE, COL_ABI_UTXO_INDEX,
+    COL_CALL_FRAME_CONSTRUCTOR, COL_CALL_FRAME_IS_EFFECT, COL_CALL_FRAME_SAVED_PHASE,
+    COL_CALL_HANDLE, COL_CALL_HANDLE_READ, COL_CALL_HANDLE_WRITE, COL_CALL_RESOURCE_ID,
+    COL_CALL_STACK_EXPECTED_ARG_VALUE, COL_CALL_STACK_FRAME, COL_CALL_STACK_MUL_STRIDE_8,
+    COL_CALL_STACK_POP, COL_CALL_STACK_PUSH, COL_CALL_TARGET, COL_CURR_BEFORE,
+    COL_EVENT_OWNER_STRIDE_8, COL_IN_WORDS, COL_MEMBERSHIP_VERSION, COL_METHOD_APPEND,
+    COL_METHOD_HASH_VALUE, COL_METHOD_INDEX, COL_METHOD_LOOKUP, COL_METHOD_TABLE_ADDR, COL_ONE,
+    COL_OUT_WORDS, COL_RESOLVER_SECOND_READ, COL_RESOLVER_SECOND_VALUE,
     COL_RESOURCE_RESOLVER_ADDR_CID, COL_RESOURCE_RESOLVER_ADDR_HANDLE, COL_RESOURCE_RESOLVER_READ,
-    COL_RESOURCE_RESOLVER_VALUE, COL_RESOURCE_RESOLVER_WRITE, COL_SEL_CALL_METHOD,
-    COL_SEL_ENTER_EFFECT_HANDLER, COL_SEL_EXIT_EFFECT_HANDLER, COL_SEL_READ_ABI,
-    COL_SEL_RECEIVE_CALL_RESULT, COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, COL_SEL_RESUME_EFFECT,
-    COL_SEL_RETURN, COL_SEL_YIELD_BEGIN, COL_SIGNER_INDEX, COL_SIGNER_KEY_ADDR, SIGNER_KEY_LIMBS,
-    range_check_layout,
+    COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE, COL_RESOURCE_RESOLVER_VALUE,
+    COL_RESOURCE_RESOLVER_WRITE, COL_SEL_CALL_METHOD, COL_SEL_ENTER_EFFECT_HANDLER,
+    COL_SEL_EXIT_EFFECT_HANDLER, COL_SEL_HAS_METHOD, COL_SEL_READ_ABI, COL_SEL_RECEIVE_CALL_RESULT,
+    COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, COL_SEL_RESUME_EFFECT, COL_SEL_RETURN,
+    COL_SEL_YIELD_BEGIN, COL_SIGNER_INDEX, COL_SIGNER_KEY_ADDR, COL_UNBOUND_VALUE,
+    SIGNER_KEY_LIMBS, range_check_layout,
 };
 
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
@@ -52,11 +54,9 @@ pub enum MemoryId {
     EffectRegistered,
     AbiMethodCount,
     AbiGeneration,
-    EnabledMethodLogUtxo,
-    EnabledMethodLogMethod,
-    EnabledMethodLogGeneration,
-    EnabledMethodLogOrdinal,
+    AbiMethodByOrdinal,
     MethodTable,
+    MethodMembership,
     SignerKey,
     SignerPresent,
     ResourceResolver,
@@ -228,9 +228,31 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
 
     memories.extend_from_slice(&abi_generation_layout());
 
-    memories.extend_from_slice(&enabled_method_log_layout());
+    memories.push(abi_method_by_ordinal_layout());
 
     memories.extend_from_slice(&method_table_layout());
+    memories.push(MemorySpec {
+        id: MemoryId::MethodMembership,
+        kind: MemoryKind::Ram,
+        ports: [
+            (
+                COL_METHOD_APPEND,
+                MemoryPortKind::Write {
+                    value_before_column: None,
+                },
+            ),
+            (COL_SEL_HAS_METHOD, MemoryPortKind::Read),
+            (COL_SEL_CALL_METHOD, MemoryPortKind::Read),
+        ]
+        .into_iter()
+        .map(|(gate, kind)| MemoryPortSpec {
+            address_columns: vec![COL_ABI_UTXO_INDEX, COL_METHOD_INDEX],
+            value_column: COL_MEMBERSHIP_VERSION,
+            kind,
+            activation: MemoryPortActivation::When(gate),
+        })
+        .collect(),
+    });
     let signer_read = |address, value| MemoryPortSpec {
         address_columns: vec![address],
         value_column: value,
@@ -252,7 +274,7 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
         ports: vec![signer_read(COL_SIGNER_INDEX, COL_ONE)],
     });
 
-    memories.extend_from_slice(&resource_resolver_layout());
+    memories.push(resource_resolver_layout());
     // The mint or setter establishes the interface for subsequent token events.
     use crate::ccs::layout::{COL_EVENT_OWNER, COL_TOKEN_INTERFACE, COL_TOKEN_INTERFACE_WRITE};
     memories.push(MemorySpec {
@@ -424,50 +446,60 @@ fn trace_commitments_layout() -> [MemorySpec<MemoryId>; 3] {
     ]
 }
 
-fn resource_resolver_layout() -> [MemorySpec<MemoryId>; 1] {
+fn resource_resolver_layout() -> MemorySpec<MemoryId> {
     let address_columns = vec![
         COL_RESOURCE_RESOLVER_ADDR_CID,
         COL_RESOURCE_RESOLVER_ADDR_HANDLE,
     ];
 
-    let value_column = COL_RESOURCE_RESOLVER_VALUE;
-
-    [MemorySpec {
+    let mut ports = vec![
+        MemoryPortSpec {
+            address_columns: address_columns.clone(),
+            value_column: COL_RESOURCE_RESOLVER_VALUE,
+            kind: MemoryPortKind::Write {
+                // Zero is unbound. Every write must claim a fresh handle.
+                value_before_column: Some(COL_UNBOUND_VALUE),
+            },
+            activation: MemoryPortActivation::When(COL_RESOURCE_RESOLVER_WRITE),
+        },
+        MemoryPortSpec {
+            address_columns,
+            value_column: COL_RESOURCE_RESOLVER_VALUE,
+            kind: MemoryPortKind::Read,
+            activation: MemoryPortActivation::When(COL_RESOURCE_RESOLVER_READ),
+        },
+        MemoryPortSpec {
+            address_columns: vec![
+                COL_RESOURCE_RESOLVER_ADDR_CID,
+                COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE,
+            ],
+            value_column: COL_RESOLVER_SECOND_VALUE,
+            kind: MemoryPortKind::Read,
+            activation: MemoryPortActivation::When(COL_RESOLVER_SECOND_READ),
+        },
+    ];
+    for i in 0..COL_CALL_HANDLE.len() {
+        let addr = vec![COL_CURR_BEFORE, COL_CALL_HANDLE[i]];
+        ports.push(MemoryPortSpec {
+            address_columns: addr.clone(),
+            value_column: COL_CALL_RESOURCE_ID[i],
+            kind: MemoryPortKind::Read,
+            activation: MemoryPortActivation::When(COL_CALL_HANDLE_READ[i]),
+        });
+        ports.push(MemoryPortSpec {
+            address_columns: addr,
+            value_column: COL_CALL_RESOURCE_ID[i],
+            kind: MemoryPortKind::Write {
+                value_before_column: Some(COL_UNBOUND_VALUE),
+            },
+            activation: MemoryPortActivation::When(COL_CALL_HANDLE_WRITE[i]),
+        });
+    }
+    MemorySpec {
         id: MemoryId::ResourceResolver,
         kind: MemoryKind::Ram,
-        ports: vec![
-            MemoryPortSpec {
-                address_columns: address_columns.clone(),
-                value_column,
-                kind: MemoryPortKind::Write {
-                    // We check that we are not overwriting an existing mapping,
-                    // so we use the value before and constrain it to Zero
-                    //
-                    // that works because utxo ids are always greater than 0 in
-                    // our encoding
-                    value_before_column: Some(crate::ccs::layout::COL_UNBOUND_VALUE),
-                },
-                activation: MemoryPortActivation::When(COL_RESOURCE_RESOLVER_WRITE),
-            },
-            MemoryPortSpec {
-                address_columns,
-                value_column,
-                kind: MemoryPortKind::Read,
-                activation: MemoryPortActivation::When(COL_RESOURCE_RESOLVER_READ),
-            },
-            MemoryPortSpec {
-                address_columns: vec![
-                    COL_RESOURCE_RESOLVER_ADDR_CID,
-                    crate::ccs::layout::COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE,
-                ],
-                value_column: crate::ccs::layout::COL_RESOLVER_SECOND_VALUE,
-                kind: MemoryPortKind::Read,
-                activation: MemoryPortActivation::When(
-                    crate::ccs::layout::COL_RESOLVER_SECOND_READ,
-                ),
-            },
-        ],
-    }]
+        ports,
+    }
 }
 
 fn abi_generation_layout() -> [MemorySpec<MemoryId>; 1] {
@@ -477,7 +509,7 @@ fn abi_generation_layout() -> [MemorySpec<MemoryId>; 1] {
         kind: MemoryKind::Ram,
         ports: vec![
             MemoryPortSpec {
-                address_columns: vec![COL_ABI_GENERATION_ADDR],
+                address_columns: vec![COL_ABI_UTXO_INDEX],
                 value_column: COL_ABI_GENERATION_AFTER,
                 kind: MemoryPortKind::Write {
                     value_before_column: Some(COL_ABI_GENERATION_BEFORE),
@@ -485,7 +517,7 @@ fn abi_generation_layout() -> [MemorySpec<MemoryId>; 1] {
                 activation: MemoryPortActivation::When(COL_SEL_YIELD_BEGIN),
             },
             MemoryPortSpec {
-                address_columns: vec![COL_ABI_GENERATION_ADDR],
+                address_columns: vec![COL_ABI_UTXO_INDEX],
                 value_column: COL_ABI_GENERATION_BEFORE,
                 kind: MemoryPortKind::Read,
                 activation: MemoryPortActivation::When(crate::ccs::layout::COL_ABI_GENERATION_READ),
@@ -494,64 +526,26 @@ fn abi_generation_layout() -> [MemorySpec<MemoryId>; 1] {
     }]
 }
 
-fn enabled_method_log_layout() -> [MemorySpec<MemoryId>; 4] {
-    // TODO(perf): Packing bounded UTXO, method, and generation indices may
-    // reduce both scan cells and operation slots once the prover's concrete
-    // limits are known. Keep parallel 32-bit RAMs until then.
-    [
-        MemorySpec {
-            id: MemoryId::EnabledMethodLogOrdinal,
-            kind: MemoryKind::Ram,
-            ports: vec![
-                MemoryPortSpec {
-                    address_columns: vec![COL_ENABLED_METHOD_LOG_ADDR],
-                    value_column: COL_ENABLED_METHOD_LOG_ORDINAL,
-                    kind: MemoryPortKind::Write {
-                        value_before_column: None,
-                    },
-                    activation: MemoryPortActivation::When(COL_METHOD_APPEND),
-                },
-                MemoryPortSpec {
-                    address_columns: vec![COL_ENABLED_METHOD_LOG_ADDR],
-                    value_column: COL_ENABLED_METHOD_LOG_ORDINAL,
-                    kind: MemoryPortKind::Read,
-                    activation: MemoryPortActivation::When(COL_SEL_READ_ABI),
-                },
-            ],
-        },
-        enabled_method_log_component(MemoryId::EnabledMethodLogUtxo, COL_ENABLED_METHOD_LOG_UTXO),
-        enabled_method_log_component(MemoryId::EnabledMethodLogMethod, COL_METHOD_INDEX),
-        enabled_method_log_component(
-            MemoryId::EnabledMethodLogGeneration,
-            COL_ENABLED_METHOD_LOG_GENERATION,
-        ),
-    ]
-}
-
-fn enabled_method_log_component(id: MemoryId, value_column: usize) -> MemorySpec<MemoryId> {
+/// Yield resets the count. Registration overwrites from ordinal zero and
+/// finalization reads only the prefix covered by the current count.
+fn abi_method_by_ordinal_layout() -> MemorySpec<MemoryId> {
     MemorySpec {
-        id,
+        id: MemoryId::AbiMethodByOrdinal,
         kind: MemoryKind::Ram,
         ports: vec![
             MemoryPortSpec {
-                address_columns: vec![COL_ENABLED_METHOD_LOG_ADDR],
-                value_column,
-                kind: MemoryPortKind::Read,
-                activation: MemoryPortActivation::When(COL_SEL_READ_ABI),
-            },
-            MemoryPortSpec {
-                address_columns: vec![COL_ENABLED_METHOD_LOG_ADDR],
-                value_column,
+                address_columns: vec![COL_ABI_UTXO_INDEX, COL_ABI_METHOD_COUNT_BEFORE],
+                value_column: COL_METHOD_INDEX,
                 kind: MemoryPortKind::Write {
                     value_before_column: None,
                 },
                 activation: MemoryPortActivation::When(COL_METHOD_APPEND),
             },
             MemoryPortSpec {
-                address_columns: vec![COL_ENABLED_METHOD_LOG_ADDR],
-                value_column,
+                address_columns: vec![COL_ABI_UTXO_INDEX, COL_ABI_READ_ORDINAL_BEFORE],
+                value_column: COL_METHOD_INDEX,
                 kind: MemoryPortKind::Read,
-                activation: MemoryPortActivation::When(COL_SEL_CALL_METHOD),
+                activation: MemoryPortActivation::When(COL_SEL_READ_ABI),
             },
         ],
     }
@@ -832,10 +826,8 @@ pub(crate) fn sanity_checking_policy(
             (EffectRegistered, RamInitialization::Zero),
             (AbiMethodCount, RamInitialization::Zero),
             (AbiGeneration, RamInitialization::Zero),
-            (EnabledMethodLogUtxo, RamInitialization::Zero),
-            (EnabledMethodLogMethod, RamInitialization::Zero),
-            (EnabledMethodLogGeneration, RamInitialization::Zero),
-            (EnabledMethodLogOrdinal, RamInitialization::Zero),
+            (MethodMembership, RamInitialization::Zero),
+            (AbiMethodByOrdinal, RamInitialization::Zero),
             (ResourceResolver, RamInitialization::Zero),
             (TokenInterface, RamInitialization::Zero),
             (TokenOwner, RamInitialization::Zero),
@@ -926,11 +918,9 @@ impl MemoryId {
             MemoryId::EffectRegistered => "effect_registered",
             MemoryId::AbiMethodCount => "abi_method_count",
             MemoryId::AbiGeneration => "abi_generation",
-            MemoryId::EnabledMethodLogUtxo => "enabled_method_log_utxo",
-            MemoryId::EnabledMethodLogMethod => "enabled_method_log_method",
-            MemoryId::EnabledMethodLogGeneration => "enabled_method_log_generation",
-            MemoryId::EnabledMethodLogOrdinal => "enabled_method_log_ordinal",
+            MemoryId::AbiMethodByOrdinal => "abi_method_by_ordinal",
             MemoryId::MethodTable => "method_table",
+            MemoryId::MethodMembership => "method_membership",
             MemoryId::SignerKey => "signer_key",
             MemoryId::SignerPresent => "signer_present",
             MemoryId::TokenInterface => "token_interface",

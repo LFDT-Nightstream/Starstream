@@ -37,10 +37,11 @@ sha256 = "047f3a6244fda5ecd793b1e10696d4006bafaf2d6b482530fe89a33584da03f4"
 [[observer_source]]
 path = "semantics/starstream-krs/integration/src/bin/starstream-native-oracle/runtime_fixture.rs"
 sha256 = "bbb785f3c1a1265e4becf314d54ced0400524d6d0875f08a10f2c36e3a8c0745"
+revision = "a34f1181765c16dbb82a1f8828bc3f9d1fcec303"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/host-failure/target-pin/provenance.ts"
-sha256 = "bf0591f4c7484c786bdeefa5dc1c5575a64dafb7fc94fe56f118b1d9f02bbd35"
+sha256 = "23e6de3fc7433d40802b32015c5139d33fdbf07117fe5f0167d00bddf41092db"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/host-failure/target-pin/observe.ts"

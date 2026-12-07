@@ -105,7 +105,12 @@ async fn http() {
     let score = Component::from_binary(&engine, &score)
         .map_err(anyhow::Error::from)
         .unwrap();
-    let score = starstream_runtime::Contract::new(&score, None, NoopContractLookup).unwrap();
+    let score = starstream_runtime::Contract::new(
+        &score,
+        &encode_digest(&SCORE_WASM_DIGEST),
+        NoopContractLookup,
+    )
+    .unwrap();
 
     let score_example_export = score.get_coordination_script("example").unwrap();
     let scope_progress_utxo_export = score.get_utxo("score-progress").unwrap();
@@ -545,7 +550,7 @@ async fn http() {
         client.engine(),
         client.wizer(),
         &SCORE_WASM,
-        None,
+        &SCORE_WASM_DIGEST,
         &mut HashMap::default(),
     )
     .await
@@ -904,7 +909,8 @@ script fn create() {
     let engine = wasmtime::Engine::new(&engine_config).unwrap();
     let wizer = wasmtime_wizer::Wizer::new();
     let mut imports = HashMap::default();
-    let contract = compile_contract(&NoopClient, &engine, &wizer, &wasm, None, &mut imports)
+    let digest = Sha256::digest(&wasm).into();
+    let contract = compile_contract(&NoopClient, &engine, &wizer, &wasm, &digest, &mut imports)
         .await
         .unwrap();
     let create = contract.get_coordination_script("create").unwrap();

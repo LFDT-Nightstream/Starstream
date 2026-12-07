@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
+import { frozenObserverSource } from "../../../kink-evidence";
 
 function digest(value: string) {
   return new Bun.CryptoHasher("sha256").update(value).digest("hex");
 }
 
 export async function prepareUtxoDriver(verifiedArchive: string, directory: string) {
-  const root = Bun.spawnSync(["git", "rev-parse", "--show-toplevel"]);
-  assert.equal(root.exitCode, 0, root.stderr.toString());
-  const runtime = join(root.stdout.toString().trim(),
-    "semantics/starstream-krs/integration/src/bin/starstream-native-oracle");
-  const [driver, fixture, compiler, launcher] = await Promise.all([
-    Bun.file(join(runtime, "execution.rs")).text(),
-    Bun.file(join(runtime, "runtime_fixture.rs")).text(),
+  const runtime = "semantics/starstream-krs/integration/src/bin/starstream-native-oracle";
+  const driver = frozenObserverSource(`${runtime}/execution.rs`,
+    "d6fb343e26e8e99f9100adad446cf9f5700a43effbef46a11c3dfc74259e6241").toString();
+  const fixture = frozenObserverSource(`${runtime}/runtime_fixture.rs`,
+    "bbb785f3c1a1265e4becf314d54ced0400524d6d0875f08a10f2c36e3a8c0745").toString();
+  const [compiler, launcher] = await Promise.all([
     Bun.file(join(verifiedArchive, "starstream-to-wasm/src/lib.rs")).text(),
     Bun.file(join(import.meta.dir, "driver.rs")).text(),
   ]);

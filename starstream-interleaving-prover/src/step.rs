@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use neo_math::F;
 use p3_field::PrimeCharacteristicRing;
 use starstream_interleaving_spec::{
-    EventIdentity, MethodHash, ResourceHandle, StarstreamValue, Step, Trace,
+    EventIdentity, MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
 };
 
 use crate::{
@@ -23,6 +23,7 @@ pub(crate) fn method_table(trace: &Trace) -> Vec<MethodHash> {
             Step::RegisterMethod { method }
             | Step::PreloadMethod { method }
             | Step::ReadAbi { method }
+            | Step::HasMethod { method, .. }
             | Step::CallMethod { method, .. }
             | Step::EnterCall { method, .. }
             | Step::RaiseEffect { effect: method, .. }
@@ -91,14 +92,12 @@ pub(crate) fn normalize_with_inputs(
     let mut resource_resolver = HashMap::new();
     let mut abi_generations: HashMap<CoroutineId, u32> = HashMap::new();
     let mut abi_method_counts: HashMap<CoroutineId, u32> = HashMap::new();
-    let mut enabled_method_log: Vec<(CoroutineId, u32, u32, u32)> = vec![];
-    // Preserve first exact-entry / last membership lookup, including duplicates.
-    let mut log_address_by_entry = HashMap::new();
-    let mut last_log_membership = HashMap::new();
+    let mut membership_versions = HashMap::new();
     let mut commitments = HashMap::new();
 
     // Hand-off registers: what a call, return or handler exit leaves for the
     // step that must follow it.
+    let mut pending_resources = [0; 4];
     let mut pending_value = [F::ZERO; 4];
     let mut pending_method = [F::ZERO; 8];
 
@@ -132,8 +131,6 @@ pub(crate) fn normalize_with_inputs(
         let next_token_id_before = next_token_id;
         let next_utxo_id_before = next_utxo_id;
         let next_coordinator_id_before = next_coordinator_id;
-        let enabled_method_log_len_before =
-            u32::try_from(enabled_method_log.len()).expect("the enabled-method log fits in u32");
         let effect_head_before = effect_head;
         let effect_depth_before = effect_depth;
         let effect_arena_len_before =
@@ -169,26 +166,64 @@ pub(crate) fn normalize_with_inputs(
         let mut resolver_value = CoroutineId::Coord(0);
         let mut resolver_read = false;
         let mut resolver_write = false;
-        let mut abi_generation_address = CoroutineId::Coord(0);
+        let mut abi_utxo = CoroutineId::Coord(0);
         let mut abi_generation_before = 0;
         let mut abi_generation_after = 0;
-        let mut enabled_method_log_address = 0;
-        let mut enabled_method_log_utxo = CoroutineId::Coord(0);
-        let mut enabled_method_log_generation = 0;
         let mut call_frame_is_effect = false;
         let mut call_frame_constructor = false;
         let mut call_frame_saved_phase = CurrPhase::Executing;
+        let mut membership_version = 0;
+        let mut method_present = false;
         let mut effect_handled = false;
         let mut effect_frame_id = 0;
         let mut effect_registered = false;
         let mut saved_effect_head = 0;
         let mut saved_effect_depth = 0;
 
+        let incoming_resources = pending_resources;
+        let resources = match step {
+            Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => {
+                *resources
+            }
+            _ => ResourceArguments::EMPTY,
+        };
+        let mut resource_ids = [0; 4];
+        pending_resources = match step {
+            Step::BeginExecution { resource_ids, .. } => *resource_ids,
+            _ => [0; 4],
+        };
+        for (i, id) in resource_ids.iter_mut().enumerate() {
+            if resources.kind(i) == 0 {
+                continue;
+            }
+            let address = (
+                curr_before,
+                starstream_interleaving_spec::ResourceHandle(resources.handles[i]),
+            );
+            if opcode == Opcode::CallCoordinator {
+                *id = resource_resolver
+                    .get(&address)
+                    .copied()
+                    .unwrap_or(CoroutineId::Coord(0))
+                    .encoded();
+                pending_resources[i] = *id;
+            } else if opcode == Opcode::EnterCall {
+                *id = incoming_resources[i];
+                if let Some(cid) = CoroutineId::from_packed(*id) {
+                    resource_resolver.insert(address, cid);
+                }
+            }
+        }
+
         match step {
             // Both call a script as the next fresh coordinator; only the
             // entry call leaves loading, and its callee has no receiver.
-            Step::BeginExecution { script, arguments }
-            | Step::CallCoordinator { script, arguments } => {
+            Step::BeginExecution {
+                script, arguments, ..
+            }
+            | Step::CallCoordinator {
+                script, arguments, ..
+            } => {
                 expected_arguments =
                     Some(arguments.words32().map(|x| F::new(u64::from(x))).to_vec());
                 event_identity = Some(identity_limbs(*script));
@@ -217,30 +252,11 @@ pub(crate) fn normalize_with_inputs(
             Step::ReadAbi { method } => {
                 event_identity = Some(identity_limbs(*method));
                 method_index = method_indices[method];
-                abi_generation_address = boundary_coroutine_id;
-                abi_generation_before = abi_generations
-                    .get(&boundary_coroutine_id)
-                    .copied()
-                    .unwrap_or(0);
-                enabled_method_log_utxo = boundary_coroutine_id;
-                enabled_method_log_generation = abi_generation_before;
-                enabled_method_log_address = log_address_by_entry
-                    .get(&(
-                        boundary_coroutine_id,
-                        method_index,
-                        abi_generation_before,
-                        tx.abi_read_ordinal,
-                    ))
-                    .copied()
-                    .unwrap_or(enabled_method_log_len_before);
+                abi_utxo = boundary_coroutine_id;
                 tx.abi_read_ordinal = tx.abi_read_ordinal.wrapping_add(1);
                 tx.abi_read_remaining = tx.abi_read_remaining.wrapping_sub(1);
             }
-            Step::SetStorage {
-                kind,
-                storage,
-                entry_handle,
-            } => {
+            Step::SetStorage { kind, storage, .. } => {
                 expected_arguments = Some(storage.words32().map(|x| F::new(u64::from(x))).to_vec());
                 match kind {
                     starstream_interleaving_spec::StorageKind::Token { interface } => {
@@ -256,10 +272,6 @@ pub(crate) fn normalize_with_inputs(
                         tx.last_input_has_abi = false;
                     }
                 }
-                resolver_address = (CoroutineId::Coord(1), *entry_handle);
-                resolver_value = boundary_coroutine_id;
-                resolver_write = true;
-                resource_resolver.insert(resolver_address, resolver_value);
             }
             Step::FinishTransaction => tx.phase = TxPhase::Finished,
             Step::GetTokenStorage { storage, interface } => {
@@ -360,7 +372,7 @@ pub(crate) fn normalize_with_inputs(
                 );
             }
             Step::YieldBegin => {
-                abi_generation_address = curr_before;
+                abi_utxo = curr_before;
                 abi_generation_before = abi_generations.get(&curr_before).copied().unwrap_or(0);
                 abi_generation_after = abi_generation_before
                     .checked_add(1)
@@ -376,25 +388,10 @@ pub(crate) fn normalize_with_inputs(
                 };
                 event_identity.replace(identity_limbs(*method));
                 method_index = method_indices[method];
-                abi_generation_address = owner;
+                abi_utxo = owner;
                 abi_generation_before = abi_generations.get(&owner).copied().unwrap_or(0);
-                enabled_method_log_address = enabled_method_log_len_before;
-                enabled_method_log_utxo = owner;
-                enabled_method_log_generation = abi_generation_before;
-                let entry = (
-                    owner,
-                    method_index,
-                    abi_generation_before,
-                    abi_method_counts.get(&owner).copied().unwrap_or(0),
-                );
-                log_address_by_entry
-                    .entry(entry)
-                    .or_insert(enabled_method_log_address);
-                last_log_membership.insert(
-                    (owner, method_index, abi_generation_before),
-                    enabled_method_log_address,
-                );
-                enabled_method_log.push(entry);
+                membership_version = u64::from(abi_generation_before) + 1;
+                membership_versions.insert((owner, method_index), membership_version);
             }
             Step::Return { result } => {
                 expected_result.replace(
@@ -429,6 +426,27 @@ pub(crate) fn normalize_with_inputs(
                     callers.pop();
                     dynamic_phase_after = Some(CurrPhase::Executing);
                 }
+            }
+            Step::HasMethod {
+                resource,
+                method,
+                present,
+            } => {
+                resolver_address = (curr_before, *resource);
+                resolver_read = true;
+                resolver_value = resource_resolver
+                    .get(&resolver_address)
+                    .copied()
+                    .unwrap_or(CoroutineId::Coord(0));
+                abi_utxo = resolver_value;
+                abi_generation_before = abi_generations.get(&resolver_value).copied().unwrap_or(0);
+                event_identity = Some(identity_limbs(*method));
+                method_index = method_indices[method];
+                membership_version = membership_versions
+                    .get(&(resolver_value, method_index))
+                    .copied()
+                    .unwrap_or(0);
+                method_present = present.0;
             }
             Step::Upcast { source, result } => {
                 second_handle = *source;
@@ -522,16 +540,16 @@ pub(crate) fn normalize_with_inputs(
                 resolver_read = true;
                 call_frame_saved_phase = curr_phase_before;
 
-                abi_generation_address = target;
+                abi_utxo = target;
                 abi_generation_before = abi_generations.get(&target).copied().unwrap_or(0);
-                enabled_method_log_utxo = target;
-                enabled_method_log_generation = abi_generation_before;
-                enabled_method_log_address = last_log_membership
-                    .get(&(target, method_index, abi_generation_before))
+                membership_version = membership_versions
+                    .get(&(target, method_index))
                     .copied()
-                    .unwrap_or(enabled_method_log_len_before);
+                    .unwrap_or(0);
             }
-            Step::EnterCall { method, arguments } => {
+            Step::EnterCall {
+                method, arguments, ..
+            } => {
                 expected_arguments.replace(
                     arguments
                         .words32()
@@ -703,17 +721,14 @@ pub(crate) fn normalize_with_inputs(
         let mut abi_method_count_before = 0;
         let mut abi_method_count_after = 0;
         if opcode.appends_method() || opcode == Opcode::YieldBegin {
-            abi_method_count_before = abi_method_counts
-                .get(&abi_generation_address)
-                .copied()
-                .unwrap_or(0);
+            abi_method_count_before = abi_method_counts.get(&abi_utxo).copied().unwrap_or(0);
             if opcode.appends_method() {
                 // Keep invalid counts representable: the declared range rejects overflow.
                 abi_method_count_after = abi_method_count_before
                     .checked_add(1)
                     .expect("registration count fits u32");
             }
-            abi_method_counts.insert(abi_generation_address, abi_method_count_after);
+            abi_method_counts.insert(abi_utxo, abi_method_count_after);
         } else if opcode.scans_utxo_output() {
             abi_method_count_before = abi_method_counts
                 .get(&boundary_coroutine_id)
@@ -767,6 +782,10 @@ pub(crate) fn normalize_with_inputs(
             _ => {}
         }
         let mut row = Wit {
+            resources,
+            resource_ids,
+            incoming_resources,
+            outgoing_resources: pending_resources,
             pending_value_before,
             pending_value_after: pending_value,
             pending_method_before,
@@ -787,6 +806,7 @@ pub(crate) fn normalize_with_inputs(
             event_identity,
             expected_result,
             method_index,
+            method_dictionary_len: method_table.len(),
             curr_before,
             curr_after,
             curr_phase_before,
@@ -797,6 +817,8 @@ pub(crate) fn normalize_with_inputs(
             call_frame_is_effect,
             call_frame_constructor,
             call_frame_saved_phase,
+            membership_version,
+            method_present,
             effect_handled,
             effect_frame_id,
             effect_registered,
@@ -823,9 +845,6 @@ pub(crate) fn normalize_with_inputs(
             next_utxo_id_after: next_utxo_id,
             next_coordinator_id_before,
             next_coordinator_id_after: next_coordinator_id,
-            enabled_method_log_len_before,
-            enabled_method_log_len_after: u32::try_from(enabled_method_log.len())
-                .expect("the enabled-method log fits in u32"),
             token_interface,
             second_handle,
             second_target,
@@ -833,12 +852,9 @@ pub(crate) fn normalize_with_inputs(
             resolver_value,
             resolver_read,
             resolver_write,
-            abi_generation_address,
+            abi_utxo,
             abi_generation_before,
             abi_generation_after,
-            enabled_method_log_address,
-            enabled_method_log_utxo,
-            enabled_method_log_generation,
         };
         let mut bus = crate::witness::assign_base_columns(&row);
         crate::commitment::assign_native_from_bus(&mut bus, opcode);
@@ -911,6 +927,10 @@ impl CallFrame {
 }
 
 pub(crate) struct Wit {
+    pub(crate) resources: ResourceArguments,
+    pub(crate) resource_ids: [u32; 4],
+    pub(crate) incoming_resources: [u32; 4],
+    pub(crate) outgoing_resources: [u32; 4],
     pub(crate) pending_value_before: [F; 4],
     pub(crate) pending_value_after: [F; 4],
     pub(crate) pending_method_before: [F; 8],
@@ -927,6 +947,7 @@ pub(crate) struct Wit {
     pub(crate) event_identity: Option<[F; 8]>,
     pub(crate) expected_result: Option<Vec<F>>,
     pub(crate) method_index: u32,
+    pub(crate) method_dictionary_len: usize,
     pub(crate) curr_before: CoroutineId,
     pub(crate) curr_after: CoroutineId,
     pub(crate) curr_phase_before: CurrPhase,
@@ -937,6 +958,8 @@ pub(crate) struct Wit {
     pub(crate) call_frame_is_effect: bool,
     pub(crate) call_frame_constructor: bool,
     pub(crate) call_frame_saved_phase: CurrPhase,
+    pub(crate) membership_version: u64,
+    pub(crate) method_present: bool,
     pub(crate) effect_handled: bool,
     pub(crate) effect_frame_id: u32,
     pub(crate) effect_registered: bool,
@@ -956,8 +979,6 @@ pub(crate) struct Wit {
     pub(crate) next_utxo_id_after: u32,
     pub(crate) next_coordinator_id_before: u32,
     pub(crate) next_coordinator_id_after: u32,
-    pub(crate) enabled_method_log_len_before: u32,
-    pub(crate) enabled_method_log_len_after: u32,
     pub(crate) token_interface: u32,
     pub(crate) second_handle: ResourceHandle,
     pub(crate) second_target: CoroutineId,
@@ -965,14 +986,11 @@ pub(crate) struct Wit {
     pub(crate) resolver_value: CoroutineId,
     pub(crate) resolver_read: bool,
     pub(crate) resolver_write: bool,
-    pub(crate) abi_generation_address: CoroutineId,
+    pub(crate) abi_utxo: CoroutineId,
     pub(crate) abi_generation_before: u32,
     pub(crate) abi_method_count_before: u32,
     pub(crate) abi_method_count_after: u32,
     pub(crate) abi_generation_after: u32,
-    pub(crate) enabled_method_log_address: u32,
-    pub(crate) enabled_method_log_utxo: CoroutineId,
-    pub(crate) enabled_method_log_generation: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -991,6 +1009,10 @@ impl Wit {
     /// assigned zero. It goes through the same column assigner as execution.
     pub(crate) fn padding_after(&self) -> Self {
         Self {
+            resources: Default::default(),
+            resource_ids: [0; 4],
+            incoming_resources: self.outgoing_resources,
+            outgoing_resources: self.outgoing_resources,
             pending_value_before: self.pending_value_after,
             pending_value_after: self.pending_value_after,
             pending_method_before: self.pending_method_after,
@@ -1009,6 +1031,7 @@ impl Wit {
             event_identity: None,
             expected_result: None,
             method_index: 0,
+            method_dictionary_len: self.method_dictionary_len,
             curr_before: self.curr_after,
             curr_after: self.curr_after,
             curr_phase_before: self.curr_phase_after,
@@ -1019,6 +1042,8 @@ impl Wit {
             call_frame_is_effect: false,
             call_frame_constructor: false,
             call_frame_saved_phase: CurrPhase::Executing,
+            membership_version: 0,
+            method_present: false,
             effect_handled: false,
             effect_frame_id: 0,
             effect_registered: false,
@@ -1036,8 +1061,6 @@ impl Wit {
             next_utxo_id_after: self.next_utxo_id_after,
             next_coordinator_id_before: self.next_coordinator_id_after,
             next_coordinator_id_after: self.next_coordinator_id_after,
-            enabled_method_log_len_before: self.enabled_method_log_len_after,
-            enabled_method_log_len_after: self.enabled_method_log_len_after,
             token_interface: 0,
             second_handle: ResourceHandle(0),
             second_target: CoroutineId::Coord(0),
@@ -1045,14 +1068,11 @@ impl Wit {
             resolver_value: CoroutineId::Coord(0),
             resolver_read: false,
             resolver_write: false,
-            abi_generation_address: CoroutineId::Coord(0),
+            abi_utxo: CoroutineId::Coord(0),
             abi_generation_before: 0,
             abi_method_count_before: 0,
             abi_method_count_after: 0,
             abi_generation_after: 0,
-            enabled_method_log_address: 0,
-            enabled_method_log_utxo: CoroutineId::Coord(0),
-            enabled_method_log_generation: 0,
         }
     }
 }

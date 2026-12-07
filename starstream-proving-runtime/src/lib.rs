@@ -24,8 +24,8 @@ pub use prove::{
 pub use runtime::{enable_tracing, register_tracing_component};
 pub use starstream_interleaving_spec::{
     ConstructorIdentity, EffectIdentity, EntryCall, EventIdentity, InputToken, InputUtxo,
-    MethodHash, MethodSelector, OutputToken, OutputUtxo, ResourceHandle, ScriptIdentity,
-    StarstreamValue, Step, StorageKind, TransactionStatement,
+    MethodHash, MethodSelector, OutputToken, OutputUtxo, ResourceArguments, ResourceHandle,
+    ScriptIdentity, StarstreamValue, Step, StorageKind, TransactionStatement,
 };
 pub use templates::{
     ComponentTemplates, FLAT_VALUE_SCHEMA_TAG, TemplateBuildError, build_component_templates,

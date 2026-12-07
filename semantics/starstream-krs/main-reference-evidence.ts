@@ -60,7 +60,7 @@ type Delta = {
   original_event_imports: { corpus: string; check: string; subjects: string[]; programs: string[] };
 };
 
-type HashedFile = { path: string; sha256: string };
+type HashedFile = { path: string; sha256: string; revision?: string };
 type CohortReceipt = Pin & {
   comparison: {
     check?: string;
@@ -127,10 +127,12 @@ async function auditCohortReceipt(pin: Pin, id: string, path: string) {
   const files = [
     { path: flowPath, sha256: flow_sha256 }, { path: lockPath, sha256: lock_sha256 ?? historical_lock_sha256 },
     ...[...receipt.fixture, ...(receipt.observer_source ?? [])]
-      .map(({ path, sha256 }) => ({ path: join(repository, path), sha256 })),
+      .map(({ path, sha256, revision }) => ({ path: join(repository, path), sha256, revision })),
   ];
-  const sameFiles = await Promise.all(files.map(async ({ path, sha256 }) =>
-    Bun.CryptoHasher.hash("sha256", await Bun.file(path).arrayBuffer(), "hex") === sha256));
+  const sameFiles = await Promise.all(files.map(async ({ path, sha256, revision }) =>
+    Bun.CryptoHasher.hash("sha256", revision
+      ? Bun.spawnSync(["git", "-C", repository, "show", `${revision}:${relative(repository, path)}`]).stdout
+      : await Bun.file(path).arrayBuffer(), "hex") === sha256));
   const requiredSubjects = new Set(peers.flatMap(({ subjects }) => subjects));
   if (receipt.starstream !== pin.starstream || receipt.k_rust !== pin.k_rust || !valid ||
       !receipt.fixture.length || sameFiles.some((same) => !same) || !programs.size || programs.size !== receipt.program.length ||

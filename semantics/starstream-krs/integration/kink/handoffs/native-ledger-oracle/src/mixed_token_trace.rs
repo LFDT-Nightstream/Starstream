@@ -64,8 +64,6 @@ impl Host for CaptureHost {
 
     async fn call_utxo_main<'a>(
         _: StoreContextMut<'a, Self>,
-        _: &Arc<str>,
-        _: Option<&Arc<str>>,
         _: UtxoExport,
         _: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
@@ -142,8 +140,6 @@ impl Host for CaptureHost {
 
     async fn mint_token<'a>(
         mut store: StoreContextMut<'a, Self>,
-        _: &Arc<str>,
-        _: Option<&Arc<str>>,
         mint: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
         )

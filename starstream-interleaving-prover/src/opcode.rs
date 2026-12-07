@@ -40,6 +40,7 @@ pub(crate) enum Opcode {
     Upcast,
     Attach,
     EnterAttach,
+    HasMethod,
 }
 
 /// Linear terms for the sum of the supplied opcode selectors.
@@ -54,6 +55,7 @@ pub(crate) fn selector_sum(opcodes: impl IntoIterator<Item = Opcode>) -> Vec<(us
 impl From<&starstream_interleaving_spec::Step> for Opcode {
     fn from(value: &starstream_interleaving_spec::Step) -> Self {
         match value {
+            starstream_interleaving_spec::Step::HasMethod { .. } => Self::HasMethod,
             starstream_interleaving_spec::Step::Upcast { .. } => Self::Upcast,
             starstream_interleaving_spec::Step::Attach { .. } => Self::Attach,
             starstream_interleaving_spec::Step::EnterAttach { .. } => Self::EnterAttach,
@@ -96,10 +98,7 @@ impl From<&starstream_interleaving_spec::Step> for Opcode {
             starstream_interleaving_spec::Step::ReceiveCallResult { .. } => {
                 Opcode::ReceiveCallResult
             }
-            starstream_interleaving_spec::Step::EnterCall {
-                method: _,
-                arguments: _,
-            } => Opcode::EnterCall,
+            starstream_interleaving_spec::Step::EnterCall { .. } => Opcode::EnterCall,
             starstream_interleaving_spec::Step::RaiseEffect { .. } => Opcode::RaiseEffect,
             starstream_interleaving_spec::Step::EnterEffectHandler { .. } => {
                 Opcode::EnterEffectHandler
@@ -116,7 +115,8 @@ impl Opcode {
     pub fn is_execution(&self) -> bool {
         matches!(
             self,
-            Self::Upcast
+            Self::HasMethod
+                | Self::Upcast
                 | Self::Attach
                 | Self::EnterAttach
                 | Self::AssertSignedBy
@@ -186,7 +186,8 @@ impl Opcode {
             Self::RaiseEffect => CurrPhase::EffectHandlerPending,
             Self::EnterEffectHandler => CurrPhase::EffectHandlerExecuting,
             Self::SkipEffectHandler => CurrPhase::EffectHandlerPending,
-            Self::Upcast
+            Self::HasMethod
+            | Self::Upcast
             | Self::AssertSignedBy
             | Self::PushEffectHandlerFrame
             | Self::AddEffectHandler
@@ -243,6 +244,7 @@ impl Opcode {
             Self::Upcast,
             Self::Attach,
             Self::EnterAttach,
+            Self::HasMethod,
         ]
     }
 
@@ -345,6 +347,7 @@ impl Opcode {
 
     pub fn selector(&self) -> usize {
         match self {
+            Self::HasMethod => COL_SEL_HAS_METHOD,
             Self::Upcast => COL_SEL_UPCAST,
             Self::Attach => COL_SEL_ATTACH,
             Self::EnterAttach => COL_SEL_ENTER_ATTACH,

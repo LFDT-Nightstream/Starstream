@@ -9,12 +9,13 @@
 //! object-internal hashing is excluded, and unit is four literal zero words.
 
 use crate::{
-    BLOCK_SIZE, EventIdentity, FIELD_MODULUS, METHOD_WORDS, Out, ResourceHandle, StarstreamValue,
-    Step,
+    BLOCK_SIZE, EventIdentity, FIELD_MODULUS, METHOD_WORDS, Out, ResourceArguments, ResourceHandle,
+    StarstreamValue, Step,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EventKind {
+    HasMethod,
     Upcast,
     Attach,
     EnterAttach,
@@ -46,6 +47,8 @@ pub enum EventKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Word {
     Constant(u32),
+    ResourceKinds,
+    ArgumentHandle(usize),
     Resource,
     Method(usize),
     Argument(usize),
@@ -55,6 +58,7 @@ pub enum Word {
     IsToken,
     TokenInterface,
     Destination,
+    MethodPresent,
     SourceHandle,
 }
 
@@ -62,6 +66,7 @@ impl EventKind {
     #[must_use]
     pub const fn from_tag(tag: u64) -> Option<Self> {
         Some(match tag {
+            27 => Self::HasMethod,
             25 => Self::Mint,
             26 => Self::EnterMint,
             24 => Self::GetTokenStorage,
@@ -107,6 +112,7 @@ impl EventKind {
             Step::YieldBegin => Self::YieldBegin,
             Step::RegisterMethod { .. } => Self::RegisterMethod,
             Step::Return { .. } => Self::Return,
+            Step::HasMethod { .. } => Self::HasMethod,
             Step::Upcast { .. } => Self::Upcast,
             Step::Attach { .. } => Self::Attach,
             Step::EnterAttach { .. } => Self::EnterAttach,
@@ -139,6 +145,7 @@ impl EventKind {
             Self::RegisterMethod => 4,
             Self::Return => 5,
             Self::CallMethod => 6,
+            Self::HasMethod => 27,
             Self::Upcast => 23,
             Self::Attach => 21,
             Self::EnterAttach => 22,
@@ -194,6 +201,11 @@ impl EventKind {
             Self::RegisterMethod | Self::AddEffectHandler => {
                 words.extend((0..METHOD_WORDS).map(Method))
             }
+            Self::HasMethod => {
+                words.push(Resource);
+                words.extend((0..METHOD_WORDS).map(Method));
+                words.push(MethodPresent);
+            }
             Self::Upcast => words.extend([SourceHandle, Resource]),
             Self::Attach => words.extend([Resource, Destination]),
             Self::EnterAttach => words.extend([TokenInterface, Resource]),
@@ -221,6 +233,10 @@ impl EventKind {
                 words.push(Handled);
                 root(&mut words, &mut last_root_block, false);
             }
+        }
+        if matches!(self, Self::EnterCall | Self::CallCoordinator) {
+            words.push(ResourceKinds);
+            words.extend((0..4).map(ArgumentHandle));
         }
         if self == Self::EnterMint {
             words.push(TokenInterface);
@@ -250,11 +266,13 @@ impl EventKind {
         let mut interface = 0;
         let mut source = 0;
         let mut destination = 0;
+        let mut resources = ResourceArguments::EMPTY;
         let mut resource = 0_u32;
         let mut frame_id = 0_u32;
         let mut method = [0_u32; METHOD_WORDS];
         let mut argument = [0_u64; 4];
         let mut result = [0_u64; 4];
+        let mut present = false;
         let mut handled = false;
         for (block_index, (layout_block, block)) in layout.iter().zip(blocks).enumerate() {
             for (word_index, (word, &value)) in layout_block.iter().zip(block).enumerate() {
@@ -316,6 +334,31 @@ impl EventKind {
                             });
                         }
                     }
+                    Word::ArgumentHandle(i) => resources.handles[i] = named("argument handle")?,
+                    Word::ResourceKinds => {
+                        resources.kinds = u8::try_from(value).map_err(|_| {
+                            EventCodecError::NamedArgumentOutOfRange {
+                                block: block_index,
+                                word: word_index,
+                                name: "resource kinds",
+                                value,
+                            }
+                        })?
+                    }
+                    Word::MethodPresent => {
+                        present = match value {
+                            0 => false,
+                            1 => true,
+                            _ => {
+                                return Err(EventCodecError::NamedArgumentOutOfRange {
+                                    block: block_index,
+                                    word: word_index,
+                                    name: "method present",
+                                    value,
+                                });
+                            }
+                        }
+                    }
                     Word::SourceHandle => source = named("source")?,
                     Word::Destination => destination = named("destination")?,
                     Word::Resource => resource = named("resource")?,
@@ -373,6 +416,7 @@ impl EventKind {
                 key: u64::from(method.0[0]) | (u64::from(method.0[1]) << 32),
             },
             EventKind::CallCoordinator => Step::CallCoordinator {
+                resources,
                 script: method,
                 arguments: argument,
             },
@@ -420,6 +464,11 @@ impl EventKind {
             EventKind::Return => Step::Return {
                 result: Out(result),
             },
+            EventKind::HasMethod => Step::HasMethod {
+                resource: ResourceHandle(resource),
+                method,
+                present: Out(present),
+            },
             EventKind::Upcast => Step::Upcast {
                 source: ResourceHandle(source),
                 result: Out(ResourceHandle(resource)),
@@ -441,6 +490,7 @@ impl EventKind {
                 result: Out(result),
             },
             EventKind::EnterCall => Step::EnterCall {
+                resources,
                 method,
                 arguments: argument,
             },
@@ -475,16 +525,25 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         }
         _ => 0,
     };
+    let resources = match step {
+        Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => *resources,
+        _ => ResourceArguments::EMPTY,
+    };
     let signer;
     let (resource, method, argument, result) = match step {
         Step::AssertSignedBy { key } => {
             signer = EventIdentity::from_u64_words([*key, 0, 0, 0]);
             (0, Some(&signer), None, None)
         }
+        Step::HasMethod {
+            resource, method, ..
+        } => (resource.0, Some(method), None, None),
         Step::Upcast { result, .. } => (result.0.0, None, None, None),
         Step::Attach { token, .. } => (token.0, None, None, None),
         Step::EnterAttach { destination, .. } => (destination.0, None, None, None),
-        Step::CallCoordinator { script, arguments } => (0, Some(script), Some(arguments), None),
+        Step::CallCoordinator {
+            script, arguments, ..
+        } => (0, Some(script), Some(arguments), None),
         Step::SetStorage { storage, .. } => (0, None, Some(storage), None),
         Step::GetTokenStorage { storage, .. } | Step::GetStorage { storage } => {
             (0, None, None, Some(&storage.0))
@@ -525,7 +584,9 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
             arguments,
         } => (resource.0, Some(method), Some(arguments), None),
         Step::ReceiveCallResult { result } => (0, None, None, Some(&result.0)),
-        Step::EnterCall { method, arguments } => (0, Some(method), Some(arguments), None),
+        Step::EnterCall {
+            method, arguments, ..
+        } => (0, Some(method), Some(arguments), None),
         Step::RaiseEffect { effect, arguments }
         | Step::EnterEffectHandler {
             effect, arguments, ..
@@ -537,6 +598,8 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         .into_iter()
         .map(|block| {
             block.map(|word| match word {
+                Word::ResourceKinds => u64::from(resources.kinds),
+                Word::ArgumentHandle(i) => u64::from(resources.handles[i]),
                 Word::Constant(x) => u64::from(x),
                 Word::IsToken => u64::from(matches!(
                     step,
@@ -564,6 +627,13 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                     _ => unreachable!(),
                 },
                 Word::Resource => u64::from(resource),
+                Word::MethodPresent => u64::from(matches!(
+                    step,
+                    Step::HasMethod {
+                        present: Out(true),
+                        ..
+                    }
+                )),
                 Word::FrameId => u64::from(frame_id),
                 Word::Method(i) => u64::from(method.unwrap().0[i]),
                 Word::Argument(i) => argument.unwrap().0[i],
@@ -621,7 +691,8 @@ pub enum EventCodecError {
 #[cfg(test)]
 mod test {
     use crate::{
-        EventIdentity, FIELD_MODULUS, MethodHash, Out, ResourceHandle, StarstreamValue, Step,
+        EventIdentity, FIELD_MODULUS, MethodHash, Out, ResourceArguments, ResourceHandle,
+        StarstreamValue, Step,
         events::{EventCodecError, EventKind, encode},
     };
 
@@ -659,6 +730,16 @@ mod test {
             },
             Step::YieldBegin,
             Step::RegisterMethod { method: METHOD },
+            Step::HasMethod {
+                resource: ResourceHandle(7),
+                method: METHOD,
+                present: Out(true),
+            },
+            Step::HasMethod {
+                resource: ResourceHandle(7),
+                method: METHOD,
+                present: Out(false),
+            },
             Step::Upcast {
                 source: ResourceHandle(7),
                 result: Out(ResourceHandle(8)),
@@ -679,6 +760,7 @@ mod test {
             },
             Step::ReceiveCallResult { result: Out(OTHER) },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: METHOD,
                 arguments: ROOT,
             },
@@ -805,6 +887,7 @@ mod test {
     #[test]
     fn rejects_the_wrong_number_of_blocks() {
         let step = Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: METHOD,
             arguments: ROOT,
         };
@@ -814,7 +897,7 @@ mod test {
                 .unwrap()
                 .decode(&encoded[..1], None, None),
             Err(EventCodecError::WrongBlockCount {
-                expected: 2,
+                expected: 3,
                 actual: 1
             })
         );
@@ -842,6 +925,26 @@ mod test {
             Err(EventCodecError::WrongDiscriminant {
                 expected: 5,
                 actual: 6
+            })
+        );
+    }
+
+    #[test]
+    fn has_method_rejects_a_non_boolean_result() {
+        let mut blocks = encode(&Step::HasMethod {
+            resource: ResourceHandle(7),
+            method: METHOD,
+            present: Out(false),
+        });
+        assert_eq!(blocks.len(), 2);
+        blocks[1][2] = 2;
+        assert_eq!(
+            EventKind::HasMethod.decode(&blocks, None, None),
+            Err(EventCodecError::NamedArgumentOutOfRange {
+                block: 1,
+                word: 2,
+                name: "method present",
+                value: 2,
             })
         );
     }
@@ -879,6 +982,7 @@ mod test {
     #[test]
     fn rejects_committed_methods_that_differ_from_the_template() {
         let step = Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: METHOD,
             arguments: ROOT,
         };

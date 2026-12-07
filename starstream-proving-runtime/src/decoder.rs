@@ -63,11 +63,14 @@ pub enum BlockCodecError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use starstream_interleaving_spec::{MethodHash, Out, StarstreamValue, Step, events};
+    use starstream_interleaving_spec::{
+        MethodHash, Out, ResourceArguments, StarstreamValue, Step, events,
+    };
 
     #[test]
     fn decodes_consecutive_events_and_rejects_truncation() {
         let enter = Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: MethodHash([1, 2, 3, 4, 5, 6, 7, 8]),
             arguments: StarstreamValue([11, 12, 13, 14]),
         };

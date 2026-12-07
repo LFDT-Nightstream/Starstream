@@ -1,7 +1,7 @@
 use super::*;
 use crate::{step::normalize, witness::build_witness_vector};
 use starstream_interleaving_spec::{
-    InputUtxo, MethodHash, OutputUtxo, ResourceHandle, StarstreamValue, Step,
+    InputUtxo, MethodHash, OutputUtxo, ResourceArguments, ResourceHandle, StarstreamValue, Step,
 };
 
 const CONSTRUCTOR: MethodHash = MethodHash([0xc; 8]);
@@ -35,7 +35,10 @@ pub(crate) fn fixture() -> (Trace, TransactionStatement) {
             input_tokens: Vec::new(),
             output_tokens: Vec::new(),
             signers: Default::default(),
-            entry: crate::tests::ENTRY,
+            entry: starstream_interleaving_spec::EntryCall {
+                resource_ids: [1, 0, 0, 0],
+                ..crate::tests::ENTRY
+            },
             inputs: vec![InputUtxo {
                 storage: storage.clone(),
                 methods: vec![method],
@@ -110,6 +113,7 @@ fn final_instance_roots_are_authenticated_by_memory() {
 #[test]
 fn count_ram_resets_and_outputs_accept_multiple_registrations() {
     let method = MethodHash([1; 8]);
+    let stale = MethodHash([2; 8]);
     let (mut trace, _) = fixture();
     trace.0.insert(trace.0.len() - 2, Step::ReadAbi { method });
     // Two more preloads while loading, then a call in the entry body.
@@ -117,7 +121,7 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         2..2,
         [
             Step::PreloadMethod { method },
-            Step::PreloadMethod { method },
+            Step::PreloadMethod { method: stale },
         ],
     );
     let body = 4 + crate::tests::ENTRY_STEPS;
@@ -130,6 +134,7 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
                 arguments: StarstreamValue::UNIT_VALUE,
             },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method,
                 arguments: StarstreamValue::UNIT_VALUE,
             },
@@ -146,15 +151,6 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
     );
     let normalized = normalize(&trace);
     let rows: Vec<_> = normalized.steps.iter().map(build_witness_vector).collect();
-    // Calls choose the latest duplicate; enumeration chooses each ordinal in
-    // the current generation, not the matching methods from before the reset.
-    let lookup_addresses = normalized
-        .steps
-        .iter()
-        .filter(|step| matches!(step.opcode, Opcode::CallMethod | Opcode::ReadAbi))
-        .map(|step| step.enabled_method_log_address)
-        .collect::<Vec<_>>();
-    assert_eq!(lookup_addresses, [2, 3, 4]);
     let preload = crate::memory::preload_tables(&normalized.method_table);
     crate::verify_witness_rows(&rows, &preload).unwrap();
     let index = normalized
@@ -164,7 +160,6 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         .unwrap();
     assert_eq!(rows[index][COL_ABI_METHOD_COUNT_BEFORE], F::new(3));
     assert_eq!(rows[index][COL_ABI_METHOD_COUNT_AFTER], F::ZERO);
-    assert_eq!(rows[index + 1][COL_ENABLED_METHOD_LOG_ORDINAL], F::ZERO);
     let output = normalized
         .steps
         .iter()
@@ -172,38 +167,24 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
         .unwrap();
     assert_eq!(rows[output][COL_ABI_METHOD_COUNT_BEFORE], F::new(2));
 
-    let read = output + 1;
-    let mut old_generation = rows.clone();
-    // Same method, UTXO and ordinal exist in generation zero. All local
-    // lookup equalities still hold; the current-generation RAM must reject it.
-    old_generation[read][COL_ENABLED_METHOD_LOG_ADDR] = F::ZERO;
-    old_generation[read][COL_ENABLED_METHOD_LOG_GENERATION] = F::ZERO;
-    old_generation[read][COL_ABI_GENERATION_BEFORE] = F::ZERO;
-    range_check_layout()
-        .assign_bits(&mut old_generation[read])
-        .unwrap();
-    assert!(matches!(
-        crate::verify_witness_rows(&old_generation, &preload),
-        Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
-    ));
+    // After the reset the two registrations are enumerated at ordinals 0 and 1.
+    assert_eq!(rows[output + 1][COL_ABI_READ_ORDINAL_BEFORE], F::ZERO);
+    assert_eq!(rows[output + 2][COL_ABI_READ_ORDINAL_BEFORE], F::ONE);
 
-    // Duplicate methods still need distinct ordinals; rereading the first
-    // registration cannot stand in for the second one.
-    let mut duplicate_read = rows.clone();
-    duplicate_read[read + 1][COL_ENABLED_METHOD_LOG_ADDR] = rows[read][COL_ENABLED_METHOD_LOG_ADDR];
-    range_check_layout()
-        .assign_bits(&mut duplicate_read[read + 1])
-        .unwrap();
+    // The previous generation wrote stale at ordinal 2. The cell still
+    // matches the requested method, but the new ABI ends at ordinal 1.
+    let extra = output + 3;
+    trace.0.insert(extra, Step::ReadAbi { method: stale });
+    let (extended, preload) = crate::build_witness_rows(&trace);
     assert!(matches!(
-        crate::verify_witness_rows(&duplicate_read, &preload),
-        Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
+        crate::verify_witness_rows(&extended, &preload),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step, .. })) if step == extra
     ));
 
     // Locally consistent increments must still read the actual RAM count.
     let mut changed = rows;
     changed[index + 1][COL_ABI_METHOD_COUNT_BEFORE] = F::new(3);
     changed[index + 1][COL_ABI_METHOD_COUNT_AFTER] = F::new(4);
-    changed[index + 1][COL_ENABLED_METHOD_LOG_ORDINAL] = F::new(3);
     range_check_layout()
         .assign_bits(&mut changed[index + 1])
         .unwrap();
@@ -221,7 +202,7 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
         let mut trace = Trace::new([base.0[0].clone()]);
         if opcode == Opcode::RegisterMethod {
             trace.0.push(Step::PreloadMethod { method });
-            trace.0.extend(crate::tests::entered([]).0);
+            trace.0.extend_from_slice(&base.0[2..4]);
             trace.0.extend([
                 Step::CallMethod {
                     resource: ResourceHandle(0),
@@ -229,6 +210,7 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
                     arguments: StarstreamValue::UNIT_VALUE,
                 },
                 Step::EnterCall {
+                    resources: ResourceArguments::EMPTY,
                     method,
                     arguments: StarstreamValue::UNIT_VALUE,
                 },
@@ -249,10 +231,6 @@ fn registration_counts_are_bounded_and_reset_per_generation() {
             assert_eq!(
                 row[COL_ABI_METHOD_COUNT_BEFORE],
                 F::new(256 - from_end as u64)
-            );
-            assert_eq!(
-                row[COL_ENABLED_METHOD_LOG_ORDINAL],
-                row[COL_ABI_METHOD_COUNT_BEFORE]
             );
             let result = neo_ccs::check_ccs_rowwise_zero(
                 relation.r1cs().structure(),
@@ -403,6 +381,31 @@ fn execution_phase_transition_is_one_way() {
 }
 
 #[test]
+fn resource_free_entry_rejects_an_in_range_public_input_id() {
+    use crate::CoroutineId::{Coord, Utxo};
+    let (mut trace, mut statement) = fixture();
+    let Step::EnterCall { resources, .. } = &mut trace.0[3] else {
+        unreachable!()
+    };
+    *resources = Default::default();
+    let roots = crate::commitment::tests::expected(&trace, &[Utxo(0), Coord(1), Coord(1), Utxo(0)]);
+    let set_entry_id = |trace: &mut Trace, statement: &mut TransactionStatement, id| {
+        let Step::BeginExecution { resource_ids, .. } = &mut trace.0[2] else {
+            unreachable!()
+        };
+        resource_ids[0] = id;
+        statement.entry.resource_ids = *resource_ids;
+    };
+    set_entry_id(&mut trace, &mut statement, 0);
+    verify_transaction_sat(&trace, 2, &statement, &roots).unwrap();
+    set_entry_id(&mut trace, &mut statement, Utxo(0).encoded());
+    assert!(matches!(
+        verify_transaction_sat(&trace, 2, &statement, &roots),
+        Err(Error::Unsatisfied(Unsatisfied::Constraint { step: 3, .. }))
+    ));
+}
+
+#[test]
 fn entry_call_is_bound_to_the_statement_and_the_entry_event() {
     let (trace, statement) = fixture();
     let normalized = normalize(&trace);
@@ -481,7 +484,7 @@ fn transaction_witness_tampering_is_rejected() {
     crate::verify_witness_rows(&rows, &preload).unwrap();
     check_statement(&rows, &statement, None).unwrap();
 
-    use crate::CoroutineId::{Coord, Token, Utxo};
+    use crate::CoroutineId::{Coord, Token};
     for (opcode, column, value) in [
         (Opcode::SetStorage, COL_TX_PHASE_BEFORE, F::ONE),
         (Opcode::BeginExecution, COL_TX_PHASE_BEFORE, F::ONE),
@@ -493,21 +496,10 @@ fn transaction_witness_tampering_is_rejected() {
         (Opcode::Return, COL_TX_PHASE_BEFORE, F::new(2)),
         (Opcode::PreloadMethod, COL_METHOD_APPEND, F::ZERO),
         (Opcode::PreloadMethod, COL_ABI_METHOD_COUNT_AFTER, F::ZERO),
-        (
-            Opcode::PreloadMethod,
-            COL_ENABLED_METHOD_LOG_ORDINAL,
-            F::ONE,
-        ),
         (Opcode::GetStorage, COL_EVENT_OWNER, Coord(1).field()),
         (Opcode::GetStorage, COL_EVENT_OWNER, Token(0).field()),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_ORDINAL, F::ONE),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_ADDR, F::ONE),
-        (Opcode::ReadAbi, COL_ENABLED_METHOD_LOG_GENERATION, F::ONE),
-        (
-            Opcode::ReadAbi,
-            COL_ENABLED_METHOD_LOG_UTXO,
-            Utxo(1).field(),
-        ),
+        (Opcode::ReadAbi, COL_ABI_UTXO_INDEX, F::ONE),
+        (Opcode::ReadAbi, COL_ABI_READ_ORDINAL_BEFORE, F::ONE),
         (Opcode::ReadAbi, COL_ABI_READ_REMAINING_AFTER, F::ONE),
         (Opcode::GetStorage, COL_OUTPUT_REMAINING, F::ONE),
         (Opcode::FinishTransaction, COL_OUTPUT_CURSOR_BEFORE, F::ZERO),
@@ -719,6 +711,10 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
     let traces = [
         Trace::new([
             Step::EnterCall {
+                resources: ResourceArguments {
+                    kinds: 2,
+                    handles: [4, 0, 0, 0],
+                },
                 method,
                 arguments: unit.clone(),
             },
@@ -751,6 +747,26 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
             verify_transaction_sat(trace, 3, statement, roots)
         };
     verify(&tx.trace, &tx.statement, &roots).unwrap();
+    assert_eq!(
+        tx.statement.entry.resource_ids,
+        [Token(1).encoded(), 0, 0, 0]
+    );
+    let mut wrong_input = tx.statement.clone();
+    wrong_input.entry.resource_ids[0] = Token(0).encoded();
+    assert!(verify(&tx.trace, &wrong_input, &roots).is_err());
+    // Setter capture metadata does not affect the circuit; the public entry names the token.
+    let mut swapped = tx.trace.clone();
+    for step in &mut swapped.0 {
+        if let Step::SetStorage {
+            kind: StorageKind::Token { .. },
+            entry_handle,
+            ..
+        } = step
+        {
+            *entry_handle = ResourceHandle(if entry_handle.0 == 3 { 4 } else { 3 });
+        }
+    }
+    verify(&swapped, &tx.statement, &roots).unwrap();
     let digest = crate::transaction_commitment(&tx.statement, &roots).unwrap();
 
     // Both UTXOs survive, so only the owner RAM distinguishes these claims.

@@ -1,10 +1,12 @@
 use starstream_interleaving_prover::{Error, verify_sat, verify_sat_batched};
 use starstream_interleaving_spec::{
-    EntryCall, MethodHash, QuintError, QuintVerifier, ResourceHandle, StarstreamValue, Step, Trace,
+    EntryCall, MethodHash, QuintError, QuintVerifier, ResourceArguments, ResourceHandle,
+    StarstreamValue, Step, Trace,
 };
 
 /// The entry script call that every case runs.
 const ENTRY: EntryCall = EntryCall {
+    resource_ids: [0; 4],
     script: MethodHash([0xe, 0, 0xe, 0, 0xe, 0, 0xe, 0]),
     arguments: StarstreamValue::UNIT_VALUE,
 };
@@ -15,7 +17,7 @@ const CONSTRUCTOR: MethodHash = MethodHash([0xc; 8]);
 /// An execution whose entry coordinator runs `body`, after the entry call
 /// and its entry event (steps 0 and 1).
 fn entered(body: impl IntoIterator<Item = Step>) -> Trace {
-    Trace::with_entry(&ENTRY, body)
+    Trace::with_entry(&ENTRY, ResourceArguments::EMPTY, body)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -229,6 +231,7 @@ fn method_call_result_trace(
 
     if enter_call {
         steps.push(Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method,
             arguments: method_arguments,
         });
@@ -263,7 +266,11 @@ fn repeated_method_call_without_resume_trace() -> Trace {
                 method,
                 arguments: arguments.clone(),
             },
-            Step::EnterCall { method, arguments },
+            Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
+                method,
+                arguments,
+            },
             Step::Return {
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
@@ -333,6 +340,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments: arguments.clone(),
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: first_method,
             arguments: arguments.clone(),
         },
@@ -352,6 +360,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments: arguments.clone(),
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: final_method,
             arguments,
         },
@@ -403,6 +412,7 @@ fn call_other_utxos_method_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: first_method,
             arguments: StarstreamValue::UNIT_VALUE,
         },
@@ -429,6 +439,7 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method,
             arguments: StarstreamValue::UNIT_VALUE,
         },
@@ -448,6 +459,7 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method,
             arguments: StarstreamValue::UNIT_VALUE,
         },
@@ -464,8 +476,27 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
     trace
 }
 
-fn cases() -> [Case; 32] {
+fn cases() -> [Case; 35] {
     let accepted = constructor_trace([0, 1, 2, 3]);
+    let query = |method, present: bool| Step::HasMethod {
+        resource: ResourceHandle(0),
+        method,
+        present: present.into(),
+    };
+    let Step::RegisterMethod { method } = accepted.0[4] else {
+        unreachable!()
+    };
+    let absent = MethodHash([0; 8]);
+    let mut queries = accepted.clone();
+    let before_return = queries.0.len() - 1;
+    queries.0.splice(
+        before_return..before_return,
+        [query(method, true), query(absent, false)],
+    );
+    let mut false_negative = queries.clone();
+    false_negative.0[before_return] = query(method, false);
+    let mut false_positive = queries.clone();
+    false_positive.0[before_return + 1] = query(absent, true);
     let repeated_arguments = constructor_trace([7, 7, 7, 7]);
     let full_root = StarstreamValue([0xffff_ffff_0000_0000, 1 << 50, (1 << 32) + 1, 0]);
     let full_result = method_call_result_trace(true, full_root.clone(), full_root.clone());
@@ -499,14 +530,23 @@ fn cases() -> [Case; 32] {
     ]);
     let mut wrong_enter_call = method_call_trace(true);
     wrong_enter_call.0[8] = Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
         method: MethodHash([2, 0, 1, 0, 1, 0, 1, 0]),
         arguments: vec![1, 2, 3, 4].into(),
     };
     let ret = || Step::Return {
         result: StarstreamValue::UNIT_VALUE.into(),
     };
-    let begin = |script, arguments| Step::BeginExecution { script, arguments };
-    let enter = |method, arguments| Step::EnterCall { method, arguments };
+    let begin = |script, arguments| Step::BeginExecution {
+        resource_ids: [0; 4],
+        script,
+        arguments,
+    };
+    let enter = |method, arguments| Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
+        method,
+        arguments,
+    };
     let other_script = MethodHash([2, 0, 1, 0, 1, 0, 1, 0]);
     let entry_arguments = StarstreamValue([5, 6, 7, 8]);
     let execution_without_entry = Trace::new([ret()]);
@@ -534,6 +574,24 @@ fn cases() -> [Case; 32] {
     ]);
 
     [
+        Case {
+            name: "query registered and absent methods",
+            trace: queries,
+            expected: Outcome::Accept,
+            rejected_step: None,
+        },
+        Case {
+            name: "report a registered method as absent",
+            trace: false_negative,
+            expected: Outcome::Reject,
+            rejected_step: Some(before_return),
+        },
+        Case {
+            name: "report an absent method as present",
+            trace: false_positive,
+            expected: Outcome::Reject,
+            rejected_step: Some(before_return + 1),
+        },
         Case {
             name: "execution without the entry call",
             trace: execution_without_entry,
@@ -980,10 +1038,15 @@ fn script_call_cases() -> Vec<Case> {
     let result = || StarstreamValue([31, 32, 33, 34]);
     let other = || StarstreamValue([9; 4]);
     let call = |script| Step::CallCoordinator {
+        resources: ResourceArguments::EMPTY,
         script,
         arguments: args(),
     };
-    let enter = |method, arguments| Step::EnterCall { method, arguments };
+    let enter = |method, arguments| Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
+        method,
+        arguments,
+    };
     let ret = |result: StarstreamValue| Step::Return {
         result: result.into(),
     };

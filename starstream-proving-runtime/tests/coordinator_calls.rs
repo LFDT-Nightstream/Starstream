@@ -3,7 +3,7 @@ mod common;
 use common::Ctx;
 use sha2::{Digest, Sha256};
 use starstream_compiler::{ModuleGraph, TypecheckOptions, typecheck_modules};
-use starstream_interleaving_spec::{QuintVerifier, Step};
+use starstream_interleaving_spec::{QuintVerifier, ResourceArguments, Step};
 use starstream_proving_runtime::{
     WasmTraceSink, build_component_templates, decode_captured_execution, enable_tracing,
     flat_value_root, register_tracing_component,
@@ -13,10 +13,13 @@ use std::{collections::HashMap, path::Path};
 use wasmtime::{Engine, Store, component::Component};
 
 #[derive(Default)]
-struct Contracts(HashMap<String, Contract<Ctx>>);
+struct Contracts {
+    linked: HashMap<String, Contract<Ctx>>,
+    images: HashMap<String, std::rc::Rc<[u8]>>,
+}
 impl ContractLookup<Ctx> for &Contracts {
     fn get_contract(&self, id: &str) -> wasmtime::Result<Contract<Ctx>> {
-        self.0
+        self.linked
             .get(id)
             .cloned()
             .ok_or_else(|| wasmtime::format_err!("missing {id}"))
@@ -38,8 +41,21 @@ async fn execute_with(
     script_name: &str,
     arguments: &[wasmtime::component::Val],
 ) -> wasmtime::Result<starstream_proving_runtime::CapturedExecution> {
+    let path = Path::new("coordinator_calls").join(file);
+    let (mut store, contract, _) = load_traced_contracts(&path)?;
+    enable_tracing(&mut store)?;
+    let script = contract.get_coordination_script(script_name)?;
+    contract
+        .instantiate(&mut store)
+        .await?
+        .call_coordination_script(&mut store, &script, arguments, [])
+        .await?;
+    decode_captured_execution(store.data().wasm_trace_registry(), [])
+}
+
+fn load_traced_contracts(file: &Path) -> wasmtime::Result<(Store<Ctx>, Contract<Ctx>, Contracts)> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/coordinator_calls")
+        .join("tests/fixtures")
         .join(file);
     let graph = ModuleGraph::from_workspace(
         &mut starstream_types::FileSystem::default(),
@@ -74,24 +90,17 @@ async fn execute_with(
             .hash
             .clone();
         let component = Component::from_binary(&engine, &wasm)?;
-        let contract = Contract::new(&component, None, &contracts)?;
+        let contract = Contract::new(&component, &hash, &contracts)?;
         let names: Vec<_> = contract.coordination_script_names().collect();
         let templates = build_component_templates(&wasm, &names, &Sha256::digest(&wasm).into())?;
         register_tracing_component(store.data_mut(), &wasm, &templates.bindings)?;
         if id == root {
             entry = Some(contract.clone());
         }
-        contracts.0.insert(hash, contract);
+        contracts.images.insert(hash.clone(), wasm);
+        contracts.linked.insert(hash, contract);
     }
-    enable_tracing(&mut store)?;
-    let contract = entry.unwrap();
-    let script = contract.get_coordination_script(script_name)?;
-    contract
-        .instantiate(&mut store)
-        .await?
-        .call_coordination_script(&mut store, &script, arguments, [])
-        .await?;
-    decode_captured_execution(store.data().wasm_trace_registry(), [])
+    Ok((store, entry.unwrap(), contracts))
 }
 
 /// The interleaving relation accepts the calls and binds every instance's
@@ -264,10 +273,12 @@ async fn a_script_has_one_identity_as_entry_and_as_callee() -> wasmtime::Result<
         entry.transaction.trace.0[..2],
         [
             Step::BeginExecution {
+                resource_ids: [0; 4],
                 script: statement.script,
                 arguments: arguments.clone(),
             },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: statement.script,
                 arguments: arguments.clone(),
             },
@@ -276,6 +287,7 @@ async fn a_script_has_one_identity_as_entry_and_as_callee() -> wasmtime::Result<
     // As a callee, the importer names the same identity and arguments, and
     // the callee's own trace is the same as when it was the entry.
     assert!(called.transaction.trace.0.contains(&Step::CallCoordinator {
+        resources: ResourceArguments::EMPTY,
         script: statement.script,
         arguments,
     }));
@@ -319,5 +331,143 @@ async fn caller_effect_handler_can_invoke_another_script() -> wasmtime::Result<(
         2
     );
     assert_accepted(&execution);
+    Ok(())
+}
+
+async fn trace_payment() -> wasmtime::Result<(
+    Store<Ctx>,
+    Contracts,
+    starstream_proving_runtime::CapturedExecution,
+)> {
+    let (mut store, contract, contracts) =
+        load_traced_contracts(Path::new("resource_passing/payment_caller.star"))?;
+    enable_tracing(&mut store)?;
+    let script = contract.get_coordination_script("payment-caller")?;
+    contract
+        .instantiate(&mut store)
+        .await?
+        .call_coordination_script(&mut store, &script, [], [])
+        .await?;
+    assert_eq!(store.data().created.len(), 1);
+    let [token] = store.data().minted.as_slice() else {
+        panic!("expected one minted token");
+    };
+    let storage = token.storage(contract.get_token("payment-token")?.storage());
+    let fields = storage.call_get(&mut store).await?;
+    assert_eq!(
+        fields,
+        [("attachments".into(), wasmtime::component::Val::S64(1))]
+    );
+    let utxo = store.data().created[0].clone();
+    let receiver = contracts
+        .linked
+        .values()
+        .find_map(|contract| contract.get_utxo("pay-to-public-key").ok())
+        .expect("receiver");
+    utxo.storage(receiver.storage().unwrap())
+        .call_get(&mut store)
+        .await?;
+    let execution = decode_captured_execution(store.data().wasm_trace_registry(), [])?;
+    Ok((store, contracts, execution))
+}
+
+#[tokio::test]
+async fn cross_instance_send_single_token() -> wasmtime::Result<()> {
+    let (_, _, execution) = trace_payment().await?;
+    let tx = &execution.transaction;
+    let roots = execution
+        .traces
+        .iter()
+        .enumerate()
+        .map(|(index, trace)| {
+            (
+                common::coroutine_id(tx, index),
+                common::encoded_chain(trace),
+            )
+        })
+        .collect();
+    starstream_interleaving_prover::verify_transaction_sat(&tx.trace, 1, &tx.statement, &roots)?;
+    assert_eq!(tx.statement.output_tokens[0].owner, 0);
+    let mut wrong = tx.trace.clone();
+    let args = wrong
+        .0
+        .iter_mut()
+        .find_map(|step| match step {
+            Step::CallCoordinator { resources, .. } => Some(resources),
+            _ => None,
+        })
+        .expect("imported call");
+    assert_eq!(args.kinds, 2);
+    args.handles[0] += 100;
+    assert!(starstream_interleaving_prover::verify_sat(&wrong, &Default::default()).is_err());
+    Ok(())
+}
+
+#[test]
+fn coordinator_rejects_a_fifth_direct_handle() {
+    let wasm = common::compile_contract(
+        "script fn too_many(a: Token, b: Utxo, c: Token, d: Utxo, e: Token) {}",
+    );
+    let err = build_component_templates(&wasm, &["too-many"], &[0; 32]).expect_err("fifth handle");
+    assert!(err.to_string().contains("at most four"), "{err}");
+}
+
+#[cfg(feature = "proof-tests")]
+#[tokio::test]
+#[ignore = "Nebula proof; run in release mode"]
+async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
+    use starstream_proving_runtime::{
+        Engine, TransactionProver, VerificationProgram, prepare_verification,
+    };
+    let (store, contracts, execution) = trace_payment().await?;
+    let mut prover = TransactionProver::new(Engine::Optimized);
+    let (proof, _) = prover.prove(store.data().wasm_trace_registry(), &execution)?;
+    let find_image = |script| {
+        let (id, _) = contracts
+            .linked
+            .iter()
+            .find(|(_, contract)| contract.get_coordination_script(script).is_ok())
+            .expect("fixture script");
+        &contracts.images[id]
+    };
+    let caller = find_image("payment-caller");
+    let receiver = find_image("send-single-token");
+    let sources = [
+        VerificationProgram {
+            wasm: caller,
+            contract_digest: &Sha256::digest(caller).into(),
+            coordination_exports: &["payment-caller"],
+            is_original_image: true,
+            input_tokens: &[],
+            input_utxos: &[],
+            new_tokens: &[(0, "payment-token".into())],
+            new_utxos: &[],
+        },
+        VerificationProgram {
+            wasm: receiver,
+            contract_digest: &Sha256::digest(receiver).into(),
+            coordination_exports: &["send-single-token"],
+            is_original_image: true,
+            input_tokens: &[],
+            input_utxos: &[],
+            new_tokens: &[],
+            new_utxos: &[(0, "pay-to-public-key".into())],
+        },
+    ];
+    let programs = prepare_verification(
+        &sources,
+        proof.instances.iter().map(|instance| instance.size),
+    )?;
+    prover.verify(&proof, &programs, &execution.transaction.statement)
+}
+
+#[tokio::test]
+#[ignore = "requires repository-pinned Quint"]
+async fn cross_instance_payment_replays_in_quint() -> wasmtime::Result<()> {
+    let (_, _, execution) = trace_payment().await?;
+    QuintVerifier::new()?.verify_transaction(
+        &execution.transaction.trace,
+        &execution.transaction.statement,
+    )?;
     Ok(())
 }

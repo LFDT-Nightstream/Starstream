@@ -12,6 +12,11 @@ define_column_region! {
     indices: pub,
     columns: [
         COL_ONE: Field => "",
+        COL_CALL_RESOURCE_KINDS: (Bits(8)) => "two kind bits per direct resource argument",
+        COL_CALL_HANDLE: [U32; 4] => "caller or callee local handle in WIT order",
+        COL_CALL_RESOURCE_ID: [U32; 4] => "resolved resource coroutine per argument",
+        COL_CALL_HANDLE_READ: [Boolean; 4] => "resolve a resource argument",
+        COL_CALL_HANDLE_WRITE: [Boolean; 4] => "bind a callee argument",
         COL_SEL_MINT: Boolean => "call a fresh token mint",
         COL_SEL_ENTER_MINT: Boolean => "enter the minted token",
         COL_SEL_NEW_UTXO: Boolean => "selector for the NewUtxo action",
@@ -26,6 +31,10 @@ define_column_region! {
         COL_SEL_RAISE_EFFECT: Boolean => "selector for the RaiseEffect action",
         COL_SEL_PUSH_EFFECT_HANDLER_FRAME: Boolean => "selector for the PushEffectHandlerFrame action",
         COL_SEL_ADD_EFFECT_HANDLER: Boolean => "selector for the AddEffectHandler action",
+        COL_SEL_HAS_METHOD: Boolean => "query a UTXO's current ABI",
+        COL_METHOD_PRESENT: Boolean => "guest result of has-method",
+        COL_MEMBERSHIP_VERSION: Field => "last registered generation plus one; zero for an absent method",
+        COL_MEMBERSHIP_DIFF_INVERSE: Field => "inverse of the version difference for an absent method",
         COL_SEL_UPCAST: Boolean => "bind an upcast resource handle",
         COL_UPCAST_HANDLE_DIFF_INVERSE: Field => "inverse difference of the fresh and source handles on upcast",
         COL_RESOLVER_SECOND_READ: Boolean => "read the destination of attach or the source of upcast",
@@ -94,12 +103,13 @@ define_column_region! {
         // is 32-bit based, plus we'd have to drop 2 bits to use 4 limbs
         COL_METHOD_HASH_VALUE: [U32; 8] => "method hash limb bus: event identity (method, script, constructor or effect), pending-identity hand-off and method-table ROM lookup value",
         COL_METHOD_INDEX: (Bits(29)) => "method dictionary index or signer ROM index, selected by opcode",
+        COL_METHODS_AFTER_INDEX: (Bits(29)) => "dictionary entries after the selected method",
         COL_METHOD_LOOKUP: Boolean => "a method, ABI or effect step resolves a method hash through the method table",
         COL_METHOD_TABLE_ADDR: [U32; 8] => "method_index * 8 + hash limb offset",
         // The signer lookup constraint gives zero on inactive rows. On active rows
         // a 29-bit index addresses up to eight limbs within a 32-bit ROM address.
         COL_SIGNER_KEY_ADDR: [(Implied(32)); SIGNER_KEY_LIMBS] => "signer index * signer key stride + limb offset",
-        COL_ABI_GENERATION_READ: Boolean => "RegisterMethod, PreloadMethod, CallMethod or ReadAbi reads a UTXO's current ABI generation",
+        COL_ABI_GENERATION_READ: Boolean => "RegisterMethod, PreloadMethod, CallMethod or HasMethod reads a UTXO's current ABI generation",
         COL_CALL_TARGET: U32 => "packed coroutine id that gets control in the next step",
         COL_CALL_TARGET_IS_ZERO: Boolean => "whether the call target is Coord(0), the transaction context",
         COL_CALL_TARGET_INVERSE: Field => "inverse proving that a call target is nonzero",
@@ -112,13 +122,9 @@ define_column_region! {
         COL_ABI_METHOD_COUNT_BEFORE: (Bits(8)) => "registration count before update, or final count on output reads; includes duplicates",
         COL_ABI_METHOD_COUNT_AFTER: (Bits(8)) => "registration count after append (+1) or YieldBegin (0)",
         COL_ABI_METHOD_COUNT_INVERSE: Field => "inverse proving a surviving output has a nonzero registration count",
-        COL_ENABLED_METHOD_LOG_ORDINAL: (Bits(8)) => "zero-based registration ordinal: written on append, read during output ABI enumeration",
         COL_ABI_METHOD_COUNT_WRITE: Boolean => "RegisterMethod/PreloadMethod increments count; YieldBegin clears it",
         COL_ABI_METHOD_COUNT_READ: Boolean => "GetStorage/SkipConsumed reads final liveness",
-        COL_ENABLED_METHOD_LOG_ADDR: U32 => "append-log entry written by RegisterMethod/PreloadMethod or selected by CallMethod",
-        COL_ENABLED_METHOD_LOG_UTXO: U32 => "packed UTXO id stored in the enabled-method log entry",
-        COL_ENABLED_METHOD_LOG_GENERATION: U32 => "ABI generation stored in the enabled-method log entry",
-        COL_ABI_GENERATION_ADDR: U32 => "UTXO local index (packed id without the tag) whose current ABI generation is accessed",
+        COL_ABI_UTXO_INDEX: U32 => "UTXO local index (packed id without the tag) whose ABI is accessed",
         COL_ABI_GENERATION_BEFORE: U32 => "current ABI generation read from memory",
         COL_ABI_GENERATION_AFTER: U32 => "next ABI generation written by YieldBegin",
 
@@ -143,6 +149,10 @@ define_column_region! {
     families: pub IVC_COLUMN_FAMILIES,
     indices: pub,
     columns: [
+        COL_METHOD_DICTIONARY_LEN_BEFORE: Field => "verifier-supplied method dictionary length",
+        COL_METHOD_DICTIONARY_LEN_AFTER: Field => "method dictionary length carried to the next row",
+        COL_PENDING_RESOURCES_BEFORE: [Field; 4] => "resource handoff before the row",
+        COL_PENDING_RESOURCES_AFTER: [Field; 4] => "resource handoff after the row",
         COL_TX_PHASE_BEFORE: (Bits(2)) => "Loading=0, Running (including output processing)=1, Finished=2",
         COL_TX_PHASE_AFTER: (Bits(2)) => "transaction phase after this row",
         COL_LAST_INPUT_HAS_ABI_BEFORE: Boolean => "last loaded UTXO has a nonempty ABI (or none has been loaded yet)",
@@ -161,8 +171,6 @@ define_column_region! {
         COL_NEXT_TOKEN_ID_AFTER: U32 => "next token index after this row",
         COL_NEXT_UTXO_ID_BEFORE: U32 => "utxo id allocator",
         COL_NEXT_UTXO_ID_AFTER: U32 => "utxo id allocator",
-        COL_ENABLED_METHOD_LOG_LEN_BEFORE: U32 => "next free enabled-method append-log entry",
-        COL_ENABLED_METHOD_LOG_LEN_AFTER: U32 => "next free enabled-method append-log entry after this step",
         COL_EFFECT_HEAD_BEFORE: U32 => "visible scope chain head (node id + 1, 0 if empty); search cursor while an effect is pending",
         COL_EFFECT_HEAD_AFTER: U32 => "effect head after this step",
         COL_EFFECT_DEPTH_BEFORE: U32 => "scopes pushed and not yet popped by the current invocation",
@@ -204,7 +212,8 @@ pub(crate) const SIGNER_KEY_LIMBS: usize = u64::BITS as usize / u32::BITS as usi
 /// Signer and method lookups occur on disjoint opcodes and share an advice column.
 pub(crate) const COL_SIGNER_INDEX: usize = COL_METHOD_INDEX;
 
-pub const SELECTORS: [usize; 34] = [
+pub const SELECTORS: [usize; 35] = [
+    COL_SEL_HAS_METHOD,
     COL_SEL_UPCAST,
     COL_SEL_ATTACH,
     COL_SEL_ENTER_ATTACH,

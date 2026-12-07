@@ -43,6 +43,15 @@ export async function readToml<T>(path: string): Promise<T> {
   return parse(await Bun.file(path).text(), { integersAsBigInt: "asNeeded" }) as T;
 }
 
+export function frozenObserverSource(path: string, sha256: string) {
+  const source = Bun.spawnSync(["git", "-C", repository, "show", `a34f1181765c16dbb82a1f8828bc3f9d1fcec303:${path}`]);
+  if (source.exitCode !== 0) throw new Error(source.stderr.toString());
+  if (Bun.CryptoHasher.hash("sha256", source.stdout, "hex") !== sha256) {
+    throw new Error(`Frozen observer source differs from its record: ${path}`);
+  }
+  return source.stdout;
+}
+
 export async function loadWitnesses(corpora: Record<string, string>) {
   const entries = await Promise.all(Object.entries(corpora).map(async ([corpus, path]) => {
     const lock = await readToml<Lock>(join(repository, path));

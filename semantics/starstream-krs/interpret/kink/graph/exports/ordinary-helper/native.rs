@@ -4,8 +4,10 @@ use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, ensure};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use starstream_compiler::{TypecheckOptions, typecheck_modules};
 use starstream_runtime::Contract;
+use starstream_types::encode_digest;
 use wasmtime::{
     Engine, Store,
     component::{Component, Val},
@@ -36,7 +38,8 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     starstream_runtime::configure_wasmtime(&mut config);
     let engine = Engine::new(&config)?;
     let component = Component::from_binary(&engine, &wasm)?;
-    let contract = Contract::<Ctx>::new(&component, None, NoopContractLookup)?;
+    let digest = Sha256::digest(&wasm).into();
+    let contract = Contract::<Ctx>::new(&component, &encode_digest(&digest), NoopContractLookup)?;
     let name = inputs["target"]["name"]
         .as_str()
         .context("missing requested coordination-script name")?;

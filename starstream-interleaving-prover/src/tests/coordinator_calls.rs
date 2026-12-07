@@ -1,7 +1,7 @@
 use super::*;
 use crate::ivc_state::CoroutineId::{self, Coord, Utxo};
 use crate::{ccs::layout::*, verify_sat_batched};
-use starstream_interleaving_spec::{Out, QuintVerifier, TransactionStatement};
+use starstream_interleaving_spec::{Out, QuintVerifier, ResourceArguments, TransactionStatement};
 
 const A: MethodHash = MethodHash([0xa, 1, 0xa, 2, 0xa, 3, 0xa, 4]);
 const B: MethodHash = MethodHash([0xb, 1, 0xb, 2, 0xb, 3, 0xb, 4]);
@@ -18,11 +18,19 @@ const B_RECEIVE: usize = ENTRY_STEPS + 5;
 const A_RECEIVE: usize = ENTRY_STEPS + 7;
 
 fn call(script: MethodHash, arguments: StarstreamValue) -> Step {
-    Step::CallCoordinator { script, arguments }
+    Step::CallCoordinator {
+        resources: ResourceArguments::EMPTY,
+        script,
+        arguments,
+    }
 }
 
 fn enter(method: MethodHash, arguments: StarstreamValue) -> Step {
-    Step::EnterCall { method, arguments }
+    Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
+        method,
+        arguments,
+    }
 }
 
 fn ret(result: StarstreamValue) -> Step {

@@ -267,19 +267,8 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                     crate::ccs::require_utxo_index(
                         b,
                         op,
-                        COL_ABI_GENERATION_ADDR,
+                        COL_ABI_UTXO_INDEX,
                         COL_BOUNDARY_COROUTINE_ID,
-                    );
-                    equal(b, COL_ENABLED_METHOD_LOG_UTXO, COL_BOUNDARY_COROUTINE_ID);
-                    equal(
-                        b,
-                        COL_ENABLED_METHOD_LOG_GENERATION,
-                        COL_ABI_GENERATION_BEFORE,
-                    );
-                    equal(
-                        b,
-                        COL_ENABLED_METHOD_LOG_ORDINAL,
-                        COL_ABI_READ_ORDINAL_BEFORE,
                     );
                 }
                 _ => {}
@@ -393,37 +382,16 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                     ],
                 );
             }
-            if op == Opcode::SetStorage {
-                // Inputs are bound to the entry coordinator before it runs.
-                // TODO: Replace with resource translation of the entry arguments.
-                constant(
-                    b,
-                    COL_RESOURCE_RESOLVER_ADDR_CID,
-                    u64::from(crate::ivc_state::CoroutineId::Coord(1).encoded()),
-                );
-                equal(b, COL_RESOURCE_RESOLVER_VALUE, COL_BOUNDARY_COROUTINE_ID);
-            }
             if op == Opcode::PreloadMethod {
                 crate::ccs::require_utxo_index(
                     b,
                     op,
-                    COL_ABI_GENERATION_ADDR,
+                    COL_ABI_UTXO_INDEX,
                     COL_BOUNDARY_COROUTINE_ID,
-                );
-                equal(b, COL_ENABLED_METHOD_LOG_UTXO, COL_BOUNDARY_COROUTINE_ID);
-                equal(
-                    b,
-                    COL_ENABLED_METHOD_LOG_GENERATION,
-                    COL_ABI_GENERATION_BEFORE,
-                );
-                equal(
-                    b,
-                    COL_ENABLED_METHOD_LOG_ADDR,
-                    COL_ENABLED_METHOD_LOG_LEN_BEFORE,
                 );
             }
             if op.appends_method() || op == Opcode::YieldBegin {
-                equal(b, COL_ABI_METHOD_COUNT_ADDR, COL_ABI_GENERATION_ADDR);
+                equal(b, COL_ABI_METHOD_COUNT_ADDR, COL_ABI_UTXO_INDEX);
                 if op.appends_method() {
                     b.push_gated_linear_zero(
                         op.selector(),
@@ -432,11 +400,6 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                             (COL_ABI_METHOD_COUNT_BEFORE, -F::ONE),
                             (COL_ONE, -F::ONE),
                         ],
-                    );
-                    equal(
-                        b,
-                        COL_ENABLED_METHOD_LOG_ORDINAL,
-                        COL_ABI_METHOD_COUNT_BEFORE,
                     );
                 } else {
                     constant(b, COL_ABI_METHOD_COUNT_AFTER, 0);
@@ -514,7 +477,6 @@ pub(crate) fn check_statement<R: AsRef<[F]>>(
         (COL_EFFECT_ARENA_LEN_BEFORE, 0),
         (COL_NEXT_TOKEN_ID_BEFORE, 0),
         (COL_NEXT_UTXO_ID_BEFORE, 0),
-        (COL_ENABLED_METHOD_LOG_LEN_BEFORE, 0),
     ] {
         if first[column] != F::new(value) {
             return Err(reject());

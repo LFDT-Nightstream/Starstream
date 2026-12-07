@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { copyFile, mkdir, mkdtemp, readlink, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { nativePaths, pin, provenance, repository, sources } from "./provenance";
+import { loadSource, nativePaths, pin, provenance, repository, sources } from "./provenance";
 
 type Package = { name: string; version: string; source?: string; checksum?: string };
 type Lock = { package: Package[] };
@@ -98,7 +98,7 @@ dependencies = ["hex"]
   const load = join(temporary, "load.rs");
   await copyFile(sources.mint, mint);
   await copyFile(sources.launcher, load);
-  await copyFile(sources.load, join(temporary, "token_load_burn.rs"));
+  await Bun.write(join(temporary, "token_load_burn.rs"), loadSource);
   await copyFile(join(archive, "starstream-runtime/tests/common/mod.rs"), join(temporary, "runtime_common.rs"));
   const lookup = [...new Set(dependencies.map(([, path]) => dirname(path)))];
   for (const [source, binary] of [[mint, binaries.mint], [load, binaries.load]]) {

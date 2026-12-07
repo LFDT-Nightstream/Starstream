@@ -35,7 +35,7 @@ fn transaction_claim_binds_statement_roots_and_finished_phase() {
             .links()
             .map(|link| packed.rows[0][link.next_step_column])
             .collect();
-        assert_eq!(actual_initial, initial_state());
+        assert_eq!(actual_initial, initial_state(&method_dictionary(&trace)));
         let mut changed = statement.clone();
         changed.inputs[0].storage.0[0] += 1;
         let wrong = crate::transaction_commitment(&changed, &roots)
@@ -129,7 +129,7 @@ fn transaction_proof_round_trip() -> Result<(), ProvingError> {
     );
     // This carried field is not fixed by the terminal projection. The backend
     // must authenticate it, rather than accepting the supplied final state.
-    proof.final_state[carried_index(COL_ENABLED_METHOD_LOG_LEN_AFTER)] += F::ONE;
+    proof.final_state[carried_index(COL_EFFECT_ARENA_LEN_AFTER)] += F::ONE;
     assert!(matches!(
         context.verify(&methods, &proof, &statement, &roots),
         Err(ProvingError::Verification(_))
@@ -256,7 +256,11 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
         let program = app
             .program(&crate::memory::preload_tables(&normalized.method_table))
             .unwrap();
-        let mut run = nebula::Run::new(app.clone(), &program, state_words(&initial_state()));
+        let mut run = nebula::Run::new(
+            app.clone(),
+            &program,
+            state_words(&initial_state(&normalized.method_table)),
+        );
         let segments: Vec<_> = packed
             .rows
             .chunks(segment_size)
@@ -267,12 +271,22 @@ fn nebula_native_run_preserves_state_and_binds_method_rom() {
         }
         assert_eq!(*run.state(), state_words(&final_state(&batch, &packed)));
 
+        // Keep the ROM and witness fixed and change only the public initial length.
+        let shorter = &normalized.method_table[1..];
+        let mut wrong_length =
+            nebula::Run::new(app.clone(), &program, state_words(&initial_state(shorter)));
+        assert!(wrong_length.segment(&segments[0]).is_err());
+
         let mut other_methods = normalized.method_table.clone();
         other_methods[0].0[0] ^= 1;
         let other_program = app
             .program(&crate::memory::preload_tables(&other_methods))
             .unwrap();
-        let mut run = nebula::Run::new(app, &other_program, state_words(&initial_state()));
+        let mut run = nebula::Run::new(
+            app,
+            &other_program,
+            state_words(&initial_state(&other_methods)),
+        );
         assert!(segments.iter().any(|segment| run.segment(segment).is_err()));
     }
 }
@@ -339,7 +353,11 @@ fn planned_slots_bind_and_run_like_one_slot_per_port() {
             .unwrap();
             let app = application(&batch, &config).unwrap();
             let program = app.program(&preload).unwrap();
-            let mut run = nebula::Run::new(app, &program, state_words(&initial_state()));
+            let mut run = nebula::Run::new(
+                app,
+                &program,
+                state_words(&initial_state(&normalized.method_table)),
+            );
             for segment in packed.rows.chunks(config.geometry.n * size) {
                 run.segment(&step_inputs(&batch, segment).unwrap()).unwrap();
             }
@@ -388,8 +406,8 @@ fn initial_limits_cover_the_fixture() -> Result<(), ProvingError> {
 
 /// Local timing probe, compression included. `STARSTREAM_PROOF_BATCH_SIZE`
 /// sets the batch size, and `STARSTREAM_PROOF_LIMITS` replaces
-/// [`Limits::SMALL_DEFAULTS`] with seven comma-separated counts in its field
-/// order.
+/// [`Limits::SMALL_DEFAULTS`] with seven comma-separated counts, ending with distinct methods
+/// and registrations per UTXO per generation.
 #[test]
 #[ignore = "expensive Nebula proving; run explicitly with --release --ignored --nocapture"]
 fn transaction_proof_timings() -> Result<(), ProvingError> {
@@ -412,7 +430,7 @@ fn transaction_proof_timings() -> Result<(), ProvingError> {
             handles_per_holder,
             effect_scopes,
             methods,
-            registrations,
+            methods_per_utxo,
         ] => Limits {
             utxos,
             coordinators,
@@ -420,7 +438,7 @@ fn transaction_proof_timings() -> Result<(), ProvingError> {
             handles_per_holder,
             effect_scopes,
             methods,
-            registrations,
+            methods_per_utxo,
             tokens: Limits::SMALL_DEFAULTS.tokens,
             signers: Limits::SMALL_DEFAULTS.signers,
         },
