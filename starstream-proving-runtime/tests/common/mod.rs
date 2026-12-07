@@ -172,7 +172,7 @@ pub struct Ctx {
     table: ResourceTable,
     starstream: StarstreamCtx,
     traces: neo_wasm::WasmtimeTraceRegistry,
-    minted: Vec<Token>,
+    pub(crate) minted: Vec<Token>,
     /// Every UTXO constructed during the script, in allocation order.
     pub(crate) created: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
 }
@@ -361,7 +361,7 @@ pub fn prepare_contract_verification(
     )
 }
 
-fn coroutine_id(transaction: &InterleavedTransaction, index: usize) -> u32 {
+pub(crate) fn coroutine_id(transaction: &InterleavedTransaction, index: usize) -> u32 {
     if let Some(i) = transaction.utxos.iter().position(|p| p.0 == index) {
         CoroutineId::Utxo(i as u32)
     } else if let Some(i) = transaction.tokens.iter().position(|p| p.0 == index) {

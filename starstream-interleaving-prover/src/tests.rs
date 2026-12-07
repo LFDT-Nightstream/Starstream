@@ -41,6 +41,8 @@ mod padding {
                         crate::opcode::Opcode::all().iter().any(|op| {
                             *op != crate::opcode::Opcode::Padding && op.selector() == gate
                         }) || derived.contains(&gate)
+                            || COL_CALL_HANDLE_READ.contains(&gate)
+                            || COL_CALL_HANDLE_WRITE.contains(&gate)
                     }
                     MemoryPortActivation::Unless(gate) => gate == COL_SEL_PADDING,
                 };
@@ -89,7 +91,7 @@ use neo_application::{ContinuityCheckError, MemoryCheckError};
 use neo_math::F;
 use p3_field::PrimeCharacteristicRing;
 use starstream_interleaving_spec::{
-    EntryCall, MethodHash, ResourceHandle, StarstreamValue, Step, Trace,
+    EntryCall, MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
 };
 
 use super::{Error, Unsatisfied, build_witness_rows, verify_sat, verify_witness_rows};
@@ -106,6 +108,7 @@ use crate::{
 
 /// The entry script call that test transactions run.
 pub(crate) const ENTRY: EntryCall = EntryCall {
+    resource_ids: [0; 4],
     script: MethodHash([0xe, 0, 0xe, 0, 0xe, 0, 0xe, 0]),
     arguments: StarstreamValue::UNIT_VALUE,
 };
@@ -117,7 +120,7 @@ pub(crate) const CONSTRUCTOR: MethodHash = MethodHash([0xc; 8]);
 
 /// An execution whose entry coordinator runs `body`.
 pub(crate) fn entered(body: impl IntoIterator<Item = Step>) -> Trace {
-    Trace::with_entry(&ENTRY, body)
+    Trace::with_entry(&ENTRY, ResourceArguments::EMPTY, body)
 }
 
 /// Input `loading` steps, then the entry coordinator running `body`.
@@ -125,7 +128,43 @@ pub(crate) fn loaded(
     loading: impl IntoIterator<Item = Step>,
     body: impl IntoIterator<Item = Step>,
 ) -> Trace {
-    Trace::new(loading.into_iter().chain(entered(body).0))
+    let mut steps: Vec<_> = loading.into_iter().collect();
+    let mut ids = [0; 4];
+    let mut resources = ResourceArguments::EMPTY;
+    let mut counts = [0u32; 3];
+    for (lane, (kind, handle)) in steps
+        .iter()
+        .filter_map(|step| match step {
+            Step::SetStorage {
+                kind, entry_handle, ..
+            } => Some((
+                match kind {
+                    starstream_interleaving_spec::StorageKind::Utxo => 1,
+                    starstream_interleaving_spec::StorageKind::Token { .. } => 2,
+                },
+                entry_handle.0,
+            )),
+            _ => None,
+        })
+        .enumerate()
+    {
+        ids[lane] = 4 * counts[kind] + kind as u32;
+        counts[kind] += 1;
+        resources.kinds |= (kind as u8) << (2 * lane);
+        resources.handles[lane] = handle;
+    }
+    steps.push(Step::BeginExecution {
+        resource_ids: ids,
+        script: ENTRY.script,
+        arguments: ENTRY.arguments,
+    });
+    steps.push(Step::EnterCall {
+        resources,
+        method: ENTRY.script,
+        arguments: ENTRY.arguments,
+    });
+    steps.extend(body);
+    Trace(steps)
 }
 
 /// A statement with no inputs or outputs.
@@ -326,6 +365,7 @@ pub(super) fn method_call_trace_with_values(
 
     if enter_call {
         steps.push(Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method,
             arguments: method_arguments,
         });
@@ -360,7 +400,11 @@ fn repeated_method_call_without_resume_trace() -> Trace {
                 method,
                 arguments: arguments.clone(),
             },
-            Step::EnterCall { method, arguments },
+            Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
+                method,
+                arguments,
+            },
             Step::Return {
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
@@ -430,6 +474,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments: arguments.clone(),
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: first_method,
             arguments: arguments.clone(),
         },
@@ -449,6 +494,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments: arguments.clone(),
         },
         Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
             method: final_method,
             arguments,
         },
@@ -961,6 +1007,7 @@ fn rejects_effect_resume_with_wrong_result() {
 fn rejects_enter_call_with_wrong_method() {
     let mut trace = method_call_trace(true);
     trace.0[8] = Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
         method: MethodHash([2, 0, 1, 0, 1, 0, 1, 0]),
         arguments: vec![1, 2, 3, 4].into(),
     };

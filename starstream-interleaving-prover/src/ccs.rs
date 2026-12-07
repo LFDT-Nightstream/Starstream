@@ -281,7 +281,6 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             (COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, -F::ONE),
             (layout::COL_SEL_UPCAST, -F::ONE),
             (layout::COL_SEL_ENTER_ATTACH, -F::ONE),
-            (layout::COL_SEL_SET_STORAGE, -F::ONE),
         ]);
     });
 
@@ -1142,6 +1141,72 @@ fn require_program_call_phase(b: &mut TaggedR1csBuilder<'_, ConstraintScope>, op
     );
 }
 
+/// Match each argument across instance-local handle tables.
+fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
+    use layout::*;
+    let kinds = range_check_layout()
+        .bit_columns_for(COL_CALL_RESOURCE_KINDS)
+        .unwrap()
+        .start;
+    let begin = COL_SEL_BEGIN_EXECUTION;
+    let call = COL_SEL_CALL_COORDINATOR;
+    let enter = COL_SEL_ENTER_CALL;
+    let pad = COL_SEL_PADDING;
+    for i in 0..4 {
+        let lo = kinds + 2 * i;
+        let hi = lo + 1;
+        let active = [(lo, F::ONE), (hi, F::ONE)];
+        // 11 is not a valid combination
+        b.push_row([(lo, F::ONE)], [(hi, F::ONE)], []);
+        if i > 0 {
+            b.push_row(
+                active,
+                [(COL_ONE, F::ONE), (lo - 2, -F::ONE), (hi - 2, -F::ONE)],
+                [],
+            );
+        }
+        b.push_row(
+            [(COL_ONE, F::ONE), (lo, -F::ONE), (hi, -F::ONE)],
+            [(COL_CALL_HANDLE[i], F::ONE)],
+            [],
+        );
+        let read = COL_CALL_HANDLE_READ[i];
+        let write = COL_CALL_HANDLE_WRITE[i];
+        b.push_row(active, [(call, F::ONE)], [(read, F::ONE)]);
+        b.push_row(active, [(enter, F::ONE)], [(write, F::ONE)]);
+        let id = COL_CALL_RESOURCE_ID[i];
+        b.push_row(
+            [(COL_ONE, F::ONE), (lo, -F::ONE), (hi, -F::ONE)],
+            [(id, F::ONE)],
+            [],
+        );
+        let [tag_lo, tag_hi] = coroutine_kind_bits(id);
+        for (bit, tag) in [(lo, tag_lo), (hi, tag_hi)] {
+            b.push_row(
+                [(read, F::ONE), (write, F::ONE)],
+                [(tag, F::ONE), (bit, -F::ONE)],
+                [],
+            );
+        }
+        let before = COL_PENDING_RESOURCES_BEFORE[i];
+        let after = COL_PENDING_RESOURCES_AFTER[i];
+        // Both callers hand off resolved IDs: transaction IO supplies them on
+        // BeginExecution; resolver reads supply them on CallCoordinator.
+        b.push_row([(call, F::ONE)], [(after, F::ONE), (id, -F::ONE)], []);
+        b.push_gated_linear_zero(enter, [(id, F::ONE), (before, -F::ONE)]);
+        b.push_row(
+            [
+                (COL_ONE, F::ONE),
+                (call, -F::ONE),
+                (begin, -F::ONE),
+                (pad, -F::ONE),
+            ],
+            [(after, F::ONE)],
+            [],
+        );
+    }
+}
+
 /// A program call, a return and a handler exit each hand values to the step
 /// that must follow them: the pending phase admits only the matching entry,
 /// receive or resume. The values travel in carried registers, not in the call
@@ -1208,6 +1273,10 @@ fn call_handoff_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
             );
         }
     });
+    b.with_tag(
+        always("coordinator resource argument handoff"),
+        resource_handoff,
+    );
     let argument_readers = [EnterCall, EnterConstructor, EnterMint];
     let callee_identity_readers = argument_readers;
     let result_readers = [ReceiveCallResult, ResumeEffect];

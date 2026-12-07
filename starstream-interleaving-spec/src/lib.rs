@@ -6,8 +6,9 @@ pub mod trace;
 pub use quint::{QuintError, QuintVerifier, VerificationFailure};
 pub use trace::{
     ConstructorIdentity, EffectHash, EffectIdentity, EntryCall, EventIdentity, InputToken,
-    InputUtxo, MethodHash, MethodSelector, Out, OutputToken, OutputUtxo, ResourceHandle,
-    ScriptIdentity, StarstreamValue, Step, StorageKind, Trace, TransactionStatement,
+    InputUtxo, MethodHash, MethodSelector, Out, OutputToken, OutputUtxo, ResourceArguments,
+    ResourceHandle, ScriptIdentity, StarstreamValue, Step, StorageKind, Trace,
+    TransactionStatement,
 };
 
 // this needs to match neo_wasm's event commitment block size

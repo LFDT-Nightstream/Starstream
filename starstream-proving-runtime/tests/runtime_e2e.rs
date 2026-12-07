@@ -10,8 +10,8 @@ use starstream_interleaving_prover::{
     Error, TraceCommitments, Unsatisfied, verify_sat, verify_transaction_sat,
 };
 use starstream_interleaving_spec::{
-    MethodHash, Out, OutputUtxo, QuintVerifier, ResourceHandle, StarstreamValue, Step, Trace,
-    TransactionStatement,
+    MethodHash, Out, OutputUtxo, QuintVerifier, ResourceArguments, ResourceHandle, StarstreamValue,
+    Step, Trace, TransactionStatement,
 };
 use starstream_proving_runtime::{
     constructor_identity, effect_hash_from_names, flat_value_root, method_hash_from_name,
@@ -209,15 +209,17 @@ async fn send_single_token_from_storage() -> wasmtime::Result<()> {
         .next()
         .context("missing coordinator")?;
     let coordinator_steps = decode_captured_instance(coordinator_trace, &mut std::iter::empty())?;
-    let Some(Step::EnterCall { arguments, .. }) = coordinator_steps.0.first() else {
+    let Some(Step::EnterCall {
+        arguments,
+        resources,
+        ..
+    }) = coordinator_steps.0.first()
+    else {
         panic!("missing payment entry")
     };
-    // The by-value entry arguments are the recipient's two limbs followed by
-    // the token handle in this coordination instance's canonical ABI table.
-    let [17, 0, token_handle, 0] = arguments.0 else {
-        panic!("unexpected payment entry arguments: {arguments:?}")
-    };
-    let handle = ResourceHandle(u32::try_from(token_handle)?);
+    assert_eq!(arguments.0, [17, 0, 0, 0]);
+    assert_eq!(resources.kinds, 2);
+    let handle = ResourceHandle(resources.handles[0]);
     let constructed = constructed_resource(&coordinator_steps);
     let destination = coordinator_steps
         .0
@@ -382,11 +384,18 @@ fn method_hash(name: &str) -> MethodHash {
 /// The entry call the coordinator's own trace commits to: these fixtures'
 /// entry scripts take no arguments. The statement must carry the same call.
 fn entry_call(execution: &TracedExecution) -> starstream_interleaving_spec::EntryCall {
-    let Some(Step::EnterCall { method, arguments }) = execution.instances[0].steps.0.first() else {
+    let Some(Step::EnterCall {
+        resources,
+        method,
+        arguments,
+    }) = execution.instances[0].steps.0.first()
+    else {
         panic!("the entry coordinator must open with its entry event");
     };
     assert_eq!(*arguments, UNIT);
+    assert_eq!(*resources, Default::default());
     starstream_interleaving_spec::EntryCall {
+        resource_ids: [0; 4],
         script: *method,
         arguments: arguments.clone(),
     }
@@ -406,6 +415,7 @@ fn receive_call_result() -> Step {
 
 fn enter(method: &str, argument: u64) -> Step {
     Step::EnterCall {
+        resources: ResourceArguments::EMPTY,
         method: method_hash(method),
         arguments: u64_root(argument),
     }
@@ -422,7 +432,11 @@ fn entry_coordinator(
     entry: &starstream_interleaving_spec::EntryCall,
     body: impl IntoIterator<Item = Step>,
 ) -> Trace {
-    Trace::new(Trace::with_entry(entry, body).0.split_off(1))
+    Trace::new(
+        Trace::with_entry(entry, ResourceArguments::EMPTY, body)
+            .0
+            .split_off(1),
+    )
 }
 
 /// The resource handle the coordinator observed for its single constructor.
@@ -655,7 +669,7 @@ async fn effect_handler_reentry_satisfies_the_circuit() -> wasmtime::Result<()> 
     // The interleaved execution opens with the host's entry call.
     assert_eq!(
         execution.transaction.execution,
-        Trace::with_entry(&entry, body)
+        Trace::with_entry(&entry, ResourceArguments::EMPTY, body)
     );
     verify_sat(&execution.transaction.execution, &Default::default())
         .map_err(|error| wasmtime::format_err!("circuit rejected effect re-entry: {error}"))?;
@@ -763,6 +777,7 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
                 arguments: UNIT,
             },
             Step::EnterCall {
+                resources: ResourceArguments::EMPTY,
                 method: method_hash(method),
                 arguments: UNIT,
             },
@@ -776,7 +791,7 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
     expected.push(ret());
     assert_eq!(
         execution.transaction.execution,
-        Trace::with_entry(&entry_call(&execution), expected)
+        Trace::with_entry(&entry_call(&execution), ResourceArguments::EMPTY, expected)
     );
 
     let storage_root = |instance: usize| match execution.instances[instance].steps.0.last() {

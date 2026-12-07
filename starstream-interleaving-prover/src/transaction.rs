@@ -393,16 +393,6 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                     ],
                 );
             }
-            if op == Opcode::SetStorage {
-                // Inputs are bound to the entry coordinator before it runs.
-                // TODO: Replace with resource translation of the entry arguments.
-                constant(
-                    b,
-                    COL_RESOURCE_RESOLVER_ADDR_CID,
-                    u64::from(crate::ivc_state::CoroutineId::Coord(1).encoded()),
-                );
-                equal(b, COL_RESOURCE_RESOLVER_VALUE, COL_BOUNDARY_COROUTINE_ID);
-            }
             if op == Opcode::PreloadMethod {
                 crate::ccs::require_utxo_index(
                     b,
