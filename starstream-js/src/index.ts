@@ -43,6 +43,7 @@ export { digest, encodeDigest, parseDigest } from "./digest.ts";
 export {
   promising,
   RuntimeWeb,
+  suspending,
   type RuntimeWebExports,
   type RuntimeWebImports,
   unusedImports,
