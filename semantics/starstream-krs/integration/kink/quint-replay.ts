@@ -14,11 +14,13 @@ export type NativeStep = {
   handled?: boolean;
   method?: number[];
   resource?: number;
+  resource_ids?: number[];
+  resources?: { handles: number[]; kinds: number };
   result?: RootWord[];
   script?: number[];
 };
 
-// The pinned Quint model represents its Goldilocks words as signed integers.
+// The Quint model represents its Goldilocks words as signed integers.
 // Wide Starstream roots arrive as exact integers and can cross the midpoint.
 const fieldModulus = 0xffff_ffff_0000_0001n;
 export function centeredWord(word: RootWord): bigint {
@@ -53,12 +55,16 @@ function root(words?: RootWord[]) {
 }
 
 export function qnt(step: NativeStep) {
-  const { event, script, method, constructor, effect, arguments: args, resource, result, frame_id, handled } = step;
+  const { event, script, method, constructor, effect, arguments: args, resource, result, frame_id, handled, resource_ids, resources } = step;
   const names = (words?: number[]) => JSON.stringify(identity(words));
   const out = (value: string | number) => `{ value: ${value} }`;
   switch (event) {
-    case "begin_execution": return `${event}(${names(script)}, ${root(args)})`;
-    case "enter_call": return `${event}(${names(method)}, ${root(args)})`;
+    case "begin_execution":
+      ok(resource_ids === undefined || (resource_ids.length === 4 && resource_ids.every(id => id === 0)), "Expected no entry resources");
+      return `${event}(${names(script)}, ${root(args)})`;
+    case "enter_call":
+      ok(resources === undefined || (resources.kinds === 0 && resources.handles.length === 4 && resources.handles.every(handle => handle === 0)), "Expected no call resources");
+      return `${event}(${names(method)}, ${root(args)})`;
     case "new_utxo": case "enter_constructor": return `${event}(${names(constructor)}, ${root(args)})`;
     case "register_method": return `${event}(${names(method)})`;
     case "receive_new_resource_handle": return `${event}(${out(uint(resource))})`;
