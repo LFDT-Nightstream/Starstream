@@ -266,7 +266,7 @@ impl Compiler {
         );
 
         // Component import
-        let sig = self.star_to_component_signature(None, params, result);
+        let sig = self.star_to_effect_signature(params, result);
         imported_interfaces
             .entry(interface)
             .or_insert_with(|| TypeBuilder::new_interface(&self.world_type))

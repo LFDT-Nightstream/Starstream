@@ -758,6 +758,20 @@ impl Compiler {
         ComponentAbiFunctionSignature { params, result }
     }
 
+    /// Effects move the handles passed to them, so their handle parameters
+    /// are owned.
+    fn star_to_effect_signature(
+        &mut self,
+        params: &[TypedFunctionParam],
+        result: &Type,
+    ) -> ComponentAbiFunctionSignature {
+        let mut sig = self.star_to_component_signature(None, params, result);
+        for (.., ty) in &mut sig.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        sig
+    }
+
     fn make_component_export_wrapper_fn(
         &mut self,
         span: Span,
@@ -1457,11 +1471,11 @@ impl Compiler {
                         self.callables.insert(id, func_idx);
 
                         // Component import
-                        let sig = self.star_to_component_signature(
-                            None,
-                            &func_ty.params,
-                            &func_ty.result,
-                        );
+                        let sig = if func_ty.kind == FunctionKind::Raise {
+                            self.star_to_effect_signature(&func_ty.params, &func_ty.result)
+                        } else {
+                            self.star_to_component_signature(None, &func_ty.params, &func_ty.result)
+                        };
                         let name: ComponentExternName<'_> = ComponentExternName {
                             name: kebab.into(),
                             implements: None,
@@ -1771,7 +1785,7 @@ impl Compiler {
         let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(effect.ty.name_span, &mut results, &effect.ty.result);
 
-        let mut sig = self.star_to_component_signature(None, &effect.ty.params, &effect.ty.result);
+        let mut sig = self.star_to_effect_signature(&effect.ty.params, &effect.ty.result);
         sig.params
             .insert(0, ("frame-id".to_owned(), Rc::new(ComponentAbiType::U32)));
 

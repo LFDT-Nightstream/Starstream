@@ -194,6 +194,8 @@ world root {
 
 To raise effects, import and call `starstream:effects/<abi-name>#<effect-name>`.
 The effect function may have parameters and a result.
+Handles in effect parameters are `own`: raising the effect moves them to the
+handler.
 For example:
 
 ```wit
