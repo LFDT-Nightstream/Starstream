@@ -1641,6 +1641,33 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     // TODO: Token detach.
 
+    // Assert same contract.
+    linker.func_wrap(
+        "assert-coordination-script-is-from-this-contract",
+        |mut store, ()| -> Result<(), wasmtime::Error> {
+            // Check that top frame is Utxo or Token method.
+            let (last, rest) = store
+                .data_mut()
+                .starstream()
+                .instance_stack
+                .split_last()
+                .unwrap();
+            if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
+                bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
+            }
+            let last_instance = last.instance;
+            // Walk stack for the calling coordination script.
+            let script = rest.iter().rev().find(|f| f.kind == CallKind::CoordinationScript).unwrap();
+            let script_instance = script.instance;
+            // TODO: track and compare external ID here instead of comparing
+            // text, as Wizer-resumed Utxo may have a different text.
+            if last_instance.instance_pre(&store).component().text() != script_instance.instance_pre(&store).component().text() {
+                bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
+            }
+            Ok(())
+        },
+    )?;
+
     Ok(())
 }
 
