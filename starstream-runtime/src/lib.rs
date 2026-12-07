@@ -1,3 +1,4 @@
+use core::iter;
 use core::pin::Pin;
 
 use std::collections::HashSet;
@@ -975,9 +976,8 @@ fn link_token_burn<T: Host>(
     ty: types::ComponentFunc,
     name: &str,
 ) -> wasmtime::Result<()> {
-    let mut params = ty.params();
-    let (Some((_, Type::Own(..))), None) = (params.next(), params.next()) else {
-        bail!("function does not take owned resource type as the only parameter");
+    let Some((_, Type::Own(..))) = ty.params().next() else {
+        bail!("function does not take owned resource type as the first parameter");
     };
     let export_name = Arc::<str>::from(name);
     linker.func_new_async(name, move |mut store, _ty, params, results| {
@@ -987,6 +987,10 @@ fn link_token_burn<T: Host>(
                 bail!("first parameter is not a resource")
             };
             let token = token.try_into_resource::<Token>(&mut store)?;
+            let params = params[1..]
+                .iter()
+                .map(|param| forward_param(store.as_context_mut(), param))
+                .collect::<wasmtime::Result<Vec<_>>>()?;
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
                     let &Token {
@@ -998,14 +1002,9 @@ fn link_token_burn<T: Host>(
                         .get_export_index(&mut *store, Some(&instance_idx), &export_name)
                         .with_context(|| format!("`{export_name}` export was not found"))?;
                     let Token { resource, .. } = store.data_mut().table().delete(token)?;
-                    let params = {
-                        let mut ps = Vec::with_capacity(params.len());
-                        ps.push(Val::Resource(resource));
-                        for p in &params[1..] {
-                            ps.push(p.clone());
-                        }
-                        ps
-                    };
+                    let params = iter::once(Val::Resource(resource))
+                        .chain(params)
+                        .collect::<Vec<_>>();
                     call_func(store, &instance, idx, &params, results).await
                 })
             })
@@ -1149,7 +1148,7 @@ fn link_typed_token_function<T: Host>(
                 ((..), (Some(Type::Own(..)), None)) => {
                     link_token_mint(target, linker, ty, *instance_idx, instance_name, idx, name)
                 }
-                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, name),
+                ((Some(Type::Own(..)), ..), (..)) => link_token_burn(linker, ty, name),
                 _ => bail!("failed to classify typed token function"),
             }
         }
@@ -2152,11 +2151,8 @@ impl<T: Host> Contract<T> {
             .component()
             .get_export_index(Some(&token.instance_idx), name)
             .context("export not found")?;
-        let (Some((_, Type::Own(resource_ty))), None) = ({
-            let mut params = ty.params();
-            (params.next(), params.next())
-        }) else {
-            bail!("function does not take owned resource type as the only parameter");
+        let Some((_, Type::Own(resource_ty))) = ty.params().next() else {
+            bail!("function does not take owned resource type as the first parameter");
         };
         if resource_ty != token.resource_ty {
             bail!("resource type does not match token resource type");
@@ -2869,16 +2865,13 @@ impl Token {
         self,
         store: impl AsContextMut<Data: Host>,
         TokenBurnExport { idx, .. }: &TokenBurnExport,
+        params: impl IntoIterator<Item = Val>,
         results: impl AsMut<[Val]>,
     ) -> wasmtime::Result<()> {
-        call_func(
-            store,
-            &self.instance,
-            idx,
-            &[Val::Resource(self.resource)],
-            results,
-        )
-        .await
+        let params = iter::once(Val::Resource(self.resource))
+            .chain(params)
+            .collect::<Vec<_>>();
+        call_func(store, &self.instance, idx, params, results).await
     }
 
     #[instrument(level = "trace", skip_all)]

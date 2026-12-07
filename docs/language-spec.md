@@ -468,6 +468,9 @@ displayed in IDE hover tooltips above the type information.
   ordinary functions.
   - `mint fn` items act as this type's constructors (analogous to a `utxo`'s
     `main fn`); each produces a handle to the newly minted token.
+  - `burn fn` items are called on a handle of the token type and consume it:
+    `t.burn(amount)`. A `burn fn` takes the token first, then its declared
+    parameters, which may be values or handles like a `mint fn`'s.
   - The methods of the `impl Token` block can be called on a handle of the
     token type: `t.attach(utxo)`, `t.detach(utxo)`.
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
