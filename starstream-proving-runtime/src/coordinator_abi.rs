@@ -20,7 +20,7 @@ use sha2::{Digest, Sha256};
 use starstream_types::parse_digest;
 use wasm_encoder::Encode;
 use wit_parser::abi::{AbiVariant, FlatTypes, WasmType};
-use wit_parser::{Function, InterfaceId, Resolve, Type, TypeDefKind, WorldItem};
+use wit_parser::{Function, InterfaceId, Resolve, Type, TypeDefKind, WorldId, WorldItem};
 
 use crate::templates::{EFFECT_HANDLER_INTERFACE_PREFIX, EFFECT_INTERFACE_PREFIX};
 use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
@@ -51,9 +51,9 @@ pub(crate) struct CoordinatorAbis {
     pub contract_digest: [u8; 32],
     /// Contract digests keyed by the full typed UTXO or token import name.
     pub resource_contracts: BTreeMap<String, [u8; 32]>,
-    /// Effect imports and handler exports whose result holds a handle or is
-    /// returned through memory.
-    pub unsupported_effect_results: HashSet<String>,
+    /// Effect imports whose result, and effect handler exports whose
+    /// parameters or result, hold a handle or pass through memory.
+    pub unsupported_effects: HashSet<String>,
 }
 
 fn error(message: impl Into<String>) -> TemplateBuildError {
@@ -99,6 +99,7 @@ impl CoordinatorAbis {
                 _ => return Err(error("expected a component")),
             }
         };
+        reject_nested_handles(&resolve, world)?;
         let mut abis = Self {
             contract_digest: *contract_digest,
             is_component: !wasmparser::Parser::is_core_wasm(wasm),
@@ -119,13 +120,12 @@ impl CoordinatorAbis {
             if name.starts_with(EFFECT_INTERFACE_PREFIX)
                 && let WorldItem::Interface { id, .. } = item
             {
-                abis.unsupported_effect_results
-                    .extend(unsupported_effect_results(
-                        &resolve,
-                        &name,
-                        *id,
-                        AbiVariant::GuestImport,
-                    ));
+                abis.unsupported_effects.extend(unsupported_effects(
+                    &resolve,
+                    &name,
+                    *id,
+                    AbiVariant::GuestImport,
+                ));
                 continue;
             }
             if name.starts_with(TYPED_UTXO_INTERFACE_PREFIX)
@@ -176,13 +176,12 @@ impl CoordinatorAbis {
                 abis.constructor_exports
                     .insert(name.clone(), types.signatures(*id, true)?);
                 if name.starts_with(EFFECT_HANDLER_INTERFACE_PREFIX) {
-                    abis.unsupported_effect_results
-                        .extend(unsupported_effect_results(
-                            &resolve,
-                            &name,
-                            *id,
-                            AbiVariant::GuestExport,
-                        ));
+                    abis.unsupported_effects.extend(unsupported_effects(
+                        &resolve,
+                        &name,
+                        *id,
+                        AbiVariant::GuestExport,
+                    ));
                 }
             }
             if !exports.contains(&name.as_str()) {
@@ -211,7 +210,46 @@ impl CoordinatorAbis {
     }
 }
 
-fn unsupported_effect_results<'a>(
+/// Reject a handle nested in a parameter or the result of any function `world` imports or exports,
+/// except in a parameter of an imported effect.
+fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), TemplateBuildError> {
+    let world = &resolve.worlds[world];
+    for (imported, items) in [(true, &world.imports), (false, &world.exports)] {
+        for (key, item) in items {
+            let name = resolve.name_world_key(key);
+            let effect = imported && name.starts_with(EFFECT_INTERFACE_PREFIX);
+            let functions = match item {
+                WorldItem::Interface { id, .. } => resolve.interfaces[*id]
+                    .functions
+                    .iter()
+                    .map(|(function, ty)| (format!("{name}#{function}"), ty))
+                    .collect(),
+                WorldItem::Function(function) => vec![(name, function)],
+                WorldItem::Type { .. } => continue,
+            };
+            for (name, function) in functions {
+                let params = if effect {
+                    &[][..]
+                } else {
+                    &function.params[..]
+                };
+                if params
+                    .iter()
+                    .map(|param| param.ty)
+                    .chain(function.result)
+                    .any(|ty| !is_handle(resolve, ty) && has_handles(resolve, ty))
+                {
+                    return Err(error(format!(
+                        "{name} nests a handle in a parameter or its result, which proving templates do not bind"
+                    )));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn unsupported_effects<'a>(
     resolve: &'a Resolve,
     name: &'a str,
     interface: InterfaceId,
@@ -221,10 +259,16 @@ fn unsupported_effect_results<'a>(
         .functions
         .iter()
         .filter(move |(.., function)| {
-            resolve.wasm_signature(variant, function).retptr
-                || function
-                    .result
-                    .is_some_and(|ty| !by_value(resolve, ty, false))
+            let handler = matches!(variant, AbiVariant::GuestExport);
+            let params = if handler { &function.params[..] } else { &[] };
+            let signature = resolve.wasm_signature(variant, function);
+            signature.retptr
+                || (handler && signature.indirect_params)
+                || params
+                    .iter()
+                    .map(|param| param.ty)
+                    .chain(function.result)
+                    .any(|ty| !by_value(resolve, ty))
         })
         .map(move |(function_name, ..)| format!("{name}#{function_name}"))
 }
@@ -236,11 +280,11 @@ enum ScriptSide {
 }
 
 /// Whether the canonical ABI represents `ty` by its flat values alone, with
-/// nothing behind a pointer.
-pub(super) fn by_value(resolve: &Resolve, ty: Type, allow_handles: bool) -> bool {
+/// nothing behind a pointer and no handle.
+pub(super) fn by_value(resolve: &Resolve, ty: Type) -> bool {
     let all = |types: &mut dyn Iterator<Item = Type>| {
         for ty in types {
-            if !by_value(resolve, ty, allow_handles) {
+            if !by_value(resolve, ty) {
                 return false;
             }
         }
@@ -250,15 +294,53 @@ pub(super) fn by_value(resolve: &Resolve, ty: Type, allow_handles: bool) -> bool
         return !matches!(ty, Type::String | Type::ErrorContext);
     };
     match &resolve.types[id].kind {
-        TypeDefKind::Type(inner) => by_value(resolve, *inner, allow_handles),
+        TypeDefKind::Type(inner) => by_value(resolve, *inner),
         TypeDefKind::Record(record) => all(&mut record.fields.iter().map(|field| field.ty)),
         TypeDefKind::Tuple(tuple) => all(&mut tuple.types.iter().copied()),
         TypeDefKind::Variant(variant) => all(&mut variant.cases.iter().filter_map(|case| case.ty)),
-        TypeDefKind::Option(inner) => by_value(resolve, *inner, allow_handles),
+        TypeDefKind::Option(inner) => by_value(resolve, *inner),
         TypeDefKind::Result(result) => all(&mut [result.ok, result.err].into_iter().flatten()),
         TypeDefKind::Flags(_) | TypeDefKind::Enum(_) => true,
-        TypeDefKind::Handle(_) => allow_handles,
         _ => false,
+    }
+}
+
+fn is_handle(resolve: &Resolve, mut ty: Type) -> bool {
+    while let Type::Id(id) = ty {
+        match resolve.types[id].kind {
+            TypeDefKind::Type(inner) => ty = inner,
+            TypeDefKind::Handle(_) => return true,
+            _ => return false,
+        }
+    }
+    false
+}
+
+fn has_handles(resolve: &Resolve, ty: Type) -> bool {
+    let Type::Id(id) = ty else {
+        return false;
+    };
+    let any = |types: &mut dyn Iterator<Item = Type>| {
+        for ty in types {
+            if has_handles(resolve, ty) {
+                return true;
+            }
+        }
+        false
+    };
+    match &resolve.types[id].kind {
+        TypeDefKind::Handle(_) | TypeDefKind::Resource => true,
+        TypeDefKind::Record(record) => any(&mut record.fields.iter().map(|field| field.ty)),
+        TypeDefKind::Tuple(tuple) => any(&mut tuple.types.iter().copied()),
+        TypeDefKind::Variant(variant) => any(&mut variant.cases.iter().filter_map(|case| case.ty)),
+        TypeDefKind::Result(result) => any(&mut [result.ok, result.err].into_iter().flatten()),
+        TypeDefKind::Map(key, value) => any(&mut [*key, *value].into_iter()),
+        TypeDefKind::Future(inner) | TypeDefKind::Stream(inner) => any(&mut inner.iter().copied()),
+        TypeDefKind::Type(inner)
+        | TypeDefKind::Option(inner)
+        | TypeDefKind::List(inner)
+        | TypeDefKind::FixedLengthList(inner, ..) => has_handles(resolve, *inner),
+        TypeDefKind::Flags(_) | TypeDefKind::Enum(_) | TypeDefKind::Unknown => false,
     }
 }
 
@@ -377,7 +459,7 @@ fn script_resource_slots(
                 let signature = resolve.wasm_signature(AbiVariant::GuestExport, function);
                 if signature.indirect_params
                     || signature.retptr
-                    || !types.all(|ty| by_value(resolve, ty, true))
+                    || !types.all(|ty| is_handle(resolve, ty) || by_value(resolve, ty))
                 {
                     return Err(error(format!(
                         "script export {} passes arguments or its result through memory, which entry events do not commit to yet",
@@ -399,7 +481,7 @@ fn script_resource_slots(
                 ));
             }
             resources.push((flat.to_vec().len(), kind));
-        } else if !by_value(resolve, param.ty, false) {
+        } else if !by_value(resolve, param.ty) {
             return Err(error(
                 "resource calls require direct arguments without nested handles",
             ));
@@ -640,7 +722,12 @@ mod tests {
             "export foo: func() -> tuple<s64, s64>;",
             &format!("export foo: func({});", wide.join(", ")),
         ] {
-            assert!(try_script("contract-a", declaration, ScriptSide::Export).is_err());
+            let Err(TemplateBuildError::CoordinatorAbi { message }) =
+                try_script("contract-a", declaration, ScriptSide::Export)
+            else {
+                panic!("passing values through memory must be rejected");
+            };
+            assert!(message.contains("through memory"), "{message}");
         }
         // A scalar signature has the same identity on both sides.
         let declaration = "export foo: func(x: s64) -> s64;";
@@ -648,6 +735,39 @@ mod tests {
             try_script("contract-a", declaration, ScriptSide::Export).unwrap(),
             script("contract-a", declaration)
         );
+    }
+
+    #[test]
+    fn rejects_nested_handles() {
+        let check = |world: &str| {
+            let mut resolve = Resolve::default();
+            let package = resolve
+                .push_str(
+                    "test.wit",
+                    &format!(
+                        "package test:coord; package starstream:effects {{ interface e {{ resource utxo; raise: func(x: option<utxo>); }} interface f {{ resource utxo; raise: func() -> option<utxo>; }} }} world root {{ {world} }}"
+                    ),
+                )
+                .unwrap();
+            reject_nested_handles(&resolve, resolve.packages[package].worlds["root"])
+        };
+        for world in [
+            "resource r; export foo: func(x: option<borrow<r>>);",
+            "resource r; export foo: func(x: tuple<s64, r>);",
+            "import i: interface { resource utxo; emit: func(x: option<utxo>); }",
+            "import starstream:effects/f;",
+        ] {
+            let Err(TemplateBuildError::CoordinatorAbi { message }) = check(world) else {
+                panic!("a nested handle must be rejected");
+            };
+            assert!(message.contains("nests a handle"), "{message}");
+        }
+        for world in [
+            "resource r; export foo: func() -> r;",
+            "import starstream:effects/e;",
+        ] {
+            check(world).unwrap();
+        }
     }
 
     #[test]

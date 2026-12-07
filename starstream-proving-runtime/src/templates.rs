@@ -196,13 +196,11 @@ fn build_templates(
         export_frefs.insert(export.name.clone(), fref);
         let classified = classify_export(export, &coordination_exports, coordinator_abis)?;
         if matches!(classified, ExportKind::EffectHandler(..))
-            && coordinator_abis
-                .unsupported_effect_results
-                .contains(&export.name)
+            && coordinator_abis.unsupported_effects.contains(&export.name)
         {
             return Err(TemplateBuildError::EffectAbi {
                 message: format!(
-                    "handler {} returns a handle or its result through memory, which proving templates do not support",
+                    "handler {} takes or returns a handle or passes values through memory, which proving templates do not support",
                     export.name
                 ),
             });
@@ -1166,7 +1164,7 @@ fn build_import_template(
         ImportKind::Advice => result_advice_events(import),
         ImportKind::Effect(effect) => {
             let name = format!("{}#{}", import.module, import.field);
-            if abis.unsupported_effect_results.contains(&name) {
+            if abis.unsupported_effects.contains(&name) {
                 return Err(TemplateBuildError::EffectAbi {
                     message: format!(
                         "effect {name} returns a handle or its result through memory, which proving templates do not support"

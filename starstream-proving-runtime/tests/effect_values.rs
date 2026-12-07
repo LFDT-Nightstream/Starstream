@@ -165,3 +165,33 @@ fn handler_results_in_memory_are_rejected() {
         Err(TemplateBuildError::EffectAbi { .. })
     ));
 }
+
+#[test]
+fn effects_carrying_handles_are_rejected() {
+    for (ty, value, nested) in [
+        ("Utxo", "trigger", false),
+        ("Option<Utxo>", "Option::Some(trigger)", true),
+    ] {
+        let wasm = common::compile_contract(&format!(
+            r#"
+            abi Effects {{ effect Handoff(trigger: {ty}); }}
+            utxo Trigger {{ main fn new() {{ yield(); }} }}
+            script fn main() {{
+                let trigger: Utxo = Trigger::new();
+                try {{ raise Handoff({value}); }} with Handoff(trigger) {{ }}
+            }}
+        "#
+        ));
+        assert!(
+            matches!(
+                (
+                    nested,
+                    build_component_templates(&wasm, &["main"], &[0; 32])
+                ),
+                (false, Err(TemplateBuildError::EffectAbi { .. }))
+                    | (true, Err(TemplateBuildError::CoordinatorAbi { .. }))
+            ),
+            "an effect taking {ty} must be rejected"
+        );
+    }
+}
