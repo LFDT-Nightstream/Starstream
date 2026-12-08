@@ -435,18 +435,17 @@ TypedProgram {
   (type (;6;) (func (result i64)))
   (import "starstream:std/builtin" "[resource-drop]utxo" (func (;0;) (type 0) (param i32)))
   (import "starstream:std/builtin" "[method]utxo.has-method" (func (;1;) (type 1) (param i32 i64 i64 i64 i64) (result i32)))
-  (import "starstream:std/builtin" "[resource-drop]token" (func (;2;) (type 0) (param i32)))
-  (import "starstream:std/builtin" "attach" (func (;3;) (type 2) (param i32 i32)))
-  (import "starstream:std/builtin" "push-effect-handler-frame" (func (;4;) (type 0) (param i32)))
-  (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
-  (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
-  (func (;7;) (type 4)
+  (import "starstream:std/builtin" "attach" (func (;2;) (type 2) (param i32 i32)))
+  (import "starstream:std/builtin" "push-effect-handler-frame" (func (;3;) (type 0) (param i32)))
+  (import "starstream:std/builtin" "add-effect-handler" (func (;4;) (type 3) (param i64 i64 i64 i64)))
+  (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;5;) (type 4)))
+  (func (;6;) (type 4)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.const 1))
       (return))
   )
-  (func (;8;) (type 5) (param i64 i64) (result i64)
+  (func (;7;) (type 5) (param i64 i64) (result i64)
     (local i64)
     (local.tee 2
       (i64.add
@@ -469,8 +468,8 @@ TypedProgram {
       (then
         (unreachable)))
   )
-  (func (;9;) (type 6) (result i64)
-    (call 8
+  (func (;8;) (type 6) (result i64)
+    (call 7
       (i64.const 41)
       (i64.const 1))
   )

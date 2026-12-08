@@ -239,14 +239,11 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         opcode_tag("upcast preserves the resolved coroutine", Opcode::Upcast),
         |b| {
             let op = Opcode::Upcast;
-            // The fresh write must never supply the lookup's own source.
-            b.push_row(
-                [
-                    (layout::COL_RESOURCE_RESOLVER_ADDR_HANDLE, F::ONE),
-                    (layout::COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE, -F::ONE),
-                ],
-                [(layout::COL_UPCAST_HANDLE_DIFF_INVERSE, F::ONE)],
-                [(op.selector(), F::ONE)],
+            require_equal(
+                b,
+                op,
+                layout::COL_RESOURCE_RESOLVER_ADDR_HANDLE,
+                layout::COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE,
             );
             require_equal(b, op, COL_RESOURCE_RESOLVER_ADDR_CID, COL_CURR_BEFORE);
             require_equal(
@@ -277,7 +274,6 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
         b.push_linear_zero([
             (COL_RESOURCE_RESOLVER_WRITE, F::ONE),
             (COL_SEL_RECEIVE_NEW_RESOURCE_HANDLE, -F::ONE),
-            (layout::COL_SEL_UPCAST, -F::ONE),
             (layout::COL_SEL_ENTER_ATTACH, -F::ONE),
         ]);
     });

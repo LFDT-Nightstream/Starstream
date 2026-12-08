@@ -455,8 +455,6 @@ pub(crate) fn normalize_with_inputs(
                     .unwrap_or(CoroutineId::Coord(0));
                 resolver_address = (curr_before, result.0);
                 resolver_value = second_target;
-                resolver_write = true;
-                resource_resolver.insert(resolver_address, resolver_value);
             }
             Step::Attach { token, destination } => {
                 resolver_address = (curr_before, *token);

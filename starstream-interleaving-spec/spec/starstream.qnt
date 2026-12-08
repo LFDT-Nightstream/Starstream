@@ -818,18 +818,14 @@ module starstream {
     }
   }
 
-  // The caller and callback see different handles for the same destination.
-  action upcast(source: ResourceHandle, result: ResourceHandle): bool = {
-    val src = {holder: state.curr, handle: source}
-    val dst = {holder: state.curr, handle: result}
-    all {
-      action_allowed(Upcast),
-      state.resource_resolver.keys().contains(src),
-      not(state.resource_resolver.keys().contains(dst)),
-      state' = {resource_resolver: state.resource_resolver.put(dst, state.resource_resolver.get(src)), ...state}
-    }
+  action upcast(source: ResourceHandle, result: ResourceHandle): bool = all {
+    action_allowed(Upcast),
+    source == result,
+    state.resource_resolver.keys().contains({holder: state.curr, handle: source}),
+    state' = state,
   }
 
+  // The caller and callback see different handles for the same destination.
   action attach(token: ResourceHandle, destination: ResourceHandle): bool = {
     val receiver = {holder: state.curr, handle: token}
     val dest = {holder: state.curr, handle: destination}

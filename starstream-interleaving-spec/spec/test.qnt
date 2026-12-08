@@ -45,8 +45,8 @@ module replay_trace {
     .then(register_method(method))
     .then(return({ value: UNIT_VALUE }))
     .then(receive_new_resource_handle({ value: 7 }))
-    .then(upcast(7, 9))
-    .then(attach(8, 9))
+    .then(upcast(7, 7))
+    .then(attach(8, 7))
 
   run test_attach_binds_owner_across_callback = detached_payment
     .then(enter_attach(42, 3))
@@ -57,7 +57,7 @@ module replay_trace {
     })
     .then(return({value: UNIT_VALUE}))
     .then(receive_call_result({value: UNIT_VALUE}))
-    .then(attach(8, 9).fail())
+    .then(attach(8, 7).fail())
 
   run test_attach_rejects_a_different_token_interface = detached_payment
     .then(enter_attach(42, 4).fail())

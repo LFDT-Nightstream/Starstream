@@ -3885,10 +3885,20 @@ impl Inferencer {
 
         let mut children = vec![callee_trace];
         let mut typed_args = Vec::with_capacity(args.len());
+        let token_holder = matches!(
+            func.callee,
+            Some(StaticFunction::Named(
+                NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH
+            ))
+        );
 
         for (index, (arg, param)) in args.iter().zip(func.params.iter()).enumerate() {
             let (typed_arg, arg_trace) = self.infer_expr(env, arg, ctx)?;
-            let typed_arg = self.coerce(typed_arg, &param.ty);
+            let typed_arg = if token_holder {
+                typed_arg
+            } else {
+                self.coerce(typed_arg, &param.ty)
+            };
             let actual_ty = &typed_arg.node.ty;
 
             let (_, unify_trace) = self
@@ -3904,7 +3914,11 @@ impl Inferencer {
                     },
                 )
                 .map_err(|error| {
-                    if param.ty_span != DUMMY_SPAN
+                    if token_holder && matches!(self.apply(actual_ty), Type::Utxo(_)) {
+                        error.with_help(
+                            "the holder of `attach` and `detach` must be a `Utxo`, so upcast a typed UTXO first: `let u: Utxo = h;`",
+                        )
+                    } else if param.ty_span != DUMMY_SPAN
                         && matches!(*error, TypeErrorKind::ArgumentTypeMismatch { .. })
                     {
                         error.with_secondary(

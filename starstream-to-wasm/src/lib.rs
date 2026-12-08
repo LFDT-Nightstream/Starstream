@@ -31,7 +31,7 @@ use wasm_encoder::{
 };
 
 use crate::component_abi::{
-    ComponentAbiFunctionSignature, ComponentAbiType, MAX_FLAT_PARAMS, MAX_FLAT_RESULTS, Resource,
+    ComponentAbiFunctionSignature, ComponentAbiType, MAX_FLAT_PARAMS, MAX_FLAT_RESULTS,
 };
 use crate::component_encoder::TypeBuilder;
 use crate::decision_tree::{Ctor, DecisionTree, Matrix, Pat, Row};
@@ -249,7 +249,6 @@ struct Compiler {
     world_type: TypeBuilder<ComponentType>,
     star_to_component: HashMap<Type, Rc<ComponentAbiType>>,
     resource_abi_fns: HashMap<Type, (u32, u32)>,
-    resource_drop_fns: Vec<(Rc<Resource>, u32)>,
 
     // Linking order determines which library is named when metadata conflicts.
     libraries: BTreeMap<ModuleId, (String, Arc<[u8]>, WasmLinkage)>,
@@ -734,6 +733,8 @@ impl Compiler {
     // ------------------------------------------------------------------------
     // Component table management
 
+    /// Handle parameters are owned, since passing a handle moves it; only the
+    /// `this` receiver is borrowed.
     fn star_to_component_signature(
         &mut self,
         this: Option<&Type>,
@@ -747,8 +748,12 @@ impl Compiler {
         let params = this
             .into_iter()
             .chain(params.iter().filter_map(|p| {
-                self.star_to_component_type(&p.ty)
-                    .map(|t| (to_kebab_case(p.name.as_str()), t))
+                self.star_to_component_type(&p.ty).map(|t| {
+                    (
+                        to_kebab_case(p.name.as_str()),
+                        t.convert_resource_to_owned(),
+                    )
+                })
             }))
             .collect::<Vec<_>>();
         let mut result = self.star_to_component_type(result);
@@ -758,16 +763,18 @@ impl Compiler {
         ComponentAbiFunctionSignature { params, result }
     }
 
-    /// Effects move the handles passed to them, so their handle parameters
-    /// are owned.
-    fn star_to_effect_signature(
+    /// The built-in `Token` ABI's `attach` and `detach` borrow the holder
+    /// UTXO instead of taking it.
+    fn token_hook_signature(
         &mut self,
-        params: &[TypedFunctionParam],
-        result: &Type,
+        this: &Type,
+        function: &TypedFunctionDef,
     ) -> ComponentAbiFunctionSignature {
-        let mut sig = self.star_to_component_signature(None, params, result);
-        for (.., ty) in &mut sig.params {
-            *ty = ty.convert_resource_to_owned();
+        let mut sig = self.star_to_component_signature(Some(this), &[], &function.ty.result);
+        for p in &function.ty.params {
+            if let Some(ty) = self.star_to_component_type(&p.ty) {
+                sig.params.push((to_kebab_case(p.name.as_str()), ty));
+            }
         }
         sig
     }
@@ -837,26 +844,22 @@ impl Compiler {
         }
     }
 
-    /// Find the borrowed handles to imported resources among an exported
-    /// function's parameters. The Component Model requires the callee to drop
-    /// each of them before returning. Yields `(flat param index, drop fn)`
-    /// pairs, with flat indices starting at `first_flat_idx`.
+    /// Find the borrowed builtin `utxo` handles among an exported function's
+    /// parameters. The Component Model requires the callee to drop each of
+    /// them before returning. Yields `(flat param index, drop fn)` pairs, with
+    /// flat indices starting at `first_flat_idx`.
     fn param_borrow_drops(
-        &mut self,
+        &self,
         params: &[TypedFunctionParam],
         first_flat_idx: u32,
     ) -> Vec<(u32, u32)> {
-        let mut borrow_drops = Vec::new();
+        let mut borrow_drops = Vec::default();
         let mut flat_idx = first_flat_idx;
         for p in params {
-            if let Some(ty) = self.star_to_component_type(&p.ty)
-                && let ComponentAbiType::Borrow { resource } = &*ty
-                && let Some((_, drop_fn)) = self
-                    .resource_drop_fns
-                    .iter()
-                    .find(|(r, _)| Rc::ptr_eq(r, resource))
+            if let Type::UtxoAny = p.ty
+                && let Some(drop_fn) = self.builtins.utxo_drop
             {
-                borrow_drops.push((flat_idx, *drop_fn));
+                borrow_drops.push((flat_idx, drop_fn));
             }
             flat_idx += Self::star_count_core_types(&p.ty);
         }
@@ -869,10 +872,9 @@ impl Compiler {
         span: Span,
         sig: &ComponentAbiFunctionSignature,
         core: &CoreFn,
-        borrow_drops: Vec<(u32, u32)>,
     ) {
         if let Some(func_idx) =
-            self.make_component_export_wrapper_fn(span, sig, core.idx, &core.ty, borrow_drops)
+            self.make_component_export_wrapper_fn(span, sig, core.idx, &core.ty, Vec::default())
         {
             self.export_core_fn(wit_name, func_idx);
             self.world_type.export_fn(wit_name, sig);
@@ -880,7 +882,10 @@ impl Compiler {
     }
 
     fn export_component_ty(&mut self, name: &str, ty: &Type) {
-        let component_ty = self.star_to_component_type(ty).unwrap();
+        let component_ty = self
+            .star_to_component_type(ty)
+            .unwrap()
+            .convert_resource_to_owned();
         self.world_type
             .export_ty(&to_kebab_case(name), &component_ty);
     }
@@ -1394,13 +1399,11 @@ impl Compiler {
                             &func.ty.params,
                             &func.ty.result,
                         );
-                        let borrow_drops = self.param_borrow_drops(&func.ty.params, 0);
                         self.export_component_fn(
                             &to_kebab_case(func.name.as_str()),
                             func.name.span,
                             &sig,
                             &core,
-                            borrow_drops,
                         );
                     }
                 }
@@ -1471,11 +1474,11 @@ impl Compiler {
                         self.callables.insert(id, func_idx);
 
                         // Component import
-                        let sig = if func_ty.kind == FunctionKind::Raise {
-                            self.star_to_effect_signature(&func_ty.params, &func_ty.result)
-                        } else {
-                            self.star_to_component_signature(None, &func_ty.params, &func_ty.result)
-                        };
+                        let sig = self.star_to_component_signature(
+                            None,
+                            &func_ty.params,
+                            &func_ty.result,
+                        );
                         let name: ComponentExternName<'_> = ComponentExternName {
                             name: kebab.into(),
                             implements: None,
@@ -1489,7 +1492,10 @@ impl Compiler {
                     }
                 }
                 Type::Record(_) | Type::Enum(_) => {
-                    let abi_ty = self.star_to_component_type(&item.ty).unwrap();
+                    let abi_ty = self
+                        .star_to_component_type(&item.ty)
+                        .unwrap()
+                        .convert_resource_to_owned();
                     let name = to_kebab_case(item.imported.as_str());
                     let iface = imported_interfaces
                         .entry(module.to_owned())
@@ -1785,7 +1791,7 @@ impl Compiler {
         let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(effect.ty.name_span, &mut results, &effect.ty.result);
 
-        let mut sig = self.star_to_effect_signature(&effect.ty.params, &effect.ty.result);
+        let mut sig = self.star_to_component_signature(None, &effect.ty.params, &effect.ty.result);
         sig.params
             .insert(0, ("frame-id".to_owned(), Rc::new(ComponentAbiType::U32)));
 
@@ -1855,12 +1861,6 @@ impl Compiler {
                 resource: resource.clone(),
             }),
         );
-        let drop_fn = self.import_function(
-            &import_interface_name,
-            &format!("[resource-drop]{resource_name}"),
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns.push((resource.clone(), drop_fn));
 
         // Allocate the synthetic `resource.new` and `resource.drop` imports.
         let new_fn = self.import_function(
@@ -1876,7 +1876,7 @@ impl Compiler {
         self.resource_abi_fns
             .insert(this_ty.clone(), (new_fn, drop_fn));
 
-        // `upcast`: borrow a handle of this type, return a handle to the root
+        // `upcast`: move a handle of this type into a handle to the root
         // `Utxo`. Provided by the runtime for every typed UTXO interface.
         let upcast_fn = self.import_function(
             &import_interface_name,
@@ -1884,10 +1884,11 @@ impl Compiler {
             &FuncType::new([ValType::I32], [ValType::I32]),
         );
         self.upcast_fns.insert(this_ty.clone(), upcast_fn);
-        iface.export_fn(
-            "upcast",
-            &self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny),
-        );
+        let mut upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny);
+        for (.., ty) in &mut upcast.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        iface.export_fn("upcast", &upcast);
 
         // Allocate imports for `main fn`s and always-implemented ABI fns.
         for part in &utxo.parts {
@@ -2005,14 +2006,16 @@ impl Compiler {
             .insert((this_ty.clone(), method_id), idx);
 
         // Component import.
-        iface.export_fn(
-            &wit_name,
-            &self.star_to_component_signature(
+        let sig = if let NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH = method_id {
+            self.token_hook_signature(this_ty, function)
+        } else {
+            self.star_to_component_signature(
                 Some(this_ty),
                 &function.ty.params,
                 &function.ty.result,
-            ),
-        );
+            )
+        };
+        iface.export_fn(&wit_name, &sig);
     }
 
     fn visit_utxo(&mut self, utxo: &TypedUtxoDef) {
@@ -2212,12 +2215,6 @@ impl Compiler {
                 resource: resource.clone(),
             }),
         );
-        let drop_fn = self.import_function(
-            &import_interface_name,
-            &format!("[resource-drop]{resource_name}"),
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns.push((resource.clone(), drop_fn));
 
         // Allocate the synthetic `resource.new` and `resource.drop` imports.
         let new_fn = self.import_function(
@@ -2233,17 +2230,18 @@ impl Compiler {
         self.resource_abi_fns
             .insert(this_ty.clone(), (new_fn, drop_fn));
 
-        // `upcast`: convert from this token handle to builtin `Token`.
+        // `upcast`: move this token handle into a builtin `Token` handle.
         let upcast_fn = self.import_function(
             &import_interface_name,
             "upcast",
             &FuncType::new([ValType::I32], [ValType::I32]),
         );
         self.upcast_fns.insert(this_ty.clone(), upcast_fn);
-        iface.export_fn(
-            "upcast",
-            &self.star_to_component_signature(Some(&this_ty), &[], &Type::TokenAny),
-        );
+        let mut upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::TokenAny);
+        for (.., ty) in &mut upcast.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        iface.export_fn("upcast", &upcast);
 
         // Allocate imports for `mint fn`s, `burn fn`s, and ABI impl fns.
         for part in &token.parts {
@@ -2500,7 +2498,7 @@ impl Compiler {
                     // `impl Token` (and any `impl <UserAbi>`) is generated exactly
                     // like a `utxo`'s `impl <Abi>`: each method is exported as a
                     // `[method]` on the resource. `Token` is simply a built-in ABI.
-                    _ = abi; // TODO: generate cast functions (mirrors `utxo`)
+                    // TODO: generate cast functions (mirrors `utxo`)
                     for function in parts {
                         let core = self.visit_function(
                             Some(&this_ty),
@@ -2508,20 +2506,30 @@ impl Compiler {
                             function,
                             &(&() as &dyn Locals, &token_storage),
                         );
-                        let sig = self.star_to_component_signature(
-                            Some(&this_ty),
-                            &function.ty.params,
-                            &function.ty.result,
-                        );
+                        let hook = abi.methods.iter().any(|method| {
+                            method.name == function.name
+                                && matches!(method.id, NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH)
+                        });
+                        let sig = if hook {
+                            self.token_hook_signature(&this_ty, function)
+                        } else {
+                            self.star_to_component_signature(
+                                Some(&this_ty),
+                                &function.ty.params,
+                                &function.ty.result,
+                            )
+                        };
+                        let borrow_drops = if hook {
+                            self.param_borrow_drops(
+                                &function.ty.params,
+                                Self::star_count_core_types(&this_ty),
+                            )
+                        } else {
+                            Vec::default()
+                        };
                         let wit_name = format!(
                             "[method]{resource_name}.{}",
                             to_kebab_case(function.name.as_str())
-                        );
-                        // Skip the implicit `self` handle, which is this
-                        // component's own resource and needs no drop.
-                        let borrow_drops = self.param_borrow_drops(
-                            &function.ty.params,
-                            Self::star_count_core_types(&this_ty),
                         );
                         if let Some(func_idx) = self.make_component_export_wrapper_fn(
                             function.name.span,
@@ -3038,12 +3046,12 @@ impl Compiler {
                 func.cfg.seal(bb_end, BlockType::Empty);
                 *bb = bb_end;
             }
-            // An unused upcast has no effect of its own, so skip the call.
-            TypedExprKind::Disclose { expr: inner } | TypedExprKind::Upcast { expr: inner } => {
+            TypedExprKind::Disclose { expr: inner } => {
                 self.visit_expr_drop(func, bb, locals, inner.span, &inner.node)?;
             }
             // Function calls
-            TypedExprKind::Call { .. }
+            TypedExprKind::Upcast { .. }
+            | TypedExprKind::Call { .. }
             | TypedExprKind::Emit { .. }
             | TypedExprKind::Raise { .. }
             | TypedExprKind::Runtime { .. }

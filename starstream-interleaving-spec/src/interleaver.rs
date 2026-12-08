@@ -64,7 +64,7 @@ pub struct InterleavedTransaction {
 ///
 /// `traces[0]` is the coordinator. The caller must supply subsequent traces in
 /// instantiation order, starting with any loaded input tokens.
-/// Input loads, constructor returns, upcasts and attach callbacks bind local handles.
+/// Input loads, constructor returns and attach callbacks bind local handles; upcasts keep them.
 /// All steps must be consumed when
 /// the coordinator returns; use [`interleave_transaction`] for storage reads.
 pub fn interleave_execution_only(traces: &[Trace]) -> Result<Trace, InterleavingError> {
@@ -545,13 +545,19 @@ fn schedule_execution(
                 merged.push(step);
             }
             Step::Upcast { source, result } => {
-                let target = *resource_targets.get(&(current, source)).ok_or(
-                    InterleavingError::UnknownResource {
+                if !resource_targets.contains_key(&(current, source)) {
+                    return Err(InterleavingError::UnknownResource {
                         holder: ProcessIndex(current),
                         resource: source,
-                    },
-                )?;
-                bind_resource(&mut resource_targets, current, result.0, target)?;
+                    });
+                }
+                if result.0 != source {
+                    return Err(InterleavingError::UpcastHandleChanged {
+                        holder: ProcessIndex(current),
+                        resource: source,
+                        result: result.0,
+                    });
+                }
                 merged.push(step);
             }
             Step::EnterAttach { destination, .. } => {
@@ -720,6 +726,13 @@ pub enum InterleavingError {
     DuplicateResource {
         holder: ProcessIndex,
         resource: ResourceHandle,
+    },
+
+    #[error("upcast in {holder:?} moved resource {resource:?} to a different handle {result:?}")]
+    UpcastHandleChanged {
+        holder: ProcessIndex,
+        resource: ResourceHandle,
+        result: ResourceHandle,
     },
 
     #[error("CallMethod requires a UTXO, but resource {resource:?} in {holder:?} is a token")]

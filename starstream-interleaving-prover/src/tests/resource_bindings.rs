@@ -157,7 +157,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
     };
     let attach = Step::Attach {
         token: ResourceHandle(8),
-        destination: ResourceHandle(9),
+        destination: ResourceHandle(7),
     };
     let enter = Step::EnterAttach {
         interface: 3,
@@ -168,7 +168,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
     };
     let upcast = Step::Upcast {
         source: ResourceHandle(7),
-        result: Out(ResourceHandle(9)),
+        result: Out(ResourceHandle(7)),
     };
     let trace = crate::tests::loaded(
         [
@@ -238,6 +238,13 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
             index(&upcast),
             Step::Upcast {
                 source: ResourceHandle(99),
+                result: Out(ResourceHandle(99)),
+            },
+        ),
+        (
+            index(&upcast),
+            Step::Upcast {
+                source: ResourceHandle(7),
                 result: Out(ResourceHandle(9)),
             },
         ),
@@ -245,7 +252,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
             call,
             Step::Attach {
                 token: ResourceHandle(7),
-                destination: ResourceHandle(9),
+                destination: ResourceHandle(7),
             },
         ),
         (

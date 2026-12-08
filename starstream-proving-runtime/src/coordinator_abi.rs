@@ -1,7 +1,7 @@
 //! Coordination-script and UTXO-constructor identities from component metadata.
 //!
 //! Coordinator calls can pass scalar arguments or up to four direct
-//! resource borrows alongside direct values. Their WIT signature fixes the
+//! resource handles alongside direct values. Their WIT signature fixes the
 //! kinds and order of the handle slots in both caller and callee events.
 //!
 //! Entry events commit to core Wasm values. A signature that passes a pointer
@@ -367,18 +367,18 @@ fn require_scalar(resolve: &Resolve, mut ty: Type) -> Result<(), TemplateBuildEr
     }
 }
 
-fn resource_borrow_kind(resolve: &Resolve, mut ty: Type) -> Option<u8> {
+fn resource_handle_kind(resolve: &Resolve, mut ty: Type) -> Option<u8> {
     use wit_parser::{Handle, TypeOwner};
-    let mut borrowed = false;
+    let mut handle = false;
     while let Type::Id(id) = ty {
         let def = &resolve.types[id];
         match def.kind {
             TypeDefKind::Type(inner) => ty = inner,
-            TypeDefKind::Handle(Handle::Borrow(id)) if !borrowed => {
-                borrowed = true;
+            TypeDefKind::Handle(Handle::Own(id) | Handle::Borrow(id)) if !handle => {
+                handle = true;
                 ty = Type::Id(id);
             }
-            TypeDefKind::Resource if borrowed => {
+            TypeDefKind::Resource if handle => {
                 let TypeOwner::Interface(owner) = def.owner else {
                     return None;
                 };
@@ -433,7 +433,7 @@ fn script_abi(
     })
 }
 
-/// Validate the call shape and locate each direct borrow in the flattened Wasm parameters.
+/// Validate the call shape and locate each direct handle in the flattened Wasm parameters.
 fn script_resource_slots(
     resolve: &Resolve,
     function: &Function,
@@ -442,7 +442,7 @@ fn script_resource_slots(
     if !function
         .params
         .iter()
-        .any(|p| resource_borrow_kind(resolve, p.ty).is_some())
+        .any(|p| resource_handle_kind(resolve, p.ty).is_some())
     {
         let mut types = function
             .params
@@ -479,7 +479,7 @@ fn script_resource_slots(
     let mut flat = FlatTypes::new(&mut buffer);
     let mut resources = Vec::new();
     for param in &function.params {
-        if let Some(kind) = resource_borrow_kind(resolve, param.ty) {
+        if let Some(kind) = resource_handle_kind(resolve, param.ty) {
             if resources.len() == 4 {
                 return Err(error(
                     "coordinator calls support at most four resource arguments",
@@ -624,7 +624,7 @@ mod tests {
             "package fixture:callee; world root {
                 import starstream:self/coin;
                 use starstream:self/coin.{utxo};
-                export spend: func(coin: borrow<utxo>);
+                export spend: func(coin: utxo);
             }",
             &owner,
             &["spend"],
@@ -632,7 +632,7 @@ mod tests {
         let scripts = format!(
             r#"package starstream:contract; interface scripts {{
             use starstream:utxo/coin.{{utxo}};
-            @external-id("{owner_id}") spend: func(coin: borrow<utxo>);
+            @external-id("{owner_id}") spend: func(coin: utxo);
         }}"#
         );
         let caller = |resource_owner: &str| {

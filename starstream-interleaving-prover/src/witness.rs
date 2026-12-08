@@ -177,12 +177,6 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         let difference = wit[COL_ABI_GENERATION_BEFORE] + F::ONE - wit[COL_MEMBERSHIP_VERSION];
         wit[COL_MEMBERSHIP_DIFF_INVERSE] = difference.try_inverse().unwrap_or(F::ZERO);
     }
-    if input.opcode == Opcode::Upcast {
-        wit[COL_UPCAST_HANDLE_DIFF_INVERSE] = (wit[COL_RESOURCE_RESOLVER_ADDR_HANDLE]
-            - wit[COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE])
-            .try_inverse()
-            .unwrap_or(F::ZERO);
-    }
     wit[COL_RESOURCE_RESOLVER_READ] = if input.resolver_read { F::ONE } else { F::ZERO };
     wit[COL_RESOURCE_RESOLVER_WRITE] = if input.resolver_write {
         F::ONE

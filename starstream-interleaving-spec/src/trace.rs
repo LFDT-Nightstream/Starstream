@@ -238,7 +238,9 @@ pub enum Step {
         method: MethodSelector,
         present: Out<bool>,
     },
-    /// A typed handle is upcast to a fresh builtin handle for the same resource.
+    /// A typed handle is moved to a builtin handle for the same resource.
+    ///
+    /// Wasmtime reuses the moved handle's slot, so `result` equals `source`.
     Upcast {
         source: ResourceHandle,
         result: Out<ResourceHandle>,

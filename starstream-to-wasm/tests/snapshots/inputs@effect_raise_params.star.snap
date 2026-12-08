@@ -1142,30 +1142,29 @@ TypedProgram {
   (type (;6;) (func (param i32 i32) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]utxo" (func (;0;) (type 0) (param i32)))
   (import "starstream:std/builtin" "[method]utxo.has-method" (func (;1;) (type 1) (param i32 i64 i64 i64 i64) (result i32)))
-  (import "starstream:std/builtin" "[resource-drop]token" (func (;2;) (type 0) (param i32)))
-  (import "starstream:std/builtin" "attach" (func (;3;) (type 2) (param i32 i32)))
-  (import "starstream:std/builtin" "push-effect-handler-frame" (func (;4;) (type 0) (param i32)))
-  (import "starstream:std/builtin" "add-effect-handler" (func (;5;) (type 3) (param i64 i64 i64 i64)))
-  (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;6;) (type 4)))
-  (import "starstream:effects/foo" "basic" (func (;7;) (type 4)))
-  (import "starstream:effects/foo" "complex" (func (;8;) (type 5) (param i32) (result i32)))
-  (import "starstream:events/foo" "log" (func (;9;) (type 0) (param i32)))
-  (export "main" (func 14))
-  (export "test5" (func 15))
-  (export "test6" (func 16))
-  (export "starstream:effect-handler/foo#basic" (func 17))
-  (export "starstream:effect-handler/foo#complex" (func 18))
-  (func (;10;) (type 4)
-    (call 7)
-    (call 9
-      (call 8
+  (import "starstream:std/builtin" "attach" (func (;2;) (type 2) (param i32 i32)))
+  (import "starstream:std/builtin" "push-effect-handler-frame" (func (;3;) (type 0) (param i32)))
+  (import "starstream:std/builtin" "add-effect-handler" (func (;4;) (type 3) (param i64 i64 i64 i64)))
+  (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;5;) (type 4)))
+  (import "starstream:effects/foo" "basic" (func (;6;) (type 4)))
+  (import "starstream:effects/foo" "complex" (func (;7;) (type 5) (param i32) (result i32)))
+  (import "starstream:events/foo" "log" (func (;8;) (type 0) (param i32)))
+  (export "main" (func 13))
+  (export "test5" (func 14))
+  (export "test6" (func 15))
+  (export "starstream:effect-handler/foo#basic" (func 16))
+  (export "starstream:effect-handler/foo#complex" (func 17))
+  (func (;9;) (type 4)
+    (call 6)
+    (call 8
+      (call 7
         (i32.const 5)))
   )
-  (func (;11;) (type 4)
-    (call 9
+  (func (;10;) (type 4)
+    (call 8
       (i32.const 1))
   )
-  (func (;12;) (type 6) (param i32 i32) (result i32)
+  (func (;11;) (type 6) (param i32 i32) (result i32)
     (local i64)
     (i32.wrap_i64
       (local.tee 2
@@ -1183,49 +1182,49 @@ TypedProgram {
         (then
           (unreachable))))
   )
-  (func (;13;) (type 5) (param i32) (result i32)
-    (call 12
+  (func (;12;) (type 5) (param i32) (result i32)
+    (call 11
       (local.get 0)
       (i32.const 13))
   )
-  (func (;14;) (type 4)
-    (call 4
+  (func (;13;) (type 4)
+    (call 3
       (i32.const 1))
-    (call 5
+    (call 4
       (i64.const -5687619086115638953)
       (i64.const -7157235707181146184)
       (i64.const -7221940861537781777)
       (i64.const 5815679046336033062))
-    (call 5
+    (call 4
       (i64.const 2281317074707429750)
       (i64.const -2666149586337069594)
       (i64.const 5594922704392439089)
       (i64.const 653147177414849733))
-    (call 10)
-    (call 6)
+    (call 9)
+    (call 5)
+  )
+  (func (;14;) (type 4)
+    (call 13)
   )
   (func (;15;) (type 4)
-    (call 14)
+    (call 6)
   )
-  (func (;16;) (type 4)
-    (call 7)
-  )
-  (func (;17;) (type 0) (param i32)
+  (func (;16;) (type 0) (param i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
-      (return_call 11))
+      (return_call 10))
     (unreachable)
   )
-  (func (;18;) (type 6) (param i32 i32) (result i32)
+  (func (;17;) (type 6) (param i32 i32) (result i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
-      (return_call 13
+      (return_call 12
         (local.get 1)))
     (unreachable)
   )
@@ -1394,5 +1393,5 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x499 - <unknown>!<wasm function 16>
+    0:    0x46b - <unknown>!<wasm function 15>
     1: effect not handled: foo::basic[]
