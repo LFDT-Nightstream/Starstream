@@ -14,8 +14,8 @@ module utils {
       | None => false
     }
 
-  pure def insert(self: Set[a], a: a): Set[a] =
-    self.union(Set(a))
+  pure def insert(self: Set[a], element: a): Set[a] =
+    self.union(Set(element))
 
   pure def is_empty_set(self: Set[a]): bool =
     self.size() == 0

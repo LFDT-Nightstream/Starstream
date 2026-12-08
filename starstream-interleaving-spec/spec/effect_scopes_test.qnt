@@ -40,6 +40,18 @@ module effect_scopes_test {
     .then(return({ value: UNIT_VALUE }))
     .then(execution_complete)
 
+  run test_duplicate_registration_and_search_past_inner_scope = root_e
+    .then(add_effect_handler("E"))
+    .then(push_effect_handler_frame(2))
+    .then(pop_effect_handler_frame)
+    .then(check(state.effect_head == Some(0) and state.effect_local_depth == 1 and state.effect_arena.length() == 2))
+    .then(push_effect_handler_frame(3))
+    .then(raise_effect("E", List(-FIELD_HALF, -1, 0, FIELD_HALF)))
+    .then(skip_effect_handler)
+    .then(check(state.effect_head == Some(0) and state.effect_local_depth == 2))
+    .then(enter_effect_handler(1, "E", List(-FIELD_HALF, -1, 0, FIELD_HALF)))
+    .then(check(state.effect_head == None and state.effect_local_depth == 0))
+
   run test_wrong_arguments_rejected = root_e
     .then(raise_effect("E", UNIT_VALUE))
     .then(enter_effect_handler(1, "E", List(1, 0, 0, 0)).fail())
