@@ -44,3 +44,4 @@ Looking for non-fatal diagnostics? See [Warning Codes](../warnings/README.md).
 | [E0061](./E0061.md) | `resume` outside a `utxo` |
 | [E0062](./E0062.md) | `if` without `else` cannot produce a value |
 | [E0063](./E0063.md) | Namespace already defined |
+| [E0065](./E0065.md) | Event carries a handle |

@@ -263,6 +263,11 @@ pub enum TypeErrorKind {
     ReservedAbiName {
         name: String,
     },
+    /// An `event` parameter holds a UTXO or token handle.
+    EventHandleParam {
+        event: String,
+        param: String,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -335,6 +340,7 @@ impl TypeErrorKind {
             TypeErrorKind::ResumeOutsideUtxo => error_code!(E0061),
             TypeErrorKind::IfWithoutElseValue => error_code!(E0062),
             TypeErrorKind::NamespaceAlreadyDefined { .. } => error_code!(E0063),
+            TypeErrorKind::EventHandleParam { .. } => error_code!(E0065),
         }
     }
 }
@@ -755,6 +761,12 @@ impl fmt::Display for TypeErrorKind {
             }
             TypeErrorKind::ReservedAbiName { name } => {
                 write!(f, "`{name}` is a built-in ABI and cannot be redeclared")
+            }
+            TypeErrorKind::EventHandleParam { event, param } => {
+                write!(
+                    f,
+                    "event `{event}` cannot carry a handle, but parameter `{param}` holds one"
+                )
             }
             TypeErrorKind::ImportWasm { path, .. } => {
                 write!(f, "error importing {path:?}")
