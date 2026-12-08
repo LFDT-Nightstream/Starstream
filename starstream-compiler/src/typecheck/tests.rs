@@ -2125,6 +2125,65 @@ fn token_attach_typed_holder_error() {
 }
 
 #[test]
+fn token_mint_takes_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: MyToken) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_mint_takes_nested_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: Option<MyToken>) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_hook_holder_by_value_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        abi Wallet {
+            fn deposit();
+        }
+
+        fn keep(u: Utxo) {}
+
+        token MyToken {
+            mint fn mint() {}
+
+            impl Token {
+                fn attach(to: Utxo) {
+                    if to is Wallet {
+                        to.deposit();
+                    }
+                    keep(to);
+                }
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
 fn token_unknown_method_error() {
     assert_typecheck_snapshot!(
         r#"

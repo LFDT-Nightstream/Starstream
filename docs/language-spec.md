@@ -480,14 +480,15 @@ displayed in IDE hover tooltips above the type information.
     the upcast is unconditional, `Foo::downcast(t)` returns
     `Result<Foo, Token>` (not implemented in the compiler yet), and both
     move the handle.
-  - A token's `mint fn` cannot take a handle of its own token type: a
-    contract with such a `mint fn` fails to load.
+  - A token's `mint fn` cannot take a handle of its own token type, also
+    nested in a struct, tuple or enum: such a `mint fn` is a type error
+    (E0066), and a contract with one fails to load.
   - The holder `u` of `t.attach(u)` and `t.detach(u)` must be a `Utxo`: a
     typed `Foo` is not upcast implicitly there, so bind it first with
-    `let u: Utxo = h;`. The holder is borrowed, also inside
-    the `impl Token` methods. There it can only be used as a method receiver
-    or `is` operand: a by-value use leaves the local unusable, and passing
-    it to another component traps.
+    `let u: Utxo = h;`. The holder is borrowed, also inside the
+    `impl Token` methods. There it can only be used as a method receiver,
+    an `is` operand or the holder of another `attach` or `detach`: any
+    other use is a type error (E0067).
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
     the token resource, `mint` constructors, `burn` functions, the `impl Token`
     methods (`attach`/`detach`, generated exactly like a `utxo`'s `impl <Abi>`,
@@ -512,7 +513,8 @@ and `token` handles are moved, never duplicated.
   operand of an `is` test are borrowed and remain usable.
 - Functions, including scripts, `main fn`s, `mint fn`s, methods and
   effects, may also take handles nested in a struct, tuple or enum
-  parameter. The proof system does not model owned handles yet.
+  parameter or result. The proof system does not model owned handles
+  yet.
 - The type checker does not track moves. Moving a handle out of a local
   variable leaves an invalid handle in the variable, and using the variable
   afterwards traps at run time. Moving a struct, tuple or enum value out of
