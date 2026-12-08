@@ -1,0 +1,13 @@
+---
+source: starstream-compiler/src/typecheck/tests.rs
+description: "Source:\n\nabi Wallet {\n    fn deposit();\n}\n\nfn keep(u: Utxo) {}\n\ntoken MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: Utxo) {\n            if to is Wallet {\n                to.deposit();\n            }\n            keep(to);\n        }\n        fn detach(source: Utxo) {}\n    }\n}\n"
+---
+E0067 (https://starstream.nightstream.dev/errors/E0067)
+
+  x the holder `to` is borrowed and can only be a method receiver, an `is` operand or the holder of `attach` or `detach`
+    ,-[test.star:15:18]
+ 14 |             }
+ 15 |             keep(to);
+    :                  ^^
+ 16 |         }
+    `----

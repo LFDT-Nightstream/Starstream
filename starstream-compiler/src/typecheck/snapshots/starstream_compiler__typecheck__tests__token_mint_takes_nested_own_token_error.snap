@@ -1,0 +1,13 @@
+---
+source: starstream-compiler/src/typecheck/tests.rs
+description: "Source:\n\ntoken MyToken {\n    mint fn merge(a: Option<MyToken>) {}\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n"
+---
+E0066 (https://starstream.nightstream.dev/errors/E0066)
+
+  x a `mint fn` of token `MyToken` cannot take a `MyToken`, but parameter `a` does
+   ,-[test.star:2:22]
+ 1 | token MyToken {
+ 2 |     mint fn merge(a: Option<MyToken>) {}
+   :                      ^^^^^^
+ 3 | 
+   `----

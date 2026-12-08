@@ -1,5 +1,7 @@
 #![allow(clippy::result_large_err)]
 
+use core::mem;
+
 use std::{
     cell::RefCell,
     collections::{BTreeSet, HashMap, HashSet},
@@ -418,24 +420,45 @@ impl std::fmt::Display for PendingIntLiteral {
     }
 }
 
-/// Whether a value of this type is or holds a UTXO or token handle.
-fn has_handle(ty: &Type) -> bool {
+/// Whether a value of this type is or holds a value of a type that `f` matches.
+fn holds(ty: &Type, f: &dyn Fn(&Type) -> bool) -> bool {
+    if f(ty) {
+        return true;
+    }
     match ty {
-        Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) => true,
-        Type::Tuple(types) => types.iter().any(has_handle),
-        Type::Record(record) => record.fields.iter().any(|field| has_handle(&field.ty)),
+        Type::Tuple(types) => types.iter().any(|ty| holds(ty, f)),
+        Type::Record(record) => record.fields.iter().any(|field| holds(&field.ty, f)),
         Type::Enum(enum_) => {
-            enum_.type_args.iter().any(has_handle)
+            enum_.type_args.iter().any(|ty| holds(ty, f))
                 || enum_.variants.iter().any(|variant| match &variant.kind {
                     EnumVariantKind::Unit => false,
-                    EnumVariantKind::Tuple(types) => types.iter().any(has_handle),
+                    EnumVariantKind::Tuple(types) => types.iter().any(|ty| holds(ty, f)),
                     EnumVariantKind::Struct(fields) => {
-                        fields.iter().any(|field| has_handle(&field.ty))
+                        fields.iter().any(|field| holds(&field.ty, f))
                     }
                 })
         }
-        Type::Var(..) | Type::Int(..) | Type::Bool | Type::Unit | Type::Function(_) => false,
+        Type::UtxoAny
+        | Type::Utxo(..)
+        | Type::TokenAny
+        | Type::Token(..)
+        | Type::Abi(..)
+        | Type::Var(..)
+        | Type::Int(..)
+        | Type::Bool
+        | Type::Unit
+        | Type::Function(_) => false,
     }
+}
+
+/// Whether a value of this type is or holds a UTXO or token handle.
+fn has_handle(ty: &Type) -> bool {
+    holds(ty, &|ty| {
+        matches!(
+            ty,
+            Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..)
+        )
+    })
 }
 
 /// Internal stateful helper that owns the substitution map and generates fresh
@@ -468,6 +491,13 @@ struct Inferencer {
 
     /// Stack of linearity trackers for `if x is Abi` blocks (supports nesting).
     abi_call_trackers: Vec<AbiCallTracker>,
+
+    /// Declaration spans of the borrowed holder of the `impl Token` hook being
+    /// inferred, including its narrowed bindings.
+    borrowed_holders: Vec<Span>,
+    /// Whether the expression about to be inferred is borrowed: a method
+    /// receiver or the holder of `attach` or `detach`.
+    borrowed_operand: bool,
 }
 
 /// Tracks linearity of method calls on a narrowed ABI variable.
@@ -505,6 +535,8 @@ impl Inferencer {
             typed_definitions: Default::default(),
             warnings: Default::default(),
             abi_call_trackers: Default::default(),
+            borrowed_holders: Default::default(),
+            borrowed_operand: false,
         }
     }
 
@@ -1529,6 +1561,8 @@ impl Inferencer {
             }
         }
 
+        let token_ty = env.root.types[def.name.as_str()].ty.clone();
+
         env.push_scope();
 
         let body_result = (|| -> Result<(Vec<TypedTokenPart>, Vec<InferenceTree>), TypeError> {
@@ -1555,6 +1589,21 @@ impl Inferencer {
                             ));
                         }
                         let (func, trace) = self.infer_function(env, function, false)?;
+                        if function.export == Some(FunctionExport::TokenMint)
+                            && let Some(param) = func
+                                .ty
+                                .params
+                                .iter()
+                                .find(|param| holds(&param.ty, &|ty| *ty == token_ty))
+                        {
+                            return Err(TypeError::new(
+                                TypeErrorKind::MintTakesOwnToken {
+                                    token: def.name.to_string(),
+                                    param: param.name.to_string(),
+                                },
+                                param.ty_span,
+                            ));
+                        }
                         traces.push(trace);
                         TypedTokenPart::Function(func.into())
                     }
@@ -1564,7 +1613,15 @@ impl Inferencer {
                         let parts = parts
                             .iter()
                             .map(|function| {
-                                let (func, trace) = self.infer_function(env, function, false)?;
+                                if abi.as_str() == "Token"
+                                    && let Some(holder) = function.params.first()
+                                {
+                                    self.borrowed_holders =
+                                        vec![holder.name.span_or(function.name.span())];
+                                }
+                                let result = self.infer_function(env, function, false);
+                                self.borrowed_holders.clear();
+                                let (func, trace) = result?;
                                 traces.push(trace);
                                 Ok(func)
                             })
@@ -1612,6 +1669,14 @@ impl Inferencer {
         var: &TokenGlobal,
     ) -> Result<TypedTokenGlobal, TypeError> {
         let ty = self.type_from_annotation(env, &var.ty)?;
+        if has_handle(&ty) {
+            return Err(TypeError::new(
+                TypeErrorKind::StorageHoldsHandle {
+                    name: var.name.to_string(),
+                },
+                var.ty.name_span(),
+            ));
+        }
         env.insert(
             var.name.name.clone(),
             Binding {
@@ -1740,6 +1805,14 @@ impl Inferencer {
         var: &UtxoGlobal,
     ) -> Result<TypedUtxoGlobal, TypeError> {
         let ty = self.type_from_annotation(env, &var.ty)?;
+        if has_handle(&ty) {
+            return Err(TypeError::new(
+                TypeErrorKind::StorageHoldsHandle {
+                    name: var.name.to_string(),
+                },
+                var.ty.name_span(),
+            ));
+        }
         env.insert(
             var.name.name.clone(),
             Binding {
@@ -2900,6 +2973,7 @@ impl Inferencer {
         expr: &Spanned<Expr>,
         ctx: &mut FunctionCtx,
     ) -> Result<(Spanned<TypedExpr>, InferenceTree), TypeError> {
+        let borrowed = mem::take(&mut self.borrowed_operand);
         let env_context = self.maybe_string(|| self.format_env(env));
         let subject_repr = self.maybe_string(|| self.format_expr_src(expr));
         match &expr.node {
@@ -2941,6 +3015,18 @@ impl Inferencer {
             }
             Expr::ScopedName(name) => {
                 let (ty, constant) = self.lookup_name(env, name)?;
+                if !borrowed
+                    && let [solo] = &name[..]
+                    && let Some(binding) = env.get(solo.as_str())
+                    && self.borrowed_holders.contains(&binding.decl_span)
+                {
+                    return Err(TypeError::new(
+                        TypeErrorKind::BorrowedHolderByValue {
+                            name: solo.to_string(),
+                        },
+                        expr.span,
+                    ));
+                }
                 let result_repr = self.maybe_string(|| self.format_type(&ty));
                 let typed = Spanned::new(
                     TypedExpr::new(
@@ -3223,6 +3309,7 @@ impl Inferencer {
                 Ok((typed, tree))
             }
             Expr::Grouping(inner) => {
+                self.borrowed_operand = borrowed;
                 let (typed_inner, inner_trace) = self.infer_expr(env, inner, ctx)?;
                 let typed = Spanned::new(
                     TypedExpr::new(
@@ -3351,6 +3438,7 @@ impl Inferencer {
                 Ok((typed, tree))
             }
             Expr::FieldAccess { target, field } => {
+                self.borrowed_operand = true;
                 let (typed_target, target_trace) = self.infer_expr(env, target, ctx)?;
                 let target_ty = self.apply_for_display(&typed_target.node.ty);
                 let field_ty = match &target_ty {
@@ -3523,6 +3611,9 @@ impl Inferencer {
 
                             // Push a scope with the narrowed type and set up
                             // linearity tracking before inferring the block.
+                            if self.borrowed_holders.contains(&binding.decl_span) {
+                                self.borrowed_holders.push(name.span());
+                            }
                             env.push_scope();
                             env.insert(
                                 var_name_str.clone(),
@@ -3744,6 +3835,7 @@ impl Inferencer {
                 ))
             }
             Expr::Disclose { expr: inner_expr } => {
+                self.borrowed_operand = borrowed;
                 let (typed_inner, inner_trace) = self.infer_expr(env, inner_expr, ctx)?;
                 let result_ty = &typed_inner.node.ty;
 
@@ -3893,6 +3985,7 @@ impl Inferencer {
         );
 
         for (index, (arg, param)) in args.iter().zip(func.params.iter()).enumerate() {
+            self.borrowed_operand = token_holder;
             let (typed_arg, arg_trace) = self.infer_expr(env, arg, ctx)?;
             let typed_arg = if token_holder {
                 typed_arg
