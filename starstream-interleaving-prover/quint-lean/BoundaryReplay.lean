@@ -50,10 +50,10 @@ private def headBefore := column "COL_EFFECT_HEAD_BEFORE"
 private def headAfter := column "COL_EFFECT_HEAD_AFTER"
 
 -- Only a handler-frame push writes the parent memory.
-private theorem rowKeepsParent {op w} (sel : ExecutionRows.Selected op w) :
+private theorem rowKeepsParent {op w} (sel : ExecutionRows.Selected op w) (other : op ≠ .pushEffectHandlerFrame) :
     ∀ e ∈ circuit.events w, ReplayFrame.Keeps effectScopeParentId e := by
   have inactive : circuit.env w pushSelector = 0 := by
-    have other : pushSelector ≠ op.selector := by cases op <;> decide
+    have other : pushSelector ≠ op.selector := by cases op <;> first | contradiction | decide
     simpa [other] using sel pushSelector (by decide)
   apply ReplayFrame.rowKeeps _ w [pushSelector] _ (by decide)
   intro c hc
@@ -61,14 +61,18 @@ private theorem rowKeepsParent {op w} (sel : ExecutionRows.Selected op w) :
   change ((circuit.env w pushSelector).val : Int) = 0
   rw [inactive]; rfl
 
-theorem parentPreserved {op w m f} (sel : ExecutionRows.Selected op w)
-    (replay : Replay m (circuit.events w) f) : f effectScopeParentId = m effectScopeParentId :=
-  (ReplayFrame.unwritten replay (rowKeepsParent sel)).1
+theorem parentUnwritten {op w m f} (sel : ExecutionRows.Selected op w)
+    (other : op ≠ .pushEffectHandlerFrame) (replay : Replay m (circuit.events w) f) : f effectScopeParentId = m effectScopeParentId :=
+  (ReplayFrame.unwritten replay (rowKeepsParent sel other)).1
 
-theorem popReadsParent {w m f} (sel : ExecutionRows.Selected .popEffectHandlerFrame w)
+theorem parentPreserved {op w m f} (sel : ExecutionRows.GuestSelected op w) (other : op ≠ .pushEffectHandlerFrame)
+    (replay : Replay m (circuit.events w) f) : f effectScopeParentId = m effectScopeParentId :=
+  parentUnwritten sel (by cases op <;> first | contradiction | decide) replay
+
+theorem popReadsParent {w m f} (sel : ExecutionRows.GuestSelected .popEffectHandlerFrame w)
     (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
     m effectScopeParentId [word w (column "COL_EFFECT_HEAD_BEFORE")] = some (word w (column "COL_EFFECT_HEAD_AFTER")) := by
-  apply (ReplayFrame.unwritten replay (rowKeepsParent sel)).2
+  apply (ReplayFrame.unwritten replay (rowKeepsParent sel (by decide))).2
   let port : PortSpec := ⟨[headBefore], headAfter, .read, .when parentRead⟩
   let parent : MemorySpec := ⟨effectScopeParentId, .ram,
     [⟨[column "COL_EFFECT_ARENA_LEN_AFTER"], headBefore, .write none, .when pushSelector⟩, port]⟩

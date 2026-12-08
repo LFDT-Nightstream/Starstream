@@ -64,4 +64,49 @@ theorem unwritten {id : Nat} {m f : MemoryState} {es : List Event} (replay : Rep
     · subst e; cases step; assumption
     · rw [← one]; exact reads _ _ mem
 
+/-- Project replay to a single cell. Scanning writes from left to right also
+handles several writes to the same cell in a single row. -/
+def cellAfter (id : Nat) (address : Address) (v : Option Int) (e : Event) : Option Int :=
+  match e with
+  | .read .. => v
+  | .write m a x _ => if id = m ∧ address = a then some x else v
+
+theorem replayCell {m f es} (replay : Replay m es f) (id : Nat) (a : Address) :
+    f id a = es.foldl (cellAfter id a) (m id a) := by
+  induction replay with
+  | nil => rfl
+  | @cons m mid f e es step tail ih =>
+    rw [List.foldl_cons, ih]
+    congr 1
+    cases step with
+    | read => rfl
+    | write =>
+      simp only [update, cellAfter]
+      split <;> split <;> simp_all
+
+/-- The list of writes to one cell can be computed from that memory's own
+ports. This eliminates unrelated memories before unfolding the circuit. -/
+theorem foldCatalog (cat : List MemorySpec) (w : Witness) (id : Nat) (a : Address) (v : Option Int) :
+    (eventsForRow cat w).foldl (cellAfter id a) v =
+    (eventsForRow (cat.filter (fun m => m.memoryId == id)) w).foldl (cellAfter id a) v := by
+  induction cat generalizing v with
+  | nil => rfl
+  | cons m ms ih =>
+    by_cases same : m.memoryId = id
+    · simp [eventsForRow, same, List.foldl_append] at ih ⊢
+      apply ih
+    · have quiet (ports : List PortSpec) (v : Option Int) :
+          ((ports.flatMap fun p => match portEvent m.memoryId w p with | some e => [e] | none => []).foldl (cellAfter id a) v) = v := by
+        induction ports generalizing v with
+        | nil => rfl
+        | cons p ps tail =>
+          simp only [List.flatMap_cons, List.foldl_append, tail]
+          cases hk : p.portKind <;> by_cases act : active w p.activation <;>
+            simp [portEvent, hk, act, cellAfter, Ne.symm same]
+      simp only [List.filter_cons, beq_iff_eq, same, ↓reduceIte]
+      change ((_ ++ eventsForRow ms w).foldl _ v) = _
+      rw [List.foldl_append]
+      change (eventsForRow ms w).foldl _ ((m.ports.flatMap fun p => match portEvent m.memoryId w p with | some e => [e] | none => []).foldl _ v) = _
+      rw [quiet, ih]
+
 end ReplayFrame

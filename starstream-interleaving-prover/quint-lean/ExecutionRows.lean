@@ -9,12 +9,30 @@ namespace ExecutionRows
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
-inductive Opcode | assertSignedBy | popEffectHandlerFrame
+inductive Opcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+  | raiseEffect | skipEffectHandler | enterEffectHandler
 deriving DecidableEq
 
 def Opcode.selector : Opcode → Nat
   | .assertSignedBy => SignerROM.assertSignedBySelector
   | .popEffectHandlerFrame => PopEffectHandlerFrame.popEffectHandlerFrameSelector
+  | .pushEffectHandlerFrame => column "COL_SEL_PUSH_EFFECT_HANDLER_FRAME"
+  | .addEffectHandler => column "COL_SEL_ADD_EFFECT_HANDLER"
+  | .raiseEffect => column "COL_SEL_RAISE_EFFECT"
+  | .skipEffectHandler => column "COL_SEL_SKIP_EFFECT_HANDLER"
+  | .enterEffectHandler => column "COL_SEL_ENTER_EFFECT_HANDLER"
+
+-- These operations share a live guest phase and preserve the current coroutine and call stack.
+inductive GuestOpcode | assertSignedBy | popEffectHandlerFrame | pushEffectHandlerFrame | addEffectHandler
+deriving DecidableEq
+
+def GuestOpcode.rowOpcode : GuestOpcode → Opcode
+  | .assertSignedBy => .assertSignedBy
+  | .popEffectHandlerFrame => .popEffectHandlerFrame
+  | .pushEffectHandlerFrame => .pushEffectHandlerFrame
+  | .addEffectHandler => .addEffectHandler
+
+def GuestOpcode.selector (op : GuestOpcode) := op.rowOpcode.selector
 
 private def oneHotRows := rows0.filter (·.label == "opcode selectors are one-hot")
 
@@ -148,36 +166,46 @@ local macro "exported" sel:term:max sat:term:max n:num chunk:term:max : term =>
 
 private def plusOne (c : Nat) := (⟨1, [(c,-1)]⟩ : LinearCombination)
 
-theorem phasePreserved {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+abbrev GuestSelected (op : GuestOpcode) := Selected op.rowOpcode
+
+theorem phasePreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_PHASE_AFTER") = word w (column "COL_CURR_PHASE_BEFORE") := by
   apply preserved
   cases op <;> exact exported sel sat 5 rows5
 
-theorem stackPreserved {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem stackPreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
     word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") := by
   apply preserved
   cases op <;> exact exported sel sat 2 rows2
 
-theorem signerHead {w} (sel : Selected .assertSignedBy w) (sat : circuit.Sat w) :
+theorem signerHead {w} (sel : GuestSelected .assertSignedBy w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
   apply preserved
   exact exported sel sat 5 rows5
 
-theorem signerDepth {w} (sel : Selected .assertSignedBy w) (sat : circuit.Sat w) :
+theorem signerDepth {w} (sel : GuestSelected .assertSignedBy w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   apply preserved
   exact exported sel sat 5 rows5
 
-theorem currPreserved {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem addDepth {w} (sel : GuestSelected .addEffectHandler w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  apply preserved
+  exact exported sel sat 5 rows5
+
+theorem rowCurrPreserved {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .enterEffectHandler) (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_CURR_AFTER") = word w (column "COL_CURR_BEFORE") := by
   have h : (⟨k 0, delta (column "COL_CALL_TARGET") (column "COL_CURR_BEFORE"), delta (column "COL_CURR_AFTER") (column "COL_CURR_BEFORE")⟩ : Row).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 1 rows1
+    cases op <;> (try solve | simp at ok) <;> exact exported sel sat 1 rows1
   have eq : circuit.env w (column "COL_CURR_AFTER") = circuit.env w (column "COL_CURR_BEFORE") := by
     apply sub_eq_zero.mp
     simpa [Row.Holds, k, delta, lc, LinearCombination.eval, sub_eq_add_neg] using h.symm
   exact congrArg (fun x : F => (x.val : Int)) eq
 
-theorem running {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+theorem currPreserved {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
+    word w (column "COL_CURR_AFTER") = word w (column "COL_CURR_BEFORE") := rowCurrPreserved (by cases op <;> decide) sel sat
+
+theorem rowRunning {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := by
   have before : (⟨k 1, ⟨-1, [((column "COL_TX_PHASE_BEFORE"),1)]⟩, k 0⟩ : Row).Holds (circuit.env w) := by
     cases op <;> exact exported sel sat 0 rows0
@@ -202,16 +230,22 @@ private theorem nonzero {w : circuit.Assignment} {a inv : Nat}
   unfold word
   omega
 
-theorem stackPositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_CALL_SP_BEFORE") := by
+theorem rowStackPositive {op w} (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_CALL_SP_BEFORE") := by
   apply nonzero (inv := column "COL_CALL_SP_BEFORE_INVERSE")
   cases op <;> exact exported sel sat 0 rows0
 
-theorem popDepthPositive {w} (sel : Selected .popEffectHandlerFrame w) (sat : circuit.Sat w) :
+theorem running {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
+    word w (column "COL_TX_PHASE_BEFORE") = 1 ∧ word w (column "COL_TX_PHASE_AFTER") = 1 := rowRunning sel sat
+
+theorem stackPositive {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) :
+    0 < word w (column "COL_CALL_SP_BEFORE") := rowStackPositive sel sat
+
+theorem popDepthPositive {w} (sel : GuestSelected .popEffectHandlerFrame w) (sat : circuit.Sat w) :
     0 < word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   apply nonzero (inv := column "COL_EFFECT_DEPTH_INVERSE")
   exact exported sel sat 5 rows5
 
-theorem parentPort {w} (sel : Selected .popEffectHandlerFrame w) (sat : circuit.Sat w) :
+theorem parentPort {w} (sel : GuestSelected .popEffectHandlerFrame w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_EFFECT_SCOPE_READ") = 1 := by
   have h : (⟨plusOne (column "COL_EFFECT_SCOPE_READ"), k 1, k 0⟩ : Row).Holds (circuit.env w) :=
     exported sel sat 5 rows5
@@ -224,13 +258,13 @@ private def phaseBefore := column "COL_CURR_PHASE_BEFORE"
 private def phaseBit (i : Nat) := (termsFor rows85 "COL_CURR_PHASE_BEFORE" phaseBefore)[i]!.1
 private def middleBits := column "COL_PHASE_BEFORE_BITS_1_AND_2"
 
-theorem guestPhase {op w} (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
+theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
   have product : (⟨varLC (phaseBit 1), varLC (phaseBit 2), varLC middleBits⟩ : Row).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 5 rows5
+    cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have gate : (⟨k 1, lc [(phaseBit 3,1),(middleBits,1)], k 0⟩ : Row).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 5 rows5
+    cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore⟩ : Row).Holds (circuit.env w) := by
-    cases op <;> exact exported sel sat 85 rows85
+    cases op <;> (try solve | simp at ok) <;> exact exported sel sat 85 rows85
   simp [Row.Holds, varLC, lc, k, LinearCombination.eval] at product gate packed
   rw [← product] at gate
   unfold word
@@ -244,5 +278,316 @@ theorem guestPhase {op w} (sel : Selected op w) (sat : circuit.Sat w) : word w (
     rcases bit 3 (by decide) with h₃ | h₃ <;>
     rw [h₀,h₁,h₂,h₃] <;> rw [h₁,h₂,h₃] at gate <;>
     revert gate <;> decide
+
+theorem guestPhase {op w} (sel : GuestSelected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := rowGuestPhase (by cases op <;> decide) sel sat
+
+
+/-- The exported linear equation fixes a column after selector specialization. -/
+private theorem fixedValue {w : circuit.Assignment} (c : Nat) (v : F)
+    (h : (⟨k 1, ⟨-v, [(c, 1)]⟩, k 0⟩ : Row).Holds (circuit.env w)) :
+    circuit.env w c = v := by
+  apply sub_eq_zero.mp
+  simpa [Row.Holds, k, LinearCombination.eval, sub_eq_add_neg, add_comm] using h
+
+private theorem flagValue {w : circuit.Assignment} (c : Nat) (v : F)
+    (h : (⟨⟨v, [(c, -1)]⟩, k 1, k 0⟩ : Row).Holds (circuit.env w)) :
+    circuit.env w c = v := by
+  apply Eq.symm
+  apply sub_eq_zero.mp
+  simpa [Row.Holds, k, LinearCombination.eval, sub_eq_add_neg] using h
+
+theorem pushHead {w} (sel : Selected .pushEffectHandlerFrame w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_ARENA_LEN_AFTER") := by
+  apply preserved
+  exact exported sel sat 5 rows5
+
+theorem addScope {w} (sel : Selected .addEffectHandler w) (sat : circuit.Sat w) :
+    0 < word w (column "COL_EFFECT_DEPTH_BEFORE") ∧
+    circuit.env w (column "COL_EFFECT_REGISTERED") = 1 ∧
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") := by
+  refine ⟨nonzero (inv := column "COL_EFFECT_DEPTH_INVERSE") ?_, flagValue _ _ ?_, preserved _ _ ?_⟩
+  all_goals exact exported sel sat 5 rows5
+
+theorem raiseFrame {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CALL_STACK_PUSH") = 1 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 14 ∧
+    word w (column "COL_CALL_TARGET") = word w (column "COL_CURR_BEFORE") := by
+  refine ⟨flagValue _ _ ?_, fixedValue _ _ ?_, preserved _ _ ?_⟩
+  · exact exported sel sat 2 rows2
+  · exact exported sel sat 3 rows3
+  · exact exported sel sat 3 rows3
+
+theorem skipScope {w} (sel : Selected .skipEffectHandler w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_EFFECT_REGISTERED") = 0 ∧
+    circuit.env w (column "COL_EFFECT_SCOPE_READ") = 1 ∧
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 14 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 14 := by
+  refine ⟨flagValue _ _ ?_, flagValue _ _ ?_, fixedValue _ _ ?_, fixedValue _ _ ?_⟩
+  · exact exported sel sat 5 rows5
+  · exact exported sel sat 5 rows5
+  all_goals exact exported sel sat 3 rows3
+
+theorem enterScope {w} (sel : Selected .enterEffectHandler w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_EFFECT_REGISTERED") = 1 ∧
+    circuit.env w (column "COL_EFFECT_SCOPE_READ") = 1 ∧
+    circuit.env w (column "COL_CURR_PHASE_BEFORE") = 14 ∧
+    circuit.env w (column "COL_CURR_PHASE_AFTER") = 4 ∧
+    circuit.env w (column "COL_EFFECT_DEPTH_AFTER") = 0 := by
+  refine ⟨flagValue _ _ ?_, flagValue _ _ ?_, fixedValue _ _ ?_, fixedValue _ _ ?_, ?_⟩
+  · exact exported sel sat 5 rows5
+  · exact exported sel sat 5 rows5
+  · exact exported sel sat 3 rows3
+  · exact exported sel sat 3 rows3
+  · have h : (⟨k 1, varLC (column "COL_EFFECT_DEPTH_AFTER"), k 0⟩ : Row).Holds (circuit.env w) :=
+      exported sel sat 5 rows5
+    simpa [Row.Holds, varLC, lc, k, LinearCombination.eval] using h
+
+theorem arenaBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_ARENA_LEN_BEFORE")).val < 2^32 := by
+  let c := column "COL_EFFECT_ARENA_LEN_BEFORE"
+  let ts := termsFor rows91 "COL_EFFECT_ARENA_LEN_BEFORE" c
+  apply bounded w sat c 32 ts (fromChunk _ rfl 91 (chunk := rows91) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows90.map TaggedRow.row ∨ bitRow t.1 ∈ rows91.map TaggedRow.row := by decide
+    intro t ht
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 90 rfl h
+    · exact fromChunk _ rfl 91 rfl h
+  · decide
+
+theorem depthBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_DEPTH_BEFORE")).val < 2^32 := by
+  let c := column "COL_EFFECT_DEPTH_BEFORE"
+  let ts := termsFor rows90 "COL_EFFECT_DEPTH_BEFORE" c
+  apply bounded w sat c 32 ts (fromChunk _ rfl 90 (chunk := rows90) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows89.map TaggedRow.row ∨ bitRow t.1 ∈ rows90.map TaggedRow.row := by decide
+    intro t ht
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 89 rfl h
+    · exact fromChunk _ rfl 90 rfl h
+  · decide
+
+theorem stackBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_CALL_SP_BEFORE")).val < 2^32 := by
+  let c := column "COL_CALL_SP_BEFORE"
+  let ts := termsFor rows86 "COL_CALL_SP_BEFORE" c
+  apply bounded w sat c 32 ts (fromChunk _ rfl 86 (chunk := rows86) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows85.map TaggedRow.row ∨ bitRow t.1 ∈ rows86.map TaggedRow.row := by decide
+    intro t ht
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 85 rfl h
+    · exact fromChunk _ rfl 86 rfl h
+  · decide
+
+theorem frameBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_FRAME_ID")).val < 2^32 := by
+  let c := column "COL_EFFECT_FRAME_ID"
+  let ts := termsFor rows53 "COL_EFFECT_FRAME_ID" c
+  apply bounded w sat c 32 ts (fromChunk _ rfl 53 (chunk := rows53) rfl (by decide))
+  · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows53.map TaggedRow.row := by decide
+    intro t ht
+    exact fromChunk _ rfl 53 rfl (bits t ht)
+  · decide
+
+private theorem incWord {w : circuit.Assignment} {a b : Nat}
+    (bound : (circuit.env w b).val < 2^32) (eqn : circuit.env w a = circuit.env w b + 1) :
+    word w a = word w b + 1 := by
+  unfold word
+  rw [eqn]
+  simp only [Fin.val_add]
+  change (((_ + 1) % fieldModulus : Nat) : Int) = _
+  unfold fieldModulus
+  omega
+
+private theorem incEq {w : circuit.Assignment} {a b : Nat}
+    (h : (⟨k 1, ⟨-1, [(a,1),(b,-1)]⟩, k 0⟩ : Row).Holds (circuit.env w)) :
+    circuit.env w a = circuit.env w b + 1 := by
+  apply sub_eq_zero.mp
+  simpa [Row.Holds, k, LinearCombination.eval, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+
+theorem pushDepth {w} (sel : Selected .pushEffectHandlerFrame w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") + 1 := by
+  apply incWord (depthBound sat) (incEq ?_)
+  exact exported sel sat 5 rows5
+
+theorem pushArena {w} (sel : Selected .pushEffectHandlerFrame w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_ARENA_LEN_AFTER") = word w (column "COL_EFFECT_ARENA_LEN_BEFORE") + 1 := by
+  apply incWord (arenaBound sat)
+  apply incEq
+  let d := (⟨-1, [(column "COL_EFFECT_ARENA_LEN_AFTER",1),(column "COL_EFFECT_ARENA_LEN_BEFORE",-1)]⟩ : LinearCombination)
+  have h : (⟨d, k 1, k 0⟩ : Row).Holds (circuit.env w) := exported sel sat 5 rows5
+  simpa only [Row.Holds, mul_comm] using h
+
+theorem raiseStack {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
+    word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") + 1 := by
+  apply incWord (stackBound sat) (incEq ?_)
+  exact exported sel sat 2 rows2
+
+-- Integer evaluation agrees with field evaluation for these short binary decompositions.
+private theorem bitSum (env : Nat → F) (ts : List (Nat × F))
+    (bits : ∀ t ∈ ts, env t.1 = 0 ∨ env t.1 = 1)
+    (small : (ts.map (fun t => t.2.val)).sum < fieldModulus) :
+    ((ts.map (fun t => t.2 * env t.1)).sum : F).val = (ts.map (fun t => t.2.val * (env t.1).val)).sum := by
+  induction ts with
+  | nil => rfl
+  | cons t ts ih =>
+    simp only [List.map_cons, List.sum_cons] at small ⊢
+    have bt := fun x (hx : x ∈ ts) => bits x (List.mem_cons_of_mem _ hx)
+    have tail := sum_bound env ts bt
+    have ih' := ih bt (by omega)
+    rcases bits t List.mem_cons_self with h | h <;> rw [h] <;>
+      simp only [mul_zero, zero_add, Fin.val_zero, mul_one, show (1 : F).val = 1 by rfl]
+    · exact ih'
+    · rw [Fin.val_add, Nat.mod_eq_of_lt (by omega), ih']
+
+private def owner := column "COL_EVENT_OWNER"
+private def ownerTerms := termsFor rows50 "COL_EVENT_OWNER" owner
+private def ownerBit (n : Nat) := ownerTerms[n]!.1
+
+/-- Bit 1 of the event owner distinguishes token invocations. -/
+theorem ownerNotToken {w} (sat : circuit.Sat w) (hi : circuit.env w (ownerBit 1) = 0) :
+    ∀ i : Int, word w owner ≠ 4*i+2 := by
+  have bits : ∀ t ∈ ownerTerms, bitRow t.1 ∈ rows49.map TaggedRow.row ∨ bitRow t.1 ∈ rows50.map TaggedRow.row := by decide
+  have bt (t) (ht : t ∈ ownerTerms) := bit_of_row w sat t.1 (by
+    rcases bits t ht with h | h
+    · exact fromChunk _ rfl 49 rfl h
+    · exact fromChunk _ rfl 50 rfl h)
+  have mem : (⟨lc ownerTerms, varLC one, varLC owner⟩ : Row) ∈ rows50.map TaggedRow.row := by decide
+  have eqn := sat.2 _ (fromChunk _ rfl 50 rfl mem)
+  have hone : circuit.env w one = 1 := sat.1
+  simp [Row.Holds, lc, varLC, LinearCombination.eval, hone] at eqn
+  have bv := bitSum (circuit.env w) ownerTerms bt (by decide)
+  rw [eqn] at bv
+  let rest := ownerTerms.drop 2
+  have parts : ownerTerms = (ownerBit 0,1) :: (ownerBit 1,2) :: rest := by decide
+  have lo := bt (ownerBit 0,1) (parts ▸ List.mem_cons_self)
+  have divs : ∀ t ∈ rest, 4 ∣ t.2.val := by decide
+  have dvd : 4 ∣ (rest.map fun t => t.2.val * (circuit.env w t.1).val).sum := by
+    apply List.dvd_sum
+    intro n hn
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.mp hn
+    exact dvd_mul_of_dvd_left (divs t ht) _
+  rw [parts] at bv
+  simp only [List.map_cons, List.sum_cons, hi, Fin.val_zero, Nat.mul_zero, Nat.zero_add] at bv
+  change circuit.env w (ownerBit 0) = 0 ∨ circuit.env w (ownerBit 0) = 1 at lo
+  unfold word
+  rcases lo with h | h <;> rw [h] at bv <;>
+    simp only [show (1 : F).val = 1 by rfl, Fin.val_zero, Nat.one_mul, Nat.zero_add] at bv <;> omega
+
+theorem eventOwnerNotToken {op w} (which : op = .pushEffectHandlerFrame ∨ op = .raiseEffect) (sel : Selected op w) (sat : circuit.Sat w) :
+    ∀ i : Int, word w (column "COL_CURR_BEFORE") ≠ 4*i+2 := by
+  have ownerEq : word w owner = word w (column "COL_CURR_BEFORE") :=
+    preserved _ _ (by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1)
+  rw [← ownerEq]
+  apply ownerNotToken sat
+  let e := circuit.env w
+  have active : e (column "COL_EVENT_ACTIVE") = 1 := flagValue _ _ (by rcases which with rfl | rfl <;> exact exported sel sat 0 rows0)
+  have loads : (⟨lc [(column "COL_TOKEN_LOAD",-1),(column "COL_UTXO_LOAD",-1)], k 1, k 0⟩ : Row).Holds e :=
+    by rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+  have boolLoad (c : Nat) (h : bitRow c ∈ rows49.map TaggedRow.row) := bit_of_row w sat c (fromChunk _ rfl 49 rfl h)
+  have tl := boolLoad (column "COL_TOKEN_LOAD") (by decide)
+  have ul := boolLoad (column "COL_UTXO_LOAD") (by decide)
+  change e _ = 0 ∨ e _ = 1 at tl ul
+  have off : e (column "COL_TOKEN_LOAD") = 0 := by
+    rcases tl with t | t
+    · exact t
+    · exfalso
+      rcases ul with u | u <;> simp [Row.Holds, lc, k, LinearCombination.eval, t, u] at loads <;> revert loads <;> decide
+  have forbid : (⟨varLC (column "COL_TOKEN_EVENT"), ⟨1, [(column "COL_TOKEN_LOAD",-1)]⟩, k 0⟩ : Row).Holds e :=
+    by rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
+  have tag : (⟨varLC (column "COL_EVENT_ACTIVE"), varLC (ownerBit 1), varLC (column "COL_TOKEN_EVENT")⟩ : Row).Holds e :=
+    by rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
+  simp [Row.Holds, varLC, lc, k, LinearCombination.eval, off] at forbid
+  simpa [Row.Holds, varLC, lc, LinearCombination.eval, active, forbid] using tag
+
+theorem arenaStable {op w} (other : op ≠ .pushEffectHandlerFrame) (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_ARENA_LEN_AFTER") = word w (column "COL_EFFECT_ARENA_LEN_BEFORE") := by
+  apply preserved
+  have h : (⟨delta (column "COL_EFFECT_ARENA_LEN_AFTER") (column "COL_EFFECT_ARENA_LEN_BEFORE"), k 1, k 0⟩ : Row).Holds (circuit.env w) := by
+    cases op <;> (try contradiction) <;> exact exported sel sat 5 rows5
+  simpa only [Row.Holds, mul_comm] using h
+
+theorem raisePhase {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
+    word w phaseBefore = 0 ∨ word w phaseBefore = 1 ∨ word w phaseBefore = 4 ∨ word w phaseBefore = 5 := by
+  have gate : (⟨k 1, lc [(phaseBit 1,1),(phaseBit 3,1)], k 0⟩ : Row).Holds (circuit.env w) :=
+    exported sel sat 3 rows3
+  have packed : (⟨lc [(phaseBit 0,1),(phaseBit 1,2),(phaseBit 2,4),(phaseBit 3,8)], k 1, varLC phaseBefore⟩ : Row).Holds (circuit.env w) :=
+    exported sel sat 85 rows85
+  simp [Row.Holds, lc, k, varLC, LinearCombination.eval] at gate packed
+  unfold word
+  rw [← packed]
+  have bit (i : Nat) (h : bitRow (phaseBit i) ∈ rows85.map TaggedRow.row) :=
+    bit_of_row w sat _ (fromChunk _ rfl 85 rfl h)
+  rcases bit 0 (by decide) with h₀ | h₀ <;>
+    rcases bit 1 (by decide) with h₁ | h₁ <;>
+    rcases bit 2 (by decide) with h₂ | h₂ <;>
+    rcases bit 3 (by decide) with h₃ | h₃ <;>
+    rw [h₀,h₁,h₂,h₃] <;> rw [h₁,h₃] at gate <;> revert gate <;> decide
+
+theorem transferTarget {op w} (which : op = .raiseEffect ∨ op = .enterEffectHandler)
+    (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_CURR_AFTER") = word w (column "COL_CALL_TARGET") := by
+  have h : (⟨k 1, delta (column "COL_CALL_TARGET") (column "COL_CURR_BEFORE"),
+      delta (column "COL_CURR_AFTER") (column "COL_CURR_BEFORE")⟩ : Row).Holds (circuit.env w) := by
+    rcases which with rfl | rfl <;> exact exported sel sat 1 rows1
+  simp [Row.Holds, delta, lc, k, LinearCombination.eval] at h
+  exact congrArg (fun x : F => (x.val : Int)) h.symm
+
+theorem raiseHeadDepth {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_HEAD_AFTER") = word w (column "COL_EFFECT_HEAD_BEFORE") ∧
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  constructor <;> apply preserved <;> exact exported sel sat 5 rows5
+
+theorem lookupOn {op w} (which : op = .addEffectHandler ∨ op = .raiseEffect ∨ op = .enterEffectHandler ∨ op = .skipEffectHandler)
+    (sel : Selected op w) (sat : circuit.Sat w) : circuit.env w (column "COL_METHOD_LOOKUP") = 1 := by
+  apply fixedValue
+  have h : (⟨⟨-1, [(column "COL_METHOD_LOOKUP",1)]⟩, k 1, k 0⟩ : Row).Holds (circuit.env w) := by
+    rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
+  simpa only [Row.Holds, mul_comm] using h
+
+theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+    circuit.env w (column "COL_CALL_STACK_PUSH") = (if op = .raiseEffect then 1 else 0) ∧
+    circuit.env w (column "COL_CALL_STACK_TOP") = (if op = .skipEffectHandler ∨ op = .enterEffectHandler then 1 else 0) ∧
+    circuit.env w (column "COL_CALL_STACK_POP") = 0 := by
+  constructor
+  · apply flagValue; cases op <;> exact exported sel sat 2 rows2
+  constructor
+  · apply flagValue; cases op <;> exact exported sel sat 2 rows2
+  · apply flagValue; cases op <;> exact exported sel sat 2 rows2
+
+theorem writeFrameAddress {w} (sel : Selected .raiseEffect w) (sat : circuit.Sat w) :
+    word w (column "COL_CALL_STACK_FRAME") = word w (column "COL_CALL_SP_BEFORE") := by
+  have h : (⟨lc [(column "COL_CALL_STACK_FRAME",1), (column "COL_CALL_SP_BEFORE",-1),
+      (column "COL_CALL_STACK_TOP",1),(column "COL_CALL_STACK_POP",1)], k 1, k 0⟩ : Row).Holds (circuit.env w) :=
+    exported sel sat 2 rows2
+  obtain ⟨_,top,pop⟩ := stackGates sel sat
+  change circuit.env w (column "COL_CALL_STACK_TOP") = 0 at top
+  have res : circuit.env w (column "COL_CALL_STACK_FRAME") = circuit.env w (column "COL_CALL_SP_BEFORE") := by
+    apply sub_eq_zero.mp
+    simpa [Row.Holds, lc, k, LinearCombination.eval, top, pop, sub_eq_add_neg] using h
+  exact congrArg (fun x : F => (x.val : Int)) res
+
+theorem readFrameAddress {op w} (which : op = .skipEffectHandler ∨ op = .enterEffectHandler)
+    (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_CALL_STACK_FRAME") = word w (column "COL_CALL_SP_BEFORE") - 1 := by
+  have h : (⟨lc [(column "COL_CALL_STACK_FRAME",1), (column "COL_CALL_SP_BEFORE",-1),
+      (column "COL_CALL_STACK_TOP",1),(column "COL_CALL_STACK_POP",1)], k 1, k 0⟩ : Row).Holds (circuit.env w) := by
+    rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
+  obtain ⟨_,top,pop⟩ := stackGates sel sat
+  simp only [which, ↓reduceIte] at top
+  have succ : circuit.env w (column "COL_CALL_STACK_FRAME") + 1 = circuit.env w (column "COL_CALL_SP_BEFORE") := by
+    apply sub_eq_zero.mp
+    simpa [Row.Holds, k, lc, LinearCombination.eval, top, pop, sub_eq_add_neg, add_comm, add_left_comm, add_assoc] using h
+  have vals := congrArg Fin.val succ
+  have pos := rowStackPositive sel sat
+  have bound := (circuit.env w (column "COL_CALL_STACK_FRAME")).isLt
+  simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
+  unfold word fieldModulus at *
+  omega
+
+theorem searchStable {op w} (which : op = .skipEffectHandler ∨ op = .enterEffectHandler)
+    (sel : Selected op w) (sat : circuit.Sat w) :
+    word w (column "COL_CALL_SP_AFTER") = word w (column "COL_CALL_SP_BEFORE") := by
+  apply preserved
+  rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
+
+theorem skipDepth {w} (sel : Selected .skipEffectHandler w) (sat : circuit.Sat w) :
+    word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
+  apply preserved; exact exported sel sat 5 rows5
 
 end ExecutionRows
