@@ -18,7 +18,8 @@ outputs.
 
 This is a development ledger, not a secure one. Anyone can spend any
 unspent output, and proofs are not checked. State is held in memory and is
-lost when the node stops.
+lost when the node stops, unless exported with
+[`state export`](#restarting-a-node).
 
 :::
 
@@ -34,26 +35,33 @@ starstream wasm -c examples/require_hash_preimage.star --output-component hash.w
 DIGEST=$(starstream ledger digest hash.wasm)
 ```
 
-Start an empty node:
-
-```sh
-starstream node
-```
-
-In another terminal, with `DIGEST` set as above, write the default admin
-key and call `create-hash` with `42`, which creates an output storing
-`sha256_u64(42)` and prints its index. The contract is not published, so
-`--import` supplies it. Compute the digest of the transaction from its
-encoding:
+Write the default admin key, whose public key is `ADMIN`, and sign the
+envelopes of the initial ledger state with `--sign-only`, giving
+`--network` and `--nonce` explicitly, so that no node is needed: the
+admin funding its own account, and a call of `create-hash` with `42`,
+which creates an output storing `sha256_u64(42)` and prints its index.
+The contract is not published, so `--import` supplies it. Compute the
+digest of the transaction from its encoding:
 
 ```sh
 printf admin | sha256sum | cut -d' ' -f1 > admin.key
-starstream ledger contract script call --key admin.key --import hash.wasm --output-transaction create.cbor $DIGEST create-hash 42
+ADMIN=de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7
+starstream ledger account fund --key admin.key --network dev --nonce 1 --output-envelope fund.cose --sign-only $ADMIN 1000000
+starstream ledger contract script call --key admin.key --network dev --nonce 1 --import hash.wasm --output-envelope create.cose --sign-only --output-transaction create.cbor $DIGEST create-hash 42
 TX=$(starstream ledger digest create.cbor)
 ```
 
-Spend the output with `consume-hash`. A wrong preimage traps, and nothing
-is submitted:
+Pack the envelopes into `state.bin`, an initial ledger state, and start a
+node from it, which admits them as block `0`:
+
+```sh
+starstream ledger state pack --output state.bin fund.cose create.cose
+starstream node --state state.bin
+```
+
+In another terminal, with `DIGEST` and `TX` set as above, spend the
+output with `consume-hash`. A wrong preimage traps, and nothing is
+submitted:
 
 ```sh
 starstream ledger contract script call --key admin.key --import hash.wasm $DIGEST consume-hash $TX:0 41
@@ -85,6 +93,7 @@ The WASI build of `starstream` has no `node` subcommand.
   order, as if they were posted, as one block, and fails to start if one
   is rejected or a block is empty. Without it, the ledger starts with no
   blocks.
+  `starstream ledger state pack` and `state export` write one.
 - **`--network`** (default `dev`): network identifier every envelope must
   be bound to.
 - **`--admin`**: hex-encoded Ed25519 public key of the admin, who funds
@@ -109,6 +118,27 @@ The WASI build of `starstream` has no `node` subcommand.
 
 `STARSTREAM_LOG` (`STARSTREAM_LEDGER_LOG` for the standalone binaries)
 sets the log filter, `info` by default.
+
+### Restarting a node
+
+To restart a node from where it stopped, export its blocks before
+stopping it, and start the new node from them with the same
+`--network` and `--admin`. It serves the same blocks:
+
+```sh
+# stop sending envelopes, then:
+starstream ledger state export --output state.bin
+# stop the node, then:
+starstream node --state state.bin
+```
+
+Envelopes admitted after the export are lost when the node stops, and
+their nonces are accepted again.
+
+The blocks hold only admitted envelopes, so the new node does not know
+the nonces used up by rejected ones, such as a publish rejected for an
+insufficient balance: it accepts such a nonce again unless an admitted
+envelope of the account used a higher one.
 
 ## Client
 
@@ -165,6 +195,12 @@ fuel.
 - **`block get <height>`**: print the envelopes of a block, hex-encoded,
   one per line.
 - **`network name`**: print the network the ledger accepts envelopes for.
+- **`state pack --output PATH <envelope>...`**: write a ledger state for
+  `starstream node --state` holding the signed envelopes written by
+  `--output-envelope`, in order, as one block. The envelopes are parsed
+  and their signatures checked; the node admits them when it starts.
+- **`state export --output PATH`**: write a ledger state holding every
+  block of the ledger, in order.
 - **`transaction get <digest>`**, **`transaction show <path>`**: print a
   transaction on the ledger, or one written by `--output-transaction`, as
   TOML.

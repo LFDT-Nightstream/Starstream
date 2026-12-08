@@ -114,9 +114,10 @@ with 1,000,000,000 units of fuel.
   as the standalone `starstream-ledger-node` binary.
 - **`starstream ledger`** is the client: it manages keys and accounts,
   publishes contracts, runs coordination scripts locally and submits the
-  resulting transactions, calls methods of unspent outputs, and queries
-  accounts, blocks and the network. Also available as the standalone
-  `starstream-ledger-cli` binary.
+  resulting transactions, calls methods of unspent outputs, queries
+  accounts, blocks and the network, and writes ledger states: from
+  envelopes signed without submitting them, or exported from a node. Also
+  available as the standalone `starstream-ledger-cli` binary.
 
 See [Ledger](./ledger.md) for a walkthrough, every flag and command, and
 the HTTP API.

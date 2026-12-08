@@ -21,9 +21,10 @@ use starstream_ledger::client::runtime::{
 use starstream_ledger::client::{
     build_fund_envelope, build_publish_envelope, build_transaction_envelope,
 };
+use starstream_ledger::cose::read_envelope;
 use starstream_ledger::{
     APPLICATION_WASM, CardanoCtx, CoroutineId, Fund, Publish, Transaction, TransactionInput,
-    TransactionOutput, encode_digest, parse_digest,
+    TransactionOutput, encode_digest, encode_state, parse_digest,
 };
 use starstream_runtime::ScriptValueType;
 use tokio::try_join;
@@ -108,6 +109,10 @@ enum Command {
     /// Query the ledger network.
     #[command(subcommand)]
     Network(NetworkCommand),
+
+    /// Write ledger states, the initial blocks a node starts from.
+    #[command(subcommand)]
+    State(StateCommand),
 
     /// Inspect transactions.
     #[command(subcommand)]
@@ -320,6 +325,26 @@ enum KeyCommand {
 enum NetworkCommand {
     /// Get the name of the network the ledger accepts envelopes for.
     Name,
+}
+
+#[derive(Debug, Subcommand)]
+enum StateCommand {
+    /// Write a ledger state holding signed envelopes, in order, as one block.
+    Pack {
+        /// Path to write the ledger state to.
+        #[arg(long, value_name = "PATH")]
+        output: PathBuf,
+
+        /// Paths to signed envelopes, as written by `--output-envelope`.
+        #[arg(required = true)]
+        envelopes: Vec<PathBuf>,
+    },
+    /// Write a ledger state holding every block of the ledger.
+    Export {
+        /// Path to write the ledger state to.
+        #[arg(long, value_name = "PATH")]
+        output: PathBuf,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -731,6 +756,31 @@ where
         Command::Network(NetworkCommand::Name) => {
             let name = client.get_network().await?;
             writeln!(std::io::stdout(), "{name}").context("failed to write network name to stdout")
+        }
+        Command::State(StateCommand::Pack { output, envelopes }) => {
+            let mut block = Vec::with_capacity(envelopes.len());
+            for path in envelopes {
+                let envelope = fs::read(&path)
+                    .with_context(|| format!("failed to read `{}`", path.display()))?;
+                read_envelope(&envelope)
+                    .with_context(|| format!("`{}` is not a valid envelope", path.display()))?;
+                block.push(Bytes::from(envelope));
+            }
+            let state = encode_state(&[block]).context("failed to encode ledger state")?;
+            fs::write(&output, state)
+                .with_context(|| format!("failed to write `{}`", output.display()))
+        }
+        Command::State(StateCommand::Export { output }) => {
+            let height = client.block_height().await?;
+            let mut state = Vec::default();
+            for height in 0..height {
+                let envelopes = client.get_block(height).await?;
+                let envelopes = envelopes.with_context(|| format!("block {height} not found"))?;
+                state.push(envelopes);
+            }
+            let state = encode_state(&state).context("failed to encode ledger state")?;
+            fs::write(&output, state)
+                .with_context(|| format!("failed to write `{}`", output.display()))
         }
         Command::Transaction(TransactionCommand::Get { digest }) => {
             let tx = client.get_transaction(digest).await?;
