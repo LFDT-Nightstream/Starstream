@@ -178,6 +178,8 @@ ABIs can contain events, effects, and methods.
 ### Importing events
 
 To emit events, import and call `starstream:events/<abi-name>#<event-name>`.
+Event parameters cannot hold a `utxo` or `token` handle, even nested in another
+type: the runtime refuses to link such an event.
 For example:
 
 ```wit
