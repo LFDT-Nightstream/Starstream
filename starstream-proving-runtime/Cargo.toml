@@ -8,26 +8,35 @@ repository.workspace = true
 license.workspace = true
 
 [features]
-default = []
-proof-tests = []
-metal = ["nightstream/metal", "starstream-interleaving-prover/metal"]
+default = ["prover"]
+proof-tests = ["prover"]
+metal = ["prover", "nightstream/metal", "starstream-interleaving-prover/metal"]
+prover = [
+    "dep:minicbor",
+    "dep:neo-wasm",
+    "dep:nightstream",
+    "dep:rayon",
+    "dep:starstream-interleaving-prover",
+    "dep:starstream-runtime",
+    "dep:wasmtime",
+]
 
 [dependencies]
-rayon = "1.12"
-minicbor = { workspace = true, features = ["derive", "std"] }
-neo-wasm = { workspace = true }
-nightstream = { workspace = true }
+rayon = { version = "1.12", optional = true }
+minicbor = { workspace = true, optional = true, features = ["derive", "std"] }
+neo-wasm = { workspace = true, optional = true }
+nightstream = { workspace = true, optional = true }
 sha2 = { workspace = true }
-starstream-interleaving-spec = { path = "../starstream-interleaving-spec" }
-starstream-runtime = { workspace = true }
+starstream-interleaving-spec = { path = "../starstream-interleaving-spec", default-features = false }
+starstream-runtime = { workspace = true, optional = true }
 starstream-types = { workspace = true }
-starstream-interleaving-prover = { path = "../starstream-interleaving-prover" }
+starstream-interleaving-prover = { path = "../starstream-interleaving-prover", optional = true }
 thiserror = { workspace = true }
 wasm-encoder = { workspace = true }
 wasmparser = { workspace = true }
 wit-component = { workspace = true }
 wit-parser = { workspace = true, features = ["decoding"] }
-wasmtime = { workspace = true, features = [
+wasmtime = { workspace = true, optional = true, features = [
     "anyhow",
     "async",
     "component-model",
@@ -42,6 +51,31 @@ multihash = { workspace = true, features = ["alloc"] }
 neo-ccs = { workspace = true }
 neo-math = { workspace = true }
 starstream-compiler = { workspace = true }
+starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["quint"] }
 starstream-to-wasm = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt"] }
 wat = "1"
+
+[[test]]
+name = "coordinator_calls"
+required-features = ["prover"]
+
+[[test]]
+name = "effect_stack_walk"
+required-features = ["prover"]
+
+[[test]]
+name = "effect_values"
+required-features = ["prover"]
+
+[[test]]
+name = "runtime_e2e"
+required-features = ["prover"]
+
+[[test]]
+name = "trace_rows"
+required-features = ["prover"]
+
+[[test]]
+name = "rayon_proving"
+required-features = ["proof-tests"]

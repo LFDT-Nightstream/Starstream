@@ -1,5 +1,3 @@
-#![cfg(feature = "proof-tests")]
-
 mod common;
 
 use rayon::ThreadPoolBuilder;

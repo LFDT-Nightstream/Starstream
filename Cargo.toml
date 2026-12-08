@@ -69,7 +69,7 @@ starstream-language-server = { path = "starstream-language-server" }
 starstream-ledger = { path = "starstream-ledger", default-features = false }
 starstream-ledger-cli = { path = "starstream-ledger-cli", default-features = false }
 starstream-ledger-node = { path = "starstream-ledger-node" }
-starstream-proving-runtime = { path = "starstream-proving-runtime" }
+starstream-proving-runtime = { path = "starstream-proving-runtime", default-features = false }
 starstream-runtime = { path = "starstream-runtime" }
 starstream-runtime-web = { path = "starstream-runtime-web" }
 starstream-to-wasm = { path = "starstream-to-wasm" }

@@ -22,7 +22,7 @@ use wasm_encoder::Encode;
 use wit_parser::abi::{AbiVariant, FlatTypes, WasmType};
 use wit_parser::{Function, InterfaceId, Resolve, Type, TypeDefKind, WorldId, WorldItem};
 
-use crate::templates::{EFFECT_HANDLER_INTERFACE_PREFIX, EFFECT_INTERFACE_PREFIX};
+use crate::classify::{EFFECT_HANDLER_INTERFACE_PREFIX, EFFECT_INTERFACE_PREFIX};
 use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
 
 // TODO: there probably should be a shared crate with all these constants, but
@@ -35,6 +35,7 @@ type ConstructorSignatures = BTreeMap<String, BTreeMap<String, [u8; 32]>>;
 pub(crate) struct ScriptAbi {
     pub identity: ScriptIdentity,
     /// Core parameter index and kind (UTXO=1, token=2), in WIT order.
+    #[cfg(feature = "prover")]
     pub resources: Vec<(usize, u8)>,
 }
 
@@ -407,7 +408,10 @@ fn script_abi(
     function: &Function,
     side: ScriptSide,
 ) -> Result<ScriptAbi, TemplateBuildError> {
+    #[cfg(feature = "prover")]
     let resources = script_resource_slots(resolve, function, side)?;
+    #[cfg(not(feature = "prover"))]
+    script_resource_slots(resolve, function, side)?;
     let mut hash = Sha256::new();
     hash.update(b"starstream:coordinator:v1\0");
     hash.update(digest);
@@ -424,6 +428,7 @@ fn script_abi(
     }));
     Ok(ScriptAbi {
         identity,
+        #[cfg(feature = "prover")]
         resources,
     })
 }
@@ -649,7 +654,9 @@ mod tests {
         };
         let exported = &callee.exports["spend"];
         let imported = &caller(&owner_id).imports["spend"];
+        #[cfg(feature = "prover")]
         assert_eq!(exported.resources, [(0, 1)]);
+        #[cfg(feature = "prover")]
         assert_eq!(imported.resources, exported.resources);
         assert_eq!(imported.identity, exported.identity);
         assert_ne!(

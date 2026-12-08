@@ -11,7 +11,7 @@ pub fn register_tracing_component<T: neo_wasm::WasmTraceSink>(
     wasm: &[u8],
     bindings: &HostEventBindings,
 ) -> wasmtime::Result<()> {
-    let module = crate::templates::first_core_module(wasm)?;
+    let module = crate::classify::first_core_module(wasm)?;
     data.wasm_trace_registry_mut()
         .register_module(module, bindings.clone())
         .map_err(|error| wasmtime::format_err!("failed to register trace module: {error}"))

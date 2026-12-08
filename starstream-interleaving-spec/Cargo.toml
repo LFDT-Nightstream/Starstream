@@ -7,8 +7,15 @@ rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[features]
+default = ["quint"]
+quint = ["dep:serde_json", "dep:tempfile"]
+
 [dependencies]
 serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+serde_json = { workspace = true, optional = true }
 thiserror = { workspace = true }
-tempfile = "3.27.0"
+tempfile = { workspace = true, optional = true, features = ["getrandom"] }
+
+[dev-dependencies]
+serde_json = { workspace = true }
