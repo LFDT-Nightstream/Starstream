@@ -265,6 +265,16 @@ text = "compile"
 inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0063.star" } }
 
 [[program]]
+id = "type/E0066"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0066.star" } }
+
+[[program]]
+id = "type/E0067"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0067.star" } }
+
+[[program]]
 id = "type/E0023"
 text = "compile"
 inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0023.star" } }

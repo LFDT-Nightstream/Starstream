@@ -193,6 +193,8 @@ pub enum Mode {
     Method(),
     #[k::syntax("#utxoConstructorBody({implemented})")]
     Constructor { implemented: Set<DeclarationId> },
+    #[k::syntax("#tokenHookBody")]
+    TokenHook(),
 }
 
 
@@ -1505,7 +1507,7 @@ k::equations! {
         PlanEmptyRecord(name, ty, ValueBindings(scope));
     record_field_access: (FieldAccess(receiver, name), expected, scope, id) =>
         Pending::FieldRead(
-            PlanValue(receiver, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)),
+            PlanBorrowedValue(receiver, Expected::Inferred(Child(id, 3)), scope, Child(id, 1)),
             Expected::Inferred(Child(id, 3)), IdentifierText(name), expected);
     runtime_call: (RuntimeCall(name), ty, scope, _) =>
         PlanRuntimeCall(FindCallName(name, ValueBindings(scope)), ty);
@@ -1561,10 +1563,10 @@ k::equations! {
     construct_resource_without_arguments: (ConstructorCallNoArguments(utxo, name), ty, scope, _) =>
         PlanConstructorWithoutArguments(utxo, name, ty, ValueBindings(scope));
     call_resource_method: (MethodCall(receiver, name, args), ty, scope, id) =>
-        PlanMethodCall(PlanValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
+        PlanMethodCall(PlanBorrowedValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
             Expected::Inferred(Child(id, 1)), name, args, ty, scope, Child(id, 2));
     call_zero_argument_method: (MethodCallNoArguments(receiver, name), ty, scope, id) =>
-        PlanMethodWithoutArguments(PlanValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
+        PlanMethodWithoutArguments(PlanBorrowedValue(receiver, Expected::Inferred(Child(id, 1)), scope, Child(id, 1)),
             Expected::Inferred(Child(id, 1)), name, ty, ValueBindings(scope));
     emit_with_arguments: (Emit(event, args), ty, scope, id) => PlanEventCall(event, args, ty, scope, id);
     emit_without_arguments: (EmitNoArguments(event), ty, scope, _) => PlanEventWithoutArguments(event, ty, ValueBindings(scope));
@@ -1775,6 +1777,7 @@ fn plan_tuple(
 
 #[k::equation]
 #[k::requires(map::in_keys(IdentifierText(name), ValueBindings(scope)))]
+#[k::requires(!IsBorrowedHolder(map::get(ValueBindings(scope), IdentifierText(name)), ValueMode(scope)))]
 fn plan_read(
     name: SourceIdentifier,
     ty: TypeRef,
@@ -1783,6 +1786,120 @@ fn plan_read(
     k::term![PlanValue(name, ty, scope, site)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
     ReadSourceLocal(map::get(ValueBindings(scope), IdentifierText(name)), ty, site)
+}
+
+#[k::equation]
+#[k::requires(map::in_keys(IdentifierText(name), ValueBindings(scope)))]
+#[k::requires(IsBorrowedHolder(map::get(ValueBindings(scope), IdentifierText(name)), ValueMode(scope)))]
+fn borrowed_holder_by_value(
+    name: SourceIdentifier,
+    scope: ValueScope,
+    k::term![PlanValue(name, _, scope, _)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    Pending::Error("borrowed-holder-by-value")
+}
+
+/// Plans a method receiver or the holder of `attach` or `detach`, which may be the borrowed holder
+/// of a token hook.
+#[k::function(partial, internal)]
+pub fn PlanBorrowedValue(
+    expr: k::Term<SourceExpr>,
+    ty: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanBorrowedValue;
+    borrowed_disclosure: (Expr::Disclose(value), ty, scope, id) =>
+        Pending::Disclosed(id, Origin::Unlocated(), PlanBorrowedValue(value, ty, scope, Child(id, 1)));
+    #[k::equation(owise)]
+    borrowed_other: (value, ty, scope, id) => PlanValue(value, ty, scope, id);
+}
+
+#[k::equation]
+fn borrowed_located_expression(
+    value: SourceExpr,
+    module: string::String,
+    start: Int,
+    end: Int,
+    ty: TypeRef,
+    scope: ValueScope,
+    id: Int,
+    k::term![PlanBorrowedValue(LocatedSourceExpression::At(value, module, start, end), ty, scope, id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    AttributeExpression(value, PlanBorrowedValue(value, ty, scope, id), Origin::Span(module, start, end))
+}
+
+#[k::equation]
+fn borrowed_group(
+    group: GroupedExpr,
+    ty: TypeRef,
+    scope: ValueScope,
+    id: Int,
+    k::term![PlanBorrowedValue(group, ty, scope, id)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    PlanBorrowedGroup(group, ty, scope, id)
+}
+
+#[k::function(partial, internal)]
+pub fn PlanBorrowedGroup(
+    expression: k::Term<GroupedExpr>,
+    ty: k::Term<TypeRef>,
+    visible: k::Term<ValueScope>,
+    id: k::Term<Int>,
+) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanBorrowedGroup;
+    borrowed_grouped_expression: (Grouping::Parentheses(value), ty, scope, id) =>
+        Pending::Group(PlanBorrowedValue(value, ty, scope, Child(id, 1)));
+}
+
+#[k::equation]
+#[k::requires(map::in_keys(IdentifierText(name), ValueBindings(scope)))]
+fn borrowed_read(
+    name: SourceIdentifier,
+    ty: TypeRef,
+    scope: ValueScope,
+    site: Int,
+    k::term![PlanBorrowedValue(name, ty, scope, site)]: k::Term<Plan>,
+) -> k::Term<Plan> {
+    ReadSourceLocal(map::get(ValueBindings(scope), IdentifierText(name)), ty, site)
+}
+
+#[k::function(total, internal)]
+pub fn ValueMode(scope: k::Term<ValueScope>) -> k::Term<BodyMode>;
+
+k::equations! {
+    for ValueMode;
+    value_scope_mode: (ValueContext::Scope(_, _, mode)) => mode;
+}
+
+/// Whether `binding` is the holder a token hook borrows, also once narrowed or captured.
+#[k::function(total, internal)]
+pub fn IsBorrowedHolder(binding: k::Term<Binding>, mode: k::Term<BodyMode>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsBorrowedHolder;
+    hook_binding: (BoundName::Bound(place, _, _), Mode::TokenHook()) => IsHolderPlace(place);
+    #[k::equation(owise)]
+    not_a_hook_holder: (_, _) => false;
+}
+
+#[k::function(total)]
+fn IsHolderPlace(place: k::Term<Place>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsHolderPlace;
+    #[k::requires(slot == 0)]
+    holder_argument: (BindingPlace::Argument(slot)) => true;
+    narrowed_holder: (BindingPlace::AbiView(source, _, _)) => IsHolderPlace(source);
+    captured_holder: (BindingPlace::Capture(origin)) => IsHolderPlace(origin);
+    handler_captured_holder: (BindingPlace::CaptureAt(_, origin)) => IsHolderPlace(origin);
+    mutable_captured_holder: (BindingPlace::MutableAt(_, origin)) => IsHolderPlace(origin);
+    #[k::equation(owise)]
+    other_place: (_) => false;
 }
 
 #[k::equation]

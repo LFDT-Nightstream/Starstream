@@ -1846,7 +1846,7 @@ peer_evidence = [
 id = "static.token-declaration-diagnostics"
 phase = "source-and-static"
 status = "verified"
-expected = "Match the native missing-mint, missing-or-duplicate Token implementation, and explicit mint result diagnostics on the token declaration and structural precedence fixtures."
+expected = "Match the native missing-mint, missing-or-duplicate Token implementation, explicit mint result, own-token mint parameter, and borrowed hook holder diagnostics on the token declaration and structural precedence fixtures."
 references = [
   "starstream-compiler/src/typecheck/infer.rs",
   "semantics/starstream-krs/typecheck/README.md",
@@ -1857,6 +1857,8 @@ peer_evidence = [
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0052", subjects = ["krs-typechecker", "native-typechecker"] },
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0053", subjects = ["krs-typechecker", "native-typechecker"] },
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0054", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0066", subjects = ["krs-typechecker", "native-typechecker"] },
+  { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/E0067", subjects = ["krs-typechecker", "native-typechecker"] },
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-empty-mint-with-result", subjects = ["krs-typechecker", "native-typechecker"] },
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-empty", subjects = ["krs-typechecker", "native-typechecker"] },
   { corpus = "static_diagnostics", check = "static-diagnostic-family", program = "type/token-missing-mint-before-duplicate-impl", subjects = ["krs-typechecker", "native-typechecker"] },

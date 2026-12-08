@@ -500,6 +500,24 @@ request_sha256 = "2e9bf283b0aaec6b31b8106c41ac44ddb25c44f2bf8534cfd078ca8c54221d
 
 [[compare.verdict]]
 implementation = "starstream-compiler"
+program = "type/E0066"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "f39d4730a50a56262e9b4cf8f53054642d777762ae6e6078b11028a3a0a739c0"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
+program = "type/E0067"
+view = "diagnostics"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2b36b0cd221a3709dcd50adfddc849520213a13c608c442484730b0167656e73"
+
+[[compare.verdict]]
+implementation = "starstream-compiler"
 program = "type/E0023"
 view = "diagnostics"
 required = true
@@ -1135,8 +1153,8 @@ request_sha256 = "50844118e2331a46d187fe1ee450c1a6d6089b95926d0ef3af2abc50f94047
 implementation = "starstream-compiler"
 view = "diagnostics"
 required = true
-compared = 122
-agreeing = 122
+compared = 124
+agreeing = 124
 
 # Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
 # of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
@@ -1145,6 +1163,6 @@ agreeing = 122
 [[compare.snapshot]]
 projection = "diagnostics"
 implementation = "starstream-compiler"
-equal = 122
+equal = 124
 different = 0
 pending = 0

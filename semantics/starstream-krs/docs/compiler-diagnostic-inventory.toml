@@ -359,6 +359,18 @@ evidence = { case = "type/E0063", reason = "type:entry:E0063" }
 upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__enum_cannot_collide_with_namespace_import_error.snap"
 
 [[diagnostic]]
+id = "type:E0066"
+kind = "MintTakesOwnToken"
+evidence = { case = "type/E0066", reason = "type:entry:E0066" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_mint_takes_own_token_error.snap"
+
+[[diagnostic]]
+id = "type:E0067"
+kind = "BorrowedHolderByValue"
+evidence = { case = "type/E0067", reason = "type:entry:E0067" }
+upstream = "starstream-compiler/src/typecheck/snapshots/starstream_compiler__typecheck__tests__token_hook_holder_by_value_error.snap"
+
+[[diagnostic]]
 id = "parse:missing-condition-parentheses"
 evidence = { case = "parse/condition-without-parentheses", reason = "parse:entry:reserved-identifier" }
 parse_parity = "semantics/starstream-krs/kink/invalid/missing-condition-parens.star"

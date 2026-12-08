@@ -250,6 +250,16 @@ text = "compile"
 inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0062.star" } }
 
 [[program]]
+id = "type/E0066"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0066.star" } }
+
+[[program]]
+id = "type/E0067"
+text = "compile"
+inputs = { source = { "$file" = "semantics/starstream-krs/typecheck/diagnostics-kink/cases/type/E0067.star" } }
+
+[[program]]
 id = "type/cross-file-argument-label"
 text = "compile"
 inputs = { source = { "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/main.star" }, fixture_paths = ["helpers/flags.star"], fixture_sources = [{ "$file" = "starstream-to-wasm/tests/multifile/cross_file_argument_label/helpers/flags.star" }] }

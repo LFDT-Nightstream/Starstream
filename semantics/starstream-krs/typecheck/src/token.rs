@@ -6,7 +6,7 @@ use crate::calls::BindFunction;
 use crate::declaration::{DeclarationCheck, DefinitionResult, MemberWarning, MemberWarnings, WarningGroup};
 use crate::names::IdentifierText;
 use crate::parameters::{CheckResourceParameters, CheckedParameters, ParameterCheck, ParameterTypes};
-use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Mode, Qualified};
+use crate::plan::{Binding, BindingName, BindingPlace, BodyMode, BoundName, Mode, Qualified};
 use crate::resource_scope::{HasWrittenResourceResult, MemberFunction, ReadResourceFunction, ResourceFunction, ResourceMemberId};
 use crate::types::Expected;
 use crate::validate::SupportsStoredValue;
@@ -84,7 +84,8 @@ k::equations! {
     duplicate_token_impl: (Shape::Summary(true, token_impls, _), _, _, _) => DeclarationCheck::Rejected("token-duplicate-impl");
     explicit_mint_result: (Shape::Summary(true, 1, true), _, _, _) => DeclarationCheck::Rejected("mint-explicit-result");
     valid_token_shape: (Shape::Summary(true, 1, false), name, parts, scope) =>
-        PublishToken(name, CheckTokenParts(parts, scope, Contents::Collected([], [], map::empty())));
+        PublishToken(name, CheckTokenParts(parts, OwnTokenType(map::get(scope, Qualified::Type(name))), scope,
+            Contents::Collected([], [], map::empty())));
 }
 
 #[k::constructors(sort = TokenContents, result = k::KResult, internal)]
@@ -136,46 +137,71 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn CheckTokenParts(parts: k::Term<TokenParts>, scope: k::Term<Map<BindingName, Binding>>, contents: k::Term<TokenContents>) -> k::Term<TokenContents>;
+pub fn CheckTokenParts(parts: k::Term<TokenParts>, token: k::Term<ValueType>, scope: k::Term<Map<BindingName, Binding>>, contents: k::Term<TokenContents>) -> k::Term<TokenContents>;
 
 #[k::function(partial, internal)]
-pub fn CheckTokenPart(part: k::Term<TokenPart>, scope: k::Term<Map<BindingName, Binding>>, contents: k::Term<TokenContents>) -> k::Term<TokenContents>;
+pub fn CheckTokenPart(part: k::Term<TokenPart>, token: k::Term<ValueType>, scope: k::Term<Map<BindingName, Binding>>, contents: k::Term<TokenContents>) -> k::Term<TokenContents>;
 
 k::equations! {
     for CheckTokenParts;
-    token_parts_in_source_order: (Parts::MoreParts(head, rest), scope, contents) =>
-        CheckTokenParts(rest, scope, CheckTokenPart(head, scope, contents));
+    token_parts_in_source_order: (Parts::MoreParts(head, rest), token, scope, contents) =>
+        CheckTokenParts(rest, token, scope, CheckTokenPart(head, token, scope, contents));
 }
 
 #[k::equation]
-fn last_checked_token_part(part: TokenPart, scope: Map, contents: TokenContents,
-    k::term![CheckTokenParts(part, scope, contents)]: k::Term<TokenContents>,
-) -> k::Term<TokenContents> { CheckTokenPart(part, scope, contents) }
+fn last_checked_token_part(part: TokenPart, token: ValueType, scope: Map, contents: TokenContents,
+    k::term![CheckTokenParts(part, token, scope, contents)]: k::Term<TokenContents>,
+) -> k::Term<TokenContents> { CheckTokenPart(part, token, scope, contents) }
 
 k::equations! {
     for CheckTokenPart;
-    previous_token_warnings: (part, scope, Contents::Reported(contents, warnings)) =>
-        PrependTokenWarnings(CheckTokenPart(part, scope, contents), warnings);
-    rejected_token_prefix: (_, _, Contents::Rejected(reason)) => Contents::Rejected(reason);
-    unsupported_token_prefix: (_, _, Contents::Unsupported(reason)) => Contents::Unsupported(reason);
-    token_storage: (Part::TokenStorage(fields), scope, contents @ Contents::Collected(_, _, _)) => CheckTokenFields(fields, scope, contents);
-    empty_token_storage: (Part::EmptyTokenStorage(), _, contents @ Contents::Collected(_, _, _)) => contents;
-    mint_body: (Part::Mint(_, function), scope, contents @ Contents::Collected(_, _, storage)) =>
-        CheckTokenFunction(Kind::Mint(), ReadResourceFunction(function, scope), map::update_all(scope, storage), contents);
-    burn_body: (Part::Burn(_, function), scope, contents @ Contents::Collected(_, _, storage)) =>
+    previous_token_warnings: (part, token, scope, Contents::Reported(contents, warnings)) =>
+        PrependTokenWarnings(CheckTokenPart(part, token, scope, contents), warnings);
+    rejected_token_prefix: (_, _, _, Contents::Rejected(reason)) => Contents::Rejected(reason);
+    unsupported_token_prefix: (_, _, _, Contents::Unsupported(reason)) => Contents::Unsupported(reason);
+    token_storage: (Part::TokenStorage(fields), _, scope, contents @ Contents::Collected(_, _, _)) => CheckTokenFields(fields, scope, contents);
+    empty_token_storage: (Part::EmptyTokenStorage(), _, _, contents @ Contents::Collected(_, _, _)) => contents;
+    mint_body: (Part::Mint(_, function), token, scope, contents @ Contents::Collected(_, _, storage)) =>
+        RejectOwnTokenParameter(ReadResourceFunction(function, scope), token,
+            CheckTokenFunction(Kind::Mint(), ReadResourceFunction(function, scope), map::update_all(scope, storage), contents));
+    burn_body: (Part::Burn(_, function), _, scope, contents @ Contents::Collected(_, _, storage)) =>
         CheckTokenFunction(Kind::Burn(), ReadResourceFunction(function, scope), map::update_all(scope, storage), contents);
     #[k::requires(string::eq(IdentifierText(abi), "Token"))]
-    token_callbacks: (Part::TokenAbiImpl(abi, methods), scope, contents @ Contents::Collected(_, _, storage)) =>
+    token_callbacks: (Part::TokenAbiImpl(abi, methods), _, scope, contents @ Contents::Collected(_, _, storage)) =>
         CheckTokenCallbacks(methods, map::update_all(scope, storage), set::from_list(["attach", "detach"]), contents);
     #[k::requires(string::eq(IdentifierText(abi), "Token"))]
-    empty_token_callbacks: (Part::TokenAbiImplEmpty(abi), _, Contents::Collected(_, _, _)) => Contents::Rejected("abi-method-not-found");
+    empty_token_callbacks: (Part::TokenAbiImplEmpty(abi), _, _, Contents::Collected(_, _, _)) => Contents::Rejected("abi-method-not-found");
     #[k::equation(owise)]
-    unsupported_token_abi: (_, _, _) => Contents::Unsupported("token-abi");
+    unsupported_token_abi: (_, _, _, _) => Contents::Unsupported("token-abi");
+}
+
+#[k::function(partial)]
+fn OwnTokenType(binding: k::Term<Binding>) -> k::Term<ValueType>;
+
+k::equations! {
+    for OwnTokenType;
+    declared_token_type: (BoundName::Bound(BindingPlace::Type(), Expected::Fixed(ty), _)) => ty;
+}
+
+/// Rejects a checked `mint fn` that takes a value of its own token type.
+#[k::function(partial)]
+fn RejectOwnTokenParameter(function: k::Term<ResourceFunction>, token: k::Term<ValueType>, checked: k::Term<TokenContents>) -> k::Term<TokenContents>;
+
+k::equations! {
+    for RejectOwnTokenParameter;
+    #[k::requires(list::contains(token, ParameterTypes(params, 0)))]
+    collected_mint_takes_token: (MemberFunction::Function(_, ParameterCheck::Ready(params, _), _, _), token, Contents::Collected(_, _, _)) =>
+        Contents::Rejected("mint-own-token");
+    #[k::requires(list::contains(token, ParameterTypes(params, 0)))]
+    reported_mint_takes_token: (MemberFunction::Function(_, ParameterCheck::Ready(params, _), _, _), token, Contents::Reported(_, _)) =>
+        Contents::Rejected("mint-own-token");
+    #[k::equation(owise)]
+    checked_mint: (_, _, checked) => checked;
 }
 
 #[k::equation]
 fn check_token_helper(function: AbiImplementation, scope: Map, contents: TokenContents, storage: Map,
-    k::term![CheckTokenPart(function, scope, contents @ Contents::Collected(_, _, storage))]: k::Term<TokenContents>,
+    k::term![CheckTokenPart(function, _, scope, contents @ Contents::Collected(_, _, storage))]: k::Term<TokenContents>,
 ) -> k::Term<TokenContents> {
     CheckTokenFunction(Kind::Helper(), ReadResourceFunction(function, scope), map::update_all(scope, storage), contents)
 }
@@ -251,11 +277,22 @@ k::equations! {
     for CheckTokenFunction;
     checked_token_parameters: (kind, MemberFunction::Function(name, ParameterCheck::Ready(params, bindings), ResolvedAnnotation::Known(result), body), scope, contents) =>
         AppendTokenReport(kind, IdentifierText(name), params,
-            CheckBracedBodyReportIn(body, result, map::update_all(scope, bindings), Mode::Ordinary()), contents);
+            CheckBracedBodyReportIn(body, result, map::update_all(scope, bindings), TokenBodyMode(kind)), contents);
     rejected_token_parameters: (_, MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _, _) => Contents::Rejected(reason);
     unsupported_token_parameters: (_, MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _, _) => Contents::Unsupported("token-parameter-type");
     rejected_token_result: (_, MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Rejected(reason), _), _, _) => Contents::Rejected(reason);
     unsupported_token_result: (_, MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Unsupported(), _), _, _) => Contents::Unsupported("token-result-type");
+}
+
+#[k::function(total)]
+fn TokenBodyMode(kind: k::Term<TokenMemberKind>) -> k::Term<BodyMode>;
+
+k::equations! {
+    for TokenBodyMode;
+    attach_hook: (Kind::Attach()) => Mode::TokenHook();
+    detach_hook: (Kind::Detach()) => Mode::TokenHook();
+    #[k::equation(owise)]
+    ordinary_token_member: (_) => Mode::Ordinary();
 }
 
 #[k::function(partial, internal)]

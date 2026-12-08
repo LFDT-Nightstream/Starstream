@@ -113,7 +113,6 @@ k::equations! {
     borrow_resource_argument: (Expr::ResourceArgument(slot, _), _) => Value::Plan(Expression::Argument(slot), Prepare::Ready());
     borrow_narrowed_abi: (Expr::NarrowedAbi(value, _), site) => PlanBorrowed(value, Child(site, 1));
     borrow_disclosed: (Expr::Disclose(value), site) => PlanBorrowed(value, Child(site, 1));
-    borrow_upcast: (Expr::ResourceUpcast(value, _), site) => PlanBorrowed(value, Child(site, 1));
     borrow_tuple_element: (Expr::TupleElement(tuple, index, _), site) => TupleElement(PlanBorrowed(tuple, Child(site, 1)), index);
     borrow_record_field: (Expr::RecordField(receiver, field, _), site) =>
         ApplicationValue(Application::RecordField(field), PlanBorrowedHead([receiver], Child(site, 1)));

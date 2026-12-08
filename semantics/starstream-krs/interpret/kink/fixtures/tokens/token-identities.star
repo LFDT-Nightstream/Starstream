@@ -30,8 +30,8 @@ utxo Holder {
 }
 
 test "Two independent tokens" {
-    let source = Holder::new();
-    let destination = Holder::new();
+    let source: Utxo = Holder::new();
+    let destination: Utxo = Holder::new();
     let first = CounterToken::mint();
     let second = CounterToken::mint();
     first.attach(source);
