@@ -24,7 +24,8 @@ use wrpc::{Codec, Decode, Header, RawCodec};
 
 use crate::cose::read_envelope;
 use crate::runtime::apply_state;
-use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, Utxo, UtxoCtx, wit};
+use crate::server::wit::{self, ComponentExports};
+use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, Utxo, UtxoCtx};
 use crate::wrpc::bindings;
 use crate::wrpc::bindings::starstream::ledger::types::GetError;
 use crate::wrpc::unpack_val;
@@ -197,9 +198,12 @@ impl Ledger {
         )
         .validate_all(&wasm)
         .map_err(PublishPostError::Wasm)?;
-        let utxo_wits = wit::utxo_wits(&wasm, &types).map_err(PublishPostError::Wit)?;
+        let ComponentExports { utxo_wits, scripts } =
+            wit::component_exports(&wasm, &types).map_err(PublishPostError::Wit)?;
 
         let digest: [u8; 32] = Sha256::digest(&wasm).into();
+        starstream_proving_runtime::check_component(&wasm, &scripts, &digest)
+            .map_err(PublishPostError::UnsupportedContract)?;
         let mut contracts = self.contracts.write().await;
         let hash_map::Entry::Vacant(entry) = contracts.entry(digest) else {
             return Err(PublishPostError::AlreadyExists(digest));
@@ -230,9 +234,9 @@ impl Ledger {
         };
         // TODO: Split component
         entry.insert(Arc::new(Contract {
+            utxo_wits,
             wasm: wasm.into(),
             envelope: envelope.clone(),
-            utxo_wits,
         }));
         blocks.push(Block {
             actions: Box::from([Action::UploadContract(envelope)]),
@@ -581,13 +585,13 @@ impl Ledger {
                 let contract = contracts
                     .get(&utxo.contract)
                     .ok_or(RpcGetError::ContractNotFound)?;
-                let Some((text, utxo_wasm)) = contract.utxo_wits.get(&utxo.instance) else {
+                let Some(wit) = contract.utxo_wits.get(&utxo.instance) else {
                     return Err(RpcGetError::UtxoInstanceNotFound(utxo.instance.clone()));
                 };
                 if accept == &APPLICATION_WASM {
-                    (APPLICATION_WASM, utxo_wasm.clone())
+                    (APPLICATION_WASM, wit.wasm.clone())
                 } else {
-                    (TEXT_PLAIN_UTF_8, text.clone())
+                    (TEXT_PLAIN_UTF_8, wit.text.clone())
                 }
             }
         };

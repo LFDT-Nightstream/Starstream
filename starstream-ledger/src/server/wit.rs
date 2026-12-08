@@ -15,17 +15,37 @@ use wit_parser::{
 pub const LEDGER_WIT: &str = include_str!("../../wit/ledger.wit");
 pub const LEDGER_WASM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/ledger.wasm"));
 
-/// Build the WIT of every UTXO instance exported by the component `wasm`, validated into `types`,
-/// keyed by instance name, as text and encoded as Wasm.
+/// The WIT of a UTXO instance.
+pub struct UtxoWit {
+    /// The WIT as text.
+    pub text: Bytes,
+    /// The WIT encoded as Wasm.
+    pub wasm: Bytes,
+}
+
+/// The exports of a component the ledger serves.
+pub struct ComponentExports<'a> {
+    /// The WIT of every exported UTXO instance, keyed by instance name.
+    ///
+    /// Each is the `starstream:ledger` package containing the `utxo` interface, which exposes the
+    /// methods of the UTXO exported by the instance the way `/rpc` invokes them: as freestanding
+    /// functions taking the method parameters, with the output reference in the request query.
+    pub utxo_wits: HashMap<Box<str>, UtxoWit>,
+    /// The names of the exported functions: the coordination scripts.
+    pub scripts: Vec<&'a str>,
+}
+
+/// Collect the exports of the component `wasm`, validated into `types`.
 ///
-/// Each is the `starstream:ledger` package containing the `utxo` interface, which exposes the
-/// methods of the UTXO exported by the instance the way `/rpc` invokes them: as freestanding
-/// functions taking the method parameters, with the output reference in the request query. Only
-/// the shapes the compiler produces are handled: instances exporting a `utxo` resource, with
-/// synchronous methods taking and returning booleans, integers and options, results and tuples of
-/// them. Methods taking or returning anything else are rejected.
-pub fn utxo_wits(wasm: &[u8], types: &Types) -> anyhow::Result<HashMap<Box<str>, (Bytes, Bytes)>> {
+/// Only the UTXO shapes the compiler produces are handled: instances exporting a `utxo` resource,
+/// with synchronous methods taking and returning booleans, integers and options, results and
+/// tuples of them. Methods taking or returning anything else are rejected.
+pub fn component_exports<'a>(
+    wasm: &'a [u8],
+    types: &Types,
+) -> anyhow::Result<ComponentExports<'a>> {
     let mut instances = Vec::new();
+    let mut scripts = Vec::default();
     let mut depth = 0usize;
     for payload in Parser::new(0).parse_all(wasm) {
         let payload = payload?;
@@ -39,6 +59,9 @@ pub fn utxo_wits(wasm: &[u8], types: &Types) -> anyhow::Result<HashMap<Box<str>,
             Payload::ComponentExportSection(exports) if depth == 0 => {
                 for export in exports {
                     let export = export?;
+                    if export.kind == ComponentExternalKind::Func {
+                        scripts.push(export.name.name);
+                    }
                     if export.kind != ComponentExternalKind::Instance {
                         continue;
                     }
@@ -151,10 +174,16 @@ pub fn utxo_wits(wasm: &[u8], types: &Types) -> anyhow::Result<HashMap<Box<str>,
             .with_context(|| format!("failed to encode WIT of instance `{instance}`"))?;
         wits.insert(
             instance.into(),
-            (printer.output.to_string().into(), wasm.into()),
+            UtxoWit {
+                text: printer.output.to_string().into(),
+                wasm: wasm.into(),
+            },
         );
     }
-    Ok(wits)
+    Ok(ComponentExports {
+        utxo_wits: wits,
+        scripts,
+    })
 }
 
 /// Convert `ty`, if the compiler passes values of its type to or from UTXO methods, all of which
