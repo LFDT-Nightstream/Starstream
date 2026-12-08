@@ -22,17 +22,16 @@ use std::panic;
 use std::sync::{Once, OnceLock};
 
 use anyhow::{Context as _, bail};
-use bytes::Bytes;
 use ed25519_dalek::VerifyingKey;
 use futures::{StreamExt as _, stream};
 use http::header::CONTENT_LENGTH;
 use http::{HeaderMap, StatusCode};
 use http_body_util::BodyExt as _;
 use serde::Deserialize;
-use starstream_ledger::CardanoCtx;
 use starstream_ledger::server::{
     self, DEFAULT_FUEL, DEFAULT_MAX_REQUESTS, Ledger, build_text_response,
 };
+use starstream_ledger::{CardanoCtx, decode_state};
 use starstream_runtime_web::{block_on, configure_wasmtime, disable_cranelift_profiler};
 
 mod body;
@@ -65,8 +64,7 @@ struct Config {
     network: Box<str>,
     #[serde(deserialize_with = "hex::serde::deserialize")]
     admin: [u8; 32],
-    #[serde(default)]
-    envelopes: Vec<Envelope>,
+    state: Option<Box<str>>,
     max_requests: Option<u32>,
     fuel: Option<u64>,
     #[serde(default)]
@@ -74,10 +72,6 @@ struct Config {
     #[serde(default)]
     cardano_current_slot: i64,
 }
-
-#[derive(Deserialize)]
-#[serde(transparent)]
-struct Envelope(#[serde(deserialize_with = "hex::serde::deserialize")] Vec<u8>);
 
 fn report_error(err: &str) {
     unsafe { ledger_error(err.as_ptr(), err.len()) }
@@ -120,7 +114,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
     let Config {
         network,
         admin,
-        envelopes,
+        state,
         max_requests,
         fuel,
         cardano_block_height,
@@ -135,8 +129,12 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
     configure_wasmtime(&mut engine_config)?;
     server::configure_wasmtime(&mut engine_config);
     let engine = wasmtime::Engine::new(&engine_config)?;
-    let envelopes =
-        stream::iter(envelopes).map(|Envelope(envelope)| Ok(vec![Bytes::from(envelope)]));
+    let state = state
+        .as_deref()
+        .map(hex::decode)
+        .transpose()
+        .context("invalid ledger state")?;
+    let blocks = stream::iter(state.as_deref()).flat_map(decode_state);
     let ledger = block_on(Ledger::new(
         engine,
         max_requests.unwrap_or(u32::from(DEFAULT_MAX_REQUESTS)),
@@ -144,7 +142,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
         false,
         network,
         admin,
-        envelopes,
+        blocks,
         cardano,
     ))?;
     if NODE.set(ledger).is_err() {
@@ -239,10 +237,10 @@ pub extern "C" fn ledger_alloc(len: usize) -> *mut u8 {
 }
 
 /// Start the ledger with a JSON-encoded config: the `network`, the
-/// hex-encoded `admin` key, and optionally the initial `envelopes`,
-/// hex-encoded signed envelopes admitted in order, defaulting to none, and the
-/// `max_requests`, `fuel`, `cardano_block_height` and `cardano_current_slot`,
-/// defaulting to those of `starstream-ledger-node`.
+/// hex-encoded `admin` key, and optionally the hex-encoded initial `state`, a
+/// ledger state as written by `starstream ledger state pack`, defaulting to an
+/// empty ledger, and the `max_requests`, `fuel`, `cardano_block_height` and
+/// `cardano_current_slot`, defaulting to those of `starstream-ledger-node`.
 ///
 /// # Safety
 ///

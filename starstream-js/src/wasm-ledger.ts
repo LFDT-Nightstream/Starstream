@@ -37,10 +37,12 @@ export interface WasmLedgerOptions {
   /** Ed25519 public key of the admin account. */
   admin: Uint8Array;
   /**
-   * Initial signed envelopes, admitted in order like posted ones, each as its
-   * own block. Defaults to none, an empty ledger.
+   * Initial ledger state, as written by `starstream ledger state pack` or
+   * `state export`: the component model value encoding of a
+   * `list<list<list<u8>>>` of blocks, each holding signed envelopes admitted
+   * in order like posted ones, as one block. Defaults to an empty ledger.
    */
-  envelopes?: Uint8Array[];
+  state?: Uint8Array;
   /** Maximum amount of concurrent requests. */
   maxRequests?: number;
   /** Fuel available to each UTXO method call over `/rpc`. */
@@ -150,7 +152,7 @@ export class WasmLedger {
     {
       network,
       admin,
-      envelopes,
+      state,
       maxRequests,
       fuel,
       cardanoBlockHeight,
@@ -161,7 +163,7 @@ export class WasmLedger {
       JSON.stringify({
         network,
         admin: hex(admin),
-        envelopes: envelopes?.map(hex),
+        state: state && hex(state),
         max_requests: maxRequests,
         fuel: fuel === undefined ? undefined : rawJSON(String(fuel)),
         cardano_block_height:

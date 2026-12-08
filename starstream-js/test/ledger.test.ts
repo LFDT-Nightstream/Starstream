@@ -90,6 +90,30 @@ function fundEnvelope(network: string): Uint8Array {
     ...cborBytes(signature),
   ]);
 }
+
+function leb128(n: number): number[] {
+  const out: number[] = [];
+  do {
+    out.push((n > 0x7f ? 0x80 : 0) | (n & 0x7f));
+    n >>>= 7;
+  } while (n > 0);
+  return out;
+}
+
+/** Ledger state file, as written by `starstream ledger state pack`. */
+function stateFile(blocks: Uint8Array[][]): Uint8Array {
+  return Uint8Array.from([
+    ...leb128(blocks.length),
+    ...blocks.flatMap((envelopes) => [
+      ...leb128(envelopes.length),
+      ...envelopes.flatMap((envelope) => [
+        ...leb128(envelope.length),
+        ...envelope,
+      ]),
+    ]),
+  ]);
+}
+
 const WASM_MAGIC = Uint8Array.of(0x00, 0x61, 0x73, 0x6d);
 
 let compiler: starstream.WasmCompiler;
@@ -117,7 +141,7 @@ beforeAll(async () => {
   node = await starstream.WasmLedger.start(module, {
     network: "dev",
     admin: ADMIN_PUBLIC_KEY,
-    envelopes: [fundEnvelope("dev")],
+    state: stateFile([[fundEnvelope("dev")]]),
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
 }, 600_000);
@@ -222,9 +246,16 @@ test("start failure", async () => {
     starstream.WasmLedger.start(module, {
       network: "dev",
       admin: ADMIN_PUBLIC_KEY,
-      envelopes: [fundEnvelope("dev"), fundEnvelope("dev")],
+      state: stateFile([[fundEnvelope("dev"), fundEnvelope("dev")]]),
     }),
-  ).rejects.toThrow("failed to admit envelope 0 of block 1");
+  ).rejects.toThrow("failed to admit envelope 1 of block 0");
+  await expect(
+    starstream.WasmLedger.start(module, {
+      network: "dev",
+      admin: ADMIN_PUBLIC_KEY,
+      state: Uint8Array.of(1),
+    }),
+  ).rejects.toThrow("failed to decode the ledger state");
 });
 
 test("compile failure", () => {
