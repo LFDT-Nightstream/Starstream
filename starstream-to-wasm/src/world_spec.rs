@@ -21,6 +21,7 @@ use crate::{
 #[derive(Default)]
 pub struct Builtins {
     pub has_method: Option<u32>,
+    pub utxo_drop: Option<u32>,
 
     pub utxo_context_resource: Option<Rc<Resource>>,
     pub utxo_context_drop: Option<u32>,
@@ -48,13 +49,11 @@ impl Compiler {
         });
         self.star_to_component
             .insert(Type::UtxoAny, utxo_type.clone());
-        let utxo_drop = self.import_function(
+        self.builtins.utxo_drop = Some(self.import_function(
             module,
             "[resource-drop]utxo",
             &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((utxo_resource.clone(), utxo_drop));
+        ));
         self.builtins.has_method = Some(self.import_function(
             module,
             "[method]utxo.has-method",
@@ -87,13 +86,6 @@ impl Compiler {
                 resource: token_resource.clone(),
             }),
         );
-        let token_drop = self.import_function(
-            module,
-            "[resource-drop]token",
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((token_resource.clone(), token_drop));
 
         // Token attaching.
         let attach = self.import_function(
@@ -266,7 +258,7 @@ impl Compiler {
         );
 
         // Component import
-        let sig = self.star_to_effect_signature(params, result);
+        let sig = self.star_to_component_signature(None, params, result);
         imported_interfaces
             .entry(interface)
             .or_insert_with(|| TypeBuilder::new_interface(&self.world_type))

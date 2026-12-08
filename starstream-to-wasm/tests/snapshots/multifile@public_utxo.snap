@@ -97,7 +97,7 @@ package starstream:self {
       value: func() -> s64;
     }
 
-    upcast: func(self: borrow<utxo>) -> s-utxo;
+    upcast: func(self: utxo) -> s-utxo;
   }
 }
 

@@ -461,7 +461,10 @@ displayed in IDE hover tooltips above the type information.
 - `utxo Foo` syntax declares Utxo handle types of known contract but unknown ABI
   - `main fn` items within the `utxo` block act as this type's constructors
   - Can be unconditionally upcast to the root `Utxo` handle
-  - Can attempt to downcast from the root `Utxo` handle (returns `Result`)
+  - Can attempt to downcast from the root `Utxo` handle: `Foo::downcast(u)`
+    returns `Result<Foo, Utxo>`, whose `Err` holds the original handle
+    (not implemented in the compiler yet)
+  - Both casts move the handle (see [Handle ownership](#handle-ownership)).
 - `token Foo` syntax declares a token type. A `token` block bundles storage
   fields (optionally `indexed`), one or more `mint` functions, zero or more
   `burn` functions, an `impl Token { … }` block (with `attach`/`detach`), and
@@ -473,6 +476,18 @@ displayed in IDE hover tooltips above the type information.
     parameters, which may be values or handles like a `mint fn`'s.
   - The methods of the `impl Token` block can be called on a handle of the
     token type: `t.attach(utxo)`, `t.detach(utxo)`.
+  - Casts to and from the root `Token` handle work like those of a `utxo`:
+    the upcast is unconditional, `Foo::downcast(t)` returns
+    `Result<Foo, Token>` (not implemented in the compiler yet), and both
+    move the handle.
+  - A token's `mint fn` cannot take a handle of its own token type: a
+    contract with such a `mint fn` fails to load.
+  - The holder `u` of `t.attach(u)` and `t.detach(u)` must be a `Utxo`: a
+    typed `Foo` is not upcast implicitly there, so bind it first with
+    `let u: Utxo = h;`. The holder is borrowed, also inside
+    the `impl Token` methods. There it can only be used as a method receiver
+    or `is` operand: a by-value use leaves the local unusable, and passing
+    it to another component traps.
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
     the token resource, `mint` constructors, `burn` functions, the `impl Token`
     methods (`attach`/`detach`, generated exactly like a `utxo`'s `impl <Abi>`,
@@ -480,6 +495,26 @@ displayed in IDE hover tooltips above the type information.
     outstanding: `indexed` storage support and runtime support.
 
 No user-defined generics at this time.
+
+### Handle ownership
+
+There is at most one handle to each Utxo and token: `Utxo`, `Token`, `utxo`
+and `token` handles are moved, never duplicated.
+
+- Passing a handle as a function argument moves it to the callee, whatever
+  the callee (script, UTXO or token method, `main fn`, `mint fn`, plain
+  function, or effect). Casting a handle moves it, including the
+  implicit upcast of a `Foo` passed where a `Utxo` is expected, and so does
+  burning a token with a `burn fn`.
+- The receiver of a method call (`u.foo()`, or `t` in `t.attach(u)`) and
+  the holder `u` (always a `Utxo`) of `t.attach(u)` and `t.detach(u)` are
+  borrowed and remain usable.
+- Functions, including scripts, `main fn`s, `mint fn`s, methods and
+  effects, may also take handles nested in a struct, tuple or enum
+  parameter. The proof system does not model owned handles yet.
+- The type checker does not track moves. Using a handle after moving it
+  usually traps at run time, though it may reach another handle that
+  reuses its slot.
 
 ### Structural typing rules
 

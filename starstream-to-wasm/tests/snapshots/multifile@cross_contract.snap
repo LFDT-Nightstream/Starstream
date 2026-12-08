@@ -83,7 +83,7 @@ package starstream:std {
 
 package starstream:contract {
   interface scripts {
-    @external-id("bciqg4argp6tfoevbdooebxhyp7sppufedzdp5ur3c57klv2sc7gx3qi")
+    @external-id("bciqjt3cicyygeewichfqg5o4jogs5jgmfoh4ch3blcid6m6v6mh4doq")
     helper: func() -> s64;
   }
 }
