@@ -3956,7 +3956,6 @@ name = "starstream-ledger-node"
 version = "0.0.0"
 dependencies = [
  "anyhow",
- "bytes",
  "clap",
  "ed25519-dalek",
  "futures",
@@ -3967,7 +3966,6 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "wasmtime",
- "wrpc",
 ]
 
 [[package]]

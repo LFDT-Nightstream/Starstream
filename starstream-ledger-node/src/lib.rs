@@ -8,16 +8,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use anyhow::{Context as _, anyhow};
-use bytes::Bytes;
 use clap::Parser;
 use ed25519_dalek::VerifyingKey;
-use futures::stream;
+use futures::{StreamExt as _, stream};
 use sha2::{Digest as _, Sha256};
-use starstream_ledger::CardanoCtx;
 use starstream_ledger::server::{
     DEFAULT_FUEL, DEFAULT_IO_TIMEOUT, DEFAULT_MAX_REQUESTS, Ledger, configure_wasmtime,
 };
-use tokio::fs;
+use starstream_ledger::{CardanoCtx, decode_state};
+use tokio::fs::File;
 use tokio::net::TcpSocket;
 use tokio::signal;
 use tokio::time::timeout;
@@ -135,21 +134,20 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         current_slot: cardano_current_slot,
     };
 
-    let blocks = match state {
+    let state = match state {
         Some(state) => {
-            let buf = fs::read(&state)
+            let file = File::open(&state)
                 .await
-                .with_context(|| format!("failed to read `{}`", state.display()))?;
-            wrpc::unpack::<Vec<Vec<Bytes>>>(Bytes::from(buf))
-                .with_context(|| format!("failed to decode `{}`", state.display()))?
+                .with_context(|| format!("failed to open `{}`", state.display()))?;
+            Some(file)
         }
-        None => Vec::default(),
+        None => None,
     };
 
     let mut config = wasmtime::Config::default();
     configure_wasmtime(&mut config);
     let engine = wasmtime::Engine::new(&config)?;
-    let blocks = stream::iter(blocks.into_iter().map(Ok));
+    let blocks = stream::iter(state).flat_map(decode_state);
     let ledger = Ledger::new(
         engine,
         max_requests,

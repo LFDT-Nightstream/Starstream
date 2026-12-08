@@ -24,6 +24,9 @@ pub mod cose;
 pub mod runtime;
 pub mod wrpc;
 
+mod state;
+pub use state::*;
+
 pub const FUND_CONTEXT: u8 = 0;
 pub const PUBLISH_CONTEXT: u8 = 1;
 pub const TRANSACTION_CONTEXT: u8 = 2;
