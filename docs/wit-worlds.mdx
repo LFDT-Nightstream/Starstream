@@ -24,7 +24,8 @@ A call or effect traps if it passes a borrowed handle in any other parameter,
 also nested in another type. Owned handles may be nested in a parameter or
 result, though the proof system does not support a handle nested in a
 parameter or result other than the parameter of an imported effect, nor a
-`mint fn` or effect handler taking any handle.
+UTXO `main fn` or method (other than its receiver), `mint fn` or effect
+handler taking any handle.
 
 Imports from other contracts use [`@external-id`][external-id] nodes containing
 the digest of the other contract: the [multibase] base32-lower encoding of its

@@ -4,6 +4,7 @@ use crate::{Error, Unsatisfied, build_witness_rows, verify_witness_rows};
 use neo_math::F;
 use p3_field::PrimeCharacteristicRing;
 use starstream_interleaving_spec::{MethodHash, ResourceHandle, StarstreamValue, Step, Trace};
+use std::collections::BTreeSet;
 
 fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
     // Inputs load before the entry call; constructors run in its body.
@@ -510,6 +511,8 @@ fn coordinator_passes_four_handles_in_wit_order() {
         [
             load(StorageKind::Utxo, 0),
             Step::PreloadMethod { method },
+            load(StorageKind::Utxo, 9),
+            Step::PreloadMethod { method },
             load(StorageKind::Token { interface: 1 }, 7),
             load(StorageKind::Token { interface: 1 }, 8),
         ],
@@ -517,7 +520,7 @@ fn coordinator_passes_four_handles_in_wit_order() {
             Step::CallCoordinator {
                 script: method,
                 arguments: StarstreamValue::UNIT_VALUE,
-                resources: args([0, 8, 0, 7]),
+                resources: args([0, 8, 9, 7]),
             },
             Step::EnterCall {
                 method,
@@ -535,9 +538,9 @@ fn coordinator_passes_four_handles_in_wit_order() {
     verify_witness_rows(&rows, &preload).unwrap();
     let entry = rows
         .iter()
-        .position(|row| row[COL_CALL_HANDLE_WRITE[3]] == F::ONE)
+        .rposition(|row| row[COL_CALL_HANDLE_WRITE[3]] == F::ONE)
         .unwrap();
-    let ids = [Utxo(0), Token(1), Utxo(0), Token(0)];
+    let ids = [Utxo(0), Token(1), Utxo(1), Token(0)];
     assert_eq!(
         COL_CALL_RESOURCE_ID.map(|c| rows[entry][c]),
         ids.map(|id| id.field())
@@ -549,6 +552,13 @@ fn coordinator_passes_four_handles_in_wit_order() {
         .assign_bits(&mut forged[entry])
         .unwrap();
     assert!(verify_witness_rows(&forged, &preload).is_err());
+
+    let mut repeated = trace.clone();
+    let Step::CallCoordinator { resources, .. } = &mut repeated.0[entry - 1] else {
+        unreachable!()
+    };
+    *resources = args([0, 8, 0, 7]);
+    assert!(crate::verify_sat(&repeated, &BTreeSet::default()).is_err());
 
     for invalid in [
         args([0, 1, 2, 1]),

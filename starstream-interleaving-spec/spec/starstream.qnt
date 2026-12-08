@@ -561,19 +561,29 @@ module starstream {
 
   // A script identity binds the target contract and exported signature.
   // Fresh instances are allocated on every imported call, even for the same script.
+  // The caller's handles move to the callee, which binds them on enter_call.
   action call_coordinator(script: ScriptIdentity, arguments: StarstreamValue): bool = call_coordinator_resources(script, arguments, no_resources)
   action call_coordinator_resources(script: ScriptIdentity, arguments: StarstreamValue, resources: ResourceArguments): bool = all {
     valid_value(arguments),
     valid_resources(resources),
     action_allowed(CallCoordinator),
     state.curr.is_coord(),
-    resources.indices().forall(i => resources[i].kind == 0 or has_resource(state.curr, resources[i].kind, resources[i].handle)),
+    resources.indices().forall(i => resources[i].kind == 0 or all {
+      has_resource(state.curr, resources[i].kind, resources[i].handle),
+      resources.indices().forall(j => j == i or resources[j].kind == 0 or resources[j].handle != resources[i].handle),
+    }),
     val ids = resources.foldl(List(), (acc, arg) => {
       val id = if (arg.kind == 0) None
         else Some(state.resource_resolver.get({ holder: state.curr, handle: arg.handle }))
       acc.append(id)
     })
-    state' = { pending_resources: ids, ...enter_fresh_coordinator(state, script, arguments) },
+    val moved = resources.foldl(Set(), (acc, arg) =>
+      if (arg.kind == 0) acc else acc.union(Set({ holder: state.curr, handle: arg.handle })))
+    state' = {
+      pending_resources: ids,
+      resource_resolver: state.resource_resolver.keys().exclude(moved).mapBy(key => state.resource_resolver.get(key)),
+      ...enter_fresh_coordinator(state, script, arguments)
+    },
   }
 
   // triggers on a call to a utxo main function, in a coord script context

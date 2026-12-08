@@ -62,6 +62,30 @@ module replay_trace {
   run test_attach_rejects_a_different_token_interface = detached_payment
     .then(enter_attach(42, 4).fail())
 
+  pure val TOKEN_ARGUMENT = no_resources.replaceAt(0, {kind: 2, handle: 8})
+  run entered_with_token = fresh
+    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(begin_execution_resources(ENTRY, UNIT_VALUE, entry_resource_ids(List(Token(0)))))
+    .then(enter_call_resources(ENTRY, UNIT_VALUE, TOKEN_ARGUMENT))
+
+  run test_coordinator_call_moves_handles = entered_with_token
+    .then(call_coordinator_resources("callee", UNIT_VALUE, TOKEN_ARGUMENT))
+    .then(enter_call_resources("callee", UNIT_VALUE, TOKEN_ARGUMENT))
+    .then(all {
+      assert(state.resource_resolver.get({holder: Coord(2), handle: 8}) == Token(0)),
+      assert(not(state.resource_resolver.keys().contains({holder: ENTRY_COORDINATOR, handle: 8}))),
+      state' = state,
+    })
+    .then(return({ value: UNIT_VALUE }))
+    .then(receive_call_result({ value: UNIT_VALUE }))
+    .then(new_utxo(CTOR, UNIT_VALUE))
+    .then(enter_constructor(CTOR, UNIT_VALUE))
+    .then(return({ value: UNIT_VALUE }))
+    .then(receive_new_resource_handle({ value: 8 }))
+
+  run test_coordinator_call_rejects_a_repeated_handle = entered_with_token
+    .then(call_coordinator_resources("callee", UNIT_VALUE, TOKEN_ARGUMENT.replaceAt(1, {kind: 2, handle: 8})).fail())
+
   run test_attach_requires_detach_for_a_ledger_input = init_transaction
     .then({ state' = {tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state} })
     .then(set_storage(UNIT_VALUE))

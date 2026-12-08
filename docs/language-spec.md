@@ -513,7 +513,8 @@ and `token` handles are moved, never duplicated.
   effects, may also take handles nested in a struct, tuple or enum
   parameter. The proof system
   does not support a handle nested in another type, other than in an
-  effect parameter.
+  effect parameter, nor a UTXO `main fn` or method (other than its
+  receiver) taking any handle.
 - The type checker does not track moves. Using a handle after moving it
   usually traps at run time, though it may reach another handle that
   reuses its slot.

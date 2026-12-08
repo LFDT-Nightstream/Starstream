@@ -13,12 +13,12 @@ use crate::coordinator_abi::{
 const UTXO_CONTEXT_INTERFACE: &str = "starstream:std/utxo-context";
 const RESUME_METHOD: &str = "[method]utxo-context.resume";
 const IMPLEMENTS_METHOD: &str = "[method]utxo-context.implements-method";
-const DYNAMIC_UTXO_INTERFACE: &str = "starstream:contract/dynamic-utxo";
+pub(crate) const DYNAMIC_UTXO_INTERFACE: &str = "starstream:contract/dynamic-utxo";
 const SELF_INTERFACE_PREFIX: &str = "starstream:self/";
 pub(crate) const EFFECT_INTERFACE_PREFIX: &str = "starstream:effects/";
 pub(crate) const EFFECT_HANDLER_INTERFACE_PREFIX: &str = "starstream:effect-handler/";
 pub(crate) const CONSTRUCTOR_PREFIX: &str = "[static]utxo.";
-const METHOD_PREFIX: &str = "[method]utxo.";
+pub(crate) const METHOD_PREFIX: &str = "[method]utxo.";
 const GET_STORAGE_EXPORT: &str = "get-storage";
 pub(crate) const SET_STORAGE_EXPORT: &str = "set-storage";
 const BUILTIN_INTERFACE: &str = "starstream:std/builtin";

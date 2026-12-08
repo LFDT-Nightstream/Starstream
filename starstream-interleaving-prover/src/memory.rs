@@ -482,8 +482,10 @@ fn resource_resolver_layout() -> MemorySpec<MemoryId> {
         let addr = vec![COL_CURR_BEFORE, COL_CALL_HANDLE[i]];
         ports.push(MemoryPortSpec {
             address_columns: addr.clone(),
-            value_column: COL_CALL_RESOURCE_ID[i],
-            kind: MemoryPortKind::Read,
+            value_column: COL_UNBOUND_VALUE,
+            kind: MemoryPortKind::Write {
+                value_before_column: Some(COL_CALL_RESOURCE_ID[i]),
+            },
             activation: MemoryPortActivation::When(COL_CALL_HANDLE_READ[i]),
         });
         ports.push(MemoryPortSpec {

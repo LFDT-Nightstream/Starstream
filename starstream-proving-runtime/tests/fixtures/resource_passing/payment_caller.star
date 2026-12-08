@@ -24,3 +24,10 @@ script fn payment_caller() {
     let token: Token = PaymentToken::issue();
     send_single_token(PublicKey { dummy: 17 }, token);
 }
+
+script fn reuse_after_move() {
+    let token: Token = PaymentToken::issue();
+    send_single_token(PublicKey { dummy: 17 }, token);
+    let other: Token = PaymentToken::issue();
+    send_single_token(PublicKey { dummy: 18 }, other);
+}

@@ -15,7 +15,7 @@ define_column_region! {
         COL_CALL_RESOURCE_KINDS: (Bits(8)) => "two kind bits per direct resource argument",
         COL_CALL_HANDLE: [U32; 4] => "caller or callee local handle in WIT order",
         COL_CALL_RESOURCE_ID: [U32; 4] => "resolved resource coroutine per argument",
-        COL_CALL_HANDLE_READ: [Boolean; 4] => "resolve a resource argument",
+        COL_CALL_HANDLE_READ: [Boolean; 4] => "resolve and unbind a moved resource argument",
         COL_CALL_HANDLE_WRITE: [Boolean; 4] => "bind a callee argument",
         COL_SEL_MINT: Boolean => "call a fresh token mint",
         COL_SEL_ENTER_MINT: Boolean => "enter the minted token",

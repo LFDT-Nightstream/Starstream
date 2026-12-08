@@ -201,8 +201,7 @@ pub(crate) fn normalize_with_inputs(
             );
             if opcode == Opcode::CallCoordinator {
                 *id = resource_resolver
-                    .get(&address)
-                    .copied()
+                    .remove(&address)
                     .unwrap_or(CoroutineId::Coord(0))
                     .encoded();
                 pending_resources[i] = *id;

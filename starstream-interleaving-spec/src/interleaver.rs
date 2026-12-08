@@ -64,7 +64,8 @@ pub struct InterleavedTransaction {
 ///
 /// `traces[0]` is the coordinator. The caller must supply subsequent traces in
 /// instantiation order, starting with any loaded input tokens.
-/// Input loads, constructor returns and attach callbacks bind local handles; upcasts keep them.
+/// Input loads, constructor returns and attach callbacks bind local handles;
+/// coordinator calls move them to the callee and upcasts keep them.
 /// All steps must be consumed when
 /// the coordinator returns; use [`interleave_transaction`] for storage reads.
 pub fn interleave_execution_only(traces: &[Trace]) -> Result<Trace, InterleavingError> {
@@ -410,7 +411,7 @@ fn schedule_execution(
                         continue;
                     }
                     let handle = ResourceHandle(resources.handles[lane]);
-                    let process = *resource_targets.get(&(current, handle)).ok_or(
+                    let process = resource_targets.remove(&(current, handle)).ok_or(
                         InterleavingError::UnknownResource {
                             holder: ProcessIndex(current),
                             resource: handle,

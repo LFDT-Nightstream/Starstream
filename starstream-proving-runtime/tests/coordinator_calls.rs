@@ -9,7 +9,10 @@ use starstream_proving_runtime::{
     flat_value_root, register_tracing_component,
 };
 use starstream_runtime::{Contract, ContractLookup};
-use std::{collections::HashMap, path::Path};
+use std::{
+    collections::{BTreeSet, HashMap},
+    path::Path,
+};
 use wasmtime::{Engine, Store, component::Component};
 
 #[derive(Default)]
@@ -400,6 +403,50 @@ async fn cross_instance_send_single_token() -> wasmtime::Result<()> {
     assert_eq!(args.kinds, 2);
     args.handles[0] += 100;
     assert!(starstream_interleaving_prover::verify_sat(&wrong, &Default::default()).is_err());
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_handle_slot_freed_by_a_call_can_be_reused() -> wasmtime::Result<()> {
+    let (mut store, contract, contracts) =
+        load_traced_contracts(Path::new("resource_passing/payment_caller.star"))?;
+    enable_tracing(&mut store)?;
+    let script = contract.get_coordination_script("reuse-after-move")?;
+    let instance = contract.instantiate(&mut store).await?;
+    instance
+        .call_coordination_script(&mut store, &script, [], [])
+        .await?;
+    let token = contract.get_token("payment-token")?;
+    for minted in store.data().minted.clone() {
+        minted.storage(token.storage()).call_get(&mut store).await?;
+    }
+    let receiver = contracts
+        .linked
+        .values()
+        .find_map(|contract| contract.get_utxo("pay-to-public-key").ok())
+        .expect("receiver");
+    for utxo in store.data().created.clone() {
+        utxo.storage(receiver.storage().unwrap())
+            .call_get(&mut store)
+            .await?;
+    }
+    let execution = decode_captured_execution(store.data().wasm_trace_registry(), [])?;
+    let handles = execution
+        .transaction
+        .trace
+        .0
+        .iter()
+        .filter_map(|step| match step {
+            Step::CallCoordinator { resources, .. } => Some(resources.handles[0]),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(handles.len(), 2);
+    assert_eq!(handles[0], handles[1]);
+    starstream_interleaving_prover::verify_sat(
+        &execution.transaction.execution,
+        &BTreeSet::default(),
+    )?;
     Ok(())
 }
 

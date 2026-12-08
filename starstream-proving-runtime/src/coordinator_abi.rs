@@ -22,7 +22,10 @@ use wasm_encoder::Encode;
 use wit_parser::abi::{AbiVariant, FlatTypes, WasmType};
 use wit_parser::{Function, InterfaceId, Resolve, Type, TypeDefKind, WorldId, WorldItem};
 
-use crate::classify::{EFFECT_HANDLER_INTERFACE_PREFIX, EFFECT_INTERFACE_PREFIX};
+use crate::classify::{
+    CONSTRUCTOR_PREFIX, DYNAMIC_UTXO_INTERFACE, EFFECT_HANDLER_INTERFACE_PREFIX,
+    EFFECT_INTERFACE_PREFIX, METHOD_PREFIX,
+};
 use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
 
 // TODO: there probably should be a shared crate with all these constants, but
@@ -212,13 +215,15 @@ impl CoordinatorAbis {
 }
 
 /// Reject a handle nested in a parameter or the result of any function `world` imports or exports,
-/// except in a parameter of an imported effect.
+/// except in a parameter of an imported effect, and a handle passed to a UTXO `main fn` or method
+/// other than its receiver.
 fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), TemplateBuildError> {
     let world = &resolve.worlds[world];
     for (imported, items) in [(true, &world.imports), (false, &world.exports)] {
         for (key, item) in items {
             let name = resolve.name_world_key(key);
             let effect = imported && name.starts_with(EFFECT_INTERFACE_PREFIX);
+            let dynamic = name == DYNAMIC_UTXO_INTERFACE;
             let functions = match item {
                 WorldItem::Interface { id, .. } => resolve.interfaces[*id]
                     .functions
@@ -242,6 +247,23 @@ fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), Templa
                 {
                     return Err(error(format!(
                         "{name} nests a handle in a parameter or its result, which proving templates do not bind"
+                    )));
+                }
+                let receivers = if dynamic || function.name.starts_with(METHOD_PREFIX) {
+                    1
+                } else if function.name.starts_with(CONSTRUCTOR_PREFIX) {
+                    usize::from(!imported)
+                } else {
+                    continue;
+                };
+                if function
+                    .params
+                    .iter()
+                    .skip(receivers)
+                    .any(|param| has_handles(resolve, param.ty))
+                {
+                    return Err(error(format!(
+                        "{name} takes a handle, which proving templates do not bind for UTXO calls"
                     )));
                 }
             }
@@ -742,6 +764,32 @@ mod tests {
             try_script("contract-a", declaration, ScriptSide::Export).unwrap(),
             script("contract-a", declaration)
         );
+    }
+
+    #[test]
+    fn rejects_handles_passed_to_utxo_calls() {
+        let check = |interface: &str| {
+            let mut resolve = Resolve::default();
+            let package = resolve
+                .push_str(
+                    "test.wit",
+                    &format!(
+                        "package test:coord; world root {{ import i: interface {{ resource token; resource utxo {{ {interface} }} }} }}"
+                    ),
+                )
+                .unwrap();
+            reject_nested_handles(&resolve, resolve.packages[package].worlds["root"])
+        };
+        for interface in [
+            "start: static func(t: token) -> utxo;",
+            "take: func(t: token);",
+        ] {
+            let Err(TemplateBuildError::CoordinatorAbi { message }) = check(interface) else {
+                panic!("a handle argument must be rejected");
+            };
+            assert!(message.contains("takes a handle"), "{message}");
+        }
+        check("start: static func(x: s64) -> utxo; take: func(x: s64);").unwrap();
     }
 
     #[test]

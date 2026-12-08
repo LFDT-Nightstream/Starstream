@@ -1183,7 +1183,8 @@ fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         let before = COL_PENDING_RESOURCES_BEFORE[i];
         let after = COL_PENDING_RESOURCES_AFTER[i];
         // Both callers hand off resolved IDs: transaction IO supplies them on
-        // BeginExecution; resolver reads supply them on CallCoordinator.
+        // BeginExecution; on CallCoordinator, the caller's resolver entries
+        // supply them and are unbound, since the handles move to the callee.
         b.push_row([(call, F::ONE)], [(after, F::ONE), (id, -F::ONE)], []);
         b.push_gated_linear_zero(enter, [(id, F::ONE), (before, -F::ONE)]);
         b.push_row(
