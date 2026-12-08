@@ -408,12 +408,16 @@ fn classify_export(
             .position(|name| name == instance)
         {
             let interface = u32::try_from(index).expect("component interface index fits u32");
-            if let Some(name) = item.strip_prefix("[static]token.")
-                && let Some(signature) = abis
+            if let Some(name) = item.strip_prefix("[static]token.") {
+                let Some(signature) = abis
                     .constructor_exports
                     .get(instance)
                     .and_then(|s| s.get(item))
-            {
+                else {
+                    return Err(TemplateBuildError::UnsupportedTokenBurn {
+                        name: export.name.clone(),
+                    });
+                };
                 return Ok(ExportKind::Mint(
                     hash_constructor(
                         &abis.contract_digest,
@@ -1041,11 +1045,17 @@ fn classify_import(
         .strip_prefix(TYPED_UTXO_INTERFACE_PREFIX)
         .or_else(|| import.module.strip_prefix("starstream:token/"));
     if let Some(resource) = own.or(typed) {
-        let mint = import.field.strip_prefix("[static]token.").filter(|_| {
-            abis.constructor_imports
+        let mint = import.field.strip_prefix("[static]token.");
+        if mint.is_some()
+            && !abis
+                .constructor_imports
                 .get(&import.module)
                 .is_some_and(|s| s.contains_key(&import.field))
-        });
+        {
+            return Err(TemplateBuildError::UnsupportedTokenBurn {
+                name: format!("{}#{}", import.module, import.field),
+            });
+        }
         if let Some(constructor) = mint.or_else(|| import.field.strip_prefix(CONSTRUCTOR_PREFIX)) {
             // The identity names the contract that exports the resource: this one,
             // or the one a typed import's `external-id` points to.
@@ -1725,6 +1735,9 @@ pub enum TemplateBuildError {
         index: usize,
         ty: ValType,
     },
+
+    #[error("token burn `{name}` cannot be proven: the proof system does not model burns yet")]
+    UnsupportedTokenBurn { name: String },
 
     #[error("function export `{name}` has too many flattened input limbs")]
     ExportArityOverflow { name: String },
