@@ -1,0 +1,8 @@
+{
+  "answer": "rejected",
+  "message": "E0067 (https://starstream.nightstream.dev/errors/E0067)\n\n  x the holder `to` is borrowed and can only be a method receiver, an `is`\n  | operand or the holder of `attach` or `detach`\n    ,-[/fixture/main.star:15:18]\n 14 |             }\n 15 |             keep(to);\n    :                  ^^\n 16 |         }\n    `----",
+  "refused": {
+    "end": "crate::compiler_diagnostic",
+    "reason": "type:entry:E0067"
+  }
+}

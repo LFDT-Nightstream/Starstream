@@ -21,7 +21,8 @@ The original guest tests compare both branches and narrow integer patterns again
 Positional named-variant let-else checks the fallback before publishing the payload bindings and uses the existing checked variant match body. [Named-variant cases](kink/named-variant-let-else/README.md)
 Token declarations require a mint function and exactly one `impl Token` block. These structural checks precede the prohibition on explicit mint result types. [Token diagnostic comparisons](diagnostics-kink/parity/FLOW.toml)
 The checker publishes token storage with its field types and indexed flags. Mint, burn, attach and detach members retain their checked bodies. A mint call returns the concrete token type even though the mint body itself returns unit. [Token declaration comparisons](diagnostics-kink/token-runtime/FLOW.toml)
-An argument with the built-in `Token` ABI can use `attach` and `detach`. The checked call carries the token operation. Passing a concrete UTXO to a parameter typed `Utxo` records an explicit upcast in the checked expression.
+An argument with the built-in `Token` ABI can use `attach` and `detach`. The checked call carries the token operation. Their holder must already be a `Utxo`, since they borrow it. Passing a concrete UTXO to another parameter typed `Utxo` records an explicit upcast in the checked expression.
+Inside an `impl Token` hook, the holder is borrowed: it may only be a method receiver, an `is` operand or the holder of `attach` or `detach`, also once narrowed. A `mint fn` may not take its own token type.
 The built-in `TokenReleased` import retains its WIT identity and requires `raise`, including through an alias. [Token ABI and effect diagnostics](diagnostics-kink/token-runtime/FLOW.toml)
 
 ## Evidence

@@ -36,7 +36,8 @@ utxo Holder {
 
 script fn burn_attached() {
     let token = Payment::new();
-    token.attach(Holder::new());
+    let holder: Utxo = Holder::new();
+    token.attach(holder);
     token.burn();
 }
 

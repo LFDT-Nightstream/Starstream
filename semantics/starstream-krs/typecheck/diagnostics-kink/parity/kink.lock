@@ -522,6 +522,26 @@ request_sha256 = "eb3ce7cc3f58a7251afbdd8a65322fd3aa1840f22bca193327e5ae4a6a762f
 
 [[compare.verdict]]
 implementation = "krs-typechecker"
+program = "type/E0066"
+view = "diagnostic-family"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"type:E0066","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f39d4730a50a56262e9b4cf8f53054642d777762ae6e6078b11028a3a0a739c0"
+
+[[compare.verdict]]
+implementation = "krs-typechecker"
+program = "type/E0067"
+view = "diagnostic-family"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"type:E0067","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b36b0cd221a3709dcd50adfddc849520213a13c608c442484730b0167656e73"
+
+[[compare.verdict]]
+implementation = "krs-typechecker"
 program = "type/cross-file-argument-label"
 view = "diagnostic-family"
 required = false
@@ -1162,6 +1182,26 @@ request_sha256 = "eb3ce7cc3f58a7251afbdd8a65322fd3aa1840f22bca193327e5ae4a6a762f
 
 [[compare.verdict]]
 implementation = "native-typechecker"
+program = "type/E0066"
+view = "diagnostic-family"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"type:E0066","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f39d4730a50a56262e9b4cf8f53054642d777762ae6e6078b11028a3a0a739c0"
+
+[[compare.verdict]]
+implementation = "native-typechecker"
+program = "type/E0067"
+view = "diagnostic-family"
+required = false
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"diagnostic","compared":["diagnostic"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","fixture_paths","fixture_sources","workspace","needs_sha256lib","test_name","test_suite","fixture_arguments"],"outside":"implementation","path":"diagnostic","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"type:E0067","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "2b36b0cd221a3709dcd50adfddc849520213a13c608c442484730b0167656e73"
+
+[[compare.verdict]]
+implementation = "native-typechecker"
 program = "type/cross-file-argument-label"
 view = "diagnostic-family"
 required = false
@@ -1612,6 +1652,18 @@ classes = [["krs-typechecker", "native-typechecker"]]
 
 [[compare.check]]
 check = "static-diagnostic-family"
+program = "type/E0066"
+verdict = "holds"
+classes = [["krs-typechecker", "native-typechecker"]]
+
+[[compare.check]]
+check = "static-diagnostic-family"
+program = "type/E0067"
+verdict = "holds"
+classes = [["krs-typechecker", "native-typechecker"]]
+
+[[compare.check]]
+check = "static-diagnostic-family"
 program = "type/cross-file-argument-label"
 verdict = "holds"
 classes = [["krs-typechecker", "native-typechecker"]]
@@ -1707,12 +1759,12 @@ classes = [["krs-typechecker", "native-typechecker"]]
 implementation = "krs-typechecker"
 view = "diagnostic-family"
 required = false
-compared = 64
+compared = 66
 agreeing = 0
 
 [[compare.view]]
 implementation = "native-typechecker"
 view = "diagnostic-family"
 required = false
-compared = 64
+compared = 66
 agreeing = 0

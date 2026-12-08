@@ -50,7 +50,7 @@ deepStrictEqual(local.ty, coin);
 deepStrictEqual(local.value.Call.callee, mint);
 deepStrictEqual(local.value.Call.result, coin);
 
-const attach = local.next.LetResource.next.Discard.value.MethodCall;
+const attach = local.next.LetValue.next.Discard.value.MethodCall;
 deepStrictEqual(attach.callee, { TokenOperation: { operation: "Attach" } });
 deepStrictEqual(attach.receiver, { ValueLocal: { slot: 0, ty: coin } });
 console.log("The Currency alias retains the original Coin type and mint target and the checked Attach receiver");

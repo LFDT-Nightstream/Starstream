@@ -201,7 +201,7 @@ view = "module-diagnostic"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "03218b38998c30663d82db64e8bbd2181d79710b25368015fde63907d6250d3d"
+request_sha256 = "a961608991c174a90f338df5b782b99c9d8ee7940d624cb51e4bbddbd302144a"
 
 [[compare.verdict]]
 implementation = "krs-module-checker"
@@ -210,7 +210,7 @@ view = "module-diagnostic"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "100a9a0e0be8e12a14ee8def38310f76a3d755326597268135e0b9ed5e5e5b43"
+request_sha256 = "e9d859b935204f416473f0f8894f847d4599a150d76743b2f0c16185c4b89279"
 
 [[compare.verdict]]
 implementation = "krs-module-checker"
@@ -392,7 +392,7 @@ view = "module-diagnostic"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "03218b38998c30663d82db64e8bbd2181d79710b25368015fde63907d6250d3d"
+request_sha256 = "a961608991c174a90f338df5b782b99c9d8ee7940d624cb51e4bbddbd302144a"
 
 [[compare.verdict]]
 implementation = "native-module-checker"
@@ -401,7 +401,7 @@ view = "module-diagnostic"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "100a9a0e0be8e12a14ee8def38310f76a3d755326597268135e0b9ed5e5e5b43"
+request_sha256 = "e9d859b935204f416473f0f8894f847d4599a150d76743b2f0c16185c4b89279"
 
 [[compare.verdict]]
 implementation = "native-module-checker"
