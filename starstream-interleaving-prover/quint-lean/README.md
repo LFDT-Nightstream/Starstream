@@ -37,7 +37,7 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `traceRefinement`, `segmentRefinement`, `branchRecordsEvent` and
 `representsZeroInitialized`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
-`Represents`, `MatchingStep`, `eventSystem`, `traceEvents` and the encodings.
+`Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
 `Represents` in turn refers to `DispatchContext`, `ArenaLinks`, `LocalScopes`
 and `Preloaded`, which are defined next to their lemmas in `Bridge/` and `Spec/`.
 
@@ -76,7 +76,7 @@ The rest is internal and sits under `TraceRefinement/`:
 The Rust circuit exporter generates `StarstreamCircuit.Encoding` with the
 phase codes, coroutine tags, and packing radix used by the prover.
 `txPhaseCode`, `phaseCode`, and `coroutineCode` in
-[Statement.lean](TraceRefinement/Statement.lean) match each Quint constructor
+[Encoding.lean](TraceRefinement/Bridge/Encoding.lean) match each Quint constructor
 to its Rust encoding.
 
 Both ends use the same carried-vector layout. `registers` locates each

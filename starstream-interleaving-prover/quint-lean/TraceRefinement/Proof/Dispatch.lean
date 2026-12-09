@@ -22,7 +22,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     ∃ t, MatchingStep events w s t ∧ Represents (circuit.stateOut w) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨_, tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, path, tokenDepth⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
-  replace ctx : DispatchContext coroutineCode (EffectDictionary.length w) m s := ctx
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
   have txPhase : s.state.tx_phase = .Running := by
@@ -71,7 +71,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     ∃ t, MatchingStep events w s t ∧ Represents (circuit.stateOut w) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   obtain ⟨_, tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, _, tokenDepth⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
-  replace ctx : DispatchContext coroutineCode (EffectDictionary.length w) m s := ctx
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.rowRunning sel satisfied
   have ht := running.2.trans (running.1.symm.trans tx)

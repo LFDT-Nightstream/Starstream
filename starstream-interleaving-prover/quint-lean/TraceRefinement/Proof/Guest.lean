@@ -112,7 +112,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
   have allowed := guardOfBoundary sel satisfied rep
   obtain ⟨_, tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, localScopes, tokenDepth⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
-  replace ctx : DispatchContext coroutineCode (EffectDictionary.length w) m s := ctx
+  replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
   have ht := running.2.trans (running.1.symm.trans tx)

@@ -3,6 +3,7 @@ import TraceRefinement.Spec.EffectActions
 import TraceRefinement.Spec.EffectPath
 import TraceRefinement.Bridge.SignerBridge
 import TraceRefinement.Bridge.DispatchContext
+import TraceRefinement.Bridge.Encoding
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
 `Represents` also refers to `DispatchContext`, `ArenaLinks`, `LocalScopes` and `Preloaded`,
@@ -94,32 +95,6 @@ def registers (carried : List F) : Registers :=
    read "COL_CALL_SP_BEFORE", read "COL_EFFECT_HEAD_BEFORE", read "COL_EFFECT_DEPTH_BEFORE", read "COL_EFFECT_ARENA_LEN_BEFORE",
    read "COL_METHOD_DICTIONARY_LEN_BEFORE"⟩
 
-def txPhaseCode : TxPhase → Int
-  | .Loading => Encoding.TxPhase.Loading
-  | .Running => Encoding.TxPhase.Running
-  | .Finished => Encoding.TxPhase.Finished
-
-def phaseCode : CurrPhase → Int
-  | .Executing => Encoding.CurrPhase.Executing
-  | .ConstructorExecuting => Encoding.CurrPhase.ConstructorExecuting
-  | .Registering => Encoding.CurrPhase.Registering
-  | .EffectHandlerExecuting => Encoding.CurrPhase.EffectHandlerExecuting
-  | .CtorEnterPending => Encoding.CurrPhase.CtorEnterPending
-  | .CallEnterPending => Encoding.CurrPhase.CallEnterPending
-  | .CallResultPending => Encoding.CurrPhase.CallResultPending
-  | .NewResourceHandlePending => Encoding.CurrPhase.NewResourceHandlePending
-  | .EffectHandlerPending => Encoding.CurrPhase.EffectHandlerPending
-  | .EffectResumePending => Encoding.CurrPhase.EffectResumePending
-
-def coroutineCode : CoroutineId → Int
-  | .Coord i => Encoding.packCoroutine i Encoding.CoroutineKind.Coord
-  | .Utxo i => Encoding.packCoroutine i Encoding.CoroutineKind.Utxo
-  | .Token i => Encoding.packCoroutine i Encoding.CoroutineKind.Token
-
-def headCode : Option Int → Int
-  | none => 0
-  | some i => i+1
-
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect dispatch.
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. -/
@@ -135,7 +110,7 @@ structure Represents (carried : List F) (memory : MemoryState) (s : SpecState) :
   parents : ∀ (i : Nat) (node : EffectScope), s.state.effect_arena[i]? = some node →
     ∀ v, memory ScopeMemory.parent [(i : Int)+1] = some v → v = headCode node.parent
   links : ArenaLinks s.state.effect_arena s.state.effect_head
-  dispatch : DispatchContext coroutineCode (registers carried).methods memory s
+  dispatch : DispatchContext (registers carried).methods memory s
   localScopes : s.state.curr_cid_phase ≠ .EffectHandlerPending → LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth
   tokenDepth : ∀ i, s.state.curr = .Token i → s.state.effect_local_depth = 0
 

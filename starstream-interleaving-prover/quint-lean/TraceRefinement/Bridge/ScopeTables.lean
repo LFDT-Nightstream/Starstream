@@ -1,5 +1,6 @@
 import TraceRefinement.Spec.EffectActions
 import TraceRefinement.Circuit.EffectPorts
+import TraceRefinement.Bridge.Encoding
 
 open lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace
 
@@ -9,16 +10,16 @@ namespace TraceRefinement
 def registeredAt (arena : List EffectScope) (i : Nat) (effect : String) : Prop :=
   ∃ node : EffectScope, arena[i]? = some node ∧ effect ∈ node.effects
 
-structure ScopeTables (owner : CoroutineId → Int) (name : Int → String) (len : Int)
+structure ScopeTables (name : Int → String) (len : Int)
     (m : MemoryState) (arena : List EffectScope) : Prop where
   metadata : ∀ (i : Nat) (node : EffectScope), arena[i]? = some node →
-    (∀ v, m ScopeMemory.owner [i+1] = some v → v = owner node.owner) ∧
+    (∀ v, m ScopeMemory.owner [i+1] = some v → v = coroutineCode node.owner) ∧
     (∀ v, m ScopeMemory.frameId [i+1] = some v → v = node.frame_id)
   registration : ∀ (i : Nat) (slot v : Int), 0 ≤ slot → slot < len → m ScopeMemory.registered [i+1,slot] = some v →
     (v = 1 ↔ registeredAt arena i (name slot))
 
-theorem ScopeTables.keep {owner name len m arena} (rep : ScopeTables owner name len m arena) {f : MemoryState}
-    (owners : f ScopeMemory.owner = m ScopeMemory.owner) (ids : f ScopeMemory.frameId = m ScopeMemory.frameId) (regs : f ScopeMemory.registered = m ScopeMemory.registered) : ScopeTables owner name len f arena := by
+theorem ScopeTables.keep {name len m arena} (rep : ScopeTables name len m arena) {f : MemoryState}
+    (owners : f ScopeMemory.owner = m ScopeMemory.owner) (ids : f ScopeMemory.frameId = m ScopeMemory.frameId) (regs : f ScopeMemory.registered = m ScopeMemory.registered) : ScopeTables name len f arena := by
   constructor
   · rw [owners, ids]; exact rep.metadata
   · rw [regs]; exact rep.registration
@@ -28,13 +29,13 @@ private theorem insertEffects (s : Quint.Set String) (e x : String) :
   simp [«utils::insert», Quint.Set.union, Quint.Set.ofList]
   grind
 
-theorem ScopeTables.allocate {owner name len m f} {s : SpecState} (id : Int)
-    (rep : ScopeTables owner name len m s.state.effect_arena)
-    (owners : ∀ a, f ScopeMemory.owner a = if a = [(s.state.effect_arena.length : Int)+1] then some (owner s.state.curr) else m ScopeMemory.owner a)
+theorem ScopeTables.allocate {name len m f} {s : SpecState} (id : Int)
+    (rep : ScopeTables name len m s.state.effect_arena)
+    (owners : ∀ a, f ScopeMemory.owner a = if a = [(s.state.effect_arena.length : Int)+1] then some (coroutineCode s.state.curr) else m ScopeMemory.owner a)
     (ids : ∀ a, f ScopeMemory.frameId a = if a = [(s.state.effect_arena.length : Int)+1] then some id else m ScopeMemory.frameId a)
-    (regs : f ScopeMemory.registered = m ScopeMemory.registered) : ScopeTables owner name len f (afterPush s id).state.effect_arena := by
+    (regs : f ScopeMemory.registered = m ScopeMemory.registered) : ScopeTables name len f (afterPush s id).state.effect_arena := by
   let node : EffectScope := { parent := s.state.effect_head, owner := s.state.curr, frame_id := id, effects := Quint.Set.ofList [] }
-  change ScopeTables owner name len f (s.state.effect_arena ++ [node])
+  change ScopeTables name len f (s.state.effect_arena ++ [node])
   constructor
   · intro i n h
     by_cases ht : i < s.state.effect_arena.length
@@ -58,21 +59,21 @@ theorem ScopeTables.allocate {owner name len m f} {s : SpecState} (id : Int)
           List.getElem?_append_right (by omega)]
       cases i - s.state.effect_arena.length <;> simp [node]
 
-theorem ScopeTables.register {owner name len m f} {s : SpecState} (i : Nat) (k : Int)
-    (lt : i < s.state.effect_arena.length) (rep : ScopeTables owner name len m s.state.effect_arena)
+theorem ScopeTables.register {name len m f} {s : SpecState} (i : Nat) (k : Int)
+    (lt : i < s.state.effect_arena.length) (rep : ScopeTables name len m s.state.effect_arena)
     (inRange : 0 ≤ k ∧ k < len)
     (unique : ∀ a b : Int, 0 ≤ a → a < len → 0 ≤ b → b < len → name a = name b → a = b)
     (owners : f ScopeMemory.owner = m ScopeMemory.owner) (ids : f ScopeMemory.frameId = m ScopeMemory.frameId)
     (regs : ∀ a, f ScopeMemory.registered a = if a = [(i : Int)+1,k] then some 1 else m ScopeMemory.registered a) :
-    ScopeTables owner name len f (afterAdd s i (name k)).state.effect_arena := by
+    ScopeTables name len f (afterAdd s i (name k)).state.effect_arena := by
   let old := s.state.effect_arena[i]
   let node : EffectScope := { old with effects := «utils::insert» old.effects (name k) }
   have atI : s.state.effect_arena[i]? = some old := List.getElem?_eq_getElem lt
   have nth : Quint.List.nth s.state.effect_arena (i : Int) = old := by
     simp [Quint.List.nth, List.getD_eq_getElem?_getD, atI, show ¬(i : Int) < 0 by omega]
-  change ScopeTables owner name len f (s.state.effect_arena.set (i : Int).toNat _)
+  change ScopeTables name len f (s.state.effect_arena.set (i : Int).toNat _)
   simp only [Int.toNat_natCast, nth]
-  change ScopeTables owner name len f (s.state.effect_arena.set i node)
+  change ScopeTables name len f (s.state.effect_arena.set i node)
   constructor
   · intro j n hj
     rw [owners, ids]
