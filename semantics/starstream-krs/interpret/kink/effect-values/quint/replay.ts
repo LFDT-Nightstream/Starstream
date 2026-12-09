@@ -20,7 +20,7 @@ function readCapture(text: string) {
   ) as Capture;
 }
 type Hex = { $hex: string };
-type ProjectedStep = Partial<Record<"Raise" | "Enter" | "Return" | "Resume", { effect?: Hex; root: Hex; handled?: boolean }>>;
+type ProjectedStep = Partial<Record<"Raise" | "Enter" | "Return" | "Resume", { effect?: Hex; root: Hex }>>;
 type Phase = keyof ProjectedStep;
 type Field = { "#bigint": string };
 type ItfState = {
@@ -80,7 +80,6 @@ function bind(phase: Phase, event: string, field: "arguments" | "result", index:
   const krsWords = words(checked.root);
   deepStrictEqual(step[field]?.map(word => BigInt(word)), krsWords);
   if (checked.effect) deepStrictEqual(effectHex(step.effect), checked.effect);
-  if (phase === "Return") strictEqual(step.handled, checked.handled);
   return { stepIndex, krsWords, step };
 }
 

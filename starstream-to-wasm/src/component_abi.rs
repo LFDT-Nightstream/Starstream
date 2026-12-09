@@ -94,6 +94,39 @@ impl ComponentAbiType {
             ComponentAbiType::Borrow { resource } => Rc::new(ComponentAbiType::Own {
                 resource: resource.clone(),
             }),
+            ComponentAbiType::List { ty, len } => Rc::new(ComponentAbiType::List {
+                ty: ty.convert_resource_to_owned(),
+                len: *len,
+            }),
+            ComponentAbiType::Record { name, fields } => Rc::new(ComponentAbiType::Record {
+                name: name.clone(),
+                fields: fields
+                    .iter()
+                    .map(|(name, ty)| (name.clone(), ty.convert_resource_to_owned()))
+                    .collect(),
+            }),
+            ComponentAbiType::Tuple { fields } => Rc::new(ComponentAbiType::Tuple {
+                fields: fields.iter().map(Self::convert_resource_to_owned).collect(),
+            }),
+            ComponentAbiType::Variant { name, cases } => Rc::new(ComponentAbiType::Variant {
+                name: name.clone(),
+                cases: cases
+                    .iter()
+                    .map(|(name, ty)| {
+                        (
+                            name.clone(),
+                            ty.as_ref().map(Self::convert_resource_to_owned),
+                        )
+                    })
+                    .collect(),
+            }),
+            ComponentAbiType::Option { inner } => Rc::new(ComponentAbiType::Option {
+                inner: inner.convert_resource_to_owned(),
+            }),
+            ComponentAbiType::Result { ok, err } => Rc::new(ComponentAbiType::Result {
+                ok: ok.as_ref().map(Self::convert_resource_to_owned),
+                err: err.as_ref().map(Self::convert_resource_to_owned),
+            }),
             _ => self.clone(),
         }
     }

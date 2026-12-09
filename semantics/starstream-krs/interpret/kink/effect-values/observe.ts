@@ -89,7 +89,7 @@ if (Bun.argv[2] === "--native") {
     throw new Error("Unexpected guest effect sequence");
   }
   const effectSteps = steps.map(({ kind, effect, values }) => ({
-    [kind]: { effect, root: flatRoot(values), handled: kind === "Return" ? true : undefined },
+    [kind]: { effect, root: flatRoot(values) },
   }));
 
   const outcome = data.guest_outcome.Returned;

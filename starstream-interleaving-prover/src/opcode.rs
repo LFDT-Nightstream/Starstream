@@ -186,6 +186,7 @@ impl Opcode {
             Self::RaiseEffect => CurrPhase::EffectHandlerPending,
             Self::EnterEffectHandler => CurrPhase::EffectHandlerExecuting,
             Self::SkipEffectHandler => CurrPhase::EffectHandlerPending,
+            Self::ExitEffectHandler => CurrPhase::EffectResumePending,
             Self::HasMethod
             | Self::Upcast
             | Self::AssertSignedBy
@@ -195,7 +196,6 @@ impl Opcode {
             Self::ReceiveNewResourceHandle
             | Self::ReceiveCallResult
             | Self::Return
-            | Self::ExitEffectHandler
             | Self::ResumeEffect => return None,
             Self::Padding
             | Self::SetStorage

@@ -194,6 +194,8 @@ world root {
 
 To raise effects, import and call `starstream:effects/<abi-name>#<effect-name>`.
 The effect function may have parameters and a result.
+Handles in effect parameters are `own`: raising the effect moves them to the
+handler.
 For example:
 
 ```wit
@@ -215,21 +217,13 @@ To catch effects:
     and export `starstream:effect-handler/<abi-name>#<effect-name>` (see below).
 3. At the end of the `try` block, call `starstream:std/builtin#pop-effect-handler-frame`.
 
-When the effect is raised, the module stack will be searched for matching handlers.
-The effect handler will be passed the frame ID, followed by the effect arguments.
-The effect handler function must return one of two types:
-
-* If the effect has no result type, the handler returns a `u8` status code.
-* If the effect has a result type `T`, the handler returns a `tuple<u8, T>`.
-
-The status code must be one of:
-
-* `0` - the effect was not handled and the search for a handler should continue.
-* `1` - the effect was handled and ended in a `resume`, so execution should continue.
+When the effect is raised, the runtime calls the handler of the innermost frame
+that added it with the frame ID and the effect arguments. The handler returns
+the effect's result, if any.
 
 ```wit
 interface starstream:effect-handler/my-abi {
-    my-effect: func(frame-id: u32, number: s32) -> tuple<u8, s32>;
+    my-effect: func(frame-id: u32, number: s32) -> s32;
 }
 
 world root {

@@ -28,8 +28,8 @@ pub enum Boundary {
     RaiseEffect { effect: Bytes, value: Bytes },
     #[k::syntax("#traceCoordinatorEnterEffect({effect}, {value})")]
     EnterHandler { effect: Bytes, value: Bytes },
-    #[k::syntax("#traceCoordinatorExitEffect({handled}, {value})")]
-    ExitHandler { handled: Bool, value: Bytes },
+    #[k::syntax("#traceCoordinatorExitEffect({value})")]
+    ExitHandler { value: Bytes },
     #[k::syntax("#traceCoordinatorResumeEffect({value})")]
     ResumeEffect { value: Bytes },
 }

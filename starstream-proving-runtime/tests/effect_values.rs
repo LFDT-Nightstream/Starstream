@@ -3,7 +3,9 @@ mod common;
 use common::trace_coordination_script;
 use starstream_interleaving_prover::verify_transaction_sat;
 use starstream_interleaving_spec::{StarstreamValue, Step};
-use starstream_proving_runtime::{effect_hash_from_names, flat_value_root};
+use starstream_proving_runtime::{
+    TemplateBuildError, build_component_templates, effect_hash_from_names, flat_value_root,
+};
 use wasmparser::ValType;
 use wasmtime::component::Val;
 
@@ -107,6 +109,8 @@ async fn handler_results_preserve_scalar_widths_and_signed_bits() -> wasmtime::R
         ("bool", "true", ValType::I32, 1),
         ("u8", "255", ValType::I32, 255),
         ("u16", "65535", ValType::I32, 65535),
+        ("i8", "-7", ValType::I32, u32::MAX as u64 - 6),
+        ("i16", "-7", ValType::I32, u32::MAX as u64 - 6),
         ("i32", "-7", ValType::I32, u32::MAX as u64 - 6),
         ("i64", "-7", ValType::I64, u64::MAX - 6),
     ] {
@@ -144,4 +148,50 @@ async fn handler_results_preserve_scalar_widths_and_signed_bits() -> wasmtime::R
         );
     }
     Ok(())
+}
+
+#[test]
+fn handler_results_in_memory_are_rejected() {
+    let wasm = common::compile_contract(
+        r#"
+        abi Effects { effect Pair() -> (u64, u64); }
+        script fn main() {
+            try { let pair = raise Pair(); } with Pair() { (1, 2) }
+        }
+    "#,
+    );
+    assert!(matches!(
+        build_component_templates(&wasm, &["main"], &[0; 32]),
+        Err(TemplateBuildError::EffectAbi { .. })
+    ));
+}
+
+#[test]
+fn effects_carrying_handles_are_rejected() {
+    for (ty, value, nested) in [
+        ("Utxo", "trigger", false),
+        ("Option<Utxo>", "Option::Some(trigger)", true),
+    ] {
+        let wasm = common::compile_contract(&format!(
+            r#"
+            abi Effects {{ effect Handoff(trigger: {ty}); }}
+            utxo Trigger {{ main fn new() {{ yield(); }} }}
+            script fn main() {{
+                let trigger: Utxo = Trigger::new();
+                try {{ raise Handoff({value}); }} with Handoff(trigger) {{ }}
+            }}
+        "#
+        ));
+        assert!(
+            matches!(
+                (
+                    nested,
+                    build_component_templates(&wasm, &["main"], &[0; 32])
+                ),
+                (false, Err(TemplateBuildError::EffectAbi { .. }))
+                    | (true, Err(TemplateBuildError::CoordinatorAbi { .. }))
+            ),
+            "an effect taking {ty} must be rejected"
+        );
+    }
 }

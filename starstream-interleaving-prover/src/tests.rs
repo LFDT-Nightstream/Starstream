@@ -552,14 +552,12 @@ fn nested_effect_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::ExitEffectHandler {
-            handled: true,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ResumeEffect {
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ExitEffectHandler {
-            handled: true,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ResumeEffect {
@@ -601,7 +599,6 @@ fn constructor_effect_trace(effect_after_registration: bool) -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::ExitEffectHandler {
-            handled: true,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ResumeEffect {
@@ -771,7 +768,6 @@ fn rejects_effect_while_method_result_is_pending() {
                 arguments: StarstreamValue::UNIT_VALUE,
             },
             Step::ExitEffectHandler {
-                handled: true,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ResumeEffect {
@@ -809,7 +805,6 @@ fn rejects_effect_while_new_utxo_handle_is_pending() {
                 arguments: StarstreamValue::UNIT_VALUE,
             },
             Step::ExitEffectHandler {
-                handled: true,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ResumeEffect {
@@ -912,7 +907,7 @@ fn rejects_skipping_effect_handler_search() {
 }
 
 #[test]
-fn rejects_repeating_effect_handler_after_search_is_exhausted() {
+fn rejects_another_handler_after_exit() {
     let effect = MethodHash([14, 0, 1, 0, 1, 0, 1, 0]);
     let mut steps = effect_scope(1, &[effect]);
     steps.extend([
@@ -926,7 +921,6 @@ fn rejects_repeating_effect_handler_after_search_is_exhausted() {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::ExitEffectHandler {
-            handled: false,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::EnterEffectHandler {
@@ -941,32 +935,7 @@ fn rejects_repeating_effect_handler_after_search_is_exhausted() {
             step: 7,
             constraint,
             ..
-        })) if constraint == "effect scope reads"));
-}
-
-#[test]
-fn rejects_resuming_an_unhandled_effect() {
-    let effect = MethodHash([15, 0, 1, 0, 1, 0, 1, 0]);
-    let mut steps = effect_scope(1, &[effect]);
-    steps.extend([
-        Step::RaiseEffect {
-            effect,
-            arguments: StarstreamValue::UNIT_VALUE,
-        },
-        Step::EnterEffectHandler {
-            frame_id: 1,
-            effect,
-            arguments: StarstreamValue::UNIT_VALUE,
-        },
-        Step::ExitEffectHandler {
-            handled: false,
-            result: StarstreamValue::UNIT_VALUE.into(),
-        },
-        Step::ResumeEffect {
-            result: StarstreamValue::UNIT_VALUE.into(),
-        },
-    ]);
-    assert!(verify_sat(&entered(steps), &Default::default()).is_err());
+        })) if constraint == "enter effect handler constraints"));
 }
 
 #[test]

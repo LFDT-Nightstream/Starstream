@@ -1015,7 +1015,7 @@ module starstream {
 
   // Internal host search step, not a guest export. A candidate with no matching
   // registration is skipped without calling its instance. A matching candidate
-  // must be entered; a false handler result can then continue the search.
+  // must be entered, and its handler always handles the effect.
   action skip_effect_handler: bool = {
     val frame = state.call_stack.last()
     all {
@@ -1066,24 +1066,23 @@ module starstream {
     }
   }
 
-  action exit_effect_handler(handled: bool, result: Output[StarstreamValue]): bool = {
+  action exit_effect_handler(result: Output[StarstreamValue]): bool = {
     val frame = state.call_stack.last()
     all {
       action_allowed(ExitEffectHandler),
       valid_value(result.value),
       frame.kind == EffectCall,
-      // The handler popped every scope it pushed, so the head is back at the
-      // selected scope's parent: the next search candidate on decline.
+      // The handler popped every scope it pushed.
       state.effect_local_depth == 0,
       state' = {
         call_stack: state.call_stack.replaceAt(state.call_stack.length() - 1,
           { expected_result: result.value, ...frame }),
-        // A decline continues from the current head; acceptance restores the
-        // raiser's chain. Pending phases prevent guest code running in between.
-        effect_head: if (handled) frame.saved_effect_head else state.effect_head,
+        // Restore the raiser's chain. The pending phase prevents guest code
+        // running before the raiser resumes.
+        effect_head: frame.saved_effect_head,
         effect_local_depth: frame.saved_effect_depth,
         curr: frame.caller,
-        curr_cid_phase: if (handled) EffectResumePending else EffectHandlerPending,
+        curr_cid_phase: EffectResumePending,
         ...state
       }
     }

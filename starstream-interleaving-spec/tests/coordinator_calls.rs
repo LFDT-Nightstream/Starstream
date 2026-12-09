@@ -77,8 +77,8 @@ fn coordinator_events_roundtrip_and_finalization_covers_both_instances() {
     );
 }
 
-// A handler in the caller runs for an effect raised by the callee, declines
-// once, and calls a second script from the accepting activation.
+// The caller's inner handler runs for an effect raised by the callee and calls
+// a second script; the outer scope registering the same effect is skipped.
 fn effect_traces() -> Vec<Trace> {
     let effect = MethodHash([9; 8]);
     let script = MethodHash([42; 8]);
@@ -105,8 +105,7 @@ fn effect_traces() -> Vec<Trace> {
         effect,
         arguments: unit.clone(),
     };
-    let exit = |handled| Step::ExitEffectHandler {
-        handled,
+    let exit = || Step::ExitEffectHandler {
         result: Out(unit.clone()),
     };
     let root = Trace::new([
@@ -117,11 +116,9 @@ fn effect_traces() -> Vec<Trace> {
         Step::AddEffectHandler { effect },
         call(script),
         handler(2),
-        exit(false),
-        handler(1),
         call(helper),
         receive(),
-        exit(true),
+        exit(),
         receive(),
         Step::PopEffectHandlerFrame,
         Step::PopEffectHandlerFrame,
@@ -146,12 +143,12 @@ fn effects_cross_coordinator_boundaries_and_handlers_can_call_scripts() {
     let traces = effect_traces();
     let transaction = interleave_transaction(&traces).unwrap();
     let steps = &transaction.execution.0;
-    // begin, 6 root steps, callee entry and raise, then the two activations
-    // (root steps 6..12, with the helper's whole trace nested in the second).
-    let mut expected = traces[0].0[6..10].to_vec();
+    // begin, 6 root steps, callee entry and raise, then the activation (root
+    // steps 6..10, with the helper's whole trace nested in it).
+    let mut expected = traces[0].0[6..8].to_vec();
     expected.extend(traces[2].0.iter().cloned());
-    expected.extend(traces[0].0[10..12].iter().cloned());
-    assert_eq!(steps[9..17], expected[..]);
+    expected.extend(traces[0].0[8..10].iter().cloned());
+    assert_eq!(steps[9..15], expected[..]);
     assert_eq!(
         transaction
             .trace

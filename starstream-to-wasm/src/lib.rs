@@ -758,6 +758,20 @@ impl Compiler {
         ComponentAbiFunctionSignature { params, result }
     }
 
+    /// Effects move the handles passed to them, so their handle parameters
+    /// are owned.
+    fn star_to_effect_signature(
+        &mut self,
+        params: &[TypedFunctionParam],
+        result: &Type,
+    ) -> ComponentAbiFunctionSignature {
+        let mut sig = self.star_to_component_signature(None, params, result);
+        for (.., ty) in &mut sig.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        sig
+    }
+
     fn make_component_export_wrapper_fn(
         &mut self,
         span: Span,
@@ -1457,11 +1471,11 @@ impl Compiler {
                         self.callables.insert(id, func_idx);
 
                         // Component import
-                        let sig = self.star_to_component_signature(
-                            None,
-                            &func_ty.params,
-                            &func_ty.result,
-                        );
+                        let sig = if func_ty.kind == FunctionKind::Raise {
+                            self.star_to_effect_signature(&func_ty.params, &func_ty.result)
+                        } else {
+                            self.star_to_component_signature(None, &func_ty.params, &func_ty.result)
+                        };
                         let name: ComponentExternName<'_> = ComponentExternName {
                             name: kebab.into(),
                             implements: None,
@@ -1710,15 +1724,13 @@ impl Compiler {
             );
             _ = self.star_to_core_types(p.name.span_or(span), &mut params, &p.ty);
         }
-        let mut results = Vec::with_capacity(2);
-        results.push(ValType::I32); // u8 status code.
+        let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(span, &mut results, &handler.ty.result);
 
         let mut func = StFunction::new(&params, &results);
         let bb_orig = func.cfg.add_block();
         func.cfg.seal(bb_orig, BlockType::Empty);
         let mut bb = bb_orig;
-        func.instructions(&bb).i32_const(EFFECT_STATUS_RESUME);
 
         // TODO: allow access to parent scope's globals (ex. utxo storage).
         // TODO: allow access to parent scope's locals (spilled to globals?).
@@ -1770,19 +1782,12 @@ impl Compiler {
             );
             _ = self.star_to_core_types(p.name.span_or(effect.ty.name_span), &mut params, &p.ty);
         }
-        let mut results = Vec::with_capacity(2);
-        results.push(ValType::I32); // u8 status code.
+        let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(effect.ty.name_span, &mut results, &effect.ty.result);
 
-        let mut sig = self.star_to_component_signature(None, &effect.ty.params, &effect.ty.result);
+        let mut sig = self.star_to_effect_signature(&effect.ty.params, &effect.ty.result);
         sig.params
             .insert(0, ("frame-id".to_owned(), Rc::new(ComponentAbiType::U32)));
-        sig.result = Some(match sig.result {
-            Some(rest) => Rc::new(ComponentAbiType::Tuple {
-                fields: vec![Rc::new(ComponentAbiType::U8), rest],
-            }),
-            None => Rc::new(ComponentAbiType::U8),
-        });
 
         let func_ty = FuncType::new(params.iter().copied(), results.iter().copied());
         let mut func = Function::new([]);
@@ -1801,11 +1806,7 @@ impl Compiler {
             func.instructions().return_call(handler.func);
             func.instructions().end();
         }
-        func.instructions().i32_const(EFFECT_STATUS_KEEP_SEARCHING);
-        for &ty in &results[1..] {
-            zero(func.instructions(), ty);
-        }
-        func.instructions().end();
+        func.instructions().unreachable().end();
 
         let func = self.add_function(&func_ty, func.into_raw_body());
         if let Some(func_idx) = self.make_component_export_wrapper_fn(
@@ -5235,9 +5236,6 @@ pub fn to_kebab_case(name: &str) -> String {
     out.truncate(out.trim_end_matches('-').len());
     out
 }
-
-const EFFECT_STATUS_KEEP_SEARCHING: i32 = 0;
-const EFFECT_STATUS_RESUME: i32 = 1;
 
 fn zero(mut sink: InstructionSink, ty: ValType) {
     match ty {

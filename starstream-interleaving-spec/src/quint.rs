@@ -803,8 +803,8 @@ impl fmt::Display for Qnt<&Step> {
                 Qnt(effect),
                 Qnt(arguments)
             ),
-            Step::ExitEffectHandler { handled, result } => {
-                write!(f, "exit_effect_handler({}, {})", handled, Qnt(result))
+            Step::ExitEffectHandler { result } => {
+                write!(f, "exit_effect_handler({})", Qnt(result))
             }
             Step::ResumeEffect { result } => {
                 write!(f, "resume_effect({})", Qnt(result))

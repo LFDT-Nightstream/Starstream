@@ -8,8 +8,9 @@ type Inputs = Pick<WorkspaceFixture, "source"> & { script: string };
 type AbiEffect = { Abi: { abi: string; name: string } };
 type Effect = AbiEffect | { Wit: { namespace: string; package: string; interface: string; name: string } };
 type RoutedEffect = { effect: Effect; process: unknown };
+type Declared = { Declared?: { kind: string; name: string } };
 type GuestEvent = {
-  Enter?: { process: unknown; target: { Declared?: { kind: string; name: string } } };
+  Enter?: { process: unknown; target: Declared & { UtxoAbiMethod?: { name: string; owner: Declared } } };
   RaiseEffect?: RoutedEffect; EnterEffect?: RoutedEffect; ReturnEffect?: RoutedEffect; ResumeEffect?: RoutedEffect;
 };
 type Point = { rule: string; side: "before" | "after"; value?: Record<string, unknown> };
@@ -35,7 +36,8 @@ function checkEffectRoutes(trace: GuestEvent[], script: string) {
   const process = (kind: string, name: string) => trace.find(({ Enter }) =>
     Enter?.target.Declared?.kind === kind && Enter.target.Declared.name === name)?.Enter?.process;
   const coordinator = process("Coordinator", script);
-  const firstRaiser = process("Method", "Raiser::ping");
+  const firstRaiser = trace.find(({ Enter }) => Enter?.target.UtxoAbiMethod?.owner.Declared?.name === "Raiser" &&
+    Enter.target.UtxoAbiMethod.name === "ping")?.Enter?.process;
   const nestedRaiser = process("Constructor", "NestedRaiser::new") ?? coordinator;
   ok(coordinator && firstRaiser);
   const effect = (name: string) => ({ Abi: { abi: "effects", name } });

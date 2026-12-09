@@ -1,7 +1,6 @@
 mod constructor_types;
 mod coordinator_abi;
 mod decoder;
-mod effect_abi;
 mod execution;
 mod prove;
 mod runtime;

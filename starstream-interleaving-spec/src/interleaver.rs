@@ -16,7 +16,6 @@ struct EffectScope {
 /// A raised effect awaiting a handler, with the raiser's visible head.
 struct PendingEffect {
     raiser: usize,
-    effect: MethodHash,
     saved_head: Option<usize>,
 }
 
@@ -593,7 +592,6 @@ fn schedule_execution(
             Step::RaiseEffect { effect, .. } => {
                 effects.push(PendingEffect {
                     raiser: current,
-                    effect,
                     saved_head: head,
                 });
                 merged.push(step);
@@ -606,18 +604,7 @@ fn schedule_execution(
                 head = arena[id].parent;
                 merged.push(step);
             }
-            Step::ExitEffectHandler { handled: false, .. } => {
-                let pending = effects
-                    .last()
-                    .ok_or(InterleavingError::InvalidEffectDispatch)?;
-                merged.push(step);
-                // The handler balanced its scopes, so head is the selected
-                // scope's parent: the next candidate.
-                let id = search_handler(&arena, head, pending.effect, &mut merged)?;
-                head = Some(id);
-                current = arena[id].owner;
-            }
-            Step::ExitEffectHandler { handled: true, .. } => {
+            Step::ExitEffectHandler { .. } => {
                 let pending = effects
                     .last()
                     .ok_or(InterleavingError::InvalidEffectDispatch)?;
@@ -1210,9 +1197,8 @@ mod tests {
         }
     }
 
-    fn exit_handler(handled: bool) -> Step {
+    fn exit_handler() -> Step {
         Step::ExitEffectHandler {
-            handled,
             result: Out(value([6])),
         }
     }
@@ -1232,7 +1218,7 @@ mod tests {
             Step::AddEffectHandler { effect: effect(1) },
             new_utxo([]),
             enter_handler(1, effect(1)),
-            exit_handler(true),
+            exit_handler(),
             receive_new_resource_handle(ResourceHandle(0)),
             Step::PopEffectHandlerFrame,
             ret(),
@@ -1260,16 +1246,16 @@ mod tests {
                 raise(effect(1)),
                 Step::SkipEffectHandler,
                 enter_handler(1, effect(1)),
-                exit_handler(true),
+                exit_handler(),
                 resume(),
                 Step::PopEffectHandlerFrame,
             ]
         );
     }
 
-    // The inner scope declines; the search continues to the outer scope of
-    // the same coordinator, which is entered as a second activation.
-    fn declined_handler_traces() -> Vec<Trace> {
+    // Both scopes register the effect; the inner one handles it and the outer
+    // one is never entered.
+    fn nested_handler_traces() -> Vec<Trace> {
         vec![Trace::new([
             entry(),
             Step::PushEffectHandlerFrame { frame_id: 1 },
@@ -1278,9 +1264,7 @@ mod tests {
             Step::AddEffectHandler { effect: effect(1) },
             raise(effect(1)),
             enter_handler(2, effect(1)),
-            exit_handler(false),
-            enter_handler(1, effect(1)),
-            exit_handler(true),
+            exit_handler(),
             resume(),
             Step::PopEffectHandlerFrame,
             Step::PopEffectHandlerFrame,
@@ -1289,8 +1273,8 @@ mod tests {
     }
 
     #[test]
-    fn declined_handler_continues_from_the_selected_scope_parent() {
-        let traces = declined_handler_traces();
+    fn innermost_registering_scope_handles_the_effect() {
+        let traces = nested_handler_traces();
         let mut expected = vec![begin()];
         expected.extend(traces[0].0.iter().cloned());
         assert_eq!(interleave_execution_only(&traces).unwrap(), Trace(expected));
@@ -1311,7 +1295,7 @@ mod tests {
         let verifier = crate::QuintVerifier::new().unwrap();
         for (name, traces) in [
             ("skipped scope", skipped_scope_traces()),
-            ("declined handler", declined_handler_traces()),
+            ("nested handler", nested_handler_traces()),
         ] {
             let merged = interleave_execution_only(&traces).unwrap();
             verifier
