@@ -87,7 +87,8 @@ export type LedgerCall =
       ty: FuncType;
       args: unknown[];
     }
-  | { op: "download"; contract: string };
+  | { op: "download"; contract: string }
+  | { op: "exportState" };
 
 /** Request forwarded from the service worker. */
 export interface HttpRequest {
@@ -120,7 +121,8 @@ export type LedgerWorkerRequest =
       command: number;
     }
   | { type: "cancel" }
-  | { type: "start"; config: NodeConfig }
+  /** Start the in-browser ledger, from the ledger state `state` if given. */
+  | { type: "start"; config: NodeConfig; state?: Uint8Array }
   | { type: "connect"; url: string }
   | { type: "stop" }
   | { type: "explore" }
@@ -522,21 +524,32 @@ async function attach(status: LedgerStatus): Promise<boolean> {
   );
   attached = status.generation;
   info = { ...info, url: ledgerUrl, remote: false, config: status.config };
-  for (const seed of wallets.values()) {
-    const account = await publicKey(seed);
-    if ((await running().ledger.getAccountBalance(account)) === undefined) {
-      await ask((port) => ({ type: "fund", account, port }));
+  if (!status.loaded) {
+    for (const seed of wallets.values()) {
+      const account = await publicKey(seed);
+      if ((await running().ledger.getAccountBalance(account)) === undefined) {
+        await ask((port) => ({ type: "fund", account, port }));
+      }
     }
   }
+  await dropAccountlessWallet();
   return true;
 }
 
-/** Start the in-browser ledger, replacing the running one only if `restart`. */
-async function startNode(config: NodeConfig, restart: boolean): Promise<void> {
+/**
+ * Start the in-browser ledger, from the ledger state `state` if given,
+ * replacing the running one only if `restart`.
+ */
+async function startNode(
+  config: NodeConfig,
+  restart: boolean,
+  state?: Uint8Array,
+): Promise<void> {
   info = { ...info, error: undefined };
   try {
     const options = {
       network: config.network.trim() || "dev",
+      state,
       fuel: optional(config.fuel, (s) => integer(s, "fuel", 64)),
       maxRequests: optional(config.maxRequests, (s) =>
         Number(integer(s, "maximum requests", 32)),
@@ -1066,6 +1079,11 @@ async function perform(call: LedgerCall): Promise<unknown> {
       ]);
       return undefined;
     }
+    case "exportState": {
+      const data = await running().ledger.exportState();
+      send({ type: "download", path: "ledger.state", data }, [data.buffer]);
+      return undefined;
+    }
   }
 }
 
@@ -1242,8 +1260,10 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
       enqueue(() =>
         startNode(
           data.config,
-          attached !== undefined ||
+          data.state !== undefined ||
+            attached !== undefined ||
             JSON.stringify(data.config) !== JSON.stringify(info.config),
+          data.state,
         ),
       );
       return;

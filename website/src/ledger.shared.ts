@@ -16,6 +16,8 @@ export interface LedgerStatus {
   config: NodeConfig;
   /** Public key of the admin account, while running. */
   admin?: Uint8Array;
+  /** Whether the ledger started from a ledger state. */
+  loaded: boolean;
 }
 
 export type LedgerHostRequest =
@@ -130,6 +132,7 @@ let status: LedgerStatus = {
   generation: 0,
   running: false,
   config: DEFAULT_CONFIG,
+  loaded: false,
 };
 /** Height of `ledger` last sent to the tabs. */
 let height: bigint | undefined;
@@ -146,6 +149,7 @@ function replace(
   next: WasmLedger | undefined,
   config: NodeConfig,
   admin?: Uint8Array,
+  loaded = false,
 ): void {
   const previous = node;
   node = next;
@@ -156,6 +160,7 @@ function replace(
     running: next !== undefined,
     config,
     admin,
+    loaded,
   };
   broadcast({ type: "status", status });
   previous?.dispose();
@@ -206,7 +211,7 @@ async function start(
     ...request.options,
     admin,
   });
-  replace(next, request.config, admin);
+  replace(next, request.config, admin, request.options.state !== undefined);
   return status;
 }
 

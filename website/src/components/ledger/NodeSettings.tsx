@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_CONFIG, type NodeConfig } from "../../ledger-config";
 import type { NodeInfo } from "../../ledger.worker";
 import styles from "./styles.module.css";
@@ -50,12 +50,17 @@ export function NodeSettings({
   onStart,
   onStop,
   onConnect,
+  onLoad,
+  onExport,
 }: {
   info: NodeInfo | undefined;
   onStart: (config: NodeConfig) => void;
   onStop: () => void;
   onConnect: (url: string) => void;
+  onLoad: (config: NodeConfig, state: Uint8Array) => void;
+  onExport: () => void;
 }) {
+  const statePicker = useRef<HTMLInputElement>(null);
   const [remote, setRemote] = useState(info?.remote ?? false);
   const [url, setUrl] = useState(info?.remote ? info.url : "");
   const [config, setConfig] = useState<NodeConfig>(
@@ -147,15 +152,52 @@ export function NodeSettings({
               >
                 Stop
               </button>
+              <button
+                className="button button--sm button--secondary"
+                disabled={!info}
+                onClick={() => statePicker.current?.click()}
+              >
+                Load state
+              </button>
+              <input
+                ref={statePicker}
+                type="file"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) {
+                    void file
+                      .arrayBuffer()
+                      .then((data) => onLoad(config, new Uint8Array(data)));
+                  }
+                }}
+              />
+              <button
+                className="button button--sm button--secondary"
+                disabled={!running || info?.remote}
+                onClick={onExport}
+              >
+                Export state
+              </button>
             </div>
+            <p className={styles.hint}>
+              The in-browser ledger lives only while{" "}
+              {info?.shared ? "a tab that opened this page" : "this tab"} stays
+              open: export its state to keep it.
+            </p>
             <p className={styles.hint}>
               Restarting the node starts a new, empty ledger for{" "}
               {info?.shared
                 ? "every tab of this site in this browser"
                 : "this tab"}
-              . Its admin is the development admin key{" "}
-              <code>starstream node</code> defaults to, which funds each new
-              wallet. Pages of this site reach it at its URL while this page is
+              , and loading a state starts it from a ledger state file of the
+              network set below, as exporting the state or{" "}
+              <code>starstream ledger state export</code> writes. Its admin is
+              the development admin key <code>starstream node</code> defaults
+              to, which funds each new wallet and, when the ledger starts
+              without a state, each wallet of a tab on it that has no account
+              there. Pages of this site reach it at its URL while this tab is
               open.
             </p>
           </div>

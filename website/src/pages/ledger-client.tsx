@@ -563,6 +563,10 @@ function Explorer() {
                 }
                 onStop={() => post(worker, { type: "stop" })}
                 onConnect={(url) => post(worker, { type: "connect", url })}
+                onLoad={(config, state) =>
+                  post(worker, { type: "start", config, state }, [state.buffer])
+                }
+                onExport={() => perform({ op: "exportState" })}
               />
             </div>
           </div>
