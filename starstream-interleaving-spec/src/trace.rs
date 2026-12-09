@@ -234,7 +234,10 @@ pub enum Step {
     RegisterMethod {
         method: MethodSelector,
     },
+    /// A coordination script may move one handle, in lane 0, to its caller's
+    /// `ReceiveCallResult`.
     Return {
+        resources: ResourceArguments,
         result: Out<StarstreamValue>,
     },
     HasMethod {
@@ -286,6 +289,7 @@ pub enum Step {
     /// imported script alike; the Wasm proof pairs this return with its
     /// suspended import.
     ReceiveCallResult {
+        resources: ResourceArguments,
         result: Out<StarstreamValue>,
     },
     /// Entry into a called export: a UTXO method (method hash) or a

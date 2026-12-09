@@ -195,12 +195,14 @@ pub(super) fn constructor_trace(arguments: [u32; 4]) -> Trace {
             method: MethodHash([1, 0, 1, 0, 1, 0, 1, 0]),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(0).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -217,12 +219,14 @@ fn minimal_constructor_trace(arguments: [u32; 4]) -> Trace {
             arguments: arguments.to_vec().into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(0).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -249,6 +253,7 @@ fn receive_consumes_the_completed_program_frame() {
 fn rejects_receiving_a_constructor_as_a_method() {
     let mut trace = minimal_constructor_trace([0; 4]);
     trace.0[5] = Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::UNIT_VALUE.into(),
     };
     assert!(matches!(
@@ -286,6 +291,7 @@ fn incomplete_constructor_trace(arguments: [u32; 4]) -> Trace {
             arguments: arguments.to_vec().into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -320,6 +326,7 @@ fn opcode_after_terminal_return_trace() -> Trace {
             arguments: vec![7].into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -353,6 +360,7 @@ pub(super) fn method_call_trace_with_values(
         },
         Step::RegisterMethod { method },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
@@ -375,12 +383,15 @@ pub(super) fn method_call_trace_with_values(
 
     steps.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: actual_result.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: expected_result.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -408,9 +419,11 @@ fn repeated_method_call_without_resume_trace() -> Trace {
                 arguments,
             },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
         ],
@@ -465,6 +478,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             method: first_method,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
@@ -485,9 +499,11 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             method: second_method,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::CallMethod {
@@ -501,12 +517,15 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -568,6 +587,7 @@ fn nested_effect_trace() -> Trace {
         Step::PopEffectHandlerFrame,
         Step::PopEffectHandlerFrame,
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -612,6 +632,7 @@ fn constructor_effect_trace(effect_after_registration: bool) -> Trace {
     }
     steps.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
@@ -619,6 +640,7 @@ fn constructor_effect_trace(effect_after_registration: bool) -> Trace {
         },
         Step::PopEffectHandlerFrame,
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -710,9 +732,11 @@ fn rejects_return_while_method_result_is_pending() {
         10..11,
         [
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: forged_result.clone().into(),
             },
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: forged_result.into(),
             },
         ],
@@ -736,6 +760,7 @@ fn rejects_return_while_new_utxo_handle_is_pending() {
         5..6,
         [
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ReceiveNewResourceHandle { resource },
@@ -754,7 +779,7 @@ fn rejects_return_while_new_utxo_handle_is_pending() {
 fn rejects_effect_while_method_result_is_pending() {
     let mut trace = method_call_trace(true);
     let effect = MethodHash([12, 0, 1, 0, 1, 0, 1, 0]);
-    let Step::ReceiveCallResult { result } = trace.0[10].clone() else {
+    let Step::ReceiveCallResult { result, .. } = trace.0[10].clone() else {
         panic!("method trace must resume at step 10");
     };
     trace.0.splice(
@@ -775,7 +800,10 @@ fn rejects_effect_while_method_result_is_pending() {
             Step::ResumeEffect {
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
-            Step::ReceiveCallResult { result },
+            Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
+                result,
+            },
         ],
     );
     assert!(matches!(
@@ -828,6 +856,7 @@ fn rejects_effect_while_new_utxo_handle_is_pending() {
 fn rejects_non_unit_constructor_result() {
     let mut trace = minimal_constructor_trace([0, 1, 2, 3]);
     trace.0[4] = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::from(vec![1]).into(),
     };
     assert!(verify_sat(&trace, &Default::default()).is_err());
@@ -836,6 +865,7 @@ fn rejects_non_unit_constructor_result() {
 #[test]
 fn rejects_non_unit_entrypoint_result() {
     let trace = entered([Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::from(vec![1]).into(),
     }]);
     assert!(verify_sat(&trace, &Default::default()).is_err());
@@ -1148,6 +1178,7 @@ fn rejects_return_before_entering_constructor() {
             arguments: vec![0, 1, 2, 3].into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -1166,6 +1197,7 @@ fn rejects_yield_from_coordinator() {
     let trace = entered([
         Step::YieldBegin,
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -1441,6 +1473,7 @@ fn exhausted_search_cannot_skip_handle_resume_or_return() {
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ] {

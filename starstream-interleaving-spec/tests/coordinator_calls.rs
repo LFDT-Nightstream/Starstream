@@ -1,5 +1,5 @@
 use starstream_interleaving_spec::{
-    MethodHash, Out, ResourceArguments, StarstreamValue, Step, Trace, events,
+    MethodHash, Out, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace, events,
     interleaver::{InterleavingError, interleave_transaction},
 };
 
@@ -22,9 +22,11 @@ fn traces() -> Vec<Trace> {
                 arguments: arguments.clone(),
             },
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: result.clone(),
             },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(StarstreamValue::UNIT_VALUE),
             },
         ]),
@@ -35,7 +37,10 @@ fn traces() -> Vec<Trace> {
                 method: script,
                 arguments,
             },
-            Step::Return { result },
+            Step::Return {
+                resources: ResourceArguments::EMPTY,
+                result,
+            },
         ]),
     ]
 }
@@ -95,9 +100,11 @@ fn effect_traces() -> Vec<Trace> {
         arguments: unit.clone(),
     };
     let ret = || Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: Out(unit.clone()),
     };
     let receive = || Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
         result: Out(unit.clone()),
     };
     let handler = |frame_id| Step::EnterEffectHandler {
@@ -168,6 +175,7 @@ fn missing_and_unconsumed_coordinator_traces_are_rejected() {
         Err(InterleavingError::MissingCoordinatorTrace { .. })
     ));
     traces[1].0.push(Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: Out(StarstreamValue::UNIT_VALUE),
     });
     assert!(matches!(
@@ -176,12 +184,127 @@ fn missing_and_unconsumed_coordinator_traces_are_rejected() {
     ));
 }
 
+// The root moves a UTXO handle to a script, which returns it under a new
+// caller-local handle that the root then passes on.
+fn returned_handle_traces() -> Vec<Trace> {
+    let constructor = MethodHash([3; 8]);
+    let script = MethodHash([42; 8]);
+    let helper = MethodHash([43; 8]);
+    let unit = StarstreamValue::UNIT_VALUE;
+    let utxo = |handle| ResourceArguments {
+        kinds: 1,
+        handles: [handle, 0, 0, 0],
+    };
+    let root = Trace::new([
+        Step::EnterCall {
+            resources: ResourceArguments::EMPTY,
+            method: ENTRY,
+            arguments: unit.clone(),
+        },
+        Step::NewUtxo {
+            constructor,
+            arguments: unit.clone(),
+        },
+        Step::ReceiveNewResourceHandle {
+            resource: Out(ResourceHandle(1)),
+        },
+        Step::CallCoordinator {
+            resources: utxo(1),
+            script,
+            arguments: unit.clone(),
+        },
+        Step::ReceiveCallResult {
+            resources: utxo(5),
+            result: Out(unit.clone()),
+        },
+        Step::CallCoordinator {
+            resources: utxo(5),
+            script: helper,
+            arguments: unit.clone(),
+        },
+        Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
+            result: Out(unit.clone()),
+        },
+        Step::Return {
+            resources: ResourceArguments::EMPTY,
+            result: Out(unit.clone()),
+        },
+    ]);
+    let constructed = Trace::new([
+        Step::EnterConstructor {
+            constructor,
+            arguments: unit.clone(),
+        },
+        Step::Return {
+            resources: ResourceArguments::EMPTY,
+            result: Out(unit.clone()),
+        },
+    ]);
+    let callee = Trace::new([
+        Step::EnterCall {
+            resources: utxo(3),
+            method: script,
+            arguments: unit.clone(),
+        },
+        Step::Return {
+            resources: utxo(3),
+            result: Out(unit.clone()),
+        },
+    ]);
+    let receiver = Trace::new([
+        Step::EnterCall {
+            resources: utxo(2),
+            method: helper,
+            arguments: unit.clone(),
+        },
+        Step::Return {
+            resources: ResourceArguments::EMPTY,
+            result: Out(unit),
+        },
+    ]);
+    vec![root, constructed, callee, receiver]
+}
+
+#[test]
+fn a_script_return_moves_a_handle_to_the_caller() {
+    let traces = returned_handle_traces();
+    for step in traces.iter().flat_map(|t| &t.0) {
+        let kind = events::EventKind::for_step(step).unwrap();
+        assert_eq!(
+            kind.decode(&events::encode(step), None, None).unwrap(),
+            *step
+        );
+    }
+    interleave_transaction(&traces).unwrap();
+
+    let mut unbound = traces.clone();
+    unbound[0].0[4] = Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
+        result: Out(StarstreamValue::UNIT_VALUE),
+    };
+    assert_eq!(
+        interleave_transaction(&unbound),
+        Err(InterleavingError::InvalidCallResources)
+    );
+
+    let mut stale = traces;
+    let Step::CallCoordinator { resources, .. } = &mut stale[0].0[5] else {
+        unreachable!()
+    };
+    resources.handles[0] = 1;
+    assert!(matches!(
+        interleave_transaction(&stale),
+        Err(InterleavingError::UnknownResource { .. })
+    ));
+}
+
 #[test]
 #[cfg(feature = "quint")]
 #[ignore = "requires Quint; run through npm test"]
 fn coordinator_call_interleavings_satisfy_quint() {
     let verifier = starstream_interleaving_spec::QuintVerifier::new().unwrap();
-    for traces in [traces(), effect_traces()] {
+    for traces in [traces(), effect_traces(), returned_handle_traces()] {
         let transaction = interleave_transaction(&traces).unwrap();
         verifier.verify(&transaction.execution).unwrap();
         verifier

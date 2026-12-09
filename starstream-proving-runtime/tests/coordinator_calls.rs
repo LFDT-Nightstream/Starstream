@@ -185,7 +185,7 @@ async fn nested_and_repeated_calls_have_separate_traces_and_match_boundaries()
         .0
         .iter()
         .filter_map(|step| match step {
-            Step::ReceiveCallResult { result } => Some(result.0.clone()),
+            Step::ReceiveCallResult { result, .. } => Some(result.0.clone()),
             _ => None,
         })
         .collect();

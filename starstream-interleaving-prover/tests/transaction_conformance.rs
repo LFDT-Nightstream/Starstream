@@ -137,12 +137,15 @@ fn fixture_with_handle(
     }
     trace.0.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         if consumed {
@@ -255,12 +258,14 @@ fn new_utxo_transaction(
     }
     trace.0.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(1).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         Step::GetStorage {
@@ -323,6 +328,7 @@ fn no_input_transaction() -> (Trace, TransactionStatement, TraceCommitments) {
     let mut trace = Trace::new(entry_steps());
     trace.0.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: UNIT.into(),
         },
         Step::FinalizeCoordinator,
@@ -577,6 +583,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
             "execute before inputs loaded",
             0,
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: UNIT.into(),
             },
         ),
@@ -610,6 +617,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
             "execute after finalization",
             9,
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: UNIT.into(),
             },
         ),
@@ -727,6 +735,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
                 arguments: UNIT,
             },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: UNIT.into(),
             },
         ],

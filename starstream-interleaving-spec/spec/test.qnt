@@ -62,6 +62,10 @@ module replay_trace {
     .then(receive_call_result({value: UNIT_VALUE}))
     .then(attach(8, 7).fail())
 
+  run test_attach_callback_cannot_return_its_destination = detached_payment
+    .then(enter_attach(42, 3))
+    .then(return_resources({value: UNIT_VALUE}, no_resources.replaceAt(0, {kind: 1, handle: 42})).fail())
+
   run test_attach_rejects_a_different_token_interface = detached_payment
     .then(enter_attach(42, 4).fail())
 
@@ -88,6 +92,24 @@ module replay_trace {
 
   run test_coordinator_call_rejects_a_repeated_handle = entered_with_token
     .then(call_coordinator_resources("callee", UNIT_VALUE, TOKEN_ARGUMENT.replaceAt(1, {kind: 2, handle: 8})).fail())
+
+  pure val CALLEE_TOKEN = no_resources.replaceAt(0, {kind: 2, handle: 3})
+  run returned_token = entered_with_token
+    .then(call_coordinator_resources("callee", UNIT_VALUE, TOKEN_ARGUMENT))
+    .then(enter_call_resources("callee", UNIT_VALUE, CALLEE_TOKEN))
+    .then(return_resources({ value: UNIT_VALUE }, CALLEE_TOKEN))
+
+  run test_script_return_moves_a_handle_to_the_caller = returned_token
+    .then(receive_call_result_resources({ value: UNIT_VALUE }, no_resources.replaceAt(0, {kind: 2, handle: 5})))
+    .then(all {
+      assert(state.resource_resolver.get({holder: ENTRY_COORDINATOR, handle: 5}) == Token(0)),
+      assert(not(state.resource_resolver.keys().contains({holder: Coord(2), handle: 3}))),
+      state' = state,
+    })
+    .then(call_coordinator_resources("callee", UNIT_VALUE, no_resources.replaceAt(0, {kind: 2, handle: 5})))
+
+  run test_script_return_requires_the_caller_to_bind_the_handle = returned_token
+    .then(receive_call_result({ value: UNIT_VALUE }).fail())
 
   run test_attach_requires_detach_for_a_ledger_input = init_transaction
     .then({ state' = {tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state} })

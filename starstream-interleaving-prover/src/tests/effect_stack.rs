@@ -19,6 +19,7 @@ const B_ENTER: usize = ENTRY_STEPS + 14;
 fn nested_invocations() -> Trace {
     let unit = StarstreamValue::UNIT_VALUE;
     let ret = || Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: Out(StarstreamValue::UNIT_VALUE),
     };
     let exit = || Step::ExitEffectHandler {

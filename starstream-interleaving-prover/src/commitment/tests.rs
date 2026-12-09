@@ -3,7 +3,7 @@ use crate::{
     Error, TraceCommitments, Unsatisfied, build_witness_rows, ivc_state::CoroutineId,
     verify_sat_with_commitments, verify_witness_rows,
 };
-use starstream_interleaving_spec::{StarstreamValue, Step};
+use starstream_interleaving_spec::{ResourceArguments, StarstreamValue, Step};
 
 const COORDINATOR: CoroutineId = CoroutineId::Coord(1);
 const UTXO: CoroutineId = CoroutineId::Utxo(0);
@@ -34,6 +34,7 @@ fn get_storage_binds_chain_switch_and_fresh_program_root() {
         ],
         [
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::GetStorage {

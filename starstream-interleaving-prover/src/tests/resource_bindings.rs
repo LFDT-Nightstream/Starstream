@@ -3,7 +3,9 @@ use crate::tests::CONSTRUCTOR;
 use crate::{Error, Unsatisfied, build_witness_rows, verify_witness_rows};
 use neo_math::F;
 use p3_field::PrimeCharacteristicRing;
-use starstream_interleaving_spec::{MethodHash, ResourceHandle, StarstreamValue, Step, Trace};
+use starstream_interleaving_spec::{
+    MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
+};
 use std::collections::BTreeSet;
 
 fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
@@ -32,6 +34,7 @@ fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
                     arguments: StarstreamValue::UNIT_VALUE,
                 },
                 Step::Return {
+                    resources: ResourceArguments::EMPTY,
                     result: StarstreamValue::UNIT_VALUE.into(),
                 },
                 Step::ReceiveNewResourceHandle {
@@ -41,6 +44,7 @@ fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
         }
     }
     steps.push(Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::UNIT_VALUE.into(),
     });
     crate::tests::loaded(loading, steps)
@@ -109,6 +113,7 @@ fn storage_loads_bind_each_kind_in_its_own_index_space() {
             load(StorageKind::Token { interface: 2 }, 9),
         ],
         [Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         }],
     );
@@ -157,6 +162,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         storage: unit.clone(),
     };
     let done = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: Out(unit.clone()),
     };
     let attach = Step::Attach {
@@ -168,6 +174,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         destination: ResourceHandle(42),
     };
     let receive = Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
         result: Out(unit.clone()),
     };
     let upcast = Step::Upcast {
@@ -282,10 +289,29 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
     let mut non_unit = trace.clone();
     let result = Out(StarstreamValue([1, 0, 0, 0]));
     non_unit.0[entry + 1] = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: result.clone(),
     };
-    non_unit.0[entry + 2] = Step::ReceiveCallResult { result };
+    non_unit.0[entry + 2] = Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
+        result,
+    };
     assert!(crate::verify_sat(&non_unit, &Default::default()).is_err());
+
+    let mut returned = trace.clone();
+    let utxo = |handle| ResourceArguments {
+        kinds: 1,
+        handles: [handle, 0, 0, 0],
+    };
+    returned.0[entry + 1] = Step::Return {
+        resources: utxo(42),
+        result: Out(unit.clone()),
+    };
+    returned.0[entry + 2] = Step::ReceiveCallResult {
+        resources: utxo(9),
+        result: Out(unit.clone()),
+    };
+    assert!(crate::verify_sat(&returned, &Default::default()).is_err());
 
     // Use a fresh callback handle so only the token's existing ownership conflicts.
     let mut twice = trace;
@@ -329,6 +355,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
     let unit = StarstreamValue::UNIT_VALUE;
     let method = MethodHash([1; 8]);
     let done = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: unit.clone().into(),
     };
     let trace = crate::tests::loaded(
@@ -358,6 +385,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
             },
             done.clone(),
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: unit.clone().into(),
             },
             done,
@@ -394,6 +422,7 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
     use neo_application::MemoryCheckError::{ReadMismatch, ZeroReadMismatch};
     let unit = StarstreamValue::UNIT_VALUE;
     let done = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: unit.clone().into(),
     };
     let mint_entry = Step::EnterMint {
@@ -433,6 +462,7 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
             enter_attach.clone(),
             done,
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: unit.clone().into(),
             },
         ],
@@ -477,6 +507,7 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
     let end = position(
         &trace,
         &Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: unit.into(),
         },
     );
@@ -499,7 +530,7 @@ fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
 #[test]
 fn coordinator_passes_four_handles_in_wit_order() {
     use crate::CoroutineId::{Token, Utxo};
-    use starstream_interleaving_spec::{ResourceArguments, StorageKind};
+    use starstream_interleaving_spec::StorageKind;
 
     let kinds = 0b10_01_10_01;
     let args = |handles| ResourceArguments { kinds, handles };
@@ -511,6 +542,7 @@ fn coordinator_passes_four_handles_in_wit_order() {
     };
     let method = MethodHash([1; 8]);
     let returned = Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::UNIT_VALUE.into(),
     };
     let trace = crate::tests::loaded(
@@ -535,6 +567,7 @@ fn coordinator_passes_four_handles_in_wit_order() {
             },
             returned.clone(),
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             returned,
@@ -629,6 +662,7 @@ fn type_steps_check_the_declared_type() {
             },
             Step::DeclareType { ty: OTHER },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(unit.clone()),
             },
             Step::ReceiveNewResourceHandle {
@@ -638,6 +672,7 @@ fn type_steps_check_the_declared_type() {
             downcast(9, OTHER, 9),
             downcast(7, CONSTRUCTOR, 7),
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(unit.clone()),
             },
         ],
@@ -679,4 +714,71 @@ fn type_steps_check_the_declared_type() {
         .0
         .insert(first, Step::DeclareType { ty: OTHER });
     assert!(crate::verify_sat(&outside_constructor, &Default::default()).is_err());
+}
+
+#[test]
+fn script_returns_a_handle_to_its_caller() {
+    use starstream_interleaving_spec::StorageKind;
+
+    let method = MethodHash([1; 8]);
+    let unit = StarstreamValue::UNIT_VALUE;
+    let tokens = |kinds, handles| ResourceArguments { kinds, handles };
+    let token = |handle| tokens(0b10, [handle, 0, 0, 0]);
+    let load = |handle| Step::SetStorage {
+        kind: StorageKind::Token { interface: 1 },
+        ty: CONSTRUCTOR,
+        storage: unit.clone(),
+        entry_handle: ResourceHandle(handle),
+    };
+    let call = |resources| Step::CallCoordinator {
+        resources,
+        script: method,
+        arguments: unit.clone(),
+    };
+    let enter = |resources| Step::EnterCall {
+        resources,
+        method,
+        arguments: unit.clone(),
+    };
+    let ret = |resources| Step::Return {
+        resources,
+        result: unit.clone().into(),
+    };
+    let receive = |resources| Step::ReceiveCallResult {
+        resources,
+        result: unit.clone().into(),
+    };
+    let trace = crate::tests::loaded(
+        [load(7), load(8)],
+        [
+            call(tokens(0b10_10, [7, 8, 0, 0])),
+            enter(tokens(0b10_10, [3, 4, 0, 0])),
+            ret(token(3)),
+            receive(token(5)),
+            call(token(5)),
+            enter(token(2)),
+            ret(ResourceArguments::EMPTY),
+            receive(ResourceArguments::EMPTY),
+            ret(ResourceArguments::EMPTY),
+        ],
+    );
+    crate::verify_sat(&trace, &BTreeSet::default()).unwrap();
+
+    let mut entry_returns = trace.clone();
+    entry_returns.0.truncate(8);
+    entry_returns.0.push(ret(token(5)));
+    crate::verify_sat(&entry_returns, &BTreeSet::default()).unwrap();
+
+    let mut dropped = trace.clone();
+    dropped.0.truncate(7);
+    dropped.0.push(receive(ResourceArguments::EMPTY));
+    dropped.0.push(ret(ResourceArguments::EMPTY));
+    let mut stale = trace.clone();
+    stale.0[8] = call(token(7));
+    let mut two = trace;
+    two.0[6] = ret(tokens(0b10_10, [3, 4, 0, 0]));
+    two.0[7] = receive(tokens(0b10_10, [5, 6, 0, 0]));
+    for invalid in [dropped, stale, two] {
+        assert!(crate::verify_sat(&invalid, &BTreeSet::default()).is_err());
+    }
 }

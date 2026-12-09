@@ -356,9 +356,10 @@ mod tests {
 
     #[test]
     fn transaction_without_proposed_roots_returns_an_error() {
-        use starstream_interleaving_spec::{StarstreamValue, Step};
+        use starstream_interleaving_spec::{ResourceArguments, StarstreamValue, Step};
         let trace = crate::tests::entered([
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::FinalizeCoordinator,

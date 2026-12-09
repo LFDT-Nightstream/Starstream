@@ -383,7 +383,10 @@ fn u64_root(value: u64) -> StarstreamValue {
 }
 
 fn ret() -> Step {
-    Step::Return { result: Out(UNIT) }
+    Step::Return {
+        resources: ResourceArguments::EMPTY,
+        result: Out(UNIT),
+    }
 }
 
 fn method_hash(name: &str) -> MethodHash {
@@ -419,7 +422,10 @@ fn call(resource: ResourceHandle, method: &str, argument: u64) -> Step {
 }
 
 fn receive_call_result() -> Step {
-    Step::ReceiveCallResult { result: Out(UNIT) }
+    Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
+        result: Out(UNIT),
+    }
 }
 
 fn enter(method: &str, argument: u64) -> Step {

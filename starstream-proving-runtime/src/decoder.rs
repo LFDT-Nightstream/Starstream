@@ -75,6 +75,7 @@ mod tests {
             arguments: StarstreamValue([11, 12, 13, 14]),
         };
         let ret = Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: Out(StarstreamValue::UNIT_VALUE),
         };
         let mut blocks = events::encode(&enter);

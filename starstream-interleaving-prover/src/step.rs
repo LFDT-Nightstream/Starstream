@@ -188,9 +188,10 @@ pub(crate) fn normalize_with_inputs(
 
         let incoming_resources = pending_resources;
         let resources = match step {
-            Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => {
-                *resources
-            }
+            Step::CallCoordinator { resources, .. }
+            | Step::EnterCall { resources, .. }
+            | Step::Return { resources, .. }
+            | Step::ReceiveCallResult { resources, .. } => *resources,
             _ => ResourceArguments::EMPTY,
         };
         let mut resource_ids = [0; 4];
@@ -206,13 +207,13 @@ pub(crate) fn normalize_with_inputs(
                 curr_before,
                 starstream_interleaving_spec::ResourceHandle(resources.handles[i]),
             );
-            if opcode == Opcode::CallCoordinator {
+            if matches!(opcode, Opcode::CallCoordinator | Opcode::Return) {
                 *id = resource_resolver
                     .remove(&address)
                     .unwrap_or(CoroutineId::Coord(0))
                     .encoded();
                 pending_resources[i] = *id;
-            } else if opcode == Opcode::EnterCall {
+            } else if matches!(opcode, Opcode::EnterCall | Opcode::ReceiveCallResult) {
                 *id = incoming_resources[i];
                 if let Some(cid) = CoroutineId::from_packed(*id) {
                     resource_resolver.insert(address, cid);
@@ -404,7 +405,7 @@ pub(crate) fn normalize_with_inputs(
                 membership_version = u64::from(abi_generation_before) + 1;
                 membership_versions.insert((owner, method_index), membership_version);
             }
-            Step::Return { result } => {
+            Step::Return { result, .. } => {
                 expected_result.replace(
                     result
                         .0
@@ -614,7 +615,7 @@ pub(crate) fn normalize_with_inputs(
                 resource_resolver.insert(resolver_address, resolver_value);
                 dynamic_phase_after = Some(frame.saved_phase);
             }
-            Step::ReceiveCallResult { result } => {
+            Step::ReceiveCallResult { result, .. } => {
                 instance_stack.pop();
                 expected_result = Some(result.0.words32().map(|x| F::new(u64::from(x))).to_vec());
                 let frame = callers

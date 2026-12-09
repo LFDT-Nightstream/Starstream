@@ -95,7 +95,7 @@ impl From<&starstream_interleaving_spec::Step> for Opcode {
             starstream_interleaving_spec::Step::RegisterMethod { method: _ } => {
                 Opcode::RegisterMethod
             }
-            starstream_interleaving_spec::Step::Return { result: _ } => Opcode::Return,
+            starstream_interleaving_spec::Step::Return { .. } => Opcode::Return,
             starstream_interleaving_spec::Step::CallMethod {
                 resource: _,
                 method: _,

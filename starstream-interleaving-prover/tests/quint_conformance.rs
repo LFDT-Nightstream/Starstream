@@ -47,12 +47,14 @@ fn constructor_trace(arguments: [u32; 4]) -> Trace {
             method: MethodHash([1, 0, 1, 0, 1, 0, 1, 0]),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(0).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -69,12 +71,14 @@ fn minimal_constructor_trace(arguments: [u32; 4]) -> Trace {
             arguments: arguments.to_vec().into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(0).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -102,6 +106,7 @@ fn effect_handler_trace() -> Trace {
         },
         Step::PopEffectHandlerFrame,
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -150,6 +155,7 @@ fn incomplete_constructor_trace(arguments: [u32; 4]) -> Trace {
             arguments: arguments.to_vec().into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -184,6 +190,7 @@ fn opcode_after_terminal_return_trace() -> Trace {
             arguments: vec![7].into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -216,6 +223,7 @@ fn method_call_result_trace(
         },
         Step::RegisterMethod { method },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
@@ -238,12 +246,15 @@ fn method_call_result_trace(
 
     steps.extend([
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: actual_result.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: expected_result.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -271,9 +282,11 @@ fn repeated_method_call_without_resume_trace() -> Trace {
                 arguments,
             },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
         ],
@@ -328,6 +341,7 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             method: first_method,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveNewResourceHandle {
@@ -348,9 +362,11 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             method: second_method,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::CallMethod {
@@ -364,12 +380,15 @@ fn method_reyield_trace(final_method: MethodHash) -> Trace {
             arguments,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ])
@@ -390,6 +409,7 @@ fn two_utxo_trace(first_method: MethodHash, second_method: MethodHash) -> Trace 
             },
             Step::RegisterMethod { method },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ReceiveNewResourceHandle {
@@ -416,12 +436,15 @@ fn call_other_utxos_method_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -447,9 +470,11 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
             method: MethodHash([2, 0, 1, 0, 1, 0, 1, 0]),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::CallMethod {
@@ -463,12 +488,15 @@ fn yield_preserves_other_utxos_abi_trace() -> Trace {
             arguments: StarstreamValue::UNIT_VALUE,
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -524,6 +552,7 @@ fn cases() -> [Case; 35] {
             arguments: vec![0, 1, 2, 3].into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -534,6 +563,7 @@ fn cases() -> [Case; 35] {
         arguments: vec![1, 2, 3, 4].into(),
     };
     let ret = || Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: StarstreamValue::UNIT_VALUE.into(),
     };
     let begin = |script, arguments| Step::BeginExecution {
@@ -568,6 +598,7 @@ fn cases() -> [Case; 35] {
     let yield_from_coordinator = entered([
         Step::YieldBegin,
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -874,6 +905,7 @@ fn effect_scope_cases() -> Vec<Case> {
         result: unit().into(),
     };
     let ret = || Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: unit().into(),
     };
     let new_utxo = || Step::NewUtxo {
@@ -1058,9 +1090,11 @@ fn script_call_cases() -> Vec<Case> {
         arguments,
     };
     let ret = |result: StarstreamValue| Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: result.into(),
     };
     let receive = |result: StarstreamValue| Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
         result: result.into(),
     };
     let accept = |name, body: Vec<Step>| Case {

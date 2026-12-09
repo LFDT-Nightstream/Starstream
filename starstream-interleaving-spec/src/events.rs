@@ -258,6 +258,9 @@ impl EventKind {
             words.push(ResourceKinds);
             words.extend((0..4).map(ArgumentHandle));
         }
+        if matches!(self, Self::Return | Self::ReceiveCallResult) {
+            words.extend([ResourceKinds, ArgumentHandle(0)]);
+        }
         if self == Self::EnterMint {
             words.push(TokenInterface);
         }
@@ -472,6 +475,7 @@ impl EventKind {
             EventKind::AddEffectHandler => Step::AddEffectHandler { effect: method },
             EventKind::PopEffectHandlerFrame => Step::PopEffectHandlerFrame,
             EventKind::Return => Step::Return {
+                resources,
                 result: Out(result),
             },
             EventKind::HasMethod => Step::HasMethod {
@@ -508,6 +512,7 @@ impl EventKind {
                 arguments: argument,
             },
             EventKind::ReceiveCallResult => Step::ReceiveCallResult {
+                resources,
                 result: Out(result),
             },
             EventKind::EnterCall => Step::EnterCall {
@@ -546,7 +551,10 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         _ => 0,
     };
     let resources = match step {
-        Step::CallCoordinator { resources, .. } | Step::EnterCall { resources, .. } => *resources,
+        Step::CallCoordinator { resources, .. }
+        | Step::EnterCall { resources, .. }
+        | Step::Return { resources, .. }
+        | Step::ReceiveCallResult { resources, .. } => *resources,
         _ => ResourceArguments::EMPTY,
     };
     let signer;
@@ -600,13 +608,13 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
         Step::RegisterMethod { method } => (0, Some(method), None, None),
         Step::PushEffectHandlerFrame { .. } | Step::PopEffectHandlerFrame => (0, None, None, None),
         Step::AddEffectHandler { effect } => (0, Some(effect), None, None),
-        Step::Return { result } => (0, None, None, Some(&result.0)),
+        Step::Return { result, .. } => (0, None, None, Some(&result.0)),
         Step::CallMethod {
             resource,
             method,
             arguments,
         } => (resource.0, Some(method), Some(arguments), None),
-        Step::ReceiveCallResult { result } => (0, None, None, Some(&result.0)),
+        Step::ReceiveCallResult { result, .. } => (0, None, None, Some(&result.0)),
         Step::EnterCall {
             method, arguments, ..
         } => (0, Some(method), Some(arguments), None),
@@ -798,13 +806,19 @@ mod test {
                 interface: 3,
                 destination: ResourceHandle(19),
             },
-            Step::Return { result: Out(ROOT) },
+            Step::Return {
+                resources: ResourceArguments::EMPTY,
+                result: Out(ROOT),
+            },
             Step::CallMethod {
                 resource: ResourceHandle(7),
                 method: METHOD,
                 arguments: ROOT,
             },
-            Step::ReceiveCallResult { result: Out(OTHER) },
+            Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
+                result: Out(OTHER),
+            },
             Step::EnterCall {
                 resources: ResourceArguments::EMPTY,
                 method: METHOD,
@@ -904,7 +918,10 @@ mod test {
             encode(&step),
             [[6, 7, 1, 2, 3, 4, 5, 6], [7, 8, 11, 12, 13, 14, 0, 0],]
         );
-        let resume = Step::ReceiveCallResult { result: Out(OTHER) };
+        let resume = Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
+            result: Out(OTHER),
+        };
         assert_eq!(encode(&resume), [[15, 21, 22, 23, 24, 0, 0, 0]]);
     }
 
@@ -950,7 +967,10 @@ mod test {
 
     #[test]
     fn rejects_nonzero_padding_and_foreign_discriminants() {
-        let step = Step::Return { result: Out(ROOT) };
+        let step = Step::Return {
+            resources: ResourceArguments::EMPTY,
+            result: Out(ROOT),
+        };
         let kind = EventKind::for_step(&step).unwrap();
         let mut encoded = encode(&step);
         encoded[0][7] = 9;
@@ -1011,7 +1031,10 @@ mod test {
                 value: 1 << 40
             })
         );
-        let root_step = Step::Return { result: Out(ROOT) };
+        let root_step = Step::Return {
+            resources: ResourceArguments::EMPTY,
+            result: Out(ROOT),
+        };
         let mut encoded = encode(&root_step);
         encoded[0][1] = FIELD_MODULUS;
         assert_eq!(

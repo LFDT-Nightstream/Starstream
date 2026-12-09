@@ -1214,8 +1214,12 @@ fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         .start;
     let begin = COL_SEL_BEGIN_EXECUTION;
     let call = COL_SEL_CALL_COORDINATOR;
+    let ret = COL_SEL_RETURN;
     let enter = COL_SEL_ENTER_CALL;
+    let receive = COL_SEL_RECEIVE_CALL_RESULT;
     let pad = COL_SEL_PADDING;
+    let senders = [(call, F::ONE), (ret, F::ONE)];
+    let receivers = [(enter, F::ONE), (receive, F::ONE)];
     for i in 0..4 {
         let lo = kinds + 2 * i;
         let hi = lo + 1;
@@ -1229,6 +1233,9 @@ fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                 [],
             );
         }
+        if i == 1 {
+            b.push_row([(ret, F::ONE), (receive, F::ONE)], active, []);
+        }
         b.push_row(
             [(COL_ONE, F::ONE), (lo, -F::ONE), (hi, -F::ONE)],
             [(COL_CALL_HANDLE[i], F::ONE)],
@@ -1236,8 +1243,12 @@ fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         );
         let read = COL_CALL_HANDLE_READ[i];
         let write = COL_CALL_HANDLE_WRITE[i];
-        b.push_row(active, [(call, F::ONE)], [(read, F::ONE)]);
-        b.push_row(active, [(enter, F::ONE)], [(write, F::ONE)]);
+        b.push_row(active, senders, [(read, F::ONE)]);
+        b.push_row(active, receivers, [(write, F::ONE)]);
+        if i == 0 {
+            let [curr_lo, curr_hi] = coroutine_kind_bits(COL_CURR_BEFORE);
+            b.push_row([(read, F::ONE)], [(curr_lo, F::ONE), (curr_hi, F::ONE)], []);
+        }
         let id = COL_CALL_RESOURCE_ID[i];
         b.push_row(
             [(COL_ONE, F::ONE), (lo, -F::ONE), (hi, -F::ONE)],
@@ -1254,15 +1265,17 @@ fn resource_handoff(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         }
         let before = COL_PENDING_RESOURCES_BEFORE[i];
         let after = COL_PENDING_RESOURCES_AFTER[i];
-        // Both callers hand off resolved IDs: transaction IO supplies them on
-        // BeginExecution; on CallCoordinator, the caller's resolver entries
-        // supply them and are unbound, since the handles move to the callee.
-        b.push_row([(call, F::ONE)], [(after, F::ONE), (id, -F::ONE)], []);
-        b.push_gated_linear_zero(enter, [(id, F::ONE), (before, -F::ONE)]);
+        // Transaction IO hands off resolved IDs on BeginExecution. On
+        // CallCoordinator and Return, the sender's resolver entries supply
+        // them and are unbound, since the handles move to the callee or the
+        // caller.
+        b.push_row(senders, [(after, F::ONE), (id, -F::ONE)], []);
+        b.push_row(receivers, [(id, F::ONE), (before, -F::ONE)], []);
         b.push_row(
             [
                 (COL_ONE, F::ONE),
                 (call, -F::ONE),
+                (ret, -F::ONE),
                 (begin, -F::ONE),
                 (pad, -F::ONE),
             ],

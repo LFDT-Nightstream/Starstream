@@ -774,7 +774,13 @@ impl fmt::Display for Qnt<&Step> {
             } => write!(f, "enter_attach({}, {})", Qnt(destination), interface),
             Step::YieldBegin => f.write_str("yield_begin"),
             Step::RegisterMethod { method } => write!(f, "register_method({})", Qnt(method)),
-            Step::Return { result } => write!(f, "return({})", Qnt(result)),
+            Step::Return { resources, result } => {
+                if *resources == ResourceArguments::EMPTY {
+                    write!(f, "return({})", Qnt(result))
+                } else {
+                    write!(f, "return_resources({}, {})", Qnt(result), Qnt(resources))
+                }
+            }
             Step::CallMethod {
                 resource,
                 method,
@@ -786,8 +792,17 @@ impl fmt::Display for Qnt<&Step> {
                 Qnt(method),
                 Qnt(arguments)
             ),
-            Step::ReceiveCallResult { result } => {
-                write!(f, "receive_call_result({})", Qnt(result))
+            Step::ReceiveCallResult { resources, result } => {
+                if *resources == ResourceArguments::EMPTY {
+                    write!(f, "receive_call_result({})", Qnt(result))
+                } else {
+                    write!(
+                        f,
+                        "receive_call_result_resources({}, {})",
+                        Qnt(result),
+                        Qnt(resources)
+                    )
+                }
             }
             Step::EnterCall {
                 resources,
@@ -893,12 +908,14 @@ mod tests {
                     method: MethodHash([1, 0, 1, 0, 1, 0, 1, 0]),
                 },
                 Return {
+                    resources: ResourceArguments::EMPTY,
                     result: StarstreamValue::UNIT_VALUE.into(),
                 },
                 ReceiveNewResourceHandle {
                     resource: ResourceHandle(0).into(),
                 },
                 Return {
+                    resources: ResourceArguments::EMPTY,
                     result: StarstreamValue::UNIT_VALUE.into(),
                 },
             ],
@@ -922,6 +939,7 @@ mod tests {
                     arguments: vec![0, 1, 2, 3].into(),
                 },
                 Return {
+                    resources: ResourceArguments::EMPTY,
                     result: StarstreamValue::UNIT_VALUE.into(),
                 },
             ],

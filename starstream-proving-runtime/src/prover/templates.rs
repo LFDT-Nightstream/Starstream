@@ -1733,6 +1733,7 @@ mod tests {
         assert_eq!(
             exit(&templates, "counter#[static]utxo.new", Some((0, 0)), &[]),
             Trace::new([Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(StarstreamValue::UNIT_VALUE)
             }])
         );
@@ -1768,6 +1769,7 @@ mod tests {
                     arguments: arguments.clone(),
                 },
                 Step::ReceiveCallResult {
+                    resources: ResourceArguments::EMPTY,
                     result: Out(StarstreamValue::UNIT_VALUE),
                 },
             ])
@@ -1809,6 +1811,7 @@ mod tests {
         assert_eq!(
             exit(&templates, "counter#[method]utxo.read", Some((41, 0)), &[]),
             Trace::new([Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(result)
             }])
         );
@@ -1833,6 +1836,7 @@ mod tests {
                     arguments,
                 },
                 Step::ReceiveCallResult {
+                    resources: ResourceArguments::EMPTY,
                     result: Out(StarstreamValue::UNIT_VALUE),
                 },
             ])
@@ -2013,6 +2017,7 @@ mod tests {
         assert_eq!(
             exit(&templates, "example", None, &[]),
             Trace::new([Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: Out(StarstreamValue::UNIT_VALUE)
             }])
         );

@@ -66,8 +66,9 @@ pub struct InterleavedTransaction {
 /// `traces[0]` is the coordinator. The caller must supply subsequent traces in
 /// instantiation order, starting with any loaded input tokens.
 /// Input loads, constructor returns and attach callbacks bind local handles;
-/// coordinator calls move them to the callee and casts keep them. Input loads
-/// and type declarations give each UTXO and token its type.
+/// coordinator calls move them to the callee, script returns back to the
+/// caller, and casts keep them. Input loads and type declarations give each
+/// UTXO and token its type.
 /// All steps must be consumed when
 /// the coordinator returns; use [`interleave_transaction`] for storage reads.
 pub fn interleave_execution_only(traces: &[Trace]) -> Result<Trace, InterleavingError> {
@@ -253,6 +254,20 @@ fn bind_resource(
     Ok(())
 }
 
+fn resource_kind<'a>(
+    process: usize,
+    tokens: impl IntoIterator<Item = &'a usize>,
+    utxos: impl IntoIterator<Item = &'a usize>,
+) -> u8 {
+    if tokens.into_iter().any(|&token| token == process) {
+        2
+    } else if utxos.into_iter().any(|&utxo| utxo == process) {
+        1
+    } else {
+        0
+    }
+}
+
 fn schedule_execution(
     traces: &[Trace],
     input_methods: &[Vec<MethodHash>],
@@ -287,6 +302,7 @@ fn schedule_execution(
     let mut resource_targets = HashMap::<(usize, ResourceHandle), usize>::new();
     let mut types = HashMap::<usize, TypeIdentity>::default();
     let mut constructing = HashSet::<usize>::default();
+    let mut returned_resource = None::<(u8, usize)>;
 
     let mut input_handles = HashMap::new();
     let mut inputs = Vec::with_capacity(input_methods.len());
@@ -393,6 +409,10 @@ fn schedule_execution(
             });
         };
         cursors[current] += 1;
+        let returned = returned_resource.take();
+        if returned.is_some() && !matches!(step, Step::ReceiveCallResult { .. }) {
+            return Err(InterleavingError::InvalidCallResources);
+        }
 
         match step {
             Step::CallCoordinator { resources, .. } => {
@@ -425,14 +445,9 @@ fn schedule_execution(
                             resource: handle,
                         },
                     )?;
-                    let kind = if token_processes.contains(&process) {
-                        2
-                    } else if utxo_processes.contains(&process) {
-                        1
-                    } else {
-                        0
-                    };
-                    if resources.kind(lane) != kind {
+                    if resources.kind(lane)
+                        != resource_kind(process, &token_processes, &utxo_processes)
+                    {
                         return Err(InterleavingError::InvalidCallResources);
                     }
                     bind_resource(
@@ -526,8 +541,31 @@ fn schedule_execution(
                 merged.push(step);
                 current = target;
             }
-            Step::Return { .. } => {
+            Step::Return { resources, .. } => {
                 constructing.remove(&current);
+                if resources.kinds > 3
+                    || resources.handles[usize::from(resources.kinds != 0)..]
+                        .iter()
+                        .any(|&handle| handle != 0)
+                    || (resources.kinds != 0 && !coordinators.contains(&current))
+                {
+                    return Err(InterleavingError::InvalidCallResources);
+                }
+                if resources.kind(0) != 0 {
+                    let handle = ResourceHandle(resources.handles[0]);
+                    let process = resource_targets.remove(&(current, handle)).ok_or(
+                        InterleavingError::UnknownResource {
+                            holder: ProcessIndex(current),
+                            resource: handle,
+                        },
+                    )?;
+                    if resources.kind(0)
+                        != resource_kind(process, &token_processes, &utxo_processes)
+                    {
+                        return Err(InterleavingError::InvalidCallResources);
+                    }
+                    returned_resource = Some((resources.kinds, process));
+                }
                 merged.push(step);
                 let Some(caller) = call_stack.pop() else {
                     if current != 0 {
@@ -550,8 +588,23 @@ fn schedule_execution(
                 bind_resource(&mut resource_targets, current, resource.0, target)?;
                 merged.push(step);
             }
-            Step::ReceiveCallResult { .. } => {
+            Step::ReceiveCallResult { resources, .. } => {
                 instance_stack.pop();
+                if resources.kinds != returned.map_or(0, |(kinds, ..)| kinds)
+                    || resources.handles[usize::from(resources.kinds != 0)..]
+                        .iter()
+                        .any(|&handle| handle != 0)
+                {
+                    return Err(InterleavingError::InvalidCallResources);
+                }
+                if let Some((.., process)) = returned {
+                    bind_resource(
+                        &mut resource_targets,
+                        current,
+                        ResourceHandle(resources.handles[0]),
+                        process,
+                    )?;
+                }
                 merged.push(step);
             }
             Step::Upcast { source, result } => {
@@ -897,6 +950,7 @@ mod tests {
 
     fn ret() -> Step {
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: Out(StarstreamValue::default()),
         }
     }
@@ -943,6 +997,7 @@ mod tests {
 
     fn receive_call_result() -> Step {
         Step::ReceiveCallResult {
+            resources: ResourceArguments::EMPTY,
             result: Out(StarstreamValue::default()),
         }
     }

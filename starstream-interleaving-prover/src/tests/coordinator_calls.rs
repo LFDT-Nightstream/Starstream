@@ -35,12 +35,14 @@ fn enter(method: MethodHash, arguments: StarstreamValue) -> Step {
 
 fn ret(result: StarstreamValue) -> Step {
     Step::Return {
+        resources: ResourceArguments::EMPTY,
         result: Out(result),
     }
 }
 
 fn receive(result: StarstreamValue) -> Step {
     Step::ReceiveCallResult {
+        resources: ResourceArguments::EMPTY,
         result: Out(result),
     }
 }

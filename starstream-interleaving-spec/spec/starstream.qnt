@@ -718,10 +718,23 @@ module starstream {
   //
   // currently this is applied to every function, but we could split it if we
   // need different semantics
-  action return(result: Output[StarstreamValue]): bool = all {
+  //
+  // A script may move a handle in lane 0 to its caller, which binds it on
+  // receive_call_result.
+  action return(result: Output[StarstreamValue]): bool = return_resources(result, no_resources)
+  action return_resources(result: Output[StarstreamValue], resources: ResourceArguments): bool = all {
     action_allowed(Return),
     valid_value(result.value),
+    valid_resources(resources),
+    resources.indices().forall(i => i == 0 or resources[i].kind == 0),
+    resources[0].kind == 0 or all {
+      state.curr.is_coord(),
+      has_resource(state.curr, resources[0].kind, resources[0].handle),
+    },
     val frame = state.call_stack.last()
+    val key = { holder: state.curr, handle: resources[0].handle }
+    val ids = if (resources[0].kind == 0) empty_pending_resources
+      else empty_pending_resources.replaceAt(0, Some(state.resource_resolver.get(key)))
 
     val utxo_lifecycle = if (state.curr.is_utxo()) {
       val yield_empty_abi = state.enabled_methods.get(state.curr) == Set()
@@ -761,6 +774,10 @@ module starstream {
           if (not(returning_to_import)) Executing
           else if (frame.kind == ConstructorCall) NewResourceHandlePending
           else CallResultPending,
+        pending_resources: if (returning_to_import and frame.kind == ProgramCall) ids else empty_pending_resources,
+        resource_resolver:
+          if (resources[0].kind == 0) state.resource_resolver
+          else state.resource_resolver.keys().exclude(Set(key)).mapBy(k => state.resource_resolver.get(k)),
         ...state
       },
     }
@@ -933,14 +950,27 @@ module starstream {
     }
   }
 
-  action receive_call_result(result: Output[StarstreamValue]): bool = {
+  action receive_call_result(result: Output[StarstreamValue]): bool = receive_call_result_resources(result, no_resources)
+  action receive_call_result_resources(result: Output[StarstreamValue], resources: ResourceArguments): bool = {
     val frame = state.call_stack.last()
+    val ids = state.pending_resources
     all {
       action_allowed(ReceiveCallResult),
       valid_value(result.value),
+      valid_resources(resources),
       frame.caller == state.curr,
       frame.expected_result == result.value,
+      resources.indices().forall(i => all {
+        resources[i].kind == resource_argument_kind(ids[i]),
+        resources[i].kind == 0 or not(state.resource_resolver.keys().contains({ holder: state.curr, handle: resources[i].handle })),
+      }),
       state' = {
+        pending_resources: empty_pending_resources,
+        resource_resolver: range(0, RESOURCE_SLOTS).foldl(state.resource_resolver, (bindings, i) =>
+          match ids[i] {
+            | None => bindings
+            | Some(cid) => bindings.put({holder: state.curr, handle: resources[i].handle}, cid)
+          }),
         instance_stack: state.instance_stack.pop_last(),
         call_stack: state.call_stack.pop_last(),
         curr: frame.caller,

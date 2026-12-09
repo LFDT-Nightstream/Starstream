@@ -22,9 +22,12 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
         let active = input.resources.kind(i) != 0;
         wit[COL_CALL_HANDLE[i]] = F::from_u32(input.resources.handles[i]);
         wit[COL_CALL_RESOURCE_ID[i]] = F::from_u32(input.resource_ids[i]);
-        wit[COL_CALL_HANDLE_READ[i]] =
-            F::from_bool(active && input.opcode == Opcode::CallCoordinator);
-        wit[COL_CALL_HANDLE_WRITE[i]] = F::from_bool(active && input.opcode == Opcode::EnterCall);
+        wit[COL_CALL_HANDLE_READ[i]] = F::from_bool(
+            active && matches!(input.opcode, Opcode::CallCoordinator | Opcode::Return),
+        );
+        wit[COL_CALL_HANDLE_WRITE[i]] = F::from_bool(
+            active && matches!(input.opcode, Opcode::EnterCall | Opcode::ReceiveCallResult),
+        );
         wit[COL_PENDING_RESOURCES_BEFORE[i]] = F::from_u32(input.incoming_resources[i]);
         wit[COL_PENDING_RESOURCES_AFTER[i]] = F::from_u32(input.outgoing_resources[i]);
     }

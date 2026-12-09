@@ -22,6 +22,7 @@ pub(crate) fn fixture() -> (Trace, TransactionStatement) {
             ],
             [
                 Step::Return {
+                    resources: ResourceArguments::EMPTY,
                     result: StarstreamValue::UNIT_VALUE.into(),
                 },
                 Step::GetStorage {
@@ -66,12 +67,14 @@ fn final_instance_roots_are_authenticated_by_memory() {
             arguments: unit.clone(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: unit.clone().into(),
         },
         Step::ReceiveNewResourceHandle {
             resource: ResourceHandle(0).into(),
         },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: unit.into(),
         },
         Step::SkipConsumed,
@@ -143,9 +146,11 @@ fn count_ram_resets_and_outputs_accept_multiple_registrations() {
             Step::RegisterMethod { method },
             Step::RegisterMethod { method },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
             Step::ReceiveCallResult {
+                resources: ResourceArguments::EMPTY,
                 result: StarstreamValue::UNIT_VALUE.into(),
             },
         ],
@@ -579,6 +584,7 @@ fn signer_membership_checks_both_limbs_and_slot_presence() {
         Step::AssertSignedBy { key },
         Step::AssertSignedBy { key: 0 },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -616,6 +622,7 @@ fn signer_membership_checks_both_limbs_and_slot_presence() {
     let zero = crate::tests::entered([
         Step::AssertSignedBy { key: 0 },
         Step::Return {
+            resources: ResourceArguments::EMPTY,
             result: StarstreamValue::UNIT_VALUE.into(),
         },
     ]);
@@ -722,6 +729,7 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
                 arguments: unit.clone(),
             },
             Step::Return {
+                resources: ResourceArguments::EMPTY,
                 result: unit.clone().into(),
             },
         ]),
