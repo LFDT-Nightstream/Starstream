@@ -46,3 +46,43 @@ script fn pass_held_twice() {
 test "Reading a handle field of a moved struct traps" {
     pass_held_twice();
 }
+
+utxo Other {
+    main fn new() {
+        yield();
+    }
+}
+
+script fn downcast_back() {
+    let u: Utxo = Holder::new();
+    let h = match Holder::downcast(u) {
+        Result::Ok(h) => {
+            h
+        },
+        Result::Err(other) => {
+            error
+        },
+    };
+    takes(h);
+}
+
+test "Downcasting a UTXO to its type moves it into `Ok`" {
+    downcast_back();
+}
+
+script fn downcast_other() {
+    let u: Utxo = Other::new();
+    let back = match Holder::downcast(u) {
+        Result::Ok(h) => {
+            error
+        },
+        Result::Err(other) => {
+            other
+        },
+    };
+    takes(back);
+}
+
+test "Downcasting a UTXO to another type moves it back into `Err`" {
+    downcast_other();
+}

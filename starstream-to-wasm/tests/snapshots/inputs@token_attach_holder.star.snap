@@ -1,5 +1,6 @@
 ---
 source: starstream-to-wasm/tests/snapshots.rs
+assertion_line: 230
 input_file: starstream-to-wasm/tests/inputs/token_attach_holder.star
 ---
 ==== AST ====
@@ -958,11 +959,338 @@ Program {
                             },
                         ],
                         tail_expression: None,
-                        span: 909..960,
+                        span: 909..961,
                     },
                 },
             ),
-            span: 863..960,
+            span: 863..961,
+        },
+        Spanned {
+            node: Function(
+                FunctionDef {
+                    export: Some(
+                        Script,
+                    ),
+                    name: Identifier {
+                        name: "downcast_token",
+                        span: 971..985,
+                    },
+                    params: [
+                        FunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "holder",
+                                span: 986..992,
+                            },
+                            ty: Named {
+                                name: [
+                                    Identifier {
+                                        name: "Utxo",
+                                        span: 994..998,
+                                    },
+                                ],
+                                generics: [],
+                            },
+                        },
+                    ],
+                    return_type: None,
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: VariableDeclaration {
+                                    public: false,
+                                    mutable: false,
+                                    pattern: Name(
+                                        [
+                                            Identifier {
+                                                name: "t",
+                                                span: 1010..1011,
+                                            },
+                                        ],
+                                    ),
+                                    ty: Some(
+                                        Named {
+                                            name: [
+                                                Identifier {
+                                                    name: "Token",
+                                                    span: 1013..1018,
+                                                },
+                                            ],
+                                            generics: [],
+                                        },
+                                    ),
+                                    value: Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "MyToken",
+                                                            span: 1021..1028,
+                                                        },
+                                                        Identifier {
+                                                            name: "my_mint",
+                                                            span: 1030..1037,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 1021..1037,
+                                            },
+                                            args: [],
+                                        },
+                                        span: 1021..1039,
+                                    },
+                                    else_branch: None,
+                                },
+                                span: 1006..1045,
+                            },
+                            Spanned {
+                                node: VariableDeclaration {
+                                    public: false,
+                                    mutable: false,
+                                    pattern: Name(
+                                        [
+                                            Identifier {
+                                                name: "back",
+                                                span: 1049..1053,
+                                            },
+                                        ],
+                                    ),
+                                    ty: None,
+                                    value: Spanned {
+                                        node: Match {
+                                            scrutinee: Spanned {
+                                                node: Call {
+                                                    callee: Spanned {
+                                                        node: ScopedName(
+                                                            [
+                                                                Identifier {
+                                                                    name: "MyToken",
+                                                                    span: 1062..1069,
+                                                                },
+                                                                Identifier {
+                                                                    name: "downcast",
+                                                                    span: 1071..1079,
+                                                                },
+                                                            ],
+                                                        ),
+                                                        span: 1062..1079,
+                                                    },
+                                                    args: [
+                                                        Spanned {
+                                                            node: ScopedName(
+                                                                [
+                                                                    Identifier {
+                                                                        name: "t",
+                                                                        span: 1080..1081,
+                                                                    },
+                                                                ],
+                                                            ),
+                                                            span: 1080..1081,
+                                                        },
+                                                    ],
+                                                },
+                                                span: 1062..1083,
+                                            },
+                                            arms: [
+                                                MatchArm {
+                                                    pattern: Tuple {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "Result",
+                                                                span: 1093..1099,
+                                                            },
+                                                            Identifier {
+                                                                name: "Ok",
+                                                                span: 1101..1103,
+                                                            },
+                                                        ],
+                                                        fields: [
+                                                            Name(
+                                                                [
+                                                                    Identifier {
+                                                                        name: "token",
+                                                                        span: 1104..1109,
+                                                                    },
+                                                                ],
+                                                            ),
+                                                        ],
+                                                    },
+                                                    body: Block {
+                                                        statements: [],
+                                                        tail_expression: Some(
+                                                            Spanned {
+                                                                node: ScopedName(
+                                                                    [
+                                                                        Identifier {
+                                                                            name: "token",
+                                                                            span: 1128..1133,
+                                                                        },
+                                                                    ],
+                                                                ),
+                                                                span: 1128..1142,
+                                                            },
+                                                        ),
+                                                        span: 1114..1143,
+                                                    },
+                                                    span: 1093..1143,
+                                                },
+                                                MatchArm {
+                                                    pattern: Tuple {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "Result",
+                                                                span: 1153..1159,
+                                                            },
+                                                            Identifier {
+                                                                name: "Err",
+                                                                span: 1161..1164,
+                                                            },
+                                                        ],
+                                                        fields: [
+                                                            Name(
+                                                                [
+                                                                    Identifier {
+                                                                        name: "other",
+                                                                        span: 1165..1170,
+                                                                    },
+                                                                ],
+                                                            ),
+                                                        ],
+                                                    },
+                                                    body: Block {
+                                                        statements: [],
+                                                        tail_expression: Some(
+                                                            Spanned {
+                                                                node: Error,
+                                                                span: 1189..1194,
+                                                            },
+                                                        ),
+                                                        span: 1175..1204,
+                                                    },
+                                                    span: 1153..1204,
+                                                },
+                                            ],
+                                        },
+                                        span: 1056..1211,
+                                    },
+                                    else_branch: None,
+                                },
+                                span: 1045..1217,
+                            },
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: FieldAccess {
+                                                    target: Spanned {
+                                                        node: ScopedName(
+                                                            [
+                                                                Identifier {
+                                                                    name: "back",
+                                                                    span: 1217..1221,
+                                                                },
+                                                            ],
+                                                        ),
+                                                        span: 1217..1221,
+                                                    },
+                                                    field: Identifier {
+                                                        name: "attach",
+                                                        span: 1222..1228,
+                                                    },
+                                                },
+                                                span: 1217..1228,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: ScopedName(
+                                                        [
+                                                            Identifier {
+                                                                name: "holder",
+                                                                span: 1229..1235,
+                                                            },
+                                                        ],
+                                                    ),
+                                                    span: 1229..1235,
+                                                },
+                                            ],
+                                        },
+                                        span: 1217..1236,
+                                    },
+                                ),
+                                span: 1217..1238,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 1000..1241,
+                    },
+                },
+            ),
+            span: 961..1241,
+        },
+        Spanned {
+            node: Test(
+                TestDef {
+                    description: Some(
+                        StringLiteral {
+                            value: "Downcasting a token to its type moves it into `Ok`",
+                            span: 1246..1298,
+                        },
+                    ),
+                    body: Block {
+                        statements: [
+                            Spanned {
+                                node: Expression(
+                                    Spanned {
+                                        node: Call {
+                                            callee: Spanned {
+                                                node: ScopedName(
+                                                    [
+                                                        Identifier {
+                                                            name: "downcast_token",
+                                                            span: 1305..1319,
+                                                        },
+                                                    ],
+                                                ),
+                                                span: 1305..1319,
+                                            },
+                                            args: [
+                                                Spanned {
+                                                    node: Call {
+                                                        callee: Spanned {
+                                                            node: ScopedName(
+                                                                [
+                                                                    Identifier {
+                                                                        name: "Holder",
+                                                                        span: 1320..1326,
+                                                                    },
+                                                                    Identifier {
+                                                                        name: "new",
+                                                                        span: 1328..1331,
+                                                                    },
+                                                                ],
+                                                            ),
+                                                            span: 1320..1331,
+                                                        },
+                                                        args: [],
+                                                    },
+                                                    span: 1320..1333,
+                                                },
+                                            ],
+                                        },
+                                        span: 1305..1334,
+                                    },
+                                ),
+                                span: 1305..1336,
+                            },
+                        ],
+                        tail_expression: None,
+                        span: 1298..1338,
+                    },
+                },
+            ),
+            span: 1241..1338,
         },
     ],
 }
@@ -1062,6 +1390,57 @@ T-Test: "Reuse a holder across attach and detach" => ()
       Unify-Const: Utxo ~ Utxo => {}
       T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ Holder::new() ⇒ Holder
         T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ Holder::new ⇒ fn() -> Holder
+      Unify-Const: Utxo ~ Utxo => {}
+
+T-Fn: downcast_token => ()
+  T-Let: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ let t: Token = MyToken::my_mint(); ⇒ Token
+    T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ MyToken::my_mint() ⇒ MyToken
+      T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ MyToken::my_mint ⇒ fn() -> MyToken
+    Unify-Const: Token ~ Token => {}
+  T-Let: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ let back = match MyToken::downcast(t) {
+    Result::Ok(token) => {
+        token
+    },
+    Result::Err(other) => {
+        error
+    },
+}; ⇒ MyToken
+    T-Match: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ match MyToken::downcast(t) {
+    Result::Ok(token) => {
+        token
+    },
+    Result::Err(other) => {
+        error
+    },
+} ⇒ MyToken
+      T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ MyToken::downcast(t) ⇒ Result<MyToken, Token>
+        T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ MyToken::downcast ⇒ fn(handle: Token) -> Result<MyToken, Token>
+        T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ t ⇒ Token
+        Unify-Const: Token ~ Token => {}
+      Unify-Enum: Result<MyToken, Token> ~ Result => {MyToken/t1, Token/t2}
+        Unify-Var: MyToken ~ t1 => {MyToken/t1}
+        Unify-Var: Token ~ t2 => {Token/t2}
+      T-Tail: token => MyToken
+        T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token, token: MyToken} ⊢ token ⇒ MyToken
+      Unify-Enum: Result<MyToken, Token> ~ Result => {}
+        Unify-Const: MyToken ~ MyToken => {}
+        Unify-Const: Token ~ Token => {}
+      T-Tail: error => t6
+        T-Error: error => t6
+      Unify-Var: MyToken ~ MyToken => MyToken
+  T-Expr: {attach_any: fn(t: Token, to: Utxo) -> (), back: MyToken, downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ back.attach(holder); ⇒ ()
+    T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), back: MyToken, downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ back.attach(holder) ⇒ ()
+      T-FieldAccess: {attach_any: fn(t: Token, to: Utxo) -> (), back: MyToken, downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ back.attach ⇒ fn(utxo: Utxo) -> ()
+        T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), back: MyToken, downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ back ⇒ MyToken
+      T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), back: MyToken, downcast_token: fn(holder: Utxo) -> (), holder: Utxo, move_token: fn(holder: Utxo, dest: Utxo) -> Utxo, t: Token} ⊢ holder ⇒ Utxo
+      Unify-Const: Utxo ~ Utxo => {}
+
+T-Test: "Downcasting a token to its type moves it into `Ok`" => ()
+  T-Expr: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ downcast_token(Holder::new()); ⇒ ()
+    T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ downcast_token(Holder::new()) ⇒ ()
+      T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ downcast_token ⇒ fn(holder: Utxo) -> ()
+      T-Call: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ Holder::new() ⇒ Holder
+        T-Var: {attach_any: fn(t: Token, to: Utxo) -> (), downcast_token: fn(holder: Utxo) -> (), move_token: fn(holder: Utxo, dest: Utxo) -> Utxo} ⊢ Holder::new ⇒ fn() -> Holder
       Unify-Const: Utxo ~ Utxo => {}
 
 ==== Typed AST ====
@@ -1284,7 +1663,7 @@ TypedProgram {
                                     name: "attach",
                                     span: 236..242,
                                 },
-                                id: NameId(12),
+                                id: NameId(13),
                                 ty: FunctionType {
                                     kind: Normal,
                                     name_span: 236..242,
@@ -1302,7 +1681,7 @@ TypedProgram {
                                     result: Unit,
                                     callee: Some(
                                         Named(
-                                            NameId(12),
+                                            NameId(13),
                                         ),
                                     ),
                                 },
@@ -1438,7 +1817,7 @@ TypedProgram {
                                     name: "detach",
                                     span: 350..356,
                                 },
-                                id: NameId(13),
+                                id: NameId(14),
                                 ty: FunctionType {
                                     kind: Normal,
                                     name_span: 350..356,
@@ -1456,7 +1835,7 @@ TypedProgram {
                                     result: Unit,
                                     callee: Some(
                                         Named(
-                                            NameId(13),
+                                            NameId(14),
                                         ),
                                     ),
                                 },
@@ -3622,6 +4001,1302 @@ TypedProgram {
                 },
             },
         ),
+        Function(
+            TypedFunctionDef {
+                export: Some(
+                    Script,
+                ),
+                name: Identifier {
+                    name: "downcast_token",
+                    span: 971..985,
+                },
+                id: NameId(12),
+                ty: FunctionType {
+                    kind: Normal,
+                    name_span: 971..985,
+                    params: [
+                        TypedFunctionParam {
+                            public: false,
+                            name: Identifier {
+                                name: "holder",
+                                span: 986..992,
+                            },
+                            ty: UtxoAny,
+                            ty_span: 994..998,
+                        },
+                    ],
+                    result: Unit,
+                    callee: Some(
+                        Named(
+                            NameId(12),
+                        ),
+                    ),
+                },
+                body: TypedBlock {
+                    statements: [
+                        VariableDeclaration {
+                            public: false,
+                            mutable: false,
+                            pattern: Binding(
+                                Identifier {
+                                    name: "t",
+                                    span: 1010..1011,
+                                },
+                            ),
+                            value: Spanned {
+                                node: TypedExpr {
+                                    ty: Abi(
+                                        AbiType {
+                                            name: Identifier {
+                                                name: "Token",
+                                                span: 0..0,
+                                            },
+                                            methods: [
+                                                TypedAbiMethodDecl {
+                                                    name: Identifier {
+                                                        name: "attach",
+                                                        span: 0..0,
+                                                    },
+                                                    id: NameId(4294967294),
+                                                    ty: FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 0..0,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "utxo",
+                                                                    span: 0..0,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 0..0,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(4294967294),
+                                                            ),
+                                                        ),
+                                                    },
+                                                },
+                                                TypedAbiMethodDecl {
+                                                    name: Identifier {
+                                                        name: "detach",
+                                                        span: 0..0,
+                                                    },
+                                                    id: NameId(4294967293),
+                                                    ty: FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 0..0,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "utxo",
+                                                                    span: 0..0,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 0..0,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(4294967293),
+                                                            ),
+                                                        ),
+                                                    },
+                                                },
+                                            ],
+                                        },
+                                    ),
+                                    kind: Upcast {
+                                        expr: Spanned {
+                                            node: TypedExpr {
+                                                ty: Token(
+                                                    TokenType {
+                                                        name: "MyToken",
+                                                        id: NameId(6),
+                                                        methods: [],
+                                                        abis: [
+                                                            AbiType {
+                                                                name: Identifier {
+                                                                    name: "Token",
+                                                                    span: 0..0,
+                                                                },
+                                                                methods: [
+                                                                    TypedAbiMethodDecl {
+                                                                        name: Identifier {
+                                                                            name: "attach",
+                                                                            span: 0..0,
+                                                                        },
+                                                                        id: NameId(4294967294),
+                                                                        ty: FunctionType {
+                                                                            kind: Normal,
+                                                                            name_span: 0..0,
+                                                                            params: [
+                                                                                TypedFunctionParam {
+                                                                                    public: false,
+                                                                                    name: Identifier {
+                                                                                        name: "utxo",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    ty: UtxoAny,
+                                                                                    ty_span: 0..0,
+                                                                                },
+                                                                            ],
+                                                                            result: Unit,
+                                                                            callee: Some(
+                                                                                Named(
+                                                                                    NameId(4294967294),
+                                                                                ),
+                                                                            ),
+                                                                        },
+                                                                    },
+                                                                    TypedAbiMethodDecl {
+                                                                        name: Identifier {
+                                                                            name: "detach",
+                                                                            span: 0..0,
+                                                                        },
+                                                                        id: NameId(4294967293),
+                                                                        ty: FunctionType {
+                                                                            kind: Normal,
+                                                                            name_span: 0..0,
+                                                                            params: [
+                                                                                TypedFunctionParam {
+                                                                                    public: false,
+                                                                                    name: Identifier {
+                                                                                        name: "utxo",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    ty: UtxoAny,
+                                                                                    ty_span: 0..0,
+                                                                                },
+                                                                            ],
+                                                                            result: Unit,
+                                                                            callee: Some(
+                                                                                Named(
+                                                                                    NameId(4294967293),
+                                                                                ),
+                                                                            ),
+                                                                        },
+                                                                    },
+                                                                ],
+                                                            },
+                                                        ],
+                                                    },
+                                                ),
+                                                kind: Call {
+                                                    callee: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Function(
+                                                                FunctionType {
+                                                                    kind: Normal,
+                                                                    name_span: 167..174,
+                                                                    params: [],
+                                                                    result: Token(
+                                                                        TokenType {
+                                                                            name: "MyToken",
+                                                                            id: NameId(6),
+                                                                            methods: [],
+                                                                            abis: [
+                                                                                AbiType {
+                                                                                    name: Identifier {
+                                                                                        name: "Token",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    methods: [
+                                                                                        TypedAbiMethodDecl {
+                                                                                            name: Identifier {
+                                                                                                name: "attach",
+                                                                                                span: 0..0,
+                                                                                            },
+                                                                                            id: NameId(4294967294),
+                                                                                            ty: FunctionType {
+                                                                                                kind: Normal,
+                                                                                                name_span: 0..0,
+                                                                                                params: [
+                                                                                                    TypedFunctionParam {
+                                                                                                        public: false,
+                                                                                                        name: Identifier {
+                                                                                                            name: "utxo",
+                                                                                                            span: 0..0,
+                                                                                                        },
+                                                                                                        ty: UtxoAny,
+                                                                                                        ty_span: 0..0,
+                                                                                                    },
+                                                                                                ],
+                                                                                                result: Unit,
+                                                                                                callee: Some(
+                                                                                                    Named(
+                                                                                                        NameId(4294967294),
+                                                                                                    ),
+                                                                                                ),
+                                                                                            },
+                                                                                        },
+                                                                                        TypedAbiMethodDecl {
+                                                                                            name: Identifier {
+                                                                                                name: "detach",
+                                                                                                span: 0..0,
+                                                                                            },
+                                                                                            id: NameId(4294967293),
+                                                                                            ty: FunctionType {
+                                                                                                kind: Normal,
+                                                                                                name_span: 0..0,
+                                                                                                params: [
+                                                                                                    TypedFunctionParam {
+                                                                                                        public: false,
+                                                                                                        name: Identifier {
+                                                                                                            name: "utxo",
+                                                                                                            span: 0..0,
+                                                                                                        },
+                                                                                                        ty: UtxoAny,
+                                                                                                        ty_span: 0..0,
+                                                                                                    },
+                                                                                                ],
+                                                                                                result: Unit,
+                                                                                                callee: Some(
+                                                                                                    Named(
+                                                                                                        NameId(4294967293),
+                                                                                                    ),
+                                                                                                ),
+                                                                                            },
+                                                                                        },
+                                                                                    ],
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ),
+                                                                    callee: Some(
+                                                                        Named(
+                                                                            NameId(7),
+                                                                        ),
+                                                                    ),
+                                                                },
+                                                            ),
+                                                            kind: ScopedName {
+                                                                name: [
+                                                                    Identifier {
+                                                                        name: "MyToken",
+                                                                        span: 1021..1028,
+                                                                    },
+                                                                    Identifier {
+                                                                        name: "my_mint",
+                                                                        span: 1030..1037,
+                                                                    },
+                                                                ],
+                                                                constant: Some(
+                                                                    0,
+                                                                ),
+                                                            },
+                                                        },
+                                                        span: 1021..1037,
+                                                    },
+                                                    args: [],
+                                                },
+                                            },
+                                            span: 1021..1037,
+                                        },
+                                    },
+                                },
+                                span: 1021..1037,
+                            },
+                            else_branch: None,
+                        },
+                        VariableDeclaration {
+                            public: false,
+                            mutable: false,
+                            pattern: Binding(
+                                Identifier {
+                                    name: "back",
+                                    span: 1049..1053,
+                                },
+                            ),
+                            value: Spanned {
+                                node: TypedExpr {
+                                    ty: Token(
+                                        TokenType {
+                                            name: "MyToken",
+                                            id: NameId(6),
+                                            methods: [],
+                                            abis: [
+                                                AbiType {
+                                                    name: Identifier {
+                                                        name: "Token",
+                                                        span: 0..0,
+                                                    },
+                                                    methods: [
+                                                        TypedAbiMethodDecl {
+                                                            name: Identifier {
+                                                                name: "attach",
+                                                                span: 0..0,
+                                                            },
+                                                            id: NameId(4294967294),
+                                                            ty: FunctionType {
+                                                                kind: Normal,
+                                                                name_span: 0..0,
+                                                                params: [
+                                                                    TypedFunctionParam {
+                                                                        public: false,
+                                                                        name: Identifier {
+                                                                            name: "utxo",
+                                                                            span: 0..0,
+                                                                        },
+                                                                        ty: UtxoAny,
+                                                                        ty_span: 0..0,
+                                                                    },
+                                                                ],
+                                                                result: Unit,
+                                                                callee: Some(
+                                                                    Named(
+                                                                        NameId(4294967294),
+                                                                    ),
+                                                                ),
+                                                            },
+                                                        },
+                                                        TypedAbiMethodDecl {
+                                                            name: Identifier {
+                                                                name: "detach",
+                                                                span: 0..0,
+                                                            },
+                                                            id: NameId(4294967293),
+                                                            ty: FunctionType {
+                                                                kind: Normal,
+                                                                name_span: 0..0,
+                                                                params: [
+                                                                    TypedFunctionParam {
+                                                                        public: false,
+                                                                        name: Identifier {
+                                                                            name: "utxo",
+                                                                            span: 0..0,
+                                                                        },
+                                                                        ty: UtxoAny,
+                                                                        ty_span: 0..0,
+                                                                    },
+                                                                ],
+                                                                result: Unit,
+                                                                callee: Some(
+                                                                    Named(
+                                                                        NameId(4294967293),
+                                                                    ),
+                                                                ),
+                                                            },
+                                                        },
+                                                    ],
+                                                },
+                                            ],
+                                        },
+                                    ),
+                                    kind: Match {
+                                        scrutinee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Enum(
+                                                    EnumType {
+                                                        name: Identifier {
+                                                            name: "Result",
+                                                            span: 0..0,
+                                                        },
+                                                        variants: [
+                                                            EnumVariantType {
+                                                                name: Identifier {
+                                                                    name: "Ok",
+                                                                    span: 0..0,
+                                                                },
+                                                                kind: Tuple(
+                                                                    [
+                                                                        Token(
+                                                                            TokenType {
+                                                                                name: "MyToken",
+                                                                                id: NameId(6),
+                                                                                methods: [],
+                                                                                abis: [
+                                                                                    AbiType {
+                                                                                        name: Identifier {
+                                                                                            name: "Token",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        methods: [
+                                                                                            TypedAbiMethodDecl {
+                                                                                                name: Identifier {
+                                                                                                    name: "attach",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                id: NameId(4294967294),
+                                                                                                ty: FunctionType {
+                                                                                                    kind: Normal,
+                                                                                                    name_span: 0..0,
+                                                                                                    params: [
+                                                                                                        TypedFunctionParam {
+                                                                                                            public: false,
+                                                                                                            name: Identifier {
+                                                                                                                name: "utxo",
+                                                                                                                span: 0..0,
+                                                                                                            },
+                                                                                                            ty: UtxoAny,
+                                                                                                            ty_span: 0..0,
+                                                                                                        },
+                                                                                                    ],
+                                                                                                    result: Unit,
+                                                                                                    callee: Some(
+                                                                                                        Named(
+                                                                                                            NameId(4294967294),
+                                                                                                        ),
+                                                                                                    ),
+                                                                                                },
+                                                                                            },
+                                                                                            TypedAbiMethodDecl {
+                                                                                                name: Identifier {
+                                                                                                    name: "detach",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                id: NameId(4294967293),
+                                                                                                ty: FunctionType {
+                                                                                                    kind: Normal,
+                                                                                                    name_span: 0..0,
+                                                                                                    params: [
+                                                                                                        TypedFunctionParam {
+                                                                                                            public: false,
+                                                                                                            name: Identifier {
+                                                                                                                name: "utxo",
+                                                                                                                span: 0..0,
+                                                                                                            },
+                                                                                                            ty: UtxoAny,
+                                                                                                            ty_span: 0..0,
+                                                                                                        },
+                                                                                                    ],
+                                                                                                    result: Unit,
+                                                                                                    callee: Some(
+                                                                                                        Named(
+                                                                                                            NameId(4294967293),
+                                                                                                        ),
+                                                                                                    ),
+                                                                                                },
+                                                                                            },
+                                                                                        ],
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ),
+                                                                    ],
+                                                                ),
+                                                            },
+                                                            EnumVariantType {
+                                                                name: Identifier {
+                                                                    name: "Err",
+                                                                    span: 0..0,
+                                                                },
+                                                                kind: Tuple(
+                                                                    [
+                                                                        Abi(
+                                                                            AbiType {
+                                                                                name: Identifier {
+                                                                                    name: "Token",
+                                                                                    span: 0..0,
+                                                                                },
+                                                                                methods: [
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "attach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967294),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967294),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "detach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967293),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967293),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ),
+                                                                    ],
+                                                                ),
+                                                            },
+                                                        ],
+                                                        type_args: [
+                                                            Token(
+                                                                TokenType {
+                                                                    name: "MyToken",
+                                                                    id: NameId(6),
+                                                                    methods: [],
+                                                                    abis: [
+                                                                        AbiType {
+                                                                            name: Identifier {
+                                                                                name: "Token",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            methods: [
+                                                                                TypedAbiMethodDecl {
+                                                                                    name: Identifier {
+                                                                                        name: "attach",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    id: NameId(4294967294),
+                                                                                    ty: FunctionType {
+                                                                                        kind: Normal,
+                                                                                        name_span: 0..0,
+                                                                                        params: [
+                                                                                            TypedFunctionParam {
+                                                                                                public: false,
+                                                                                                name: Identifier {
+                                                                                                    name: "utxo",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                ty: UtxoAny,
+                                                                                                ty_span: 0..0,
+                                                                                            },
+                                                                                        ],
+                                                                                        result: Unit,
+                                                                                        callee: Some(
+                                                                                            Named(
+                                                                                                NameId(4294967294),
+                                                                                            ),
+                                                                                        ),
+                                                                                    },
+                                                                                },
+                                                                                TypedAbiMethodDecl {
+                                                                                    name: Identifier {
+                                                                                        name: "detach",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    id: NameId(4294967293),
+                                                                                    ty: FunctionType {
+                                                                                        kind: Normal,
+                                                                                        name_span: 0..0,
+                                                                                        params: [
+                                                                                            TypedFunctionParam {
+                                                                                                public: false,
+                                                                                                name: Identifier {
+                                                                                                    name: "utxo",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                ty: UtxoAny,
+                                                                                                ty_span: 0..0,
+                                                                                            },
+                                                                                        ],
+                                                                                        result: Unit,
+                                                                                        callee: Some(
+                                                                                            Named(
+                                                                                                NameId(4294967293),
+                                                                                            ),
+                                                                                        ),
+                                                                                    },
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ),
+                                                            Abi(
+                                                                AbiType {
+                                                                    name: Identifier {
+                                                                        name: "Token",
+                                                                        span: 0..0,
+                                                                    },
+                                                                    methods: [
+                                                                        TypedAbiMethodDecl {
+                                                                            name: Identifier {
+                                                                                name: "attach",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            id: NameId(4294967294),
+                                                                            ty: FunctionType {
+                                                                                kind: Normal,
+                                                                                name_span: 0..0,
+                                                                                params: [
+                                                                                    TypedFunctionParam {
+                                                                                        public: false,
+                                                                                        name: Identifier {
+                                                                                            name: "utxo",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        ty: UtxoAny,
+                                                                                        ty_span: 0..0,
+                                                                                    },
+                                                                                ],
+                                                                                result: Unit,
+                                                                                callee: Some(
+                                                                                    Named(
+                                                                                        NameId(4294967294),
+                                                                                    ),
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                        TypedAbiMethodDecl {
+                                                                            name: Identifier {
+                                                                                name: "detach",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            id: NameId(4294967293),
+                                                                            ty: FunctionType {
+                                                                                kind: Normal,
+                                                                                name_span: 0..0,
+                                                                                params: [
+                                                                                    TypedFunctionParam {
+                                                                                        public: false,
+                                                                                        name: Identifier {
+                                                                                            name: "utxo",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        ty: UtxoAny,
+                                                                                        ty_span: 0..0,
+                                                                                    },
+                                                                                ],
+                                                                                result: Unit,
+                                                                                callee: Some(
+                                                                                    Named(
+                                                                                        NameId(4294967293),
+                                                                                    ),
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ),
+                                                        ],
+                                                    },
+                                                ),
+                                                kind: Downcast {
+                                                    expr: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Abi(
+                                                                AbiType {
+                                                                    name: Identifier {
+                                                                        name: "Token",
+                                                                        span: 0..0,
+                                                                    },
+                                                                    methods: [
+                                                                        TypedAbiMethodDecl {
+                                                                            name: Identifier {
+                                                                                name: "attach",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            id: NameId(4294967294),
+                                                                            ty: FunctionType {
+                                                                                kind: Normal,
+                                                                                name_span: 0..0,
+                                                                                params: [
+                                                                                    TypedFunctionParam {
+                                                                                        public: false,
+                                                                                        name: Identifier {
+                                                                                            name: "utxo",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        ty: UtxoAny,
+                                                                                        ty_span: 0..0,
+                                                                                    },
+                                                                                ],
+                                                                                result: Unit,
+                                                                                callee: Some(
+                                                                                    Named(
+                                                                                        NameId(4294967294),
+                                                                                    ),
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                        TypedAbiMethodDecl {
+                                                                            name: Identifier {
+                                                                                name: "detach",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            id: NameId(4294967293),
+                                                                            ty: FunctionType {
+                                                                                kind: Normal,
+                                                                                name_span: 0..0,
+                                                                                params: [
+                                                                                    TypedFunctionParam {
+                                                                                        public: false,
+                                                                                        name: Identifier {
+                                                                                            name: "utxo",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        ty: UtxoAny,
+                                                                                        ty_span: 0..0,
+                                                                                    },
+                                                                                ],
+                                                                                result: Unit,
+                                                                                callee: Some(
+                                                                                    Named(
+                                                                                        NameId(4294967293),
+                                                                                    ),
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ),
+                                                            kind: ScopedName {
+                                                                name: [
+                                                                    Identifier {
+                                                                        name: "t",
+                                                                        span: 1080..1081,
+                                                                    },
+                                                                ],
+                                                                constant: None,
+                                                            },
+                                                        },
+                                                        span: 1080..1081,
+                                                    },
+                                                },
+                                            },
+                                            span: 1062..1079,
+                                        },
+                                        arms: [
+                                            TypedMatchArm {
+                                                pattern: Tuple {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "Result",
+                                                            span: 1093..1099,
+                                                        },
+                                                        Identifier {
+                                                            name: "Ok",
+                                                            span: 1101..1103,
+                                                        },
+                                                    ],
+                                                    fields: [
+                                                        Binding(
+                                                            Identifier {
+                                                                name: "token",
+                                                                span: 1104..1109,
+                                                            },
+                                                        ),
+                                                    ],
+                                                },
+                                                body: TypedBlock {
+                                                    statements: [],
+                                                    tail_expression: Some(
+                                                        Spanned {
+                                                            node: TypedExpr {
+                                                                ty: Token(
+                                                                    TokenType {
+                                                                        name: "MyToken",
+                                                                        id: NameId(6),
+                                                                        methods: [],
+                                                                        abis: [
+                                                                            AbiType {
+                                                                                name: Identifier {
+                                                                                    name: "Token",
+                                                                                    span: 0..0,
+                                                                                },
+                                                                                methods: [
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "attach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967294),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967294),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "detach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967293),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967293),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ],
+                                                                    },
+                                                                ),
+                                                                kind: ScopedName {
+                                                                    name: [
+                                                                        Identifier {
+                                                                            name: "token",
+                                                                            span: 1128..1133,
+                                                                        },
+                                                                    ],
+                                                                    constant: None,
+                                                                },
+                                                            },
+                                                            span: 1128..1142,
+                                                        },
+                                                    ),
+                                                },
+                                            },
+                                            TypedMatchArm {
+                                                pattern: Tuple {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "Result",
+                                                            span: 1153..1159,
+                                                        },
+                                                        Identifier {
+                                                            name: "Err",
+                                                            span: 1161..1164,
+                                                        },
+                                                    ],
+                                                    fields: [
+                                                        Binding(
+                                                            Identifier {
+                                                                name: "other",
+                                                                span: 1165..1170,
+                                                            },
+                                                        ),
+                                                    ],
+                                                },
+                                                body: TypedBlock {
+                                                    statements: [],
+                                                    tail_expression: Some(
+                                                        Spanned {
+                                                            node: TypedExpr {
+                                                                ty: Token(
+                                                                    TokenType {
+                                                                        name: "MyToken",
+                                                                        id: NameId(6),
+                                                                        methods: [],
+                                                                        abis: [
+                                                                            AbiType {
+                                                                                name: Identifier {
+                                                                                    name: "Token",
+                                                                                    span: 0..0,
+                                                                                },
+                                                                                methods: [
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "attach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967294),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967294),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                    TypedAbiMethodDecl {
+                                                                                        name: Identifier {
+                                                                                            name: "detach",
+                                                                                            span: 0..0,
+                                                                                        },
+                                                                                        id: NameId(4294967293),
+                                                                                        ty: FunctionType {
+                                                                                            kind: Normal,
+                                                                                            name_span: 0..0,
+                                                                                            params: [
+                                                                                                TypedFunctionParam {
+                                                                                                    public: false,
+                                                                                                    name: Identifier {
+                                                                                                        name: "utxo",
+                                                                                                        span: 0..0,
+                                                                                                    },
+                                                                                                    ty: UtxoAny,
+                                                                                                    ty_span: 0..0,
+                                                                                                },
+                                                                                            ],
+                                                                                            result: Unit,
+                                                                                            callee: Some(
+                                                                                                Named(
+                                                                                                    NameId(4294967293),
+                                                                                                ),
+                                                                                            ),
+                                                                                        },
+                                                                                    },
+                                                                                ],
+                                                                            },
+                                                                        ],
+                                                                    },
+                                                                ),
+                                                                kind: Error,
+                                                            },
+                                                            span: 1189..1194,
+                                                        },
+                                                    ),
+                                                },
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 1056..1211,
+                            },
+                            else_branch: None,
+                        },
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 0..0,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "utxo",
+                                                                    span: 0..0,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 0..0,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(4294967294),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: FieldAccess {
+                                                    target: Spanned {
+                                                        node: TypedExpr {
+                                                            ty: Token(
+                                                                TokenType {
+                                                                    name: "MyToken",
+                                                                    id: NameId(6),
+                                                                    methods: [],
+                                                                    abis: [
+                                                                        AbiType {
+                                                                            name: Identifier {
+                                                                                name: "Token",
+                                                                                span: 0..0,
+                                                                            },
+                                                                            methods: [
+                                                                                TypedAbiMethodDecl {
+                                                                                    name: Identifier {
+                                                                                        name: "attach",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    id: NameId(4294967294),
+                                                                                    ty: FunctionType {
+                                                                                        kind: Normal,
+                                                                                        name_span: 0..0,
+                                                                                        params: [
+                                                                                            TypedFunctionParam {
+                                                                                                public: false,
+                                                                                                name: Identifier {
+                                                                                                    name: "utxo",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                ty: UtxoAny,
+                                                                                                ty_span: 0..0,
+                                                                                            },
+                                                                                        ],
+                                                                                        result: Unit,
+                                                                                        callee: Some(
+                                                                                            Named(
+                                                                                                NameId(4294967294),
+                                                                                            ),
+                                                                                        ),
+                                                                                    },
+                                                                                },
+                                                                                TypedAbiMethodDecl {
+                                                                                    name: Identifier {
+                                                                                        name: "detach",
+                                                                                        span: 0..0,
+                                                                                    },
+                                                                                    id: NameId(4294967293),
+                                                                                    ty: FunctionType {
+                                                                                        kind: Normal,
+                                                                                        name_span: 0..0,
+                                                                                        params: [
+                                                                                            TypedFunctionParam {
+                                                                                                public: false,
+                                                                                                name: Identifier {
+                                                                                                    name: "utxo",
+                                                                                                    span: 0..0,
+                                                                                                },
+                                                                                                ty: UtxoAny,
+                                                                                                ty_span: 0..0,
+                                                                                            },
+                                                                                        ],
+                                                                                        result: Unit,
+                                                                                        callee: Some(
+                                                                                            Named(
+                                                                                                NameId(4294967293),
+                                                                                            ),
+                                                                                        ),
+                                                                                    },
+                                                                                },
+                                                                            ],
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            ),
+                                                            kind: ScopedName {
+                                                                name: [
+                                                                    Identifier {
+                                                                        name: "back",
+                                                                        span: 1217..1221,
+                                                                    },
+                                                                ],
+                                                                constant: None,
+                                                            },
+                                                        },
+                                                        span: 1217..1221,
+                                                    },
+                                                    field: Identifier {
+                                                        name: "attach",
+                                                        span: 1222..1228,
+                                                    },
+                                                },
+                                            },
+                                            span: 1217..1228,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: UtxoAny,
+                                                    kind: ScopedName {
+                                                        name: [
+                                                            Identifier {
+                                                                name: "holder",
+                                                                span: 1229..1235,
+                                                            },
+                                                        ],
+                                                        constant: None,
+                                                    },
+                                                },
+                                                span: 1229..1235,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 1217..1228,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
+        Test(
+            TypedTestDef {
+                description: Some(
+                    StringLiteral {
+                        value: "Downcasting a token to its type moves it into `Ok`",
+                        span: 1246..1298,
+                    },
+                ),
+                body: TypedBlock {
+                    statements: [
+                        Expression(
+                            Spanned {
+                                node: TypedExpr {
+                                    ty: Unit,
+                                    kind: Call {
+                                        callee: Spanned {
+                                            node: TypedExpr {
+                                                ty: Function(
+                                                    FunctionType {
+                                                        kind: Normal,
+                                                        name_span: 971..985,
+                                                        params: [
+                                                            TypedFunctionParam {
+                                                                public: false,
+                                                                name: Identifier {
+                                                                    name: "holder",
+                                                                    span: 986..992,
+                                                                },
+                                                                ty: UtxoAny,
+                                                                ty_span: 994..998,
+                                                            },
+                                                        ],
+                                                        result: Unit,
+                                                        callee: Some(
+                                                            Named(
+                                                                NameId(12),
+                                                            ),
+                                                        ),
+                                                    },
+                                                ),
+                                                kind: ScopedName {
+                                                    name: [
+                                                        Identifier {
+                                                            name: "downcast_token",
+                                                            span: 1305..1319,
+                                                        },
+                                                    ],
+                                                    constant: None,
+                                                },
+                                            },
+                                            span: 1305..1319,
+                                        },
+                                        args: [
+                                            Spanned {
+                                                node: TypedExpr {
+                                                    ty: UtxoAny,
+                                                    kind: Upcast {
+                                                        expr: Spanned {
+                                                            node: TypedExpr {
+                                                                ty: Utxo(
+                                                                    UtxoType {
+                                                                        name: "Holder",
+                                                                        id: NameId(8),
+                                                                        public_methods: [],
+                                                                        possible_abis: [],
+                                                                        always_abis: [],
+                                                                    },
+                                                                ),
+                                                                kind: Call {
+                                                                    callee: Spanned {
+                                                                        node: TypedExpr {
+                                                                            ty: Function(
+                                                                                FunctionType {
+                                                                                    kind: Normal,
+                                                                                    name_span: 492..495,
+                                                                                    params: [],
+                                                                                    result: Utxo(
+                                                                                        UtxoType {
+                                                                                            name: "Holder",
+                                                                                            id: NameId(8),
+                                                                                            public_methods: [],
+                                                                                            possible_abis: [],
+                                                                                            always_abis: [],
+                                                                                        },
+                                                                                    ),
+                                                                                    callee: Some(
+                                                                                        Named(
+                                                                                            NameId(9),
+                                                                                        ),
+                                                                                    ),
+                                                                                },
+                                                                            ),
+                                                                            kind: ScopedName {
+                                                                                name: [
+                                                                                    Identifier {
+                                                                                        name: "Holder",
+                                                                                        span: 1320..1326,
+                                                                                    },
+                                                                                    Identifier {
+                                                                                        name: "new",
+                                                                                        span: 1328..1331,
+                                                                                    },
+                                                                                ],
+                                                                                constant: Some(
+                                                                                    0,
+                                                                                ),
+                                                                            },
+                                                                        },
+                                                                        span: 1320..1331,
+                                                                    },
+                                                                    args: [],
+                                                                },
+                                                            },
+                                                            span: 1320..1331,
+                                                        },
+                                                    },
+                                                },
+                                                span: 1320..1331,
+                                            },
+                                        ],
+                                    },
+                                },
+                                span: 1305..1319,
+                            },
+                        ),
+                    ],
+                    tail_expression: None,
+                },
+            },
+        ),
     ],
 }
 
@@ -3656,32 +5331,36 @@ TypedProgram {
   (import "[export]my-token" "[resource-new]token" (func (;11;) (type 7) (param i32) (result i32)))
   (import "[export]my-token" "[resource-drop]token" (func (;12;) (type 0) (param i32)))
   (import "starstream:self/my-token" "upcast" (func (;13;) (type 7) (param i32) (result i32)))
-  (import "starstream:self/my-token" "[static]token.my-mint" (func (;14;) (type 8) (result i32)))
-  (import "starstream:self/my-token" "[method]token.attach" (func (;15;) (type 2) (param i32 i32)))
-  (import "starstream:self/my-token" "[method]token.detach" (func (;16;) (type 2) (param i32 i32)))
-  (import "[export]holder" "[resource-new]utxo" (func (;17;) (type 7) (param i32) (result i32)))
-  (import "[export]holder" "[resource-drop]utxo" (func (;18;) (type 0) (param i32)))
-  (import "starstream:self/holder" "upcast" (func (;19;) (type 7) (param i32) (result i32)))
-  (import "starstream:self/holder" "[static]utxo.new" (func (;20;) (type 8) (result i32)))
+  (import "starstream:self/my-token" "is" (func (;14;) (type 7) (param i32) (result i32)))
+  (import "starstream:self/my-token" "downcast" (func (;15;) (type 7) (param i32) (result i32)))
+  (import "starstream:self/my-token" "[static]token.my-mint" (func (;16;) (type 8) (result i32)))
+  (import "starstream:self/my-token" "[method]token.attach" (func (;17;) (type 2) (param i32 i32)))
+  (import "starstream:self/my-token" "[method]token.detach" (func (;18;) (type 2) (param i32 i32)))
+  (import "[export]holder" "[resource-new]utxo" (func (;19;) (type 7) (param i32) (result i32)))
+  (import "[export]holder" "[resource-drop]utxo" (func (;20;) (type 0) (param i32)))
+  (import "starstream:self/holder" "upcast" (func (;21;) (type 7) (param i32) (result i32)))
+  (import "starstream:self/holder" "[static]utxo.new" (func (;22;) (type 8) (result i32)))
   (memory (;0;) 1)
   (global (;0;) (mut i32) (i32.const 0))
   (global (;1;) (mut i32) (i32.const 0))
   (global (;2;) (mut i64) (i64.const 0))
   (global (;3;) (mut i32) (i32.const 0))
   (global (;4;) (mut i32) (i32.const 0))
-  (export "my-token#[static]token.my-mint" (func 21))
-  (export "my-token#[method]token.attach" (func 24))
-  (export "my-token#[method]token.detach" (func 27))
-  (export "my-token#get-storage" (func 28))
-  (export "my-token#set-storage" (func 29))
-  (export "holder#[static]utxo.new" (func 31))
-  (export "holder#get-storage" (func 34))
-  (export "holder#set-storage" (func 35))
-  (export "attach-any" (func 36))
-  (export "move-token" (func 37))
-  (export "test17" (func 38))
+  (export "my-token#[static]token.my-mint" (func 23))
+  (export "my-token#[method]token.attach" (func 26))
+  (export "my-token#[method]token.detach" (func 29))
+  (export "my-token#get-storage" (func 30))
+  (export "my-token#set-storage" (func 31))
+  (export "holder#[static]utxo.new" (func 33))
+  (export "holder#get-storage" (func 36))
+  (export "holder#set-storage" (func 37))
+  (export "attach-any" (func 38))
+  (export "move-token" (func 39))
+  (export "test17" (func 40))
+  (export "downcast-token" (func 41))
+  (export "test19" (func 42))
   (export "memory" (memory 0))
-  (func (;21;) (type 8) (result i32)
+  (func (;23;) (type 8) (result i32)
     (local i32)
     (local.set 0
       (call 11
@@ -3690,7 +5369,7 @@ TypedProgram {
       (i64.const 0))
     (local.get 0)
   )
-  (func (;22;) (type 9) (param i64 i64) (result i64)
+  (func (;24;) (type 9) (param i64 i64) (result i64)
     (local i64)
     (local.tee 2
       (i64.add
@@ -3703,22 +5382,22 @@ TypedProgram {
       (then
         (unreachable)))
   )
-  (func (;23;) (type 2) (param i32 i32)
+  (func (;25;) (type 2) (param i32 i32)
     (global.set 2
-      (call 22
+      (call 24
         (global.get 2)
         (i64.const 1)))
     (call 9
       (global.get 2))
   )
-  (func (;24;) (type 2) (param i32 i32)
-    (call 23
+  (func (;26;) (type 2) (param i32 i32)
+    (call 25
       (local.get 0)
       (local.get 1))
     (call 0
       (local.get 1))
   )
-  (func (;25;) (type 9) (param i64 i64) (result i64)
+  (func (;27;) (type 9) (param i64 i64) (result i64)
     (i64.sub
       (local.get 0)
       (local.get 1))
@@ -3729,32 +5408,32 @@ TypedProgram {
       (then
         (unreachable)))
   )
-  (func (;26;) (type 2) (param i32 i32)
+  (func (;28;) (type 2) (param i32 i32)
     (global.set 2
-      (call 25
+      (call 27
         (global.get 2)
         (i64.const 1)))
     (call 10
       (global.get 2))
   )
-  (func (;27;) (type 2) (param i32 i32)
-    (call 26
+  (func (;29;) (type 2) (param i32 i32)
+    (call 28
       (local.get 0)
       (local.get 1))
     (call 0
       (local.get 1))
   )
-  (func (;28;) (type 10) (param i32) (result i64)
+  (func (;30;) (type 10) (param i32) (result i64)
     (global.get 2)
   )
-  (func (;29;) (type 11) (param i64) (result i32)
+  (func (;31;) (type 11) (param i64) (result i32)
     (global.set 2
       (local.get 0))
     (return
       (call 11
         (i32.const 0)))
   )
-  (func (;30;) (type 4)
+  (func (;32;) (type 4)
     (call 7
       (global.get 1))
     (block ;; label = @1
@@ -3762,13 +5441,13 @@ TypedProgram {
         (i32.ne
           (global.get 0)
           (i32.const 1)))
-      (return_call 32))
+      (return_call 34))
     (unreachable)
   )
-  (func (;31;) (type 7) (param i32) (result i32)
+  (func (;33;) (type 7) (param i32) (result i32)
     (local i32)
     (local.set 1
-      (call 17
+      (call 19
         (i32.const 0)))
     (global.set 1
       (local.get 0))
@@ -3780,7 +5459,7 @@ TypedProgram {
       (local.get 1))
     (local.get 1)
   )
-  (func (;32;) (type 4)
+  (func (;34;) (type 4)
     (local i32)
     (local.set 0
       (global.get 3))
@@ -3791,15 +5470,15 @@ TypedProgram {
     (call 6
       (local.get 0))
   )
-  (func (;33;) (type 12) (param i32) (result i32 i32 i32)
+  (func (;35;) (type 12) (param i32) (result i32 i32 i32)
     (global.get 0)
     (global.get 3)
     (global.get 4)
   )
-  (func (;34;) (type 7) (param i32) (result i32)
+  (func (;36;) (type 7) (param i32) (result i32)
     (local i32 i32 i32 i32)
     (i32.const 4)
-    (call 33
+    (call 35
       (local.get 0))
     (local.set 4)
     (local.set 3)
@@ -3815,7 +5494,7 @@ TypedProgram {
       (local.get 4))
     (i32.const 4)
   )
-  (func (;35;) (type 13) (param i32 i32 i32 i32) (result i32)
+  (func (;37;) (type 13) (param i32 i32 i32 i32) (result i32)
     (global.set 1
       (local.get 0))
     (global.set 0
@@ -3825,32 +5504,32 @@ TypedProgram {
     (global.set 4
       (local.get 3))
     (return
-      (call 17
+      (call 19
         (i32.const 0)))
   )
-  (func (;36;) (type 2) (param i32 i32)
+  (func (;38;) (type 2) (param i32 i32)
     (call 2
       (local.get 0)
       (local.get 1))
   )
-  (func (;37;) (type 14) (param i32 i32) (result i32)
+  (func (;39;) (type 14) (param i32 i32) (result i32)
     (local i32)
-    (call 15
+    (call 17
       (local.tee 2
-        (call 14))
+        (call 16))
       (local.get 0))
-    (call 16
+    (call 18
       (local.get 2)
       (local.get 0))
-    (call 15
+    (call 17
       (local.get 2)
       (local.get 0))
-    (call 15
-      (call 14)
+    (call 17
+      (call 16)
       (local.get 0))
-    (call 36
+    (call 38
       (call 13
-        (call 14))
+        (call 16))
       (local.get 1)
       (if ;; label = @1
         (i32.eqz
@@ -3868,13 +5547,71 @@ TypedProgram {
     (local.set 0
       (i32.const 0))
   )
-  (func (;38;) (type 4)
+  (func (;40;) (type 4)
     (drop
-      (call 37
-        (call 19
-          (call 20))
-        (call 19
-          (call 20))))
+      (call 39
+        (call 21
+          (call 22))
+        (call 21
+          (call 22))))
+  )
+  (func (;41;) (type 0) (param i32)
+    (local i32 i32 i32 i32 i32 i32)
+    (call 17
+      (block (result i32) ;; label = @1
+        (block ;; label = @2
+          (block ;; label = @3
+            (local.set 2
+              (block (result i32) ;; label = @4
+                (block ;; label = @5
+                  (br_if 0 (;@5;)
+                    (local.tee 3
+                      (call 14
+                        (local.tee 2
+                          (local.tee 1
+                            (call 13
+                              (call 16)))
+                          (if ;; label = @6
+                            (i32.eqz
+                              (local.get 1))
+                            (then
+                              (unreachable)))
+                          (local.set 1
+                            (i32.const 0))))))
+                  (br 1 (;@4;)
+                    (local.get 2)))
+                (call 15
+                  (local.get 2))))
+            (br_if 1 (;@2;)
+              (i32.eq
+                (local.tee 4
+                  (i32.eqz
+                    (local.get 3))
+                  (local.set 5
+                    (local.get 2)))
+                (i32.const 0)))
+            (br_if 0 (;@3;)
+              (i32.eq
+                (local.get 4)
+                (i32.const 1)))
+            (unreachable))
+          (unreachable)
+          (br 1 (;@1;)))
+        (local.tee 6
+          (local.get 5))
+        (if ;; label = @2
+          (i32.eqz
+            (local.get 6))
+          (then
+            (unreachable)))
+        (local.set 6
+          (i32.const 0)))
+      (local.get 0))
+  )
+  (func (;42;) (type 4)
+    (call 41
+      (call 21
+        (call 22)))
   )
   (@custom "component-type"
     (component
@@ -3950,16 +5687,20 @@ TypedProgram {
                   (type (;6;) (own 4))
                   (type (;7;) (func (param "self" 2) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
-                  (type (;8;) (func (result 2)))
-                  (export (;1;) "[static]token.my-mint" (func (type 8)))
-                  (alias outer 1 1 (type (;9;)))
-                  (export (;10;) "s-utxo" (type (eq 9)))
-                  (type (;11;) (borrow 10))
-                  (type (;12;) (own 10))
-                  (type (;13;) (func (param "self" 1) (param "to" 11)))
-                  (export (;2;) "[method]token.attach" (func (type 13)))
-                  (type (;14;) (func (param "self" 1) (param "source" 11)))
-                  (export (;3;) "[method]token.detach" (func (type 14)))
+                  (type (;8;) (func (param "self" 5) (result bool)))
+                  (export (;1;) "is" (func (type 8)))
+                  (type (;9;) (func (param "self" 6) (result 2)))
+                  (export (;2;) "downcast" (func (type 9)))
+                  (type (;10;) (func (result 2)))
+                  (export (;3;) "[static]token.my-mint" (func (type 10)))
+                  (alias outer 1 1 (type (;11;)))
+                  (export (;12;) "s-utxo" (type (eq 11)))
+                  (type (;13;) (borrow 12))
+                  (type (;14;) (own 12))
+                  (type (;15;) (func (param "self" 1) (param "to" 13)))
+                  (export (;4;) "[method]token.attach" (func (type 15)))
+                  (type (;16;) (func (param "self" 1) (param "source" 13)))
+                  (export (;5;) "[method]token.detach" (func (type 16)))
                 )
               )
               (import "starstream:self/my-token" (instance (;3;) (type 15)))
@@ -4037,6 +5778,10 @@ TypedProgram {
               (export (;1;) "move-token" (func (type 28)))
               (type (;29;) (func))
               (export (;2;) "test17" (external-id "starstream:test:Reuse a holder across attach and detach") (func (type 29)))
+              (type (;30;) (func (param "holder" 4)))
+              (export (;3;) "downcast-token" (func (type 30)))
+              (type (;31;) (func))
+              (export (;4;) "test19" (external-id "starstream:test:Downcasting a token to its type moves it into `Ok`") (func (type 31)))
             )
           )
           (export (;0;) "my-namespace:my-package/my-world" (component (type 0)))
@@ -4065,6 +5810,9 @@ world root {
   export move-token: func(holder: s-utxo, dest: s-utxo) -> s-utxo;
   @external-id("starstream:test:Reuse a holder across attach and detach")
   export test17: func();
+  export downcast-token: func(holder: s-utxo);
+  @external-id("starstream:test:Downcasting a token to its type moves it into \u{60}Ok\u{60}")
+  export test19: func();
   export my-token: interface {
     use starstream:std/builtin.{utxo as s-utxo};
 
@@ -4145,6 +5893,10 @@ package starstream:self {
     }
 
     upcast: func(self: token) -> s-token;
+
+    is: func(self: borrow<s-token>) -> bool;
+
+    downcast: func(self: s-token) -> token;
   }
   interface holder {
     use starstream:std/builtin.{utxo as s-utxo};
@@ -4212,6 +5964,27 @@ outputs: [
             dropped: false,
         },
     ),
+    Ok(
+        UtxoCtx {
+            methods: [],
+            dropped: false,
+        },
+    ),
+]
+
+==== Test: Downcasting a token to its type moves it into `Ok` ====
+events: [
+    Event {
+        abi_name: "my-token-events",
+        name: "attached",
+        params: [
+            U64(
+                1,
+            ),
+        ],
+    },
+]
+outputs: [
     Ok(
         UtxoCtx {
             methods: [],

@@ -118,6 +118,8 @@ pub enum StaticFunction {
     Named(NameId),
     /// Tuple variant constructor for the given variant of the function's return type.
     Constructor { variant: usize },
+    /// `Foo::downcast` of a `utxo` or `token` type `Foo`.
+    Downcast,
 }
 
 /// Type of a `struct`.

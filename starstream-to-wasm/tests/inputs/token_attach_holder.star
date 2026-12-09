@@ -48,3 +48,20 @@ script fn move_token(holder: Utxo, dest: Utxo) -> Utxo {
 test "Reuse a holder across attach and detach" {
     move_token(Holder::new(), Holder::new());
 }
+
+script fn downcast_token(holder: Utxo) {
+    let t: Token = MyToken::my_mint();
+    let back = match MyToken::downcast(t) {
+        Result::Ok(token) => {
+            token
+        },
+        Result::Err(other) => {
+            error
+        },
+    };
+    back.attach(holder);
+}
+
+test "Downcasting a token to its type moves it into `Ok`" {
+    downcast_token(Holder::new());
+}

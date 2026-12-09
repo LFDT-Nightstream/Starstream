@@ -275,6 +275,12 @@ struct Compiler {
     /// Imported `upcast` function of each concrete `utxo` type, converting a
     /// handle of that type into a handle to the root `Utxo`.
     upcast_fns: HashMap<Type, u32>,
+    /// Concrete `utxo` and `token` types that the program downcasts to.
+    downcasts: HashSet<Type>,
+    /// Imported `is` function of each type in `downcasts`.
+    is_fns: HashMap<Type, u32>,
+    /// Imported trapping `downcast` function of each type in `downcasts`.
+    downcast_fns: HashMap<Type, u32>,
     intrinsics: intrinsics::Intrinsics,
     builtins: world_spec::Builtins,
     effect_handlers: BTreeMap<NameId, Effect>,
@@ -1348,6 +1354,57 @@ impl Compiler {
             self.world_type.import_interface(&interface_name, &instance);
         }
 
+        // Find the types that are downcast to, which import the casts.
+        for &(.., definition) in definitions {
+            let mut visit = |expr: &TypedExpr| {
+                if let TypedExprKind::Downcast { .. } = expr.kind {
+                    self.downcasts
+                        .insert(Self::downcast_target(&expr.ty).clone());
+                }
+            };
+            match definition {
+                TypedDefinition::Function(function) => {
+                    visit_block_exprs(&function.body, &mut visit)
+                }
+                TypedDefinition::Test(test) => visit_block_exprs(&test.body, &mut visit),
+                TypedDefinition::Utxo(utxo) => {
+                    for part in &utxo.parts {
+                        match part {
+                            TypedUtxoPart::Storage(..) => {}
+                            TypedUtxoPart::Function(function) => {
+                                visit_block_exprs(&function.body, &mut visit)
+                            }
+                            TypedUtxoPart::AbiImpl { parts, .. } => {
+                                for function in parts {
+                                    visit_block_exprs(&function.body, &mut visit);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Token(token) => {
+                    for part in &token.parts {
+                        match part {
+                            TypedTokenPart::Storage(..) => {}
+                            TypedTokenPart::Function(function) => {
+                                visit_block_exprs(&function.body, &mut visit)
+                            }
+                            TypedTokenPart::AbiImpl { parts, .. } => {
+                                for function in parts {
+                                    visit_block_exprs(&function.body, &mut visit);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Contract
+                | TypedDefinition::Import(..)
+                | TypedDefinition::Struct(..)
+                | TypedDefinition::Enum(..)
+                | TypedDefinition::Abi(..) => {}
+            }
+        }
+
         // Visit imported versions of Utxo and Token resource definitions.
         for &(module, definition) in definitions {
             self.module = module;
@@ -1841,6 +1898,45 @@ impl Compiler {
         self.export_component_ty(enum_.ty.name.as_str(), &Type::Enum(enum_.ty.clone()));
     }
 
+    /// Import `is` and `downcast` from a typed `utxo` or `token`
+    /// interface if the program downcasts to `this_ty`, whose root is `root`.
+    fn import_downcast(
+        &mut self,
+        iface: &mut TypeBuilder<InstanceType>,
+        module: &str,
+        this_ty: &Type,
+        root: &Type,
+    ) {
+        if !self.downcasts.contains(this_ty) {
+            return;
+        }
+        let is_fn =
+            self.import_function(module, "is", &FuncType::new([ValType::I32], [ValType::I32]));
+        self.is_fns.insert(this_ty.clone(), is_fn);
+        let is = self.star_to_component_signature(Some(root), &[], &Type::Bool);
+        iface.export_fn("is", &is);
+
+        let downcast_fn = self.import_function(
+            module,
+            "downcast",
+            &FuncType::new([ValType::I32], [ValType::I32]),
+        );
+        self.downcast_fns.insert(this_ty.clone(), downcast_fn);
+        let mut downcast = self.star_to_component_signature(Some(root), &[], this_ty);
+        for (.., ty) in &mut downcast.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        iface.export_fn("downcast", &downcast);
+    }
+
+    /// The `Foo` of the `Result<Foo, _>` that `Foo::downcast` returns.
+    fn downcast_target(ty: &Type) -> &Type {
+        let Type::Enum(result) = ty else {
+            panic!("`downcast` returns a `Result`, not {ty:?}");
+        };
+        Self::payload(&result.variants[0])[0]
+    }
+
     /// Handles all imports for a Utxo definition, including the WIT import
     /// from `starstream:self` and the core new/drop imports used by the
     /// export half.
@@ -1891,6 +1987,7 @@ impl Compiler {
             *ty = ty.convert_resource_to_owned();
         }
         iface.export_fn("upcast", &upcast);
+        self.import_downcast(&mut iface, &import_interface_name, &this_ty, &Type::UtxoAny);
 
         // Allocate imports for `main fn`s and always-implemented ABI fns.
         for part in &utxo.parts {
@@ -2244,6 +2341,12 @@ impl Compiler {
             *ty = ty.convert_resource_to_owned();
         }
         iface.export_fn("upcast", &upcast);
+        self.import_downcast(
+            &mut iface,
+            &import_interface_name,
+            &this_ty,
+            &Type::TokenAny,
+        );
 
         // Allocate imports for `mint fn`s, `burn fn`s, and ABI impl fns.
         for part in &token.parts {
@@ -3054,6 +3157,7 @@ impl Compiler {
             }
             // Function calls
             TypedExprKind::Upcast { .. }
+            | TypedExprKind::Downcast { .. }
             | TypedExprKind::Call { .. }
             | TypedExprKind::Emit { .. }
             | TypedExprKind::Raise { .. }
@@ -3902,6 +4006,54 @@ impl Compiler {
                 func.instructions(bb).call(upcast_fn);
                 Ok(())
             }
+            TypedExprKind::Downcast { expr: inner } => {
+                let target = Self::downcast_target(&expr.ty);
+                let (Some(&is_fn), Some(&downcast_fn)) =
+                    (self.is_fns.get(target), self.downcast_fns.get(target))
+                else {
+                    return Err(self.push_error(
+                        inner.span,
+                        format!("no downcast function found for type {target}"),
+                    ));
+                };
+                self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                let handle = func.add_locals([ValType::I32]);
+                let is_type = func.add_locals([ValType::I32]);
+                func.instructions(bb)
+                    .local_tee(handle)
+                    .call(is_fn)
+                    .local_tee(is_type);
+
+                let bb_ok = func.cfg.add_block();
+                let bb_err = func.cfg.add_block();
+                let bb_end = func.cfg.add_block();
+                func.cfg.fill(
+                    *bb,
+                    Out::If {
+                        f: bb_err,
+                        t: bb_ok,
+                    },
+                );
+                func.cfg.seal(bb_ok, BlockType::Empty);
+                func.cfg.seal(bb_err, BlockType::Empty);
+
+                func.instructions(&bb_ok)
+                    .local_get(handle)
+                    .call(downcast_fn);
+                func.cfg.fill(bb_ok, Out::Next(bb_end));
+
+                func.instructions(&bb_err).local_get(handle);
+                func.cfg.fill(bb_err, Out::Next(bb_end));
+
+                func.cfg.seal(bb_end, BlockType::Result(ValType::I32));
+                *bb = bb_end;
+                func.instructions(bb)
+                    .local_set(handle)
+                    .local_get(is_type)
+                    .i32_eqz()
+                    .local_get(handle);
+                Ok(())
+            }
             // Data constructors
             TypedExprKind::Tuple(items) => {
                 // Tuples flatten onto the stack item by item, like records.
@@ -4058,7 +4210,9 @@ impl Compiler {
 
                         Ok(())
                     }
-                    None => Err(self.push_error(callee_span, "function pointers not supported")),
+                    Some(StaticFunction::Downcast) | None => {
+                        Err(self.push_error(callee_span, "function pointers not supported"))
+                    }
                 }
             }
             TypedExprKind::Error => {
@@ -5257,6 +5411,100 @@ impl Var {
                 }
             }
         }
+    }
+}
+
+/// Call `f` on every expression of `block`, outer ones first.
+fn visit_block_exprs(block: &TypedBlock, f: &mut dyn FnMut(&TypedExpr)) {
+    for statement in &block.statements {
+        match statement {
+            TypedStatement::VariableDeclaration {
+                value, else_branch, ..
+            } => {
+                visit_exprs(&value.node, f);
+                if let Some(block) = else_branch {
+                    visit_block_exprs(block, f);
+                }
+            }
+            TypedStatement::Assignment { value, .. }
+            | TypedStatement::Expression(value)
+            | TypedStatement::Return(Some(value)) => visit_exprs(&value.node, f),
+            TypedStatement::While { condition, body } => {
+                visit_exprs(&condition.node, f);
+                visit_block_exprs(body, f);
+            }
+            TypedStatement::TryWith { subject, effects } => {
+                visit_block_exprs(subject, f);
+                for handler in effects {
+                    visit_block_exprs(&handler.body, f);
+                }
+            }
+            TypedStatement::Return(None) | TypedStatement::Resume => {}
+        }
+    }
+    if let Some(tail) = &block.tail_expression {
+        visit_exprs(&tail.node, f);
+    }
+}
+
+/// Call `f` on `expr` and every expression in it, outer ones first.
+fn visit_exprs(expr: &TypedExpr, f: &mut dyn FnMut(&TypedExpr)) {
+    f(expr);
+    match &expr.kind {
+        TypedExprKind::Grouping(inner)
+        | TypedExprKind::Disclose { expr: inner }
+        | TypedExprKind::Upcast { expr: inner }
+        | TypedExprKind::Downcast { expr: inner }
+        | TypedExprKind::FieldAccess { target: inner, .. }
+        | TypedExprKind::Unary { expr: inner, .. } => visit_exprs(&inner.node, f),
+        TypedExprKind::Binary { left, right, .. } => {
+            visit_exprs(&left.node, f);
+            visit_exprs(&right.node, f);
+        }
+        TypedExprKind::Tuple(items) => {
+            for item in items {
+                visit_exprs(&item.node, f);
+            }
+        }
+        TypedExprKind::StructConstructor { fields, .. } => {
+            for field in fields {
+                visit_exprs(&field.value.node, f);
+            }
+        }
+        TypedExprKind::Call { callee, args }
+        | TypedExprKind::Emit { callee, args }
+        | TypedExprKind::Raise { callee, args }
+        | TypedExprKind::Runtime { callee, args } => {
+            visit_exprs(&callee.node, f);
+            for arg in args {
+                visit_exprs(&arg.node, f);
+            }
+        }
+        TypedExprKind::Block(block) => visit_block_exprs(block, f),
+        TypedExprKind::If {
+            branches,
+            else_branch,
+        } => {
+            for (condition, block) in branches {
+                if let TypedIfCondition::Bool(condition) = condition {
+                    visit_exprs(&condition.node, f);
+                }
+                visit_block_exprs(block, f);
+            }
+            if let Some(block) = else_branch {
+                visit_block_exprs(block, f);
+            }
+        }
+        TypedExprKind::Match { scrutinee, arms } => {
+            visit_exprs(&scrutinee.node, f);
+            for arm in arms {
+                visit_block_exprs(&arm.body, f);
+            }
+        }
+        TypedExprKind::ScopedName { .. }
+        | TypedExprKind::Literal(..)
+        | TypedExprKind::Yield { .. }
+        | TypedExprKind::Error => {}
     }
 }
 
