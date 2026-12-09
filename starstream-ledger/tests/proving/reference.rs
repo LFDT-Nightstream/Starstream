@@ -1,7 +1,7 @@
 //! Records SHA-256 digests of what one live `authorized_amount.create()` gives the PGL prover
 //! under the Small and Automatic WASM profiles: the circuit templates, the captured segments, the
 //! run claims, and the transaction statement, roots and commitment. The recorder reads only
-//! `pgl_starstream` and Starstream types, so it runs unchanged before and after the front end
+//! `pgl_runs` and Starstream types, so it runs unchanged before and after the front end
 //! leaves the old Nightstream crates (ProtogaLattice `crates/DESIGN.md`, "The Starstream front
 //! end without the old Nightstream crates", unit 1).
 //!
@@ -9,8 +9,8 @@
 //! 0 or 1, and a count before each sequence and string.
 
 use starstream_proving_runtime::CoroutineId as Coroutine;
-use starstream_proving_runtime::pgl_starstream::live::RunClaim;
-use starstream_proving_runtime::pgl_starstream::{Form, Fq, Segment};
+use starstream_proving_runtime::pgl_runs::live::RunClaim;
+use starstream_proving_runtime::pgl_runs::{Form, Fq, Segment};
 
 use super::*;
 

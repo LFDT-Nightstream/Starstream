@@ -14,8 +14,8 @@ pub use execution::{
     CapturedExecution, check_captured_execution, check_captured_transaction,
     decode_captured_execution, decode_captured_transaction,
 };
-pub use pgl_starstream;
-pub use pgl_starstream::live::VerifyTimings as PglVerifyTimings;
+pub use pgl_runs;
+pub use pgl_runs::live::VerifyTimings as PglVerifyTimings;
 pub use pgl_wasm::nebula::WasmSize;
 pub use pgl_wasm::{WasmTraceSink, WasmtimeTraceRegistry};
 pub use prove::{

@@ -18,7 +18,7 @@ multibase = { workspace = true }
 multihash = { workspace = true }
 pgl-application = { workspace = true }
 pgl-wasm = { workspace = true }
-pgl-starstream = { workspace = true }
+pgl-runs = { workspace = true }
 sha2 = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec" }
 starstream-runtime = { workspace = true }

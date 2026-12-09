@@ -25,8 +25,8 @@
 //! fewer segments, so its claim and the argument hold. Its final state is not terminal, and a
 //! WASM run's terminal check or the interleaving's finish refuses it.
 
-use pgl_starstream::Fq;
-use pgl_starstream::live::{
+use pgl_runs::Fq;
+use pgl_runs::live::{
     CreateVerifier, LiveError, LiveProof, PiecewiseProof, RunStart, VerifiedRun, VerifiedRuns,
     VerifyTimings,
 };

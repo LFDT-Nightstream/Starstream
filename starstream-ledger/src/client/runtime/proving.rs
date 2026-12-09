@@ -30,7 +30,7 @@ pub struct VerificationSource {
 pub struct TracedCall {
     pub execution: CapturedExecution,
     pub programs: Vec<VerificationSource>,
-    pub proof_stats: Option<starstream_proving_runtime::pgl_starstream::live::ProveTimings>,
+    pub proof_stats: Option<starstream_proving_runtime::pgl_runs::live::ProveTimings>,
 }
 
 pub(super) fn get_or_insert_program<'a>(

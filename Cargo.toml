@@ -101,7 +101,7 @@ wrpc-transport = { version = "0.30", default-features = false }
 wrpc-wave = { git = "https://github.com/bytecodealliance/wrpc", rev = "f711c65d2e33fb3a0b82ecfea3b6b03a64e0bae2", default-features = false }
 zeroize = { version = "1.8.2", default-features = false }
 
-pgl-starstream = { path = "../ProtogaLattice/crates/pgl-starstream" }
+pgl-runs = { path = "../ProtogaLattice/crates/pgl-runs" }
 pgl-application = { path = "../ProtogaLattice/frontend/pgl-application" }
 pgl-wasm = { path = "../ProtogaLattice/frontend/pgl-wasm" }
 protogalattice = { path = "../ProtogaLattice/crates/protogalattice" }

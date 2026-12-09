@@ -5,11 +5,11 @@ use minicbor::{Decode, Encode};
 use pgl_application::FieldOps;
 use pgl_application::application::Affine;
 use pgl_application::nebula::live as capture;
-use pgl_starstream::live::{
+use pgl_runs::live::{
     CreateContext, CreateVerifier, LiveProof, PiecewiseProof, ProveTimings, RunClaim, RunStart,
     SetupTimings, VerifyTimings, WasmPackage,
 };
-use pgl_starstream::{
+use pgl_runs::{
     Form, Fq, MemoryGeometry, MemoryPlan, OpSlot, R1csRow, ScanSlot, Segment, Statement, StepTrace,
 };
 use starstream_interleaving_prover::proving::LiveInterleaving;
@@ -692,7 +692,7 @@ impl PglTransactionProver {
             let setup_start = Instant::now();
             let sizes = required;
             let (mut wasm, mut interleaving) = self.templates(&sizes)?;
-            let circuits = pgl_starstream::live::CreateCircuits::load(
+            let circuits = pgl_runs::live::CreateCircuits::load(
                 &self.packages.fprime,
                 &self.wasm_packages(&wasm),
                 &self.packages.interleaving,

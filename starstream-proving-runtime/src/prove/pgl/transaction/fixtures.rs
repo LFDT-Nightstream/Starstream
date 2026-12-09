@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use pgl_starstream::live::{CreateContext, RunClaim, WasmPackage};
-use pgl_starstream::{Segment, run_segments};
+use pgl_runs::live::{CreateContext, RunClaim, WasmPackage};
+use pgl_runs::{Segment, run_segments};
 use protogalattice::compress::CompressError;
 use protogalattice::{ClaimReject, CompressedReject, HonestRun, state_digest};
 use serde_json::Value;
