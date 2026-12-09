@@ -26,7 +26,6 @@ http = [
 ]
 genesis = ["client", "dep:wasm-wave", "wasmtime/wave"]
 proving = ["client", "dep:starstream-proving-runtime"]
-pgl-proving = ["proving", "starstream-proving-runtime/pgl-proving"]
 server = [
     "dep:anyhow",
     "dep:wit-component",

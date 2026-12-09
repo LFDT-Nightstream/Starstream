@@ -585,6 +585,5 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
     Ok(())
 }
 
-#[cfg(feature = "pgl-proving")]
 #[path = "proving/live_create.rs"]
 mod live_create;

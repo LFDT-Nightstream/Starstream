@@ -1,5 +1,4 @@
 use minicbor::{Decode, Encode};
-#[cfg(feature = "pgl-proving")]
 use starstream_proving_runtime::{EncodedPglPiecewiseProof, EncodedPglProof, PglPiecewiseProof};
 use starstream_proving_runtime::{
     EncodedTransactionProof, EntryCall, InputUtxo, MethodHash, OutputUtxo, ProofSizes,
@@ -53,7 +52,6 @@ pub fn attach_proof(
     Ok(sizes)
 }
 
-#[cfg(feature = "pgl-proving")]
 pub fn attach_pgl_proof(
     transaction: &mut Transaction,
     contract: [u8; 32],
@@ -66,7 +64,6 @@ pub fn attach_pgl_proof(
     Ok(())
 }
 
-#[cfg(feature = "pgl-proving")]
 pub fn attach_pgl_piecewise_proof(
     transaction: &mut Transaction,
     contract: [u8; 32],
@@ -131,7 +128,6 @@ pub async fn verify_transaction_proof(
     Ok(())
 }
 
-#[cfg(feature = "pgl-proving")]
 pub async fn verify_pgl_transaction_proof(
     prover: &mut PglTransactionProver,
     transaction: &Transaction,
@@ -153,7 +149,6 @@ pub async fn verify_pgl_transaction_proof(
     Ok(prover.verify(&proof, &expected, &statement)?)
 }
 
-#[cfg(feature = "pgl-proving")]
 pub async fn verify_pgl_piecewise_transaction_proof(
     prover: &mut PglTransactionProver,
     transaction: &Transaction,

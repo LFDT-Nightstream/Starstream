@@ -32,7 +32,7 @@ use crate::{
 mod proving;
 #[cfg(feature = "proving")]
 mod transaction_proof;
-#[cfg(feature = "pgl-proving")]
+#[cfg(feature = "proving")]
 pub use transaction_proof::{
     attach_pgl_piecewise_proof, attach_pgl_proof, verify_pgl_piecewise_transaction_proof,
     verify_pgl_transaction_proof,
@@ -40,7 +40,7 @@ pub use transaction_proof::{
 #[cfg(feature = "proving")]
 pub use transaction_proof::{attach_proof, verify_transaction_proof};
 
-#[cfg(feature = "pgl-proving")]
+#[cfg(feature = "proving")]
 pub use proving::prove_pgl;
 #[cfg(feature = "proving")]
 pub use proving::{TracedCall, VerificationSource, prepare_verification, prove};
@@ -49,7 +49,7 @@ pub use starstream_proving_runtime::{
     CapturedExecution, Engine as ProofEngine, PreparedVerification, ProofPhaseTimings,
     ProofTimings, TransactionProof, TransactionProver, WasmProofTimings,
 };
-#[cfg(feature = "pgl-proving")]
+#[cfg(feature = "proving")]
 pub use starstream_proving_runtime::{
     PglPackages, PglProof, PglTransactionProver, PglVerifyTimings, WasmProfile,
 };

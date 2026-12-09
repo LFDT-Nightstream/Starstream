@@ -268,7 +268,6 @@ pub fn prove(
     prover.prove(&store.data().traces, execution)
 }
 
-#[cfg(feature = "pgl-proving")]
 pub fn prove_pgl(
     store: &Store<Ctx>,
     execution: &CapturedExecution,

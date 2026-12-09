@@ -5,9 +5,7 @@
 
 mod wire;
 pub use wire::EncodedTransactionProof;
-#[cfg(feature = "pgl-proving")]
 mod pgl;
-#[cfg(feature = "pgl-proving")]
 pub use pgl::{
     EncodedPglPiecewiseProof, EncodedPglProof, PglInputs, PglPackages, PglPiecewiseProof, PglProof,
     PglTransactionProver, WasmProfile,
@@ -201,7 +199,6 @@ impl ProofPhaseTimings {
 
 struct WasmInput {
     index: u32,
-    #[cfg(feature = "pgl-proving")]
     preload: neo_wasm::WasmMemoryPreload,
     size: WasmSize,
     program: nebula::Program,
@@ -290,7 +287,6 @@ impl WasmInput {
         let program = make_program(size, &preload)?;
         Ok(Self {
             index,
-            #[cfg(feature = "pgl-proving")]
             preload,
             size,
             program,

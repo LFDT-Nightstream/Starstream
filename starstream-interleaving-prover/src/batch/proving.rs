@@ -22,7 +22,6 @@ pub enum ProvingError {
     Binding(#[from] nebula::CatalogBindingError),
     #[error(transparent)]
     Prove(#[from] nebula::ProveError),
-    #[cfg(feature = "pgl-proving")]
     #[error(transparent)]
     Capture(#[from] nebula::SegmentError),
     #[error(transparent)]
@@ -427,14 +426,12 @@ fn prepare_transaction(
     Ok((program, packed, final_state))
 }
 
-#[cfg(feature = "pgl-proving")]
 pub struct LiveInterleaving {
     batch: Batch,
     config: ProofConfig,
     app: R1csApplication<MemoryId>,
 }
 
-#[cfg(feature = "pgl-proving")]
 impl LiveInterleaving {
     pub fn new(config: ProofConfig) -> Result<Self, ProvingError> {
         let batch = Batch::new(config.batch_size)?;

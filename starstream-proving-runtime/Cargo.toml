@@ -10,18 +10,17 @@ license.workspace = true
 [features]
 default = []
 proof-tests = []
-pgl-proving = ["dep:pgl-starstream", "dep:tempfile", "starstream-interleaving-prover/pgl-proving"]
 metal = ["nightstream/metal", "starstream-interleaving-prover/metal"]
 
 [dependencies]
-tempfile = { workspace = true, optional = true }
+tempfile = { workspace = true }
 rayon = "1.12"
 minicbor = { workspace = true, features = ["derive", "std"] }
 multibase = { workspace = true }
 multihash = { workspace = true }
 neo-wasm = { workspace = true }
 nightstream = { workspace = true }
-pgl-starstream = { workspace = true, optional = true }
+pgl-starstream = { workspace = true }
 sha2 = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec" }
 starstream-runtime = { workspace = true }

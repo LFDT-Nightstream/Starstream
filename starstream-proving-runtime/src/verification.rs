@@ -26,7 +26,6 @@ pub struct VerificationProgram<'a> {
 pub(crate) struct ProgramVerificationInputs {
     source_index: usize,
     is_original_image: bool,
-    #[cfg(feature = "pgl-proving")]
     pub(crate) preload: std::sync::Arc<neo_wasm::WasmMemoryPreload>,
     pub program: Program,
     pub allowed_initial_states: Vec<WasmStepState>,
@@ -209,7 +208,6 @@ pub fn prepare_verification(
             )?);
         }
         let limits = WasmLimits::of(&[&preload], &[])?;
-        #[cfg(feature = "pgl-proving")]
         let preload = std::sync::Arc::new(preload);
         for (&size, app) in &applications {
             if size.limits().holds(&limits) {
@@ -217,7 +215,6 @@ pub fn prepare_verification(
                     .entry(size)
                     .or_default()
                     .push(ProgramVerificationInputs {
-                        #[cfg(feature = "pgl-proving")]
                         preload: preload.clone(),
                         source_index,
                         is_original_image: source.is_original_image,
