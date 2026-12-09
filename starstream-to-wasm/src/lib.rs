@@ -275,9 +275,11 @@ struct Compiler {
     /// Imported `upcast` function of each concrete `utxo` type, converting a
     /// handle of that type into a handle to the root `Utxo`.
     upcast_fns: HashMap<Type, u32>,
+    /// Concrete `utxo` and `token` types that the program tests for.
+    tested_types: HashSet<Type>,
     /// Concrete `utxo` and `token` types that the program downcasts to.
     downcasts: HashSet<Type>,
-    /// Imported `is` function of each type in `downcasts`.
+    /// Imported `is` function of each type in `tested_types`.
     is_fns: HashMap<Type, u32>,
     /// Imported trapping `downcast` function of each type in `downcasts`.
     downcast_fns: HashMap<Type, u32>,
@@ -1358,8 +1360,11 @@ impl Compiler {
         for &(.., definition) in definitions {
             let mut visit = |expr: &TypedExpr| {
                 if let TypedExprKind::Downcast { .. } = expr.kind {
-                    self.downcasts
-                        .insert(Self::downcast_target(&expr.ty).clone());
+                    let target = Self::downcast_target(&expr.ty);
+                    self.tested_types.insert(target.clone());
+                    self.downcasts.insert(target.clone());
+                } else if let Some(holder) = Self::cast_holder(expr) {
+                    self.downcasts.insert(holder.ty.clone());
                 }
             };
             match definition {
@@ -1899,7 +1904,8 @@ impl Compiler {
     }
 
     /// Import `is` and `downcast` from a typed `utxo` or `token`
-    /// interface if the program downcasts to `this_ty`, whose root is `root`.
+    /// interface if the program tests for or downcasts to `this_ty`, whose
+    /// root is `root`.
     fn import_downcast(
         &mut self,
         iface: &mut TypeBuilder<InstanceType>,
@@ -1907,15 +1913,16 @@ impl Compiler {
         this_ty: &Type,
         root: &Type,
     ) {
+        if self.tested_types.contains(this_ty) {
+            let is_fn =
+                self.import_function(module, "is", &FuncType::new([ValType::I32], [ValType::I32]));
+            self.is_fns.insert(this_ty.clone(), is_fn);
+            let is = self.star_to_component_signature(Some(root), &[], &Type::Bool);
+            iface.export_fn("is", &is);
+        }
         if !self.downcasts.contains(this_ty) {
             return;
         }
-        let is_fn =
-            self.import_function(module, "is", &FuncType::new([ValType::I32], [ValType::I32]));
-        self.is_fns.insert(this_ty.clone(), is_fn);
-        let is = self.star_to_component_signature(Some(root), &[], &Type::Bool);
-        iface.export_fn("is", &is);
-
         let downcast_fn = self.import_function(
             module,
             "downcast",
@@ -1927,6 +1934,43 @@ impl Compiler {
             *ty = ty.convert_resource_to_owned();
         }
         iface.export_fn("downcast", &downcast);
+    }
+
+    /// The typed UTXO place that `t.attach(h)` or `t.detach(h)` upcasts to
+    /// its root and stores back by downcasting after the call.
+    fn cast_holder(expr: &TypedExpr) -> Option<&TypedExpr> {
+        let TypedExprKind::Call { callee, args } = &expr.kind else {
+            return None;
+        };
+        let Type::Function(func_ty) = &callee.node.ty else {
+            return None;
+        };
+        let Some(StaticFunction::Named(NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH)) =
+            func_ty.callee
+        else {
+            return None;
+        };
+        let [holder] = &args[..] else {
+            return None;
+        };
+        let TypedExprKind::Upcast { expr: inner } = &holder.node.kind else {
+            return None;
+        };
+        Self::is_place(&inner.node).then_some(&inner.node)
+    }
+
+    /// Whether [`Self::place`] can find a variable for `expr`.
+    fn is_place(expr: &TypedExpr) -> bool {
+        match &expr.kind {
+            TypedExprKind::Grouping(inner) | TypedExprKind::Disclose { expr: inner } => {
+                Self::is_place(&inner.node)
+            }
+            TypedExprKind::ScopedName { name, .. } => name.len() == 1,
+            TypedExprKind::FieldAccess { target, .. } => {
+                matches!(target.node.ty, Type::Record(..)) && Self::is_place(&target.node)
+            }
+            _ => false,
+        }
     }
 
     /// The `Foo` of the `Result<Foo, _>` that `Foo::downcast` returns.
@@ -4151,12 +4195,37 @@ impl Compiler {
                                     )?;
                                 }
                                 if let NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH = *name {
-                                    for arg in args {
-                                        self.visit_receiver_stack(
-                                            func, bb, locals, arg.span, &arg.node,
-                                        )?;
-                                    }
-                                    func.instructions(bb).call(core_fn_idx);
+                                    let Some(holder) = Self::cast_holder(expr) else {
+                                        for arg in args {
+                                            self.visit_receiver_stack(
+                                                func, bb, locals, arg.span, &arg.node,
+                                            )?;
+                                        }
+                                        func.instructions(bb).call(core_fn_idx);
+                                        return Ok(());
+                                    };
+                                    let (Some(var), Some(&upcast_fn), Some(&downcast_fn)) = (
+                                        Self::place(locals, holder),
+                                        self.upcast_fns.get(&holder.ty),
+                                        self.downcast_fns.get(&holder.ty),
+                                    ) else {
+                                        return Err(self.push_error(
+                                            span,
+                                            format!(
+                                                "cannot cast holder of type {} back into its place",
+                                                holder.ty
+                                            ),
+                                        ));
+                                    };
+                                    let root = func.add_locals([ValType::I32]);
+                                    var.load(func.instructions(bb), 1);
+                                    func.instructions(bb)
+                                        .call(upcast_fn)
+                                        .local_tee(root)
+                                        .call(core_fn_idx)
+                                        .local_get(root)
+                                        .call(downcast_fn);
+                                    var.store(func.instructions(bb), 1);
                                     Ok(())
                                 } else {
                                     self.visit_call(func, bb, locals, span, core_fn_idx, args)
