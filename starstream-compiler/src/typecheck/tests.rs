@@ -2086,6 +2086,17 @@ fn token_attach_detach_call() {
 }
 
 #[test]
+fn event_handle_param_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        abi Events {
+            event Moved(source: Option<Utxo>);
+        }
+        "#
+    );
+}
+
+#[test]
 fn token_unknown_method_error() {
     assert_typecheck_snapshot!(
         r#"

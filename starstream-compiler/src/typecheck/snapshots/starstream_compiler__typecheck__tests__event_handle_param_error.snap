@@ -1,0 +1,13 @@
+---
+source: starstream-compiler/src/typecheck/tests.rs
+description: "Source:\n\nabi Events {\n    event Moved(source: Option<Utxo>);\n}\n"
+---
+E0065 (https://starstream.nightstream.dev/errors/E0065)
+
+  x event `Moved` cannot carry a handle, but parameter `source` holds one
+   ,-[test.star:2:25]
+ 1 | abi Events {
+ 2 |     event Moved(source: Option<Utxo>);
+   :                         ^^^^^^
+ 3 | }
+   `----

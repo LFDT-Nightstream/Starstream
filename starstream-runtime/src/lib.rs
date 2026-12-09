@@ -470,6 +470,46 @@ fn forward_param<T: Host>(
     Ok(Val::Resource(resource))
 }
 
+/// Whether a value of this type is or holds a resource handle.
+fn has_handle(ty: &Type) -> bool {
+    match ty {
+        Type::List(ty) => has_handle(&ty.ty()),
+        Type::FixedLengthList(ty) => has_handle(&ty.ty()),
+        Type::Map(ty) => has_handle(&ty.key()) || has_handle(&ty.value()),
+        Type::Record(ty) => ty.fields().any(|field| has_handle(&field.ty)),
+        Type::Tuple(ty) => ty.types().any(|ty| has_handle(&ty)),
+        Type::Variant(ty) => ty
+            .cases()
+            .filter_map(|case| case.ty)
+            .any(|ty| has_handle(&ty)),
+        Type::Option(ty) => has_handle(&ty.ty()),
+        Type::Result(ty) => ty
+            .ok()
+            .into_iter()
+            .chain(ty.err())
+            .any(|ty| has_handle(&ty)),
+        Type::Future(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
+        Type::Stream(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
+        Type::Own(..) | Type::Borrow(..) => true,
+        Type::Bool
+        | Type::S8
+        | Type::U8
+        | Type::S16
+        | Type::U16
+        | Type::S32
+        | Type::U32
+        | Type::S64
+        | Type::U64
+        | Type::Float32
+        | Type::Float64
+        | Type::Char
+        | Type::String
+        | Type::Enum(..)
+        | Type::Flags(..)
+        | Type::ErrorContext => false,
+    }
+}
+
 /// Link ABI event [`types::ComponentFunc`] in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
 fn link_event_function<T: Host>(
@@ -478,6 +518,11 @@ fn link_event_function<T: Host>(
     abi_name: &str,
     name: &str,
 ) -> wasmtime::Result<()> {
+    if let Some((param, ..)) = ty.params().find(|(.., ty)| has_handle(ty)) {
+        bail!(
+            "event `{abi_name}#{name}` takes a handle in parameter `{param}`, events cannot carry handles"
+        )
+    }
     let abi_name = Arc::<str>::from(abi_name);
     let name = Arc::<str>::from(name);
     ensure!(ty.results().len() == 0);
@@ -510,10 +555,7 @@ fn link_event_instance<T: Host>(
             types::ComponentItem::ComponentInstance(..) => {
                 bail!("event instance component instance imports unsupported")
             }
-            types::ComponentItem::Type(..) => {}
-            types::ComponentItem::Resource(..) => {
-                bail!("event instance resource imports unsupported")
-            }
+            types::ComponentItem::Type(..) | types::ComponentItem::Resource(..) => {}
         }
     }
     Ok(())
