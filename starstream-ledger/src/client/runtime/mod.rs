@@ -35,19 +35,22 @@ mod proving;
 #[cfg(feature = "proving")]
 mod transaction_proof;
 #[cfg(feature = "proving")]
-pub use transaction_proof::{attach_proof, verify_transaction_proof};
+pub use transaction_proof::{
+    attach_pgl_piecewise_proof, attach_pgl_proof, verify_pgl_piecewise_transaction_proof,
+    verify_pgl_transaction_proof,
+};
 
 #[cfg(feature = "proving")]
-pub use proving::{TracedCall, VerificationSource, prepare_verification, prove};
+pub use proving::{TracedCall, VerificationSource, prepare_verification, prove_pgl};
 #[cfg(feature = "proving")]
 pub use starstream_proving_runtime::{
-    CapturedExecution, Engine as ProofEngine, PreparedVerification, ProofPhaseTimings,
-    ProofTimings, TransactionProof, TransactionProver, WasmProofTimings,
+    CapturedExecution, PglPackages, PglProof, PglTransactionProver, PglVerifyTimings,
+    PreparedVerification, WasmProfile, WasmSize,
 };
 
 /// Without the proving backend, callers can only pass `None` as the prover.
 #[cfg(not(feature = "proving"))]
-pub enum TransactionProver {}
+pub enum PglTransactionProver {}
 
 /// The tracing result when proving is disabled.
 #[cfg(not(feature = "proving"))]
@@ -205,7 +208,7 @@ pub async fn call_coordination_script(
     args: Vec<CoordinationScriptArg>,
     results: &mut [Val],
     utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
-    prover: Option<&mut TransactionProver>,
+    prover: Option<&mut PglTransactionProver>,
 ) -> wasmtime::Result<(Transaction, wasmtime::Result<TracedCall>)> {
     let cx = store.data_mut();
     cx.required_signers.clear();
@@ -413,10 +416,10 @@ pub async fn call_coordination_script(
     #[cfg(feature = "proving")]
     if let Some(prover) = prover {
         let mut call = execution.context("failed to check execution trace")?;
-        let (proof, timings) =
-            prove(store, &call.execution, prover).context("failed to prove transaction")?;
+        let proof = prove_pgl(store, &call.execution, prover, false)
+            .context("failed to prove transaction")?;
         let mut transaction = transaction;
-        let sizes = attach_proof(
+        attach_pgl_proof(
             &mut transaction,
             digest,
             export.name(),
@@ -425,7 +428,7 @@ pub async fn call_coordination_script(
         )
         .map_err(wasmtime::Error::from_anyhow)
         .context("failed to attach transaction proof")?;
-        call.proof_stats = Some((timings, sizes));
+        call.proof_stats = Some(proof.timings().clone());
         return Ok((transaction, Ok(call)));
     }
     Ok((transaction, execution))

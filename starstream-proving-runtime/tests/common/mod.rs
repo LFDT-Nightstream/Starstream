@@ -1,5 +1,5 @@
 //! Shared harness: compile a Starstream contract, run one of its coordination
-//! scripts on `starstream-runtime-next` under Neo-Wasm's single-step tracer,
+//! scripts on `starstream-runtime-next` under pgl-wasm's single-step tracer,
 //! and normalize and decode every core instance's trace.
 
 // Each integration test binary uses a different subset of this module.
@@ -11,8 +11,9 @@ pub use compile::{compile_component, compile_contract};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
-use neo_math::F;
-use neo_wasm::comm_chain::{CommChainState, fold_event_blocks};
+use pgl_application::F;
+use pgl_application::FieldOps;
+use pgl_wasm::comm_chain::{CommChainState, fold_event_blocks};
 use starstream_interleaving_prover::{CoroutineId, TraceCommitments};
 use starstream_interleaving_spec::interleaver::{InterleavedTransaction, interleave_transaction};
 use starstream_interleaving_spec::{Trace, events};
@@ -171,7 +172,7 @@ pub struct UtxoCtx {
 pub struct Ctx {
     table: ResourceTable,
     starstream: StarstreamCtx,
-    traces: neo_wasm::WasmtimeTraceRegistry,
+    traces: pgl_wasm::WasmtimeTraceRegistry,
     pub(crate) minted: Vec<Token>,
     /// Every UTXO constructed during the script, in allocation order.
     pub(crate) created: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
@@ -300,20 +301,20 @@ impl Host for Ctx {
     }
 }
 
-impl neo_wasm::WasmTraceSink for Ctx {
-    fn wasm_trace_registry(&self) -> &neo_wasm::WasmtimeTraceRegistry {
+impl pgl_wasm::WasmTraceSink for Ctx {
+    fn wasm_trace_registry(&self) -> &pgl_wasm::WasmtimeTraceRegistry {
         &self.traces
     }
 
-    fn wasm_trace_registry_mut(&mut self) -> &mut neo_wasm::WasmtimeTraceRegistry {
+    fn wasm_trace_registry_mut(&mut self) -> &mut pgl_wasm::WasmtimeTraceRegistry {
         &mut self.traces
     }
 }
 
 pub struct TracedInstance {
     pub entry_fref: u32,
-    pub captured: Vec<neo_wasm::WasmtimeTraceStep>,
-    pub trace: Vec<neo_wasm::WasmVmStep>,
+    pub captured: Vec<pgl_wasm::WasmtimeTraceStep>,
+    pub trace: Vec<pgl_wasm::WasmVmStep>,
     pub steps: Trace,
 }
 
@@ -321,7 +322,7 @@ pub struct TracedExecution {
     /// The componentized contract that ran.
     pub wasm: Vec<u8>,
     pub templates: ComponentTemplates,
-    pub artifacts: Arc<neo_wasm::WasmProgramArtifacts>,
+    pub artifacts: Arc<pgl_wasm::WasmProgramArtifacts>,
     pub instances: Vec<TracedInstance>,
     pub transaction: InterleavedTransaction,
     pub commitments: TraceCommitments,
@@ -335,30 +336,6 @@ impl TracedExecution {
             .map(|instance| instance.steps.clone())
             .collect()
     }
-}
-
-#[cfg(feature = "proof-tests")]
-pub fn prepare_contract_verification(
-    wasm: &[u8],
-    script: &str,
-    proof: &starstream_proving_runtime::TransactionProof,
-) -> wasmtime::Result<starstream_proving_runtime::PreparedVerification> {
-    use starstream_proving_runtime::{VerificationProgram, prepare_verification};
-
-    let digest = <sha2::Sha256 as sha2::Digest>::digest(wasm).into();
-    prepare_verification(
-        &[VerificationProgram {
-            wasm,
-            coordination_exports: &[script],
-            is_original_image: true,
-            input_tokens: &[],
-            input_utxos: &[],
-            new_utxos: &[],
-            new_tokens: &[],
-            contract_digest: &digest,
-        }],
-        proof.instances.iter().map(|instance| instance.size),
-    )
 }
 
 pub(crate) fn coroutine_id(transaction: &InterleavedTransaction, index: usize) -> u32 {
@@ -429,7 +406,7 @@ pub async fn trace_coordination_script(
 pub async fn trace_coordination_script_with_registry(
     source: &str,
     script: &str,
-) -> wasmtime::Result<(TracedExecution, neo_wasm::WasmtimeTraceRegistry)> {
+) -> wasmtime::Result<(TracedExecution, pgl_wasm::WasmtimeTraceRegistry)> {
     let wasm = compile_component(source)?;
     let digest = <sha2::Sha256 as sha2::Digest>::digest(&wasm).into();
     let mut engine_config = wasmtime::Config::default();
@@ -441,7 +418,7 @@ pub async fn trace_coordination_script_with_registry(
     let templates = build_component_templates(&wasm, &scripts, &digest)
         .map_err(|error| wasmtime::format_err!("failed to build templates: {error}"))?;
     let artifacts = Arc::new(
-        neo_wasm::extract_first_component_core_program_artifacts(&wasm).map_err(|error| {
+        pgl_wasm::extract_first_component_core_program_artifacts(&wasm).map_err(|error| {
             wasmtime::format_err!("failed to extract program artifacts: {error}")
         })?,
     );
@@ -502,13 +479,13 @@ pub async fn trace_coordination_script_with_registry(
             .first()
             .and_then(|row| row.current_function_ref)
             .ok_or_else(|| wasmtime::format_err!("core instance {instance_index} ran nothing"))?;
-        let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+        let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
             rows,
             captured.artifacts(),
-            neo_wasm::CommChainState::default(),
+            pgl_wasm::CommChainState::default(),
         )
         .map_err(|error| wasmtime::format_err!("failed to normalize trace: {error}"))?;
-        let absorbed = neo_wasm::comm_chain::absorbed_event_blocks(&trace);
+        let absorbed = pgl_wasm::comm_chain::absorbed_event_blocks(&trace);
         let words = absorbed.iter().map(|block| block.words).collect::<Vec<_>>();
         let steps = decode_tagged_blocks(&words, &mut std::iter::empty())
             .map_err(|error| wasmtime::format_err!("failed to decode blocks: {error}"))?;
@@ -526,7 +503,7 @@ pub async fn trace_coordination_script_with_registry(
     let transaction = interleave_transaction(&semantic)
         .map_err(|error| wasmtime::format_err!("failed to interleave traces: {error}"))?;
 
-    // Host-call commitment cross-check: the chain Neo-Wasm proves for each
+    // Host-call commitment cross-check: the chain pgl-wasm proves for each
     // instance must be the fold of the specification's encoding of the steps
     // we decoded from it.
     let mut commitments = TraceCommitments::new();
@@ -538,7 +515,7 @@ pub async fn trace_coordination_script_with_registry(
         let expected = encoded_chain(&instance.steps);
         if chain != expected {
             bail!(
-                "core instance {index}: Neo-Wasm's event chain {chain:?} is not the fold of the \
+                "core instance {index}: pgl-wasm's event chain {chain:?} is not the fold of the \
                  decoded steps' specification encoding {expected:?}"
             );
         }
@@ -584,9 +561,9 @@ pub fn storage_counter_statement(
 
 /// Check each program's memory accesses before recursive preprocessing.
 pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
-    let layout = neo_wasm::build_wasm_relation_layout();
-    let mut preload = neo_wasm::preload_from_program_artifacts(&execution.artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
+    let layout = pgl_wasm::build_wasm_relation_layout();
+    let mut preload = pgl_wasm::preload_from_program_artifacts(&execution.artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
         &mut preload,
         &execution.templates.bindings,
         &execution.artifacts,
@@ -595,10 +572,10 @@ pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
         let witnesses = instance
             .trace
             .iter()
-            .map(neo_wasm::witness_builder::build_witness_vector)
+            .map(pgl_wasm::witness_builder::build_witness_vector)
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| wasmtime::format_err!("Wasm instance {index}: {error}"))?;
-        neo_wasm::sanity_check_memory_rows(layout, &witnesses, &preload)
+        pgl_wasm::sanity_check_memory_rows(layout, &witnesses, &preload)
             .map_err(|error| wasmtime::format_err!("Wasm instance {index}: {error}"))?;
     }
     Ok(())
@@ -606,161 +583,29 @@ pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
 
 pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<()> {
     check_wasm_memory(execution)?;
-    let relation = neo_wasm::build_wasm_relation()
+    let relation = pgl_wasm::build_wasm_relation()
         .map_err(|error| wasmtime::format_err!("Wasm relation: {error}"))?;
     for (instance_index, instance) in execution.instances.iter().enumerate() {
         for (row_index, row) in instance.trace.iter().enumerate() {
             let witness =
-                neo_wasm::witness_builder::build_witness_vector(row).map_err(|error| {
+                pgl_wasm::witness_builder::build_witness_vector(row).map_err(|error| {
                     wasmtime::format_err!(
                         "Wasm instance {instance_index}, row {row_index}: {error}"
                     )
                 })?;
             let (public, private) = witness.split_at(relation.r1cs().public_input_count());
-            neo_ccs::check_ccs_rowwise_zero(relation.r1cs().structure(), public, private).map_err(
-                |error| {
-                    wasmtime::format_err!(
-                        "Wasm instance {instance_index}, row {row_index}: {error}"
-                    )
-                },
-            )?;
-            neo_wasm::audit_operation_witness(&witness).map_err(|error| {
+            pgl_application::ccs::check_ccs_rowwise_zero(
+                relation.r1cs().structure(),
+                public,
+                private,
+            )
+            .map_err(|error| {
+                wasmtime::format_err!("Wasm instance {instance_index}, row {row_index}: {error}")
+            })?;
+            pgl_wasm::audit_operation_witness(&witness).map_err(|error| {
                 wasmtime::format_err!("Wasm instance {instance_index}, row {row_index}: {error}")
             })?;
         }
     }
     Ok(())
-}
-
-/// Prove each Wasm instance with Nebula after the fast diagnostic checks.
-pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()> {
-    use neo_wasm::nebula::WasmSize;
-    use nightstream::nebula::Circuit;
-
-    check_wasm_constraints(execution)?;
-    let mut preload = neo_wasm::preload_from_program_artifacts(&execution.artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
-        &mut preload,
-        &execution.templates.bindings,
-        &execution.artifacts,
-    );
-    let mut compiled = std::collections::BTreeMap::new();
-    for (index, instance) in execution.instances.iter().enumerate() {
-        let entry_pc = execution
-            .templates
-            .program_tables
-            .function_entries
-            .iter()
-            .find(|&&(fref, _)| fref == u64::from(instance.entry_fref))
-            .map(|&(_, pc)| pc)
-            .ok_or_else(|| wasmtime::format_err!("missing entry function"))?;
-        let initial = neo_wasm::host_event_top_level_initial_state(
-            &execution.templates.program_tables,
-            entry_pc,
-            &execution.templates.bindings,
-            instance.entry_fref,
-            CommChainState::default(),
-        )?;
-        assert_eq!(instance.trace[0].state_before, initial);
-        let size = WasmSize::for_run(&preload, &instance.trace)?;
-        let app = size.application()?;
-        let program = app.program(&preload)?;
-        let segments = size
-            .segments(&instance.trace)?
-            .collect::<Result<Vec<_>, _>>()?;
-        eprintln!(
-            "Wasm instance {index}: {} rows, {size:?}, {} segments",
-            instance.trace.len(),
-            segments.len()
-        );
-        // A size is one circuit, whatever the program, so instances of the
-        // same size share its compiled prover, verifier and compression keys.
-        let (prover, verifier, setup, key) = match compiled.entry(size) {
-            std::collections::btree_map::Entry::Occupied(entry) => {
-                eprintln!("Wasm instance {index}: reusing the {size:?} circuit");
-                entry.into_mut()
-            }
-            std::collections::btree_map::Entry::Vacant(entry) => {
-                let started = std::time::Instant::now();
-                eprintln!("Wasm instance {index}: compiling circuit");
-                let circuit = Circuit::compile(size.geometry(), app)?;
-                eprintln!(
-                    "Wasm instance {index}: circuit compiled in {:?}, {:?}",
-                    started.elapsed(),
-                    circuit.application_size()
-                );
-                // The supplied Wasm profiles support this statistical-security minimum.
-                let started = std::time::Instant::now();
-                let prover = circuit.prover(proof_engine(), 109)?;
-                let verifier = circuit.verifier(proof_engine(), 109)?;
-                eprintln!(
-                    "Wasm instance {index}: prover and verifier prepared in {:?}",
-                    started.elapsed()
-                );
-                let started = std::time::Instant::now();
-                let setup = prover.compression_setup()?;
-                let key = verifier.compression_key()?;
-                eprintln!(
-                    "Wasm instance {index}: compression setup in {:?}",
-                    started.elapsed()
-                );
-                entry.insert((prover, verifier, setup, key))
-            }
-        };
-        let mut run = prover.start(&program, initial)?;
-        for (segment_index, segment) in segments.iter().enumerate() {
-            let started = std::time::Instant::now();
-            eprintln!("Wasm instance {index}: proving segment {segment_index}");
-            run.segment(segment)?;
-            eprintln!(
-                "Wasm instance {index}: segment {segment_index} proved in {:?}",
-                started.elapsed()
-            );
-        }
-        let proof = run.finish()?;
-        let final_state = instance.trace.last().expect("nonempty trace").state_after;
-        assert!(final_state.is_terminal() && !final_state.trapped);
-        assert_eq!(
-            final_state.comm_chain,
-            execution.commitments[&coroutine_id(&execution.transaction, index)]
-        );
-        let started = std::time::Instant::now();
-        eprintln!("Wasm instance {index}: verifying proof");
-        verifier.verify(&program, &initial, &final_state, &proof)?;
-        eprintln!("Wasm instance {index}: verified in {:?}", started.elapsed());
-        let mut changed = final_state;
-        changed.comm_chain[0] ^= 1;
-        assert!(
-            verifier
-                .verify(&program, &initial, &changed, &proof)
-                .is_err()
-        );
-        let started = std::time::Instant::now();
-        let compressed = prover.compress(&proof, setup)?;
-        eprintln!(
-            "Wasm instance {index}: compressed in {:?}",
-            started.elapsed()
-        );
-        let started = std::time::Instant::now();
-        verifier.verify_final(&program, &initial, &final_state, key, &compressed)?;
-        eprintln!(
-            "Wasm instance {index}: compressed proof verified in {:?}",
-            started.elapsed()
-        );
-        assert!(
-            verifier
-                .verify_final(&program, &initial, &changed, key, &compressed)
-                .is_err()
-        );
-    }
-    Ok(())
-}
-
-/// Explicit test engine selection; Metal never silently falls back to CPU.
-pub fn proof_engine() -> nightstream::Engine {
-    if cfg!(feature = "metal") {
-        nightstream::Engine::Metal
-    } else {
-        nightstream::Engine::Optimized
-    }
 }

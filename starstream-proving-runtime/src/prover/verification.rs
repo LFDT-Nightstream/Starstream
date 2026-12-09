@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use neo_wasm::nebula::{WasmLimits, WasmSize};
-use neo_wasm::{CommChainState, WasmStepState};
-use nightstream::{PrimeField64, nebula::Program};
+use pgl_application::{FieldOps, nebula::Program};
+use pgl_wasm::nebula::{WasmLimits, WasmSize};
+use pgl_wasm::{CommChainState, WasmStepState};
 use starstream_interleaving_prover::CoroutineId;
 use wasmtime::ensure;
 use wasmtime::error::Context as _;
@@ -30,6 +30,7 @@ pub struct VerificationProgram<'a> {
 pub(crate) struct ProgramVerificationInputs {
     source_index: usize,
     is_original_image: bool,
+    pub(crate) preload: std::sync::Arc<pgl_wasm::WasmMemoryPreload>,
     pub program: Program,
     pub allowed_initial_states: Vec<WasmStepState>,
 }
@@ -60,13 +61,13 @@ impl PreparedVerification {
         self.input_token_count
     }
 
-    pub(crate) fn resolve(
+    pub(crate) fn resolve_source(
         &self,
         coroutine: u32,
         size: WasmSize,
         digest: [u64; 4],
         entry_fref: u32,
-    ) -> wasmtime::Result<(&Program, &WasmStepState)> {
+    ) -> wasmtime::Result<(&ProgramVerificationInputs, &WasmStepState)> {
         let bound = self.resource_entries.get(&coroutine);
         match CoroutineId::from_packed(coroutine) {
             Some(CoroutineId::Token(_)) => {
@@ -96,27 +97,7 @@ impl PreparedVerification {
             .iter()
             .find(|s| s.host_callee_fref == entry_fref)
             .context("unknown proof entry")?;
-        Ok((&program.program, initial))
-    }
-
-    pub(crate) fn instance(
-        &self,
-        coroutine: u32,
-        size: WasmSize,
-        program: &Program,
-        initial: &WasmStepState,
-    ) -> wasmtime::Result<(&Program, &WasmStepState)> {
-        let expected = self.resolve(
-            coroutine,
-            size,
-            program.d_init().map(|x| x.as_canonical_u64()),
-            initial.host_callee_fref,
-        )?;
-        ensure!(
-            initial == expected.1,
-            "proof does not start at the canonical exported entry state"
-        );
-        Ok(expected)
+        Ok((program, initial))
     }
 }
 
@@ -219,10 +200,10 @@ pub fn prepare_verification(
             bind(id, source_index, constructors)?;
         }
         let module = crate::classify::first_core_module(source.wasm)?;
-        let mut artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
+        let mut artifacts = pgl_wasm::extract_wasm_program_artifacts(module)?;
         artifacts.host_event_bindings = templates.bindings;
-        let mut preload = neo_wasm::preload_from_program_artifacts(&artifacts);
-        neo_wasm::memory_semantics::preload_host_event_tables(
+        let mut preload = pgl_wasm::preload_from_program_artifacts(&artifacts);
+        pgl_wasm::memory_semantics::preload_host_event_tables(
             &mut preload,
             &artifacts.host_event_bindings,
             &artifacts,
@@ -235,7 +216,7 @@ pub fn prepare_verification(
                 .iter()
                 .find_map(|&(function, pc)| (function == u64::from(*fref)).then_some(pc))
                 .context("export has no program entry")?;
-            allowed_initial_states.push(neo_wasm::host_event_top_level_initial_state(
+            allowed_initial_states.push(pgl_wasm::host_event_top_level_initial_state(
                 &artifacts.tables,
                 pc,
                 &artifacts.host_event_bindings,
@@ -244,12 +225,14 @@ pub fn prepare_verification(
             )?);
         }
         let limits = WasmLimits::of(&[&preload], &[])?;
+        let preload = std::sync::Arc::new(preload);
         for (&size, app) in &applications {
             if size.limits().holds(&limits) {
                 prepared
                     .entry(size)
                     .or_default()
                     .push(ProgramVerificationInputs {
+                        preload: preload.clone(),
                         source_index,
                         is_original_image: source.is_original_image,
                         program: app.program(&preload)?,
@@ -296,6 +279,10 @@ mod compile;
 mod tests {
     use super::*;
 
+    fn digest(program: &Program) -> [u64; 4] {
+        program.d_init().map(|x| x.as_canonical_u64())
+    }
+
     #[test]
     fn inputs_select_their_program_and_storage_export() -> wasmtime::Result<()> {
         let module = |value| {
@@ -334,11 +321,11 @@ mod tests {
         let prepared = &expected.programs[&size];
         let input = |index, source: usize, entry: usize| {
             let program = &prepared[source];
-            expected.instance(
+            expected.resolve_source(
                 CoroutineId::Utxo(index).encoded(),
                 size,
-                &program.program,
-                &program.allowed_initial_states[entry],
+                digest(&program.program),
+                program.allowed_initial_states[entry].host_callee_fref,
             )
         };
         input(0, 0, 0)?;
@@ -389,11 +376,11 @@ mod tests {
             let program = &prepared[source];
             // Initial states follow export order: both `first` constructors,
             // the `second` constructor, then `first#set-storage`.
-            expected.instance(
+            expected.resolve_source(
                 CoroutineId::Utxo(index).encoded(),
                 size,
-                &program.program,
-                &program.allowed_initial_states[export],
+                digest(&program.program),
+                program.allowed_initial_states[export].host_callee_fref,
             )
         };
         utxo(1, 0, 0)?;
@@ -408,10 +395,10 @@ mod tests {
         let snapshot = &prepared[1];
         assert!(
             expected
-                .resolve(
+                .resolve_source(
                     CoroutineId::Coord(1).encoded(),
                     size,
-                    snapshot.program.d_init().map(|x| x.as_canonical_u64()),
+                    digest(&snapshot.program),
                     snapshot.allowed_initial_states[0].host_callee_fref,
                 )
                 .is_err()
@@ -463,7 +450,7 @@ mod tests {
         let templates = crate::build_component_templates(&wasm, &[], digest)?;
         let entry = |token, export| {
             let fref = templates.export_fref(export).expect("fixture mint export");
-            expected.resolve(
+            expected.resolve_source(
                 CoroutineId::Token(token).encoded(),
                 size,
                 program.d_init().map(|x| x.as_canonical_u64()),
@@ -517,29 +504,17 @@ mod tests {
         assert_eq!(program.allowed_initial_states.len(), 1);
         let initial = program.allowed_initial_states[0];
         assert_eq!(initial.host_callee_fref, 3);
-        expected.instance(0, WasmSize::Small, &program.program, &initial)?;
+        let (digest, entry) = (digest(&program.program), initial.host_callee_fref);
+        let (_, resolved) = expected.resolve_source(0, WasmSize::Small, digest, entry)?;
+        assert_eq!(*resolved, initial);
         assert!(
             prepare(&changed)?
-                .instance(0, WasmSize::Small, &program.program, &initial)
-                .is_err()
-        );
-        let mut changed_initial = initial;
-        changed_initial.comm_chain[0] = 1;
-        assert!(
-            expected
-                .instance(0, WasmSize::Small, &program.program, &changed_initial)
-                .is_err()
-        );
-        changed_initial = initial;
-        changed_initial.pc += 1;
-        assert!(
-            expected
-                .instance(0, WasmSize::Small, &program.program, &changed_initial)
+                .resolve_source(0, WasmSize::Small, digest, entry)
                 .is_err()
         );
         assert!(
             expected
-                .instance(0, WasmSize::Large, &program.program, &initial)
+                .resolve_source(0, WasmSize::Large, digest, entry)
                 .is_err()
         );
         Ok(())

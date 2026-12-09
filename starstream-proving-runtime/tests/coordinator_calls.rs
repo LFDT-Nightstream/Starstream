@@ -412,55 +412,6 @@ fn coordinator_rejects_a_fifth_direct_handle() {
     assert!(err.to_string().contains("at most four"), "{err}");
 }
 
-#[cfg(feature = "proof-tests")]
-#[tokio::test]
-#[ignore = "Nebula proof; run in release mode"]
-async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
-    use starstream_proving_runtime::{
-        Engine, TransactionProver, VerificationProgram, prepare_verification,
-    };
-    let (store, contracts, execution) = trace_payment().await?;
-    let mut prover = TransactionProver::new(Engine::Optimized);
-    let (proof, _) = prover.prove(store.data().wasm_trace_registry(), &execution)?;
-    let find_image = |script| {
-        let (id, _) = contracts
-            .linked
-            .iter()
-            .find(|(_, contract)| contract.get_coordination_script(script).is_ok())
-            .expect("fixture script");
-        &contracts.images[id]
-    };
-    let caller = find_image("payment-caller");
-    let receiver = find_image("send-single-token");
-    let sources = [
-        VerificationProgram {
-            wasm: caller,
-            contract_digest: &Sha256::digest(caller).into(),
-            coordination_exports: &["payment-caller"],
-            is_original_image: true,
-            input_tokens: &[],
-            input_utxos: &[],
-            new_tokens: &[(0, "payment-token".into())],
-            new_utxos: &[],
-        },
-        VerificationProgram {
-            wasm: receiver,
-            contract_digest: &Sha256::digest(receiver).into(),
-            coordination_exports: &["send-single-token"],
-            is_original_image: true,
-            input_tokens: &[],
-            input_utxos: &[],
-            new_tokens: &[],
-            new_utxos: &[(0, "pay-to-public-key".into())],
-        },
-    ];
-    let programs = prepare_verification(
-        &sources,
-        proof.instances.iter().map(|instance| instance.size),
-    )?;
-    prover.verify(&proof, &programs, &execution.transaction.statement)
-}
-
 #[tokio::test]
 #[ignore = "requires repository-pinned Quint"]
 async fn cross_instance_payment_replays_in_quint() -> wasmtime::Result<()> {

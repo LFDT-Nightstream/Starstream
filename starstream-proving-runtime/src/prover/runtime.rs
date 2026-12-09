@@ -1,4 +1,4 @@
-use neo_wasm::host_event_bindings::HostEventBindings;
+use pgl_wasm::host_event_bindings::HostEventBindings;
 use wasmtime::Store;
 use wasmtime::error::Context as _;
 
@@ -6,7 +6,7 @@ use wasmtime::error::Context as _;
 ///
 /// Componentize compiler output first, then use the same component bytes for
 /// the contract, templates, and this registration: module selection is exact.
-pub fn register_tracing_component<T: neo_wasm::WasmTraceSink>(
+pub fn register_tracing_component<T: pgl_wasm::WasmTraceSink>(
     data: &mut T,
     wasm: &[u8],
     bindings: &HostEventBindings,
@@ -18,8 +18,8 @@ pub fn register_tracing_component<T: neo_wasm::WasmTraceSink>(
 }
 
 /// Register the contract's core module and create a single-step tracing store.
-/// Neo-Wasm discovers each instance and captures its entry inputs automatically.
-pub fn enable_tracing<T: neo_wasm::WasmTraceSink + Send + 'static>(
+/// pgl-wasm discovers each instance and captures its entry inputs automatically.
+pub fn enable_tracing<T: pgl_wasm::WasmTraceSink + Send + 'static>(
     store: &mut Store<T>,
 ) -> wasmtime::Result<()> {
     // NOTE: we need this guard because set_debug_handler panics otherwise
@@ -27,7 +27,7 @@ pub fn enable_tracing<T: neo_wasm::WasmTraceSink + Send + 'static>(
         store.engine().get_guest_debug(),
         "tracing requires guest_debug to be enabled"
     );
-    store.set_debug_handler(neo_wasm::WasmtimeTraceHandler::<T>::new());
+    store.set_debug_handler(pgl_wasm::WasmtimeTraceHandler::<T>::new());
     store
         .edit_breakpoints()
         .context("guest debug is not enabled on the Wasmtime engine")?

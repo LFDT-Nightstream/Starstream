@@ -1,7 +1,7 @@
-//! Neo-Wasm trace-row census: how many rows each compiled Starstream contract
+//! pgl-wasm trace-row census: how many rows each compiled Starstream contract
 //! costs to prove, by row kind and by function.
 //!
-//! Neo-Wasm proves an execution by single-stepping it. Every executed Wasm
+//! pgl-wasm proves an execution by single-stepping it. Every executed Wasm
 //! operator, structural ones included, is one trace row of the same width
 //! whatever its opcode, and normalization adds aux rows for frame moves,
 //! zero-initialized declared locals, and host-event gather and Poseidon
@@ -20,7 +20,7 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use neo_wasm::{WasmAuxOpcode, WasmOpcode, WasmRowKind, WasmVmStep};
+use pgl_wasm::{WasmAuxOpcode, WasmOpcode, WasmRowKind, WasmVmStep};
 use wasmparser::{CompositeInnerType, FuncType, Operator, Parser, Payload, TypeRef, ValType};
 
 use crate::common::{
@@ -203,7 +203,7 @@ impl FunctionRows {
     }
 }
 
-/// Function names keyed by Neo-Wasm function ref, which is the Wasm function
+/// Function names keyed by pgl-wasm function ref, which is the Wasm function
 /// index plus one. Imports and exports keep their names; unexported functions
 /// are `func[index]` unless they are a recognized checked intrinsic.
 fn function_names(component: &[u8]) -> BTreeMap<u32, String> {

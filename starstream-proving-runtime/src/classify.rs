@@ -713,11 +713,11 @@ pub enum TemplateBuildError {
 
     #[cfg(feature = "prover")]
     #[error("invalid component host-event bindings: {0}")]
-    InvalidHostEventBindings(#[from] neo_wasm::WasmBuildError),
+    InvalidHostEventBindings(#[from] pgl_wasm::WasmBuildError),
 
     #[cfg(feature = "prover")]
     #[error("failed to extract core Wasm program artifacts: {0}")]
-    ProgramExtraction(#[from] neo_wasm::WasmProgramError),
+    ProgramExtraction(#[from] pgl_wasm::WasmProgramError),
 
     #[error(
         "plain function export `{name}` is not classified; add a coordination-script allowlist \

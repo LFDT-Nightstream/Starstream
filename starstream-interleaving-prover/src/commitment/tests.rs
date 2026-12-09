@@ -45,7 +45,7 @@ fn get_storage_binds_chain_switch_and_fresh_program_root() {
     let row = crate::witness::build_witness_vector(step);
     let relation = crate::ccs::build_relation().unwrap();
     let check = |row: &[F]| {
-        neo_ccs::check_ccs_rowwise_zero(
+        pgl_application::ccs::check_ccs_rowwise_zero(
             relation.r1cs().structure(),
             &row[..PUBLIC_INPUTS],
             &row[PUBLIC_INPUTS..],
@@ -74,7 +74,7 @@ fn get_storage_binds_chain_switch_and_fresh_program_root() {
                     changed[c] = changed[previous];
                 }
             }
-            let hash = neo_application::event_commitment::commit_block(
+            let hash = pgl_application::event_commitment::commit_block(
                 g.previous.map(|c| changed[c]),
                 g.block.map(|c| changed[c]),
             );
@@ -86,7 +86,7 @@ fn get_storage_binds_chain_switch_and_fresh_program_root() {
         for (c, output) in COL_IO_AFTER.into_iter().zip(gadget(2).output) {
             changed[c] = changed[output];
         }
-        let Err(neo_ccs::CcsError::RowFail { row }) = check(&changed) else {
+        let Err(pgl_application::ccs::CcsError::RowFail { row }) = check(&changed) else {
             panic!("bad chain switch or stale program root accepted");
         };
         assert_eq!(
@@ -102,7 +102,7 @@ fn output_selection_handles_every_block_count() {
     let padding = normalized.steps[2].padding_after();
     let relation = crate::ccs::build_relation().unwrap();
     let check = |row: &[F]| {
-        neo_ccs::check_ccs_rowwise_zero(
+        pgl_application::ccs::check_ccs_rowwise_zero(
             relation.r1cs().structure(),
             &row[..PUBLIC_INPUTS],
             &row[PUBLIC_INPUTS..],
@@ -124,7 +124,7 @@ fn output_selection_handles_every_block_count() {
         check(&row).unwrap_or_else(|error| panic!("count {count}: {error:?}"));
         for block in 0..3 {
             let g = gadget(block);
-            let chain = neo_application::event_commitment::commit_block(
+            let chain = pgl_application::event_commitment::commit_block(
                 g.previous.map(|c| row[c]),
                 g.block.map(|c| row[c]),
             );
@@ -151,7 +151,7 @@ fn output_selection_handles_every_block_count() {
             row[COL_CANONICAL_HIGH_INV[4 + i]] = delta.try_inverse().unwrap_or(F::ZERO);
         }
         range_check_layout().assign_bits(&mut row).unwrap();
-        let Err(neo_ccs::CcsError::RowFail { row }) = check(&row) else {
+        let Err(pgl_application::ccs::CcsError::RowFail { row }) = check(&row) else {
             panic!("wrong prefix accepted")
         };
         assert_eq!(
@@ -182,7 +182,7 @@ pub(crate) fn expected(
         let owner = owner.encoded();
         let mut chain = result.get(&owner).copied().unwrap_or([0; 4]).map(F::new);
         for block in starstream_interleaving_spec::events::encode(step) {
-            chain = neo_application::event_commitment::commit_block(chain, block.map(F::new));
+            chain = pgl_application::event_commitment::commit_block(chain, block.map(F::new));
         }
         result.insert(owner, chain.map(|x| x.as_canonical_u64()));
     }

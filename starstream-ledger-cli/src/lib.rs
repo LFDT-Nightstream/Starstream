@@ -222,12 +222,28 @@ enum ScriptCommand {
         #[arg(long)]
         simulate: bool,
 
-        /// Attach and verify an execution proof. Circuit setup takes about a minute.
+        /// Attach and verify a ProtogaLattice execution proof, built with the
+        /// circuit packages below.
         //
         // TODO: cache the circuits?
         #[cfg(feature = "proving")]
-        #[arg(long)]
+        #[arg(long, requires_all = ["fprime_package", "small_package", "interleaving_package"])]
         prove: bool,
+
+        /// The F′ circuit package directory, for `--prove`.
+        #[cfg(feature = "proving")]
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        fprime_package: Option<PathBuf>,
+
+        /// The Small WASM circuit package directory, for `--prove`.
+        #[cfg(feature = "proving")]
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        small_package: Option<PathBuf>,
+
+        /// The interleaving circuit package directory, for `--prove`.
+        #[cfg(feature = "proving")]
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        interleaving_package: Option<PathBuf>,
 
         /// Write the encoded transaction to a file.
         #[arg(long, value_name = "PATH")]
@@ -512,6 +528,12 @@ where
             simulate,
             #[cfg(feature = "proving")]
             prove,
+            #[cfg(feature = "proving")]
+            fprime_package,
+            #[cfg(feature = "proving")]
+            small_package,
+            #[cfg(feature = "proving")]
+            interleaving_package,
             output_transaction,
             imports,
             cardano_block_height,
@@ -602,7 +624,8 @@ where
             #[cfg(target_os = "wasi")]
             store.set_fuel(wasi::FUEL)?;
             #[cfg(feature = "proving")]
-            let mut prover = proving::prover(prove);
+            let mut prover =
+                proving::prover(prove, fprime_package, small_package, interleaving_package)?;
             #[cfg(not(feature = "proving"))]
             let mut prover = None;
             let (mut tx, execution) = call_coordination_script(

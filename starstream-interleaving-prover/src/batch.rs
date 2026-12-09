@@ -1,10 +1,10 @@
-use neo_application::{
+use pgl_application::{
     ApplicationRelation, ContinuityCatalog, MemoryCatalog, MemoryPreload, check_continuity_rows,
     check_memory_rows,
 };
 
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_spec::Trace;
 
 use crate::{
@@ -113,13 +113,13 @@ impl Batch {
     ) -> Result<(), Error> {
         let rows = &packed.rows;
         for (slot, assignment) in rows.iter().enumerate() {
-            match neo_ccs::check_ccs_rowwise_zero(
+            match pgl_application::ccs::check_ccs_rowwise_zero(
                 self.relation.r1cs().structure(),
                 &assignment[..PUBLIC_INPUTS],
                 &assignment[PUBLIC_INPUTS..],
             ) {
                 Ok(()) => {}
-                Err(neo_ccs::CcsError::RowFail { row }) => {
+                Err(pgl_application::ccs::CcsError::RowFail { row }) => {
                     let constraint = self.relation.r1cs().catalog().rows()[row]
                         .tag()
                         .label()
@@ -156,7 +156,7 @@ impl Batch {
         .map_err(Unsatisfied::Memory)?;
 
         check_continuity_rows(&self.continuity, rows).map_err(|source| match source {
-            neo_application::ContinuityCheckError::Mismatch { .. } => {
+            pgl_application::ContinuityCheckError::Mismatch { .. } => {
                 Error::Unsatisfied(Unsatisfied::Continuity(source))
             }
             _ => Error::ContinuityCheckError(source),
@@ -228,25 +228,14 @@ fn verify_normalized(
     signers: &BTreeSet<u64>,
 ) -> Result<(), Error> {
     let batch = Batch::new(batch_size)?;
-    check_normalized(
-        &batch,
-        normalized,
-        Roots::Expected(expected),
-        statement,
-        signers,
-    )?;
+    check_normalized(&batch, normalized, expected, statement, signers)?;
     Ok(())
-}
-
-enum Roots<'a> {
-    Expected(Option<&'a crate::TraceCommitments>),
-    FromFinalization(&'a mut crate::TraceCommitments),
 }
 
 fn check_normalized(
     batch: &Batch,
     normalized: crate::step::NormalizedTrace,
-    roots: Roots<'_>,
+    roots: Option<&crate::TraceCommitments>,
     statement: Option<&starstream_interleaving_spec::TransactionStatement>,
     signers: &BTreeSet<u64>,
 ) -> Result<PackedWitness, Error> {
@@ -265,7 +254,7 @@ fn check_normalized(
 
 fn check_packed_statement(
     packed: &PackedWitness,
-    mut roots: Roots<'_>,
+    roots: Option<&crate::TraceCommitments>,
     statement: Option<&starstream_interleaving_spec::TransactionStatement>,
 ) -> Result<(), Error> {
     let mut terminal_claim = crate::terminal::TerminalClaim::Execution;
@@ -276,15 +265,8 @@ fn check_packed_statement(
             .zip(&packed.origins)
             .filter(|(_, origin)| origin.is_some())
             .map(|(row, _)| row.as_slice());
-        let destination = match &mut roots {
-            Roots::Expected(_) => None,
-            Roots::FromFinalization(observed) => Some(&mut **observed),
-        };
-        crate::transaction::check_statement(rows.clone(), statement, destination)?;
-        let roots = match roots {
-            Roots::Expected(expected) => expected.ok_or(Unsatisfied::TransactionStatement)?,
-            Roots::FromFinalization(observed) => observed,
-        };
+        crate::transaction::check_statement(rows.clone(), statement)?;
+        let roots = roots.ok_or(Unsatisfied::TransactionStatement)?;
         let digest = crate::transaction_commitment(statement, roots)?;
         if rows
             .next()
@@ -295,7 +277,7 @@ fn check_packed_statement(
         terminal_claim = crate::terminal::TerminalClaim::Transaction {
             commitment: digest.map(F::new),
         };
-    } else if let Roots::Expected(Some(expected)) = roots {
+    } else if let Some(expected) = roots {
         // Execution-only diagnostics compare roots directly; transactions
         // authenticate them through the aggregate digest above.
         check_commitment_statement(packed, expected)?;
@@ -313,7 +295,7 @@ fn check_commitment_statement(
     packed: &PackedWitness,
     expected: &crate::TraceCommitments,
 ) -> Result<(), Error> {
-    use p3_field::PrimeField64;
+    use pgl_application::FieldOps;
     let mut actual = crate::TraceCommitments::new();
     for (row, origin) in packed.rows.iter().zip(&packed.origins) {
         if origin.is_none() {
@@ -486,7 +468,7 @@ mod tests {
             assert!(matches!(
                 batch.check(&packed, &preload),
                 Err(Error::Unsatisfied(Unsatisfied::Continuity(
-                    neo_application::ContinuityCheckError::Mismatch { boundary: 3, .. },
+                    pgl_application::ContinuityCheckError::Mismatch { boundary: 3, .. },
                 )))
             ));
         }
@@ -509,7 +491,7 @@ mod tests {
             assert!(matches!(
                 batch.check(&packed, &preload),
                 Err(Error::Unsatisfied(Unsatisfied::Memory(
-                    neo_application::MemoryCheckError::ReadModifyWriteMismatch { row: 8, .. },
+                    pgl_application::MemoryCheckError::ReadModifyWriteMismatch { row: 8, .. },
                 )))
             ));
         }

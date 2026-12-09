@@ -1,4 +1,4 @@
-use neo_wasm::comm_chain::{CommChainState, absorbed_event_blocks};
+use pgl_wasm::comm_chain::{CommChainState, absorbed_event_blocks};
 use starstream_interleaving_spec::interleaver::{
     InterleavedTransaction, interleave_transaction_with_inputs,
 };
@@ -18,7 +18,7 @@ pub struct CapturedExecution {
 /// Normalize and decode all instances registered for a traced
 /// coordination-script call.
 pub fn decode_captured_execution(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_handles: impl IntoIterator<Item = ResourceHandle>,
 ) -> wasmtime::Result<CapturedExecution> {
     decode_captured_transaction(registry, entry_handles, &[], &[])
@@ -26,7 +26,7 @@ pub fn decode_captured_execution(
 
 /// Decode input UTXOs and tokens using the ledger's method lists and token owner indices.
 pub fn decode_captured_transaction(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_handles: impl IntoIterator<Item = ResourceHandle>,
     input_methods: &[Vec<MethodHash>],
     input_token_owners: &[u32],
@@ -53,10 +53,10 @@ pub fn decode_captured_transaction(
 
 /// Recover the semantic steps of one captured guest, supplying its root-local input handle on load.
 pub fn decode_captured_instance(
-    captured: &neo_wasm::WasmtimeTraceState,
+    captured: &pgl_wasm::WasmtimeTraceState,
     entry_handles: &mut impl Iterator<Item = ResourceHandle>,
 ) -> wasmtime::Result<Trace> {
-    let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+    let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
         captured.steps(),
         captured.artifacts(),
         CommChainState::default(),
@@ -71,7 +71,7 @@ pub fn decode_captured_instance(
 
 /// Check the interleaved execution reconstructed from the captured calls.
 pub fn check_captured_transaction(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_handles: impl IntoIterator<Item = ResourceHandle>,
     input_methods: &[Vec<MethodHash>],
     input_token_owners: &[u32],

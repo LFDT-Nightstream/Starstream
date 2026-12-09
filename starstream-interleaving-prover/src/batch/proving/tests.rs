@@ -12,129 +12,13 @@ fn transaction_fixture() -> (Trace, TransactionStatement, crate::TraceCommitment
     (trace, statement, roots)
 }
 
-#[test]
-fn transaction_claim_binds_statement_roots_and_finished_phase() {
-    let (trace, statement, roots) = transaction_fixture();
-    let expected = crate::transaction_commitment(&statement, &roots)
-        .unwrap()
-        .map(F::new);
-    for size in [1, 3, 8] {
-        super::super::verify_transaction(&trace, size, &statement, &roots).unwrap();
-        let batch = Batch::new(size).unwrap();
-        let packed = batch.pack(&normalize(&trace).steps);
-        let claim = final_state(&batch, &packed);
-        check_final_state(
-            &claim,
-            TerminalClaim::Transaction {
-                commitment: expected,
-            },
-        )
-        .unwrap();
-        let actual_initial: Vec<_> = batch
-            .continuity
-            .links()
-            .map(|link| packed.rows[0][link.next_step_column])
-            .collect();
-        assert_eq!(actual_initial, initial_state(&method_dictionary(&trace)));
-        let mut changed = statement.clone();
-        changed.inputs[0].storage.0[0] += 1;
-        let wrong = crate::transaction_commitment(&changed, &roots)
-            .unwrap()
-            .map(F::new);
-        assert_eq!(
-            check_final_state(&claim, TerminalClaim::Transaction { commitment: wrong }),
-            Err(FinalClaimError::Terminal(
-                Unsatisfied::TransactionCommitment
-            ))
-        );
-        let mut changed_roots = roots.clone();
-        changed_roots.values_mut().next().unwrap()[0] += 1;
-        let wrong = crate::transaction_commitment(&statement, &changed_roots)
-            .unwrap()
-            .map(F::new);
-        assert_eq!(
-            check_final_state(&claim, TerminalClaim::Transaction { commitment: wrong }),
-            Err(FinalClaimError::Terminal(
-                Unsatisfied::TransactionCommitment
-            ))
-        );
-        let mut running = claim.clone();
-        running[carried_index(COL_TX_PHASE_AFTER)] =
-            F::new(crate::ivc_state::TxPhase::Running as u64);
-        assert_eq!(
-            check_final_state(
-                &running,
-                TerminalClaim::Transaction {
-                    commitment: expected
-                }
-            ),
-            Err(FinalClaimError::Terminal(Unsatisfied::TransactionStatement))
-        );
-    }
-}
-
-#[test]
-#[ignore = "expensive Nebula proving; run explicitly with --release --ignored"]
-fn transaction_proof_round_trip() -> Result<(), ProvingError> {
-    use crate::ivc_state::CoroutineId::{Coord, Utxo};
-    use starstream_interleaving_spec::Step;
-    let (mut trace, mut statement) = crate::transaction::tests::fixture();
-    trace.0.insert(4, Step::AssertSignedBy { key: 17 });
-    statement.signers.extend([0, 17]);
-    let roots = crate::commitment::tests::expected(
-        &Trace::new(trace.0[..7].to_vec()),
-        &[Utxo(0), Coord(1), Coord(1), Coord(1), Utxo(0)],
-    );
-    let context =
-        InterleavingProofContext::new(ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?)?;
-    let methods = method_dictionary(&trace);
-    let mut proof = context.prove(&trace, &statement, &roots)?;
-    context.verify(&methods, &proof, &statement, &roots)?;
-    let mut changed = statement.clone();
-    changed.signers.remove(&17);
-    assert!(context.verify(&methods, &proof, &changed, &roots).is_err());
-    let mut other_methods = methods.clone();
-    other_methods.push(MethodHash([u32::MAX; 8]));
-    assert!(
-        context
-            .verify(&other_methods, &proof, &statement, &roots)
-            .is_err()
-    );
-    let bytes = context.prover.encode_proof(&proof.proof)?;
-    let decoded = context.verifier.decode_proof(&bytes)?;
-    context.verify(
-        &methods,
-        &InterleavingProof {
-            proof: decoded,
-            final_state: proof.final_state.clone(),
-        },
-        &statement,
-        &roots,
-    )?;
-    assert!(
-        context
-            .verifier
-            .decode_proof(&bytes[..bytes.len() - 1])
-            .is_err()
-    );
-    let mut changed = statement.clone();
-    changed.outputs[0].storage.0[0] += 1;
-    assert!(context.verify(&methods, &proof, &changed, &roots).is_err());
-    let mut changed_roots = roots.clone();
-    changed_roots.values_mut().next().unwrap()[0] += 1;
-    assert!(
-        context
-            .verify(&methods, &proof, &statement, &changed_roots)
-            .is_err()
-    );
-    // This carried field is not fixed by the terminal projection. The backend
-    // must authenticate it, rather than accepting the supplied final state.
-    proof.final_state[carried_index(COL_EFFECT_ARENA_LEN_AFTER)] += F::ONE;
-    assert!(matches!(
-        context.verify(&methods, &proof, &statement, &roots),
-        Err(ProvingError::Verification(_))
-    ));
-    Ok(())
+fn final_state(batch: &Batch, packed: &PackedWitness) -> Vec<F> {
+    let last = packed.rows.last().expect("nonempty execution");
+    batch
+        .continuity
+        .links()
+        .map(|link| last[link.previous_step_column])
+        .collect()
 }
 
 #[test]
@@ -156,7 +40,6 @@ fn step_relation_preserves_assignments_and_state_endpoints() {
             state_words(&claim)
         );
         assert_eq!(expected_final.get_or_insert_with(|| claim.clone()), &claim);
-        check_final_state(&claim, TerminalClaim::Execution).unwrap();
         // Each slot of a step is checked, and so is each link between slots.
         for slot in 0..size {
             let mut tampered = inputs[0].clone();
@@ -176,28 +59,6 @@ fn step_relation_preserves_assignments_and_state_endpoints() {
 }
 
 #[test]
-fn final_claim_requires_termination_and_correct_width() {
-    let batch = Batch::new(3).unwrap();
-    let normalized = normalize(&crate::tests::constructor_trace([1, 2, 3, 4]));
-    let claim = final_state(&batch, &batch.pack(&normalized.steps));
-    assert_eq!(
-        check_final_state(&claim[..claim.len() - 1], TerminalClaim::Execution),
-        Err(FinalClaimError::LengthMismatch {
-            expected: claim.len(),
-            actual: claim.len() - 1
-        })
-    );
-    let mut nonterminal = claim;
-    nonterminal[carried_index(COL_CALL_SP_AFTER)] = F::ONE;
-    assert_eq!(
-        check_final_state(&nonterminal, TerminalClaim::Execution),
-        Err(FinalClaimError::Terminal(
-            Unsatisfied::TerminalCallStackNotEmpty { actual: F::ONE }
-        ))
-    );
-}
-
-#[test]
 fn dictionary_must_be_unique_and_canonical() {
     let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 1).unwrap();
     let app = application(&Batch::new(1).unwrap(), &config).unwrap();
@@ -208,14 +69,6 @@ fn dictionary_must_be_unique_and_canonical() {
         Err(ProvingError::MethodDictionary)
     ));
     assert!(program(&app, &[method], &statement).is_ok());
-}
-
-fn carried_index(column: usize) -> usize {
-    build_ivc_state_continuity_links()
-        .into_iter()
-        .flat_map(|g| g.links)
-        .position(|link| link.previous_step_column == column)
-        .unwrap()
 }
 
 #[test]
@@ -401,95 +254,6 @@ fn initial_limits_cover_the_fixture() -> Result<(), ProvingError> {
             limit.widths
         );
     }
-    Ok(())
-}
-
-/// Local timing probe, compression included. `STARSTREAM_PROOF_BATCH_SIZE`
-/// sets the batch size, and `STARSTREAM_PROOF_LIMITS` replaces
-/// [`Limits::SMALL_DEFAULTS`] with seven comma-separated counts, ending with distinct methods
-/// and registrations per UTXO per generation.
-#[test]
-#[ignore = "expensive Nebula proving; run explicitly with --release --ignored --nocapture"]
-fn transaction_proof_timings() -> Result<(), ProvingError> {
-    let (trace, statement, roots) = transaction_fixture();
-    let batch_size = std::env::var("STARSTREAM_PROOF_BATCH_SIZE")
-        .ok()
-        .and_then(|size| size.parse().ok())
-        .unwrap_or(16);
-    // Seven comma-separated counts, in field order, replace the defaults.
-    let counts: Vec<usize> = std::env::var("STARSTREAM_PROOF_LIMITS")
-        .iter()
-        .flat_map(|limits| limits.split(','))
-        .flat_map(str::parse)
-        .collect();
-    let limits = match counts[..] {
-        [
-            utxos,
-            coordinators,
-            call_depth,
-            handles_per_holder,
-            effect_scopes,
-            methods,
-            methods_per_utxo,
-        ] => Limits {
-            utxos,
-            coordinators,
-            call_depth,
-            handles_per_holder,
-            effect_scopes,
-            methods,
-            methods_per_utxo,
-            tokens: Limits::SMALL_DEFAULTS.tokens,
-            signers: Limits::SMALL_DEFAULTS.signers,
-        },
-        _ => Limits::SMALL_DEFAULTS,
-    };
-    eprintln!("{limits:?}");
-    let config = ProofConfig::for_limits(limits, batch_size)?;
-    eprintln!(
-        "{} steps, batch {batch_size}, {:?}",
-        trace.0.len(),
-        config.geometry
-    );
-    for part in config.size_parts()? {
-        eprintln!("  {part:?}");
-    }
-    let start = std::time::Instant::now();
-    let context = InterleavingProofContext::new(config)?;
-    let methods = method_dictionary(&trace);
-    eprintln!("preprocessing: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
-    let proof = context.prove(&trace, &statement, &roots)?;
-    eprintln!("proving: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
-    context.verify(&methods, &proof, &statement, &roots)?;
-    eprintln!("verification: {:?}", start.elapsed());
-    eprintln!(
-        "proof: {} bytes",
-        context.prover.encode_proof(&proof.proof)?.len()
-    );
-    let start = std::time::Instant::now();
-    let setup = context.compression_setup()?;
-    let key = context.compression_key()?;
-    eprintln!("compression setup: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
-    let compressed = context.compress(&proof, &setup)?;
-    eprintln!("compression: {:?}", start.elapsed());
-    let start = std::time::Instant::now();
-    context.verify_compressed(&methods, &compressed, &key, &statement, &roots)?;
-    eprintln!("compressed verification: {:?}", start.elapsed());
-    let bytes = compressed.to_bytes()?;
-    eprintln!("compressed proof: {} bytes", bytes.len());
-    let decoded = CompressedInterleavingProof::from_bytes(&bytes)?;
-    context.verify_compressed(&methods, &decoded, &key, &statement, &roots)?;
-    assert_eq!(decoded.to_bytes()?, bytes);
-    let mut tampered = bytes.clone();
-    *tampered.last_mut().expect("nonempty proof") ^= 1;
-    assert!(
-        CompressedInterleavingProof::from_bytes(&tampered)
-            .and_then(|proof| context.verify_compressed(&methods, &proof, &key, &statement, &roots))
-            .is_err()
-    );
     Ok(())
 }
 

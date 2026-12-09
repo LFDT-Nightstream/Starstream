@@ -1,7 +1,8 @@
 use minicbor::{Decode, Encode};
+use starstream_proving_runtime::{EncodedPglPiecewiseProof, EncodedPglProof, PglPiecewiseProof};
 use starstream_proving_runtime::{
-    EncodedTransactionProof, EntryCall, InputUtxo, MethodHash, OutputUtxo, ProofSizes,
-    StarstreamValue, TransactionStatement, coordination_script_identity, flat_value_root,
+    EntryCall, InputUtxo, MethodHash, OutputUtxo, StarstreamValue, TransactionStatement,
+    coordination_script_identity, flat_value_root,
 };
 use wasmparser::ValType;
 
@@ -9,7 +10,7 @@ use super::proving::get_or_insert_program;
 use super::*;
 
 #[derive(Encode, Decode)]
-struct SubmittedProof {
+struct SubmittedProof<P> {
     #[cbor(
         n(0),
         encode_with = "crate::encode_cbor_digest",
@@ -23,33 +24,50 @@ struct SubmittedProof {
     #[n(3)]
     outputs: Vec<(u32, Vec<[u32; 8]>)>,
     #[n(4)]
-    proof: EncodedTransactionProof,
+    proof: P,
     #[n(5)]
     resource_ids: [u32; 4],
 }
 
-pub fn attach_proof(
+impl<P> SubmittedProof<P> {
+    fn new(contract: [u8; 32], script: &str, statement: &TransactionStatement, proof: P) -> Self {
+        Self {
+            contract,
+            script: script.into(),
+            arguments: statement.entry.arguments.0,
+            resource_ids: statement.entry.resource_ids,
+            outputs: statement
+                .outputs
+                .iter()
+                .map(|o| (o.utxo, o.methods.iter().map(|m| m.0).collect()))
+                .collect(),
+            proof,
+        }
+    }
+}
+
+pub fn attach_pgl_proof(
     transaction: &mut Transaction,
     contract: [u8; 32],
     script: &str,
     statement: &TransactionStatement,
-    proof: &TransactionProof,
-) -> anyhow::Result<ProofSizes> {
-    let submitted = SubmittedProof {
-        contract,
-        script: script.into(),
-        arguments: statement.entry.arguments.0,
-        resource_ids: statement.entry.resource_ids,
-        outputs: statement
-            .outputs
-            .iter()
-            .map(|o| (o.utxo, o.methods.iter().map(|m| m.0).collect()))
-            .collect(),
-        proof: proof.encode_proof()?,
-    };
-    let sizes = submitted.proof.component_sizes();
+    proof: &PglProof,
+) -> anyhow::Result<()> {
+    let submitted = SubmittedProof::new(contract, script, statement, proof.encode_proof());
     transaction.proof = minicbor::to_vec(submitted)?.into();
-    Ok(sizes)
+    Ok(())
+}
+
+pub fn attach_pgl_piecewise_proof(
+    transaction: &mut Transaction,
+    contract: [u8; 32],
+    script: &str,
+    statement: &TransactionStatement,
+    proof: &PglPiecewiseProof,
+) -> anyhow::Result<()> {
+    let submitted = SubmittedProof::new(contract, script, statement, proof.encode_proof());
+    transaction.proof = minicbor::to_vec(submitted)?.into();
+    Ok(())
 }
 
 fn storage_root(
@@ -86,19 +104,68 @@ fn storage_root(
 
 /// Verify the transaction's execution proof using the contract store and referenced outputs.
 /// The proof binds the transaction's required signers. The ledger authenticates signatures separately.
-pub async fn verify_transaction_proof(
-    prover: &mut TransactionProver,
+pub async fn verify_pgl_transaction_proof(
+    prover: &mut PglTransactionProver,
     transaction: &Transaction,
     client: &impl Client,
     engine: &Engine,
     wizer: &Wizer,
-) -> anyhow::Result<()> {
+) -> anyhow::Result<PglVerifyTimings> {
+    let submitted: SubmittedProof<EncodedPglProof> = decode_submitted(transaction)?;
+    let (expected, statement) = prepare_submitted(
+        &submitted,
+        transaction,
+        client,
+        engine,
+        wizer,
+        submitted.proof.circuit_sizes()?,
+    )
+    .await?;
+    let proof = submitted.proof.decode_proof()?;
+    Ok(prover.verify(&proof, &expected, &statement)?)
+}
+
+pub async fn verify_pgl_piecewise_transaction_proof(
+    prover: &mut PglTransactionProver,
+    transaction: &Transaction,
+    client: &impl Client,
+    engine: &Engine,
+    wizer: &Wizer,
+) -> anyhow::Result<PglVerifyTimings> {
+    let submitted: SubmittedProof<EncodedPglPiecewiseProof> = decode_submitted(transaction)?;
+    let (expected, statement) = prepare_submitted(
+        &submitted,
+        transaction,
+        client,
+        engine,
+        wizer,
+        submitted.proof.circuit_sizes()?,
+    )
+    .await?;
+    let proof = submitted.proof.decode_proof()?;
+    Ok(prover.verify_pieces(&proof, &expected, &statement)?)
+}
+
+fn decode_submitted<'b, P: Decode<'b, ()>>(
+    transaction: &'b Transaction,
+) -> anyhow::Result<SubmittedProof<P>> {
     let mut decoder = minicbor::Decoder::new(&transaction.proof);
-    let submitted: SubmittedProof = decoder.decode()?;
+    let submitted = decoder.decode()?;
     anyhow::ensure!(
         decoder.position() == transaction.proof.len(),
         "trailing transaction proof bytes"
     );
+    Ok(submitted)
+}
+
+async fn prepare_submitted<P>(
+    submitted: &SubmittedProof<P>,
+    transaction: &Transaction,
+    client: &impl Client,
+    engine: &Engine,
+    wizer: &Wizer,
+    sizes: impl IntoIterator<Item = starstream_proving_runtime::WasmSize>,
+) -> anyhow::Result<(PreparedVerification, TransactionStatement)> {
     anyhow::ensure!(
         submitted.outputs.len() == transaction.outputs.len(),
         "output count mismatch"
@@ -184,15 +251,15 @@ pub async fn verify_transaction_proof(
     }
 
     let mut outputs = Vec::with_capacity(transaction.outputs.len());
-    for (output, (utxo, registrations)) in transaction.outputs.iter().zip(submitted.outputs) {
+    for (output, (utxo, registrations)) in transaction.outputs.iter().zip(&submitted.outputs) {
         // Input UTXOs receive the first local IDs in transaction order.
-        if let Some((original, export)) = input_exports.get(utxo as usize) {
+        if let Some((original, export)) = input_exports.get(*utxo as usize) {
             anyhow::ensure!(
                 *original == output.contract && export == &output.instance,
                 "surviving input changed its contract or UTXO export"
             );
             anyhow::ensure!(
-                output.input == Some(utxo),
+                output.input == Some(*utxo),
                 "output does not continue the input it was proven to"
             );
         } else {
@@ -207,7 +274,7 @@ pub async fn verify_transaction_proof(
                 .context("unknown contract of new output")?;
             get_or_insert_program(&mut sources, original, &output.contract)
                 .new_utxos
-                .push((utxo, output.instance.to_string()));
+                .push((*utxo, output.instance.to_string()));
         }
         let contract = storage_contracts
             .get(&output.contract)
@@ -223,17 +290,15 @@ pub async fn verify_transaction_proof(
         );
         let storage = storage_root(contract, output)?;
         outputs.push(OutputUtxo {
-            utxo,
-            methods: registrations.into_iter().map(MethodHash).collect(),
+            utxo: *utxo,
+            methods: registrations.iter().copied().map(MethodHash).collect(),
             storage,
         });
     }
-    let expected = prepare_verification(&sources, submitted.proof.circuit_sizes()?)?;
-    let proof = submitted.proof.decode_proof(&expected)?;
-    prover.verify(
-        &proof,
-        &expected,
-        &TransactionStatement {
+    let expected = prepare_verification(&sources, sizes)?;
+    Ok((
+        expected,
+        TransactionStatement {
             input_tokens: Vec::new(),
             output_tokens: Vec::new(),
             signers: transaction.required_signers.clone(),
@@ -241,6 +306,5 @@ pub async fn verify_transaction_proof(
             inputs,
             outputs,
         },
-    )?;
-    Ok(())
+    ))
 }
