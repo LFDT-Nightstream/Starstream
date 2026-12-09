@@ -202,6 +202,7 @@ pub fn transaction_commitment(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Unsatisfied;
     use starstream_interleaving_spec::{InputUtxo, MethodHash, OutputUtxo, StarstreamValue};
 
     #[test]
@@ -324,5 +325,158 @@ mod tests {
             .get_mut(&CoroutineId::Coord(1).encoded())
             .unwrap()[0] = F::ORDER_U64;
         assert!(transaction_commitment(&statement, &noncanonical).is_err());
+    }
+
+    fn method(words: [u32; 8]) -> MethodHash {
+        MethodHash(words)
+    }
+
+    const AUTHORIZED_AMOUNT_STORAGE: [u64; 4] = [
+        8318236051848862923,
+        11986524597562318731,
+        18107866486715515387,
+        3639939225684761970,
+    ];
+    const AMOUNT_METHOD: [u32; 8] = [
+        1557739727, 2635951004, 1304438097, 4115506497, 1290741623, 374423547, 738067110, 324800805,
+    ];
+    const AUTHORIZE_METHOD: [u32; 8] = [
+        4281551606, 293716872, 2995166582, 4150825319, 2815077325, 3138175689, 973777489, 394750544,
+    ];
+
+    /// The create transaction of `authorized_amount_transactions_prove_and_verify`, with the roots
+    /// and commitment Starstream exported at Nightstream `e57744b` (`create/transaction.json`).
+    fn create() -> (TransactionStatement, TraceCommitments, [u64; 4]) {
+        let statement = TransactionStatement {
+            entry: starstream_interleaving_spec::EntryCall {
+                script: method([
+                    1975140930, 2088363901, 79327803, 1773094589, 684867953, 1590808268, 592558146,
+                    1202656320,
+                ]),
+                arguments: StarstreamValue([0; 4]),
+            },
+            inputs: vec![],
+            outputs: vec![OutputUtxo {
+                utxo: 0,
+                storage: StarstreamValue(AUTHORIZED_AMOUNT_STORAGE),
+                methods: vec![method(AMOUNT_METHOD), method(AUTHORIZE_METHOD)],
+            }],
+        };
+        let roots = TraceCommitments::from([
+            (
+                1,
+                [
+                    12319345373322584725,
+                    14092653026316691040,
+                    5915400900505381597,
+                    17680289261229485099,
+                ],
+            ),
+            (
+                2,
+                [
+                    5318943673827943977,
+                    14534405942167268039,
+                    18144991381837721833,
+                    6192123786568040248,
+                ],
+            ),
+        ]);
+        let commitment = [
+            1949553539171908592,
+            3517964313710846793,
+            5506975286413913019,
+            7338948543060587224,
+        ];
+        (statement, roots, commitment)
+    }
+
+    /// The spend transaction of the same test (`spend/transaction.json`): it consumes the UTXO
+    /// and leaves none.
+    fn spend() -> (TransactionStatement, TraceCommitments, [u64; 4]) {
+        let statement = TransactionStatement {
+            entry: starstream_interleaving_spec::EntryCall {
+                script: method([
+                    650832985, 1906552054, 2482870284, 984141927, 1979222035, 1679982220,
+                    4164379053, 3567376584,
+                ]),
+                arguments: StarstreamValue([1, 0, 0, 0]),
+            },
+            inputs: vec![InputUtxo {
+                storage: StarstreamValue(AUTHORIZED_AMOUNT_STORAGE),
+                methods: vec![method(AUTHORIZE_METHOD), method(AMOUNT_METHOD)],
+            }],
+            outputs: vec![],
+        };
+        let roots = TraceCommitments::from([
+            (
+                1,
+                [
+                    10166415445334557758,
+                    890008670213043657,
+                    3522007349830935193,
+                    11719601447383609101,
+                ],
+            ),
+            (
+                2,
+                [
+                    12105808794731286248,
+                    12907377256248707698,
+                    10835146922412377835,
+                    4883279998144711126,
+                ],
+            ),
+        ]);
+        let commitment = [
+            10917188806591446436,
+            2823641498627990643,
+            14851336672514393232,
+            896720752630479571,
+        ];
+        (statement, roots, commitment)
+    }
+
+    #[test]
+    fn commitment_is_the_exported_known_answer() {
+        for (statement, roots, commitment) in [create(), spend()] {
+            assert_eq!(
+                transaction_commitment(&statement, &roots).unwrap(),
+                commitment
+            );
+        }
+    }
+
+    #[test]
+    fn commitment_refuses_roots_the_statement_does_not_frame() {
+        let (statement, roots, _) = create();
+        let without = |packed: u32| {
+            let mut roots = roots.clone();
+            roots.remove(&packed);
+            roots
+        };
+        let refused = |statement: &TransactionStatement, roots: &TraceCommitments| {
+            matches!(
+                transaction_commitment(statement, roots),
+                Err(Error::Unsatisfied(Unsatisfied::TransactionCommitment))
+            )
+        };
+        assert!(refused(&statement, &without(2)), "no coordinator");
+        let mut moved = without(2);
+        moved.insert(CoroutineId::Coord(2).encoded(), roots[&2]);
+        assert!(
+            refused(&statement, &moved),
+            "coordinators not from Coord(1)"
+        );
+        assert!(refused(&statement, &without(1)), "an output with no UTXO");
+        let mut gap = roots.clone();
+        gap.insert(CoroutineId::Utxo(2).encoded(), roots[&1]);
+        assert!(refused(&statement, &gap), "UTXO ids not contiguous");
+        let mut wide = statement.clone();
+        wide.outputs[0].storage.0[0] = u64::MAX;
+        assert!(refused(&wide, &roots), "a storage word past q");
+        let (spend, spend_roots, _) = spend();
+        let coordinator_only = TraceCommitments::from([(2, spend_roots[&2])]);
+        assert!(refused(&spend, &coordinator_only), "an input with no UTXO");
     }
 }
