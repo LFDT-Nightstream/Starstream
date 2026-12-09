@@ -1,10 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
 use starstream_proving_runtime::{
-    CapturedExecution, ComponentTemplates, MethodHash, ProofTimings, ResourceHandle,
-    TransactionProof, TransactionProver, WasmSize, WasmTraceSink, WasmtimeTraceRegistry,
-    build_component_templates, check_captured_transaction, enable_tracing,
-    register_tracing_component,
+    CapturedExecution, ComponentTemplates, MethodHash, PglProof, PglTransactionProver,
+    ResourceHandle, WasmSize, WasmTraceSink, WasmtimeTraceRegistry, build_component_templates,
+    check_captured_transaction, enable_tracing, register_tracing_component,
 };
 use starstream_runtime::CoordinationScriptExport;
 use wasmtime::component::Type;
@@ -31,7 +30,7 @@ pub struct VerificationSource {
 pub struct TracedCall {
     pub execution: CapturedExecution,
     pub programs: Vec<VerificationSource>,
-    pub proof_stats: Option<(ProofTimings, starstream_proving_runtime::ProofSizes)>,
+    pub proof_stats: Option<starstream_proving_runtime::pgl_starstream::live::ProveTimings>,
 }
 
 pub(super) fn get_or_insert_program<'a>(
@@ -259,21 +258,13 @@ impl Tracing {
 
 /// Prove `execution` using the traces captured in `store`.
 ///
-/// Use [`super::attach_proof`] to include the result in a ledger transaction.
-pub fn prove(
-    store: &Store<Ctx>,
-    execution: &CapturedExecution,
-    prover: &mut TransactionProver,
-) -> wasmtime::Result<(TransactionProof, ProofTimings)> {
-    prover.prove(&store.data().traces, execution)
-}
-
+/// Use [`super::attach_pgl_proof`] to include the result in a ledger transaction.
 pub fn prove_pgl(
     store: &Store<Ctx>,
     execution: &CapturedExecution,
-    prover: &mut starstream_proving_runtime::PglTransactionProver,
+    prover: &mut PglTransactionProver,
     standalone: bool,
-) -> wasmtime::Result<starstream_proving_runtime::PglProof> {
+) -> wasmtime::Result<PglProof> {
     prover.prove(&store.data().traces, execution, standalone)
 }
 

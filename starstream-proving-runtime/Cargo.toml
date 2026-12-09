@@ -9,8 +9,6 @@ license.workspace = true
 
 [features]
 default = []
-proof-tests = []
-metal = ["nightstream/metal", "starstream-interleaving-prover/metal"]
 
 [dependencies]
 tempfile = { workspace = true }

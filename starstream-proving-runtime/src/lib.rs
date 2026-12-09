@@ -16,16 +16,11 @@ pub use execution::{
 };
 pub use neo_wasm::nebula::WasmSize;
 pub use neo_wasm::{WasmTraceSink, WasmtimeTraceRegistry};
-pub use nightstream::Engine;
 pub use pgl_starstream;
 pub use pgl_starstream::live::VerifyTimings as PglVerifyTimings;
 pub use prove::{
     EncodedPglPiecewiseProof, EncodedPglProof, PglInputs, PglPackages, PglPiecewiseProof, PglProof,
     PglTransactionProver, WasmProfile,
-};
-pub use prove::{
-    EncodedTransactionProof, ProofPhaseTimings, ProofSizes, ProofTimings, TransactionProof,
-    TransactionProver, WasmInstanceProof, WasmProofTimings,
 };
 pub use runtime::{enable_tracing, register_tracing_component};
 pub use starstream_interleaving_spec::{

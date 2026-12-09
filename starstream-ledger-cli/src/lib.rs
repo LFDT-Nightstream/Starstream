@@ -199,11 +199,24 @@ enum ScriptCommand {
         #[arg(long)]
         simulate: bool,
 
-        /// Attach and verify an execution proof. Circuit setup takes about a minute.
+        /// Attach and verify a ProtogaLattice execution proof, built with the
+        /// circuit packages below.
         //
         // TODO: cache the circuits?
-        #[arg(long)]
+        #[arg(long, requires_all = ["fprime_package", "small_package", "interleaving_package"])]
         prove: bool,
+
+        /// The F′ circuit package directory, for `--prove`.
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        fprime_package: Option<PathBuf>,
+
+        /// The Small WASM circuit package directory, for `--prove`.
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        small_package: Option<PathBuf>,
+
+        /// The interleaving circuit package directory, for `--prove`.
+        #[arg(long, value_name = "DIR", requires = "prove")]
+        interleaving_package: Option<PathBuf>,
 
         /// Write the encoded transaction to a file.
         #[arg(long, value_name = "PATH")]
@@ -549,6 +562,9 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             network,
             simulate,
             prove,
+            fprime_package,
+            small_package,
+            interleaving_package,
             output_transaction,
             imports,
             cardano_block_height,
@@ -627,9 +643,18 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             };
             let mut store = Store::new(client.engine(), ctx);
             use starstream_ledger::client::runtime::{
-                ProofEngine, TransactionProver, verify_transaction_proof,
+                PglPackages, PglTransactionProver, WasmSize, verify_pgl_transaction_proof,
             };
-            let mut prover = prove.then(|| TransactionProver::new(ProofEngine::Optimized));
+            let mut prover = match (fprime_package, small_package, interleaving_package) {
+                (Some(fprime), Some(small), Some(interleaving)) if prove => {
+                    Some(PglTransactionProver::new(PglPackages {
+                        fprime,
+                        wasm: [(WasmSize::Small, small)].into(),
+                        interleaving,
+                    })?)
+                }
+                _ => None,
+            };
             let (tx, execution) = call_coordination_script(
                 &mut store,
                 &imports,
@@ -646,25 +671,23 @@ async fn exec(args: Args) -> anyhow::Result<()> {
             .await?;
             if let Some(prover) = prover.as_mut() {
                 let call = execution?;
-                verify_transaction_proof(prover, &tx, &imports, client.engine(), client.wizer())
-                    .await
-                    .context("the attached transaction proof does not verify")?;
-                let (timings, _) = call.proof_stats.context("missing proof timings")?;
-                for instance in &timings.wasm {
-                    info!(coroutine = ?instance.coroutine, size = ?instance.size,
-                            circuit_reused = instance.circuit_reused,
-                            setup = ?instance.phases.setup, proving = ?instance.phases.proving,
-                            compression = ?instance.phases.compression, "Wasm proof timings");
+                let verified = verify_pgl_transaction_proof(
+                    prover,
+                    &tx,
+                    &imports,
+                    client.engine(),
+                    client.wizer(),
+                )
+                .await
+                .context("the attached transaction proof does not verify")?;
+                let timings = call.proof_stats.context("missing proof timings")?;
+                for (run, timing) in timings.runs.iter().enumerate() {
+                    info!(run, witness = ?timing.witness, ivc = ?timing.ivc, "run proof timings");
                 }
-                info!(circuit_reused = timings.interleaving_circuit_reused,
-                        setup = ?timings.interleaving.setup, proving = ?timings.interleaving.proving,
-                        compression = ?timings.interleaving.compression, "interleaving proof timings");
                 info!(
-                    instances = timings.wasm.len(),
-                    setup = ?timings.total.setup,
-                    proving = ?timings.total.proving,
-                    compression = ?timings.total.compression,
-                    prove_compress_wall = ?timings.prove_compress_wall,
+                    runs = timings.runs.len(),
+                    compression = ?timings.joint,
+                    verification = ?verified.joint,
                     "proved and verified the transaction"
                 );
             } else if let Err(err) = execution {

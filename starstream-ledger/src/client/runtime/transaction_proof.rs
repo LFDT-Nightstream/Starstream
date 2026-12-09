@@ -1,8 +1,8 @@
 use minicbor::{Decode, Encode};
 use starstream_proving_runtime::{EncodedPglPiecewiseProof, EncodedPglProof, PglPiecewiseProof};
 use starstream_proving_runtime::{
-    EncodedTransactionProof, EntryCall, InputUtxo, MethodHash, OutputUtxo, ProofSizes,
-    StarstreamValue, TransactionStatement, coordination_script_identity, flat_value_root,
+    EntryCall, InputUtxo, MethodHash, OutputUtxo, StarstreamValue, TransactionStatement,
+    coordination_script_identity, flat_value_root,
 };
 use wasmparser::ValType;
 
@@ -37,19 +37,6 @@ impl<P> SubmittedProof<P> {
             proof,
         }
     }
-}
-
-pub fn attach_proof(
-    transaction: &mut Transaction,
-    contract: [u8; 32],
-    script: &str,
-    statement: &TransactionStatement,
-    proof: &TransactionProof,
-) -> anyhow::Result<ProofSizes> {
-    let submitted = SubmittedProof::new(contract, script, statement, proof.encode_proof()?);
-    let sizes = submitted.proof.component_sizes();
-    transaction.proof = minicbor::to_vec(submitted)?.into();
-    Ok(sizes)
 }
 
 pub fn attach_pgl_proof(
@@ -112,22 +99,6 @@ async fn storage_root(
 }
 
 /// Verify the transaction's execution proof using the contract store and referenced outputs.
-pub async fn verify_transaction_proof(
-    prover: &mut TransactionProver,
-    transaction: &Transaction,
-    client: &impl Client,
-    engine: &Engine,
-    wizer: &Wizer,
-) -> anyhow::Result<()> {
-    let submitted: SubmittedProof<EncodedTransactionProof> = decode_submitted(transaction)?;
-    let sizes = submitted.proof.circuit_sizes()?;
-    let (expected, statement) =
-        prepare_submitted(&submitted, transaction, client, engine, wizer, sizes).await?;
-    let proof = submitted.proof.decode_proof(&expected)?;
-    prover.verify(&proof, &expected, &statement)?;
-    Ok(())
-}
-
 pub async fn verify_pgl_transaction_proof(
     prover: &mut PglTransactionProver,
     transaction: &Transaction,

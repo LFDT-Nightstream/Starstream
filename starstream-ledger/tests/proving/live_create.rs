@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 use starstream_ledger::client::runtime::{
-    CompiledContract, PglPackages, PglTransactionProver, ProofEngine, attach_pgl_piecewise_proof,
-    attach_pgl_proof, attach_proof, prepare_verification, prove, prove_pgl,
-    verify_pgl_piecewise_transaction_proof, verify_pgl_transaction_proof,
+    CompiledContract, PglPackages, PglTransactionProver, attach_pgl_piecewise_proof,
+    attach_pgl_proof, prepare_verification, prove_pgl, verify_pgl_piecewise_transaction_proof,
+    verify_pgl_transaction_proof,
 };
 use starstream_proving_runtime::{TransactionStatement, WasmProfile, WasmSize};
 
@@ -111,116 +111,6 @@ fn changed_statement(statement: &TransactionStatement) -> TransactionStatement {
     let mut changed = statement.clone();
     changed.entry.arguments.0[0] ^= 1;
     changed
-}
-
-async fn nightstream_pass(
-    fixture: &CreateFixture,
-    prover: &mut TransactionProver,
-    pass: &str,
-    cold_start: Instant,
-) -> anyhow::Result<Identity> {
-    let capture_start = Instant::now();
-    let (store, call, mut transaction) = fixture.capture().await?;
-    let capture = capture_start.elapsed();
-    let statement = &call.execution.transaction.statement;
-    let start = Instant::now();
-    let (proof, phases) = prove(&store, &call.execution, prover)?;
-    let prove_wall = start.elapsed();
-    drop(store);
-
-    let start = Instant::now();
-    let expected = prepare_verification(&call.programs, proof.instances.iter().map(|i| i.size))?;
-    let prepare = start.elapsed();
-    let start = Instant::now();
-    prover.verify(&proof, &expected, statement)?;
-    let first_verify = start.elapsed();
-    let through_first_verify = cold_start.elapsed();
-
-    let start = Instant::now();
-    let sizes = attach_proof(
-        &mut transaction,
-        Sha256::digest(&fixture.wasm).into(),
-        "create",
-        statement,
-        &proof,
-    )?;
-    let ledger_bytes = transaction.proof.len();
-    let wire = minicbor::to_vec(&transaction)?;
-    let decoded: Transaction = minicbor::decode(&wire)?;
-    let roundtrip = start.elapsed();
-    let start = Instant::now();
-    verify_transaction_proof(
-        prover,
-        &decoded,
-        &fixture.client(),
-        &fixture.engine,
-        &fixture.wizer,
-    )
-    .await?;
-    let full_verify = start.elapsed();
-    eprintln!(
-        "LIVE_CREATE proof_digest backend=nightstream pass={pass} sha256={:x}",
-        Sha256::digest(&transaction.proof)
-    );
-    ensure!(
-        prover
-            .verify(&proof, &expected, &changed_statement(statement))
-            .is_err(),
-        "Nightstream accepted a changed statement"
-    );
-
-    if std::env::var_os("PGL_LIVE_SMALL").is_some() && std::env::var_os("PGL_LIVE_MEDIUM").is_none()
-    {
-        ensure!(
-            proof
-                .instances
-                .iter()
-                .map(|i| i.size)
-                .eq([WasmSize::Small; 2]),
-            "both Nightstream WASM proofs must use Small"
-        );
-    }
-    for (wasm, bytes) in phases.wasm.iter().zip(&sizes.wasm) {
-        eprintln!(
-            "LIVE_CREATE run backend=nightstream pass={pass} coroutine={:?} size={:?} reused={} setup_ns={} proving_ns={} compression_ns={} bytes={bytes}",
-            wasm.coroutine,
-            wasm.size,
-            wasm.circuit_reused,
-            wasm.phases.setup.as_nanos(),
-            wasm.phases.proving.as_nanos(),
-            wasm.phases.compression.as_nanos()
-        );
-    }
-    eprintln!(
-        "LIVE_CREATE run backend=nightstream pass={pass} coroutine=interleaving reused={} setup_ns={} proving_ns={} compression_ns={} bytes={}",
-        phases.interleaving_circuit_reused,
-        phases.interleaving.setup.as_nanos(),
-        phases.interleaving.proving.as_nanos(),
-        phases.interleaving.compression.as_nanos(),
-        sizes.interleaving
-    );
-    eprintln!(
-        "LIVE_CREATE totals backend=nightstream pass={pass} capture_ns={} prove_api_ns={} prove_compress_ns={} summed_setup_ns={} summed_proving_ns={} summed_compression_ns={} prepare_verification_ns={} first_verify_ns={} through_first_verify_ns={} roundtrip_ns={} full_verify_ns={} component_bytes={} ledger_proof_bytes={ledger_bytes}",
-        capture.as_nanos(),
-        prove_wall.as_nanos(),
-        phases.prove_compress_wall.as_nanos(),
-        phases.total.setup.as_nanos(),
-        phases.total.proving.as_nanos(),
-        phases.total.compression.as_nanos(),
-        prepare.as_nanos(),
-        first_verify.as_nanos(),
-        through_first_verify.as_nanos(),
-        roundtrip.as_nanos(),
-        full_verify.as_nanos(),
-        sizes.total()
-    );
-    identity(
-        pass,
-        "nightstream",
-        statement.clone(),
-        proof.trace_roots(),
-        proof.commitment(statement)?,
-    )
 }
 
 async fn pgl_pass(
@@ -409,31 +299,6 @@ fn await_warm_turn(i: usize) -> anyhow::Result<()> {
             ensure!(wait.elapsed().as_secs() < 600, "timed out on capture {i}");
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
-    }
-    Ok(())
-}
-
-#[tokio::test]
-#[ignore = "release timing of two fresh create captures with the same Nightstream prover"]
-async fn benchmark_live_nightstream_create() -> anyhow::Result<()> {
-    let started = Instant::now();
-    let fixture = CreateFixture::new().await?;
-    let engine = match std::env::var("PGL_NIGHTSTREAM_ENGINE").as_deref() {
-        Ok("cpu") | Err(std::env::VarError::NotPresent) => ProofEngine::Optimized,
-        Ok("metal") => ProofEngine::Metal,
-        _ => anyhow::bail!("PGL_NIGHTSTREAM_ENGINE must be cpu or metal"),
-    };
-    eprintln!("LIVE_CREATE engine={engine:?}");
-    let mut prover = TransactionProver::new(engine);
-    let cold = nightstream_pass(&fixture, &mut prover, "cold", started).await?;
-    for i in 1..=warm_repeats()? {
-        await_warm_turn(i)?;
-        let warm =
-            nightstream_pass(&fixture, &mut prover, &format!("warm{i}"), Instant::now()).await?;
-        ensure!(
-            cold == warm,
-            "cold and warm Nightstream create identities differ"
-        );
     }
     Ok(())
 }

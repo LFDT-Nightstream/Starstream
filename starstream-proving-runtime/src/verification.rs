@@ -45,17 +45,6 @@ impl PreparedVerification {
         self.input_count
     }
 
-    pub(crate) fn resolve(
-        &self,
-        coroutine: u32,
-        size: WasmSize,
-        digest: [u64; 4],
-        entry_fref: u32,
-    ) -> wasmtime::Result<(&Program, &WasmStepState)> {
-        let (program, initial) = self.resolve_source(coroutine, size, digest, entry_fref)?;
-        Ok((&program.program, initial))
-    }
-
     pub(crate) fn resolve_source(
         &self,
         coroutine: u32,
@@ -86,26 +75,6 @@ impl PreparedVerification {
             .find(|s| s.host_callee_fref == entry_fref)
             .context("unknown proof entry")?;
         Ok((program, initial))
-    }
-
-    pub(crate) fn instance(
-        &self,
-        coroutine: u32,
-        size: WasmSize,
-        program: &Program,
-        initial: &WasmStepState,
-    ) -> wasmtime::Result<(&Program, &WasmStepState)> {
-        let expected = self.resolve(
-            coroutine,
-            size,
-            program.d_init().map(|x| x.as_canonical_u64()),
-            initial.host_callee_fref,
-        )?;
-        ensure!(
-            initial == expected.1,
-            "proof does not start at the canonical exported entry state"
-        );
-        Ok(expected)
     }
 }
 
@@ -250,6 +219,10 @@ pub fn prepare_verification(
 mod tests {
     use super::*;
 
+    fn digest(program: &Program) -> [u64; 4] {
+        program.d_init().map(|x| x.as_canonical_u64())
+    }
+
     #[test]
     fn inputs_select_their_program_and_storage_export() -> wasmtime::Result<()> {
         let module = |value| {
@@ -284,11 +257,11 @@ mod tests {
         let prepared = &expected.programs[&size];
         let input = |index, source: usize, entry: usize| {
             let program = &prepared[source];
-            expected.instance(
+            expected.resolve_source(
                 CoroutineId::Utxo(index).encoded(),
                 size,
-                &program.program,
-                &program.allowed_initial_states[entry],
+                digest(&program.program),
+                program.allowed_initial_states[entry].host_callee_fref,
             )
         };
         input(0, 0, 0)?;
@@ -337,11 +310,11 @@ mod tests {
             let program = &prepared[source];
             // Initial states follow export order: both `first` constructors,
             // the `second` constructor, then `first#set-storage`.
-            expected.instance(
+            expected.resolve_source(
                 CoroutineId::Utxo(index).encoded(),
                 size,
-                &program.program,
-                &program.allowed_initial_states[export],
+                digest(&program.program),
+                program.allowed_initial_states[export].host_callee_fref,
             )
         };
         utxo(1, 0, 0)?;
@@ -356,10 +329,10 @@ mod tests {
         let snapshot = &prepared[1];
         assert!(
             expected
-                .resolve(
+                .resolve_source(
                     CoroutineId::Coord(1).encoded(),
                     size,
-                    snapshot.program.d_init().map(|x| x.as_canonical_u64()),
+                    digest(&snapshot.program),
                     snapshot.allowed_initial_states[0].host_callee_fref,
                 )
                 .is_err()
@@ -405,29 +378,17 @@ mod tests {
         assert_eq!(program.allowed_initial_states.len(), 1);
         let initial = program.allowed_initial_states[0];
         assert_eq!(initial.host_callee_fref, 3);
-        expected.instance(0, WasmSize::Small, &program.program, &initial)?;
+        let (digest, entry) = (digest(&program.program), initial.host_callee_fref);
+        let (_, resolved) = expected.resolve_source(0, WasmSize::Small, digest, entry)?;
+        assert_eq!(*resolved, initial);
         assert!(
             prepare(&changed)?
-                .instance(0, WasmSize::Small, &program.program, &initial)
-                .is_err()
-        );
-        let mut changed_initial = initial;
-        changed_initial.comm_chain[0] = 1;
-        assert!(
-            expected
-                .instance(0, WasmSize::Small, &program.program, &changed_initial)
-                .is_err()
-        );
-        changed_initial = initial;
-        changed_initial.pc += 1;
-        assert!(
-            expected
-                .instance(0, WasmSize::Small, &program.program, &changed_initial)
+                .resolve_source(0, WasmSize::Small, digest, entry)
                 .is_err()
         );
         assert!(
             expected
-                .instance(0, WasmSize::Large, &program.program, &initial)
+                .resolve_source(0, WasmSize::Large, digest, entry)
                 .is_err()
         );
         Ok(())
