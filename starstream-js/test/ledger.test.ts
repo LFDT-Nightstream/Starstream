@@ -156,6 +156,9 @@ test("initial block", async () => {
   expect(await ledger.getBlock(0n)).toEqual([fundEnvelope("dev")]);
   expect(await ledger.getBlock(1n)).toBeUndefined();
   expect(await ledger.getAdminNonce()).toBe(1n);
+  expect(await ledger.exportState()).toEqual(
+    stateFile([[fundEnvelope("dev")]]),
+  );
 
   expect(await ledger.getWit()).toContain("get-name: func() -> string;");
   const witWasm = await ledger.getWitWasm();

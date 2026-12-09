@@ -14,9 +14,13 @@ import type {
   TransactionOutput,
 } from "./bindings/starstream/ledger/types.js";
 import {
+  encoder,
   fromFetch,
   invoke,
   InvokeError,
+  pack,
+  t,
+  Writer,
   type InputValue,
   type Invoke,
   type Type,
@@ -143,6 +147,25 @@ export class Ledger {
   /** Get the signed envelopes of the block at `height`, if any. */
   async getBlock(height: bigint): Promise<Uint8Array[] | undefined> {
     return blockRpc.getBlock(this.transport(), height);
+  }
+
+  /**
+   * Get every block of the ledger as a ledger state, as written by
+   * `starstream ledger state export`.
+   */
+  async exportState(): Promise<Uint8Array> {
+    const height = await this.getBlockHeight();
+    const blocks: Uint8Array[][] = [];
+    for (let i = 0n; i < height; i++) {
+      const block = await this.getBlock(i);
+      if (!block) {
+        throw new Error(`block ${i} not found`);
+      }
+      blocks.push(block);
+    }
+    const w = new Writer();
+    pack(encoder(t.list(t.list(t.list(t.u8)))), blocks, w);
+    return w.finish();
   }
 
   /** Get the last nonce the ledger admin used for funding. */
