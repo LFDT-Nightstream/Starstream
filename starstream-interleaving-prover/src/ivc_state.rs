@@ -68,7 +68,8 @@ impl CoroutineKind {
 }
 
 impl CoroutineId {
-    pub(crate) fn from_packed(packed: u32) -> Self {
+    /// The ID a packed `u32` encodes: the low bit is the kind tag. Every `u32` decodes.
+    pub fn from_packed(packed: u32) -> Self {
         let id = packed / 2;
         if packed & 1 == CoroutineKind::Coord.tag() {
             Self::Coord(id)
@@ -83,7 +84,8 @@ impl CoroutineId {
             .expect("coroutine ID fits the packed u32 encoding")
     }
 
-    pub(crate) fn checked_encoded(self) -> Option<u32> {
+    /// Pack the kind tag and local ID, or `None` if the ID exceeds 31 bits.
+    pub fn checked_encoded(self) -> Option<u32> {
         let (id, kind) = match self {
             Self::Coord(id) => (id, CoroutineKind::Coord),
             Self::Utxo(id) => (id, CoroutineKind::Utxo),
