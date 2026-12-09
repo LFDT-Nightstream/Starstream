@@ -77,9 +77,10 @@ world root {
 
 Contracts which import Utxos do so by importing interfaces from `starstream:utxo`
 with the Utxo's name containing a `resource utxo`.
-If needed, the import may also include `downcast` and `upcast` methods, which
-the runtime will provide. Both take ownership of the handle, and a failed
-`downcast` gives it back as the `err` case.
+If needed, the import may also include `is`, `downcast` and `upcast`
+functions, which the runtime will provide. `is` borrows a handle and
+tells whether it is of this type. `downcast` and `upcast` take ownership of the
+handle; `downcast` traps if the handle is of another type.
 
 For example:
 
@@ -97,7 +98,8 @@ package starstream:utxo {
             my-main-fn: static func() -> utxo;
         }
 
-        downcast: func(self: builtin-utxo) -> result<utxo, builtin-utxo>;
+        is: func(self: borrow<builtin-utxo>) -> bool;
+        downcast: func(self: builtin-utxo) -> utxo;
         upcast: func(self: utxo) -> builtin-utxo;
     }
 }
@@ -154,9 +156,10 @@ The import may also include the `attach` and `detach` methods of the built-in
 `Token` ABI, with the same signatures as the export. The runtime forwards each
 call to the token's own `attach` or `detach` export, lending it the same `utxo`.
 
-If needed, the import may also include `downcast` and `upcast` methods, which
-the runtime will provide. Both take ownership of the handle, and a failed
-`downcast` gives it back as the `err` case.
+If needed, the import may also include `is`, `downcast` and `upcast`
+functions, which the runtime will provide. `is` borrows a handle and
+tells whether it is of this type. `downcast` and `upcast` take ownership of the
+handle; `downcast` traps if the handle is of another type.
 
 For example:
 
@@ -167,7 +170,7 @@ world root {
 
 package starstream:self {
     interface my-token {
-        use starstream:std/builtin.{utxo as builtin-utxo};
+        use starstream:std/builtin.{utxo as builtin-utxo, token as builtin-token};
 
         resource token {
             my-mint-fn: static func() -> token;
@@ -175,7 +178,8 @@ package starstream:self {
             detach: func(utxo: borrow<builtin-utxo>);
         }
 
-        downcast: func(self: builtin-token) -> result<token, builtin-token>;
+        is: func(self: borrow<builtin-token>) -> bool;
+        downcast: func(self: builtin-token) -> token;
         upcast: func(self: token) -> builtin-token;
     }
 }

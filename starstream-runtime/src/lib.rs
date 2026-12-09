@@ -681,7 +681,25 @@ fn link_effect_instance<T: Host>(
     Ok(())
 }
 
-/// Link UTXO downcast.
+/// Link UTXO type test.
+#[instrument(level = "trace", skip_all)]
+fn link_utxo_is<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap(
+        "is",
+        move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            let entry = store.data_mut().table().get(&utxo)?;
+            Ok((entry.external_id == external_id && entry.instance_name == instance_name,))
+        },
+    )
+}
+
+/// Link UTXO downcast, which traps if the UTXO has another type.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_downcast<T: Host>(
     target: &ContractImportTarget<'_, T>,
@@ -694,10 +712,11 @@ fn link_utxo_downcast<T: Host>(
         "downcast",
         move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
             let entry = store.data_mut().table().get(&utxo)?;
-            if entry.external_id != external_id || entry.instance_name != instance_name {
-                return Ok((Err(utxo),));
-            }
-            Ok((Ok(utxo),))
+            ensure!(
+                entry.external_id == external_id && entry.instance_name == instance_name,
+                "cannot downcast a UTXO of another type"
+            );
+            Ok((utxo,))
         },
     )
 }
@@ -851,6 +870,9 @@ fn link_typed_utxo_instance<T: Host>(
     for (name, types::ComponentExtern { ty, .. }) in ty.exports(component.engine()) {
         debug!(name, "linking typed UTXO instance item");
         match ty {
+            types::ComponentItem::ComponentFunc(..) if name == "is" => {
+                link_utxo_is(&target, linker, &instance_name)?;
+            }
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
                 link_utxo_downcast(&target, linker, &instance_name)?;
             }
@@ -1125,7 +1147,22 @@ fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
     )
 }
 
-/// Link token downcast.
+/// Link token type test.
+#[instrument(level = "trace", skip_all)]
+fn link_token_is<T: Host>(
+    target: &ContractImportTarget<'_, T>,
+    linker: &mut LinkerInstance<T>,
+    instance_name: &Arc<str>,
+) -> wasmtime::Result<()> {
+    let external_id = Arc::clone(target.external_id());
+    let instance_name = Arc::clone(instance_name);
+    linker.func_wrap("is", move |mut store, (token,): (Resource<Token>,)| {
+        let entry = store.data_mut().table().get(&token)?;
+        Ok((entry.external_id == external_id && entry.instance_name == instance_name,))
+    })
+}
+
+/// Link token downcast, which traps if the token has another type.
 #[instrument(level = "trace", skip_all)]
 fn link_token_downcast<T: Host>(
     target: &ContractImportTarget<'_, T>,
@@ -1138,10 +1175,11 @@ fn link_token_downcast<T: Host>(
         "downcast",
         move |mut store, (token,): (Resource<Token>,)| {
             let entry = store.data_mut().table().get(&token)?;
-            if entry.external_id != external_id || entry.instance_name != instance_name {
-                return Ok((Err(token),));
-            }
-            Ok((Ok(token),))
+            ensure!(
+                entry.external_id == external_id && entry.instance_name == instance_name,
+                "cannot downcast a token of another type"
+            );
+            Ok((token,))
         },
     )
 }
@@ -1225,6 +1263,9 @@ fn link_typed_token_instance<T: Host>(
     for (name, types::ComponentExtern { ty, .. }) in ty.exports(component.engine()) {
         debug!(name, "linking typed token instance item");
         match ty {
+            types::ComponentItem::ComponentFunc(..) if name == "is" => {
+                link_token_is(&target, linker, &instance_name)?;
+            }
             types::ComponentItem::ComponentFunc(..) if name == "downcast" => {
                 link_token_downcast(&target, linker, &instance_name)?;
             }
@@ -1676,7 +1717,7 @@ fn lookup_get_storage_export(
 impl<T: Host> Contract<T> {
     /// Pre-instantiate a Starstream [Contract]
     ///
-    /// `external_id` identifies the contract: `downcast` accepts UTXOs and tokens
+    /// `external_id` identifies the contract: `is` and `downcast` accept UTXOs and tokens
     /// constructed by any [Contract] with the same `external_id` and export name.
     /// The ledger identifies a contract by the `encode_digest` of the sha2-256 digest of its original component Wasm.
     #[instrument(level = "trace", skip_all)]
