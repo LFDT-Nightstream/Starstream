@@ -544,8 +544,7 @@ where
         account: &VerifyingKey,
         amount: u64,
     ) -> anyhow::Result<()> {
-        let req = build_fund_request(
-            &self.api_base,
+        let envelope = build_fund_envelope(
             key,
             network,
             Fund {
@@ -554,6 +553,13 @@ where
                 amount,
             },
         )?;
+        self.submit_fund_envelope(envelope).await
+    }
+
+    /// Submit the signed fund `envelope`.
+    #[instrument(skip_all)]
+    pub async fn submit_fund_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<()> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
@@ -572,8 +578,7 @@ where
         nonce: u64,
         wasm: impl Into<Box<[u8]>>,
     ) -> anyhow::Result<[u8; 32]> {
-        let req = build_contract_publish_request(
-            &self.api_base,
+        let envelope = build_publish_envelope(
             key,
             network,
             Publish {
@@ -581,6 +586,13 @@ where
                 wasm: wasm.into(),
             },
         )?;
+        self.submit_publish_envelope(envelope).await
+    }
+
+    /// Submit the signed publish `envelope` and return the contract digest.
+    #[instrument(skip_all)]
+    pub async fn submit_publish_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<[u8; 32]> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
@@ -595,7 +607,14 @@ where
         network: &str,
         tx: Transaction,
     ) -> anyhow::Result<[u8; 32]> {
-        let req = build_transaction_request(&self.api_base, key, network, tx)?;
+        let envelope = build_transaction_envelope(key, network, tx)?;
+        self.submit_transaction_envelope(envelope).await
+    }
+
+    /// Submit the signed transaction `envelope` and return the transaction digest.
+    #[instrument(skip_all)]
+    pub async fn submit_transaction_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<[u8; 32]> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
