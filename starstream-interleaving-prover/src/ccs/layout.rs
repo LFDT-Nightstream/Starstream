@@ -36,6 +36,14 @@ define_column_region! {
         COL_MEMBERSHIP_VERSION: Field => "last registered generation plus one; zero for an absent method",
         COL_MEMBERSHIP_DIFF_INVERSE: Field => "inverse of the version difference for an absent method",
         COL_SEL_UPCAST: Boolean => "move a resource handle to its root type",
+        COL_SEL_DECLARE_TYPE: Boolean => "declare the type of the UTXO or token being constructed or minted",
+        COL_SEL_HAS_TYPE: Boolean => "test the type of a resource",
+        COL_SEL_DOWNCAST: Boolean => "move a root handle to a handle of the resource's type",
+        COL_TYPE_PRESENT: Boolean => "guest result of the type test",
+        COL_RESOURCE_TYPE: U32 => "interned type of the resource plus one; zero for an undeclared type",
+        COL_TYPE_DIFF_INVERSE: Field => "inverse of the type difference for a type test miss",
+        COL_RESOURCE_TYPE_WRITE: Boolean => "SetStorage or DeclareType declares the event owner's type",
+        COL_RESOURCE_TYPE_READ: Boolean => "HasType or Downcast reads the resolved resource's type",
         COL_RESOLVER_SECOND_READ: Boolean => "read the destination of attach or the source of upcast",
         COL_SEL_ATTACH: Boolean => "attach a detached token to a UTXO",
         COL_SEL_ENTER_ATTACH: Boolean => "enter the token attach callback",
@@ -209,8 +217,11 @@ pub(crate) const SIGNER_KEY_LIMBS: usize = u64::BITS as usize / u32::BITS as usi
 /// Signer and method lookups occur on disjoint opcodes and share an advice column.
 pub(crate) const COL_SIGNER_INDEX: usize = COL_METHOD_INDEX;
 
-pub const SELECTORS: [usize; 35] = [
+pub const SELECTORS: [usize; 38] = [
     COL_SEL_HAS_METHOD,
+    COL_SEL_DECLARE_TYPE,
+    COL_SEL_HAS_TYPE,
+    COL_SEL_DOWNCAST,
     COL_SEL_UPCAST,
     COL_SEL_ATTACH,
     COL_SEL_ENTER_ATTACH,

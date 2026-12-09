@@ -3,7 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    EntryCall, InputUtxo, MethodHash, OutputUtxo, ResourceHandle, Step, Trace, TransactionStatement,
+    EntryCall, InputUtxo, MethodHash, OutputUtxo, ResourceHandle, Step, Trace,
+    TransactionStatement, TypeIdentity,
 };
 
 /// A registered `try` scope in the transaction-wide, append-only arena.
@@ -65,7 +66,8 @@ pub struct InterleavedTransaction {
 /// `traces[0]` is the coordinator. The caller must supply subsequent traces in
 /// instantiation order, starting with any loaded input tokens.
 /// Input loads, constructor returns and attach callbacks bind local handles;
-/// coordinator calls move them to the callee and upcasts keep them.
+/// coordinator calls move them to the callee and casts keep them. Input loads
+/// and type declarations give each UTXO and token its type.
 /// All steps must be consumed when
 /// the coordinator returns; use [`interleave_transaction`] for storage reads.
 pub fn interleave_execution_only(traces: &[Trace]) -> Result<Trace, InterleavingError> {
@@ -283,6 +285,8 @@ fn schedule_execution(
     let mut pending_constructors = HashMap::<usize, Vec<usize>>::new();
     let mut pending_attach_destinations = HashMap::new();
     let mut resource_targets = HashMap::<(usize, ResourceHandle), usize>::new();
+    let mut types = HashMap::<usize, TypeIdentity>::default();
+    let mut constructing = HashSet::<usize>::default();
 
     let mut input_handles = HashMap::new();
     let mut inputs = Vec::with_capacity(input_methods.len());
@@ -290,6 +294,7 @@ fn schedule_execution(
         let process = next_process;
         let Some(Step::SetStorage {
             kind: crate::StorageKind::Utxo,
+            ty,
             storage,
             entry_handle,
         }) = traces.get(process).and_then(|trace| trace.0.first())
@@ -306,6 +311,7 @@ fn schedule_execution(
             methods: methods.clone(),
         });
         registrations[process] = methods.clone();
+        types.insert(process, *ty);
         cursors[process] = 1;
         utxo_processes.push(process);
         bind_resource(&mut input_handles, 0, *entry_handle, process)?;
@@ -317,11 +323,13 @@ fn schedule_execution(
     let first_token = next_process;
     while let Some(Step::SetStorage {
         kind: crate::StorageKind::Token { .. },
+        ty,
         entry_handle,
         ..
     }) = traces.get(next_process).and_then(|trace| trace.0.first())
     {
         merged.push(traces[next_process].0[0].clone());
+        types.insert(next_process, *ty);
         cursors[next_process] = 1;
         bind_resource(&mut input_handles, 0, *entry_handle, next_process)?;
         next_process += 1;
@@ -519,6 +527,7 @@ fn schedule_execution(
                 current = target;
             }
             Step::Return { .. } => {
+                constructing.remove(&current);
                 merged.push(step);
                 let Some(caller) = call_stack.pop() else {
                     if current != 0 {
@@ -561,6 +570,60 @@ fn schedule_execution(
                 }
                 merged.push(step);
             }
+            Step::DeclareType { ty } => {
+                if !constructing.contains(&current) {
+                    return Err(InterleavingError::TypeDeclaredOutsideConstructor {
+                        process: ProcessIndex(current),
+                    });
+                }
+                if types.insert(current, ty).is_some() {
+                    return Err(InterleavingError::TypeRedeclared {
+                        process: ProcessIndex(current),
+                    });
+                }
+                merged.push(step);
+            }
+            Step::HasType {
+                resource,
+                ty,
+                present,
+            } => {
+                let Some(target) = resource_targets.get(&(current, resource)) else {
+                    return Err(InterleavingError::UnknownResource {
+                        holder: ProcessIndex(current),
+                        resource,
+                    });
+                };
+                if present.0 != (types.get(target) == Some(&ty)) {
+                    return Err(InterleavingError::TypeMismatch {
+                        holder: ProcessIndex(current),
+                        resource,
+                    });
+                }
+                merged.push(step);
+            }
+            Step::Downcast { source, ty, result } => {
+                let Some(target) = resource_targets.get(&(current, source)) else {
+                    return Err(InterleavingError::UnknownResource {
+                        holder: ProcessIndex(current),
+                        resource: source,
+                    });
+                };
+                if types.get(target) != Some(&ty) {
+                    return Err(InterleavingError::TypeMismatch {
+                        holder: ProcessIndex(current),
+                        resource: source,
+                    });
+                }
+                if result.0 != source {
+                    return Err(InterleavingError::UpcastHandleChanged {
+                        holder: ProcessIndex(current),
+                        resource: source,
+                        result: result.0,
+                    });
+                }
+                merged.push(step);
+            }
             Step::EnterAttach { destination, .. } => {
                 let destination_process = pending_attach_destinations
                     .remove(&current)
@@ -574,6 +637,7 @@ fn schedule_execution(
                 merged.push(step);
             }
             Step::YieldBegin => {
+                constructing.remove(&current);
                 registrations[current].clear();
                 merged.push(step);
             }
@@ -629,14 +693,17 @@ fn schedule_execution(
                 merged.push(step);
             }
             Step::RegisterMethod { method } => {
+                constructing.remove(&current);
                 registrations[current].push(method);
                 merged.push(step);
             }
-            Step::HasMethod { .. }
-            | Step::AssertSignedBy { .. }
-            | Step::EnterMint { .. }
-            | Step::EnterConstructor { .. }
-            | Step::EnterCall { .. } => merged.push(step),
+            Step::EnterMint { .. } | Step::EnterConstructor { .. } => {
+                constructing.insert(current);
+                merged.push(step);
+            }
+            Step::HasMethod { .. } | Step::AssertSignedBy { .. } | Step::EnterCall { .. } => {
+                merged.push(step)
+            }
             Step::GetStorage { .. }
             | Step::GetTokenStorage { .. }
             | Step::BeginExecution { .. }
@@ -729,7 +796,16 @@ pub enum InterleavingError {
         resource: ResourceHandle,
     },
 
-    #[error("upcast in {holder:?} moved resource {resource:?} to a different handle {result:?}")]
+    #[error("process {process:?} declares its type twice")]
+    TypeRedeclared { process: ProcessIndex },
+    #[error("process {process:?} declares its type outside its constructor or mint")]
+    TypeDeclaredOutsideConstructor { process: ProcessIndex },
+    #[error("type of resource {resource:?} held by {holder:?} differs from the claimed one")]
+    TypeMismatch {
+        holder: ProcessIndex,
+        resource: ResourceHandle,
+    },
+    #[error("cast in {holder:?} moved resource {resource:?} to a different handle {result:?}")]
     UpcastHandleChanged {
         holder: ProcessIndex,
         resource: ResourceHandle,
@@ -930,6 +1006,7 @@ mod tests {
                 Trace::new([
                     Step::SetStorage {
                         kind: crate::StorageKind::Utxo,
+                        ty: method(1),
                         storage: value([42]),
                         entry_handle: handle,
                     },

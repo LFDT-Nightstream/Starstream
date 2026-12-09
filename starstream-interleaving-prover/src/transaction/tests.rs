@@ -14,6 +14,7 @@ pub(crate) fn fixture() -> (Trace, TransactionStatement) {
             [
                 Step::SetStorage {
                     kind: starstream_interleaving_spec::StorageKind::Utxo,
+                    ty: CONSTRUCTOR,
                     storage: storage.clone(),
                     entry_handle: ResourceHandle(0),
                 },
@@ -687,6 +688,7 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
         Trace::new([
             Step::SetStorage {
                 kind: StorageKind::Utxo,
+                ty: CONSTRUCTOR,
                 storage: unit.clone(),
                 entry_handle: ResourceHandle(handle),
             },
@@ -699,6 +701,7 @@ fn token_output_scan_binds_the_getter_owner_and_final_root() {
         Trace::new([
             Step::SetStorage {
                 kind: StorageKind::Token { interface },
+                ty: CONSTRUCTOR,
                 storage: unit.clone(),
                 entry_handle: ResourceHandle(handle),
             },

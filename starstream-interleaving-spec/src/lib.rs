@@ -10,7 +10,7 @@ pub use trace::{
     ConstructorIdentity, EffectHash, EffectIdentity, EntryCall, EventIdentity, InputToken,
     InputUtxo, MethodHash, MethodSelector, Out, OutputToken, OutputUtxo, ResourceArguments,
     ResourceHandle, ScriptIdentity, StarstreamValue, Step, StorageKind, Trace,
-    TransactionStatement,
+    TransactionStatement, TypeIdentity,
 };
 
 // this needs to match neo_wasm's event commitment block size

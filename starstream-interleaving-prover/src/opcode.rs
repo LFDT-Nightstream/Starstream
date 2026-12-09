@@ -41,6 +41,9 @@ pub(crate) enum Opcode {
     Attach,
     EnterAttach,
     HasMethod,
+    DeclareType,
+    HasType,
+    Downcast,
 }
 
 /// Linear terms for the sum of the supplied opcode selectors.
@@ -56,6 +59,9 @@ impl From<&starstream_interleaving_spec::Step> for Opcode {
     fn from(value: &starstream_interleaving_spec::Step) -> Self {
         match value {
             starstream_interleaving_spec::Step::HasMethod { .. } => Self::HasMethod,
+            starstream_interleaving_spec::Step::DeclareType { .. } => Self::DeclareType,
+            starstream_interleaving_spec::Step::HasType { .. } => Self::HasType,
+            starstream_interleaving_spec::Step::Downcast { .. } => Self::Downcast,
             starstream_interleaving_spec::Step::Upcast { .. } => Self::Upcast,
             starstream_interleaving_spec::Step::Attach { .. } => Self::Attach,
             starstream_interleaving_spec::Step::EnterAttach { .. } => Self::EnterAttach,
@@ -116,6 +122,9 @@ impl Opcode {
         matches!(
             self,
             Self::HasMethod
+                | Self::DeclareType
+                | Self::HasType
+                | Self::Downcast
                 | Self::Upcast
                 | Self::Attach
                 | Self::EnterAttach
@@ -188,6 +197,9 @@ impl Opcode {
             Self::SkipEffectHandler => CurrPhase::EffectHandlerPending,
             Self::ExitEffectHandler => CurrPhase::EffectResumePending,
             Self::HasMethod
+            | Self::DeclareType
+            | Self::HasType
+            | Self::Downcast
             | Self::Upcast
             | Self::AssertSignedBy
             | Self::PushEffectHandlerFrame
@@ -245,6 +257,9 @@ impl Opcode {
             Self::Attach,
             Self::EnterAttach,
             Self::HasMethod,
+            Self::DeclareType,
+            Self::HasType,
+            Self::Downcast,
         ]
     }
 
@@ -348,6 +363,9 @@ impl Opcode {
     pub fn selector(&self) -> usize {
         match self {
             Self::HasMethod => COL_SEL_HAS_METHOD,
+            Self::DeclareType => COL_SEL_DECLARE_TYPE,
+            Self::HasType => COL_SEL_HAS_TYPE,
+            Self::Downcast => COL_SEL_DOWNCAST,
             Self::Upcast => COL_SEL_UPCAST,
             Self::Attach => COL_SEL_ATTACH,
             Self::EnterAttach => COL_SEL_ENTER_ATTACH,

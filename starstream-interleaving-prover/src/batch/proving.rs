@@ -259,7 +259,7 @@ pub struct Limits {
     /// `try` scopes entered over the whole transaction, plus one: scopes are
     /// never reused and the first address marks the empty chain.
     pub effect_scopes: usize,
-    /// Distinct method and effect hashes the transaction names.
+    /// Distinct method, effect and type hashes the transaction names.
     pub methods: usize,
     /// Distinct signer IDs in the verifier-owned ROM.
     pub signers: usize,
@@ -305,6 +305,7 @@ impl Limits {
             MemoryId::MethodMembership => vec![bits(self.utxos), bits(self.methods)],
             MemoryId::MethodTable => vec![bits(self.methods) + 3],
             MemoryId::ResourceResolver => vec![packed_id, bits(self.handles_per_holder)],
+            MemoryId::ResourceType => vec![packed_id],
             MemoryId::TokenOwner | MemoryId::TokenInterface => vec![bits(self.tokens) + 2],
             MemoryId::TokenTraceCommitments => vec![bits(self.tokens) + 3],
             MemoryId::UtxoTraceCommitments => vec![bits(self.utxos) + 3],

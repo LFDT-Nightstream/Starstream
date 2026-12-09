@@ -161,8 +161,18 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
     wit[COL_ABI_GENERATION_AFTER] = F::new(u64::from(input.abi_generation_after));
 
     wit[COL_TOKEN_INTERFACE] = F::from_u32(input.token_interface);
-    wit[COL_RESOLVER_SECOND_READ] =
-        F::from_bool(matches!(input.opcode, Opcode::Upcast | Opcode::Attach));
+    wit[COL_RESOLVER_SECOND_READ] = F::from_bool(matches!(
+        input.opcode,
+        Opcode::Upcast | Opcode::Downcast | Opcode::Attach
+    ));
+    wit[COL_RESOURCE_TYPE_WRITE] = wit[COL_SEL_SET_STORAGE] + wit[COL_SEL_DECLARE_TYPE];
+    wit[COL_RESOURCE_TYPE_READ] = wit[COL_SEL_HAS_TYPE] + wit[COL_SEL_DOWNCAST];
+    wit[COL_RESOURCE_TYPE] = F::from_u32(input.resource_type);
+    wit[COL_TYPE_PRESENT] = F::from_bool(input.type_present);
+    if input.opcode == Opcode::HasType {
+        let difference = wit[COL_RESOURCE_TYPE] - F::from_u32(input.method_index) - F::ONE;
+        wit[COL_TYPE_DIFF_INVERSE] = difference.try_inverse().unwrap_or(F::ZERO);
+    }
     wit[COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE] = F::from_u32(input.second_handle.0);
     wit[COL_RESOLVER_SECOND_VALUE] = input.second_target.field();
     wit[COL_TOKEN_EVENT] = F::from_bool(
@@ -194,6 +204,10 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
                 | Opcode::EnterEffectHandler
                 | Opcode::SkipEffectHandler
                 | Opcode::AddEffectHandler
+                | Opcode::SetStorage
+                | Opcode::DeclareType
+                | Opcode::HasType
+                | Opcode::Downcast
         )
     {
         wit[COL_METHOD_LOOKUP] = F::ONE;

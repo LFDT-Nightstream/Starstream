@@ -13,6 +13,7 @@ use neo_wasm::host_event_bindings::{
 use starstream_interleaving_spec::events::EventKind;
 use starstream_interleaving_spec::{
     BLOCK_SIZE, ConstructorIdentity, EffectIdentity, MethodSelector, StarstreamValue, StorageKind,
+    TypeIdentity,
 };
 use wasmparser::ValType;
 
@@ -119,13 +120,13 @@ fn build_templates(
         if matches!(
             classified,
             ExportKind::CoordinationScript
-                | ExportKind::Constructor(_)
+                | ExportKind::Constructor(..)
                 | ExportKind::Mint(..)
-                | ExportKind::SetStorage(_)
+                | ExportKind::SetStorage(..)
         ) {
             initial_exports.push(fref);
         }
-        if let ExportKind::SetStorage(kind) = classified {
+        if let ExportKind::SetStorage(kind, ..) = classified {
             storage_setters.insert(fref, kind);
         }
         let export_events = build_export_events(
@@ -219,12 +220,12 @@ impl ExportKind {
     const fn name(self) -> &'static str {
         match self {
             Self::Mint(..) => "mint",
-            Self::Constructor(_) => "constructor",
+            Self::Constructor(..) => "constructor",
             Self::EnterAttach(_) => "token attach",
             Self::Method(_) => "method",
             Self::CoordinationScript => "coordination script",
             Self::GetStorage(_) => "get-storage",
-            Self::SetStorage(_) => "set-storage",
+            Self::SetStorage(..) => "set-storage",
             Self::Internal => "internal",
             Self::EffectHandler(_) => "effect handler",
         }
@@ -246,7 +247,7 @@ pub fn constructor_identity(
         .find(|export| export.name == name)
         .ok_or(TemplateBuildError::UnclassifiedFunctionExport { name })?;
     let abis = CoordinatorAbis::decode(wasm, &[], contract_digest)?;
-    let ExportKind::Constructor(identity) = classify_export(export, &BTreeSet::new(), &abis)?
+    let ExportKind::Constructor(identity, ..) = classify_export(export, &BTreeSet::new(), &abis)?
     else {
         return Err(TemplateBuildError::UnclassifiedFunctionExport {
             name: export.name.clone(),
@@ -483,6 +484,15 @@ fn return_exit_events(root: Root) -> Result<Vec<EventBlock>, TemplateBuildError>
     Ok(Sequence::op(EventKind::Return).root(root)?.finish()?)
 }
 
+fn declare_type(ty: TypeIdentity) -> Result<Vec<EventBlock>, TemplateBuildError> {
+    let mut declare = Sequence::op(EventKind::DeclareType);
+    for word in ty.0 {
+        declare = declare.constant_i32(word)?;
+    }
+    let events = declare.finish()?;
+    Ok(events)
+}
+
 fn bootstrap_receiver(
     export: &FunctionExport,
     inputs: &mut EntryInputs,
@@ -621,7 +631,7 @@ fn build_export_events(
 ) -> Result<ExportEvents, TemplateBuildError> {
     let mut inputs = EntryInputs { next: 0 };
     match kind {
-        ExportKind::Constructor(constructor) => {
+        ExportKind::Constructor(constructor, ty) => {
             require_receiver(export, kind, "utxo-context handle")?;
             // Same shape as a method entry, under the constructor identity
             // that the caller's `NewUtxo` commits to.
@@ -631,6 +641,8 @@ fn build_export_events(
             }
             entry = entry.root(entry_arguments_root(export, &mut inputs, 1)?)?;
             let mut entry = entry.finish()?;
+            let declare = declare_type(ty)?;
+            entry.extend(declare);
             entry.extend(bootstrap_receiver(export, &mut inputs)?);
             // Constructor returns expose no caller-local handle.
             Ok(ExportEvents {
@@ -638,15 +650,17 @@ fn build_export_events(
                 exit: return_exit_events(Root::unit())?,
             })
         }
-        ExportKind::Mint(constructor, interface) => {
+        ExportKind::Mint(constructor, ty, interface) => {
             let mut entry = Sequence::op(EventKind::EnterMint);
             for word in constructor.0 {
                 entry = entry.constant_i32(word)?;
             }
-            let entry = entry
+            let mut entry = entry
                 .root(entry_arguments_root(export, &mut inputs, 0)?)?
                 .constant_i32(interface)?
                 .finish()?;
+            let declare = declare_type(ty)?;
+            entry.extend(declare);
             Ok(ExportEvents {
                 entry,
                 exit: return_exit_events(Root::unit())?,
@@ -725,7 +739,7 @@ fn build_export_events(
                 exit: exit.finish()?,
             })
         }
-        ExportKind::SetStorage(storage_kind) => {
+        ExportKind::SetStorage(storage_kind, ty) => {
             let fields = storage_record_types(storage_kind, export, exports)?;
             let first_field = export.params.len() - fields.len();
             let entry = Sequence::op(EventKind::SetStorage).root(entry_arguments_root(
@@ -738,8 +752,11 @@ fn build_export_events(
                 .constant_i32(match storage_kind {
                     StorageKind::Token { interface } => interface,
                     StorageKind::Utxo => 0,
-                })?
-                .finish()?;
+                })?;
+            for word in ty.0 {
+                entry = entry.constant_i32(word)?;
+            }
+            let mut entry = entry.finish()?;
             if storage_kind == StorageKind::Utxo {
                 entry.extend(bootstrap_receiver(export, &mut inputs)?);
             }
@@ -805,6 +822,34 @@ fn build_import_template(
                     .push(SlotBinding::ResultElem { limb: Limb::Hi })?
                     .finish()?,
             );
+            Ok(events)
+        }
+        ImportKind::HasType(ty) => {
+            require_signature(import, &[ValType::I32], &[ValType::I32])?;
+            let mut seq = Sequence::op(EventKind::HasType).arg_i32(0)?;
+            for word in ty.0 {
+                seq = seq.constant_i32(word)?;
+            }
+            let seq = seq.map(1, |b| b.push(SlotBinding::ResultElem { limb: Limb::Lo }))?;
+            let mut events = seq.finish()?;
+            let advice =
+                EventSequenceBuilder::advice().push(SlotBinding::ResultElem { limb: Limb::Hi })?;
+            let advice = advice.finish()?;
+            events.extend(advice);
+            Ok(events)
+        }
+        ImportKind::Downcast(ty) => {
+            require_signature(import, &[ValType::I32], &[ValType::I32])?;
+            let seq = Sequence::op(EventKind::Downcast).arg_i32(0)?;
+            let mut seq = seq.map(1, |b| b.push(SlotBinding::ResultElem { limb: Limb::Lo }))?;
+            for word in ty.0 {
+                seq = seq.constant_i32(word)?;
+            }
+            let mut events = seq.finish()?;
+            let advice =
+                EventSequenceBuilder::advice().push(SlotBinding::ResultElem { limb: Limb::Hi })?;
+            let advice = advice.finish()?;
+            events.extend(advice);
             Ok(events)
         }
         ImportKind::Upcast => {
@@ -1141,7 +1186,7 @@ mod tests {
     };
 
     use super::*;
-    use crate::coordinator_abi::hash_constructor;
+    use crate::coordinator_abi::{hash_constructor, type_identity};
     use crate::{effect_hash_from_names, method_hash_from_name};
 
     #[test]
@@ -1675,10 +1720,15 @@ mod tests {
         assert_eq!(bootstrap_writes(template), [(2, 0, false)]);
         assert_eq!(
             enter(&templates, "counter#[static]utxo.new", &[55, 0, 3]),
-            Trace::new([Step::EnterConstructor {
-                constructor: counter_constructor(),
-                arguments
-            }])
+            Trace::new([
+                Step::EnterConstructor {
+                    constructor: counter_constructor(),
+                    arguments
+                },
+                Step::DeclareType {
+                    ty: type_identity(&CONTRACT_DIGEST, "counter")
+                },
+            ])
         );
         assert_eq!(
             exit(&templates, "counter#[static]utxo.new", Some((0, 0)), &[]),
@@ -1814,6 +1864,47 @@ mod tests {
     }
 
     #[test]
+    fn type_imports_bind_the_imported_type() {
+        let templates = build(
+            r#"(module
+                (import "starstream:self/counter" "is" (func (param i32) (result i32)))
+                (import "starstream:self/counter" "downcast" (func (param i32) (result i32))))"#,
+            &[],
+        );
+        let ty = type_identity(&CONTRACT_DIGEST, "counter");
+        for present in [false, true] {
+            assert_eq!(
+                call(
+                    &templates,
+                    "starstream:self/counter",
+                    "is",
+                    &[(17, 0)],
+                    Some((u32::from(present), 0))
+                ),
+                Trace::new([Step::HasType {
+                    resource: ResourceHandle(17),
+                    ty,
+                    present: present.into()
+                }])
+            );
+        }
+        assert_eq!(
+            call(
+                &templates,
+                "starstream:self/counter",
+                "downcast",
+                &[(17, 0)],
+                Some((17, 0))
+            ),
+            Trace::new([Step::Downcast {
+                source: ResourceHandle(17),
+                ty,
+                result: ResourceHandle(17).into()
+            }])
+        );
+    }
+
+    #[test]
     fn utxo_context_calls_are_yield_and_register_events() {
         let templates = counter();
         assert_eq!(
@@ -1891,6 +1982,7 @@ mod tests {
             enter(&templates, "counter#set-storage", &[1, 20, 0, 30, 0, 3]),
             Trace::new([Step::SetStorage {
                 kind: starstream_interleaving_spec::StorageKind::Utxo,
+                ty: type_identity(&CONTRACT_DIGEST, "counter"),
                 storage,
                 // TODO: review
                 entry_handle: ResourceHandle(0),
