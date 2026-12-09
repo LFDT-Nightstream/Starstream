@@ -14,6 +14,8 @@
 //!
 //! A constructor identity binds the contract digest, the UTXO export and the
 //! constructor name and its ordered user-parameter types.
+use core::array;
+
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use sha2::{Digest, Sha256};
@@ -26,7 +28,7 @@ use crate::classify::{
     CONSTRUCTOR_PREFIX, DYNAMIC_UTXO_INTERFACE, EFFECT_HANDLER_INTERFACE_PREFIX,
     EFFECT_INTERFACE_PREFIX, METHOD_PREFIX,
 };
-use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError};
+use crate::{ConstructorIdentity, ScriptIdentity, TemplateBuildError, TypeIdentity};
 
 // TODO: there probably should be a shared crate with all these constants, but
 // currently the compiler hardcodes this
@@ -561,6 +563,24 @@ pub(crate) fn hash_constructor(
     Ok(ConstructorIdentity(std::array::from_fn(|i| {
         u32::from_le_bytes(digest[i * 4..i * 4 + 4].try_into().unwrap())
     })))
+}
+
+/// Identity of the UTXO or token type exported as `resource` by the contract
+/// with `contract_digest`, as the runtime's type tests compare it.
+pub fn type_identity(contract_digest: &[u8; 32], resource: &str) -> TypeIdentity {
+    let mut hash = Sha256::new();
+    hash.update(b"starstream:type\0");
+    hash.update(contract_digest);
+    hash.update(
+        u64::try_from(resource.len())
+            .unwrap_or(u64::MAX)
+            .to_le_bytes(),
+    );
+    hash.update(resource.as_bytes());
+    let digest = hash.finalize();
+    TypeIdentity(array::from_fn(|i| {
+        u32::from_le_bytes(digest[i * 4..i * 4 + 4].try_into().unwrap())
+    }))
 }
 
 /// Identity committed by the entry event of a coordination script.

@@ -88,6 +88,7 @@ fn fixture_with_handle(
     let mut trace = Trace::new([
         Step::SetStorage {
             kind: starstream_interleaving_spec::StorageKind::Utxo,
+            ty: CONSTRUCTOR,
             storage: input.clone(),
             entry_handle: handle,
         },
@@ -221,6 +222,7 @@ fn new_utxo_transaction(
     let mut trace = Trace::new([
         Step::SetStorage {
             kind: starstream_interleaving_spec::StorageKind::Utxo,
+            ty: CONSTRUCTOR,
             storage: UNIT,
             entry_handle: ResourceHandle(0),
         },
@@ -583,6 +585,7 @@ fn negative_cases() -> Vec<(&'static str, Trace, TransactionStatement, TraceComm
             5,
             Step::SetStorage {
                 kind: starstream_interleaving_spec::StorageKind::Utxo,
+                ty: CONSTRUCTOR,
                 storage: UNIT,
                 entry_handle: ResourceHandle(8),
             },
@@ -932,6 +935,7 @@ fn signer_and_token_statement_matches_quint() {
         2,
         Step::SetStorage {
             kind: starstream_interleaving_spec::StorageKind::Token { interface: 0 },
+            ty: CONSTRUCTOR,
             storage,
             entry_handle: ResourceHandle(8),
         },

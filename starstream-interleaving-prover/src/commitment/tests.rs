@@ -24,6 +24,7 @@ fn get_storage_binds_chain_switch_and_fresh_program_root() {
         [
             Step::SetStorage {
                 kind: starstream_interleaving_spec::StorageKind::Utxo,
+                ty: MethodHash([0xd; 8]),
                 storage: storage.clone(),
                 entry_handle: ResourceHandle(0),
             },

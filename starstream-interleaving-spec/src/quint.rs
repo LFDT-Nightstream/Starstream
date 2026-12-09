@@ -678,13 +678,19 @@ impl fmt::Display for Qnt<&Step> {
                     )
                 }
             }
-            Step::SetStorage { kind, storage, .. } => match kind {
+            Step::SetStorage {
+                kind, ty, storage, ..
+            } => match kind {
                 crate::StorageKind::Utxo => {
-                    write!(f, "set_storage({})", Qnt(storage))
+                    write!(f, "set_storage({}, {})", Qnt(ty), Qnt(storage))
                 }
-                crate::StorageKind::Token { interface } => {
-                    write!(f, "set_token_storage({}, {})", Qnt(storage), interface)
-                }
+                crate::StorageKind::Token { interface } => write!(
+                    f,
+                    "set_token_storage({}, {}, {})",
+                    Qnt(ty),
+                    Qnt(storage),
+                    interface
+                ),
             },
             Step::PreloadMethod { method } => write!(f, "preload_method({})", Qnt(method)),
             Step::GetTokenStorage { interface, storage } => {
@@ -740,6 +746,25 @@ impl fmt::Display for Qnt<&Step> {
             Step::Upcast { source, result } => {
                 write!(f, "upcast({}, {})", Qnt(source), Qnt(&result.0))
             }
+            Step::DeclareType { ty } => write!(f, "declare_type({})", Qnt(ty)),
+            Step::HasType {
+                resource,
+                ty,
+                present,
+            } => write!(
+                f,
+                "has_type({}, {}, {})",
+                Qnt(resource),
+                Qnt(ty),
+                Qnt(present)
+            ),
+            Step::Downcast { source, ty, result } => write!(
+                f,
+                "downcast({}, {}, {})",
+                Qnt(source),
+                Qnt(ty),
+                Qnt(&result.0)
+            ),
             Step::Attach { token, destination } => {
                 write!(f, "attach({}, {})", Qnt(token), Qnt(destination))
             }

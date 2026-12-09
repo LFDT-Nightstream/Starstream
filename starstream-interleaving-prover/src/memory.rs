@@ -62,6 +62,7 @@ pub enum MemoryId {
     ResourceResolver,
     TokenOwner,
     TokenInterface,
+    ResourceType,
     TokenTraceCommitments,
     UtxoTraceCommitments,
     CoordTraceCommitments,
@@ -300,6 +301,27 @@ pub fn build_memory_layout() -> MemoryCatalog<MemoryId> {
                 value_column: COL_TOKEN_INTERFACE,
                 kind: MemoryPortKind::Read,
                 activation: MemoryPortActivation::When(Opcode::GetTokenStorage.selector()),
+            },
+        ],
+    });
+    // The input setter or constructor declares a type once; casts read it.
+    memories.push(MemorySpec {
+        id: MemoryId::ResourceType,
+        kind: MemoryKind::Ram,
+        ports: vec![
+            MemoryPortSpec {
+                address_columns: vec![COL_EVENT_OWNER],
+                value_column: crate::ccs::layout::COL_RESOURCE_TYPE,
+                kind: MemoryPortKind::Write {
+                    value_before_column: Some(crate::ccs::layout::COL_UNBOUND_VALUE),
+                },
+                activation: MemoryPortActivation::When(crate::ccs::layout::COL_RESOURCE_TYPE_WRITE),
+            },
+            MemoryPortSpec {
+                address_columns: vec![COL_RESOURCE_RESOLVER_VALUE],
+                value_column: crate::ccs::layout::COL_RESOURCE_TYPE,
+                kind: MemoryPortKind::Read,
+                activation: MemoryPortActivation::When(crate::ccs::layout::COL_RESOURCE_TYPE_READ),
             },
         ],
     });
@@ -832,6 +854,7 @@ pub(crate) fn sanity_checking_policy(
             (AbiMethodByOrdinal, RamInitialization::Zero),
             (ResourceResolver, RamInitialization::Zero),
             (TokenInterface, RamInitialization::Zero),
+            (ResourceType, RamInitialization::Zero),
             (TokenOwner, RamInitialization::Zero),
             (TokenTraceCommitments, RamInitialization::Zero),
             (UtxoTraceCommitments, RamInitialization::Zero),
@@ -926,6 +949,7 @@ impl MemoryId {
             MemoryId::SignerKey => "signer_key",
             MemoryId::SignerPresent => "signer_present",
             MemoryId::TokenInterface => "token_interface",
+            MemoryId::ResourceType => "resource_type",
             MemoryId::TokenOwner => "token_owner",
             MemoryId::ResourceResolver => "resource_resolver",
             MemoryId::TokenTraceCommitments => "token_trace_commitments",

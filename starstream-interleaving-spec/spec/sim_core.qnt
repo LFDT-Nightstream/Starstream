@@ -23,7 +23,8 @@ module starstream_sim_core {
   action simulate_set_storage: bool = all {
     last_input_loaded,
     state.next_utxo_id < state.tx_inputs.length(),
-    set_storage(state.tx_inputs[state.next_utxo_id].storage),
+    nondet ty = SIM_IDENTITIES.oneOf()
+    set_storage(ty, state.tx_inputs[state.next_utxo_id].storage),
   }
 
   action simulate_preload_method: bool = all {
@@ -116,6 +117,23 @@ module starstream_sim_core {
     val target = state.resource_resolver.get(key)
     nondet method = SIM_IDENTITIES.oneOf()
     has_method(key.handle, method, { value: state.enabled_methods.get(target).contains(method) })
+  }
+
+  action simulate_declare_type: bool = {
+    nondet ty = SIM_IDENTITIES.oneOf()
+    declare_type(ty)
+  }
+
+  action simulate_has_type: bool = {
+    nondet key = state.resource_resolver.keys().filter(k => k.holder == state.curr).oneOf()
+    nondet ty = SIM_IDENTITIES.oneOf()
+    has_type(key.handle, ty, { value: has_resource_type(state.resource_resolver.get(key), ty) })
+  }
+
+  action simulate_downcast: bool = {
+    nondet key = state.resource_resolver.keys().filter(k => k.holder == state.curr).oneOf()
+    nondet ty = SIM_IDENTITIES.oneOf()
+    downcast(key.handle, ty, key.handle)
   }
 
   action simulate_call_method: bool = {
@@ -250,6 +268,9 @@ module starstream_sim_core {
       simulate_register_method,
       simulate_return,
       simulate_has_method,
+      simulate_declare_type,
+      simulate_has_type,
+      simulate_downcast,
       simulate_call_method,
       simulate_receive_call_result,
       simulate_enter_call,

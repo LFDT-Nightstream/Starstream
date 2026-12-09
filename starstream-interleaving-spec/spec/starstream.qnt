@@ -29,6 +29,8 @@ module starstream {
   type ConstructorIdentity = EventIdentity
   type ScriptIdentity = EventIdentity
   type EffectIdentity = EventIdentity
+  // Includes the contract digest and the UTXO or token export name.
+  type TypeIdentity = EventIdentity
   type CoroutineId = Coord(int) | Utxo(int) | Token(int)
   pure val ENTRY_COORDINATOR = Coord(1)
 
@@ -163,6 +165,8 @@ module starstream {
     abi_read_ordinal: int,
     token_interfaces: CoroutineId -> int,
     token_owners: CoroutineId -> CoroutineId,
+    // Declared once, by the input setter or the constructor or mint entry.
+    resource_types: CoroutineId -> TypeIdentity,
     // Each handle is local to its holder. Multiple handles can resolve to the same coroutine.
     resource_resolver: ResourceKey -> CoroutineId,
   }
@@ -181,6 +185,9 @@ module starstream {
     | PushEffectHandlerFrame
     | AssertSignedBy
     | HasMethod
+    | DeclareType
+    | HasType
+    | Downcast
     | Upcast
     | AddEffectHandler
     | PopEffectHandlerFrame
@@ -200,7 +207,7 @@ module starstream {
     state.call_stack.length() > 0,
     // Opcodes supported in the token handlers.
     match state.curr {
-      | Token(_) => Set(EnterConstructor, EnterCall, HasMethod, Upcast, AssertSignedBy, Return).contains(op)
+      | Token(_) => Set(EnterConstructor, EnterCall, HasMethod, DeclareType, HasType, Downcast, Upcast, AssertSignedBy, Return).contains(op)
       | _ => true
     },
     match op {
@@ -228,6 +235,9 @@ module starstream {
           state.curr_cid_phase == EffectHandlerExecuting
       | PushEffectHandlerFrame => guest_executing
       | HasMethod => guest_executing
+      | DeclareType => state.curr_cid_phase == ConstructorExecuting
+      | HasType => guest_executing
+      | Downcast => guest_executing
       | Upcast => guest_executing
       | AssertSignedBy => guest_executing
       | AddEffectHandler => guest_executing
@@ -302,6 +312,7 @@ module starstream {
     abi_read_ordinal: 0,
     token_interfaces: Map(),
     token_owners: Map(),
+    resource_types: Map(),
     resource_resolver: Map(),
   }
 
@@ -313,7 +324,7 @@ module starstream {
   def last_input_has_abi: bool = state.next_utxo_id == 0 or
     not(state.enabled_methods.get(Utxo(state.next_utxo_id - 1)).is_empty_set())
 
-  action set_storage(storage: StarstreamValue): bool = all {
+  action set_storage(ty: TypeIdentity, storage: StarstreamValue): bool = all {
     state.tx_phase == Loading,
     state.next_token_id == 0,
     last_input_has_abi,
@@ -331,11 +342,12 @@ module starstream {
       abi_method_count: state.abi_method_count.put(target, 0),
       abi_registrations: state.abi_registrations.put(target, List()),
       loaded_input_methods: state.loaded_input_methods.append(List()),
+      resource_types: state.resource_types.put(target, ty),
       ...state
     }
   }
 
-  action set_token_storage(storage: StarstreamValue, interface_id: int): bool = all {
+  action set_token_storage(ty: TypeIdentity, storage: StarstreamValue, interface_id: int): bool = all {
     state.tx_phase == Loading,
     valid_value(storage),
     match state.tx_entry {
@@ -347,6 +359,7 @@ module starstream {
       state' = {
         next_token_id: state.next_token_id + 1,
         token_interfaces: state.token_interfaces.put(Token(state.next_token_id), interface_id),
+        resource_types: state.resource_types.put(Token(state.next_token_id), ty),
         token_owners: match state.tx_entry {
           | None => state.token_owners
           | Some(_) => state.token_owners.put(Token(state.next_token_id), Utxo(state.input_tokens[state.next_token_id].owner))
@@ -824,6 +837,40 @@ module starstream {
         target.is_utxo(),
         state.enabled_methods.get(target).contains(method) == present.value,
       },
+      state' = state,
+    }
+  }
+
+  // Emitted by the constructor or mint entry of the resource's own contract.
+  action declare_type(ty: TypeIdentity): bool = all {
+    action_allowed(DeclareType),
+    not(state.curr.is_coord()),
+    not(state.resource_types.keys().contains(state.curr)),
+    state' = { resource_types: state.resource_types.put(state.curr, ty), ...state },
+  }
+
+  def has_resource_type(target: CoroutineId, ty: TypeIdentity): bool =
+    state.resource_types.keys().contains(target) and state.resource_types.get(target) == ty
+
+  action has_type(resource: ResourceHandle, ty: TypeIdentity, present: Output[bool]): bool = {
+    val key = {holder: state.curr, handle: resource}
+    all {
+      action_allowed(HasType),
+      state.resource_resolver.keys().contains(key),
+      not(state.resource_resolver.get(key).is_coord()),
+      has_resource_type(state.resource_resolver.get(key), ty) == present.value,
+      state' = state,
+    }
+  }
+
+  action downcast(source: ResourceHandle, ty: TypeIdentity, result: ResourceHandle): bool = {
+    val key = {holder: state.curr, handle: source}
+    all {
+      action_allowed(Downcast),
+      source == result,
+      state.resource_resolver.keys().contains(key),
+      not(state.resource_resolver.get(key).is_coord()),
+      has_resource_type(state.resource_resolver.get(key), ty),
       state' = state,
     }
   }

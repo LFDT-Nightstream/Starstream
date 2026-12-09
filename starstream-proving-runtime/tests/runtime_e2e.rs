@@ -15,6 +15,7 @@ use starstream_interleaving_spec::{
 };
 use starstream_proving_runtime::{
     constructor_identity, effect_hash_from_names, flat_value_root, method_hash_from_name,
+    type_identity,
 };
 use wasmparser::ValType;
 use wasmtime::bail;
@@ -346,6 +347,14 @@ fn constructor(execution: &TracedExecution, utxo: &str) -> MethodHash {
     constructor_identity(&execution.wasm, &digest, utxo, "new").unwrap()
 }
 
+/// The type declaration of `utxo` that follows its constructor entry.
+fn declare_type(execution: &TracedExecution, utxo: &str) -> Step {
+    let digest = <sha2::Sha256 as sha2::Digest>::digest(&execution.wasm).into();
+    Step::DeclareType {
+        ty: type_identity(&digest, utxo),
+    }
+}
+
 #[test]
 fn constructor_identity_distinguishes_signatures_with_equal_inline_roots() {
     let identity = |params: &str, args: &str| {
@@ -480,6 +489,7 @@ fn expected_minimal_method_call_traces(
             constructor,
             arguments: u64_root(55),
         },
+        declare_type(execution, "method-call-utxo"),
         register("accept"),
         ret(),
         enter("accept", 13),
@@ -506,10 +516,13 @@ fn expected_score_traces(execution: &TracedExecution, resource: ResourceHandle) 
     }
     coordinator.push(ret());
 
-    let mut utxo = vec![Step::EnterConstructor {
-        constructor,
-        arguments: UNIT,
-    }];
+    let mut utxo = vec![
+        Step::EnterConstructor {
+            constructor,
+            arguments: UNIT,
+        },
+        declare_type(execution, "score-progress"),
+    ];
     utxo.extend(
         [
             "get_chips",
@@ -797,6 +810,7 @@ async fn multiple_utxos_finalize_in_allocation_order_with_consumed_gap() -> wasm
                 constructor,
                 arguments: u64_root(initial),
             },
+            declare_type(&execution, "counter-utxo"),
             register("increment"),
             register("finish"),
             ret(),

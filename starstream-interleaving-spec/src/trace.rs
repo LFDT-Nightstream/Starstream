@@ -67,6 +67,8 @@ pub use EventIdentity as ConstructorIdentity;
 /// Contract-bound identity of a coordination script.
 pub use EventIdentity as ScriptIdentity;
 pub use EventIdentity as EffectIdentity;
+/// Contract-bound identity of a UTXO or token type.
+pub use EventIdentity as TypeIdentity;
 
 pub use EventIdentity as MethodHash;
 pub use EventIdentity as EffectHash;
@@ -164,6 +166,8 @@ pub enum Step {
     },
     SetStorage {
         kind: StorageKind,
+        /// Type of the restored resource, declared by its own setter.
+        ty: TypeIdentity,
         storage: StarstreamValue,
         /// Capture metadata linking this input to a guest handle. EnterCall binds the handle in the proof.
         /// Excluded from both the program event and transaction IO commitments.
@@ -237,6 +241,24 @@ pub enum Step {
         resource: ResourceHandle,
         method: MethodSelector,
         present: Out<bool>,
+    },
+    /// Declares the type of the UTXO or token being constructed or minted.
+    DeclareType {
+        ty: TypeIdentity,
+    },
+    /// Whether a borrowed handle is of type `ty`.
+    HasType {
+        resource: ResourceHandle,
+        ty: TypeIdentity,
+        present: Out<bool>,
+    },
+    /// A builtin handle is moved to a typed handle for the same resource of type `ty`.
+    ///
+    /// Wasmtime reuses the moved handle's slot, so `result` equals `source`.
+    Downcast {
+        source: ResourceHandle,
+        ty: TypeIdentity,
+        result: Out<ResourceHandle>,
     },
     /// A typed handle is moved to a builtin handle for the same resource.
     ///

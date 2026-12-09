@@ -236,39 +236,104 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
     );
 
     b.with_tag(
-        opcode_tag("upcast preserves the resolved coroutine", Opcode::Upcast),
+        opcode_tags(
+            "casts preserve the resolved coroutine",
+            &[Opcode::Upcast, Opcode::Downcast],
+        ),
         |b| {
-            let op = Opcode::Upcast;
-            require_equal(
-                b,
-                op,
-                layout::COL_RESOURCE_RESOLVER_ADDR_HANDLE,
-                layout::COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE,
-            );
+            for op in [Opcode::Upcast, Opcode::Downcast] {
+                require_equal(
+                    b,
+                    op,
+                    layout::COL_RESOURCE_RESOLVER_ADDR_HANDLE,
+                    layout::COL_RESOURCE_RESOLVER_SECOND_ADDR_HANDLE,
+                );
+                require_equal(b, op, COL_RESOURCE_RESOLVER_ADDR_CID, COL_CURR_BEFORE);
+                require_equal(
+                    b,
+                    op,
+                    COL_RESOURCE_RESOLVER_VALUE,
+                    layout::COL_RESOLVER_SECOND_VALUE,
+                );
+                let [lo, hi] = coroutine_kind_bits(layout::COL_RESOLVER_SECOND_VALUE);
+                b.push_gated_linear_zero(
+                    op.selector(),
+                    [(lo, F::ONE), (hi, F::ONE), (COL_ONE, -F::ONE)],
+                );
+            }
+        },
+    );
+    b.with_tag(
+        opcode_tag("a type test resolves a UTXO or token", Opcode::HasType),
+        |b| {
+            let op = Opcode::HasType;
             require_equal(b, op, COL_RESOURCE_RESOLVER_ADDR_CID, COL_CURR_BEFORE);
-            require_equal(
-                b,
-                op,
-                COL_RESOURCE_RESOLVER_VALUE,
-                layout::COL_RESOLVER_SECOND_VALUE,
-            );
-            let [lo, hi] = coroutine_kind_bits(layout::COL_RESOLVER_SECOND_VALUE);
+            let [lo, hi] = coroutine_kind_bits(COL_RESOURCE_RESOLVER_VALUE);
             b.push_gated_linear_zero(
                 op.selector(),
                 [(lo, F::ONE), (hi, F::ONE), (COL_ONE, -F::ONE)],
             );
         },
     );
+    b.with_tag(
+        opcode_tag(
+            "types are declared in the constructor or mint",
+            Opcode::DeclareType,
+        ),
+        |b| {
+            require_phase_before(
+                b,
+                Opcode::DeclareType,
+                crate::ivc_state::CurrPhase::ConstructorExecuting,
+            );
+        },
+    );
+    b.with_tag(always("resource types"), |b| {
+        b.push_linear_zero([
+            (layout::COL_RESOURCE_TYPE_WRITE, F::ONE),
+            (layout::COL_SEL_SET_STORAGE, -F::ONE),
+            (layout::COL_SEL_DECLARE_TYPE, -F::ONE),
+        ]);
+        b.push_linear_zero([
+            (layout::COL_RESOURCE_TYPE_READ, F::ONE),
+            (layout::COL_SEL_HAS_TYPE, -F::ONE),
+            (layout::COL_SEL_DOWNCAST, -F::ONE),
+        ]);
+        // Unwritten RAM cells are zero, so a declared type is stored as its index + 1.
+        let difference = [
+            (layout::COL_RESOURCE_TYPE, F::ONE),
+            (COL_METHOD_INDEX, -F::ONE),
+            (COL_ONE, -F::ONE),
+        ];
+        b.push_gated_linear_zero(layout::COL_RESOURCE_TYPE_WRITE, difference);
+        b.push_gated_linear_zero(layout::COL_SEL_DOWNCAST, difference);
+        b.push_row(
+            [(layout::COL_TYPE_PRESENT, F::ONE)],
+            [(COL_ONE, F::ONE), (layout::COL_SEL_HAS_TYPE, -F::ONE)],
+            [],
+        );
+        b.push_row(difference, [(layout::COL_TYPE_PRESENT, F::ONE)], []);
+        b.push_row(
+            difference,
+            [(layout::COL_TYPE_DIFF_INVERSE, F::ONE)],
+            [
+                (layout::COL_SEL_HAS_TYPE, F::ONE),
+                (layout::COL_TYPE_PRESENT, -F::ONE),
+            ],
+        );
+    });
     b.with_tag(always("resource resolver access flags"), |b| {
         b.push_linear_zero([
             (layout::COL_RESOLVER_SECOND_READ, F::ONE),
             (layout::COL_SEL_UPCAST, -F::ONE),
+            (layout::COL_SEL_DOWNCAST, -F::ONE),
             (layout::COL_SEL_ATTACH, -F::ONE),
         ]);
         b.push_linear_zero([
             (COL_RESOURCE_RESOLVER_READ, F::ONE),
             (COL_SEL_CALL_METHOD, -F::ONE),
             (layout::COL_SEL_HAS_METHOD, -F::ONE),
+            (layout::COL_SEL_HAS_TYPE, -F::ONE),
             (layout::COL_SEL_ATTACH, -F::ONE),
         ]);
         b.push_linear_zero([
@@ -290,6 +355,10 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
             (Opcode::EnterEffectHandler.selector(), -F::ONE),
             (Opcode::SkipEffectHandler.selector(), -F::ONE),
             (Opcode::AddEffectHandler.selector(), -F::ONE),
+            (Opcode::SetStorage.selector(), -F::ONE),
+            (layout::COL_SEL_DECLARE_TYPE, -F::ONE),
+            (layout::COL_SEL_HAS_TYPE, -F::ONE),
+            (layout::COL_SEL_DOWNCAST, -F::ONE),
         ]);
         b.push_linear_zero([
             (layout::COL_ABI_GENERATION_READ, F::ONE),
@@ -409,6 +478,9 @@ pub fn build_relation() -> Result<ApplicationRelation<ConstraintScope>, crate::E
                 (layout::COL_SEL_GET_TOKEN_STORAGE, -F::ONE),
                 (layout::COL_SEL_HAS_METHOD, -F::ONE),
                 (layout::COL_SEL_UPCAST, -F::ONE),
+                (layout::COL_SEL_DECLARE_TYPE, -F::ONE),
+                (layout::COL_SEL_HAS_TYPE, -F::ONE),
+                (layout::COL_SEL_DOWNCAST, -F::ONE),
                 (layout::COL_SEL_ASSERT_SIGNED_BY, -F::ONE),
                 (layout::COL_SEL_RETURN, -F::ONE),
             ],
@@ -1361,6 +1433,9 @@ fn effect_scope_constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
         Opcode::AssertSignedBy,
         Opcode::Upcast,
         Opcode::HasMethod,
+        Opcode::DeclareType,
+        Opcode::HasType,
+        Opcode::Downcast,
     ];
     b.with_tag(
         opcode_tags("host operations within a live guest body", &guest_ops),

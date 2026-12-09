@@ -16,6 +16,9 @@ use crate::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EventKind {
     HasMethod,
+    DeclareType,
+    HasType,
+    Downcast,
     Upcast,
     Attach,
     EnterAttach,
@@ -58,6 +61,7 @@ pub enum Word {
     TokenInterface,
     Destination,
     MethodPresent,
+    TypePresent,
     SourceHandle,
 }
 
@@ -66,6 +70,9 @@ impl EventKind {
     pub const fn from_tag(tag: u64) -> Option<Self> {
         Some(match tag {
             27 => Self::HasMethod,
+            28 => Self::DeclareType,
+            29 => Self::HasType,
+            30 => Self::Downcast,
             25 => Self::Mint,
             26 => Self::EnterMint,
             24 => Self::GetTokenStorage,
@@ -112,6 +119,9 @@ impl EventKind {
             Step::RegisterMethod { .. } => Self::RegisterMethod,
             Step::Return { .. } => Self::Return,
             Step::HasMethod { .. } => Self::HasMethod,
+            Step::DeclareType { .. } => Self::DeclareType,
+            Step::HasType { .. } => Self::HasType,
+            Step::Downcast { .. } => Self::Downcast,
             Step::Upcast { .. } => Self::Upcast,
             Step::Attach { .. } => Self::Attach,
             Step::EnterAttach { .. } => Self::EnterAttach,
@@ -145,6 +155,9 @@ impl EventKind {
             Self::Return => 5,
             Self::CallMethod => 6,
             Self::HasMethod => 27,
+            Self::DeclareType => 28,
+            Self::HasType => 29,
+            Self::Downcast => 30,
             Self::Upcast => 23,
             Self::Attach => 21,
             Self::EnterAttach => 22,
@@ -185,6 +198,7 @@ impl EventKind {
             Self::SetStorage => {
                 root(&mut words, &mut last_root_block, true);
                 words.extend([IsToken, TokenInterface]);
+                words.extend((0..METHOD_WORDS).map(Method));
             }
             Self::GetTokenStorage => {
                 root(&mut words, &mut last_root_block, false);
@@ -199,8 +213,17 @@ impl EventKind {
             Self::ReceiveNewResourceHandle => words.push(Resource),
             Self::YieldBegin | Self::PopEffectHandlerFrame => {}
             Self::PushEffectHandlerFrame => words.push(FrameId),
-            Self::RegisterMethod | Self::AddEffectHandler => {
+            Self::RegisterMethod | Self::AddEffectHandler | Self::DeclareType => {
                 words.extend((0..METHOD_WORDS).map(Method))
+            }
+            Self::HasType => {
+                words.push(Resource);
+                words.extend((0..METHOD_WORDS).map(Method));
+                words.push(TypePresent);
+            }
+            Self::Downcast => {
+                words.extend([SourceHandle, Resource]);
+                words.extend((0..METHOD_WORDS).map(Method));
             }
             Self::HasMethod => {
                 words.push(Resource);
@@ -341,7 +364,7 @@ impl EventKind {
                             }
                         })?
                     }
-                    Word::MethodPresent => {
+                    Word::MethodPresent | Word::TypePresent => {
                         present = match value {
                             0 => false,
                             1 => true,
@@ -349,7 +372,11 @@ impl EventKind {
                                 return Err(EventCodecError::NamedArgumentOutOfRange {
                                     block: block_index,
                                     word: word_index,
-                                    name: "method present",
+                                    name: if *word == Word::TypePresent {
+                                        "type present"
+                                    } else {
+                                        "method present"
+                                    },
                                     value,
                                 });
                             }
@@ -408,6 +435,7 @@ impl EventKind {
                 } else {
                     crate::StorageKind::Utxo
                 },
+                ty: method,
                 storage: argument,
                 entry_handle: entry_handle.ok_or(EventCodecError::MissingEntryHandle)?,
             },
@@ -450,6 +478,17 @@ impl EventKind {
                 resource: ResourceHandle(resource),
                 method,
                 present: Out(present),
+            },
+            EventKind::DeclareType => Step::DeclareType { ty: method },
+            EventKind::HasType => Step::HasType {
+                resource: ResourceHandle(resource),
+                ty: method,
+                present: Out(present),
+            },
+            EventKind::Downcast => Step::Downcast {
+                source: ResourceHandle(source),
+                ty: method,
+                result: Out(ResourceHandle(resource)),
             },
             EventKind::Upcast => Step::Upcast {
                 source: ResourceHandle(source),
@@ -520,12 +559,15 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
             resource, method, ..
         } => (resource.0, Some(method), None, None),
         Step::Upcast { result, .. } => (result.0.0, None, None, None),
+        Step::DeclareType { ty } => (0, Some(ty), None, None),
+        Step::HasType { resource, ty, .. } => (resource.0, Some(ty), None, None),
+        Step::Downcast { ty, result, .. } => (result.0.0, Some(ty), None, None),
         Step::Attach { token, .. } => (token.0, None, None, None),
         Step::EnterAttach { destination, .. } => (destination.0, None, None, None),
         Step::CallCoordinator {
             script, arguments, ..
         } => (0, Some(script), Some(arguments), None),
-        Step::SetStorage { storage, .. } => (0, None, Some(storage), None),
+        Step::SetStorage { ty, storage, .. } => (0, Some(ty), Some(storage), None),
         Step::GetTokenStorage { storage, .. } | Step::GetStorage { storage } => {
             (0, None, None, Some(&storage.0))
         }
@@ -600,7 +642,9 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                     _ => 0,
                 },
                 Word::SourceHandle => match step {
-                    Step::Upcast { source, .. } => u64::from(source.0),
+                    Step::Upcast { source, .. } | Step::Downcast { source, .. } => {
+                        u64::from(source.0)
+                    }
                     _ => unreachable!(),
                 },
                 Word::Destination => match step {
@@ -611,6 +655,13 @@ pub fn encode(step: &Step) -> Vec<[u64; BLOCK_SIZE]> {
                 Word::MethodPresent => u64::from(matches!(
                     step,
                     Step::HasMethod {
+                        present: Out(true),
+                        ..
+                    }
+                )),
+                Word::TypePresent => u64::from(matches!(
+                    step,
+                    Step::HasType {
                         present: Out(true),
                         ..
                     }
@@ -681,11 +732,13 @@ mod test {
         vec![
             Step::SetStorage {
                 kind: crate::StorageKind::Utxo,
+                ty: METHOD,
                 storage: ROOT,
                 entry_handle: ResourceHandle(7),
             },
             Step::SetStorage {
                 kind: crate::StorageKind::Token { interface: 3 },
+                ty: METHOD,
                 storage: OTHER,
                 entry_handle: ResourceHandle(8),
             },
@@ -719,6 +772,22 @@ mod test {
             },
             Step::Upcast {
                 source: ResourceHandle(7),
+                result: Out(ResourceHandle(8)),
+            },
+            Step::DeclareType { ty: METHOD },
+            Step::HasType {
+                resource: ResourceHandle(7),
+                ty: METHOD,
+                present: Out(true),
+            },
+            Step::HasType {
+                resource: ResourceHandle(7),
+                ty: METHOD,
+                present: Out(false),
+            },
+            Step::Downcast {
+                source: ResourceHandle(8),
+                ty: METHOD,
                 result: Out(ResourceHandle(8)),
             },
             Step::Attach {
@@ -800,11 +869,13 @@ mod test {
     fn storage_handle_is_host_metadata_not_committed_data() {
         let first = Step::SetStorage {
             kind: crate::StorageKind::Utxo,
+            ty: METHOD,
             storage: ROOT,
             entry_handle: ResourceHandle(7),
         };
         let second = Step::SetStorage {
             kind: crate::StorageKind::Utxo,
+            ty: METHOD,
             storage: ROOT,
             entry_handle: ResourceHandle(9),
         };

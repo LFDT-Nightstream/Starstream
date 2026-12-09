@@ -4,6 +4,9 @@ module replay_trace {
 
   pure val ENTRY = "entry"
   pure val CTOR = "constructor"
+  pure val INPUT_TYPE = "input type"
+  pure val TOKEN_TYPE = "token type"
+  pure val UTXO_TYPE = "utxo type"
   pure val TX_ENTRY = { script: ENTRY, arguments: UNIT_VALUE, resource_ids: entry_resource_ids(List()) }
   pure val UTXO_ENTRY = {resource_ids: entry_resource_ids(List(Utxo(0))), ...TX_ENTRY}
   pure val PAYMENT_ENTRY = {resource_ids: entry_resource_ids(List(Utxo(0), Token(0))), ...TX_ENTRY}
@@ -26,9 +29,9 @@ module replay_trace {
 
   run test_entry_binds_loaded_resources = init_transaction
     .then({ state' = { tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state } })
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
-    .then(set_token_storage(UNIT_VALUE, 0))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 0))
     .then(enter_payment)
     .then(all {
       assert(state.resource_resolver.get({holder: ENTRY_COORDINATOR, handle: 7}) == Utxo(0)),
@@ -37,7 +40,7 @@ module replay_trace {
     })
 
   run detached_payment = fresh
-    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 3))
     .then(begin_execution_resources(ENTRY, UNIT_VALUE, entry_resource_ids(List(Token(0)))))
     .then(enter_call_resources(ENTRY, UNIT_VALUE, no_resources.replaceAt(0,{kind:2, handle:8})))
     .then(new_utxo(CTOR, UNIT_VALUE))
@@ -64,7 +67,7 @@ module replay_trace {
 
   pure val TOKEN_ARGUMENT = no_resources.replaceAt(0, {kind: 2, handle: 8})
   run entered_with_token = fresh
-    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 3))
     .then(begin_execution_resources(ENTRY, UNIT_VALUE, entry_resource_ids(List(Token(0)))))
     .then(enter_call_resources(ENTRY, UNIT_VALUE, TOKEN_ARGUMENT))
 
@@ -88,14 +91,14 @@ module replay_trace {
 
   run test_attach_requires_detach_for_a_ledger_input = init_transaction
     .then({ state' = {tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}), ...state} })
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
-    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 3))
     .then(enter_payment)
     .then(attach(8, 7).fail())
 
   run test_storage_roundtrip = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -109,9 +112,9 @@ module replay_trace {
     .then({ state' = {
       tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}),
       output_tokens: List({token: 0, owner: 0, storage: UNIT_VALUE}), ...state } })
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
-    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 3))
     .then(enter_payment)
     .then(return({ value: UNIT_VALUE }))
     .then(get_storage({ value: UNIT_VALUE }))
@@ -122,9 +125,9 @@ module replay_trace {
       tx_entry: Some(PAYMENT_ENTRY), input_tokens: List({owner: 0, storage: UNIT_VALUE}),
       output_tokens: List({token: 0, owner: 0, storage: UNIT_VALUE},
                           {token: 1, owner: 0, storage: UNIT_VALUE}), ...state } })
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
-    .then(set_token_storage(UNIT_VALUE, 3))
+    .then(set_token_storage(TOKEN_TYPE, UNIT_VALUE, 3))
     .then(enter_payment)
     .then(mint(CTOR, UNIT_VALUE))
     .then(enter_mint(CTOR, UNIT_VALUE, 5))
@@ -171,7 +174,7 @@ module replay_trace {
   action init_empty_transaction = { state' = new_transaction(TX_ENTRY, List(), List()) }
 
   run test_has_method_tracks_input_abi_across_yield = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(has_method(0, method, { value: true }))
@@ -186,6 +189,28 @@ module replay_trace {
     .then(has_method(0, other_method, { value: true }))
     .then(has_method(0, method, { value: true }).fail())
 
+  run constructing_utxo = init
+    .then(new_utxo(CTOR, UNIT_VALUE))
+    .then(enter_constructor(CTOR, UNIT_VALUE))
+    .then(declare_type(UTXO_TYPE))
+
+  run test_type_cannot_be_redeclared = constructing_utxo
+    .then(declare_type(UTXO_TYPE).fail())
+
+  run declared_utxo = constructing_utxo
+    .then(return({ value: UNIT_VALUE }))
+    .then(receive_new_resource_handle({ value: 7 }))
+
+  run test_has_type_reports_the_declared_type = declared_utxo
+    .then(has_type(7, UTXO_TYPE, { value: true }))
+    .then(has_type(7, INPUT_TYPE, { value: false }))
+    .then(has_type(7, INPUT_TYPE, { value: true }).fail())
+
+  run test_downcast_requires_the_declared_type = declared_utxo
+    .then(upcast(7, 7))
+    .then(downcast(7, UTXO_TYPE, 7))
+    .then(downcast(7, INPUT_TYPE, 7).fail())
+
   run test_constructor_cannot_rebind_even_consumed_resource = init
     .then(new_utxo(CTOR, UNIT_VALUE))
     .then(enter_constructor(CTOR, UNIT_VALUE))
@@ -197,7 +222,7 @@ module replay_trace {
     .then(receive_new_resource_handle({ value: 0 }).fail())
 
   run test_constructor_cannot_rebind_input = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(new_utxo(CTOR, UNIT_VALUE))
@@ -209,9 +234,9 @@ module replay_trace {
     val input = { storage: UNIT_VALUE, methods: List(method) }
     val initial = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, List(input, input), List())
     { state' = initial }
-      .then(set_storage(UNIT_VALUE))
+      .then(set_storage(INPUT_TYPE, UNIT_VALUE))
       .then(preload_method(method))
-      .then(set_storage(UNIT_VALUE))
+      .then(set_storage(INPUT_TYPE, UNIT_VALUE))
       .then(preload_method(method))
       .then(begin_execution_resources(ENTRY, UNIT_VALUE, entry_resource_ids(List(Utxo(0), Utxo(1)))))
       .then(enter_call_resources(ENTRY, UNIT_VALUE, no_resources.replaceAt(0,{kind:1,handle:0}).replaceAt(1,{kind:1,handle:0})))
@@ -274,7 +299,7 @@ module replay_trace {
     .then(return({ value: UNIT_VALUE }).fail())
 
   run test_coordinator_finalization_after_utxos = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -282,7 +307,7 @@ module replay_trace {
     .fail()
 
   run test_coordinator_finalization_after_abis = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -292,7 +317,7 @@ module replay_trace {
 
   run test_abi_count_tracks_duplicates_and_reset = init_transaction
     .then(check_abi_count)
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(check_abi_count)
     .then(preload_method(method))
     .then(preload_method(method))
@@ -311,7 +336,7 @@ module replay_trace {
   }
 
   run test_missing_output_abi_read_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -320,7 +345,7 @@ module replay_trace {
     .fail()
 
   run test_extra_output_abi_read_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -330,7 +355,7 @@ module replay_trace {
     .fail()
 
   run test_output_abi_order_fails = init_abi_sequences(List(method, other_method), List(other_method, method))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(other_method))
     .then(enter_utxo(0))
@@ -346,13 +371,13 @@ module replay_trace {
   }
 
   run test_preload_count_bound = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(255.reps(i => preload_method(method)))
     .then(all { assert(state.abi_method_count.get(Utxo(0)) == 255), state' = state })
     .then(preload_method(method).fail())
 
   run test_registration_count_bound_and_reset = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(255.reps(i => preload_method(method)))
     .then(enter_utxo(0))
     .then(call_method(0, method, UNIT_VALUE))
@@ -364,7 +389,7 @@ module replay_trace {
     .then(register_method(method).fail())
 
   run test_missing_preload_rejected_at_finalization = init_abi_sequences(List(method, other_method), List(method))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))
@@ -375,7 +400,7 @@ module replay_trace {
     .fail()
 
   run test_preload_order_rejected_at_finalization = init_abi_sequences(List(method, other_method), List(other_method, method))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(other_method))
     .then(preload_method(method))
     .then(enter_utxo(0))
@@ -388,7 +413,7 @@ module replay_trace {
     .fail()
 
   run test_extra_preload_rejected_at_finalization = init_abi_sequences(List(method), List(method, other_method))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(other_method))
     .then(enter_utxo(0))
@@ -401,7 +426,7 @@ module replay_trace {
     .fail()
 
   run test_preload_duplicates_preserved = init_abi_sequence(List(method, method))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(preload_method(method))
     .then(enter_utxo(0))
@@ -418,7 +443,7 @@ module replay_trace {
       List({ storage: UNIT_VALUE, methods: List(method) }),
       List({ utxo: 0, storage: UNIT_VALUE, methods: List(other_method) }))
   }
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(call_method(0, method, UNIT_VALUE))
@@ -448,9 +473,9 @@ module replay_trace {
     val first_handle = 7
     val second_handle = 8
     { state' = new_transaction({resource_ids: entry_resource_ids(List(Utxo(0), Utxo(1))), ...TX_ENTRY}, inputs, outputs) }
-      .then(set_storage(first_storage))
+      .then(set_storage(INPUT_TYPE, first_storage))
       .then(preload_method(method))
-      .then(set_storage(second_storage))
+      .then(set_storage(INPUT_TYPE, second_storage))
       .then(preload_method(other_method))
       // Both handles belong to the same coordinator, but resolve to different UTXOs.
       .then(begin_execution_resources(ENTRY, UNIT_VALUE, entry_resource_ids(List(Utxo(0), Utxo(1)))))
@@ -474,18 +499,18 @@ module replay_trace {
   }
 
   run test_storage_during_execution_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(call_method(0, method, UNIT_VALUE))
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .fail()
 
   run test_execution_before_inputs_loaded_fails = init_transaction
     .then(begin_execution(ENTRY, UNIT_VALUE).fail())
 
   run test_export_during_execution_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(call_method(0, method, UNIT_VALUE))
@@ -493,7 +518,7 @@ module replay_trace {
     .fail()
 
   run test_preload_after_execution_starts_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(call_method(0, method, UNIT_VALUE))
@@ -501,11 +526,11 @@ module replay_trace {
     .fail()
 
   run test_execution_before_input_abi_loaded_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(begin_execution(ENTRY, UNIT_VALUE).fail())
 
   run test_missing_storage_export_fails = init_transaction
-    .then(set_storage(UNIT_VALUE))
+    .then(set_storage(INPUT_TYPE, UNIT_VALUE))
     .then(preload_method(method))
     .then(enter_utxo(0))
     .then(return({ value: UNIT_VALUE }))

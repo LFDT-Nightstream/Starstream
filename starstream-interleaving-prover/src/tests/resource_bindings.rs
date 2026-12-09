@@ -14,6 +14,7 @@ fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
         if input {
             loading.push(Step::SetStorage {
                 kind: starstream_interleaving_spec::StorageKind::Utxo,
+                ty: CONSTRUCTOR,
                 storage: StarstreamValue::UNIT_VALUE,
                 entry_handle: handle,
             });
@@ -94,6 +95,7 @@ fn storage_loads_bind_each_kind_in_its_own_index_space() {
 
     let load = |kind, handle| Step::SetStorage {
         kind,
+        ty: CONSTRUCTOR,
         storage: StarstreamValue([1, 2, 3, 4]),
         entry_handle: ResourceHandle(handle),
     };
@@ -150,6 +152,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
     let unit = StarstreamValue::UNIT_VALUE;
     let load = |kind, handle| Step::SetStorage {
         kind,
+        ty: CONSTRUCTOR,
         entry_handle: ResourceHandle(handle),
         storage: unit.clone(),
     };
@@ -332,12 +335,14 @@ fn token_finalization_reads_the_owner_written_by_attach() {
         [
             Step::SetStorage {
                 kind: StorageKind::Utxo,
+                ty: CONSTRUCTOR,
                 entry_handle: ResourceHandle(7),
                 storage: unit.clone(),
             },
             Step::PreloadMethod { method },
             Step::SetStorage {
                 kind: StorageKind::Token { interface: 3 },
+                ty: CONSTRUCTOR,
                 entry_handle: ResourceHandle(8),
                 storage: unit.clone(),
             },
@@ -500,6 +505,7 @@ fn coordinator_passes_four_handles_in_wit_order() {
     let args = |handles| ResourceArguments { kinds, handles };
     let load = |kind, handle| Step::SetStorage {
         kind,
+        ty: CONSTRUCTOR,
         storage: StarstreamValue::UNIT_VALUE,
         entry_handle: ResourceHandle(handle),
     };
@@ -574,4 +580,103 @@ fn coordinator_passes_four_handles_in_wit_order() {
         *resources = invalid;
         assert!(crate::verify_sat(&wrong, &Default::default()).is_err());
     }
+}
+
+#[test]
+fn type_steps_check_the_declared_type() {
+    use starstream_interleaving_spec::{Out, StorageKind};
+    const OTHER: MethodHash = MethodHash([0xd; 8]);
+    let unit = StarstreamValue::UNIT_VALUE;
+    let has_type = |resource, ty, present| Step::HasType {
+        resource: ResourceHandle(resource),
+        ty,
+        present: Out(present),
+    };
+    let downcast = |source, ty, result| Step::Downcast {
+        source: ResourceHandle(source),
+        ty,
+        result: Out(ResourceHandle(result)),
+    };
+    let trace = crate::tests::loaded(
+        [
+            Step::SetStorage {
+                kind: StorageKind::Utxo,
+                ty: CONSTRUCTOR,
+                storage: unit.clone(),
+                entry_handle: ResourceHandle(7),
+            },
+            Step::PreloadMethod {
+                method: MethodHash([1; 8]),
+            },
+            Step::SetStorage {
+                kind: StorageKind::Token { interface: 3 },
+                ty: OTHER,
+                storage: unit.clone(),
+                entry_handle: ResourceHandle(8),
+            },
+        ],
+        [
+            has_type(7, CONSTRUCTOR, true),
+            has_type(7, OTHER, false),
+            has_type(8, OTHER, true),
+            Step::NewUtxo {
+                constructor: CONSTRUCTOR,
+                arguments: unit.clone(),
+            },
+            Step::EnterConstructor {
+                constructor: CONSTRUCTOR,
+                arguments: unit.clone(),
+            },
+            Step::DeclareType { ty: OTHER },
+            Step::Return {
+                result: Out(unit.clone()),
+            },
+            Step::ReceiveNewResourceHandle {
+                resource: Out(ResourceHandle(9)),
+            },
+            has_type(9, OTHER, true),
+            downcast(9, OTHER, 9),
+            downcast(7, CONSTRUCTOR, 7),
+            Step::Return {
+                result: Out(unit.clone()),
+            },
+        ],
+    );
+    crate::verify_sat(&trace, &Default::default()).unwrap();
+    let index = |step: &Step| trace.0.iter().position(|s| s == step).unwrap();
+    let declare = index(&Step::DeclareType { ty: OTHER });
+    for (position, replacement) in [
+        (
+            index(&has_type(7, CONSTRUCTOR, true)),
+            has_type(7, CONSTRUCTOR, false),
+        ),
+        (index(&has_type(7, OTHER, false)), has_type(7, OTHER, true)),
+        (
+            index(&has_type(8, OTHER, true)),
+            has_type(8, CONSTRUCTOR, true),
+        ),
+        (index(&downcast(9, OTHER, 9)), downcast(9, CONSTRUCTOR, 9)),
+        (
+            index(&downcast(7, CONSTRUCTOR, 7)),
+            downcast(7, CONSTRUCTOR, 9),
+        ),
+        (
+            index(&downcast(7, CONSTRUCTOR, 7)),
+            downcast(99, CONSTRUCTOR, 99),
+        ),
+        (declare, Step::DeclareType { ty: CONSTRUCTOR }),
+    ] {
+        let mut changed = trace.clone();
+        changed.0[position] = replacement;
+        assert!(crate::verify_sat(&changed, &Default::default()).is_err());
+    }
+    let mut twice = trace.clone();
+    twice.0.insert(declare, Step::DeclareType { ty: OTHER });
+    assert!(crate::verify_sat(&twice, &Default::default()).is_err());
+    let first = index(&has_type(7, CONSTRUCTOR, true));
+    let mut outside_constructor = trace;
+    outside_constructor
+        .0
+        .insert(first, Step::DeclareType { ty: OTHER });
+    assert!(crate::verify_sat(&outside_constructor, &Default::default()).is_err());
 }

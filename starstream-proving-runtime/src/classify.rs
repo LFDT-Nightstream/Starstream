@@ -2,12 +2,12 @@ use std::collections::BTreeSet;
 
 use sha2::{Digest as _, Sha256};
 use starstream_interleaving_spec::{
-    ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, StorageKind,
+    ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, StorageKind, TypeIdentity,
 };
 use wasmparser::{CompositeInnerType, Parser, Payload, TypeRef, ValType};
 
 use crate::coordinator_abi::{
-    CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
+    CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor, type_identity,
 };
 
 const UTXO_CONTEXT_INTERFACE: &str = "starstream:std/utxo-context";
@@ -52,8 +52,8 @@ pub(crate) enum ExportKind {
     /// `<utxo>#[static]utxo.<name>`: the exported constructor takes the
     /// callee-local `utxo-context` handle before the user arguments. Entered
     /// under the constructor identity its caller commits to.
-    Constructor(ConstructorIdentity),
-    Mint(ConstructorIdentity, u32),
+    Constructor(ConstructorIdentity, TypeIdentity),
+    Mint(ConstructorIdentity, TypeIdentity, u32),
     /// `<utxo>#[method]utxo.<name>`: the exported method takes the
     /// callee-local resource receiver before the user arguments.
     Method(MethodSelector),
@@ -63,7 +63,7 @@ pub(crate) enum ExportKind {
     /// `<resource>#get-storage`: publishes the storage record when it returns.
     GetStorage(StorageKind),
     /// `<resource>#set-storage`: loads the storage record when it is entered.
-    SetStorage(StorageKind),
+    SetStorage(StorageKind, TypeIdentity),
     /// A compiler-generated export with no interleaving semantics.
     Internal,
     /// `starstream:effect-handler/<abi>#<effect>`: the dispatcher takes the
@@ -74,6 +74,8 @@ pub(crate) enum ExportKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ImportKind {
     HasMethod,
+    HasType(TypeIdentity),
+    Downcast(TypeIdentity),
     Upcast,
     Attach,
     AssertSignedBy,
@@ -194,14 +196,16 @@ pub(crate) fn classify_export(
             }
             return Ok(ExportKind::EffectHandler(effect_hash_from_names(abi, item)));
         }
+        let ty = type_identity(&abis.contract_digest, instance);
         if let Some(constructor) = item.strip_prefix(CONSTRUCTOR_PREFIX) {
-            return Ok(ExportKind::Constructor(hash_constructor(
+            let identity = hash_constructor(
                 &abis.contract_digest,
                 instance,
                 constructor,
                 export.params.get(1..).unwrap_or_default(),
                 abis.constructor_signature(&abis.constructor_exports, instance, item)?,
-            )?));
+            )?;
+            return Ok(ExportKind::Constructor(identity, ty));
         }
         if let Some(method) = item.strip_prefix(METHOD_PREFIX) {
             return Ok(ExportKind::Method(method_hash_from_segment(method)?));
@@ -222,16 +226,14 @@ pub(crate) fn classify_export(
                         name: export.name.clone(),
                     });
                 };
-                return Ok(ExportKind::Mint(
-                    hash_constructor(
-                        &abis.contract_digest,
-                        instance,
-                        name,
-                        &export.params,
-                        Some(*signature),
-                    )?,
-                    interface,
-                ));
+                let identity = hash_constructor(
+                    &abis.contract_digest,
+                    instance,
+                    name,
+                    &export.params,
+                    Some(*signature),
+                )?;
+                return Ok(ExportKind::Mint(identity, ty, interface));
             }
             if item == "[method]token.attach" {
                 return Ok(ExportKind::EnterAttach(interface));
@@ -245,7 +247,7 @@ pub(crate) fn classify_export(
         };
         return Ok(match item {
             GET_STORAGE_EXPORT => ExportKind::GetStorage(storage_kind),
-            SET_STORAGE_EXPORT => ExportKind::SetStorage(storage_kind),
+            SET_STORAGE_EXPORT => ExportKind::SetStorage(storage_kind, ty),
             _ => ExportKind::Internal,
         });
     }
@@ -309,6 +311,15 @@ fn classify_import(
         .strip_prefix(TYPED_UTXO_INTERFACE_PREFIX)
         .or_else(|| import.module.strip_prefix("starstream:token/"));
     if let Some(resource) = own.or(typed) {
+        if import.field == "is" || import.field == "downcast" {
+            let contract = resource_contract(import, abis, own.is_some(), resource)?;
+            let ty = type_identity(contract, resource);
+            return Ok(if import.field == "is" {
+                ImportKind::HasType(ty)
+            } else {
+                ImportKind::Downcast(ty)
+            });
+        }
         let mint = import.field.strip_prefix("[static]token.");
         if mint.is_some()
             && !abis
@@ -321,19 +332,9 @@ fn classify_import(
             });
         }
         if let Some(constructor) = mint.or_else(|| import.field.strip_prefix(CONSTRUCTOR_PREFIX)) {
-            // The identity names the contract that exports the resource: this one,
-            // or the one a typed import's `external-id` points to.
-            let contract_digest = if own.is_some() {
-                &abis.contract_digest
-            } else {
-                abis.resource_contracts.get(&import.module).ok_or_else(|| {
-                    TemplateBuildError::CoordinatorAbi {
-                        message: format!("typed resource import {resource} has no external-id"),
-                    }
-                })?
-            };
+            let contract = resource_contract(import, abis, own.is_some(), resource)?;
             let identity = hash_constructor(
-                contract_digest,
+                contract,
                 resource,
                 constructor,
                 &import.params,
@@ -386,6 +387,24 @@ fn classify_import(
         )));
     }
     Ok(ImportKind::Advice)
+}
+
+/// The digest of the contract that exports `resource`: this one, or the one
+/// a typed import's `external-id` points to.
+fn resource_contract<'a>(
+    import: &FunctionImport,
+    abis: &'a CoordinatorAbis,
+    own: bool,
+    resource: &str,
+) -> Result<&'a [u8; 32], TemplateBuildError> {
+    if own {
+        return Ok(&abis.contract_digest);
+    }
+    abis.resource_contracts
+        .get(&import.module)
+        .ok_or_else(|| TemplateBuildError::CoordinatorAbi {
+            message: format!("typed resource import {resource} has no external-id"),
+        })
 }
 
 /// SHA-256 identity shared by an effect import and its generated handler export.

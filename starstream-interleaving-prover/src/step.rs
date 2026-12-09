@@ -28,7 +28,11 @@ pub(crate) fn method_table(trace: &Trace) -> Vec<MethodHash> {
             | Step::EnterCall { method, .. }
             | Step::RaiseEffect { effect: method, .. }
             | Step::AddEffectHandler { effect: method }
-            | Step::EnterEffectHandler { effect: method, .. } => Some(*method),
+            | Step::EnterEffectHandler { effect: method, .. }
+            | Step::SetStorage { ty: method, .. }
+            | Step::DeclareType { ty: method }
+            | Step::HasType { ty: method, .. }
+            | Step::Downcast { ty: method, .. } => Some(*method),
             _ => None,
         })
         .collect::<Vec<_>>();
@@ -90,6 +94,7 @@ pub(crate) fn normalize_with_inputs(
     // Coord(0) is the transaction context; scripts are allocated from Coord(1).
     let mut next_coordinator_id = 1u32;
     let mut resource_resolver = HashMap::new();
+    let mut resource_types = HashMap::<CoroutineId, u32>::default();
     let mut abi_generations: HashMap<CoroutineId, u32> = HashMap::new();
     let mut abi_method_counts: HashMap<CoroutineId, u32> = HashMap::new();
     let mut membership_versions = HashMap::new();
@@ -174,6 +179,8 @@ pub(crate) fn normalize_with_inputs(
         let mut call_frame_saved_phase = CurrPhase::Executing;
         let mut membership_version = 0;
         let mut method_present = false;
+        let mut resource_type = 0;
+        let mut type_present = false;
         let mut effect_frame_id = 0;
         let mut effect_registered = false;
         let mut saved_effect_head = 0;
@@ -254,8 +261,14 @@ pub(crate) fn normalize_with_inputs(
                 tx.abi_read_ordinal = tx.abi_read_ordinal.wrapping_add(1);
                 tx.abi_read_remaining = tx.abi_read_remaining.wrapping_sub(1);
             }
-            Step::SetStorage { kind, storage, .. } => {
+            Step::SetStorage {
+                kind, ty, storage, ..
+            } => {
                 expected_arguments = Some(storage.words32().map(|x| F::new(u64::from(x))).to_vec());
+                event_identity = Some(identity_limbs(*ty));
+                method_index = method_indices[ty];
+                resource_type = method_index.saturating_add(1);
+                resource_types.insert(boundary_coroutine_id, resource_type);
                 match kind {
                     starstream_interleaving_spec::StorageKind::Token { interface } => {
                         token_interface = *interface;
@@ -445,6 +458,40 @@ pub(crate) fn normalize_with_inputs(
                     .copied()
                     .unwrap_or(0);
                 method_present = present.0;
+            }
+            Step::DeclareType { ty } => {
+                event_identity = Some(identity_limbs(*ty));
+                method_index = method_indices[ty];
+                resource_type = method_index.saturating_add(1);
+                resource_types.insert(curr_before, resource_type);
+            }
+            Step::HasType {
+                resource,
+                ty,
+                present,
+            } => {
+                resolver_address = (curr_before, *resource);
+                resolver_read = true;
+                resolver_value = resource_resolver
+                    .get(&resolver_address)
+                    .copied()
+                    .unwrap_or(CoroutineId::Coord(0));
+                event_identity = Some(identity_limbs(*ty));
+                method_index = method_indices[ty];
+                resource_type = resource_types.get(&resolver_value).copied().unwrap_or(0);
+                type_present = present.0;
+            }
+            Step::Downcast { source, ty, result } => {
+                second_handle = *source;
+                second_target = resource_resolver
+                    .get(&(curr_before, *source))
+                    .copied()
+                    .unwrap_or(CoroutineId::Coord(0));
+                resolver_address = (curr_before, result.0);
+                resolver_value = second_target;
+                event_identity = Some(identity_limbs(*ty));
+                method_index = method_indices[ty];
+                resource_type = resource_types.get(&resolver_value).copied().unwrap_or(0);
             }
             Step::Upcast { source, result } => {
                 second_handle = *source;
@@ -807,6 +854,8 @@ pub(crate) fn normalize_with_inputs(
             call_frame_saved_phase,
             membership_version,
             method_present,
+            resource_type,
+            type_present,
             effect_frame_id,
             effect_registered,
             saved_effect_head: if opcode.pushes_to_call_stack() {
@@ -947,6 +996,9 @@ pub(crate) struct Wit {
     pub(crate) call_frame_saved_phase: CurrPhase,
     pub(crate) membership_version: u64,
     pub(crate) method_present: bool,
+    /// Interned type index + 1 written or read by a type step, zero otherwise.
+    pub(crate) resource_type: u32,
+    pub(crate) type_present: bool,
     pub(crate) effect_frame_id: u32,
     pub(crate) effect_registered: bool,
     pub(crate) saved_effect_head: u32,
@@ -1030,6 +1082,8 @@ impl Wit {
             call_frame_saved_phase: CurrPhase::Executing,
             membership_version: 0,
             method_present: false,
+            resource_type: 0,
+            type_present: false,
             effect_frame_id: 0,
             effect_registered: false,
             saved_effect_head: 0,

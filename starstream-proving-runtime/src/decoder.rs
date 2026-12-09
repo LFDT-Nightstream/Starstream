@@ -98,6 +98,7 @@ mod tests {
     fn storage_load_requires_host_handle() {
         let step = Step::SetStorage {
             kind: starstream_interleaving_spec::StorageKind::Utxo,
+            ty: MethodHash([1, 2, 3, 4, 5, 6, 7, 8]),
             storage: StarstreamValue::UNIT_VALUE,
             entry_handle: ResourceHandle(17),
         };
