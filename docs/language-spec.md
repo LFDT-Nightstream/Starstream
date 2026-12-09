@@ -483,9 +483,10 @@ displayed in IDE hover tooltips above the type information.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0066), and a contract with one fails to load.
-  - The holder `u` of `t.attach(u)` and `t.detach(u)` must be a `Utxo`: a
-    typed `Foo` is not upcast implicitly there, so bind it first with
-    `let u: Utxo = h;`. The holder is borrowed, also inside the
+  - The holder `u` of `t.attach(u)` and `t.detach(u)` is a `Utxo` or a
+    typed `Foo`. A `Foo` held in a variable or field is upcast for the
+    call and downcast back into it afterwards, so it keeps its type; any
+    other `Foo` is upcast. The holder is borrowed, also inside the
     `impl Token` methods. There it can only be used as a method receiver,
     an `is` operand or the holder of another `attach` or `detach`: any
     other use is a type error (E0067).
@@ -509,8 +510,8 @@ and `token` handles are moved, never duplicated.
   a `Foo` passed where a `Utxo` is expected. Burning a token with a
   `burn fn` moves it too.
 - The receiver of a method call (`u.foo()`, or `t` in `t.attach(u)`), the
-  holder `u` (always a `Utxo`) of `t.attach(u)` and `t.detach(u)`, and the
-  operand of an `is` test are borrowed and remain usable.
+  holder `u` of `t.attach(u)` and `t.detach(u)`, and the operand of an `is`
+  test are borrowed and remain usable.
 - Functions, including scripts, `main fn`s, `mint fn`s, methods and
   effects, may also take handles nested in a struct, tuple or enum
   parameter or result. The proof system does not support a handle nested

@@ -65,3 +65,18 @@ script fn downcast_token(holder: Utxo) {
 test "Downcasting a token to its type moves it into `Ok`" {
     downcast_token(Holder::new());
 }
+
+script fn typed_holder() -> Holder {
+    let holder = Holder::new();
+    let t = MyToken::my_mint();
+    t.attach(holder);
+    t.detach(holder);
+    t.attach(holder);
+    let other = MyToken::my_mint();
+    other.attach(Holder::new());
+    holder
+}
+
+test "Attach to and detach from a typed holder" {
+    typed_holder();
+}

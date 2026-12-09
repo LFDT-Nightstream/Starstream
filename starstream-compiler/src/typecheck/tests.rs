@@ -2097,34 +2097,6 @@ fn event_handle_param_error() {
 }
 
 #[test]
-fn token_attach_typed_holder_error() {
-    assert_typecheck_snapshot!(
-        r#"
-        token MyToken {
-            mint fn mint() {}
-
-            impl Token {
-                fn attach(to: Utxo) {}
-                fn detach(source: Utxo) {}
-            }
-        }
-
-        utxo Holder {
-            main fn new() {
-                yield();
-            }
-        }
-
-        script fn attach_typed() {
-            let t = MyToken::mint();
-            let h = Holder::new();
-            t.attach(h);
-        }
-        "#
-    );
-}
-
-#[test]
 fn token_mint_takes_own_token_error() {
     assert_typecheck_snapshot!(
         r#"
@@ -3071,8 +3043,7 @@ fn module_exports_all_local_definition_kinds() {
                     let u = Counter::new();
                     u.tick();
                     let t = Coin::create();
-                    let holder: Utxo = u;
-                    t.attach(holder);
+                    t.attach(u);
                     emit Ping(disclose(1));
                     let _ = defs::answer();
                     match c1 {

@@ -38,7 +38,7 @@ utxo PayToPublicKey {
 // PayToPublicKey does not enforce that its callers must be defined in this
 // contract, but this serves as a demonstration and standard entry point.
 script fn send_single_token(pub recipient: PublicKey, t: Token) {
-    let send_to: Utxo = PayToPublicKey::start(recipient);
+    let send_to = PayToPublicKey::start(recipient);
     t.attach(send_to);
 }
 

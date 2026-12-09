@@ -84,6 +84,8 @@ If needed, the import may also include `is`, `downcast` and `upcast`
 functions, which the runtime will provide. `is` borrows a handle and
 tells whether it is of this type. `downcast` and `upcast` take ownership of the
 handle; `downcast` traps if the handle is of another type.
+The compiler upcasts a typed `utxo` held in a variable or field before lending
+it to a token's `attach` or `detach`, and downcasts it back afterwards.
 
 For example:
 
