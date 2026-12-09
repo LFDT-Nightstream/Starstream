@@ -16,7 +16,7 @@ shared package revisions to the circuit's versions and adapt Lean API calls in
 Veil, Lentil and lean-auto. The script fails when the three Lake manifests lock
 a shared package to different revisions, so regenerate `port/quint.patch` after
 a Nightstream bump changes them. The ordinary circuit check regenerates the
-export, then the script compiles the Quint wrapper to `signer.json` and
+export, then the script compiles the Quint wrapper to `lean_bridge.json` and
 rechecks the theorem against it.
 
 The checkout and its packages are kept in `quint-lean` inside the shared git
@@ -27,7 +27,7 @@ Set `STARSTREAM_QUINT_LEAN` to keep them elsewhere.
 
 After running the check once, open [TraceRefinement.lean](TraceRefinement.lean).
 This directory is a Lake project using the circuit's Lean toolchain. The
-editor reads the generated Quint module from `signer.json`, so it can show
+editor reads the generated Quint module from `lean_bridge.json`, so it can show
 the theorem and proof goals without Quint on PATH. Rerun the check after editing the Quint sources or Rust circuit.
 If the file was open during setup, run **Lean 4: Restart File**.
 
@@ -46,8 +46,16 @@ The public contracts are `Represents`, `traceRefinement`, and
   segment. Memory replay supplies its two memory boundaries. The prefix and
   suffix can contain arbitrary opcodes. The starting abstract state must
   represent the segment's entry boundary.
-- `MatchingStep` checks the recorded event and the Veil transition of the
-  [imported Quint actions](signer.qnt). Each row supplies its own operands to the imported action. The axiom check on `segmentRefinement` covers all seven opcode proofs and the whole-run theorem.
+- `eventSystem` uses the imported Quint `Event` type for its labels. The
+  [Quint bridge](lean_bridge.qnt) defines `take(event)`, which dispatches to the
+  opcode action and records its input in `last_event`. The closed `step` chooses
+  from `traceEvents`, the set of events decoded from the active selectors and
+  operands of the whole segment. `MatchingStep` checks the label's opcode
+  and operands against the circuit row. `branchRecordsEvent` proves that every
+  branch of `take` leaves in `last_event` an event from that set with the
+  branch's own constructor, so labelling a step by `last_event` loses nothing.
+  The axiom check on `segmentRefinement` covers all seven opcode proofs and
+  the whole-run theorem.
 
 ### Boundary representation
 
@@ -63,20 +71,37 @@ that reading the output vector at that position yields the corresponding
 after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 
 The representation relates the transaction phase, current coroutine and phase,
-call-stack length, effect arena length, visible head and local depth. A populated
-parent cell must name an allocated node and agree with its Quint parent. The
-null parent cell at address zero must be absent. A token invocation has zero
-local depth. Outside a pending search, the head must have enough ancestors to
-account for every locally owned scope. During search, skipping a candidate
-moves the head while preserving the raiser's depth.
+call-stack length, effect arena length, visible head, local depth and method
+dictionary length. A token invocation has zero local depth. Outside a pending
+search, the head must have enough ancestors to account for every locally owned
+scope. During search, skipping a candidate moves the head while preserving the
+raiser's depth.
+
+Parent cells encode the Quint parents of allocated scopes. For every valid
+method slot, a registration bit of one means the corresponding node registers
+that effect. This also covers future node IDs: their registrations start clear,
+so push can allocate an empty scope without clearing any registration cells.
+Nebula's RAM is zero-initialized and every in-range cell is readable, so
+reading a cell does not show that its scope exists. `ArenaLinks` carries that
+instead, as an invariant of the Quint arena: the visible head and every stored
+parent name an allocated node. Pop gets a nonempty head from its positive
+local depth, and skip and entry get it from the circuit's head-inverse row.
 
 The caller supplies the entry representation and signer preload. For effect
-dispatch this includes an injective interpretation of method slots consistent
-with method ROM, scope owner and frame ID cells, and registration bits. If the
-segment starts during a pending search, its top effect frame must already agree
-with the abstract effect identity and arguments. A raise inside the segment
-establishes that condition from its own writes. Deriving these entry conditions
-from a verifier-authenticated transaction remains separate work.
+dispatch this includes an interpretation of the method slots below the carried
+dictionary length that is injective and consistent with method ROM, scope owner
+and frame ID cells, and registration bits for those slots. The circuit bounds
+every looked-up slot by the dictionary length, so padding entries in the ROM
+are never interpreted. If the segment starts during a pending search, its top
+effect frame must already agree with the abstract effect identity and
+arguments. A raise inside the segment establishes that condition from its own
+writes.
+
+`representsZeroInitialized` proves the relation for a concrete boundary with
+one allocated scope, all-zero RAM and a zero-padded two-entry method ROM, so
+the entry conditions are satisfiable on total memory. Deriving them from a
+verifier-authenticated transaction, through Nightstream's `Binding.Initial`,
+remains separate work.
 
 ### What each opcode proves
 
@@ -85,9 +110,9 @@ from a verifier-authenticated transaction remains separate work.
 | `AssertSignedBy` | The signer's two ROM limbs identify the requested member of the starting signer set. |
 | `PushEffectHandlerFrame` | Arena length and depth increment over the integers. The new head stores the old head, current owner, and observed frame ID. |
 | `AddEffectHandler` | Positive local depth identifies an allocated scope. Writing the registration bit inserts the corresponding dictionary identity in its effect set, including repeated insertion. |
-| `PopEffectHandlerFrame` | The head moves to its stored parent, local depth decrements, and the arena retains the node. |
+| `PopEffectHandlerFrame` | Positive local depth identifies an allocated head. The head moves to its stored parent, local depth decrements, and the arena retains the node. |
 | `RaiseEffect` | The new top frame stores the method slot and eight argument limbs. The Quint state saves the raiser's context and enters the pending phase. |
-| `SkipEffectHandler` | The top frame identifies the pending effect. A zero registration bit establishes absence at the candidate. Search advances to its parent. |
+| `SkipEffectHandler` | The top frame identifies the pending effect. The head-inverse row gives a candidate, and a zero registration bit establishes absence there. Search advances to its parent. |
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
 
 [ExecutionRows.lean](ExecutionRows.lean) derives selector, phase, register and
@@ -95,6 +120,7 @@ range facts from the exported R1CS rows. [EffectFrame.lean](EffectFrame.lean)
 and [EffectMemory.lean](EffectMemory.lean) relate the active stack and scope
 ports to replay. [DispatchContext.lean](DispatchContext.lean) carries the
 dictionary, scope tables, and pending frame across boundaries.
+[EffectPath.lean](EffectPath.lean) holds the arena invariants.
 [EffectOperands.lean](EffectOperands.lean) decodes Rust's hexadecimal effect
 identities and four centered Goldilocks argument words.
 [EffectActions.lean](EffectActions.lean) proves the corresponding Veil transitions.

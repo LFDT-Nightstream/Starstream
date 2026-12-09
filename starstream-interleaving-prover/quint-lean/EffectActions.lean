@@ -1,20 +1,19 @@
 import Quint
 
-quint_module "signer.json" (main := signer_probe) (declared := false)
-end signer_probe
+quint_module "lean_bridge.json" (main := lean_bridge) (declared := false)
+end lean_bridge
 
-open signer_probe
+open lean_bridge
 
 namespace TraceRefinement
 
-abbrev BaseTheory := Theory 0 "" []
-abbrev SpecState := State (FieldAbstractType 0 "" [])
-abbrev Allowed (th : BaseTheory) (s : SpecState) (op : Opcode) :=
-  action_allowed (χ := FieldAbstractType 0 "" []) op th s = true
+abbrev SpecState := State (FieldAbstractType ∅)
+abbrev Allowed (s : SpecState) (op : Opcode) :=
+  action_allowed (χ := FieldAbstractType ∅) op (Theory.mk (events := ∅)) s = true
 
-/-- Each row instantiates the imported transition system at its observed operands. -/
-abbrev EffectTransition (id : Int) (effect : String) (args : List Int) :=
-  (relationalTransitionSystem id effect args).tr ⟨⟩
+abbrev EventSet := Quint.Set lean_bridge.Event
+
+abbrev BridgeStep (events : EventSet) := (relationalTransitionSystem events).tr ⟨⟩
 
 def afterPush (s : SpecState) (id : Int) : SpecState :=
   { last_event := .PushEffectHandlerFrameEvent id, state := { s.state with
@@ -23,11 +22,13 @@ def afterPush (s : SpecState) (id : Int) : SpecState :=
       effect_head := some (Quint.List.length s.state.effect_arena)
       effect_local_depth := s.state.effect_local_depth + 1 } }
 
-theorem pushStep {effect args} (s : SpecState) (id : Int) (allowed : Allowed ⟨⟩ s .PushEffectHandlerFrame)
-    (range : «starstream::is_u32» id = true) :
-    EffectTransition id effect args s .push_effect_handler_frame (afterPush s id) := by
-  simp only [EffectTransition, relationalTransitionSystem, Next, NextAct,
-    push_effect_handler_frame.ext.derived_eq, push_effect_handler_frame.ext.tr]
+theorem pushStep {events : EventSet} (s : SpecState) (id : Int) (allowed : Allowed s .PushEffectHandlerFrame)
+    (range : «starstream::is_u32» id = true)
+    (available : (.PushEffectHandlerFrameEvent id : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_push_effect_handler_frame (afterPush s id) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_push_effect_handler_frame.ext.derived_eq, take_push_effect_handler_frame.ext.tr]
+  refine ⟨.PushEffectHandlerFrameEvent id, available, rfl, ?_⟩
   exact ⟨allowed, range, rfl⟩
 
 def afterAdd (s : SpecState) (i : Int) (effect : String) : SpecState :=
@@ -41,11 +42,13 @@ local macro "reduceFields" : tactic =>
     setIn, id, CanonicalField.set, IteratedArrow.curry, IteratedArrow.uncurry,
     FieldUpdatePat.match, IteratedProd.patCmp, Option.elim, ↓reduceIte])
 
-theorem addStep {id args} (s : SpecState) (i : Int) (effect : String) (allowed : Allowed ⟨⟩ s .AddEffectHandler)
-    (positive : 0 < s.state.effect_local_depth) (head : s.state.effect_head = some i) :
-    EffectTransition id effect args s .add_effect_handler_4 (afterAdd s i effect) := by
-  simp only [EffectTransition, relationalTransitionSystem, Next, NextAct,
-    add_effect_handler_4.ext.derived_eq, add_effect_handler_4.ext.tr]
+theorem addStep {events : EventSet} (s : SpecState) (i : Int) (effect : String) (allowed : Allowed s .AddEffectHandler)
+    (positive : 0 < s.state.effect_local_depth) (head : s.state.effect_head = some i)
+    (available : (.AddEffectHandlerEvent effect : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_add_effect_handler_5 (afterAdd s i effect) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_add_effect_handler_5.ext.derived_eq, take_add_effect_handler_5.ext.tr]
+  refine ⟨.AddEffectHandlerEvent effect, available, rfl, ?_⟩
   refine ⟨allowed, positive, ?_, ?_⟩ <;> reduceFields <;> simp [afterAdd, head]
 
 def afterRaise (s : SpecState) (effect : String) (args : List Int) : SpecState :=
@@ -57,23 +60,27 @@ def afterRaise (s : SpecState) (effect : String) (args : List Int) : SpecState :
         saved_effect_depth := s.state.effect_local_depth }]
       curr_cid_phase := .EffectHandlerPending } }
 
-theorem raiseStep {id} (s : SpecState) (effect : String) (args : List Int) (allowed : Allowed ⟨⟩ s .RaiseEffect)
-    (valid : «starstream::valid_value» args = true) :
-    EffectTransition id effect args s .raise_effect (afterRaise s effect args) := by
-  simp only [EffectTransition, relationalTransitionSystem, Next, NextAct, raise_effect.ext.derived_eq, raise_effect.ext.tr]
+theorem raiseStep {events : EventSet} (s : SpecState) (effect : String) (args : List Int) (allowed : Allowed s .RaiseEffect)
+    (valid : «starstream::valid_value» args = true)
+    (available : (.RaiseEffectEvent { effect := effect, arguments := args } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_raise_effect (afterRaise s effect args) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_raise_effect.ext.derived_eq, take_raise_effect.ext.tr]
+  refine ⟨.RaiseEffectEvent { effect := effect, arguments := args }, available, rfl, ?_⟩
   exact ⟨allowed, valid, rfl⟩
 
 def afterSkip (s : SpecState) (i : Int) : SpecState :=
   { last_event := .SkipEffectHandlerEvent, state := { s.state with
       effect_head := (Quint.List.nth s.state.effect_arena i).parent } }
 
-theorem skipStep {id observed args} (s : SpecState) (i : Int) (effect : String) (allowed : Allowed ⟨⟩ s .SkipEffectHandler)
+theorem skipStep {events : EventSet} (s : SpecState) (i : Int) (effect : String) (allowed : Allowed s .SkipEffectHandler)
     (kind : («utils::last» s.state.call_stack).kind = .EffectCall)
     (identity : («utils::last» s.state.call_stack).expected_identity = some effect)
-    (head : s.state.effect_head = some i) (absent : effect ∉ (Quint.List.nth s.state.effect_arena i).effects) :
-    EffectTransition id observed args s .skip_effect_handler_7 (afterSkip s i) := by
-  simp only [EffectTransition, relationalTransitionSystem, Next, NextAct,
-    skip_effect_handler_7.ext.derived_eq, skip_effect_handler_7.ext.tr]
+    (head : s.state.effect_head = some i) (absent : effect ∉ (Quint.List.nth s.state.effect_arena i).effects)
+    (available : (.SkipEffectHandlerEvent : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_skip_effect_handler_8 (afterSkip s i) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_skip_effect_handler_8.ext.derived_eq, take_skip_effect_handler_8.ext.tr]
+  refine ⟨.SkipEffectHandlerEvent, available, rfl, ?_⟩
   refine ⟨allowed, kind, ?_, ?_, ?_, ?_⟩ <;> reduceFields <;> simp only [identity, head]
   · exact absent
   · rfl
@@ -84,16 +91,18 @@ def afterEnter (s : SpecState) (i id : Int) (effect : String) (args : List Int) 
     state := { s.state with
       curr := scope.owner, effect_head := scope.parent, effect_local_depth := 0, curr_cid_phase := .EffectHandlerExecuting } }
 
-theorem enterStep (s : SpecState) (i id : Int) (effect : String) (args : List Int)
-    (allowed : Allowed ⟨⟩ s .EnterEffectHandler) (valid : «starstream::valid_value» args = true)
+theorem enterStep {events : EventSet} (s : SpecState) (i id : Int) (effect : String) (args : List Int)
+    (allowed : Allowed s .EnterEffectHandler) (valid : «starstream::valid_value» args = true)
     (kind : («utils::last» s.state.call_stack).kind = .EffectCall)
     (identity : («utils::last» s.state.call_stack).expected_identity = some effect)
     (arguments : («utils::last» s.state.call_stack).expected_arguments = args)
     (head : s.state.effect_head = some i) (member : effect ∈ (Quint.List.nth s.state.effect_arena i).effects)
-    (frame : (Quint.List.nth s.state.effect_arena i).frame_id = id) :
-    EffectTransition id effect args s .enter_effect_handler_10 (afterEnter s i id effect args) := by
-  simp only [EffectTransition, relationalTransitionSystem, Next, NextAct,
-    enter_effect_handler_10.ext.derived_eq, enter_effect_handler_10.ext.tr]
+    (frame : (Quint.List.nth s.state.effect_arena i).frame_id = id)
+    (available : (.EnterEffectHandlerEvent { frame_id := id, effect := effect, arguments := args } : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_enter_effect_handler_11 (afterEnter s i id effect args) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_enter_effect_handler_11.ext.derived_eq, take_enter_effect_handler_11.ext.tr]
+  refine ⟨.EnterEffectHandlerEvent { frame_id := id, effect := effect, arguments := args }, available, rfl, ?_⟩
   refine ⟨allowed, valid, kind, identity, arguments, ?_, ?_, ?_, ?_⟩ <;> reduceFields <;> simp only [head]
   · exact member
   · exact frame

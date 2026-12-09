@@ -73,7 +73,7 @@ if mismatched:
     raise SystemExit(f"Lake manifests disagree: {json.dumps(mismatched, indent=2)}")
 PINS
 # Keep the editor independent of the shell's Quint version.
-"$quint" compile --target json --flatten=false --main signer_probe --init init --step step signer.qnt > .lake/signer.json
-mv .lake/signer.json signer.json
+"$quint" compile --target json --flatten=false --main lean_bridge --init init --step step lean_bridge.qnt > .lake/lean_bridge.json
+mv .lake/lean_bridge.json lean_bridge.json
 # Build the project imports and re-elaborate even when only the Quint spec changed.
 lake lean TraceRefinement.lean

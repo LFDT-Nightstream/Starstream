@@ -586,6 +586,12 @@ theorem searchStable {op w} (which : op = .skipEffectHandler ∨ op = .enterEffe
   apply preserved
   rcases which with rfl | rfl <;> exact exported sel sat 2 rows2
 
+/-- A search step inspects an allocated candidate: the encoded head is nonzero. -/
+theorem searchHeadPositive {op w} (which : op = .skipEffectHandler ∨ op = .enterEffectHandler)
+    (sel : Selected op w) (sat : circuit.Sat w) : 0 < word w (column "COL_EFFECT_HEAD_BEFORE") := by
+  apply nonzero (inv := column "COL_EFFECT_HEAD_INVERSE")
+  rcases which with rfl | rfl <;> exact exported sel sat 5 rows5
+
 theorem skipDepth {w} (sel : Selected .skipEffectHandler w) (sat : circuit.Sat w) :
     word w (column "COL_EFFECT_DEPTH_AFTER") = word w (column "COL_EFFECT_DEPTH_BEFORE") := by
   apply preserved; exact exported sel sat 5 rows5

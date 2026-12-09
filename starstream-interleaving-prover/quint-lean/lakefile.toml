@@ -43,7 +43,7 @@ needs = ["quintSpec"]
 
 [[input_file]]
 name = "quintSpec"
-path = "signer.json"
+path = "lean_bridge.json"
 
 [[lean_lib]]
 name = "EffectPath"

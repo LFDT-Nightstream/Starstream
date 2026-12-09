@@ -9,3 +9,29 @@ def column (name : String) (i := 0) := (circuit.column? name i).get!
 def word (w : circuit.Assignment) (c : Nat) : Int := (circuit.env w c).val
 
 end CircuitRow
+
+/-- Memory ids looked up by their exported names, so proofs name the memory they talk about. -/
+private def idOf (name : String) (present : (circuit.memories.lookup name).isSome := by decide) : Nat :=
+  ((circuit.memories.lookup name).get present).memoryId
+
+namespace ScopeMemory
+
+def parent := idOf "effect_scope_parent"
+def owner := idOf "effect_scope_owner"
+def frameId := idOf "effect_scope_frame_id"
+def registered := idOf "effect_registered"
+
+end ScopeMemory
+
+namespace CallStackMemory
+
+def effectArgument := idOf "call_stack_effect_argument"
+def effectIndex := idOf "call_stack_effect_index"
+
+end CallStackMemory
+
+namespace MethodMemory
+
+def table := idOf "method_table"
+
+end MethodMemory

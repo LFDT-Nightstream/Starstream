@@ -15,23 +15,66 @@ def lookup := column "COL_METHOD_LOOKUP"
 private def address (i : Nat) := column "COL_METHOD_TABLE_ADDR" i
 private def value (i : Nat) := column "COL_METHOD_HASH_VALUE" i
 
-/-- A decoded dictionary entry. An injective dictionary excludes aliases for
-the same effect, as required by Rust's method-table validation. -/
-structure Dictionary (name : Int → String) (m : MemoryState) : Prop where
-  unique : Function.Injective name
-  decodes : ∀ (key : Int) (limbs : Nat → Nat),
-    (∀ i : Fin 8, m 16 [8*key+i] = some (limbs i : Int)) → name key = EffectOperands.identity limbs
+/-- The verifier-supplied dictionary length carried by every row. -/
+def length (w : circuit.Assignment) := word w (column "COL_METHOD_DICTIONARY_LEN_BEFORE")
+private def after := column "COL_METHODS_AFTER_INDEX"
 
-private theorem noWrites (w : circuit.Assignment) : ∀ e ∈ circuit.events w, ReplayFrame.Keeps 16 e :=
-  ReplayFrame.rowKeeps 16 w [] (by simp) (by decide)
+/-- The decoded entries below the dictionary length. Distinct slots name distinct
+effects, as required by Rust's method-table validation. Slots at or beyond the
+length are unconstrained: the ROM image pads them and no lookup reaches them. -/
+structure Dictionary (name : Int → String) (m : MemoryState) (len : Int) : Prop where
+  unique : ∀ a b : Int, 0 ≤ a → a < len → 0 ≤ b → b < len → name a = name b → a = b
+  decodes : ∀ (key : Int) (limbs : Nat → Nat), 0 ≤ key → key < len →
+    (∀ i : Fin 8, m MethodMemory.table [8*key+i] = some (limbs i : Int)) → name key = EffectOperands.identity limbs
 
-theorem keep {m f w name} (replay : Replay m (circuit.events w) f) (d : Dictionary name m) :
-    Dictionary name f :=
+theorem lengthPreserved {w} (satisfied : circuit.Sat w) :
+    word w (column "COL_METHOD_DICTIONARY_LEN_AFTER") = length w := by
+  let row : Row := ⟨lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_DICTIONARY_LEN_AFTER",-1)],
+    varLC one, lc []⟩
+  have mem : row ∈ rows1.map TaggedRow.row := by decide
+  have h := satisfied.2 _ (fromChunk _ rfl 1 rfl mem)
+  have oneEq : circuit.env w one = 1 := satisfied.1
+  simp [row, Row.Holds, lc, varLC, LinearCombination.eval, oneEq] at h
+  have eq : circuit.env w (column "COL_METHOD_DICTIONARY_LEN_AFTER") =
+      circuit.env w (column "COL_METHOD_DICTIONARY_LEN_BEFORE") :=
+    (sub_eq_zero.mp (by simpa [sub_eq_add_neg] using h)).symm
+  exact congrArg (fun x : F => (x.val : Int)) eq
+
+/-- An active lookup selects a slot below the dictionary length. -/
+theorem slotBound {w} (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) :
+    0 ≤ slot w ∧ slot w < length w := by
+  let row : Row := ⟨varLC lookup, lc [(column "COL_METHOD_DICTIONARY_LEN_BEFORE",1),(column "COL_METHOD_INDEX",-1),
+    (one,-1),(after,-1)], lc []⟩
+  have mem : row ∈ rows1.map TaggedRow.row := by decide
+  have h := satisfied.2 _ (fromChunk _ rfl 1 rfl mem)
+  have oneEq : circuit.env w one = 1 := satisfied.1
+  simp [row, Row.Holds, lc, varLC, LinearCombination.eval, oneEq, on] at h
+  have eq : circuit.env w (column "COL_METHOD_DICTIONARY_LEN_BEFORE") =
+      circuit.env w after + 1 + circuit.env w (column "COL_METHOD_INDEX") := by
+    simpa [neg_add] using eq_neg_of_add_eq_zero_left h
+  have index : (circuit.env w (column "COL_METHOD_INDEX")).val < 2^29 := SignerAddress.index_bound w satisfied
+  have rest : (circuit.env w after).val < 2^29 := by
+    let ts := termsFor rows68 "COL_METHODS_AFTER_INDEX" after
+    apply bounded w satisfied after 29 ts (fromChunk _ rfl 68 (chunk := rows68) rfl (by decide))
+    · have bits : ∀ t ∈ ts, bitRow t.1 ∈ rows68.map TaggedRow.row := by decide
+      exact fun t ht => fromChunk _ rfl 68 rfl (bits t ht)
+    · decide
+  have vals := congrArg Fin.val eq
+  simp only [Fin.val_add, show (1 : F).val = 1 by rfl] at vals
+  unfold slot length word
+  unfold fieldModulus at vals
+  omega
+
+private theorem noWrites (w : circuit.Assignment) : ∀ e ∈ circuit.events w, ReplayFrame.Keeps MethodMemory.table e :=
+  ReplayFrame.rowKeeps MethodMemory.table w [] (by simp) (by decide)
+
+theorem keep {m f w name len} (replay : Replay m (circuit.events w) f) (d : Dictionary name m len) :
+    Dictionary name f len :=
   ⟨d.unique, by rw [(ReplayFrame.unwritten replay (noWrites w)).1]; exact d.decodes⟩
 
-theorem nameOfRow {m f w name} (replay : Replay m (circuit.events w) f) (d : Dictionary name m)
+theorem nameOfRow {m f w name} (replay : Replay m (circuit.events w) f) (d : Dictionary name m (length w))
     (satisfied : circuit.Sat w) (on : circuit.env w lookup = 1) : name (slot w) = EffectOperands.effect w := by
-  apply d.decodes _ (fun i => (circuit.env w (value i)).val)
+  apply d.decodes _ (fun i => (circuit.env w (value i)).val) (slotBound satisfied on).1 (slotBound satisfied on).2
   intro i
   let row (j : Fin 8) : Row := ⟨varLC lookup, lc [(column "COL_METHOD_INDEX",8),(one, Fin.ofNat fieldModulus j.val)], varLC (address j)⟩
   have mem : ∀ j : Fin 8, row j ∈ rows1.map TaggedRow.row ∨ row j ∈ rows2.map TaggedRow.row := by decide
@@ -51,9 +94,9 @@ theorem nameOfRow {m f w name} (replay : Replay m (circuit.events w) f) (d : Dic
     unfold fieldModulus
     omega
   have gate : EffectPorts.gate w lookup := congrArg (fun x : F => (x.val : Int)) on
-  have port : ∀ j : Fin 8, EffectPorts.hasRead 16 [address j] (value j) lookup = true := by decide
+  have port : ∀ j : Fin 8, EffectPorts.hasRead MethodMemory.table [address j] (value j) lookup = true := by decide
   have read := (ReplayFrame.unwritten replay (noWrites w)).2 _ _ (EffectPorts.readEvent (port i) gate)
-  change m 16 [word w (address i)] = _ at read
+  change m MethodMemory.table [word w (address i)] = _ at read
   rwa [addr] at read
 
 end EffectDictionary

@@ -1,6 +1,6 @@
 import EffectActions
 
-open signer_probe
+open lean_bridge
 
 namespace TraceRefinement
 
@@ -59,5 +59,65 @@ theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
     exact ⟨{node with effects := «utils::insert» node.effects effect},
       by simp [afterAdd, Quint.List.replaceAt, lt, old], rfl⟩
   · exact ⟨node, by simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup, rfl⟩
+
+/-- The visible head and every stored parent link name an allocated node. This is an
+invariant of the abstract arena alone: memory cannot supply it, because a readable cell
+need not belong to an allocated scope.
+
+TODO: this says nothing about the circuit, so it does not belong in `Represents`. Prove it
+(with `LocalScopes` and the token depth clause) as an invariant of the Quint transitions from
+`new_transaction`, and take that proof instead of a caller-supplied hypothesis. -/
+structure ArenaLinks (arena : List EffectScope) (head : Option Int) : Prop where
+  visible : ∀ i, head = some i → 0 ≤ i ∧ i < (arena.length : Int)
+  stored : ∀ node ∈ arena, ∀ i, node.parent = some i → 0 ≤ i ∧ i < (arena.length : Int)
+
+/-- Moving to the parent of an allocated node keeps the head inside the arena. -/
+theorem ArenaLinks.parent {arena head} (links : ArenaLinks arena head) {i : Nat} {node : EffectScope}
+    (lookup : arena[i]? = some node) : ArenaLinks arena node.parent :=
+  ⟨links.stored node (List.mem_of_getElem? lookup), links.stored⟩
+
+theorem ArenaLinks.allocate {s : SpecState} (id : Int)
+    (links : ArenaLinks s.state.effect_arena s.state.effect_head) :
+    ArenaLinks (afterPush s id).state.effect_arena (afterPush s id).state.effect_head := by
+  constructor
+  · intro i hi
+    have eq : (s.state.effect_arena.length : Int) = i := by
+      simpa [afterPush, Quint.List.length] using hi
+    simp [afterPush]
+    omega
+  · intro node member i parent
+    simp only [afterPush, List.mem_append, List.mem_singleton] at member
+    have inside : 0 ≤ i ∧ i < (s.state.effect_arena.length : Int) := by
+      rcases member with old | rfl
+      · exact links.stored node old i parent
+      · exact links.visible i parent
+    simp [afterPush]
+    omega
+
+theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : String)
+    (links : ArenaLinks s.state.effect_arena s.state.effect_head) :
+    ArenaLinks (afterAdd s i effect).state.effect_arena s.state.effect_head := by
+  have size : (afterAdd s i effect).state.effect_arena.length = s.state.effect_arena.length := by
+    simp [afterAdd, Quint.List.replaceAt]
+  constructor
+  · intro j hj
+    rw [size]
+    exact links.visible j hj
+  · intro node member j parent
+    rw [size]
+    obtain ⟨k, lookup⟩ := List.getElem?_of_mem member
+    by_cases same : k = i
+    · subst k
+      have lt : i < s.state.effect_arena.length := size ▸ (List.getElem?_eq_some_iff.mp lookup).choose
+      have old : Quint.List.nth s.state.effect_arena (i : Int) = s.state.effect_arena[i] := by
+        simp [Quint.List.nth, List.getD_eq_getElem?_getD, lt, show ¬(i : Int) < 0 by omega]
+      have eq : node = { s.state.effect_arena[i] with
+          effects := «utils::insert» s.state.effect_arena[i].effects effect } := by
+        simpa [afterAdd, Quint.List.replaceAt, lt, old] using lookup.symm
+      subst node
+      exact links.stored _ (List.getElem_mem lt) j parent
+    · have unchanged : s.state.effect_arena[k]? = some node := by
+        simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup
+      exact links.stored node (List.mem_of_getElem? unchanged) j parent
 
 end TraceRefinement

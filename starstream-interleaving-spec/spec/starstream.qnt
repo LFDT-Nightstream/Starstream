@@ -306,8 +306,8 @@ module starstream {
   }
 
   // Execution-only tests use new_tx; transaction replay includes the boundaries.
-  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo]): State = {
-    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, ...new_tx
+  pure def new_transaction(entry: EntryCall, inputs: List[InputUtxo], outputs: List[OutputUtxo], signers: Set[int]): State = {
+    tx_entry: Some(entry), tx_inputs: inputs, tx_outputs: outputs, tx_signers: signers, ...new_tx
   }
 
   def last_input_has_abi: bool = state.next_utxo_id == 0 or

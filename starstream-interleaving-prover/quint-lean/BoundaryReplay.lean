@@ -41,9 +41,6 @@ theorem slice {input output initial final} (prior : List circuit.Assignment) (w 
     exact run.2.2.1 z (List.mem_append_left _ (List.mem_append_right _ hz))
   · exact run.2.2.2.1.left_of_append.right_of_append
 
-/-- Catalog identity checked against the exported "effect_scope_parent" entry below. -/
-def effectScopeParentId : Nat := 9
-
 private def pushSelector := column "COL_SEL_PUSH_EFFECT_HANDLER_FRAME"
 private def parentRead := column "COL_EFFECT_SCOPE_READ"
 private def headBefore := column "COL_EFFECT_HEAD_BEFORE"
@@ -51,7 +48,7 @@ private def headAfter := column "COL_EFFECT_HEAD_AFTER"
 
 -- Only a handler-frame push writes the parent memory.
 private theorem rowKeepsParent {op w} (sel : ExecutionRows.Selected op w) (other : op ≠ .pushEffectHandlerFrame) :
-    ∀ e ∈ circuit.events w, ReplayFrame.Keeps effectScopeParentId e := by
+    ∀ e ∈ circuit.events w, ReplayFrame.Keeps ScopeMemory.parent e := by
   have inactive : circuit.env w pushSelector = 0 := by
     have other : pushSelector ≠ op.selector := by cases op <;> first | contradiction | decide
     simpa [other] using sel pushSelector (by decide)
@@ -62,29 +59,31 @@ private theorem rowKeepsParent {op w} (sel : ExecutionRows.Selected op w) (other
   rw [inactive]; rfl
 
 theorem parentUnwritten {op w m f} (sel : ExecutionRows.Selected op w)
-    (other : op ≠ .pushEffectHandlerFrame) (replay : Replay m (circuit.events w) f) : f effectScopeParentId = m effectScopeParentId :=
+    (other : op ≠ .pushEffectHandlerFrame) (replay : Replay m (circuit.events w) f) : f ScopeMemory.parent = m ScopeMemory.parent :=
   (ReplayFrame.unwritten replay (rowKeepsParent sel other)).1
 
 theorem parentPreserved {op w m f} (sel : ExecutionRows.GuestSelected op w) (other : op ≠ .pushEffectHandlerFrame)
-    (replay : Replay m (circuit.events w) f) : f effectScopeParentId = m effectScopeParentId :=
+    (replay : Replay m (circuit.events w) f) : f ScopeMemory.parent = m ScopeMemory.parent :=
   parentUnwritten sel (by cases op <;> first | contradiction | decide) replay
 
 theorem popReadsParent {w m f} (sel : ExecutionRows.GuestSelected .popEffectHandlerFrame w)
     (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
-    m effectScopeParentId [word w (column "COL_EFFECT_HEAD_BEFORE")] = some (word w (column "COL_EFFECT_HEAD_AFTER")) := by
+    m ScopeMemory.parent [word w (column "COL_EFFECT_HEAD_BEFORE")] = some (word w (column "COL_EFFECT_HEAD_AFTER")) := by
   apply (ReplayFrame.unwritten replay (rowKeepsParent sel (by decide))).2
   let port : PortSpec := ⟨[headBefore], headAfter, .read, .when parentRead⟩
-  let parent : MemorySpec := ⟨effectScopeParentId, .ram,
+  let parent : MemorySpec := ⟨ScopeMemory.parent, .ram,
     [⟨[column "COL_EFFECT_ARENA_LEN_AFTER"], headBefore, .write none, .when pushSelector⟩, port]⟩
   have hm : ("effect_scope_parent", parent) ∈ circuit.memories := by
-    apply List.mem_of_getElem? (i := effectScopeParentId); rfl
+    have entry : circuit.memories.lookup "effect_scope_parent" = some parent := rfl
+    obtain ⟨before, after, entries, _⟩ := List.lookup_eq_some_iff.mp entry
+    simp [entries]
   apply List.mem_flatMap.mpr
   refine ⟨parent, List.mem_map_of_mem hm, List.mem_flatMap.mpr ⟨port, by simp [parent], ?_⟩⟩
   have gate : circuit.memoryWitness w parentRead = 1 := by
     change ((circuit.env w parentRead).val : Int) = 1
     rw [show circuit.env w parentRead = 1 from ExecutionRows.parentPort sel sat]; rfl
   have event : portEvent parent.memoryId (circuit.memoryWitness w) port =
-      some (.read effectScopeParentId [word w headBefore] (word w headAfter)) := by
+      some (.read ScopeMemory.parent [word w headBefore] (word w headAfter)) := by
     simp only [parent, port, portEvent, active, gate, beq_self_eq_true, ite_true, List.map_cons, List.map_nil]
     rfl
   rw [event]

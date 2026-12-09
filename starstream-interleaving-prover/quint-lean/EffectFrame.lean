@@ -17,9 +17,9 @@ def entered := Opcode.enterEffectHandler.selector
 def skipped := Opcode.skipEffectHandler.selector
 
 private def indices := [0,1,2,3,4,5,6,7]
-private def argsMem : MemorySpec := ⟨1, .ram, indices.flatMap fun j =>
+private def argsMem : MemorySpec := ⟨CallStackMemory.effectArgument, .ram, indices.flatMap fun j =>
   [⟨[stride j], limb j, .write none, .when raised⟩, ⟨[stride j], limb j, .read, .when entered⟩]⟩
-private def idxMem : MemorySpec := ⟨2, .ram,
+private def idxMem : MemorySpec := ⟨CallStackMemory.effectIndex, .ram,
   [⟨[frame],idx,.write none,.when raised⟩, ⟨[frame],idx,.read,.when entered⟩, ⟨[frame],idx,.read,.when skipped⟩]⟩
 
 private def strideRow (i : Fin 8) : Row :=
@@ -44,7 +44,7 @@ theorem strideEq {w} (satisfied : circuit.Sat w) (bound : word w frame < 2^32) (
 
 /-- The concrete stack's index and all eight argument cells are populated by raise. -/
 def Stored (m : MemoryState) (atFrame slot : Int) (limbs : Nat → Int) : Prop :=
-  m 2 [atFrame] = some slot ∧ ∀ i : Fin 8, m 1 [8*atFrame+i] = some (limbs i)
+  m CallStackMemory.effectIndex [atFrame] = some slot ∧ ∀ i : Fin 8, m CallStackMemory.effectArgument [8*atFrame+i] = some (limbs i)
 
 theorem raiseStores {w m f} (sel : Selected .raiseEffect w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
@@ -61,14 +61,14 @@ theorem raiseStores {w m f} (sel : Selected .raiseEffect w) (satisfied : circuit
   change word w entered = 0 at cold
   change word w skipped = 0 at skipCold
   constructor
-  · have h := ReplayFrame.replayCell replay 2 [word w frame]
+  · have h := ReplayFrame.replayCell replay CallStackMemory.effectIndex [word w frame]
     change _ = (eventsForRow circuit.catalog _).foldl _ _ at h
-    rw [ReplayFrame.foldCatalog, show circuit.catalog.filter (fun m => m.memoryId == 2) = [idxMem] by rfl] at h
+    rw [ReplayFrame.foldCatalog, show circuit.catalog.filter (fun m => m.memoryId == CallStackMemory.effectIndex) = [idxMem] by rfl] at h
     simpa [idxMem, eventsForRow, portEvent, active, hot, cold, skipCold, ReplayFrame.cellAfter, col] using h
   · intro i
-    have h := ReplayFrame.replayCell replay 1 [8*word w frame + i]
+    have h := ReplayFrame.replayCell replay CallStackMemory.effectArgument [8*word w frame + i]
     change _ = (eventsForRow circuit.catalog _).foldl _ _ at h
-    rw [ReplayFrame.foldCatalog, show circuit.catalog.filter (fun m => m.memoryId == 1) = [argsMem] by rfl] at h
+    rw [ReplayFrame.foldCatalog, show circuit.catalog.filter (fun m => m.memoryId == CallStackMemory.effectArgument) = [argsMem] by rfl] at h
     have addrs (j : Nat) (hj : j < 8) : word w (stride j) = 8*word w frame + j := strideEq satisfied bound ⟨j,hj⟩
     simp [argsMem, indices, eventsForRow, portEvent, active, hot, cold, col, ReplayFrame.cellAfter,
       addrs _ (by decide : 0 < 8), addrs _ (by decide : 1 < 8), addrs _ (by decide : 2 < 8),
@@ -78,31 +78,31 @@ theorem raiseStores {w m f} (sel : Selected .raiseEffect w) (satisfied : circuit
 
 theorem readIndex {op w m f} (which : op = .skipEffectHandler ∨ op = .enterEffectHandler)
     (sel : Selected op w) (replay : Replay m (circuit.events w) f) :
-    m 2 [word w frame] = some (word w idx) := by
+    m CallStackMemory.effectIndex [word w frame] = some (word w idx) := by
   have off : circuit.memoryWitness w raised = 0 := EffectPorts.off sel (by rcases which with rfl | rfl <;> decide)
-  apply (EffectPorts.noWrite replay 2 raised off (by decide)).2
+  apply (EffectPorts.noWrite replay CallStackMemory.effectIndex raised off (by decide)).2
   rcases which with rfl | rfl
-  · exact EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead 2 [frame] idx skipped = true) (EffectPorts.on sel)
-  · exact EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead 2 [frame] idx entered = true) (EffectPorts.on sel)
+  · exact EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.effectIndex [frame] idx skipped = true) (EffectPorts.on sel)
+  · exact EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.effectIndex [frame] idx entered = true) (EffectPorts.on sel)
 
 theorem readArgs {w m f} (sel : Selected .enterEffectHandler w) (satisfied : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (i : Fin 8) :
-    m 1 [8*word w frame + i] = some (word w (limb i)) := by
+    m CallStackMemory.effectArgument [8*word w frame + i] = some (word w (limb i)) := by
   have off : circuit.memoryWitness w raised = 0 := EffectPorts.off sel (by decide : Opcode.raiseEffect ≠ .enterEffectHandler)
   have bound : word w frame < 2^32 := by
     rw [show word w frame = _ from readFrameAddress (Or.inr rfl) sel satisfied]
     have h := stackBound satisfied
     unfold word
     omega
-  have port : ∀ j : Fin 8, EffectPorts.hasRead 1 [stride j] (limb j) entered = true := by decide
+  have port : ∀ j : Fin 8, EffectPorts.hasRead CallStackMemory.effectArgument [stride j] (limb j) entered = true := by decide
   rw [← strideEq satisfied bound i]
-  exact (EffectPorts.noWrite replay 1 raised off (by decide)).2 _ _ (EffectPorts.readEvent (port i) (EffectPorts.on sel))
+  exact (EffectPorts.noWrite replay CallStackMemory.effectArgument raised off (by decide)).2 _ _ (EffectPorts.readEvent (port i) (EffectPorts.on sel))
 
 theorem keep {op w m f k i vals} (different : op ≠ .raiseEffect) (sel : Selected op w)
     (replay : Replay m (circuit.events w) f) (stored : Stored m i k vals) : Stored f i k vals := by
   have off : circuit.memoryWitness w raised = 0 := EffectPorts.off sel (Ne.symm different)
   unfold Stored
-  rw [(EffectPorts.noWrite replay 1 raised off (by decide)).1, (EffectPorts.noWrite replay 2 raised off (by decide)).1]
+  rw [(EffectPorts.noWrite replay CallStackMemory.effectArgument raised off (by decide)).1, (EffectPorts.noWrite replay CallStackMemory.effectIndex raised off (by decide)).1]
   exact stored
 
 end EffectFrame

@@ -2,7 +2,7 @@ import EffectFrame
 import EffectMemory
 import ScopeTables
 
-open StarstreamCircuit CircuitRow signer_probe NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
+open StarstreamCircuit CircuitRow lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
 
 namespace TraceRefinement
 
@@ -15,61 +15,67 @@ def Pending (name : Int → String) (m : MemoryState) (s : SpecState) : Prop :=
       («utils::last» s.state.call_stack).expected_identity = some (name slot) ∧
       («utils::last» s.state.call_stack).expected_arguments = EffectOperands.decodeArguments limbs
 
-def DispatchContext (owner : CoroutineId → Int) (m : MemoryState) (s : SpecState) : Prop :=
-  ∃ name, EffectDictionary.Dictionary name m ∧ ScopeTables owner name m s.state.effect_arena ∧ Pending name m s
+/-- The dictionary, scope tables and pending frame for a dictionary of `len` slots. -/
+def DispatchContext (owner : CoroutineId → Int) (len : Int) (m : MemoryState) (s : SpecState) : Prop :=
+  ∃ name, EffectDictionary.Dictionary name m len ∧ ScopeTables owner name len m s.state.effect_arena ∧ Pending name m s
 
-theorem tablesKeep {owner name m f arena op w}
+theorem DispatchContext.cast {owner a b m s} (same : a = b) (ctx : DispatchContext owner b m s) :
+    DispatchContext owner a m s := same ▸ ctx
+
+theorem tablesKeep {owner name len m f arena op w}
     (notPush : op ≠ .pushEffectHandlerFrame) (notAdd : op ≠ .addEffectHandler)
     (sel : Selected op w) (replay : Replay m (circuit.events w) f)
-    (tables : ScopeTables owner name m arena) : ScopeTables owner name f arena :=
+    (tables : ScopeTables owner name len m arena) : ScopeTables owner name len f arena :=
   tables.keep (EffectMemory.metadataStable notPush sel replay).1 (EffectMemory.metadataStable notPush sel replay).2
     (EffectMemory.registrationsStable notAdd sel replay)
 
 theorem contextKeepGuest {owner m f s t op w}
     (notPush : op ≠ .pushEffectHandlerFrame) (notAdd : op ≠ .addEffectHandler)
     (sel : Selected op w) (replay : Replay m (circuit.events w) f)
-    (ctx : DispatchContext owner m s) (same : t.state.effect_arena = s.state.effect_arena)
-    (guest : t.state.curr_cid_phase ≠ .EffectHandlerPending) : DispatchContext owner f t := by
+    (ctx : DispatchContext owner (EffectDictionary.length w) m s) (same : t.state.effect_arena = s.state.effect_arena)
+    (guest : t.state.curr_cid_phase ≠ .EffectHandlerPending) : DispatchContext owner (EffectDictionary.length w) f t := by
   obtain ⟨name, d, tables, _⟩ := ctx
   exact ⟨name, EffectDictionary.keep replay d, same ▸ tablesKeep notPush notAdd sel replay tables, fun h => (guest h).elim⟩
 
 theorem contextPush {owner m f s w} (sel : Selected .pushEffectHandlerFrame w) (replay : Replay m (circuit.events w) f)
-    (ctx : DispatchContext owner m s) (guest : s.state.curr_cid_phase ≠ .EffectHandlerPending)
+    (ctx : DispatchContext owner (EffectDictionary.length w) m s) (guest : s.state.curr_cid_phase ≠ .EffectHandlerPending)
     (fresh : word w (column "COL_EFFECT_ARENA_LEN_AFTER") = Quint.List.length s.state.effect_arena + 1)
     (current : word w (column "COL_CURR_BEFORE") = owner s.state.curr) :
-    DispatchContext owner f (afterPush s (EffectOperands.frameId w)) := by
+    DispatchContext owner (EffectDictionary.length w) f (afterPush s (EffectOperands.frameId w)) := by
   obtain ⟨name, d, tables, _⟩ := ctx
   refine ⟨name, EffectDictionary.keep replay d, tables.allocate _ ?_ ?_
     (EffectMemory.registrationsStable (by decide) sel replay), fun h => (guest h).elim⟩
   · intro a
     have h := EffectMemory.pushWrites sel replay (1 : Fin 3) a
-    change f 10 a = (if a = [word w (column "COL_EFFECT_ARENA_LEN_AFTER")] then some (word w (column "COL_CURR_BEFORE")) else m 10 a) at h
+    change f ScopeMemory.owner a = (if a = [word w (column "COL_EFFECT_ARENA_LEN_AFTER")] then some (word w (column "COL_CURR_BEFORE")) else m ScopeMemory.owner a) at h
     rwa [fresh, current] at h
   · intro a
     have h := EffectMemory.pushWrites sel replay (2 : Fin 3) a
-    change f 11 a = (if a = [word w (column "COL_EFFECT_ARENA_LEN_AFTER")] then some (EffectOperands.frameId w) else m 11 a) at h
+    change f ScopeMemory.frameId a = (if a = [word w (column "COL_EFFECT_ARENA_LEN_AFTER")] then some (EffectOperands.frameId w) else m ScopeMemory.frameId a) at h
     rwa [fresh] at h
 
 theorem contextAdd {owner m f s w} (sel : Selected .addEffectHandler w) (satisfied : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) (ctx : DispatchContext owner m s)
+    (replay : Replay m (circuit.events w) f) (ctx : DispatchContext owner (EffectDictionary.length w) m s)
     (guest : s.state.curr_cid_phase ≠ .EffectHandlerPending) (i : Nat) (bounds : i < s.state.effect_arena.length)
     (head : word w (column "COL_EFFECT_HEAD_BEFORE") = (i : Int)+1) :
-    DispatchContext owner f (afterAdd s i (EffectOperands.effect w)) := by
+    DispatchContext owner (EffectDictionary.length w) f (afterAdd s i (EffectOperands.effect w)) := by
   obtain ⟨name, d, tables, _⟩ := ctx
-  have key := EffectDictionary.nameOfRow replay d satisfied (lookupOn (Or.inl rfl) sel satisfied)
+  have on := lookupOn (Or.inl rfl) sel satisfied
+  have key := EffectDictionary.nameOfRow replay d satisfied on
   rw [← key]
   obtain ⟨owners,ids⟩ := EffectMemory.metadataStable (by decide) sel replay
-  refine ⟨name, EffectDictionary.keep replay d, tables.register i _ bounds d.unique owners ids ?_, fun h => (guest h).elim⟩
+  refine ⟨name, EffectDictionary.keep replay d, tables.register i _ bounds
+    (EffectDictionary.slotBound satisfied on) d.unique owners ids ?_, fun h => (guest h).elim⟩
   intro a
   have h := EffectMemory.addWrites sel satisfied replay a
-  change f 12 a = (if a = [word w (column "COL_EFFECT_HEAD_BEFORE"), EffectDictionary.slot w] then some 1 else m 12 a) at h
+  change f ScopeMemory.registered a = (if a = [word w (column "COL_EFFECT_HEAD_BEFORE"), EffectDictionary.slot w] then some 1 else m ScopeMemory.registered a) at h
   rwa [head] at h
 
 theorem contextRaise {owner m f s w} (sel : Selected .raiseEffect w) (satisfied : circuit.Sat w)
-    (replay : Replay m (circuit.events w) f) (ctx : DispatchContext owner m s)
+    (replay : Replay m (circuit.events w) f) (ctx : DispatchContext owner (EffectDictionary.length w) m s)
     (nonToken : ∀ i, s.state.curr ≠ .Token i)
     (stack : word w (column "COL_CALL_SP_BEFORE") = Quint.List.length s.state.call_stack) :
-    DispatchContext owner f (afterRaise s (EffectOperands.effect w) (EffectOperands.arguments w)) := by
+    DispatchContext owner (EffectDictionary.length w) f (afterRaise s (EffectOperands.effect w) (EffectOperands.arguments w)) := by
   obtain ⟨name, d, tables, _⟩ := ctx
   refine ⟨name, EffectDictionary.keep replay d, tablesKeep (by decide) (by decide) sel replay tables, fun _ =>
     ⟨nonToken, EffectDictionary.slot w, fun i => word w (EffectOperands.limb i), ?_, ?_, ?_, ?_⟩⟩

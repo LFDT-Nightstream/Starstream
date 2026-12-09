@@ -8,10 +8,10 @@ namespace EffectMemory
 
 set_option maxRecDepth 8192
 
-private def scopeFields : List (String × Nat × Nat) :=
-  [("effect_scope_parent", column "COL_EFFECT_HEAD_BEFORE", column "COL_EFFECT_HEAD_AFTER"),
-   ("effect_scope_owner", column "COL_CURR_BEFORE", column "COL_CALL_TARGET"),
-   ("effect_scope_frame_id", column "COL_EFFECT_FRAME_ID", column "COL_EFFECT_FRAME_ID")]
+private def scopeFields : List (Nat × Nat × Nat) :=
+  [(ScopeMemory.parent, column "COL_EFFECT_HEAD_BEFORE", column "COL_EFFECT_HEAD_AFTER"),
+   (ScopeMemory.owner, column "COL_CURR_BEFORE", column "COL_CALL_TARGET"),
+   (ScopeMemory.frameId, column "COL_EFFECT_FRAME_ID", column "COL_EFFECT_FRAME_ID")]
 
 private def push := Opcode.pushEffectHandlerFrame.selector
 private def enterHandler := Opcode.enterEffectHandler.selector
@@ -22,11 +22,11 @@ private def indexCol := column "COL_METHOD_INDEX"
 private def registered := column "COL_EFFECT_REGISTERED"
 
 private def scope (i : Fin 3) : MemorySpec :=
-  let (_, written, read) := scopeFields[i.val]!
-  ⟨9 + i.val, .ram, [⟨[arenaAfter], written, .write none, .when push⟩,
+  let (id, written, read) := scopeFields[i.val]!
+  ⟨id, .ram, [⟨[arenaAfter], written, .write none, .when push⟩,
     ⟨[head], read, .read, .when (if i = 0 then readParent else enterHandler)⟩]⟩
 
-private def registrations : MemorySpec := ⟨12, .ram,
+private def registrations : MemorySpec := ⟨ScopeMemory.registered, .ram,
   [⟨[head,indexCol], registered, .write none, .when Opcode.addEffectHandler.selector⟩,
    ⟨[head,indexCol], registered, .read, .when enterHandler⟩,
    ⟨[head,indexCol], registered, .read, .when Opcode.skipEffectHandler.selector⟩]⟩
@@ -36,7 +36,7 @@ private theorem scopeCatalog (i : Fin 3) :
   fin_cases i <;> rfl
 
 private theorem registrationCatalog :
-    circuit.catalog.filter (fun m => m.memoryId == 12) = [registrations] := rfl
+    circuit.catalog.filter (fun m => m.memoryId == ScopeMemory.registered) = [registrations] := rfl
 
 private theorem gateOn {op w} (sel : Selected op w) :
     circuit.memoryWitness w op.selector = 1 := by
@@ -47,8 +47,8 @@ private theorem gateOn {op w} (sel : Selected op w) :
 /-- Every arena field is written at the fresh encoded head on push. -/
 theorem pushWrites {w m f} (sel : Selected .pushEffectHandlerFrame w)
     (replay : Replay m (circuit.events w) f) (i : Fin 3) (a : Address) :
-    f (9 + i.val) a = if a = [word w arenaAfter] then some (word w scopeFields[i.val]!.2.1)
-                       else m (9 + i.val) a := by
+    f scopeFields[i.val]!.1 a = if a = [word w arenaAfter] then some (word w scopeFields[i.val]!.2.1)
+                       else m scopeFields[i.val]!.1 a := by
   have h := ReplayFrame.replayCell replay (scope i).memoryId a
   change _ = (eventsForRow circuit.catalog _).foldl _ _ at h
   rw [ReplayFrame.foldCatalog, scopeCatalog] at h
@@ -64,8 +64,8 @@ theorem pushWrites {w m f} (sel : Selected .pushEffectHandlerFrame w)
 /-- Registering an effect sets exactly the addressed (head, method index) cell. -/
 theorem addWrites {w m f} (sel : Selected .addEffectHandler w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) (a : Address) :
-    f 12 a = if a = [word w head, word w indexCol] then some 1 else m 12 a := by
-  have h := ReplayFrame.replayCell replay 12 a
+    f ScopeMemory.registered a = if a = [word w head, word w indexCol] then some 1 else m ScopeMemory.registered a := by
+  have h := ReplayFrame.replayCell replay ScopeMemory.registered a
   change _ = (eventsForRow circuit.catalog _).foldl _ _ at h
   rw [ReplayFrame.foldCatalog, registrationCatalog] at h
   have on := gateOn sel
@@ -83,18 +83,18 @@ theorem addWrites {w m f} (sel : Selected .addEffectHandler w) (sat : circuit.Sa
 
 
 theorem metadataStable {op w m f} (other : op ≠ .pushEffectHandlerFrame) (sel : Selected op w)
-    (replay : Replay m (circuit.events w) f) : f 10 = m 10 ∧ f 11 = m 11 := by
+    (replay : Replay m (circuit.events w) f) : f ScopeMemory.owner = m ScopeMemory.owner ∧ f ScopeMemory.frameId = m ScopeMemory.frameId := by
   have off := EffectPorts.off sel (Ne.symm other)
-  exact ⟨(EffectPorts.noWrite replay 10 push off (by decide)).1, (EffectPorts.noWrite replay 11 push off (by decide)).1⟩
+  exact ⟨(EffectPorts.noWrite replay ScopeMemory.owner push off (by decide)).1, (EffectPorts.noWrite replay ScopeMemory.frameId push off (by decide)).1⟩
 
 theorem registrationsStable {op w m f} (other : op ≠ .addEffectHandler) (sel : Selected op w)
-    (replay : Replay m (circuit.events w) f) : f 12 = m 12 :=
-  (EffectPorts.noWrite replay 12 Opcode.addEffectHandler.selector (EffectPorts.off sel (Ne.symm other)) (by decide)).1
+    (replay : Replay m (circuit.events w) f) : f ScopeMemory.registered = m ScopeMemory.registered :=
+  (EffectPorts.noWrite replay ScopeMemory.registered Opcode.addEffectHandler.selector (EffectPorts.off sel (Ne.symm other)) (by decide)).1
 
 theorem searchReads {op w m f} (which : op = .skipEffectHandler ∨ op = .enterEffectHandler)
     (sel : Selected op w) (sat : circuit.Sat w) (replay : Replay m (circuit.events w) f) :
-    m 9 [word w head] = some (word w (column "COL_EFFECT_HEAD_AFTER")) ∧
-    m 12 [word w head, word w indexCol] = some (if op = .enterEffectHandler then 1 else 0) := by
+    m ScopeMemory.parent [word w head] = some (word w (column "COL_EFFECT_HEAD_AFTER")) ∧
+    m ScopeMemory.registered [word w head, word w indexCol] = some (if op = .enterEffectHandler then 1 else 0) := by
   have pushOff : circuit.memoryWitness w push = 0 := EffectPorts.off sel (by rcases which with rfl | rfl <;> decide)
   have addOff : circuit.memoryWitness w Opcode.addEffectHandler.selector = 0 :=
     EffectPorts.off sel (by rcases which with rfl | rfl <;> decide)
@@ -103,23 +103,23 @@ theorem searchReads {op w m f} (which : op = .skipEffectHandler ∨ op = .enterE
       rcases which with rfl | rfl
       · exact congrArg (fun x : F => (x.val : Int)) (skipScope sel sat).2.1
       · exact congrArg (fun x : F => (x.val : Int)) (enterScope sel sat).2.1
-    exact (EffectPorts.noWrite replay 9 push pushOff (by decide)).2 _ _
-      (EffectPorts.readEvent (by decide : EffectPorts.hasRead 9 [head] (column "COL_EFFECT_HEAD_AFTER") readParent = true) on)
-  · have read := (EffectPorts.noWrite replay 12 _ addOff (by decide)).2
+    exact (EffectPorts.noWrite replay ScopeMemory.parent push pushOff (by decide)).2 _ _
+      (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.parent [head] (column "COL_EFFECT_HEAD_AFTER") readParent = true) on)
+  · have read := (EffectPorts.noWrite replay ScopeMemory.registered _ addOff (by decide)).2
     rcases which with rfl | rfl
-    · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead 12 [head,indexCol] registered Opcode.skipEffectHandler.selector = true) (EffectPorts.on sel))
+    · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.registered [head,indexCol] registered Opcode.skipEffectHandler.selector = true) (EffectPorts.on sel))
       simpa [word, registered, (skipScope sel sat).1] using h
-    · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead 12 [head,indexCol] registered enterHandler = true) (EffectPorts.on sel))
+    · have h := read _ _ (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.registered [head,indexCol] registered enterHandler = true) (EffectPorts.on sel))
       simpa [word, registered, (enterScope sel sat).1, fieldModulus] using h
 
 theorem enterReads {w m f} (sel : Selected .enterEffectHandler w) (replay : Replay m (circuit.events w) f) :
-    m 10 [word w head] = some (word w (column "COL_CALL_TARGET")) ∧
-    m 11 [word w head] = some (word w (column "COL_EFFECT_FRAME_ID")) := by
+    m ScopeMemory.owner [word w head] = some (word w (column "COL_CALL_TARGET")) ∧
+    m ScopeMemory.frameId [word w head] = some (word w (column "COL_EFFECT_FRAME_ID")) := by
   have off : circuit.memoryWitness w push = 0 := EffectPorts.off sel (by decide : Opcode.pushEffectHandlerFrame ≠ .enterEffectHandler)
   constructor
-  · exact (EffectPorts.noWrite replay 10 push off (by decide)).2 _ _
-      (EffectPorts.readEvent (by decide : EffectPorts.hasRead 10 [head] (column "COL_CALL_TARGET") enterHandler = true) (EffectPorts.on sel))
-  · exact (EffectPorts.noWrite replay 11 push off (by decide)).2 _ _
-      (EffectPorts.readEvent (by decide : EffectPorts.hasRead 11 [head] (column "COL_EFFECT_FRAME_ID") enterHandler = true) (EffectPorts.on sel))
+  · exact (EffectPorts.noWrite replay ScopeMemory.owner push off (by decide)).2 _ _
+      (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.owner [head] (column "COL_CALL_TARGET") enterHandler = true) (EffectPorts.on sel))
+  · exact (EffectPorts.noWrite replay ScopeMemory.frameId push off (by decide)).2 _ _
+      (EffectPorts.readEvent (by decide : EffectPorts.hasRead ScopeMemory.frameId [head] (column "COL_EFFECT_FRAME_ID") enterHandler = true) (EffectPorts.on sel))
 
 end EffectMemory

@@ -14,6 +14,18 @@ def identity (limb : Nat → Nat) : String := String.ofList <|
     let digits := Nat.toDigits 16 (limb i)
     List.replicate (8 - digits.length) '0' ++ digits
 
+/-- An identity depends only on its eight limbs. -/
+theorem identity_congr {f g : Nat → Nat} (same : ∀ i : Fin 8, f i = g i) : identity f = identity g := by
+  have agree : ∀ i ∈ [1, 0, 3, 2, 5, 4, 7, 6], f i = g i := by
+    intro i member
+    have bound : i < 8 := by simp at member; omega
+    exact same ⟨i, bound⟩
+  unfold identity
+  congr 1
+  apply List.flatMap_congr
+  intro i member
+  simp only [agree i member]
+
 def effect (w : circuit.Assignment) :=
   identity fun i => (circuit.env w (column "COL_METHOD_HASH_VALUE" i)).val
 
@@ -31,7 +43,7 @@ example : identity (fun i => [0x89abcdef, 0x1234567, 0, 1, 2, 0, 0xffffffff, 0][
     "0123456789abcdef0000000100000000000000000000000200000000ffffffff" := by decide
 
 open RangeRows NightstreamFPrime.Application NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec
-open signer_probe
+open lean_bridge
 
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000

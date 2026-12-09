@@ -485,7 +485,7 @@ fn render_with_statement(
                 .collect::<Vec<_>>()
                 .join(", ");
             format!(
-                "{{ tx_signers: Set({signers}), input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs})) }}",
+                "{{ input_tokens: List({input_tokens}), output_tokens: List({output_tokens}), ...new_transaction({{ resource_ids: List({}), script: {}, arguments: {} }}, List({inputs}), List({outputs}), Set({signers})) }}",
                 statement.entry.resource_ids.map(|index| index.to_string()).join(", "),
                 Qnt(&statement.entry.script),
                 Qnt(&statement.entry.arguments)
