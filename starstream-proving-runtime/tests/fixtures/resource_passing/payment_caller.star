@@ -1,6 +1,7 @@
 contract;
 
 import { send_single_token } from "../../../../examples/pay_to_public_key.star";
+import { hand_back } from "./hand_back.star";
 import { PublicKey } from starstream:std/ledger;
 
 token PaymentToken {
@@ -30,4 +31,10 @@ script fn reuse_after_move() {
     send_single_token(PublicKey { dummy: 17 }, token);
     let other: Token = PaymentToken::issue();
     send_single_token(PublicKey { dummy: 18 }, other);
+}
+
+script fn round_trip() {
+    let token: Token = PaymentToken::issue();
+    let returned: Token = hand_back(token);
+    send_single_token(PublicKey { dummy: 19 }, returned);
 }

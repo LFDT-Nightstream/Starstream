@@ -42,6 +42,9 @@ pub(crate) struct ScriptAbi {
     /// Core parameter index and kind (UTXO=1, token=2), in WIT order.
     #[cfg(feature = "prover")]
     pub resources: Vec<(usize, u8)>,
+    /// Kind of a handle result.
+    #[cfg(feature = "prover")]
+    pub result_resource: Option<u8>,
 }
 
 #[derive(Default)]
@@ -436,6 +439,10 @@ fn script_abi(
     let resources = script_resource_slots(resolve, function, side)?;
     #[cfg(not(feature = "prover"))]
     script_resource_slots(resolve, function, side)?;
+    #[cfg(feature = "prover")]
+    let result_resource = function
+        .result
+        .and_then(|ty| resource_handle_kind(resolve, ty));
     let mut hash = Sha256::new();
     hash.update(b"starstream:coordinator:v1\0");
     hash.update(digest);
@@ -454,6 +461,8 @@ fn script_abi(
         identity,
         #[cfg(feature = "prover")]
         resources,
+        #[cfg(feature = "prover")]
+        result_resource,
     })
 }
 
@@ -463,6 +472,9 @@ fn script_resource_slots(
     function: &Function,
     side: ScriptSide,
 ) -> Result<Vec<(usize, u8)>, TemplateBuildError> {
+    let value_result = function
+        .result
+        .filter(|&ty| resource_handle_kind(resolve, ty).is_none());
     if !function
         .params
         .iter()
@@ -472,7 +484,7 @@ fn script_resource_slots(
             .params
             .iter()
             .map(|param| param.ty)
-            .chain(function.result);
+            .chain(value_result);
         match side {
             ScriptSide::Import => {
                 if function.params.len() > Resolve::MAX_FLAT_PARAMS {
@@ -521,7 +533,7 @@ fn script_resource_slots(
             ));
         }
     }
-    if let Some(result) = function.result {
+    if let Some(result) = value_result {
         require_scalar(resolve, result)?;
     }
     Ok(resources)

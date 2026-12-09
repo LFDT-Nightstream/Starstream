@@ -406,12 +406,14 @@ async fn cross_instance_send_single_token() -> wasmtime::Result<()> {
     Ok(())
 }
 
-#[tokio::test]
-async fn a_handle_slot_freed_by_a_call_can_be_reused() -> wasmtime::Result<()> {
+/// Run `script_name` of `payment_caller.star`, then read every new token's and UTXO's storage.
+async fn trace_payment_script(
+    script_name: &str,
+) -> wasmtime::Result<starstream_proving_runtime::CapturedExecution> {
     let (mut store, contract, contracts) =
         load_traced_contracts(Path::new("resource_passing/payment_caller.star"))?;
     enable_tracing(&mut store)?;
-    let script = contract.get_coordination_script("reuse-after-move")?;
+    let script = contract.get_coordination_script(script_name)?;
     let instance = contract.instantiate(&mut store).await?;
     instance
         .call_coordination_script(&mut store, &script, [], [])
@@ -430,7 +432,12 @@ async fn a_handle_slot_freed_by_a_call_can_be_reused() -> wasmtime::Result<()> {
             .call_get(&mut store)
             .await?;
     }
-    let execution = decode_captured_execution(store.data().wasm_trace_registry(), [])?;
+    decode_captured_execution(store.data().wasm_trace_registry(), [])
+}
+
+#[tokio::test]
+async fn a_handle_slot_freed_by_a_call_can_be_reused() -> wasmtime::Result<()> {
+    let execution = trace_payment_script("reuse-after-move").await?;
     let handles = execution
         .transaction
         .trace
@@ -447,6 +454,38 @@ async fn a_handle_slot_freed_by_a_call_can_be_reused() -> wasmtime::Result<()> {
         &execution.transaction.execution,
         &BTreeSet::default(),
     )?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_script_returns_a_handle_to_its_caller() -> wasmtime::Result<()> {
+    let execution = trace_payment_script("round-trip").await?;
+    let tx = &execution.transaction;
+    let moved = tx
+        .trace
+        .0
+        .iter()
+        .filter(|step| {
+            matches!(
+                step,
+                Step::Return { resources, .. } | Step::ReceiveCallResult { resources, .. }
+                    if resources.kinds == 2
+            )
+        })
+        .count();
+    assert_eq!(moved, 2);
+    let roots = execution
+        .traces
+        .iter()
+        .enumerate()
+        .map(|(index, trace)| {
+            (
+                common::coroutine_id(tx, index),
+                common::encoded_chain(trace),
+            )
+        })
+        .collect();
+    starstream_interleaving_prover::verify_transaction_sat(&tx.trace, 1, &tx.statement, &roots)?;
     Ok(())
 }
 
@@ -512,9 +551,15 @@ async fn cross_instance_payment_proof_round_trip() -> wasmtime::Result<()> {
 #[ignore = "requires repository-pinned Quint"]
 async fn cross_instance_payment_replays_in_quint() -> wasmtime::Result<()> {
     let (_, _, execution) = trace_payment().await?;
-    QuintVerifier::new()?.verify_transaction(
+    let verifier = QuintVerifier::new()?;
+    verifier.verify_transaction(
         &execution.transaction.trace,
         &execution.transaction.statement,
+    )?;
+    let round_trip = trace_payment_script("round-trip").await?;
+    verifier.verify_transaction(
+        &round_trip.transaction.trace,
+        &round_trip.transaction.statement,
     )?;
     Ok(())
 }

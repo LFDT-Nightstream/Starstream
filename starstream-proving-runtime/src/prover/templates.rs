@@ -371,6 +371,17 @@ impl Sequence {
         Ok(sequence)
     }
 
+    /// A unit result root and the handle in the single resource lane.
+    fn returned_handle(
+        self,
+        kind: u8,
+        handle: SlotBinding,
+    ) -> Result<Self, neo_wasm::WasmBuildError> {
+        let sequence = self.root(Root::unit())?;
+        let sequence = sequence.constant_i32(u32::from(kind))?;
+        sequence.map(1, |builder| builder.push(handle))
+    }
+
     fn finish(self) -> Result<Vec<EventBlock>, neo_wasm::WasmBuildError> {
         self.builder.finish()
     }
@@ -718,10 +729,24 @@ fn build_export_events(
                     &script.resources,
                 )?
                 .finish()?;
-            Ok(ExportEvents {
-                entry,
-                exit: return_exit_events(export_result_root(export)?)?,
-            })
+            let exit = match script.result_resource {
+                Some(..) if export.results.as_ref() != [ValType::I32] => {
+                    return Err(TemplateBuildError::UnsupportedExportResult {
+                        name: export.name.clone(),
+                        results: export.results.clone(),
+                    });
+                }
+                Some(kind) => {
+                    let exit = Sequence::op(EventKind::Return)
+                        .returned_handle(kind, SlotBinding::OutputElem { limb: Limb::Lo })?;
+                    exit.finish()?
+                }
+                None => {
+                    let root = export_result_root(export)?;
+                    return_exit_events(root)?
+                }
+            };
+            Ok(ExportEvents { entry, exit })
         }
         ExportKind::GetStorage(storage_kind) => {
             require_receiver(export, kind, "resource receiver")?;
@@ -932,9 +957,21 @@ fn build_coordinator_template(
         )?
         .finish()?;
     let (result, high_lane) = import_result_root(import)?;
-    let mut returned = Sequence::op(EventKind::ReceiveCallResult)
-        .root(result)?
-        .finish()?;
+    let returned = Sequence::op(EventKind::ReceiveCallResult);
+    let returned = match script.result_resource {
+        Some(kind) if import.results.as_ref() == [ValType::I32] => {
+            returned.returned_handle(kind, SlotBinding::ResultElem { limb: Limb::Lo })?
+        }
+        Some(..) => {
+            return Err(TemplateBuildError::UnsupportedImportResult {
+                module: import.module.clone(),
+                field: import.field.clone(),
+                results: import.results.clone(),
+            });
+        }
+        None => returned.root(result)?,
+    };
+    let mut returned = returned.finish()?;
     returned.extend(high_lane);
     Ok(ImportEvents {
         call,
@@ -1240,6 +1277,7 @@ mod tests {
                         ScriptAbi {
                             identity: script_identity(name),
                             resources: Vec::new(),
+                            result_resource: None,
                         },
                     )
                 })
