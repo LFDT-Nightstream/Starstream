@@ -39,6 +39,8 @@ wasmtime = { workspace = true, features = [
 
 [dev-dependencies]
 multihash = { workspace = true, features = ["alloc"] }
+protogalattice = { workspace = true }
+serde_json = { workspace = true }
 starstream-types = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-to-wasm = { workspace = true }

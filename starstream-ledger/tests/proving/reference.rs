@@ -8,8 +8,9 @@
 //! Each digest hashes little-endian `u64` words: canonical field words, integers, booleans as
 //! 0 or 1, and a count before each sequence and string.
 
+use starstream_proving_runtime::CoroutineId as Coroutine;
 use starstream_proving_runtime::pgl_starstream::live::RunClaim;
-use starstream_proving_runtime::pgl_starstream::{Coroutine, Form, Fq, Segment};
+use starstream_proving_runtime::pgl_starstream::{Form, Fq, Segment};
 
 use super::*;
 

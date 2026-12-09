@@ -10,13 +10,13 @@ use pgl_starstream::live::{
     SetupTimings, VerifyTimings, WasmPackage,
 };
 use pgl_starstream::{
-    Coroutine, Form, Fq, MemoryGeometry, MemoryPlan, OpSlot, R1csRow, ScanSlot, Segment, Statement,
-    StepTrace,
+    Form, Fq, MemoryGeometry, MemoryPlan, OpSlot, R1csRow, ScanSlot, Segment, Statement, StepTrace,
 };
 use starstream_interleaving_prover::proving::LiveInterleaving;
 
 use super::*;
 mod automatic;
+mod transaction;
 use automatic::Shape;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -116,7 +116,7 @@ pub struct PglInputs {
     /// The templates built by this proof's setup, with their rows, by profile name
     /// (`small`, `automatic`, `interleaving`). Empty when the proof reused the setup.
     pub templates: Vec<(&'static str, Segment)>,
-    pub wasm: Vec<(Coroutine, Vec<Segment>)>,
+    pub wasm: Vec<(CoroutineId, Vec<Segment>)>,
     pub interleaving: Vec<Segment>,
 }
 
@@ -759,7 +759,7 @@ impl PglTransactionProver {
             Ok((
                 header,
                 (
-                    Coroutine::from_packed(packed),
+                    coroutine,
                     segments(
                         &wasm_templates[&profile],
                         &profile.geometry()?,
@@ -805,8 +805,10 @@ impl PglTransactionProver {
                 (wasm, prepare_interleaving()?)
             };
         let (headers, wasm): (Vec<_>, Vec<_>) = wasm.into_iter().unzip();
+        let (coroutines, wasm): (Vec<CoroutineId>, Vec<_>) = wasm.into_iter().unzip();
         prepare += prepare_start.elapsed();
         let (proof, midpoints) = if pieces {
+            transaction::check_roles(&coroutines).map_err(pgl_error)?;
             let p = context
                 .context
                 .prove_pieces(&wasm, &interleaving)
@@ -837,7 +839,7 @@ impl PglTransactionProver {
         let inputs = self.record_inputs.then(|| {
             Box::new(PglInputs {
                 templates,
-                wasm,
+                wasm: coroutines.into_iter().zip(wasm).collect(),
                 interleaving,
             })
         });
@@ -957,7 +959,7 @@ impl PglTransactionProver {
                     None
                 };
                 Ok((
-                    Coroutine::from_packed(header.coroutine),
+                    CoroutineId::from_packed(header.coroutine),
                     run_start(
                         profile.geometry()?,
                         program.as_ref().unwrap_or(&source.program),
@@ -972,7 +974,6 @@ impl PglTransactionProver {
             &program,
             self.interleaving.initial_words(),
         )?;
-        let statement = pgl_statement(statement);
         if proof.automatic.is_some() {
             self.prepare_package(false)?;
         } else {
@@ -1013,23 +1014,16 @@ impl PglTransactionProver {
             &self.verifier.as_ref().expect("initialized above").1
         };
         if let Some(midpoints) = midpoints {
-            let start = Instant::now();
             let p = PiecewiseProof {
                 joint: proof.proof.joint.clone(),
                 runs: proof.proof.runs.clone(),
                 midpoints: midpoints.to_vec(),
                 timings: ProveTimings::default(),
             };
-            verifier
-                .verify_pieces(&statement, &wasm, &interleaving, &p)
-                .map_err(pgl_error)?;
-            Ok(VerifyTimings {
-                joint: start.elapsed(),
-                standalone: Vec::new(),
-            })
+            transaction::verify_pieces(verifier, statement, &wasm, &interleaving, &p)
+                .map_err(pgl_error)
         } else {
-            verifier
-                .verify(&statement, &wasm, &interleaving, &proof.proof)
+            transaction::verify(verifier, statement, &wasm, &interleaving, &proof.proof)
                 .map_err(pgl_error)
         }
     }
@@ -1328,30 +1322,4 @@ fn wasm_roots(headers: &[WasmHeader], runs: &[RunClaim]) -> wasmtime::Result<Tra
         "duplicate PGL proof coroutine"
     );
     Ok(roots)
-}
-
-fn pgl_statement(statement: &TransactionStatement) -> pgl_starstream::TransactionStatement {
-    pgl_starstream::TransactionStatement {
-        entry: pgl_starstream::EntryCall {
-            script: statement.entry.script.0,
-            arguments: statement.entry.arguments.0,
-        },
-        inputs: statement
-            .inputs
-            .iter()
-            .map(|input| pgl_starstream::InputUtxo {
-                storage: input.storage.0,
-                methods: input.methods.iter().map(|method| method.0).collect(),
-            })
-            .collect(),
-        outputs: statement
-            .outputs
-            .iter()
-            .map(|output| pgl_starstream::OutputUtxo {
-                utxo: output.utxo,
-                storage: output.storage.0,
-                methods: output.methods.iter().map(|method| method.0).collect(),
-            })
-            .collect(),
-    }
 }

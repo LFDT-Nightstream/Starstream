@@ -104,6 +104,7 @@ zeroize = { version = "1.8.2", default-features = false }
 pgl-starstream = { path = "../ProtogaLattice/crates/pgl-starstream" }
 pgl-application = { path = "../ProtogaLattice/frontend/pgl-application" }
 pgl-wasm = { path = "../ProtogaLattice/frontend/pgl-wasm" }
+protogalattice = { path = "../ProtogaLattice/crates/protogalattice" }
 
 [profile.dev.package]
 insta.opt-level = 3

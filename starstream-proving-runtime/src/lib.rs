@@ -23,6 +23,7 @@ pub use prove::{
     PglTransactionProver, WasmProfile,
 };
 pub use runtime::{enable_tracing, register_tracing_component};
+pub use starstream_interleaving_prover::CoroutineId;
 pub use starstream_interleaving_spec::{
     ConstructorIdentity, EffectIdentity, EntryCall, EventIdentity, InputUtxo, MethodHash,
     MethodSelector, OutputUtxo, ResourceHandle, ScriptIdentity, StarstreamValue,
