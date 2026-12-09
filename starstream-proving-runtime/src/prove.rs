@@ -13,9 +13,9 @@ pub use pgl::{
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use neo_wasm::nebula::{WasmApplication, WasmSize, WasmStep};
-use neo_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
-use nightstream::nebula;
+use pgl_application::nebula;
+use pgl_wasm::nebula::{WasmApplication, WasmSize, WasmStep};
+use pgl_wasm::{CommChainState, WasmStepState, WasmVmStep, WasmtimeTraceState};
 use starstream_interleaving_prover::proving::{Limits, ProofConfig, method_dictionary};
 use starstream_interleaving_prover::{CoroutineId, TraceCommitments};
 use starstream_interleaving_spec::{MethodHash, TransactionStatement};
@@ -29,7 +29,7 @@ const BATCH_SIZE: usize = 16;
 
 struct WasmInput {
     index: u32,
-    preload: neo_wasm::WasmMemoryPreload,
+    preload: pgl_wasm::WasmMemoryPreload,
     size: WasmSize,
     program: nebula::Program,
     initial: WasmStepState,
@@ -43,12 +43,12 @@ impl WasmInput {
         captured: &WasmtimeTraceState,
         make_program: impl FnOnce(
             WasmSize,
-            &neo_wasm::WasmMemoryPreload,
+            &pgl_wasm::WasmMemoryPreload,
         ) -> wasmtime::Result<nebula::Program>,
-        select: impl FnOnce(&neo_wasm::WasmMemoryPreload, &[WasmVmStep]) -> wasmtime::Result<WasmSize>,
+        select: impl FnOnce(&pgl_wasm::WasmMemoryPreload, &[WasmVmStep]) -> wasmtime::Result<WasmSize>,
     ) -> wasmtime::Result<Self> {
         let artifacts = captured.artifacts();
-        let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+        let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
             captured.steps(),
             artifacts,
             CommChainState::default(),
@@ -63,8 +63,8 @@ impl WasmInput {
             "instance {index} did not run to completion"
         );
 
-        let mut preload = neo_wasm::preload_from_program_artifacts(artifacts);
-        neo_wasm::memory_semantics::preload_host_event_tables(
+        let mut preload = pgl_wasm::preload_from_program_artifacts(artifacts);
+        pgl_wasm::memory_semantics::preload_host_event_tables(
             &mut preload,
             &artifacts.host_event_bindings,
             artifacts,
@@ -81,7 +81,7 @@ impl WasmInput {
             .find(|&&(fref, _)| fref == u64::from(entry_fref))
             .map(|&(_, pc)| pc)
             .with_context(|| format!("instance {index} enters an unknown function"))?;
-        let initial = neo_wasm::host_event_top_level_initial_state(
+        let initial = pgl_wasm::host_event_top_level_initial_state(
             &artifacts.tables,
             entry_pc,
             &artifacts.host_event_bindings,

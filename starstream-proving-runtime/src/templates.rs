@@ -4,7 +4,7 @@ use crate::coordinator_abi::{
     CoordinatorAbis, SCRIPT_INTERFACE, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
 };
 use crate::effect_abi::{EffectAbi, EffectAbis};
-use neo_wasm::host_event_bindings::{
+use pgl_wasm::host_event_bindings::{
     EventBlock, EventSequenceBuilder, EventSources, HostEventBindings, HostEventBindingsBuilder,
     Limb, MemoryBase, SlotBinding, opaque_value_root,
 };
@@ -43,7 +43,7 @@ const _: () = assert!(INLINE_ROOT_WORDS <= ROOT_WORDS);
 /// Host-event templates for one compiled component.
 #[derive(Clone, Debug)]
 pub struct ComponentTemplates {
-    pub program_tables: neo_wasm::WasmProgramTables,
+    pub program_tables: pgl_wasm::WasmProgramTables,
     pub bindings: HostEventBindings,
     /// Import frefs keyed by `(module, field)`.
     pub import_frefs: BTreeMap<(String, String), u32>,
@@ -169,7 +169,7 @@ fn build_templates(
 ) -> Result<ComponentTemplates, TemplateBuildError> {
     let effect_abis = EffectAbis::decode(wasm)?;
     let module = first_core_module(wasm)?;
-    let artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
+    let artifacts = pgl_wasm::extract_wasm_program_artifacts(module)?;
     let types = parse_function_types(module)?;
     let imports = parse_function_imports(module, &types)?;
     let exports = parse_function_exports(module, &types)?;
@@ -431,27 +431,27 @@ impl Sequence {
     fn map(
         mut self,
         words: usize,
-        f: impl FnOnce(EventSequenceBuilder) -> Result<EventSequenceBuilder, neo_wasm::WasmBuildError>,
-    ) -> Result<Self, neo_wasm::WasmBuildError> {
+        f: impl FnOnce(EventSequenceBuilder) -> Result<EventSequenceBuilder, pgl_wasm::WasmBuildError>,
+    ) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.builder = f(self.builder)?;
         self.words += words;
         Ok(self)
     }
 
-    fn constant_i32(self, value: u32) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn constant_i32(self, value: u32) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(1, |builder| builder.constant_i32(value))
     }
 
-    fn arg_i32(self, arg: u8) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn arg_i32(self, arg: u8) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(1, |builder| builder.arg_i32(arg))
     }
 
-    fn arg_i64(self, arg: u8) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn arg_i64(self, arg: u8) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(2, |builder| builder.arg_i64(arg))
     }
 
     /// Append a root in its own four-word slot.
-    fn root(mut self, root: Root) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn root(mut self, root: Root) -> Result<Self, pgl_wasm::WasmBuildError> {
         let offset = self.words % BLOCK_SIZE;
         if offset + ROOT_WORDS > BLOCK_SIZE || self.root_block == Some(self.words / BLOCK_SIZE) {
             for _ in offset..BLOCK_SIZE {
@@ -476,7 +476,7 @@ impl Sequence {
         self.map(ROOT_WORDS, |builder| builder.opaque(root.schema, sources))
     }
 
-    fn finish(self) -> Result<Vec<EventBlock>, neo_wasm::WasmBuildError> {
+    fn finish(self) -> Result<Vec<EventBlock>, pgl_wasm::WasmBuildError> {
         self.builder.finish()
     }
 }
@@ -1523,10 +1523,10 @@ pub enum TemplateBuildError {
     },
 
     #[error("invalid component host-event bindings: {0}")]
-    InvalidHostEventBindings(#[from] neo_wasm::WasmBuildError),
+    InvalidHostEventBindings(#[from] pgl_wasm::WasmBuildError),
 
     #[error("failed to extract core Wasm program artifacts: {0}")]
-    ProgramExtraction(#[from] neo_wasm::WasmProgramError),
+    ProgramExtraction(#[from] pgl_wasm::WasmProgramError),
 
     #[error(
         "plain function export `{name}` is not classified; add a coordination-script allowlist \
@@ -1542,7 +1542,7 @@ pub enum TemplateBuildError {
 
 #[cfg(test)]
 mod tests {
-    use neo_wasm::host_event_bindings::{
+    use pgl_wasm::host_event_bindings::{
         ExportTemplate, ImportTemplate, absorbed_blocks, expand_export_entry, expand_export_exit,
         expand_import_events,
     };

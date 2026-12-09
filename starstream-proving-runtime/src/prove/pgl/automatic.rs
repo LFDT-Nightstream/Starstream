@@ -1,5 +1,5 @@
 use super::*;
-use neo_wasm::nebula::WasmLimits;
+use pgl_wasm::nebula::WasmLimits;
 use std::num::NonZeroUsize;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -74,12 +74,12 @@ impl Widths {
     }
 
     fn measure(
-        preload: &neo_wasm::WasmMemoryPreload,
+        preload: &pgl_wasm::WasmMemoryPreload,
         trace: &[WasmVmStep],
     ) -> wasmtime::Result<Self> {
         let mut widths = Self::from_limits(WasmLimits::of(&[preload], &[])?);
         for row in trace {
-            let witness = neo_wasm::batch::build_batched_witness(std::slice::from_ref(row), 1, 0)?;
+            let witness = pgl_wasm::batch::build_batched_witness(std::slice::from_ref(row), 1, 0)?;
             widths.include(Self::from_limits(WasmLimits::of(&[], &[witness])?));
         }
         Ok(widths)
@@ -87,7 +87,7 @@ impl Widths {
 
     pub fn require_fit(
         size: WasmSize,
-        preload: &neo_wasm::WasmMemoryPreload,
+        preload: &pgl_wasm::WasmMemoryPreload,
         trace: &[WasmVmStep],
     ) -> wasmtime::Result<WasmSize> {
         ensure!(
@@ -101,7 +101,7 @@ impl Widths {
     }
 
     pub fn for_run(
-        preload: &neo_wasm::WasmMemoryPreload,
+        preload: &pgl_wasm::WasmMemoryPreload,
         trace: &[WasmVmStep],
     ) -> wasmtime::Result<(WasmSize, Self)> {
         let widths = Self::measure(preload, trace)?;
@@ -168,7 +168,7 @@ impl Shape {
         .context("invalid automatic Nebula geometry")?;
         // ProtogaLattice.Protocols.Memory.Geometry.FitsWord
         ensure!(
-            (g.cells() as u128) << (32 + g.w_ts) <= u128::from(nightstream::Fq::ORDER_U64),
+            (g.cells() as u128) << (32 + g.w_ts) <= u128::from(Fq::ORDER_U64),
             "automatic memory tuples exceed the field"
         );
         Ok(g)
@@ -176,7 +176,7 @@ impl Shape {
 
     pub fn source_profile(
         self,
-        preload: &neo_wasm::WasmMemoryPreload,
+        preload: &pgl_wasm::WasmMemoryPreload,
     ) -> wasmtime::Result<WasmSize> {
         let needed = WasmLimits::of(&[preload], &[])?;
         ensure!(

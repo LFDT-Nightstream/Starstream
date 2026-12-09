@@ -1,8 +1,8 @@
 //! Run compiled Starstream contracts on `starstream-runtime-next` under
-//! Neo-Wasm's single-step tracer, normalize the captured instructions with the
+//! pgl-wasm's single-step tracer, normalize the captured instructions with the
 //! generated host-event bindings, decode the absorbed blocks, and check the
 //! interleaved transaction against the circuit, the per-coroutine event
-//! commitments Neo-Wasm proves, and the Quint specification.
+//! commitments pgl-wasm proves, and the Quint specification.
 
 mod common;
 
@@ -289,7 +289,7 @@ fn check_transaction(
     )
     .map_err(|error| wasmtime::format_err!("circuit rejected the transaction: {error}"))?;
 
-    // The circuit binds every coroutine's events to the chain Neo-Wasm proved
+    // The circuit binds every coroutine's events to the chain pgl-wasm proved
     // for it, and the transaction digest to those roots: another UTXO chain
     // is rejected by one of the two.
     let mut tampered: TraceCommitments = execution.commitments.clone();
@@ -678,17 +678,18 @@ async fn storage_counter_transaction_satisfies_the_circuit() -> wasmtime::Result
 async fn minimal_method_call_runs_through_nebula() -> wasmtime::Result<()> {
     let execution =
         common::trace_coordination_script(common::MINIMAL_METHOD_CALL, "example").await?;
-    let mut preload = neo_wasm::preload_from_program_artifacts(&execution.artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
+    let mut preload = pgl_wasm::preload_from_program_artifacts(&execution.artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
         &mut preload,
         &execution.templates.bindings,
         &execution.artifacts,
     );
     for instance in &execution.instances {
-        let size = neo_wasm::nebula::WasmSize::for_run(&preload, &instance.trace)?;
+        let size = pgl_wasm::nebula::WasmSize::for_run(&preload, &instance.trace)?;
         let app = size.application()?;
         let program = app.program(&preload)?;
-        let mut run = nightstream::nebula::Run::new(app, &program, instance.trace[0].state_before);
+        let mut run =
+            pgl_application::nebula::Run::new(app, &program, instance.trace[0].state_before);
         for segment in size.segments(&instance.trace)? {
             run.segment(&segment?)?;
         }

@@ -1,5 +1,5 @@
 //! Shared harness: compile a Starstream contract, run one of its coordination
-//! scripts on `starstream-runtime-next` under Neo-Wasm's single-step tracer,
+//! scripts on `starstream-runtime-next` under pgl-wasm's single-step tracer,
 //! and normalize and decode every core instance's trace.
 
 // Each integration test binary uses a different subset of this module.
@@ -8,8 +8,9 @@
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
-use neo_math::F;
-use neo_wasm::comm_chain::{CommChainState, fold_event_blocks};
+use pgl_application::F;
+use pgl_application::FieldOps;
+use pgl_wasm::comm_chain::{CommChainState, fold_event_blocks};
 use starstream_compiler::{TypecheckOptions, parse_program, typecheck_program};
 use starstream_interleaving_prover::{CoroutineId, TraceCommitments};
 use starstream_interleaving_spec::interleaver::{InterleavedTransaction, interleave_transaction};
@@ -183,7 +184,7 @@ pub struct UtxoCtx {
 pub struct Ctx {
     table: ResourceTable,
     starstream: StarstreamCtx,
-    traces: neo_wasm::WasmtimeTraceRegistry,
+    traces: pgl_wasm::WasmtimeTraceRegistry,
     /// Every UTXO constructed during the script, in allocation order.
     created: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
 }
@@ -300,20 +301,20 @@ impl Host for Ctx {
     }
 }
 
-impl neo_wasm::WasmTraceSink for Ctx {
-    fn wasm_trace_registry(&self) -> &neo_wasm::WasmtimeTraceRegistry {
+impl pgl_wasm::WasmTraceSink for Ctx {
+    fn wasm_trace_registry(&self) -> &pgl_wasm::WasmtimeTraceRegistry {
         &self.traces
     }
 
-    fn wasm_trace_registry_mut(&mut self) -> &mut neo_wasm::WasmtimeTraceRegistry {
+    fn wasm_trace_registry_mut(&mut self) -> &mut pgl_wasm::WasmtimeTraceRegistry {
         &mut self.traces
     }
 }
 
 pub struct TracedInstance {
     pub entry_fref: u32,
-    pub captured: Vec<neo_wasm::WasmtimeTraceStep>,
-    pub trace: Vec<neo_wasm::WasmVmStep>,
+    pub captured: Vec<pgl_wasm::WasmtimeTraceStep>,
+    pub trace: Vec<pgl_wasm::WasmVmStep>,
     pub steps: Trace,
 }
 
@@ -321,7 +322,7 @@ pub struct TracedExecution {
     /// The componentized contract that ran.
     pub wasm: Vec<u8>,
     pub templates: ComponentTemplates,
-    pub artifacts: Arc<neo_wasm::WasmProgramArtifacts>,
+    pub artifacts: Arc<pgl_wasm::WasmProgramArtifacts>,
     pub instances: Vec<TracedInstance>,
     pub transaction: InterleavedTransaction,
     pub commitments: TraceCommitments,
@@ -400,7 +401,7 @@ pub async fn trace_coordination_script(
 pub async fn trace_coordination_script_with_registry(
     source: &str,
     script: &str,
-) -> wasmtime::Result<(TracedExecution, neo_wasm::WasmtimeTraceRegistry)> {
+) -> wasmtime::Result<(TracedExecution, pgl_wasm::WasmtimeTraceRegistry)> {
     let wasm = wit_component::ComponentEncoder::default()
         .validate(true)
         .module(&compile_contract(source))
@@ -416,7 +417,7 @@ pub async fn trace_coordination_script_with_registry(
     let component = Component::from_binary(&engine, &wasm)?;
     let contract = Contract::new(&component, None, NoopContractLookup)?;
     let artifacts = Arc::new(
-        neo_wasm::extract_first_component_core_program_artifacts(&wasm).map_err(|error| {
+        pgl_wasm::extract_first_component_core_program_artifacts(&wasm).map_err(|error| {
             wasmtime::format_err!("failed to extract program artifacts: {error}")
         })?,
     );
@@ -458,13 +459,13 @@ pub async fn trace_coordination_script_with_registry(
             .first()
             .and_then(|row| row.current_function_ref)
             .ok_or_else(|| wasmtime::format_err!("core instance {instance_index} ran nothing"))?;
-        let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+        let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
             rows,
             captured.artifacts(),
-            neo_wasm::CommChainState::default(),
+            pgl_wasm::CommChainState::default(),
         )
         .map_err(|error| wasmtime::format_err!("failed to normalize trace: {error}"))?;
-        let absorbed = neo_wasm::comm_chain::absorbed_event_blocks(&trace);
+        let absorbed = pgl_wasm::comm_chain::absorbed_event_blocks(&trace);
         let words = absorbed.iter().map(|block| block.words).collect::<Vec<_>>();
         let steps = decode_tagged_blocks(&words, &mut std::iter::empty())
             .map_err(|error| wasmtime::format_err!("failed to decode blocks: {error}"))?;
@@ -482,7 +483,7 @@ pub async fn trace_coordination_script_with_registry(
     let transaction = interleave_transaction(&semantic)
         .map_err(|error| wasmtime::format_err!("failed to interleave traces: {error}"))?;
 
-    // Host-call commitment cross-check: the chain Neo-Wasm proves for each
+    // Host-call commitment cross-check: the chain pgl-wasm proves for each
     // instance must be the fold of the specification's encoding of the steps
     // we decoded from it.
     let mut commitments = TraceCommitments::new();
@@ -494,7 +495,7 @@ pub async fn trace_coordination_script_with_registry(
         let expected = encoded_chain(&instance.steps);
         if chain != expected {
             bail!(
-                "core instance {index}: Neo-Wasm's event chain {chain:?} is not the fold of the \
+                "core instance {index}: pgl-wasm's event chain {chain:?} is not the fold of the \
                  decoded steps' specification encoding {expected:?}"
             );
         }
@@ -537,9 +538,9 @@ pub fn storage_counter_statement(
 
 /// Check each program's memory accesses before recursive preprocessing.
 pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
-    let layout = neo_wasm::build_wasm_relation_layout();
-    let mut preload = neo_wasm::preload_from_program_artifacts(&execution.artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
+    let layout = pgl_wasm::build_wasm_relation_layout();
+    let mut preload = pgl_wasm::preload_from_program_artifacts(&execution.artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
         &mut preload,
         &execution.templates.bindings,
         &execution.artifacts,
@@ -548,10 +549,10 @@ pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
         let witnesses = instance
             .trace
             .iter()
-            .map(neo_wasm::witness_builder::build_witness_vector)
+            .map(pgl_wasm::witness_builder::build_witness_vector)
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| wasmtime::format_err!("Wasm instance {index}: {error}"))?;
-        neo_wasm::sanity_check_memory_rows(layout, &witnesses, &preload)
+        pgl_wasm::sanity_check_memory_rows(layout, &witnesses, &preload)
             .map_err(|error| wasmtime::format_err!("Wasm instance {index}: {error}"))?;
     }
     Ok(())
@@ -559,25 +560,26 @@ pub fn check_wasm_memory(execution: &TracedExecution) -> wasmtime::Result<()> {
 
 pub fn check_wasm_constraints(execution: &TracedExecution) -> wasmtime::Result<()> {
     check_wasm_memory(execution)?;
-    let relation = neo_wasm::build_wasm_relation()
+    let relation = pgl_wasm::build_wasm_relation()
         .map_err(|error| wasmtime::format_err!("Wasm relation: {error}"))?;
     for (instance_index, instance) in execution.instances.iter().enumerate() {
         for (row_index, row) in instance.trace.iter().enumerate() {
             let witness =
-                neo_wasm::witness_builder::build_witness_vector(row).map_err(|error| {
+                pgl_wasm::witness_builder::build_witness_vector(row).map_err(|error| {
                     wasmtime::format_err!(
                         "Wasm instance {instance_index}, row {row_index}: {error}"
                     )
                 })?;
             let (public, private) = witness.split_at(relation.r1cs().public_input_count());
-            neo_ccs::check_ccs_rowwise_zero(relation.r1cs().structure(), public, private).map_err(
-                |error| {
-                    wasmtime::format_err!(
-                        "Wasm instance {instance_index}, row {row_index}: {error}"
-                    )
-                },
-            )?;
-            neo_wasm::audit_operation_witness(&witness).map_err(|error| {
+            pgl_application::ccs::check_ccs_rowwise_zero(
+                relation.r1cs().structure(),
+                public,
+                private,
+            )
+            .map_err(|error| {
+                wasmtime::format_err!("Wasm instance {instance_index}, row {row_index}: {error}")
+            })?;
+            pgl_wasm::audit_operation_witness(&witness).map_err(|error| {
                 wasmtime::format_err!("Wasm instance {instance_index}, row {row_index}: {error}")
             })?;
         }

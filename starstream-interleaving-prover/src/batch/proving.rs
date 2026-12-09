@@ -3,9 +3,9 @@
 
 use super::*;
 pub use crate::memory::MemoryId;
-use neo_application::MemoryPortActivation;
-use nightstream::nebula::{self, R1csApplication, RowRelation, Size};
-use p3_field::PrimeField64;
+use pgl_application::FieldOps;
+use pgl_application::MemoryPortActivation;
+use pgl_application::nebula::{self, R1csApplication, RowRelation, Size};
 use starstream_interleaving_spec::{MethodHash, TransactionStatement};
 use std::num::NonZeroUsize;
 
@@ -14,7 +14,7 @@ pub enum ProvingError {
     #[error(transparent)]
     Circuit(#[from] crate::Error),
     #[error(transparent)]
-    Backend(#[from] nightstream::Error),
+    Backend(#[from] pgl_application::Error),
     #[error(transparent)]
     Application(#[from] nebula::R1csApplicationError),
     #[error(transparent)]
@@ -429,7 +429,7 @@ fn pad_to_segments(
 }
 
 fn state_words(state: &[F]) -> Vec<u64> {
-    state.iter().map(PrimeField64::as_canonical_u64).collect()
+    state.iter().map(FieldOps::as_canonical_u64).collect()
 }
 
 // Verifier-owned initial state, independent of the witness being proved.

@@ -101,8 +101,8 @@ wit-component = { workspace = true, optional = true }
 wit-parser = { workspace = true, optional = true }
 
 [dev-dependencies]
-neo-wasm = { workspace = true }
-nightstream = { workspace = true }
+pgl-application = { workspace = true }
+pgl-wasm = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-to-wasm = { workspace = true }
 starstream-types = { workspace = true }

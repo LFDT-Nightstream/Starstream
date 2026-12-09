@@ -2,9 +2,9 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use minicbor::{Decode, Encode};
-use nightstream::PrimeField64;
-use nightstream::application::Affine;
-use nightstream::nebula::live as capture;
+use pgl_application::FieldOps;
+use pgl_application::application::Affine;
+use pgl_application::nebula::live as capture;
 use pgl_starstream::live::{
     CreateContext, CreateVerifier, LiveProof, PiecewiseProof, ProveTimings, RunClaim, RunStart,
     SetupTimings, VerifyTimings, WasmPackage,
@@ -564,7 +564,7 @@ impl PglTransactionProver {
     /// Prove the captured transaction using the configured WASM profile.
     pub fn prove(
         &mut self,
-        registry: &neo_wasm::WasmtimeTraceRegistry,
+        registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
         standalone: bool,
     ) -> wasmtime::Result<PglProof> {
@@ -573,7 +573,7 @@ impl PglTransactionProver {
 
     pub fn prove_pieces(
         &mut self,
-        registry: &neo_wasm::WasmtimeTraceRegistry,
+        registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
     ) -> wasmtime::Result<PglPiecewiseProof> {
         let (proof, midpoints) = self.prove_inner(registry, execution, false, true)?;
@@ -582,7 +582,7 @@ impl PglTransactionProver {
 
     fn prove_inner(
         &mut self,
-        registry: &neo_wasm::WasmtimeTraceRegistry,
+        registry: &pgl_wasm::WasmtimeTraceRegistry,
         execution: &CapturedExecution,
         standalone: bool,
         pieces: bool,
@@ -740,7 +740,7 @@ impl PglTransactionProver {
                     .trace
                     .chunks(shape.rows().get())
                     .map(|part| {
-                        Ok(run.segment(&neo_wasm::nebula::step_inputs(part, 1, shape.rows())?)?)
+                        Ok(run.segment(&pgl_wasm::nebula::step_inputs(part, 1, shape.rows())?)?)
                     })
                     .collect::<wasmtime::Result<Vec<_>>>()?
             } else {
@@ -961,7 +961,7 @@ impl PglTransactionProver {
                     run_start(
                         profile.geometry()?,
                         program.as_ref().unwrap_or(&source.program),
-                        neo_wasm::nebula::state_words(*initial),
+                        pgl_wasm::nebula::state_words(*initial),
                     )?,
                 ))
             })
@@ -1122,14 +1122,7 @@ fn pgl_error(error: impl std::fmt::Display) -> wasmtime::Error {
 }
 
 fn fq(word: u64) -> Fq {
-    Fq::from_canonical(word).expect("Nightstream and PGL use the same field")
-}
-
-fn coefficients(words: Vec<nightstream::Fq>) -> Vec<Fq> {
-    words
-        .into_iter()
-        .map(|word| fq(word.as_canonical_u64()))
-        .collect()
+    Fq::from_canonical(word).expect("state words are canonical")
 }
 
 fn geometry(g: &nebula::Geometry) -> MemoryGeometry {
@@ -1165,17 +1158,9 @@ fn template(g: &nebula::Geometry, circuit: capture::Circuit) -> wasmtime::Result
         let terms = affine
             .terms()
             .iter()
-            .map(|(variable, coefficient)| {
-                Ok((
-                    u32::try_from(variable.index())?,
-                    fq(coefficient.as_canonical_u64()),
-                ))
-            })
+            .map(|(variable, coefficient)| Ok((u32::try_from(variable.index())?, *coefficient)))
             .collect::<wasmtime::Result<Vec<_>>>()?;
-        Ok(Form::new(
-            terms,
-            fq(affine.constant_term().as_canonical_u64()),
-        ))
+        Ok(Form::new(terms, affine.constant_term()))
     };
     let rows = circuit
         .rows
@@ -1233,7 +1218,7 @@ fn segments(
         steps: statement.steps,
         segments: statement.segments,
         final_ts: statement.final_ts,
-        final_root: statement.final_root.map(|word| fq(word.as_canonical_u64())),
+        final_root: statement.final_root,
     };
     let segments = source.len();
     source
@@ -1242,15 +1227,15 @@ fn segments(
         .map(|(index, steps)| {
             let first = steps.first().context("empty captured segment")?;
             let last = steps.last().expect("first present");
-            let carry_in = coefficients(first.carry_in.clone());
-            let carry_out = coefficients(last.carry_out.clone());
-            let state_in = first.state_in.map(|word| fq(word.as_canonical_u64()));
-            let state_out = last.state_out.map(|word| fq(word.as_canonical_u64()));
+            let carry_in = first.carry_in.clone();
+            let carry_out = last.carry_out.clone();
+            let state_in = first.state_in;
+            let state_out = last.state_out;
             let (steps, trace) = steps
                 .into_iter()
                 .map(|step| {
                     (
-                        coefficients(step.values),
+                        step.values,
                         StepTrace {
                             ops: step
                                 .ops
@@ -1320,7 +1305,7 @@ fn wasm_roots(headers: &[WasmHeader], runs: &[RunClaim]) -> wasmtime::Result<Tra
         .find(|family| family.name == "COL_COMM_CHAIN_BEFORE")
         .context("missing Wasm trace commitment columns")?
         .start;
-    let layout = neo_wasm::build_wasm_relation_layout();
+    let layout = pgl_wasm::build_wasm_relation_layout();
     let start = layout
         .auxiliary
         .continuity

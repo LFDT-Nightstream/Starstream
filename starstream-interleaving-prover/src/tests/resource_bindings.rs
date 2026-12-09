@@ -1,8 +1,7 @@
 use crate::ccs::layout::*;
 use crate::tests::CONSTRUCTOR;
 use crate::{Error, Unsatisfied, build_witness_rows, verify_witness_rows};
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
 use starstream_interleaving_spec::{MethodHash, ResourceHandle, StarstreamValue, Step, Trace};
 
 fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {

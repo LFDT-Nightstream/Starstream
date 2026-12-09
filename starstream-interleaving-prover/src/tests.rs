@@ -7,7 +7,7 @@ mod padding {
     use crate::{
         ccs::layout::*, memory::build_memory_layout, step::normalize, witness::build_witness_vector,
     };
-    use neo_application::MemoryPortActivation;
+    use pgl_application::MemoryPortActivation;
 
     #[test]
     fn memory_gates_exclude_padding_structurally() {
@@ -82,9 +82,9 @@ mod padding {
     }
 }
 
-use neo_application::{ContinuityCheckError, MemoryCheckError};
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
+use pgl_application::{ContinuityCheckError, MemoryCheckError};
 use starstream_interleaving_spec::{
     EntryCall, MethodHash, ResourceHandle, StarstreamValue, Step, Trace,
 };

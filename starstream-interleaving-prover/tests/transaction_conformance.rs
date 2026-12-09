@@ -1,5 +1,5 @@
-use neo_math::F;
-use p3_field::PrimeField64;
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_prover::{
     Error, TraceCommitments, Unsatisfied, verify_transaction_sat,
 };
@@ -173,7 +173,7 @@ fn expected(trace: &Trace, owners: &[Option<u32>]) -> TraceCommitments {
         assert!(!blocks.is_empty());
         let mut chain = result.get(owner).copied().unwrap_or([0; 4]).map(F::new);
         for block in blocks {
-            chain = neo_application::event_commitment::commit_block(chain, block.map(F::new));
+            chain = pgl_application::event_commitment::commit_block(chain, block.map(F::new));
         }
         result.insert(*owner, chain.map(|x| x.as_canonical_u64()));
     }

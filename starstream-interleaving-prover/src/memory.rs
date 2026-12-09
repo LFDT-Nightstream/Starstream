@@ -1,12 +1,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use neo_application::{
+use pgl_application::F;
+use pgl_application::{
     MemoryActivationFacts, MemoryCatalog, MemoryCheckPolicy, MemoryKind, MemoryPortActivation,
     MemoryPortKind, MemoryPortSpec, MemoryPreload, MemorySpec, RamInitialization,
     plan_ordered_memory_slots,
 };
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
 
 use crate::ccs::layout::{
     COL_CALL_FRAME_SAVED_EFFECT_DEPTH, COL_CALL_FRAME_SAVED_EFFECT_HEAD,
@@ -79,7 +78,7 @@ pub enum MemoryId {
 /// requires at most one active port per slot, so it would reject an honest
 /// row instead.
 fn activation_facts<Owner>(
-    relation: &neo_application::R1csRelation<Owner>,
+    relation: &pgl_application::R1csRelation<Owner>,
     catalog: &MemoryCatalog<MemoryId>,
 ) -> MemoryActivationFacts {
     use crate::ccs::layout::{COL_ONE, SELECTORS};
@@ -184,7 +183,7 @@ pub(crate) fn planned_slots(
     let relation = crate::ccs::build_relation()?;
     let catalog = build_memory_layout();
     let plan = plan_ordered_memory_slots(&catalog, &activation_facts(relation.r1cs(), &catalog));
-    Ok(nightstream::nebula::batched_slots(
+    Ok(pgl_application::nebula::batched_slots(
         &catalog,
         &plan.slots,
         batch_size,

@@ -10,8 +10,8 @@ pub use trace::{
     Step, Trace, TransactionStatement,
 };
 
-// this needs to match neo_wasm's event commitment block size
-// (but this crate does not depend on neo_wasm)
+// this needs to match pgl_wasm's event commitment block size
+// (but this crate does not depend on pgl_wasm)
 pub const BLOCK_SIZE: usize = 8;
 
 /// Goldilocks' canonical modulus.

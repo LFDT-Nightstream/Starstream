@@ -847,7 +847,7 @@ async fn reject_reprofiled_source(
     prover: &mut PglTransactionProver,
     transaction: &Transaction,
 ) -> anyhow::Result<()> {
-    use nightstream::PrimeField64;
+    use pgl_application::FieldOps;
 
     let (store, _, _) = fixture.capture().await?;
     let (_, captured) = store
@@ -857,8 +857,8 @@ async fn reject_reprofiled_source(
         .next()
         .context("missing first WASM capture")?;
     let artifacts = captured.artifacts();
-    let mut preload = neo_wasm::preload_from_program_artifacts(artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
+    let mut preload = pgl_wasm::preload_from_program_artifacts(artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
         &mut preload,
         &artifacts.host_event_bindings,
         artifacts,

@@ -1,4 +1,4 @@
-use neo_wasm::comm_chain::{CommChainState, absorbed_event_blocks};
+use pgl_wasm::comm_chain::{CommChainState, absorbed_event_blocks};
 use starstream_interleaving_spec::interleaver::{
     InterleavedTransaction, interleave_transaction_with_inputs,
 };
@@ -18,7 +18,7 @@ pub struct CapturedExecution {
 /// Normalize and decode all instances registered for a traced
 /// coordination-script call.
 pub fn decode_captured_execution(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_utxo_handles: impl IntoIterator<Item = ResourceHandle>,
 ) -> wasmtime::Result<CapturedExecution> {
     decode_captured_transaction(registry, entry_utxo_handles, &[])
@@ -26,7 +26,7 @@ pub fn decode_captured_execution(
 
 /// Decode loaded inputs followed by constructed UTXOs, using the ledger's ABI lists.
 pub fn decode_captured_transaction(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_utxo_handles: impl IntoIterator<Item = ResourceHandle>,
     input_methods: &[Vec<MethodHash>],
 ) -> wasmtime::Result<CapturedExecution> {
@@ -36,7 +36,7 @@ pub fn decode_captured_transaction(
         .instances()
         .map_err(|error| wasmtime::format_err!("trace capture failed: {error}"))?
     {
-        let trace = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+        let trace = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
             captured.steps(),
             captured.artifacts(),
             CommChainState::default(),
@@ -64,7 +64,7 @@ pub fn decode_captured_transaction(
 /// TODO: This is host-side validation only. Transaction I/O and recursive proof
 /// binding are intentionally outside this initial integration.
 pub fn check_captured_execution(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_utxo_handles: impl IntoIterator<Item = ResourceHandle>,
 ) -> wasmtime::Result<CapturedExecution> {
     check_captured_transaction(registry, entry_utxo_handles, &[])
@@ -72,7 +72,7 @@ pub fn check_captured_execution(
 
 /// Check loading and execution; transaction I/O binding remains deferred.
 pub fn check_captured_transaction(
-    registry: &neo_wasm::WasmtimeTraceRegistry,
+    registry: &pgl_wasm::WasmtimeTraceRegistry,
     entry_utxo_handles: impl IntoIterator<Item = ResourceHandle>,
     input_methods: &[Vec<MethodHash>],
 ) -> wasmtime::Result<CapturedExecution> {

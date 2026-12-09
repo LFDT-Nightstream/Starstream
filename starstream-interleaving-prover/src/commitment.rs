@@ -2,9 +2,9 @@
 //! Hashing alone does not prove memory consistency; the proving API supplies the Nebula argument.
 use std::collections::BTreeMap;
 
-use neo_application::{EVENT_COMMITMENT_AUX_COLUMNS, EventCommitment, TaggedR1csBuilder};
-use neo_math::F;
-use p3_field::{Field, PrimeCharacteristicRing, PrimeField64};
+use pgl_application::F;
+use pgl_application::FieldOps;
+use pgl_application::{EVENT_COMMITMENT_AUX_COLUMNS, EventCommitment, TaggedR1csBuilder};
 use starstream_interleaving_spec::events::{EventKind, Word};
 
 use crate::{
@@ -298,7 +298,7 @@ pub(crate) fn assign_native_from_bus(row: &mut [F], opcode: Opcode) {
             row[*column] = row[source] * coefficient;
         }
         // Unused slots still need a satisfying assignment in the full witness.
-        let hash = neo_application::event_commitment::commit_block(
+        let hash = pgl_application::event_commitment::commit_block(
             g.previous.map(|c| row[c]),
             g.block.map(|c| row[c]),
         );
