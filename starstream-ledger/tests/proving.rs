@@ -223,7 +223,6 @@ async fn coordination_script_calls_utxo_from_another_contract() -> anyhow::Resul
 
 struct ProofFixture<'a> {
     wasm: &'a [u8],
-    previous: Option<&'a Transaction>,
 }
 
 impl Client for ProofFixture<'_> {
@@ -235,17 +234,8 @@ impl Client for ProofFixture<'_> {
         Ok(Bytes::copy_from_slice(self.wasm))
     }
 
-    async fn get_input_utxo(&self, input: &TransactionInput) -> anyhow::Result<TransactionOutput> {
-        let previous = self.previous.context("missing previous transaction")?;
-        ensure!(
-            input.transaction.as_ref() == encode_digest(&previous.digest()?),
-            "unknown fixture transaction"
-        );
-        previous
-            .outputs
-            .get(input.index as usize)
-            .cloned()
-            .context("unknown fixture output")
+    async fn get_input_utxo(&self, _: &TransactionInput) -> anyhow::Result<TransactionOutput> {
+        anyhow::bail!("the proof fixture holds no transaction outputs")
     }
 }
 

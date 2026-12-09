@@ -43,6 +43,13 @@ impl CreateFixture {
     }
 
     async fn capture(&self) -> anyhow::Result<(Store<Ctx>, TracedCall, Transaction)> {
+        self.call(None).await
+    }
+
+    async fn call(
+        &self,
+        prover: Option<&mut PglTransactionProver>,
+    ) -> anyhow::Result<(Store<Ctx>, TracedCall, Transaction)> {
         let mut store = Store::new(&self.engine, Ctx::default());
         let create = self.contract.get_coordination_script("create")?;
         let (transaction, call) = call_coordination_script(
@@ -56,7 +63,7 @@ impl CreateFixture {
             vec![],
             &mut [],
             &mut vec![],
-            None,
+            prover,
         )
         .await?;
         let call = call?;
@@ -72,10 +79,7 @@ impl CreateFixture {
     }
 
     fn client(&self) -> ProofFixture<'_> {
-        ProofFixture {
-            wasm: &self.wasm,
-            previous: None,
-        }
+        ProofFixture { wasm: &self.wasm }
     }
 }
 
@@ -344,6 +348,46 @@ async fn switch_wasm_profiles_on_one_prover() -> anyhow::Result<()> {
         let expected = prepare_verification(&call.programs, sizes)?;
         prover.verify(&proof, &expected, &call.execution.transaction.statement)?;
     }
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "requires live circuit packages; run in release"]
+async fn ledger_call_attaches_a_verified_pgl_proof() -> anyhow::Result<()> {
+    let fixture = CreateFixture::new().await?;
+    let mut prover = PglTransactionProver::new(live_packages()?)?;
+    configure_wasm_profile(&mut prover)?;
+    let (_, call, transaction) = fixture.call(Some(&mut prover)).await?;
+    ensure!(
+        call.proof_stats.is_some(),
+        "the ledger call attached no proof"
+    );
+    let decoded: Transaction = minicbor::decode(&minicbor::to_vec(&transaction)?)?;
+    verify_pgl_transaction_proof(
+        &mut prover,
+        &decoded,
+        &fixture.client(),
+        &fixture.engine,
+        &fixture.wizer,
+    )
+    .await?;
+    let mut changed = decoded;
+    changed.outputs[0].storage[0] ^= 1;
+    let rejected = verify_pgl_transaction_proof(
+        &mut prover,
+        &changed,
+        &fixture.client(),
+        &fixture.engine,
+        &fixture.wizer,
+    )
+    .await;
+    let err = rejected
+        .err()
+        .context("a changed output storage verified")?;
+    ensure!(
+        format!("{err:#}").contains("Transaction(Commitment)"),
+        "expected a rejected transaction commitment, got {err:#}"
+    );
     Ok(())
 }
 
