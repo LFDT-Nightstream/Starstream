@@ -61,6 +61,8 @@ pub enum PublishPostError {
     Wasm(wasmparser::BinaryReaderError),
     #[error("failed to build contract WIT: {0:#}")]
     Wit(anyhow::Error),
+    #[error("contract not supported: {0}")]
+    UnsupportedContract(starstream_proving_runtime::TemplateBuildError),
     #[error("contract `{}` already exists", encode_digest(.0))]
     AlreadyExists([u8; 32]),
     #[error("account ID `{}` not found", hex::encode(.0))]
@@ -76,7 +78,10 @@ pub enum PublishPostError {
 impl PublishPostError {
     pub fn http_status_code(&self) -> http::StatusCode {
         match self {
-            Self::SignerCount(..) | Self::Wasm(..) | Self::Wit(..) => http::StatusCode::BAD_REQUEST,
+            Self::SignerCount(..)
+            | Self::Wasm(..)
+            | Self::Wit(..)
+            | Self::UnsupportedContract(..) => http::StatusCode::BAD_REQUEST,
             Self::AlreadyExists(..) | Self::NonceTooLow { .. } => http::StatusCode::CONFLICT,
             Self::AccountNotFound(..) | Self::InsufficientBalance { .. } => {
                 http::StatusCode::PAYMENT_REQUIRED

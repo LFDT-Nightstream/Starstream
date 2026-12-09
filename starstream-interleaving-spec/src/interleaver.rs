@@ -962,6 +962,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "quint")]
     #[ignore = "requires Quint; run through npm test"]
     fn quint_accepts_loaded_input_transaction() {
         let transaction = loaded_input_transaction();
@@ -1159,6 +1160,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "quint")]
     #[ignore = "requires Quint; run through npm test"]
     fn positive_interleavings_satisfy_quint() {
         let verifier = crate::QuintVerifier::new().unwrap();
@@ -1290,6 +1292,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "quint")]
     #[ignore = "requires Quint; run through npm test"]
     fn effect_interleavings_satisfy_quint() {
         let verifier = crate::QuintVerifier::new().unwrap();

@@ -1,35 +1,20 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::coordinator_abi::{
-    CoordinatorAbis, SCRIPT_INTERFACE, ScriptAbi, TYPED_UTXO_INTERFACE_PREFIX, hash_constructor,
+use crate::classify::{
+    CONSTRUCTOR_PREFIX, ExportKind, FunctionExport, FunctionImport, ImportKind, SET_STORAGE_EXPORT,
+    TemplateBuildError, classify_export, classify_exports, classify_imports, first_core_module,
+    parse_function_exports, parse_function_types,
 };
+use crate::coordinator_abi::{CoordinatorAbis, ScriptAbi};
 use neo_wasm::host_event_bindings::{
     EventBlock, EventSequenceBuilder, EventSources, HostEventBindings, HostEventBindingsBuilder,
     Limb, MemoryBase, SlotBinding, opaque_value_root,
 };
-use sha2::{Digest as _, Sha256};
 use starstream_interleaving_spec::events::EventKind;
 use starstream_interleaving_spec::{
-    BLOCK_SIZE, ConstructorIdentity, EffectIdentity, METHOD_WORDS, MethodSelector, StarstreamValue,
-    StorageKind,
+    BLOCK_SIZE, ConstructorIdentity, EffectIdentity, MethodSelector, StarstreamValue, StorageKind,
 };
-use wasmparser::{CompositeInnerType, Parser, Payload, TypeRef, ValType};
-
-const UTXO_CONTEXT_INTERFACE: &str = "starstream:std/utxo-context";
-const RESUME_METHOD: &str = "[method]utxo-context.resume";
-const IMPLEMENTS_METHOD: &str = "[method]utxo-context.implements-method";
-const DYNAMIC_UTXO_INTERFACE: &str = "starstream:contract/dynamic-utxo";
-const SELF_INTERFACE_PREFIX: &str = "starstream:self/";
-pub(crate) const EFFECT_INTERFACE_PREFIX: &str = "starstream:effects/";
-pub(crate) const EFFECT_HANDLER_INTERFACE_PREFIX: &str = "starstream:effect-handler/";
-const CONSTRUCTOR_PREFIX: &str = "[static]utxo.";
-const METHOD_PREFIX: &str = "[method]utxo.";
-const GET_STORAGE_EXPORT: &str = "get-storage";
-const SET_STORAGE_EXPORT: &str = "set-storage";
-const BUILTIN_INTERFACE: &str = "starstream:std/builtin";
-const PUSH_EFFECT_HANDLER_FRAME: &str = "push-effect-handler-frame";
-const ADD_EFFECT_HANDLER: &str = "add-effect-handler";
-const POP_EFFECT_HANDLER_FRAME: &str = "pop-effect-handler-frame";
+use wasmparser::ValType;
 
 /// Schema tag of a flat `i32`/`i64` value tuple committed as an opaque root.
 pub const FLAT_VALUE_SCHEMA_TAG: u32 = u32::from_le_bytes(*b"SSFL");
@@ -70,50 +55,9 @@ impl ComponentTemplates {
     }
 }
 
-#[derive(Clone, Debug)]
-struct FunctionImport {
-    fref: u32,
-    module: String,
-    field: String,
-    params: Box<[ValType]>,
-    results: Box<[ValType]>,
-}
-
-#[derive(Clone, Debug)]
-struct FunctionExport {
-    index: u32,
-    name: String,
-    params: Box<[ValType]>,
-    results: Box<[ValType]>,
-}
-
 struct ExportEvents {
     entry: Vec<EventBlock>,
     exit: Vec<EventBlock>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ExportKind {
-    /// `<utxo>#[static]utxo.<name>`: the exported constructor takes the
-    /// callee-local `utxo-context` handle before the user arguments. Entered
-    /// under the constructor identity its caller commits to.
-    Constructor(ConstructorIdentity),
-    Mint(ConstructorIdentity, u32),
-    /// `<utxo>#[method]utxo.<name>`: the exported method takes the
-    /// callee-local resource receiver before the user arguments.
-    Method(MethodSelector),
-    EnterAttach(u32),
-    /// An allowlisted plain export: the transaction entrypoint.
-    CoordinationScript,
-    /// `<resource>#get-storage`: publishes the storage record when it returns.
-    GetStorage(StorageKind),
-    /// `<resource>#set-storage`: loads the storage record when it is entered.
-    SetStorage(StorageKind),
-    /// A compiler-generated export with no interleaving semantics.
-    Internal,
-    /// `starstream:effect-handler/<abi>#<effect>`: the dispatcher takes the
-    /// selected scope's frame id before the effect arguments.
-    EffectHandler(EffectIdentity),
 }
 
 /// Event builder that reserves whole blocks for roots.
@@ -127,24 +71,6 @@ struct Sequence {
 struct Root {
     schema: [u32; 4],
     sources: Vec<SlotBinding>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum ImportKind {
-    HasMethod,
-    Upcast,
-    Attach,
-    AssertSignedBy,
-    YieldBegin,
-    RegisterMethod,
-    NewUtxo(ConstructorIdentity),
-    Mint(ConstructorIdentity),
-    CallMethod(MethodSelector),
-    Advice,
-    Effect(EffectIdentity),
-    PushEffectHandlerFrame,
-    AddEffectHandler,
-    PopEffectHandlerFrame,
 }
 
 struct ImportEvents {
@@ -176,35 +102,20 @@ fn build_templates(
     coordinator_abis: &CoordinatorAbis,
 ) -> Result<ComponentTemplates, TemplateBuildError> {
     let module = first_core_module(wasm)?;
-    let artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
     let types = parse_function_types(module)?;
-    let imports = parse_function_imports(module, &types)?;
-    let exports = parse_function_exports(module, &types)?;
-    let coordination_exports = coordination_exports
-        .iter()
-        .copied()
-        .collect::<BTreeSet<_>>();
-    let mut matched_coordination_exports = BTreeSet::new();
+    let (exports, export_kinds) =
+        classify_exports(module, &types, coordination_exports, coordinator_abis)?;
+    let imports = classify_imports(module, &types, coordinator_abis)?;
+    let artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
     let mut bindings = HostEventBindingsBuilder::new(&artifacts.tables);
     let mut import_frefs = BTreeMap::new();
     let mut export_frefs = BTreeMap::new();
     let mut initial_exports = Vec::new();
     let mut storage_setters = BTreeMap::new();
 
-    for export in &exports {
+    for (export, classified) in exports.iter().zip(export_kinds) {
         let fref = export.index.saturating_add(1);
         export_frefs.insert(export.name.clone(), fref);
-        let classified = classify_export(export, &coordination_exports, coordinator_abis)?;
-        if matches!(classified, ExportKind::EffectHandler(..))
-            && coordinator_abis.unsupported_effects.contains(&export.name)
-        {
-            return Err(TemplateBuildError::EffectAbi {
-                message: format!(
-                    "handler {} takes or returns a handle or passes values through memory, which proving templates do not support",
-                    export.name
-                ),
-            });
-        }
         if matches!(
             classified,
             ExportKind::CoordinationScript
@@ -216,9 +127,6 @@ fn build_templates(
         }
         if let ExportKind::SetStorage(kind) = classified {
             storage_setters.insert(fref, kind);
-        }
-        if matches!(classified, ExportKind::CoordinationScript) {
-            matched_coordination_exports.insert(export.name.as_str());
         }
         let export_events = build_export_events(
             export,
@@ -233,30 +141,10 @@ fn build_templates(
                 message: error.to_string(),
             })?;
     }
-    if let Some(&name) = coordination_exports
-        .difference(&matched_coordination_exports)
-        .next()
-    {
-        return Err(TemplateBuildError::MissingCoordinationExport {
-            name: name.to_owned(),
-        });
-    }
 
-    for import in imports {
+    for (import, kind) in imports {
         import_frefs.insert((import.module.clone(), import.field.clone()), import.fref);
-        let events = if import.module == SCRIPT_INTERFACE {
-            let script = coordinator_abis.imports.get(&import.field).ok_or_else(|| {
-                TemplateBuildError::CoordinatorAbi {
-                    message: format!(
-                        "script import {} has no component ABI metadata",
-                        import.field
-                    ),
-                }
-            })?;
-            build_coordinator_template(&import, script)?
-        } else {
-            build_import_template(&import, coordinator_abis)?
-        };
+        let events = build_import_template(&import, kind, coordinator_abis)?;
         let binding = match events.return_ {
             Some(return_events) => bindings.split_import(import.fref, events.call, return_events),
             None => bindings.import(import.fref, events.call),
@@ -278,22 +166,6 @@ fn build_templates(
         initial_exports,
         storage_setters,
     })
-}
-
-/// SHA-256 method identity as eight little-endian `u32` limbs.
-/// WIT's kebab-case names are converted back to snake_case before hashing.
-///
-/// TODO: this needs to use the full ABI
-/// TODO: and probably we want to share this logic with the compiler somehow
-///
-// A codegen mismatch causes registered-method lookup to fail.
-pub fn method_hash_from_name(name: &str) -> MethodSelector {
-    let digest = Sha256::digest(name.replace('-', "_").as_bytes());
-    let mut words = [0; METHOD_WORDS];
-    for (word, bytes) in words.iter_mut().zip(digest.as_chunks::<4>().0) {
-        *word = u32::from_le_bytes(*bytes);
-    }
-    MethodSelector(words)
 }
 
 /// Opaque schema for a flat tuple: tag, length, and `i64` bitmap.
@@ -381,83 +253,6 @@ pub fn constructor_identity(
         });
     };
     Ok(identity)
-}
-
-fn classify_export(
-    export: &FunctionExport,
-    coordination_exports: &BTreeSet<&str>,
-    abis: &CoordinatorAbis,
-) -> Result<ExportKind, TemplateBuildError> {
-    if let Some((instance, item)) = export.name.split_once('#') {
-        if instance.is_empty() {
-            return Err(TemplateBuildError::UnclassifiedFunctionExport {
-                name: export.name.clone(),
-            });
-        }
-        if let Some(abi) = instance.strip_prefix(EFFECT_HANDLER_INTERFACE_PREFIX) {
-            return Ok(ExportKind::EffectHandler(effect_hash_from_names(abi, item)));
-        }
-        if let Some(constructor) = item.strip_prefix(CONSTRUCTOR_PREFIX) {
-            return Ok(ExportKind::Constructor(hash_constructor(
-                &abis.contract_digest,
-                instance,
-                constructor,
-                export.params.get(1..).unwrap_or_default(),
-                abis.constructor_signature(&abis.constructor_exports, instance, item)?,
-            )?));
-        }
-        if let Some(method) = item.strip_prefix(METHOD_PREFIX) {
-            return Ok(ExportKind::Method(method_hash_from_segment(method)?));
-        }
-        let storage_kind = if let Some(index) = abis
-            .token_interfaces
-            .iter()
-            .position(|name| name == instance)
-        {
-            let interface = u32::try_from(index).expect("component interface index fits u32");
-            if let Some(name) = item.strip_prefix("[static]token.") {
-                let Some(signature) = abis
-                    .constructor_exports
-                    .get(instance)
-                    .and_then(|s| s.get(item))
-                else {
-                    return Err(TemplateBuildError::UnsupportedTokenBurn {
-                        name: export.name.clone(),
-                    });
-                };
-                return Ok(ExportKind::Mint(
-                    hash_constructor(
-                        &abis.contract_digest,
-                        instance,
-                        name,
-                        &export.params,
-                        Some(*signature),
-                    )?,
-                    interface,
-                ));
-            }
-            if item == "[method]token.attach" {
-                return Ok(ExportKind::EnterAttach(interface));
-            }
-            if let Some(method) = item.strip_prefix("[method]token.") {
-                return Ok(ExportKind::Method(method_hash_from_segment(method)?));
-            }
-            StorageKind::Token { interface }
-        } else {
-            StorageKind::Utxo
-        };
-        return Ok(match item {
-            GET_STORAGE_EXPORT => ExportKind::GetStorage(storage_kind),
-            SET_STORAGE_EXPORT => ExportKind::SetStorage(storage_kind),
-            _ => ExportKind::Internal,
-        });
-    }
-    if coordination_exports.contains(export.name.as_str()) {
-        return Ok(ExportKind::CoordinationScript);
-    }
-    Err(TemplateBuildError::UnclassifiedFunctionExport {
-        name: export.name.clone(),
-    })
 }
 
 fn flat_limbs(ty: ValType) -> impl ExactSizeIterator<Item = Limb> {
@@ -980,128 +775,11 @@ fn build_export_events(
     }
 }
 
-fn classify_import(
-    import: &FunctionImport,
-    abis: &CoordinatorAbis,
-) -> Result<ImportKind, TemplateBuildError> {
-    if import.module == SCRIPT_INTERFACE {
-        return Err(TemplateBuildError::CoordinatorAbi {
-            message: "script imports require component ABI metadata".into(),
-        });
-    }
-    if import.module == "starstream:std/ledger" && import.field == "assert-transaction-signed-by" {
-        return Ok(ImportKind::AssertSignedBy);
-    }
-    if import.module == BUILTIN_INTERFACE && import.field == "[method]utxo.has-method" {
-        return Ok(ImportKind::HasMethod);
-    }
-    if import.field == "upcast"
-        && [
-            SELF_INTERFACE_PREFIX,
-            TYPED_UTXO_INTERFACE_PREFIX,
-            "starstream:token/",
-        ]
-        .iter()
-        .any(|prefix| import.module.starts_with(prefix))
-    {
-        return Ok(ImportKind::Upcast);
-    }
-    if (import.module == BUILTIN_INTERFACE && import.field == "attach")
-        || ((import.module.starts_with(SELF_INTERFACE_PREFIX)
-            || import.module.starts_with("starstream:token/"))
-            && import.field == "[method]token.attach")
-    {
-        return Ok(ImportKind::Attach);
-    }
-    if import.module == UTXO_CONTEXT_INTERFACE {
-        return Ok(match import.field.as_str() {
-            RESUME_METHOD => ImportKind::YieldBegin,
-            IMPLEMENTS_METHOD => ImportKind::RegisterMethod,
-            _ => ImportKind::Advice,
-        });
-    }
-    let own = import.module.strip_prefix(SELF_INTERFACE_PREFIX);
-    let typed = import
-        .module
-        .strip_prefix(TYPED_UTXO_INTERFACE_PREFIX)
-        .or_else(|| import.module.strip_prefix("starstream:token/"));
-    if let Some(resource) = own.or(typed) {
-        let mint = import.field.strip_prefix("[static]token.");
-        if mint.is_some()
-            && !abis
-                .constructor_imports
-                .get(&import.module)
-                .is_some_and(|s| s.contains_key(&import.field))
-        {
-            return Err(TemplateBuildError::UnsupportedTokenBurn {
-                name: format!("{}#{}", import.module, import.field),
-            });
-        }
-        if let Some(constructor) = mint.or_else(|| import.field.strip_prefix(CONSTRUCTOR_PREFIX)) {
-            // The identity names the contract that exports the resource: this one,
-            // or the one a typed import's `external-id` points to.
-            let contract_digest = if own.is_some() {
-                &abis.contract_digest
-            } else {
-                abis.resource_contracts.get(&import.module).ok_or_else(|| {
-                    TemplateBuildError::CoordinatorAbi {
-                        message: format!("typed resource import {resource} has no external-id"),
-                    }
-                })?
-            };
-            let identity = hash_constructor(
-                contract_digest,
-                resource,
-                constructor,
-                &import.params,
-                abis.constructor_signature(
-                    &abis.constructor_imports,
-                    &import.module,
-                    &import.field,
-                )?,
-            )?;
-            return Ok(if mint.is_some() {
-                ImportKind::Mint(identity)
-            } else {
-                ImportKind::NewUtxo(identity)
-            });
-        }
-        if let Some(method) = import.field.strip_prefix(METHOD_PREFIX) {
-            return Ok(ImportKind::CallMethod(method_hash_from_segment(method)?));
-        }
-        return Ok(ImportKind::Advice);
-    }
-    if import.module == DYNAMIC_UTXO_INTERFACE {
-        return Ok(ImportKind::CallMethod(method_hash_from_segment(
-            &import.field,
-        )?));
-    }
-    if import.module == BUILTIN_INTERFACE {
-        return Ok(match import.field.as_str() {
-            PUSH_EFFECT_HANDLER_FRAME => ImportKind::PushEffectHandlerFrame,
-            ADD_EFFECT_HANDLER => ImportKind::AddEffectHandler,
-            POP_EFFECT_HANDLER_FRAME => ImportKind::PopEffectHandlerFrame,
-            _ => ImportKind::Advice,
-        });
-    }
-    if let Some(abi) = import.module.strip_prefix(EFFECT_INTERFACE_PREFIX) {
-        // TODO: method_hash_from_name already says that this is missing the
-        // full abi (the type signature)
-        //
-        // plus still unsure if just the name of the abi is enough here or not
-        return Ok(ImportKind::Effect(effect_hash_from_names(
-            abi,
-            &import.field,
-        )));
-    }
-    Ok(ImportKind::Advice)
-}
-
 fn build_import_template(
     import: &FunctionImport,
+    kind: ImportKind,
     abis: &CoordinatorAbis,
 ) -> Result<ImportEvents, TemplateBuildError> {
-    let kind = classify_import(import, abis)?;
     let call = match kind {
         ImportKind::HasMethod => {
             require_signature(
@@ -1172,17 +850,7 @@ fn build_import_template(
         }
         ImportKind::CallMethod(method) => return build_call_method_template(import, method),
         ImportKind::Advice => result_advice_events(import),
-        ImportKind::Effect(effect) => {
-            let name = format!("{}#{}", import.module, import.field);
-            if abis.unsupported_effects.contains(&name) {
-                return Err(TemplateBuildError::EffectAbi {
-                    message: format!(
-                        "effect {name} returns a handle or its result through memory, which proving templates do not support"
-                    ),
-                });
-            }
-            return build_effect_template(import, effect);
-        }
+        ImportKind::Effect(effect) => return build_effect_template(import, effect),
         ImportKind::PushEffectHandlerFrame => {
             build_effect_scope_template(import, EventKind::PushEffectHandlerFrame, &[ValType::I32])
         }
@@ -1191,6 +859,9 @@ fn build_import_template(
         }
         ImportKind::PopEffectHandlerFrame => {
             build_effect_scope_template(import, EventKind::PopEffectHandlerFrame, &[])
+        }
+        ImportKind::Script => {
+            return build_coordinator_template(import, &abis.imports[&import.field]);
         }
     }?;
 
@@ -1271,16 +942,6 @@ fn build_effect_scope_template(
         };
     }
     Ok(call.finish()?)
-}
-
-/// SHA-256 identity shared by an effect import and its generated handler export.
-pub fn effect_hash_from_names(abi: &str, effect: &str) -> EffectIdentity {
-    // Effect registrations are SHA-256 of the exact WIT names in the runtime
-    // and compiler. Method-name normalization does not apply here.
-    let digest = Sha256::digest(format!("{abi}#{effect}"));
-    EffectIdentity(std::array::from_fn(|i| {
-        u32::from_le_bytes(digest[i * 4..i * 4 + 4].try_into().unwrap())
-    }))
 }
 
 /// Root over import arguments after `skip`.
@@ -1466,341 +1127,22 @@ fn result_advice_events(import: &FunctionImport) -> Result<Vec<EventBlock>, Temp
     }
 }
 
-fn method_hash_from_segment(method: &str) -> Result<MethodSelector, TemplateBuildError> {
-    if method.is_empty() {
-        return Err(TemplateBuildError::InvalidMethodName(method.to_owned()));
-    }
-    Ok(method_hash_from_name(method))
-}
-
-pub(crate) fn first_core_module(wasm: &[u8]) -> Result<&[u8], TemplateBuildError> {
-    if Parser::is_core_wasm(wasm) {
-        return Ok(wasm);
-    }
-
-    for payload in Parser::new(0).parse_all(wasm) {
-        if let Payload::ModuleSection {
-            unchecked_range, ..
-        } = payload?
-        {
-            let (Ok(start), Ok(end)) = (
-                usize::try_from(unchecked_range.start),
-                usize::try_from(unchecked_range.end),
-            ) else {
-                return Err(TemplateBuildError::InvalidCoreModuleRange(unchecked_range));
-            };
-            return wasm
-                .get(start..end)
-                .ok_or(TemplateBuildError::InvalidCoreModuleRange(unchecked_range));
-        }
-    }
-    Err(TemplateBuildError::MissingCoreModule)
-}
-
-/// Flattened core parameter and result types of one function type.
-type FunctionSignature = (Box<[ValType]>, Box<[ValType]>);
-
-fn parse_function_types(module: &[u8]) -> Result<Vec<FunctionSignature>, TemplateBuildError> {
-    let mut types = Vec::new();
-    for payload in Parser::new(0).parse_all(module) {
-        if let Payload::TypeSection(reader) = payload? {
-            for rec_group in reader {
-                for subtype in rec_group?.into_types() {
-                    let type_index = types.len();
-                    let CompositeInnerType::Func(function) = &subtype.composite_type.inner else {
-                        return Err(TemplateBuildError::UnsupportedCoreType(type_index));
-                    };
-                    types.push((function.params().into(), function.results().into()));
-                }
-            }
-        }
-    }
-    Ok(types)
-}
-
-fn parse_function_imports(
-    module: &[u8],
-    types: &[FunctionSignature],
-) -> Result<Vec<FunctionImport>, TemplateBuildError> {
-    let mut imports = Vec::new();
-
-    for payload in Parser::new(0).parse_all(module) {
-        if let Payload::ImportSection(reader) = payload? {
-            for import in reader.into_imports() {
-                let import = import?;
-                let TypeRef::Func(type_index) = import.ty else {
-                    continue;
-                };
-                let Some((params, results)) = types.get(type_index as usize) else {
-                    return Err(TemplateBuildError::MissingFunctionType {
-                        module: import.module.to_owned(),
-                        field: import.name.to_owned(),
-                        type_index,
-                    });
-                };
-                imports.push(FunctionImport {
-                    fref: u32::try_from(imports.len() + 1).map_err(|_| {
-                        TemplateBuildError::FunctionArityOverflow {
-                            module: import.module.to_owned(),
-                            field: import.name.to_owned(),
-                        }
-                    })?,
-                    module: import.module.to_owned(),
-                    field: import.name.to_owned(),
-                    params: params.clone(),
-                    results: results.clone(),
-                });
-            }
-        }
-    }
-
-    Ok(imports)
-}
-
-fn parse_function_exports(
-    module: &[u8],
-    types: &[FunctionSignature],
-) -> Result<Vec<FunctionExport>, TemplateBuildError> {
-    let mut function_types = Vec::<u32>::new();
-    let mut imported_function_count = 0_usize;
-    let mut raw_exports = Vec::<(u32, String)>::new();
-    let mut code_body_count = 0_usize;
-    for payload in Parser::new(0).parse_all(module) {
-        match payload? {
-            Payload::ImportSection(reader) => {
-                for import in reader.into_imports() {
-                    let import = import?;
-                    if let TypeRef::Func(type_index) = import.ty {
-                        function_types.push(type_index);
-                        imported_function_count += 1;
-                    }
-                }
-            }
-            Payload::FunctionSection(reader) => {
-                for type_index in reader {
-                    function_types.push(type_index?);
-                }
-            }
-            Payload::ExportSection(reader) => {
-                for export in reader {
-                    let export = export?;
-                    if export.kind != wasmparser::ExternalKind::Func {
-                        continue;
-                    }
-                    raw_exports.push((export.index, export.name.to_owned()));
-                }
-            }
-            Payload::CodeSectionEntry(_) => code_body_count += 1,
-            _ => {}
-        }
-    }
-
-    raw_exports
-        .into_iter()
-        .map(|(index, name)| {
-            let Some(&type_index) = function_types.get(index as usize) else {
-                return Err(TemplateBuildError::MissingExportFunction { name, index });
-            };
-            let Some((params, results)) = types.get(type_index as usize) else {
-                return Err(TemplateBuildError::MissingExportFunctionType { name, type_index });
-            };
-            if let Some(defined_index) = (index as usize).checked_sub(imported_function_count)
-                && defined_index >= code_body_count
-            {
-                return Err(TemplateBuildError::MissingExportBody { name });
-            }
-            Ok(FunctionExport {
-                index,
-                name,
-                params: params.clone(),
-                results: results.clone(),
-            })
-        })
-        .collect()
-}
-
-#[derive(Debug, thiserror::Error)]
-pub enum TemplateBuildError {
-    #[error("coordinator ABI: {message}")]
-    CoordinatorAbi { message: String },
-    #[error("effect ABI: {message}")]
-    EffectAbi { message: String },
-    #[error(
-        "effect scope builtin `{field}` has signature {params:?} -> {results:?}, \
-         which does not match the runtime's"
-    )]
-    InvalidEffectScopeImport {
-        field: String,
-        params: Box<[ValType]>,
-        results: Box<[ValType]>,
-    },
-    #[error("effect handler export `{name}` must take an i32 frame id first")]
-    InvalidEffectHandlerFrameId { name: String },
-    #[error("failed to parse core Wasm: {0}")]
-    Wasm(#[from] wasmparser::BinaryReaderError),
-
-    #[error("component contains no embedded core module")]
-    MissingCoreModule,
-
-    #[error("embedded core module range {0:?} is outside the component")]
-    InvalidCoreModuleRange(std::ops::Range<u64>),
-
-    #[error("core type {0} is not a function type")]
-    UnsupportedCoreType(usize),
-
-    #[error("function import `{module}`.`{field}` references missing type {type_index}")]
-    MissingFunctionType {
-        module: String,
-        field: String,
-        type_index: u32,
-    },
-
-    #[error("function import `{module}`.`{field}` has too many parameters or results")]
-    FunctionArityOverflow { module: String, field: String },
-
-    #[error("import `{module}`.`{field}` has {count} results; at most one is supported")]
-    UnsupportedResultCount {
-        module: String,
-        field: String,
-        count: usize,
-    },
-
-    #[error("method import `{module}`.`{field}` does not start with an i32 resource handle")]
-    InvalidMethodReceiver { module: String, field: String },
-
-    #[error(
-        "import `{module}`.`{field}` has unsupported flattened parameter type {ty:?} at index {index}"
-    )]
-    UnsupportedImportParameter {
-        module: String,
-        field: String,
-        index: usize,
-        ty: ValType,
-    },
-
-    #[error(
-        "import `{module}`.`{field}` has unsupported flat result types {results:?}; \
-         only no result or one i32/i64 result is supported"
-    )]
-    UnsupportedImportResult {
-        module: String,
-        field: String,
-        results: Box<[ValType]>,
-    },
-
-    #[error(
-        "export `{name}` has unsupported flat result types {results:?}; \
-         only no result or one i32/i64 result is supported"
-    )]
-    UnsupportedExportResult {
-        name: String,
-        results: Box<[ValType]>,
-    },
-
-    #[error("UTXO {kind} export `{name}` does not start with an i32 {receiver}")]
-    InvalidUtxoExportReceiver {
-        name: String,
-        kind: &'static str,
-        receiver: &'static str,
-    },
-
-    #[error("export `{name}` has unsupported flattened {kind} type {ty:?} at local {index}")]
-    UnsupportedExportLocal {
-        name: String,
-        kind: &'static str,
-        index: usize,
-        ty: ValType,
-    },
-
-    #[error("token burn `{name}` cannot be proven: the proof system does not model burns yet")]
-    UnsupportedTokenBurn { name: String },
-
-    #[error("function export `{name}` has too many flattened input limbs")]
-    ExportArityOverflow { name: String },
-
-    #[error("defined function export `{name}` has no matching code body")]
-    MissingExportBody { name: String },
-
-    #[error("function export `{name}` references missing function index {index}")]
-    MissingExportFunction { name: String, index: u32 },
-
-    #[error("function export `{name}` references missing type {type_index}")]
-    MissingExportFunctionType { name: String, type_index: u32 },
-
-    #[error("invalid host-event export bindings for `{name}`: {message}")]
-    InvalidExportBindings { name: String, message: String },
-
-    #[error("method name `{0}` has no method segment")]
-    InvalidMethodName(String),
-
-    #[error(
-        "constructor import `{module}`.`{field}` must return exactly one i32 resource handle, \
-         found {results:?}"
-    )]
-    InvalidConstructorResult {
-        module: String,
-        field: String,
-        results: Box<[ValType]>,
-    },
-
-    #[error(
-        "builtin import `{module}`.`{field}` has unexpected core signature {params:?} -> {results:?}"
-    )]
-    InvalidBuiltinSignature {
-        module: String,
-        field: String,
-        params: Box<[ValType]>,
-        results: Box<[ValType]>,
-    },
-
-    #[error(
-        "storage export `{name}` has no `{sibling}` sibling export to derive the storage \
-         record's flat layout from"
-    )]
-    MissingStorageSibling { name: String, sibling: String },
-
-    #[error("token attach export `{0}` must take two handles and return unit")]
-    InvalidAttachExport(String),
-
-    #[error("storage export `{name}` has an unexpected signature: {message}")]
-    InvalidStorageExport { name: String, message: String },
-
-    #[error("invalid host-event import bindings for `{module}`.`{field}`: {message}")]
-    InvalidImportBindings {
-        module: String,
-        field: String,
-        message: String,
-    },
-
-    #[error("invalid component host-event bindings: {0}")]
-    InvalidHostEventBindings(#[from] neo_wasm::WasmBuildError),
-
-    #[error("failed to extract core Wasm program artifacts: {0}")]
-    ProgramExtraction(#[from] neo_wasm::WasmProgramError),
-
-    #[error(
-        "plain function export `{name}` is not classified; add a coordination-script allowlist \
-         entry or an explicit export mapping"
-    )]
-    UnclassifiedFunctionExport { name: String },
-
-    #[error(
-        "coordination-script export `{name}` was allowlisted, but no matching function export exists"
-    )]
-    MissingCoordinationExport { name: String },
-}
-
 #[cfg(test)]
 mod tests {
     use neo_wasm::host_event_bindings::{
         ExportTemplate, ImportTemplate, absorbed_blocks, expand_export_entry, expand_export_exit,
         expand_import_events,
     };
+    use sha2::{Digest as _, Sha256};
     use starstream_interleaving_spec::MethodHash;
     use starstream_interleaving_spec::Trace;
-    use starstream_interleaving_spec::{Out, ResourceArguments, ResourceHandle, Step};
+    use starstream_interleaving_spec::{
+        METHOD_WORDS, Out, ResourceArguments, ResourceHandle, Step,
+    };
 
     use super::*;
+    use crate::coordinator_abi::hash_constructor;
+    use crate::{effect_hash_from_names, method_hash_from_name};
 
     #[test]
     fn script_imports_without_metadata_are_not_advice() {

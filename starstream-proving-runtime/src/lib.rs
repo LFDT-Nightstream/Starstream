@@ -1,34 +1,20 @@
+mod classify;
 mod constructor_types;
 mod coordinator_abi;
 mod decoder;
-mod execution;
-mod prove;
-mod runtime;
-mod templates;
-mod verification;
 
+#[cfg(feature = "prover")]
+mod prover;
+#[cfg(feature = "prover")]
+pub use prover::*;
+
+pub use classify::{
+    TemplateBuildError, check_component, effect_hash_from_names, method_hash_from_name,
+};
 pub use coordinator_abi::coordination_script_identity;
 pub use decoder::{AbsorbedBlock, BlockCodecError, decode_tagged_blocks};
-pub use execution::{
-    CapturedExecution, check_captured_transaction, decode_captured_execution,
-    decode_captured_instance, decode_captured_transaction,
-};
-pub use neo_wasm::nebula::WasmSize;
-pub use neo_wasm::{WasmTraceSink, WasmtimeTraceRegistry};
-pub use nightstream::Engine;
-pub use prove::{
-    EncodedTransactionProof, ProofPhaseTimings, ProofSizes, ProofTimings, TransactionProof,
-    TransactionProver, WasmInstanceProof, WasmProofTimings,
-};
-pub use runtime::{enable_tracing, register_tracing_component};
 pub use starstream_interleaving_spec::{
     ConstructorIdentity, EffectIdentity, EntryCall, EventIdentity, InputToken, InputUtxo,
     MethodHash, MethodSelector, OutputToken, OutputUtxo, ResourceArguments, ResourceHandle,
     ScriptIdentity, StarstreamValue, Step, StorageKind, TransactionStatement,
 };
-pub use templates::{
-    ComponentTemplates, FLAT_VALUE_SCHEMA_TAG, TemplateBuildError, build_component_templates,
-    constructor_identity, effect_hash_from_names, flat_value_root, method_hash_from_name,
-    value_schema,
-};
-pub use verification::{PreparedVerification, VerificationProgram, prepare_verification};

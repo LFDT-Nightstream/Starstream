@@ -177,6 +177,7 @@ fn missing_and_unconsumed_coordinator_traces_are_rejected() {
 }
 
 #[test]
+#[cfg(feature = "quint")]
 #[ignore = "requires Quint; run through npm test"]
 fn coordinator_call_interleavings_satisfy_quint() {
     let verifier = starstream_interleaving_spec::QuintVerifier::new().unwrap();
