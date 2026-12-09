@@ -319,9 +319,8 @@ impl ProofFixture<'_> {
     }
 }
 
-async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
-    use starstream_ledger::client::runtime::{ProofEngine, TransactionProver};
-    let wasm = common::compile_contract(
+fn authorized_amount_contract() -> wasmtime::Result<Vec<u8>> {
+    common::compile_contract(
         r#"
         abi Amount {
             fn amount() -> u64;
@@ -360,7 +359,12 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
             instance.spend();
         }
         "#,
-    )?;
+    )
+}
+
+async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
+    use starstream_ledger::client::runtime::{ProofEngine, TransactionProver};
+    let wasm = authorized_amount_contract()?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
     let engine = Engine::new(&config)?;
@@ -580,3 +584,7 @@ async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<(
     .await?;
     Ok(())
 }
+
+#[cfg(feature = "pgl-proving")]
+#[path = "proving/live_create.rs"]
+mod live_create;

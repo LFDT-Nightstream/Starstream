@@ -101,11 +101,12 @@ wrpc-transport = { version = "0.30", default-features = false }
 wrpc-wave = { git = "https://github.com/bytecodealliance/wrpc", rev = "f711c65d2e33fb3a0b82ecfea3b6b03a64e0bae2", default-features = false }
 zeroize = { version = "1.8.2", default-features = false }
 
-nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-application = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
+pgl-starstream = { path = "../ProtogaLattice/crates/pgl-starstream" }
+nightstream = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-math = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-ccs = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-application = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
+neo-wasm = { git = "https://github.com/LFDT-Nightstream/Nightstream.git", rev = "730c07e9b15a3598a651f6dd54f21f1b6101a76c" }
 
 [profile.dev.package]
 insta.opt-level = 3
