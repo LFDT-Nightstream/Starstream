@@ -135,11 +135,6 @@ starstream node --state state.bin
 Envelopes admitted after the export are lost when the node stops, and
 their nonces are accepted again.
 
-The blocks hold only admitted envelopes, so the new node does not know
-the nonces used up by rejected ones, such as a publish rejected for an
-insufficient balance: it accepts such a nonce again unless an admitted
-envelope of the account used a higher one.
-
 ## Client
 
 `starstream ledger` takes the global `--url` (default
@@ -221,9 +216,8 @@ fuel.
 - **Nonces.** Each fund and publish carries a nonce, and a transaction one
   per signer, which must be greater than the last one its signer used, so
   the first is at least `1`. The admin's fund nonces are counted
-  separately from its account's publish and transaction nonces. A publish
-  rejected for an insufficient balance still uses up its nonce; a rejected
-  transaction does not.
+  separately from its account's publish and transaction nonces. A rejected
+  envelope does not use up its nonce.
 - **UTXOs.** Transaction outputs, referenced as `(transaction, index)`.
   Spent outputs are removed.
 - **Coroutines.** An output either creates a coroutine or continues the

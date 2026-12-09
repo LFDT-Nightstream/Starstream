@@ -1,5 +1,5 @@
 use core::error::Error;
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::Ordering;
 
 use std::collections::{HashMap, HashSet, hash_map};
 use std::sync::Arc;
@@ -134,21 +134,6 @@ fn allow_cross_origin<T>(mut res: http::Response<T>) -> http::Response<T> {
     res
 }
 
-/// Attempt to update the stored nonce.
-///
-/// On success, returns the previous nonce, which is lower than `nonce`.
-/// On failure returns the current nonce, which is greater than or equal to
-/// `nonce`.
-fn try_update_nonce(last_nonce: &AtomicU64, nonce: u64) -> Result<u64, u64> {
-    last_nonce.try_update(Ordering::Relaxed, Ordering::Relaxed, |last_nonce| {
-        if nonce > last_nonce {
-            Some(nonce)
-        } else {
-            None
-        }
-    })
-}
-
 impl Ledger {
     async fn handle_contract_get<const HEAD: bool>(
         &self,
@@ -222,7 +207,8 @@ impl Ledger {
                 return Err(PublishPostError::AccountNotFound(account.to_bytes()));
             };
             let blocks = self.blocks.write().await;
-            if let Err(last_nonce) = try_update_nonce(&account.last_nonce, nonce) {
+            let last_nonce = account.last_nonce.load(Ordering::Relaxed);
+            if nonce <= last_nonce {
                 return Err(PublishPostError::NonceTooLow { last_nonce, nonce });
             }
             let required = envelope.len() as _;
@@ -238,6 +224,7 @@ impl Ledger {
                     available,
                 });
             }
+            account.last_nonce.store(nonce, Ordering::Relaxed);
             blocks
         };
         // TODO: Split component
@@ -282,9 +269,11 @@ impl Ledger {
         }
         let mut accounts = self.accounts.write().await;
         let mut blocks = self.blocks.write().await;
-        if let Err(last_nonce) = try_update_nonce(&self.admin.last_nonce, nonce) {
+        let last_nonce = self.admin.last_nonce.load(Ordering::Relaxed);
+        if nonce <= last_nonce {
             return Err(FundPostError::NonceTooLow { last_nonce, nonce });
         }
+        self.admin.last_nonce.store(nonce, Ordering::Relaxed);
         let account = accounts.entry(account).or_default();
         account
             .balance

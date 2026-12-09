@@ -410,9 +410,7 @@ async fn http() {
     assert_eq!(body, "nonce must be higher than 1, got 1");
 
     let (http::response::Parts { status, .. }, body) =
-        http_request(&http, score_publish_req.clone())
-            .await
-            .unwrap();
+        http_request(&http, score_publish_req).await.unwrap();
     let body = String::from_utf8_lossy(&body);
     assert_eq!(status, StatusCode::PAYMENT_REQUIRED, "{body}");
     assert_eq!(
@@ -421,11 +419,11 @@ async fn http() {
             "balance insufficient, required at least {score_publish_cost}, available {balance}"
         )
     );
-    let (http::response::Parts { status, .. }, body) =
-        http_request(&http, score_publish_req).await.unwrap();
-    let body = String::from_utf8_lossy(&body);
-    assert_eq!(status, StatusCode::CONFLICT, "{body}");
-    assert_eq!(body, "nonce must be higher than 1, got 1");
+    let nonce = client
+        .get_account_nonce(&ADMIN.verifying_key())
+        .await
+        .unwrap();
+    assert_eq!(nonce, Some(0));
 
     client
         .fund(
@@ -443,7 +441,7 @@ async fn http() {
         ADMIN.clone(),
         NETWORK,
         starstream_ledger::Publish {
-            nonce: 2,
+            nonce: 1,
             wasm: Box::from(*b"not wasm"),
         },
     )
@@ -454,10 +452,25 @@ async fn http() {
     assert!(body.starts_with("invalid Wasm: "), "{body}");
 
     let digest = client
-        .publish_contract(ADMIN.clone(), NETWORK, 2, SCORE_WASM.clone())
+        .publish_contract(ADMIN.clone(), NETWORK, 1, SCORE_WASM.clone())
         .await
         .unwrap();
     assert_eq!(digest, *SCORE_WASM_DIGEST);
+
+    let req = build_contract_publish_request(
+        &api_base,
+        ADMIN.clone(),
+        NETWORK,
+        starstream_ledger::Publish {
+            nonce: 1,
+            wasm: wat::parse_str("(component (core module))").unwrap().into(),
+        },
+    )
+    .unwrap();
+    let (http::response::Parts { status, .. }, body) = http_request(&http, req).await.unwrap();
+    let body = String::from_utf8_lossy(&body);
+    assert_eq!(status, StatusCode::CONFLICT, "{body}");
+    assert_eq!(body, "nonce must be higher than 1, got 1");
 
     let wasm = client.get_contract(*SCORE_WASM_DIGEST).await.unwrap();
     let wasm = wasm.unwrap();
@@ -467,7 +480,7 @@ async fn http() {
         ADMIN.clone(),
         NETWORK,
         starstream_ledger::Publish {
-            nonce: 2,
+            nonce: 1,
             wasm: SCORE_WASM.clone(),
         },
     )
@@ -511,7 +524,7 @@ async fn http() {
         .get_account_nonce(&ADMIN.verifying_key())
         .await
         .unwrap();
-    assert_eq!(nonce, Some(2));
+    assert_eq!(nonce, Some(1));
 
     let block = client.get_block(2).await.unwrap();
     assert_eq!(block, Some(vec![Bytes::from(score_publish_envelope)]));
