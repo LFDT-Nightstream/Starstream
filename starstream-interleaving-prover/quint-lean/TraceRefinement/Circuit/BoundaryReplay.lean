@@ -1,5 +1,5 @@
-import ExecutionRows
-import ReplayFrame
+import TraceRefinement.Circuit.ExecutionRows
+import TraceRefinement.Circuit.ReplayFrame
 
 open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
 open NightstreamFPrime.Spec.Nebula.MemoryTrace

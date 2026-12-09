@@ -1,6 +1,6 @@
-import CircuitRow
+import TraceRefinement.Circuit.CircuitRow
 import RangeRows
-import EffectActions
+import TraceRefinement.Spec.EffectActions
 
 open StarstreamCircuit CircuitRow
 
@@ -50,7 +50,7 @@ set_option maxHeartbeats 1000000
 
 private def packChunk (i : Fin 8) := [rows60, rows61, rows62, rows63][i.val / 2]!
 
-theorem limbBound {w} (satisfied : circuit.Sat w) (i : Fin 8) : (circuit.env w (limb i)).val < 2^32 := by
+private theorem limbBound {w} (satisfied : circuit.Sat w) (i : Fin 8) : (circuit.env w (limb i)).val < 2^32 := by
   let ts := termsFor (packChunk i) "COL_CALL_STACK_EXPECTED_ARG_VALUE" (limb i)
   apply bounded w satisfied _ _ ts
   · have member : ∀ j : Fin 8, (⟨lc (termsFor (packChunk j) "COL_CALL_STACK_EXPECTED_ARG_VALUE" (limb j)),
@@ -74,7 +74,7 @@ private def inverse (i : Nat) := column "COL_CANONICAL_HIGH_INV" (8+i)
 private def rawArgument (w : circuit.Assignment) (i : Nat) :=
   word w (limb (2*i)) + 2^32 * word w (limb (2*i+1))
 
-theorem canonicalArgument {w} (satisfied : circuit.Sat w) (i : Fin 4) :
+private theorem canonicalArgument {w} (satisfied : circuit.Sat w) (i : Fin 4) :
     0 ≤ rawArgument w i ∧ rawArgument w i < 18446744069414584321 := by
   let zeroTest (j : Fin 4) : Row := ⟨lc [(limb (2*j.val+1),1),(one,-4294967295)],
     varLC (inverse j), lc [(one,1),(maxFlag j,-1)]⟩

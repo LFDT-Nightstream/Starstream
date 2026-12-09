@@ -1,4 +1,4 @@
-import CircuitRow
+import TraceRefinement.Circuit.CircuitRow
 import RangeRows
 
 open StarstreamCircuit CircuitRow

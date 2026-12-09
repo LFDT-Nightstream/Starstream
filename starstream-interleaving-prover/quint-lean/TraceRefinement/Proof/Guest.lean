@@ -1,0 +1,269 @@
+import TraceRefinement.Proof.Basic
+import TraceRefinement.Circuit.EffectMemory
+
+/-! Signer checks and scope mutations: the opcodes a guest runs outside a handler search. -/
+
+open Veil StarstreamCircuit lean_bridge
+open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open CircuitRow (word)
+open SignerROM (assertSignedBySelector requestedSigner)
+open SignerBridge (Preloaded signerMember)
+open NightstreamFPrime.Spec (F)
+open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
+
+namespace TraceRefinement.Proof
+
+set_option maxRecDepth 8192
+
+/-- A signer step records the requested signer ID while preserving the Starstream state. -/
+private theorem assertSignedByStep {events : EventSet} {w : circuit.Assignment}
+    (s : SpecState) (allowed : Allowed s .AssertSignedBy)
+    (hk : requestedSigner w ∈ s.state.tx_signers)
+    (available : lean_bridge.Event.AssertSignedByEvent (requestedSigner w) ∈ events) :
+    BridgeStep events s .take_assert_signed_by { s with last_event := .AssertSignedByEvent (requestedSigner w) } := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_assert_signed_by.ext.derived_eq,
+    take_assert_signed_by.ext.tr]
+  exact ⟨.AssertSignedByEvent (requestedSigner w), available, rfl, allowed, hk, rfl⟩
+
+private def afterPop (w : circuit.Assignment) (s : SpecState) (head : Int) : SpecState :=
+  { last_event := .PopEffectHandlerFrameEvent, state := { s.state with
+      effect_head := (Quint.List.nth s.state.effect_arena head).parent
+      effect_local_depth := word w effectDepthAfter } }
+
+/-- Match the exported depth update to the state-changing Quint action. -/
+private theorem popEffectHandlerFrameStep {events : EventSet} (w : circuit.Assignment) (satisfied : circuit.Sat w)
+    (selected : circuit.env w popEffectHandlerFrameSelector = 1) (s : SpecState)
+    (allowed : Allowed s .PopEffectHandlerFrame) (head : Int)
+    (present : s.state.effect_head = some head) (positive : 0 < s.state.effect_local_depth)
+    (depth : s.state.effect_local_depth = word w effectDepthBefore)
+    (available : lean_bridge.Event.PopEffectHandlerFrameEvent ∈ events) :
+    BridgeStep events s .take_pop_effect_handler_frame_2 (afterPop w s head) := by
+  have decrement := PopEffectHandlerFrame.depthDecrement w satisfied selected (depth ▸ positive)
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_pop_effect_handler_frame_2.ext.derived_eq,
+    take_pop_effect_handler_frame_2.ext.tr]
+  refine ⟨.PopEffectHandlerFrameEvent, available, rfl, allowed, positive, ?_, ?_⟩
+  all_goals
+    dsimp +instances only [FieldRepresentation.get, FieldRepresentation.setSingle, getFrom,
+      setIn, id, CanonicalField.set, IteratedArrow.curry, IteratedArrow.uncurry,
+      FieldUpdatePat.match, IteratedProd.patCmp, Option.elim, ↓reduceIte]
+    rw [present]
+  unfold afterPop
+  rw [decrement, ← depth]
+  simp only [eq_self, ite_true]
+
+private def quintOpcode : ExecutionRows.GuestOpcode → Opcode
+  | .assertSignedBy => .AssertSignedBy
+  | .popEffectHandlerFrame => .PopEffectHandlerFrame
+  | .pushEffectHandlerFrame => .PushEffectHandlerFrame
+  | .addEffectHandler => .AddEffectHandler
+
+private theorem guardOfBoundary {w op m s} (sel : ExecutionRows.GuestSelected op w)
+    (satisfied : circuit.Sat w) (rep : Represents (circuit.stateIn w) m s) :
+    Allowed s (quintOpcode op) := by
+  have tx := rep.txPhase
+  have stack := rep.stack
+  have phase := rep.currPhase
+  rw [registersIn] at tx stack phase
+  have running : s.state.tx_phase = .Running := by
+    have eq := (ExecutionRows.running sel satisfied).1.symm.trans tx
+    revert eq
+    cases s.state.tx_phase <;> decide
+  have nonempty : 0 < Quint.List.length s.state.call_stack := by
+    have := ExecutionRows.stackPositive sel satisfied
+    change word w (CircuitRow.column "COL_CALL_SP_BEFORE") = _ at stack
+    omega
+  have live : s.state.curr_cid_phase = .Executing ∨ s.state.curr_cid_phase = .ConstructorExecuting ∨
+      s.state.curr_cid_phase = .Registering ∨ s.state.curr_cid_phase = .EffectHandlerExecuting := by
+    have bound := ExecutionRows.guestPhase sel satisfied
+    change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
+    rw [phase] at bound
+    revert bound
+    cases s.state.curr_cid_phase <;> decide
+  have classes : op = .popEffectHandlerFrame → ∀ i, s.state.curr ≠ .Token i := by
+    rintro rfl i hc
+    have depth := rep.depth
+    rw [registersIn] at depth
+    change word w effectDepthBefore = _ at depth
+    have positive : 0 < s.state.effect_local_depth := depth ▸ ExecutionRows.popDepthPositive sel satisfied
+    exact (ne_of_gt positive) (rep.tokenDepth _ hc)
+  have addClass : op = .addEffectHandler → ∀ i, s.state.curr ≠ .Token i := by
+    rintro rfl i hc
+    have depth := rep.depth
+    rw [registersIn] at depth
+    have positive := (ExecutionRows.addScope sel satisfied).1
+    change word w effectDepthBefore = _ at depth
+    exact (ne_of_gt (depth ▸ positive : 0 < s.state.effect_local_depth)) (rep.tokenDepth _ hc)
+  have pushClass : op = .pushEffectHandlerFrame → ∀ i, s.state.curr ≠ .Token i := by
+    rintro rfl i hc
+    have encoded := rep.curr
+    rw [registersIn, hc] at encoded
+    exact ExecutionRows.eventOwnerNotToken (Or.inl rfl) sel satisfied i encoded
+  clear tx stack phase rep sel satisfied
+  rcases live with h | h | h | h <;> cases hc : s.state.curr <;> cases op <;>
+    simp_all [Allowed, quintOpcode, action_allowed, guest_executing, FieldRepresentation.get, getFrom]
+
+/-- One accepted row constructs its abstract successor from its input boundary. -/
+theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelected op w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (circuit.stateIn w) m s) (available : RowAvailable events w)
+    (membership : op = .assertSignedBy → requestedSigner w ∈ s.state.tx_signers) :
+    ∃ t : SpecState, MatchingStep events w s t ∧
+      Represents (circuit.stateOut w) f t ∧ t.state.tx_signers = s.state.tx_signers := by
+  have allowed := guardOfBoundary sel satisfied rep
+  obtain ⟨_, tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, localScopes, tokenDepth⟩ := rep
+  rw [registersIn] at tx curr phase stack head depth arenaLength ctx
+  replace ctx : DispatchContext coroutineCode (EffectDictionary.length w) m s := ctx
+  have methods := EffectDictionary.lengthPreserved satisfied
+  have running := ExecutionRows.running sel satisfied
+  have ht := running.2.trans (running.1.symm.trans tx)
+  have hc := (ExecutionRows.currPreserved sel satisfied).trans curr
+  have hp := (ExecutionRows.phasePreserved sel satisfied).trans phase
+  have hs := (ExecutionRows.stackPreserved sel satisfied).trans stack
+  have guest : s.state.curr_cid_phase ≠ .EffectHandlerPending := by
+    intro pending
+    have bound := ExecutionRows.guestPhase sel satisfied
+    change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
+    rw [phase, pending] at bound
+    contradiction
+  have path := localScopes guest
+  cases op with
+  | assertSignedBy =>
+    have parents := BoundaryReplay.parentPreserved sel (by decide) replay
+    have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+    refine ⟨{ s with last_event := .AssertSignedByEvent (requestedSigner w) },
+      matchingStepOfBranch .assertSignedBy sel.active rfl
+        (assertSignedByStep s allowed (membership rfl) (available _ sel.active)), ?_, rfl⟩
+    constructor <;> try first | rw [registersOut] | rw [parents]
+    exacts [rfl, ht, hc, hp, hs, (ExecutionRows.signerHead sel satisfied).trans head,
+      (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap, links,
+      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest), localScopes, tokenDepth]
+  | popEffectHandlerFrame =>
+    have parents := BoundaryReplay.parentPreserved sel (by decide) replay
+    have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+    have read := BoundaryReplay.popReadsParent sel satisfied replay
+    change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
+    rw [head] at read
+    have positive := ExecutionRows.popDepthPositive sel satisfied
+    change word w effectDepthBefore = _ at depth
+    have pos : 0 < s.state.effect_local_depth := depth ▸ positive
+    -- A positive local depth names an allocated head; memory need not say so.
+    obtain ⟨n, he, small⟩ := path.positive pos
+    let i : Int := n
+    let node := s.state.effect_arena[n]
+    have atNode : s.state.effect_arena[n]? = some node := List.getElem?_eq_getElem small
+    have nth : Quint.List.nth s.state.effect_arena i = node := by
+      simp [i, Quint.List.nth, List.getD_eq_getElem?_getD, atNode, show ¬(n : Int) < 0 by omega]
+    rw [he] at read
+    have parent : word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") =
+        headCode (Quint.List.nth s.state.effect_arena i).parent := by
+      rw [nth]; exact parentMap n node atNode _ read
+    refine ⟨afterPop w s i, matchingStepOfBranch .popEffectHandlerFrame sel.active rfl
+        (popEffectHandlerFrameStep w satisfied sel.active s allowed i he pos depth.symm (available _ sel.active)), ?_, rfl⟩
+    have rest := LocalScopes.pop (he ▸ path) pos
+    have stepDepth := PopEffectHandlerFrame.depthDecrement w satisfied sel.active positive
+    rw [depth] at stepDepth
+    have linksOut : ArenaLinks s.state.effect_arena (Quint.List.nth s.state.effect_arena i).parent := by
+      rw [nth]; exact links.parent atNode
+    constructor <;> try first | rw [registersOut] | rw [parents]
+    exacts [rfl, ht, hc, hp, hs, parent, rfl, arena, parentMap, linksOut,
+      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
+      fun _ => by simpa only [afterPop, stepDepth] using rest, fun j hj => False.elim
+        ((ne_of_gt pos) (tokenDepth j hj))]
+  | pushEffectHandlerFrame =>
+    let id := EffectOperands.frameId w
+    have bound := ExecutionRows.frameBound satisfied
+    have range : «starstream::is_u32» id = true := by
+      simp [«starstream::is_u32», Quint.Int.pow, id, EffectOperands.frameId, word]
+      exact_mod_cast bound
+    have written := EffectMemory.pushWrites sel replay (0 : Fin 3)
+    change ∀ a, f ScopeMemory.parent a =
+      if a = [word w (CircuitRow.column "COL_EFFECT_ARENA_LEN_AFTER")] then
+        some (word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE")) else m ScopeMemory.parent a at written
+    have alloc := ExecutionRows.pushArena sel satisfied
+    change word w (CircuitRow.column "COL_EFFECT_ARENA_LEN_BEFORE") = _ at arenaLength
+    rw [arenaLength] at alloc
+    change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
+    simp only [alloc, head] at written
+    have len : 0 ≤ Quint.List.length s.state.effect_arena := by simp [Quint.List.length]
+    have nonToken (i : Int) (isToken : s.state.curr = .Token i) : False := by
+      rw [isToken] at curr
+      exact ExecutionRows.eventOwnerNotToken (Or.inl rfl) sel satisfied i curr
+    refine ⟨afterPush s id, matchingStepOfBranch .pushEffectHandlerFrame sel.active rfl
+        (pushStep s id allowed range (available _ sel.active)), ?_, rfl⟩
+    constructor <;> try rw [registersOut]
+    · rfl
+    · exact ht
+    · exact hc
+    · exact hp
+    · exact hs
+    · exact (ExecutionRows.pushHead sel satisfied).trans alloc
+    · exact (ExecutionRows.pushDepth sel satisfied).trans (congrArg (· + 1) depth)
+    · change word w (CircuitRow.column "COL_EFFECT_ARENA_LEN_AFTER") = _
+      simpa [afterPush, Quint.List.length] using alloc
+    · intro i node lookup v hv
+      rw [written] at hv
+      by_cases old : i < s.state.effect_arena.length
+      · have before : s.state.effect_arena[i]? = some node := by
+          simpa [afterPush, List.getElem?_append_left old] using lookup
+        have other : (i : Int) ≠ Quint.List.length s.state.effect_arena := by
+          simp [Quint.List.length]; omega
+        simp only [List.cons.injEq, add_left_inj, and_true, other, ↓reduceIte] at hv
+        exact parentMap i node before v hv
+      · have bound := (List.getElem?_eq_some_iff.mp lookup).choose
+        have fresh : i = s.state.effect_arena.length := by
+          simp [afterPush] at bound; omega
+        subst i
+        have new : node.parent = s.state.effect_head := by
+          have last : (afterPush s id).state.effect_arena[s.state.effect_arena.length]? = some {
+              parent := s.state.effect_head, owner := s.state.curr, frame_id := id,
+              effects := Quint.Set.ofList [] } := by simp [afterPush]
+          rw [last] at lookup
+          rw [← Option.some.inj lookup]
+        simp only [Quint.List.length, ↓reduceIte] at hv
+        rw [new]
+        exact (Option.some.inj hv).symm
+    · exact links.allocate id
+    · exact .cast methods (contextPush sel replay ctx guest alloc curr)
+    · exact fun _ => path.allocate id
+    · exact fun i hi => False.elim (nonToken i hi)
+  | addEffectHandler =>
+    have facts := ExecutionRows.addScope sel satisfied
+    have pos : 0 < s.state.effect_local_depth := depth ▸ facts.1
+    obtain ⟨i, hi, valid⟩ := path.positive pos
+    let effect := EffectOperands.effect w
+    have parents := BoundaryReplay.parentPreserved sel (by decide) replay
+    have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
+    refine ⟨afterAdd s i effect, matchingStepOfBranch .addEffectHandler sel.active rfl
+        (addStep s i effect allowed pos hi (available _ sel.active)), ?_, rfl⟩
+    constructor <;> try first | rw [registersOut] | rw [parents]
+    · rfl
+    · exact ht
+    · exact hc
+    · exact hp
+    · exact hs
+    · exact facts.2.2.trans head
+    · exact (ExecutionRows.addDepth sel satisfied).trans depth
+    · change word w (CircuitRow.column "COL_EFFECT_ARENA_LEN_AFTER") = _
+      simpa [afterAdd, Quint.List.replaceAt, Quint.List.length] using arena
+    · intro j node lookup v hv
+      by_cases same : j = i
+      · subst j
+        have old : Quint.List.nth s.state.effect_arena (i : Int) = s.state.effect_arena[i] := by
+          simp [Quint.List.nth, List.getD_eq_getElem?_getD, valid, show ¬(i : Int) < 0 by omega]
+        have eq : node.parent = s.state.effect_arena[i].parent := by
+          have updated : (afterAdd s i effect).state.effect_arena[i]? = some { s.state.effect_arena[i] with
+              effects := «utils::insert» s.state.effect_arena[i].effects effect } := by
+            simp [afterAdd, Quint.List.replaceAt, valid, old]
+          rw [updated] at lookup
+          rw [← Option.some.inj lookup]
+        rw [eq]
+        exact parentMap i _ (List.getElem?_eq_getElem valid) v hv
+      · exact parentMap j node (by
+          simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup) v hv
+    · exact links.register i effect
+    · change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
+      exact .cast methods (contextAdd sel satisfied replay ctx guest i valid (by simpa only [hi, headCode] using head))
+    · exact fun _ => path.register i effect
+    · exact tokenDepth
+
+end TraceRefinement.Proof

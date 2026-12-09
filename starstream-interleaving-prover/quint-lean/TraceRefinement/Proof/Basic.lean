@@ -1,0 +1,41 @@
+import TraceRefinement.Statement
+
+open Veil StarstreamCircuit lean_bridge
+open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open CircuitRow (word)
+open SignerROM (assertSignedBySelector requestedSigner)
+open SignerBridge (Preloaded signerMember)
+open NightstreamFPrime.Spec (F)
+open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
+
+namespace TraceRefinement.Proof
+
+set_option maxRecDepth 8192
+
+def RowAvailable (events : EventSet) (w : circuit.Assignment) : Prop :=
+  ∀ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 → rowEvent w op ∈ events
+
+theorem traceEvents_available {rows w} (hw : w ∈ rows) : RowAvailable (traceEvents rows) w := by
+  intro op active
+  apply (Quint.Set.mem_ofList _ _).2
+  exact List.mem_flatMap.mpr ⟨w, hw, List.mem_map.mpr ⟨op, List.mem_filter.mpr
+    ⟨by cases op <;> decide, by simp [active]⟩, rfl⟩⟩
+
+theorem matchingStepOfBranch {events w s t branch} (op : ExecutionRows.Opcode)
+    (active : circuit.env w op.selector = 1) (observed : rowEvent w op = t.last_event)
+    (step : BridgeStep events s branch t) : MatchingStep events w s t :=
+  ⟨⟨op, active, observed⟩, rfl, branch, step⟩
+
+def rowRegisters (w : circuit.Assignment) (side : String) : Registers :=
+  let read (name : String) := word w (CircuitRow.column (name ++ side))
+  ⟨read "COL_TX_PHASE", read "COL_CURR", read "COL_CURR_PHASE", read "COL_CALL_SP",
+   read "COL_EFFECT_HEAD", read "COL_EFFECT_DEPTH", read "COL_EFFECT_ARENA_LEN",
+   read "COL_METHOD_DICTIONARY_LEN"⟩
+
+theorem registersIn (w : circuit.Assignment) :
+    registers (circuit.stateIn w) = rowRegisters w "_BEFORE" := rfl
+
+theorem registersOut (w : circuit.Assignment) :
+    registers (circuit.stateOut w) = rowRegisters w "_AFTER" := rfl
+
+end TraceRefinement.Proof

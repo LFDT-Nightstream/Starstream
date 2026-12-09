@@ -1,6 +1,6 @@
 import Quint
 
-quint_module "lean_bridge.json" (main := lean_bridge) (declared := false)
+quint_module "../../lean_bridge.json" (main := lean_bridge) (declared := false)
 end lean_bridge
 
 open lean_bridge

@@ -1,6 +1,6 @@
-import EffectFrame
-import EffectMemory
-import ScopeTables
+import TraceRefinement.Bridge.EffectFrame
+import TraceRefinement.Circuit.EffectMemory
+import TraceRefinement.Bridge.ScopeTables
 
 open StarstreamCircuit CircuitRow lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows
 

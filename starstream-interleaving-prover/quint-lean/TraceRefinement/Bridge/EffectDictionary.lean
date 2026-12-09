@@ -1,5 +1,5 @@
-import EffectPorts
-import EffectOperands
+import TraceRefinement.Circuit.EffectPorts
+import TraceRefinement.Bridge.EffectOperands
 
 open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
 open NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec.Nebula.MemoryTrace

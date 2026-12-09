@@ -33,8 +33,22 @@ If the file was open during setup, run **Lean 4: Restart File**.
 
 ## What to review
 
-The public contracts are `Represents`, `traceRefinement`, and
-`segmentRefinement` in [TraceRefinement.lean](TraceRefinement.lean).
+The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
+`traceRefinement`, `segmentRefinement`, `branchRecordsEvent` and
+`representsZeroInitialized`. Their statements are built from the definitions in
+[Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
+`Represents`, `MatchingStep`, `eventSystem`, `traceEvents` and the encodings.
+`Represents` in turn refers to `DispatchContext`, `ArenaLinks`, `LocalScopes`
+and `Preloaded`, which are defined next to their lemmas in `Bridge/` and `Spec/`.
+
+The rest is internal and sits under `TraceRefinement/`:
+
+| Directory | Contents |
+| --- | --- |
+| `Circuit/` | Facts about exported rows, memory ports and replay. No Quint. |
+| `Spec/` | The imported Quint module, its step lemmas and arena invariants. No circuit. |
+| `Bridge/` | Relations between circuit memory and Quint state: operands, dictionary, scope tables, signer preload. |
+| `Proof/` | The per-opcode simulation proofs and the induction over rows, in namespace `TraceRefinement.Proof`. |
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
@@ -62,7 +76,7 @@ The public contracts are `Represents`, `traceRefinement`, and
 The Rust circuit exporter generates `StarstreamCircuit.Encoding` with the
 phase codes, coroutine tags, and packing radix used by the prover.
 `txPhaseCode`, `phaseCode`, and `coroutineCode` in
-[TraceRefinement.lean](TraceRefinement.lean) match each Quint constructor
+[Statement.lean](TraceRefinement/Statement.lean) match each Quint constructor
 to its Rust encoding.
 
 Both ends use the same carried-vector layout. `registers` locates each
@@ -115,12 +129,12 @@ remains separate work.
 | `SkipEffectHandler` | The top frame identifies the pending effect. The head-inverse row gives a candidate, and a zero registration bit establishes absence there. Search advances to its parent. |
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
 
-[ExecutionRows.lean](ExecutionRows.lean) derives selector, phase, register and
-range facts from the exported R1CS rows. [EffectFrame.lean](EffectFrame.lean)
-and [EffectMemory.lean](EffectMemory.lean) relate the active stack and scope
-ports to replay. [DispatchContext.lean](DispatchContext.lean) carries the
+[ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
+range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean)
+and [EffectMemory.lean](TraceRefinement/Circuit/EffectMemory.lean) relate the active stack and scope
+ports to replay. [DispatchContext.lean](TraceRefinement/Bridge/DispatchContext.lean) carries the
 dictionary, scope tables, and pending frame across boundaries.
-[EffectPath.lean](EffectPath.lean) holds the arena invariants.
-[EffectOperands.lean](EffectOperands.lean) decodes Rust's hexadecimal effect
+[EffectPath.lean](TraceRefinement/Spec/EffectPath.lean) holds the arena invariants.
+[EffectOperands.lean](TraceRefinement/Bridge/EffectOperands.lean) decodes Rust's hexadecimal effect
 identities and four centered Goldilocks argument words.
-[EffectActions.lean](EffectActions.lean) proves the corresponding Veil transitions.
+[EffectActions.lean](TraceRefinement/Spec/EffectActions.lean) proves the corresponding Veil transitions.

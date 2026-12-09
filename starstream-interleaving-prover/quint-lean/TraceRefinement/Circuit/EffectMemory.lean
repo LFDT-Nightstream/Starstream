@@ -1,5 +1,5 @@
-import BoundaryReplay
-import EffectPorts
+import TraceRefinement.Circuit.BoundaryReplay
+import TraceRefinement.Circuit.EffectPorts
 
 open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
 open NightstreamFPrime.Spec.Nebula.MemoryTrace ExecutionRows

@@ -1,4 +1,4 @@
-import EffectDictionary
+import TraceRefinement.Bridge.EffectDictionary
 
 open StarstreamCircuit CircuitRow NightstreamFPrime.Application NightstreamFPrime.Spec
 open NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec.Nebula.MemoryTrace
@@ -10,11 +10,11 @@ set_option maxRecDepth 8192
 set_option maxHeartbeats 1500000
 
 def frame := column "COL_CALL_STACK_FRAME"
-def stride (i : Nat) := column "COL_CALL_STACK_MUL_STRIDE_8" i
+private def stride (i : Nat) := column "COL_CALL_STACK_MUL_STRIDE_8" i
 def idx := column "COL_METHOD_INDEX"
-def raised := Opcode.raiseEffect.selector
-def entered := Opcode.enterEffectHandler.selector
-def skipped := Opcode.skipEffectHandler.selector
+private def raised := Opcode.raiseEffect.selector
+private def entered := Opcode.enterEffectHandler.selector
+private def skipped := Opcode.skipEffectHandler.selector
 
 private def indices := [0,1,2,3,4,5,6,7]
 private def argsMem : MemorySpec := ⟨CallStackMemory.effectArgument, .ram, indices.flatMap fun j =>
@@ -25,7 +25,7 @@ private def idxMem : MemorySpec := ⟨CallStackMemory.effectIndex, .ram,
 private def strideRow (i : Fin 8) : Row :=
   ⟨lc [(frame,8),(one,Fin.ofNat fieldModulus i.val),(stride i,-1)], varLC one, lc []⟩
 
-theorem strideEq {w} (satisfied : circuit.Sat w) (bound : word w frame < 2^32) (i : Fin 8) :
+private theorem strideEq {w} (satisfied : circuit.Sat w) (bound : word w frame < 2^32) (i : Fin 8) :
     word w (stride i) = 8*word w frame + i := by
   have member : ∀ j : Fin 8, strideRow j ∈ rows2.map TaggedRow.row := by decide
   have h := satisfied.2 _ (fromChunk _ rfl 2 rfl (member i))

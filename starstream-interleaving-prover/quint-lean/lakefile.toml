@@ -10,58 +10,10 @@ path = ".lake/quint/lean"
 name = "starstream_interleaving"
 path = "../lean"
 
-[[lean_lib]]
-name = "ReplayFrame"
-
-[[lean_lib]]
-name = "SignerROM"
-
-[[lean_lib]]
-name = "SignerBridge"
-
-[[lean_lib]]
-name = "CircuitRow"
-
-[[lean_lib]]
-name = "PopEffectHandlerFrame"
-
-[[lean_lib]]
-name = "TraceRefinement"
-
-[[lean_lib]]
-name = "ExecutionRows"
-
-[[lean_lib]]
-name = "BoundaryReplay"
-
-[[lean_lib]]
-name = "EffectMemory"
-
-[[lean_lib]]
-name = "EffectActions"
-needs = ["quintSpec"]
-
 [[input_file]]
 name = "quintSpec"
 path = "lean_bridge.json"
 
 [[lean_lib]]
-name = "EffectPath"
-
-[[lean_lib]]
-name = "EffectOperands"
-
-[[lean_lib]]
-name = "EffectPorts"
-
-[[lean_lib]]
-name = "EffectDictionary"
-
-[[lean_lib]]
-name = "ScopeTables"
-
-[[lean_lib]]
-name = "EffectFrame"
-
-[[lean_lib]]
-name = "DispatchContext"
+name = "TraceRefinement"
+needs = ["quintSpec"]

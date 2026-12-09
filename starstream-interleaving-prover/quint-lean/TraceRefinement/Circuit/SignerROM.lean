@@ -1,5 +1,5 @@
-import CircuitRow
-import ReplayFrame
+import TraceRefinement.Circuit.CircuitRow
+import TraceRefinement.Circuit.ReplayFrame
 import SignerAddress
 
 open NightstreamFPrime.Spec NightstreamFPrime.Spec.Nebula.MemoryTrace

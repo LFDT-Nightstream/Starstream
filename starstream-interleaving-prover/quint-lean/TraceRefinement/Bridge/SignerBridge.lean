@@ -1,5 +1,5 @@
 import Quint.Builtins
-import SignerROM
+import TraceRefinement.Circuit.SignerROM
 
 open StarstreamCircuit SignerROM NightstreamFPrime.Spec.Nebula.MemoryTrace
 

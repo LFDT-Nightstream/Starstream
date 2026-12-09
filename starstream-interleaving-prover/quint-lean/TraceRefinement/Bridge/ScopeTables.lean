@@ -1,5 +1,5 @@
-import EffectActions
-import EffectPorts
+import TraceRefinement.Spec.EffectActions
+import TraceRefinement.Circuit.EffectPorts
 
 open lean_bridge NightstreamFPrime.Spec.Nebula.MemoryTrace
 

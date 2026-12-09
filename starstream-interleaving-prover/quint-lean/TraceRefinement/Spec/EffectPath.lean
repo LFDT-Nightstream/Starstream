@@ -1,4 +1,4 @@
-import EffectActions
+import TraceRefinement.Spec.EffectActions
 
 open lean_bridge
 
@@ -25,7 +25,7 @@ theorem LocalScopes.pop {arena i n} (path : LocalScopes arena (some i) n) (posit
     simpa [Quint.List.nth, List.getD, atHead, show ¬(j : Int) < 0 by omega] using rest
 
 /-- Updating registrations leaves every parent link in the local path usable. -/
-theorem LocalScopes.transport {a b : List EffectScope} {head n} (path : LocalScopes a head n)
+private theorem LocalScopes.transport {a b : List EffectScope} {head n} (path : LocalScopes a head n)
     (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
     LocalScopes b head n := by
   induction path with

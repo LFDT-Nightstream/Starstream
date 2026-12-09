@@ -1,0 +1,71 @@
+import TraceRefinement.Proof.Guest
+import TraceRefinement.Proof.Dispatch
+
+/-! The dispatch over all supported opcodes and the induction over rows. -/
+
+open Veil StarstreamCircuit lean_bridge
+open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
+open CircuitRow (word)
+open SignerROM (assertSignedBySelector requestedSigner)
+open SignerBridge (Preloaded signerMember)
+open NightstreamFPrime.Spec (F)
+open PopEffectHandlerFrame (popEffectHandlerFrameSelector effectDepthBefore effectDepthAfter)
+
+namespace TraceRefinement.Proof
+
+set_option maxRecDepth 8192
+
+private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
+    (sel : ExecutionRows.Selected op w)
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
+    (rep : Represents (circuit.stateIn w) m s) (available : RowAvailable events w)
+    (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers) :
+    ∃ t, MatchingStep events w s t ∧ Represents (circuit.stateOut w) f t ∧ t.state.tx_signers = s.state.tx_signers := by
+  cases op with
+  | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep available (fun _ => member sel.active)
+  | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep available (by simp)
+  | pushEffectHandlerFrame => exact advance (op := .pushEffectHandlerFrame) sel satisfied replay rep available (by simp)
+  | addEffectHandler => exact advance (op := .addEffectHandler) sel satisfied replay rep available (by simp)
+  | skipEffectHandler => exact advanceSearch (Or.inl rfl) sel satisfied replay rep available
+  | enterEffectHandler => exact advanceSearch (Or.inr rfl) sel satisfied replay rep available
+  | raiseEffect => exact advanceRaise sel satisfied replay rep available
+
+theorem walk {events : EventSet} (rows : List circuit.Assignment)
+    {input output : List F} {m final : MemoryState} {s : SpecState}
+    (firstRow : rows.head?.map circuit.stateIn = some input)
+    (lastRow : rows.getLast?.map circuit.stateOut = some output)
+    (chain : rows.IsChain (fun a b => circuit.stateOut a = circuit.stateIn b))
+    (replay : Replay m (rows.flatMap circuit.events) final)
+    (satisfied : ∀ w ∈ rows, circuit.Sat w)
+    (supported : ∀ w ∈ rows, Supported w)
+    (available : ∀ w ∈ rows, RowAvailable events w)
+    (members : ∀ w ∈ rows, circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers)
+    (rep : Represents input m s) :
+    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents output final t ∧ t.state.tx_signers = s.state.tx_signers := by
+  induction rows generalizing input m s with
+  | nil => simp at firstRow
+  | cons w ws ih =>
+    simp only [List.head?_cons, Option.map_some, Option.some.injEq] at firstRow
+    subst input
+    obtain ⟨op, active⟩ := supported w List.mem_cons_self
+    have satRow := satisfied w List.mem_cons_self
+    have sel := ExecutionRows.selectedOfActive (op := op) satRow active
+    obtain ⟨mid, replayRow, replayTail⟩ := BoundaryReplay.split (xs := circuit.events w) replay
+    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op sel satRow replayRow rep (available w List.mem_cons_self) (members w List.mem_cons_self)
+    cases ws with
+    | nil =>
+      simp at lastRow
+      subst output
+      cases replayTail
+      exact ⟨t, .cons step (.nil t), repOut, signers⟩
+    | cons next tail =>
+      have link : circuit.stateOut w = circuit.stateIn next := (List.isChain_cons_cons.mp chain).1
+      obtain ⟨u, steps, finalRep, finalSigners⟩ := ih (input := circuit.stateIn next) rfl
+        (by simpa using lastRow) (List.isChain_cons_cons.mp chain).2 replayTail
+        (fun z hz => satisfied z (List.mem_cons_of_mem _ hz))
+        (fun z hz => supported z (List.mem_cons_of_mem _ hz))
+        (fun z hz => available z (List.mem_cons_of_mem _ hz))
+        (fun z hz active => signers ▸ members z (List.mem_cons_of_mem _ hz) active) (link ▸ repOut)
+      exact ⟨u, .cons step steps, finalRep, finalSigners.trans signers⟩
+
+end TraceRefinement.Proof

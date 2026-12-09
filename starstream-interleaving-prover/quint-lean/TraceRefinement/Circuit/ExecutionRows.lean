@@ -1,5 +1,5 @@
-import SignerROM
-import PopEffectHandlerFrame
+import TraceRefinement.Circuit.SignerROM
+import TraceRefinement.Circuit.PopEffectHandlerFrame
 
 open StarstreamCircuit CircuitRow RangeRows NightstreamFPrime.Application
 open NightstreamFPrime.Layout.R1CS NightstreamFPrime.Spec
@@ -258,7 +258,7 @@ private def phaseBefore := column "COL_CURR_PHASE_BEFORE"
 private def phaseBit (i : Nat) := (termsFor rows85 "COL_CURR_PHASE_BEFORE" phaseBefore)[i]!.1
 private def middleBits := column "COL_PHASE_BEFORE_BITS_1_AND_2"
 
-theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
+private theorem rowGuestPhase {op w} (ok : op ≠ .raiseEffect ∧ op ≠ .skipEffectHandler ∧ op ≠ .enterEffectHandler) (sel : Selected op w) (sat : circuit.Sat w) : word w (column "COL_CURR_PHASE_BEFORE") < 6 := by
   have product : (⟨varLC (phaseBit 1), varLC (phaseBit 2), varLC middleBits⟩ : Row).Holds (circuit.env w) := by
     cases op <;> (try solve | simp at ok) <;> exact exported sel sat 5 rows5
   have gate : (⟨k 1, lc [(phaseBit 3,1),(middleBits,1)], k 0⟩ : Row).Holds (circuit.env w) := by
@@ -342,7 +342,7 @@ theorem enterScope {w} (sel : Selected .enterEffectHandler w) (sat : circuit.Sat
       exported sel sat 5 rows5
     simpa [Row.Holds, varLC, lc, k, LinearCombination.eval] using h
 
-theorem arenaBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_ARENA_LEN_BEFORE")).val < 2^32 := by
+private theorem arenaBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_ARENA_LEN_BEFORE")).val < 2^32 := by
   let c := column "COL_EFFECT_ARENA_LEN_BEFORE"
   let ts := termsFor rows91 "COL_EFFECT_ARENA_LEN_BEFORE" c
   apply bounded w sat c 32 ts (fromChunk _ rfl 91 (chunk := rows91) rfl (by decide))
@@ -353,7 +353,7 @@ theorem arenaBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFEC
     · exact fromChunk _ rfl 91 rfl h
   · decide
 
-theorem depthBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_DEPTH_BEFORE")).val < 2^32 := by
+private theorem depthBound {w} (sat : circuit.Sat w) : (circuit.env w (column "COL_EFFECT_DEPTH_BEFORE")).val < 2^32 := by
   let c := column "COL_EFFECT_DEPTH_BEFORE"
   let ts := termsFor rows90 "COL_EFFECT_DEPTH_BEFORE" c
   apply bounded w sat c 32 ts (fromChunk _ rfl 90 (chunk := rows90) rfl (by decide))
@@ -440,7 +440,7 @@ private def ownerTerms := termsFor rows50 "COL_EVENT_OWNER" owner
 private def ownerBit (n : Nat) := ownerTerms[n]!.1
 
 /-- Bit 1 of the event owner distinguishes token invocations. -/
-theorem ownerNotToken {w} (sat : circuit.Sat w) (hi : circuit.env w (ownerBit 1) = 0) :
+private theorem ownerNotToken {w} (sat : circuit.Sat w) (hi : circuit.env w (ownerBit 1) = 0) :
     ∀ i : Int, word w owner ≠ 4*i+2 := by
   have bits : ∀ t ∈ ownerTerms, bitRow t.1 ∈ rows49.map TaggedRow.row ∨ bitRow t.1 ∈ rows50.map TaggedRow.row := by decide
   have bt (t) (ht : t ∈ ownerTerms) := bit_of_row w sat t.1 (by
@@ -540,7 +540,7 @@ theorem lookupOn {op w} (which : op = .addEffectHandler ∨ op = .raiseEffect �
     rcases which with rfl | rfl | rfl | rfl <;> exact exported sel sat 1 rows1
   simpa only [Row.Holds, mul_comm] using h
 
-theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
+private theorem stackGates {op w} (sel : Selected op w) (sat : circuit.Sat w) :
     circuit.env w (column "COL_CALL_STACK_PUSH") = (if op = .raiseEffect then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_TOP") = (if op = .skipEffectHandler ∨ op = .enterEffectHandler then 1 else 0) ∧
     circuit.env w (column "COL_CALL_STACK_POP") = 0 := by
