@@ -53,21 +53,19 @@ export interface Func {
   unsupported?: string;
 }
 
-/** Key signing on behalf of the page. */
-export type Signer = "wallet" | "admin";
-
 /** Action of the page. */
 export type LedgerCall =
   | { op: "publish"; files: { name: string; data: Uint8Array }[] }
   | { op: "publishFile"; path: string }
-  | { op: "fund"; amount: bigint }
-  | { op: "wallet"; key: Uint8Array }
+  | { op: "newWallet" }
+  | { op: "importWallet"; key: Uint8Array }
+  | { op: "useWallet"; key: string }
+  | { op: "exportWallet"; key: string }
   | {
       op: "script";
       contract: string;
       script: string;
       args: unknown[];
-      signer: Signer;
     }
   | { op: "scripts"; contract: string }
   | { op: "utxoMethods"; contract: string; instance: string }
@@ -117,7 +115,9 @@ export type LedgerWorkerResponse =
   | {
       type: "explorer";
       state: ExplorerState | undefined;
-      /** Hex-encoded public key of the wallet, if any. */
+      /** Hex-encoded public keys of the wallets of the tab. */
+      wallets: string[];
+      /** Hex-encoded public key of the active wallet, if any. */
       wallet: string | undefined;
       /** Contracts published from the page, by digest. */
       published: Record<string, Published>;
@@ -131,10 +131,11 @@ export type LedgerWorkerResponse =
 
 /** URL of the in-browser ledger, through the service worker. */
 let ledgerUrl = "";
-/** Signing key of the account the page publishes contracts and calls scripts with. */
-const WALLET = "wallet.key";
-const ADMIN = "admin.key";
-/** Amount the page funds a new wallet with. */
+/** Signing keys of the wallets of the tab, by hex-encoded public key. */
+const wallets = new Map<string, Uint8Array>();
+/** Public key of the wallet the page publishes contracts and calls scripts with. */
+let wallet: string | undefined;
+/** Amount the in-browser ledger funds each new wallet with. */
 const WALLET_FUNDS = 1_000_000n;
 
 function send(r: LedgerWorkerResponse, transfer?: Transferable[]): void {
@@ -275,18 +276,40 @@ async function publicKey(seed: Uint8Array): Promise<Uint8Array> {
   return offline((client) => client.publicKey(seed));
 }
 
-/** Get the public key of `admin.key`, generating it if missing. */
-async function adminKey(): Promise<Uint8Array> {
-  const file = lookup(ADMIN);
-  if (file instanceof File) {
-    return publicKey(
-      unhex(decoder.decode(file.data).trim(), 32, "key in `admin.key`"),
+/**
+ * Secret key of the admin of the in-browser ledger, the development admin key
+ * `starstream node` defaults to, which only funds new wallets.
+ */
+async function adminSeed(): Promise<Uint8Array> {
+  return new Uint8Array(
+    await crypto.subtle.digest("SHA-256", encoder.encode("admin")),
+  );
+}
+
+function signingWallet(): Uint8Array {
+  const seed = wallet && wallets.get(wallet);
+  if (!seed) {
+    throw new Error(
+      info.remote
+        ? "import the secret key of a funded account of the remote ledger as a wallet"
+        : "create a new wallet or import one",
     );
   }
-  const seed = crypto.getRandomValues(new Uint8Array(32));
-  writeFile(ADMIN, encoder.encode(`${hex(seed)}\n`));
-  sendFiles();
-  return publicKey(seed);
+  return seed;
+}
+
+function walletSeed(key: string): Uint8Array {
+  const seed = wallets.get(key);
+  if (!seed) {
+    throw new Error(`\`${key}\` is not a wallet of this tab`);
+  }
+  return seed;
+}
+
+async function addWallet(seed: Uint8Array): Promise<void> {
+  const key = hex(await publicKey(seed));
+  wallets.set(key, seed);
+  wallet = key;
 }
 
 // ----------------------------------------------------------------------------
@@ -399,11 +422,29 @@ async function connect(
   };
 }
 
+/** Stop using the active wallet if the ledger has no account for it. */
+async function dropAccountlessWallet(): Promise<void> {
+  if (!wallet) {
+    return;
+  }
+  try {
+    const key = unhex(wallet, 32, "wallet");
+    if ((await running().ledger.getAccountBalance(key)) === undefined) {
+      wallet = undefined;
+    }
+  } catch (err) {
+    stderr(
+      `error: failed to check the account of the wallet: ${errorMessage(err)}`,
+    );
+  }
+}
+
 async function connectRemote(url: string): Promise<void> {
   try {
     const base = new URL(url.trim()).href;
     await connect(base, (input, init) => fetch(input, init), undefined);
     info = { ...info, url: base, remote: true };
+    await dropAccountlessWallet();
   } catch (err) {
     info = { ...info, error: errorMessage(err) };
   }
@@ -412,7 +453,7 @@ async function connectRemote(url: string): Promise<void> {
 
 async function startNode(config: NodeConfig): Promise<void> {
   try {
-    const admin = await adminKey();
+    const admin = await publicKey(await adminSeed());
     const fuel = optional(config.fuel, (s) => integer(s, "fuel", 64));
     const next = await WasmLedger.start(
       await loadModule(starstreamLedgerWasm),
@@ -436,6 +477,7 @@ async function startNode(config: NodeConfig): Promise<void> {
     );
     node = next;
     info = { ...info, url: ledgerUrl, remote: false, config };
+    await dropAccountlessWallet();
   } catch (err) {
     info = { ...info, error: errorMessage(err) };
   }
@@ -761,62 +803,6 @@ async function offline<T>(f: (client: WasmClient) => T): Promise<Awaited<T>> {
   }
 }
 
-function secretKey(path: string): Uint8Array {
-  const file = lookup(path);
-  if (!(file instanceof File)) {
-    throw new Error(`\`${path}\` is missing`);
-  }
-  return unhex(decoder.decode(file.data).trim(), 32, `key in \`${path}\``);
-}
-
-async function walletKey(): Promise<string | undefined> {
-  if (!(lookup(WALLET) instanceof File)) {
-    return undefined;
-  }
-  return hex(await publicKey(secretKey(WALLET)));
-}
-
-/** Get the secret key of the wallet, generating it if missing. */
-function walletSeed(): Uint8Array {
-  if (!(lookup(WALLET) instanceof File)) {
-    const seed = crypto.getRandomValues(new Uint8Array(32));
-    writeFile(WALLET, encoder.encode(`${hex(seed)}\n`));
-    sendFiles();
-  }
-  return secretKey(WALLET);
-}
-
-/**
- * Get the secret key of the wallet, like `walletSeed`, but require an existing
- * wallet on a remote ledger.
- */
-function signingWallet(): Uint8Array {
-  if (info.remote && !(lookup(WALLET) instanceof File)) {
-    throw new Error(
-      "create a wallet, or upload the secret key of a funded account of the remote ledger as your wallet",
-    );
-  }
-  return walletSeed();
-}
-
-/**
- * Get the secret key of the wallet, like `signingWallet`, funding its account
- * on the in-browser ledger if it has no balance.
- */
-async function wallet(): Promise<Uint8Array> {
-  const { ledger, client } = running();
-  const seed = signingWallet();
-  if (info.remote) {
-    return seed;
-  }
-  const account = await publicKey(seed);
-  const balance = await ledger.getAccountBalance(account);
-  if (!balance) {
-    await client.fund(secretKey(ADMIN), account, WALLET_FUNDS);
-  }
-  return seed;
-}
-
 async function compile(path: string): Promise<Uint8Array> {
   const compiler = await WasmCompiler.instantiate(
     await loadModule(starstreamCompilerWasm),
@@ -839,6 +825,7 @@ async function publish(
   files: { name: string; data: Uint8Array }[],
 ): Promise<string[]> {
   const { ledger, client } = running();
+  const key = signingWallet();
   const named = files.map(({ name, data }) => ({
     path: name.split("/").pop()!,
     data,
@@ -910,7 +897,7 @@ async function publish(
     }
     let bytes = await digest(component);
     if (!(await ledger.getContractEnvelope(bytes))) {
-      bytes = await client.publishContract(await wallet(), component);
+      bytes = await client.publishContract(key, component);
     }
     const contract = encodeDigest(bytes);
     published.set(contract, { path: wasm, data: readFile(wasm) });
@@ -939,20 +926,37 @@ async function perform(call: LedgerCall): Promise<unknown> {
       return publish(call.files);
     case "publishFile":
       return publish([{ name: call.path, data: readFile(call.path) }]);
-    case "fund": {
-      const { client } = running();
-      const admin = secretKey(ADMIN);
-      const account = await publicKey(walletSeed());
-      return client.fund(admin, account, call.amount);
-    }
-    case "wallet":
-      unhex(decoder.decode(call.key).trim(), 32, "wallet key");
-      writeFile(WALLET, call.key);
-      sendFiles();
+    case "newWallet": {
+      if (info.remote) {
+        throw new Error("only the in-browser ledger can fund a new wallet");
+      }
+      const seed = crypto.getRandomValues(new Uint8Array(32));
+      await running().client.fund(
+        await adminSeed(),
+        await publicKey(seed),
+        WALLET_FUNDS,
+      );
+      await addWallet(seed);
       return undefined;
+    }
+    case "importWallet":
+      await addWallet(unhex(decoder.decode(call.key).trim(), 32, "wallet key"));
+      return undefined;
+    case "useWallet":
+      walletSeed(call.key);
+      wallet = call.key;
+      return undefined;
+    case "exportWallet": {
+      const data = encoder.encode(`${hex(walletSeed(call.key))}\n`);
+      send(
+        { type: "download", path: `wallet-${call.key.slice(0, 8)}.key`, data },
+        [data.buffer],
+      );
+      return undefined;
+    }
     case "script": {
       const { client } = running();
-      const key = call.signer === "admin" ? secretKey(ADMIN) : signingWallet();
+      const key = signingWallet();
       const signer = client.publicKey(key);
       const { transaction, result } = await client.callCoordinationScript(
         parseDigest(call.contract),
@@ -1019,8 +1023,9 @@ function isWrite(call: LedgerCall): boolean {
   return (
     call.op === "publish" ||
     call.op === "publishFile" ||
-    call.op === "fund" ||
-    call.op === "wallet" ||
+    call.op === "newWallet" ||
+    call.op === "importWallet" ||
+    call.op === "useWallet" ||
     call.op === "script"
   );
 }
@@ -1029,7 +1034,8 @@ async function explore(): Promise<ExplorerMessage | undefined> {
   const message: ExplorerMessage = {
     type: "explorer",
     state: undefined,
-    wallet: undefined,
+    wallets: [...wallets.keys()],
+    wallet,
     published: Object.fromEntries(
       [...published].map(([contract, { path }]) => [contract, { path }]),
     ),
@@ -1039,11 +1045,6 @@ async function explore(): Promise<ExplorerMessage | undefined> {
     message.state = await current?.state();
   } catch (err) {
     message.error = errorMessage(err);
-  }
-  try {
-    message.wallet = await walletKey();
-  } catch (err) {
-    message.error ??= errorMessage(err);
   }
   if (explorer !== current) {
     return undefined;

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ExplorerState, UtxoInfo } from "../../ledger-explorer";
-import type { Func, LedgerCall, Published, Signer } from "../../ledger.worker";
+import type { Func, LedgerCall, Published } from "../../ledger.worker";
 import {
   amount,
   color,
@@ -9,6 +9,7 @@ import {
   key,
   liveUtxos,
   utxoLabel,
+  walletName,
   type Selection,
 } from "./format";
 import styles from "./styles.module.css";
@@ -18,7 +19,8 @@ export type Call = (call: LedgerCall) => Promise<unknown>;
 
 interface Context {
   state: ExplorerState;
-  wallet: string | undefined;
+  /** Hex-encoded public keys of the wallets of the tab. */
+  wallets: string[];
   published: Record<string, Published>;
   call: Call;
   /** Run `call`, reporting its failure. */
@@ -151,7 +153,6 @@ function Funcs({
 
 function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
   const contract = ctx.state.contracts.find(({ digest }) => digest === d);
-  const [signer, setSigner] = useState<Signer>("wallet");
   const onLedger = contract?.height !== undefined;
   const scripts = useFuncs(
     onLedger,
@@ -190,9 +191,8 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
               to={{ kind: "account", key: contract.publisher }}
               onSelect={ctx.onSelect}
             >
-              {contract.publisher === ctx.wallet
-                ? "your wallet"
-                : key(contract.publisher)}
+              {walletName(ctx.wallets, contract.publisher) ??
+                key(contract.publisher)}
             </Link>
           </Field>
         ) : null}
@@ -215,16 +215,6 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
           <p className={styles.hint}>
             Scripts run in this browser and submit the transaction they build.
           </p>
-          <label className={styles.inline}>
-            <span>Sign with</span>
-            <select
-              value={signer}
-              onChange={(e) => setSigner(e.target.value as Signer)}
-            >
-              <option value="wallet">your wallet</option>
-              <option value="admin">the ledger admin</option>
-            </select>
-          </label>
           <Funcs loaded={scripts}>
             {(func) => (
               <CallForm
@@ -237,7 +227,6 @@ function ContractDetails({ d, ctx }: { d: string; ctx: Context }) {
                     contract: d,
                     script: func.name,
                     args,
-                    signer,
                   })) as {
                     transaction: string;
                     result: unknown;
@@ -481,7 +470,7 @@ function AccountDetails({ k, ctx }: { k: string; ctx: Context }) {
   );
   return (
     <>
-      <h3>{k === ctx.wallet ? "Your wallet" : "Account"}</h3>
+      <h3>{walletName(ctx.wallets, k) ?? "Account"}</h3>
       <dl className={styles.fields}>
         <Field label="Public key">
           <Copy value={k} />

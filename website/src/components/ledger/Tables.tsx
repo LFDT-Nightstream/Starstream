@@ -2,7 +2,15 @@ import { useState, type ReactNode } from "react";
 import type { ExplorerState } from "../../ledger-explorer";
 import { Swatch } from "./Details";
 import { Graph } from "./Graph";
-import { amount, digest, key, same, utxoLabel, type Selection } from "./format";
+import {
+  amount,
+  digest,
+  key,
+  same,
+  utxoLabel,
+  walletName,
+  type Selection,
+} from "./format";
 import styles from "./styles.module.css";
 
 type Tab =
@@ -32,6 +40,7 @@ function Row({
 /** Views of everything on the ledger, and of the files of the terminal. */
 export function Tables({
   state,
+  wallets,
   wallet,
   files,
   selection,
@@ -39,6 +48,9 @@ export function Tables({
   onDownload,
 }: {
   state: ExplorerState;
+  /** Hex-encoded public keys of the wallets of the tab. */
+  wallets: string[];
+  /** Hex-encoded public key of the active wallet. */
   wallet: string | undefined;
   files: string[];
   selection: Selection | undefined;
@@ -219,7 +231,9 @@ export function Tables({
                     >
                       <td>
                         <code>{key(a.key)}</code>
-                        {a.key === wallet ? " (your wallet)" : ""}
+                        {wallets.includes(a.key)
+                          ? ` (${walletName(wallets, a.key)}${a.key === wallet ? ", active" : ""})`
+                          : ""}
                       </td>
                       <td>{amount(a.balance)}</td>
                       <td>{amount(a.nonce)}</td>

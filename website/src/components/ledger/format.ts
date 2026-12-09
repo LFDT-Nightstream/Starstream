@@ -26,6 +26,12 @@ export function digest(d: string): string {
   return d.length > 16 ? `${d.slice(4, 10)}…${d.slice(-4)}` : d;
 }
 
+/** Name of the wallet with key `k` among the `wallets` of the tab, if any. */
+export function walletName(wallets: string[], k: string): string | undefined {
+  const i = wallets.indexOf(k);
+  return i < 0 ? undefined : `Wallet ${i + 1}`;
+}
+
 /** Abbreviate a hex-encoded key. */
 export function key(k: string): string {
   return k.length > 12 ? `${k.slice(0, 8)}…` : k;

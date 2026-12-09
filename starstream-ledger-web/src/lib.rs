@@ -139,7 +139,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
         engine,
         max_requests.unwrap_or(u32::from(DEFAULT_MAX_REQUESTS)),
         fuel.unwrap_or(DEFAULT_FUEL),
-        false,
+        true,
         network,
         admin,
         blocks,

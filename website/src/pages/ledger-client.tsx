@@ -5,7 +5,8 @@ import { Details, type Call } from "../components/ledger/Details";
 import { NodeSettings } from "../components/ledger/NodeSettings";
 import { Tables } from "../components/ledger/Tables";
 import { Terminal } from "../components/ledger/Terminal";
-import { amount, key, type Selection } from "../components/ledger/format";
+import { WalletMenu } from "../components/ledger/WalletMenu";
+import type { Selection } from "../components/ledger/format";
 import styles from "../components/ledger/styles.module.css";
 import type { NodeConfig } from "../ledger-config";
 import requireHashPreimage from "file-loader!../../../examples/require_hash_preimage.star";
@@ -20,7 +21,6 @@ import type {
 } from "../ledger.worker";
 
 const REFRESH_INTERVAL = 2000;
-const WALLET_TOP_UP = 1_000_000n;
 /**
  * Examples of the repository the page can run, by file name, with the URLs of
  * their files by name.
@@ -63,6 +63,8 @@ function Explorer() {
   const [worker, setWorker] = useState<Worker>();
   const [info, setInfo] = useState<NodeInfo>();
   const [explorer, setExplorer] = useState<ExplorerMessage>();
+  const [wallets, setWallets] = useState<string[]>([]);
+  const [wallet, setWallet] = useState<string>();
   const [files, setFiles] = useState<string[]>([]);
   const [selection, setSelection] = useState<Selection>();
   const [panel, setPanel] = useState<Panel>("details");
@@ -136,6 +138,8 @@ function Explorer() {
           }
           return;
         case "explorer":
+          setWallets(data.wallets);
+          setWallet(data.wallet);
           setExplorer((explorer) =>
             explorer && data.state === undefined && data.error !== undefined
               ? { ...data, state: explorer.state }
@@ -282,11 +286,11 @@ function Explorer() {
     }
   };
 
-  const topUp = async () => {
+  const newWallet = async () => {
     setFunding(true);
     setError(undefined);
     try {
-      await call({ op: "fund", amount: WALLET_TOP_UP });
+      await call({ op: "newWallet" });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -294,11 +298,11 @@ function Explorer() {
     }
   };
 
-  const uploadKey = async (file: File) => {
+  const importKey = async (file: File) => {
     setError(undefined);
     try {
       await call({
-        op: "wallet",
+        op: "importWallet",
         key: new Uint8Array(await file.arrayBuffer()),
       });
     } catch (err) {
@@ -307,8 +311,6 @@ function Explorer() {
   };
 
   const state = explorer?.state;
-  const wallet = explorer?.wallet;
-  const walletAccount = state?.accounts.find(({ key }) => key === wallet);
   const select = (s: Selection) => {
     setSelection(s);
     setPanel("details");
@@ -360,52 +362,31 @@ function Explorer() {
                 : "starting…"}
         </button>
         <span className={styles.spacer} />
-        <span className={styles.wallet}>
-          {wallet ? (
-            <button
-              className={styles.link}
-              title={`Account ${wallet}, which signs what this page publishes and runs`}
-              onClick={() => select({ kind: "account", key: wallet })}
-            >
-              Wallet <code>{key(wallet)}</code>
-              <strong>{amount(walletAccount?.balance)}</strong>
-            </button>
-          ) : (
-            <span className={styles.hint}>No wallet yet</span>
-          )}
-          {info?.remote ? (
-            <>
-              <button
-                className="button button--sm button--secondary"
-                disabled={!info.running}
-                onClick={() => keyPicker.current?.click()}
-                title="Use the secret key of a funded account of the remote ledger as your wallet"
-              >
-                Upload key
-              </button>
-              <input
-                ref={keyPicker}
-                type="file"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) {
-                    void uploadKey(file);
-                  }
-                }}
-              />
-            </>
-          ) : null}
-          <button
-            className="button button--sm button--secondary"
-            disabled={!info?.running || funding}
-            onClick={() => void topUp()}
-            title={`The ledger admin, signing with admin.key, credits ${amount(WALLET_TOP_UP)} to your wallet, creating it if needed`}
-          >
-            {wallet ? "Add funds" : "Create wallet"}
-          </button>
-        </span>
+        <WalletMenu
+          wallets={wallets}
+          wallet={wallet}
+          accounts={state?.accounts}
+          remote={info?.remote ?? false}
+          running={info?.running ?? false}
+          funding={funding}
+          onNew={() => void newWallet()}
+          onImport={() => keyPicker.current?.click()}
+          onUse={(key) => perform({ op: "useWallet", key })}
+          onExport={(key) => perform({ op: "exportWallet", key })}
+          onShow={(key) => select({ kind: "account", key })}
+        />
+        <input
+          ref={keyPicker}
+          type="file"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) {
+              void importKey(file);
+            }
+          }}
+        />
         <span className={styles.group}>
           <select
             className={styles.examples}
@@ -475,6 +456,7 @@ function Explorer() {
           {state ? (
             <Tables
               state={state}
+              wallets={wallets}
               wallet={wallet}
               files={files}
               selection={selection}
@@ -520,7 +502,7 @@ function Explorer() {
               <Details
                 selection={selection}
                 state={state}
-                wallet={wallet}
+                wallets={wallets}
                 published={explorer?.published ?? {}}
                 call={call}
                 perform={perform}
@@ -530,13 +512,11 @@ function Explorer() {
             <div hidden={panel !== "node"}>
               <NodeSettings
                 info={info}
-                files={files}
                 onStart={(config: NodeConfig) =>
                   post(worker, { type: "start", config })
                 }
                 onStop={() => post(worker, { type: "stop" })}
                 onConnect={(url) => post(worker, { type: "connect", url })}
-                onDownload={(path) => post(worker, { type: "download", path })}
               />
             </div>
           </div>

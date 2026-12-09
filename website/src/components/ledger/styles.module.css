@@ -86,23 +86,161 @@
 .statusError::before {
   background: var(--ifm-color-danger);
 }
-.wallet {
-  display: flex;
+.wallets {
+  position: relative;
+}
+.walletButton {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 2px 2px 10px;
-  border: 1px solid var(--ledger-divider);
-  border-radius: 8px;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--ledger-border);
+  border-radius: 6px;
+  background: var(--ledger-card);
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.walletButton:hover,
+.walletButton[aria-expanded="true"] {
+  border-color: var(--ifm-color-emphasis-500);
+}
+.walletDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.walletName {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.walletKey {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ledger-muted);
+  font-size: 0.75rem;
+}
+.walletBalance {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.walletUnknown {
+  color: var(--ledger-muted);
+  white-space: nowrap;
+}
+.walletCaret {
+  color: var(--ledger-muted);
+  font-size: 0.7rem;
+}
+.walletMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--ledger-border);
+  border-radius: var(--ledger-radius);
+  background: var(--ifm-background-surface-color);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
   font-size: 0.8rem;
 }
-.wallet > button:first-child {
+[data-theme="dark"] .walletMenu {
+  background: var(--ifm-color-emphasis-100);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 50%);
+}
+.walletMenuTitle {
+  padding: 10px 12px 6px;
+  color: var(--ledger-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.walletList {
+  max-height: 320px;
+  margin: 0;
+  padding: 0 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+.walletRow,
+.walletRowActive {
+  margin: 0 0 2px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.walletRow:hover {
+  background: var(--ledger-surface);
+}
+.walletRowActive {
+  background: color-mix(in srgb, var(--ifm-color-primary) 12%, transparent);
+}
+.walletSelect {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ifm-font-color-base);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.walletSelect > :last-child {
+  margin-left: auto;
+}
+.walletActive {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: var(--ifm-color-white);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.walletActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 0 18px;
+}
+.walletActions .walletKey {
+  margin-right: auto;
+}
+.walletAction {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ifm-link-color);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.walletAction:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.walletAction:disabled {
+  color: var(--ledger-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+.walletEmpty {
+  margin: 0;
+  padding: 4px 12px 8px;
   color: var(--ledger-muted);
 }
-.wallet strong {
-  color: var(--ifm-font-color-base);
-  font-variant-numeric: tabular-nums;
+.walletMenuActions {
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--ledger-divider);
 }
 .examples {
   height: 28px;
@@ -490,8 +628,6 @@
 }
 .invoke input:not([type="checkbox"]),
 .invoke select,
-.inline input,
-.inline select,
 .field input:not([type="checkbox"]),
 .field select {
   flex: 1;
@@ -507,7 +643,6 @@
 }
 .invoke input:focus-visible,
 .invoke select:focus-visible,
-.inline select:focus-visible,
 .field input:focus-visible,
 .field select:focus-visible,
 .examples:focus-visible {
@@ -528,15 +663,6 @@
 }
 .error {
   border-left: 3px solid var(--ifm-color-danger);
-}
-.inline {
-  display: grid;
-  grid-template-columns: 5.5em minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  color: var(--ledger-muted);
-  font-size: 0.85rem;
 }
 
 .segmented {

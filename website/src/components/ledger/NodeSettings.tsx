@@ -47,18 +47,14 @@ function TextField({
 /** Status and configuration of the ledger the page is connected to. */
 export function NodeSettings({
   info,
-  files,
   onStart,
   onStop,
   onConnect,
-  onDownload,
 }: {
   info: NodeInfo | undefined;
-  files: string[];
   onStart: (config: NodeConfig) => void;
   onStop: () => void;
   onConnect: (url: string) => void;
-  onDownload: (path: string) => void;
 }) {
   const [remote, setRemote] = useState(info?.remote ?? false);
   const [url, setUrl] = useState(info?.remote ? info.url : "");
@@ -130,9 +126,7 @@ export function NodeSettings({
           <p className={styles.hint}>
             The page sends its requests to the ledger from this browser, so the
             ledger must allow cross-origin requests, like{" "}
-            <code>starstream node</code> does. Scripts run as the ledger admin
-            sign with <code>admin.key</code>, which must then be the admin key
-            of that ledger.
+            <code>starstream node</code> does.
           </p>
         </form>
       ) : (
@@ -153,17 +147,12 @@ export function NodeSettings({
               >
                 Stop
               </button>
-              <button
-                className="button button--sm button--secondary"
-                disabled={!files.includes("admin.key")}
-                onClick={() => onDownload("admin.key")}
-              >
-                Download admin key
-              </button>
             </div>
             <p className={styles.hint}>
-              Starting the node starts a new, empty ledger. Pages of this site
-              in this browser reach it at its URL while this page is open.
+              Starting the node starts a new, empty ledger, whose admin is the
+              development admin key <code>starstream node</code> defaults to and
+              funds each new wallet. Pages of this site in this browser reach it
+              at its URL while this page is open.
             </p>
           </div>
 

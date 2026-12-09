@@ -311,9 +311,9 @@ export function Graph({
       {!blocks ? (
         <p className={styles.graphEmpty}>
           <span>
-            The ledger is empty. Drop a Starstream source (<code>.star</code>)
-            or a component (<code>.wasm</code>) here, or pick an example, to
-            publish it.
+            The ledger is empty. Once you have a wallet, drop a Starstream
+            source (<code>.star</code>) or a component (<code>.wasm</code>)
+            here, or pick an example, to publish it.
           </span>
         </p>
       ) : null}
