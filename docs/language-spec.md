@@ -462,8 +462,9 @@ displayed in IDE hover tooltips above the type information.
   - `main fn` items within the `utxo` block act as this type's constructors
   - Can be unconditionally upcast to the root `Utxo` handle
   - Can attempt to downcast from the root `Utxo` handle: `Foo::downcast(u)`
-    returns `Result<Foo, Utxo>`, whose `Err` holds the original handle
-    (not implemented in the compiler yet)
+    returns `Result<Foo, Utxo>`, whose `Err` holds the original handle.
+    `downcast` is reserved, so neither a `main fn` nor a `mint fn` can be
+    named `downcast`.
   - Both casts move the handle (see [Handle ownership](#handle-ownership)).
 - `token Foo` syntax declares a token type. A `token` block bundles storage
   fields (optionally `indexed`), one or more `mint` functions, zero or more
@@ -478,8 +479,7 @@ displayed in IDE hover tooltips above the type information.
     token type: `t.attach(utxo)`, `t.detach(utxo)`.
   - Casts to and from the root `Token` handle work like those of a `utxo`:
     the upcast is unconditional, `Foo::downcast(t)` returns
-    `Result<Foo, Token>` (not implemented in the compiler yet), and both
-    move the handle.
+    `Result<Foo, Token>`, and both move the handle.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0066), and a contract with one fails to load.

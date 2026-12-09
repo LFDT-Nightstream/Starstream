@@ -1406,7 +1406,9 @@ impl DocumentState {
                     self.collect_expr(arg, scopes);
                 }
             }
-            TypedExprKind::Disclose { expr: inner } | TypedExprKind::Upcast { expr: inner } => {
+            TypedExprKind::Disclose { expr: inner }
+            | TypedExprKind::Upcast { expr: inner }
+            | TypedExprKind::Downcast { expr: inner } => {
                 self.collect_expr(inner, scopes);
             }
             TypedExprKind::Emit { callee, args } => {

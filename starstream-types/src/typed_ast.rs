@@ -268,6 +268,11 @@ pub enum TypedExprKind {
     Upcast {
         expr: Box<Spanned<TypedExpr>>,
     },
+    /// `Foo::downcast(expr)` of a `utxo` or `token` type `Foo`: moves the
+    /// root handle into `Ok`, or back into `Err` if it is of another type.
+    Downcast {
+        expr: Box<Spanned<TypedExpr>>,
+    },
     /// Event emission expression: `emit some_emit_fn(args...)`
     Emit {
         callee: Box<Spanned<TypedExpr>>,

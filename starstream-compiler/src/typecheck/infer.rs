@@ -1227,6 +1227,10 @@ impl Inferencer {
         )?;
 
         let mut ns = Namespace::default();
+        ns.insert_constant(
+            &Identifier::new("downcast", def.name.span()),
+            self.downcast_constant(def.name.span(), ty.clone(), Type::UtxoAny),
+        )?;
 
         for part in &def.parts {
             match part {
@@ -1237,7 +1241,14 @@ impl Inferencer {
                         ns.insert_constant(
                             &function_def.name,
                             ConstantInfo::new(function_def.name.span, Type::from(func_ty)),
-                        )?;
+                        )
+                        .map_err(|error| {
+                            if function_def.name.as_str() == "downcast" {
+                                error.with_help("`downcast` is reserved for the built-in downcast")
+                            } else {
+                                error
+                            }
+                        })?;
                     }
                 }
                 UtxoPart::Storage(_) => {}
@@ -1248,6 +1259,21 @@ impl Inferencer {
         env.define_namespace(&def.name, ns)?;
 
         Ok(())
+    }
+
+    /// `Foo::downcast`, taking a `root` handle and returning `Result<Foo, root>`.
+    fn downcast_constant(&self, span: Span, ty: Type, root: Type) -> ConstantInfo {
+        let result = &self.builtins.prelude().types["Result"];
+        ConstantInfo::new(
+            span,
+            Type::from(FunctionType {
+                kind: FunctionKind::Normal,
+                name_span: span,
+                params: vec![TypedFunctionParam::anon("handle", root.clone())],
+                result: Self::apply_type_args(&result.ty, &result.type_params, &[ty, root]),
+                callee: Some(StaticFunction::Downcast),
+            }),
+        )
     }
 
     fn collect_yields<'a>(dest: &mut Vec<&'a Vec<Identifier>>, block: &'a Block) {
@@ -1401,6 +1427,10 @@ impl Inferencer {
         )?;
 
         let mut ns = Namespace::default();
+        ns.insert_constant(
+            &Identifier::new("downcast", def.name.span()),
+            self.downcast_constant(def.name.span(), ty.clone(), Type::from(Type::token())),
+        )?;
 
         for part in &def.parts {
             if let TokenPart::Function(function_def) = part
@@ -1411,7 +1441,14 @@ impl Inferencer {
                 ns.insert_constant(
                     &function_def.name,
                     ConstantInfo::new(function_def.name.span, Type::from(func_ty)),
-                )?;
+                )
+                .map_err(|error| {
+                    if function_def.name.as_str() == "downcast" {
+                        error.with_help("`downcast` is reserved for the built-in downcast")
+                    } else {
+                        error
+                    }
+                })?;
             }
         }
 
@@ -4028,16 +4065,18 @@ impl Inferencer {
             typed_args.push(typed_arg);
         }
 
-        let typed = Spanned::new(
-            TypedExpr::new(
-                func.result.clone(),
-                TypedExprKind::Call {
-                    callee: Box::new(typed_callee),
-                    args: typed_args,
-                },
-            ),
-            callee.span,
-        );
+        let kind = if func.callee == Some(StaticFunction::Downcast) {
+            let [expr] = <[_; 1]>::try_from(typed_args).expect("`downcast` takes one argument");
+            TypedExprKind::Downcast {
+                expr: Box::new(expr),
+            }
+        } else {
+            TypedExprKind::Call {
+                callee: Box::new(typed_callee),
+                args: typed_args,
+            }
+        };
+        let typed = Spanned::new(TypedExpr::new(func.result.clone(), kind), callee.span);
 
         let result_repr = self.maybe_string(|| self.format_type(&func.result));
 
@@ -4597,9 +4636,9 @@ impl Inferencer {
                 }
             }
             TypedExprKind::Error => {}
-            TypedExprKind::Disclose { expr } | TypedExprKind::Upcast { expr } => {
-                self.apply_expr(expr)
-            }
+            TypedExprKind::Disclose { expr }
+            | TypedExprKind::Upcast { expr }
+            | TypedExprKind::Downcast { expr } => self.apply_expr(expr),
         }
     }
 
