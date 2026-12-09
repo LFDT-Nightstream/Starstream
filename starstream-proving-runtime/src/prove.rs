@@ -9,7 +9,7 @@ pub use wire::EncodedTransactionProof;
 mod pgl;
 #[cfg(feature = "pgl-proving")]
 pub use pgl::{
-    EncodedPglPiecewiseProof, EncodedPglProof, PglPackages, PglPiecewiseProof, PglProof,
+    EncodedPglPiecewiseProof, EncodedPglProof, PglInputs, PglPackages, PglPiecewiseProof, PglProof,
     PglTransactionProver, WasmProfile,
 };
 

@@ -18,10 +18,12 @@ pub use neo_wasm::nebula::WasmSize;
 pub use neo_wasm::{WasmTraceSink, WasmtimeTraceRegistry};
 pub use nightstream::Engine;
 #[cfg(feature = "pgl-proving")]
+pub use pgl_starstream;
+#[cfg(feature = "pgl-proving")]
 pub use pgl_starstream::live::VerifyTimings as PglVerifyTimings;
 #[cfg(feature = "pgl-proving")]
 pub use prove::{
-    EncodedPglPiecewiseProof, EncodedPglProof, PglPackages, PglPiecewiseProof, PglProof,
+    EncodedPglPiecewiseProof, EncodedPglProof, PglInputs, PglPackages, PglPiecewiseProof, PglProof,
     PglTransactionProver, WasmProfile,
 };
 pub use prove::{

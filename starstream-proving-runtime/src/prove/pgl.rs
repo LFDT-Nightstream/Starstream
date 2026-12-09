@@ -32,6 +32,13 @@ impl CircuitProfile {
             Self::Automatic(shape) => shape.geometry(),
         }
     }
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Fixed(size) => fixed_name(size),
+            Self::Automatic(_) => "automatic",
+        }
+    }
 }
 
 /// WASM circuit selection for PGL transaction proofs.
@@ -77,6 +84,7 @@ pub struct PglTransactionProver {
     interleaving: LiveInterleaving,
     prover: Option<ProverCache>,
     verifier: Option<(BTreeSet<CircuitProfile>, CreateVerifier)>,
+    record_inputs: bool,
 }
 
 struct ProverCache {
@@ -98,6 +106,18 @@ pub struct PglProof {
     pub setup_wall: Duration,
     /// The joint proof path, including its live preparation and cold setup.
     pub joint_wall: Duration,
+    /// Set after `PglTransactionProver::record_inputs`.
+    pub inputs: Option<Box<PglInputs>>,
+}
+
+/// What one proof passed to the PGL prover, in transaction order.
+#[derive(Clone)]
+pub struct PglInputs {
+    /// The templates built by this proof's setup, with their rows, by profile name
+    /// (`small`, `automatic`, `interleaving`). Empty when the proof reused the setup.
+    pub templates: Vec<(&'static str, Segment)>,
+    pub wasm: Vec<(Coroutine, Vec<Segment>)>,
+    pub interleaving: Vec<Segment>,
 }
 
 /// Experimental proof that keeps the logical run claim and links two one-step pieces.
@@ -248,6 +268,11 @@ impl PglProof {
         &self.proof.timings
     }
 
+    /// The public claim of each WASM run in transaction order, then the interleaving run.
+    pub fn runs(&self) -> &[RunClaim] {
+        &self.proof.runs
+    }
+
     pub fn trace_roots(&self) -> wasmtime::Result<TraceCommitments> {
         wasm_roots(&self.headers, &self.proof.runs)
     }
@@ -348,6 +373,7 @@ impl EncodedPglProof {
             setup: None,
             setup_wall: Duration::ZERO,
             joint_wall: Duration::ZERO,
+            inputs: None,
         })
     }
 }
@@ -381,7 +407,13 @@ impl PglTransactionProver {
             )?)?,
             prover: None,
             verifier: None,
+            record_inputs: false,
         })
+    }
+
+    /// Keep a copy of the PGL prover's inputs in each subsequent proof (`PglProof::inputs`).
+    pub fn record_inputs(&mut self) {
+        self.record_inputs = true;
     }
 
     /// Select the profile for subsequent proofs. A named profile must fit every run.
@@ -654,6 +686,7 @@ impl PglTransactionProver {
             .collect::<BTreeSet<_>>();
         let mut setup = None;
         let mut setup_wall = Duration::ZERO;
+        let mut templates = Vec::new();
         if self.prover.is_none() || !required.is_subset(&cached) {
             self.prover = None;
             let setup_start = Instant::now();
@@ -666,6 +699,13 @@ impl PglTransactionProver {
                 &interleaving,
             )
             .map_err(pgl_error)?;
+            if self.record_inputs {
+                templates = wasm
+                    .iter()
+                    .map(|(profile, template)| (profile.name(), template.clone()))
+                    .chain([("interleaving", interleaving.clone())])
+                    .collect();
+            }
             for segment in wasm.values_mut().chain([&mut interleaving]) {
                 segment.rows = Vec::new();
                 segment.declared_boolean = Vec::new();
@@ -794,6 +834,13 @@ impl PglTransactionProver {
             wasm_roots(&headers, &proof.runs)? == roots,
             "PGL proof roots differ from the captured execution"
         );
+        let inputs = self.record_inputs.then(|| {
+            Box::new(PglInputs {
+                templates,
+                wasm,
+                interleaving,
+            })
+        });
         Ok((
             PglProof {
                 proof,
@@ -805,6 +852,7 @@ impl PglTransactionProver {
                 setup,
                 setup_wall,
                 joint_wall,
+                inputs,
             },
             midpoints,
         ))
@@ -1014,28 +1062,23 @@ impl PglTransactionProver {
         templates
             .iter()
             .map(|(&profile, template)| {
-                let (name, dir) = match profile {
-                    CircuitProfile::Fixed(size) => {
-                        let dir = self
-                            .packages
-                            .wasm
-                            .get(&size)
-                            .map(|p| p.as_path())
-                            .or_else(|| self.automatic.as_ref()?.fixed.get(&size).map(|p| p.path()))
-                            .expect("prepared fixed package");
-                        (fixed_name(size), dir)
-                    }
-                    CircuitProfile::Automatic(_) => (
-                        "automatic",
-                        self.active
-                            .as_ref()
-                            .and_then(|app| app.package.as_ref())
-                            .expect("prepared automatic package")
-                            .path(),
-                    ),
+                let dir = match profile {
+                    CircuitProfile::Fixed(size) => self
+                        .packages
+                        .wasm
+                        .get(&size)
+                        .map(|p| p.as_path())
+                        .or_else(|| self.automatic.as_ref()?.fixed.get(&size).map(|p| p.path()))
+                        .expect("prepared fixed package"),
+                    CircuitProfile::Automatic(_) => self
+                        .active
+                        .as_ref()
+                        .and_then(|app| app.package.as_ref())
+                        .expect("prepared automatic package")
+                        .path(),
                 };
                 WasmPackage {
-                    name,
+                    name: profile.name(),
                     dir,
                     template,
                 }

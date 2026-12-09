@@ -1026,3 +1026,6 @@ async fn reject_reprofiled_source(
     );
     Ok(())
 }
+
+#[path = "reference.rs"]
+mod reference;
