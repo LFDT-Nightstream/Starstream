@@ -517,7 +517,8 @@ and `token` handles are moved, never duplicated.
   parameter or result. The proof system does not support a handle nested
   in a parameter or result, other than in the parameter of an effect a
   contract raises, nor a UTXO `main fn` or method (other than its receiver),
-  `mint fn` or effect handler taking any handle.
+  `mint fn` or effect handler taking any handle, nor a UTXO or token method
+  returning one.
 - The type checker does not track moves. Moving a handle out of a local
   variable leaves an invalid handle in the variable, and using the variable
   afterwards traps at run time. Moving a struct, tuple or enum value out of

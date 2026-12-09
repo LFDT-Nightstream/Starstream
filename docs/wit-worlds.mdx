@@ -25,7 +25,7 @@ also nested in another type. Owned handles may be nested in a parameter or
 result, though the proof system does not support a handle nested in a
 parameter or result other than the parameter of an imported effect, nor a
 UTXO `main fn` or method (other than its receiver), `mint fn` or effect
-handler taking any handle.
+handler taking any handle, nor a UTXO or token method returning one.
 
 Imports from other contracts use [`@external-id`][external-id] nodes containing
 the digest of the other contract: the [multibase] base32-lower encoding of its

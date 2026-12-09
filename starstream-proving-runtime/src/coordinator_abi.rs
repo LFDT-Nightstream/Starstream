@@ -218,7 +218,7 @@ impl CoordinatorAbis {
 
 /// Reject a handle nested in a parameter or the result of any function `world` imports or exports,
 /// except in a parameter of an imported effect, and a handle passed to a UTXO `main fn` or method
-/// other than its receiver.
+/// other than its receiver, or a handle returned by a UTXO or token method.
 fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), TemplateBuildError> {
     let world = &resolve.worlds[world];
     for (imported, items) in [(true, &world.imports), (false, &world.exports)] {
@@ -251,7 +251,15 @@ fn reject_nested_handles(resolve: &Resolve, world: WorldId) -> Result<(), Templa
                         "{name} nests a handle in a parameter or its result, which proving templates do not bind"
                     )));
                 }
-                let receivers = if dynamic || function.name.starts_with(METHOD_PREFIX) {
+                let method = dynamic || function.name.starts_with(METHOD_PREFIX);
+                if (method || function.name.starts_with("[method]token."))
+                    && function.result.is_some_and(|ty| has_handles(resolve, ty))
+                {
+                    return Err(error(format!(
+                        "{name} returns a handle, which proving templates do not bind for UTXO or token method calls"
+                    )));
+                }
+                let receivers = if method {
                     1
                 } else if function.name.starts_with(CONSTRUCTOR_PREFIX) {
                     usize::from(!imported)
@@ -794,22 +802,31 @@ mod tests {
                 .push_str(
                     "test.wit",
                     &format!(
-                        "package test:coord; world root {{ import i: interface {{ resource token; resource utxo {{ {interface} }} }} }}"
+                        "package test:coord; world root {{ import i: interface {{ {interface} }} }}"
                     ),
                 )
                 .unwrap();
             reject_nested_handles(&resolve, resolve.packages[package].worlds["root"])
         };
         for interface in [
-            "start: static func(t: token) -> utxo;",
-            "take: func(t: token);",
+            "resource token; resource utxo { start: static func(t: token) -> utxo; }",
+            "resource token; resource utxo { take: func(t: token); }",
         ] {
             let Err(TemplateBuildError::CoordinatorAbi { message }) = check(interface) else {
                 panic!("a handle argument must be rejected");
             };
             assert!(message.contains("takes a handle"), "{message}");
         }
-        check("start: static func(x: s64) -> utxo; take: func(x: s64);").unwrap();
+        for interface in [
+            "resource token; resource utxo { give: func() -> token; }",
+            "resource token { split: func() -> token; }",
+        ] {
+            let Err(TemplateBuildError::CoordinatorAbi { message }) = check(interface) else {
+                panic!("a handle result must be rejected");
+            };
+            assert!(message.contains("returns a handle"), "{message}");
+        }
+        check("resource utxo { start: static func(x: s64) -> utxo; take: func(x: s64); }").unwrap();
     }
 
     #[test]
