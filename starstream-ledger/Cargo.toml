@@ -101,6 +101,8 @@ wit-component = { workspace = true, optional = true }
 wit-parser = { workspace = true, optional = true }
 
 [dev-dependencies]
+pgl-application = { workspace = true }
+pgl-wasm = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-to-wasm = { workspace = true }
 tokio = { workspace = true, features = [

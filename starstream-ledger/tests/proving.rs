@@ -7,7 +7,9 @@ use sha2::{Digest as _, Sha256};
 use starstream_ledger::Transaction;
 use starstream_ledger::client::CoordinationScriptArg;
 use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
-use starstream_ledger::client::runtime::{PglTransactionProver, verify_pgl_transaction_proof};
+use starstream_ledger::client::runtime::{
+    PglTransactionProver, TracedCall, verify_pgl_transaction_proof,
+};
 use starstream_ledger::{TransactionInput, TransactionOutput, encode_digest};
 use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
@@ -479,3 +481,6 @@ async fn pay_to_public_key_workflow(
 async fn pay_to_public_key_spend_collects_the_stored_signer() -> anyhow::Result<()> {
     pay_to_public_key_workflow(None).await
 }
+
+#[path = "proving/live_create.rs"]
+mod live_create;
