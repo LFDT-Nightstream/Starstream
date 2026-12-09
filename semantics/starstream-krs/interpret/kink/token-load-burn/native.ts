@@ -7,7 +7,7 @@ import { amount, burn, entry, event, id, pinnedSource, token } from "./fixture";
 type Inputs = {
   program: unknown;
   entry: string;
-  invocations: [{ BurnToken: { id: number; target: typeof burn } }];
+  invocations: [{ BurnToken: { id: number; target: typeof burn; arguments: unknown[] } }];
 };
 type Observation = {
   end: string;
@@ -29,7 +29,7 @@ const { protocol, inputs } = await Bun.stdin.json() as { protocol: string; input
 const target = inputs.invocations[0]?.BurnToken;
 if (
   protocol !== "kink-implementation/6" || inputs.entry !== entry || inputs.invocations.length !== 1 ||
-  target?.id !== id || target.target.Declared.module !== entry ||
+  target?.id !== id || target.arguments.length !== 0 || target.target.Declared.module !== entry ||
   target.target.Declared.kind !== "TokenBurn" || target.target.Declared.name !== burn.Declared.name
 ) {
   throw new Error("Expected the pinned host token burn fixture");

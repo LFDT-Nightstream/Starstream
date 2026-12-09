@@ -86,8 +86,8 @@ pub enum Transition {
 pub enum Control {
     #[k::syntax("#applyTokenTransfer({caller}, {transition}, {destination}, {activation})")]
     Transfer { caller: Receiver, transition: TokenTransition, destination: Destination, activation: Activation },
-    #[k::syntax("#startHostTokenBurn({id}, {target})")]
-    BurnFromHost { id: Int, target: DeclarationId },
+    #[k::syntax("#startHostTokenBurn({id}, {target}, {arguments})")]
+    BurnFromHost { id: Int, target: DeclarationId, arguments: List<RuntimeValue> },
 }
 
 #[k::function(partial, internal)]

@@ -49,6 +49,11 @@ status = "hit"
 witness = "generated/declared-token-burn.toml"
 
 [[query.pattern]]
+id = "declared-token-burn-passes-values-after-the-token"
+status = "hit"
+witness = "generated/declared-token-burn-args.toml"
+
+[[query.pattern]]
 id = "declared-token-can-burn-while-attached"
 status = "hit"
 witness = "generated/burn_attached.toml"
@@ -57,6 +62,11 @@ witness = "generated/burn_attached.toml"
 id = "declared-token-cannot-burn-twice"
 status = "hit"
 witness = "generated/burn_twice.toml"
+
+[[query.pattern]]
+id = "declared-token-burn-refuses-handle-parameters"
+status = "hit"
+witness = "generated/burn_with_handle.toml"
 
 [[query.pattern]]
 id = "a-trapping-burn-still-consumes-the-token"

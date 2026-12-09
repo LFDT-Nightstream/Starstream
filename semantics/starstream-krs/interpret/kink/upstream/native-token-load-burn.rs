@@ -46,7 +46,7 @@ pub(super) async fn evaluate(inputs: &Value) -> wasmtime::Result<Value> {
     };
     ensure!(name == "total", "unexpected token storage field: {name}");
     let mut results = [Val::Bool(false)];
-    token.call_burn(&mut store, &burn, &mut results).await?;
+    token.call_burn(&mut store, &burn, [], &mut results).await?;
     let [Val::U64(amount)] = results else {
         return Err(wasmtime::format_err!(
             "unexpected token burn result: {results:?}"

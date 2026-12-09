@@ -20,6 +20,8 @@ token Payment {
         error;
     }
 
+    burn fn send(to: Utxo) { }
+
     impl Token {
         fn attach(to: Utxo) { }
         fn detach(source: Utxo) { }
@@ -42,6 +44,11 @@ script fn burn_twice() {
     let token = Payment::new();
     token.burn();
     token.burn();
+}
+
+script fn burn_with_handle() {
+    let token = Payment::new();
+    token.send(Holder::new());
 }
 
 script fn fail_burn() {

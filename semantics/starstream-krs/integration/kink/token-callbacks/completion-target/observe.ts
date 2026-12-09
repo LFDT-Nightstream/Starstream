@@ -107,7 +107,7 @@ async function checked() {
   const output = selector === "load"
     ? runDefinition("starstream-interpret", "run",
       "--input", `PGM=${JSON.stringify(graph)}`, "--input", `ENTRY=${JSON.stringify(entry)}`,
-      "--input", `ACTIONS=${JSON.stringify([{ BurnToken: { id, target: burn } }])}`,
+      "--input", `ACTIONS=${JSON.stringify([{ BurnToken: { id, target: burn, arguments: [] } }])}`,
       "--input", `TOKEN_INPUTS=${JSON.stringify([{ Declared: loaded }])}`)
     : interpretProgram(graph, [{ CallExport: { name: "call_token_mint", arguments: [] } }], entry);
   assert.equal(output.class, "finished", output.reason);
