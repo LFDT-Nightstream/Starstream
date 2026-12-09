@@ -229,6 +229,11 @@ export class WasmLedger {
     return response;
   };
 
+  /** Whether the ledger has trapped or been disposed. */
+  get failed(): boolean {
+    return Boolean(this.failure);
+  }
+
   /** Stop the ledger, failing pending and later requests. */
   dispose(): void {
     this.fail(new Error("ledger disposed"));

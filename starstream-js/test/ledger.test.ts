@@ -240,7 +240,9 @@ test("options", async () => {
   expect(await ledger.getNetworkName()).toBe("options");
   expect(await ledger.getBlockHeight()).toBe(0n);
   expect(await ledger.getBlock(0n)).toBeUndefined();
+  expect(node.failed).toBe(false);
   node.dispose();
+  expect(node.failed).toBe(true);
   await expect(ledger.getNetworkName()).rejects.toThrow("ledger disposed");
 });
 

@@ -149,10 +149,14 @@ export function NodeSettings({
               </button>
             </div>
             <p className={styles.hint}>
-              Starting the node starts a new, empty ledger, whose admin is the
-              development admin key <code>starstream node</code> defaults to and
-              funds each new wallet. Pages of this site in this browser reach it
-              at its URL while this page is open.
+              Restarting the node starts a new, empty ledger for{" "}
+              {info?.shared
+                ? "every tab of this site in this browser"
+                : "this tab"}
+              . Its admin is the development admin key{" "}
+              <code>starstream node</code> defaults to, which funds each new
+              wallet. Pages of this site reach it at its URL while this page is
+              open.
             </p>
           </div>
 

@@ -19,6 +19,7 @@ import type {
   LedgerWorkerResponse,
   NodeInfo,
 } from "../ledger.worker";
+import type { LedgerTabMessage } from "../ledger.shared";
 
 const REFRESH_INTERVAL = 2000;
 /**
@@ -58,9 +59,125 @@ function download(path: string, data: Uint8Array<ArrayBuffer>): void {
   setTimeout(() => URL.revokeObjectURL(url), 40_000);
 }
 
+/** Ledger worker of a tab, which outlives the page across in-site navigation. */
+interface Tab {
+  worker: Worker;
+  /** Why the service worker failed to register, if it did. */
+  serviceWorkerError?: string;
+  replies: Map<number, { resolve(v: unknown): void; reject(e: Error): void }>;
+  nextId: number;
+}
+
+let tab: Promise<Tab> | undefined;
+
+async function clientId(serviceWorker: string): Promise<string> {
+  if (!("serviceWorker" in navigator)) {
+    return crypto.randomUUID();
+  }
+  await navigator.serviceWorker.register(serviceWorker, { scope: "/" });
+  const { active } = await navigator.serviceWorker.ready;
+  return new Promise<string>((resolve) => {
+    const ask = (sw: ServiceWorker | null) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = ({ data }) => {
+        navigator.serviceWorker.removeEventListener(
+          "controllerchange",
+          onControllerChange,
+        );
+        resolve(data);
+      };
+      sw?.postMessage({ type: "client-id" }, [port2]);
+    };
+    const onControllerChange = () => ask(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      onControllerChange,
+    );
+    ask(active);
+  });
+}
+
+async function openTab(serviceWorker: string): Promise<Tab> {
+  let serviceWorkerError: string | undefined;
+  const id = await clientId(serviceWorker).catch((err: unknown) => {
+    serviceWorkerError = String(err);
+    return crypto.randomUUID();
+  });
+  const ledgerPath = `/ledger-node/${id}/${crypto.randomUUID()}/`;
+  const worker = new Worker(new URL("../ledger.worker", import.meta.url));
+  const replies: Tab["replies"] = new Map();
+  worker.addEventListener(
+    "message",
+    ({ data }: { data: LedgerWorkerResponse }) => {
+      switch (data.type) {
+        case "download":
+          download(data.path, data.data as Uint8Array<ArrayBuffer>);
+          return;
+        case "reply": {
+          const reply = replies.get(data.id);
+          replies.delete(data.id);
+          if (data.error !== undefined) {
+            reply?.reject(new Error(data.error));
+          } else {
+            reply?.resolve(data.result);
+          }
+        }
+      }
+    },
+  );
+  let shared: SharedWorker | undefined;
+  try {
+    shared = new SharedWorker(new URL("../ledger.shared", import.meta.url));
+  } catch {
+    shared = undefined;
+  }
+  shared?.addEventListener("error", () => post(worker, { type: "hostError" }));
+  let host: MessagePort | undefined;
+  if (shared) {
+    const { port1, port2 } = new MessageChannel();
+    shared.port.postMessage(
+      { type: "connect", port: port2 } satisfies LedgerTabMessage,
+      [port2],
+    );
+    host = port1;
+  }
+  post(worker, { type: "init", path: ledgerPath, host }, host ? [host] : []);
+  window.addEventListener("pagehide", (e) => {
+    if (!e.persisted) {
+      shared?.port.postMessage({
+        type: "disconnect",
+      } satisfies LedgerTabMessage);
+    }
+  });
+  if ("serviceWorker" in navigator) {
+    const respond = (port: MessagePort, response: HttpResponse) =>
+      port.postMessage(response, [response.body]);
+    navigator.serviceWorker.addEventListener(
+      "message",
+      ({ data, ports: [port] }: MessageEvent) => {
+        if (data?.type !== "ledger-request" || !port) {
+          return;
+        }
+        port.postMessage({ ack: true });
+        if (!new URL(data.request.url).pathname.startsWith(ledgerPath)) {
+          respond(port, unavailable("the ledger at this URL was replaced"));
+          return;
+        }
+        const { port1, port2 } = new MessageChannel();
+        port1.onmessage = ({ data }) => respond(port, data);
+        post(worker, { type: "http", request: data.request, port: port2 }, [
+          port2,
+        ]);
+      },
+    );
+    navigator.serviceWorker.startMessages();
+  }
+  return { worker, serviceWorkerError, replies, nextId: 0 };
+}
+
 function Explorer() {
   const serviceWorker = useBaseUrl("/ledger-sw.js");
-  const [worker, setWorker] = useState<Worker>();
+  const [current, setCurrent] = useState<Tab>();
   const [info, setInfo] = useState<NodeInfo>();
   const [explorer, setExplorer] = useState<ExplorerMessage>();
   const [wallets, setWallets] = useState<string[]>([]);
@@ -74,67 +191,21 @@ function Explorer() {
   const [publishing, setPublishing] = useState(false);
   const [funding, setFunding] = useState(false);
   const [error, setError] = useState<string>();
-  const [ledgerPath, setLedgerPath] = useState<string>();
-  const replies = useRef(
-    new Map<number, { resolve(v: unknown): void; reject(e: Error): void }>(),
-  );
-  const nextId = useRef(0);
   const picker = useRef<HTMLInputElement>(null);
   const keyPicker = useRef<HTMLInputElement>(null);
+  const worker = current?.worker;
 
   useEffect(() => {
-    const clientId = async () => {
-      if (!("serviceWorker" in navigator)) {
-        return crypto.randomUUID();
-      }
-      await navigator.serviceWorker.register(serviceWorker, { scope: "/" });
-      const { active } = await navigator.serviceWorker.ready;
-      return new Promise<string>((resolve) => {
-        const ask = (sw: ServiceWorker | null) => {
-          const { port1, port2 } = new MessageChannel();
-          port1.onmessage = ({ data }) => {
-            navigator.serviceWorker.removeEventListener(
-              "controllerchange",
-              onControllerChange,
-            );
-            resolve(data);
-          };
-          sw?.postMessage({ type: "client-id" }, [port2]);
-        };
-        const onControllerChange = () =>
-          ask(navigator.serviceWorker.controller);
-        navigator.serviceWorker.addEventListener(
-          "controllerchange",
-          onControllerChange,
-        );
-        ask(active);
-      });
-    };
-    clientId()
-      .catch((err: unknown) => {
-        setError(`failed to register the service worker: ${String(err)}`);
-        return crypto.randomUUID();
-      })
-      .then((id) =>
-        setLedgerPath(`/ledger-node/${id}/${crypto.randomUUID()}/`),
-      );
-  }, [serviceWorker]);
-
-  useEffect(() => {
-    if (ledgerPath === undefined) {
-      return;
-    }
-    const w = new Worker(new URL("../ledger.worker", import.meta.url));
+    const reattach = tab !== undefined;
+    tab ??= openTab(serviceWorker);
     const onMessage = ({ data }: { data: LedgerWorkerResponse }) => {
       switch (data.type) {
-        case "download":
-          download(data.path, data.data as Uint8Array<ArrayBuffer>);
-          return;
         case "node":
           setInfo(data.info);
           if (!data.info.error) {
             setExplorer(undefined);
             setSelection(undefined);
+            setError(undefined);
           }
           return;
         case "explorer":
@@ -148,42 +219,47 @@ function Explorer() {
           return;
         case "files":
           setFiles(data.paths);
+      }
+    };
+    let attached: Worker | undefined;
+    let unmounted = false;
+    void tab.then(
+      (t) => {
+        if (unmounted) {
           return;
-        case "reply": {
-          const reply = replies.current.get(data.id);
-          replies.current.delete(data.id);
-          if (data.error !== undefined) {
-            reply?.reject(new Error(data.error));
-          } else {
-            reply?.resolve(data.result);
-          }
         }
-      }
-    };
-    w.addEventListener("message", onMessage);
-    post(w, { type: "init", path: ledgerPath });
-    setWorker(w);
+        attached = t.worker;
+        attached.addEventListener("message", onMessage);
+        setCurrent(t);
+        if (reattach) {
+          post(attached, { type: "sync" });
+        }
+      },
+      (err: unknown) => {
+        tab = undefined;
+        if (!unmounted) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      },
+    );
     return () => {
-      w.terminate();
-      for (const { reject } of replies.current.values()) {
-        reject(new Error("the ledger page was closed"));
-      }
-      replies.current.clear();
+      unmounted = true;
+      attached?.removeEventListener("message", onMessage);
     };
-  }, [ledgerPath]);
+  }, [serviceWorker]);
 
   const call: Call = useCallback(
     (request) =>
       new Promise((resolve, reject) => {
-        if (!worker) {
+        if (!current) {
           reject(new Error("the ledger is not ready"));
           return;
         }
-        const id = nextId.current++;
-        replies.current.set(id, { resolve, reject });
-        post(worker, { type: "call", id, call: request });
+        const id = current.nextId++;
+        current.replies.set(id, { resolve, reject });
+        post(current.worker, { type: "call", id, call: request });
       }),
-    [worker],
+    [current],
   );
 
   const perform = (request: LedgerCall) => {
@@ -191,41 +267,6 @@ function Explorer() {
       setError(err instanceof Error ? err.message : String(err)),
     );
   };
-
-  useEffect(() => {
-    if (!worker || !ledgerPath || !("serviceWorker" in navigator)) {
-      return;
-    }
-    const pending = new Set<MessagePort>();
-    const respond = (port: MessagePort, response: HttpResponse) => {
-      pending.delete(port);
-      port.postMessage(response, [response.body]);
-    };
-    const onMessage = ({ data, ports: [port] }: MessageEvent) => {
-      if (data?.type !== "ledger-request" || !port) {
-        return;
-      }
-      port.postMessage({ ack: true });
-      if (!new URL(data.request.url).pathname.startsWith(ledgerPath)) {
-        respond(port, unavailable("the ledger at this URL was replaced"));
-        return;
-      }
-      pending.add(port);
-      const { port1, port2 } = new MessageChannel();
-      port1.onmessage = ({ data }) => respond(port, data);
-      post(worker, { type: "http", request: data.request, port: port2 }, [
-        port2,
-      ]);
-    };
-    navigator.serviceWorker.addEventListener("message", onMessage);
-    navigator.serviceWorker.startMessages();
-    return () => {
-      navigator.serviceWorker.removeEventListener("message", onMessage);
-      for (const port of pending) {
-        respond(port, unavailable("the ledger page was closed"));
-      }
-    };
-  }, [worker, ledgerPath]);
 
   useEffect(() => {
     if (!info?.running) {
@@ -443,6 +484,11 @@ function Explorer() {
             ×
           </button>
           <pre>{error}</pre>
+        </div>
+      ) : null}
+      {current?.serviceWorkerError ? (
+        <div className={`alert alert--warning ${styles.banner}`}>
+          failed to register the service worker: {current.serviceWorkerError}
         </div>
       ) : null}
       {explorer?.error ? (

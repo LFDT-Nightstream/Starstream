@@ -14,11 +14,20 @@ import {
   UtxoOutput,
   WasmClient,
   WasmCompiler,
-  WasmLedger,
 } from "../../starstream-js/src/index";
 import { runStarstream } from "./starstream";
 import { DEFAULT_CONFIG, type NodeConfig } from "./ledger-config";
 import { Explorer, type ExplorerState } from "./ledger-explorer";
+import {
+  addTab,
+  errorMessage,
+  type LedgerHostRequest,
+  type LedgerHostResponse,
+  type LedgerStatus,
+  loadModule,
+  type Reply,
+  serve,
+} from "./ledger.shared";
 
 /** Status of the ledger the page is connected to. */
 export interface NodeInfo {
@@ -29,6 +38,8 @@ export interface NodeInfo {
   url: string;
   /** Whether the ledger is a remote one rather than the in-browser one. */
   remote: boolean;
+  /** Whether the in-browser ledger is shared with the other tabs. */
+  shared: boolean;
   config: NodeConfig;
   network?: string;
   adminPublicKey?: string;
@@ -94,22 +105,34 @@ export interface HttpResponse {
 }
 
 export type LedgerWorkerRequest =
-  /** Serve the in-browser ledger under `path` of the service worker. */
-  | { type: "init"; path: string }
-  | { type: "exec"; line: string }
-  | { type: "upload"; files: { path: string; data: Uint8Array }[] }
+  /**
+   * Serve the in-browser ledger under `path` of the service worker, reaching
+   * it over `host`, a port of the shared worker, or in this worker without one.
+   */
+  | { type: "init"; path: string; host?: MessagePort }
+  /** The shared worker failed to load: run the in-browser ledger here. */
+  | { type: "hostError" }
+  /** Run `line` in the terminal, answered by a `done` with its `command`. */
+  | { type: "exec"; line: string; command: number }
+  | {
+      type: "upload";
+      files: { path: string; data: Uint8Array }[];
+      command: number;
+    }
   | { type: "cancel" }
   | { type: "start"; config: NodeConfig }
   | { type: "connect"; url: string }
   | { type: "stop" }
   | { type: "explore" }
+  /** Send the node, files and explorer of the tab again, to a page reattaching to it. */
+  | { type: "sync" }
   | { type: "download"; path: string }
   | { type: "call"; id: number; call: LedgerCall }
   | { type: "http"; request: HttpRequest; port: MessagePort };
 
 export type LedgerWorkerResponse =
   | { type: "stdout" | "stderr"; text: string }
-  | { type: "done" }
+  | { type: "done"; command: number }
   | { type: "download"; path: string; data: Uint8Array }
   | { type: "node"; info: NodeInfo }
   | {
@@ -135,8 +158,6 @@ let ledgerUrl = "";
 const wallets = new Map<string, Uint8Array>();
 /** Public key of the wallet the page publishes contracts and calls scripts with. */
 let wallet: string | undefined;
-/** Amount the in-browser ledger funds each new wallet with. */
-const WALLET_FUNDS = 1_000_000n;
 
 function send(r: LedgerWorkerResponse, transfer?: Transferable[]): void {
   self.postMessage(r, { transfer });
@@ -152,15 +173,6 @@ function stderr(text: string): void {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-function errorMessage(err: unknown): string {
-  if (!(err instanceof Error)) {
-    return String(err);
-  }
-  return err.cause === undefined
-    ? err.message
-    : `${err.message}: ${errorMessage(err.cause)}`;
-}
 
 // ----------------------------------------------------------------------------
 // Files
@@ -276,16 +288,6 @@ async function publicKey(seed: Uint8Array): Promise<Uint8Array> {
   return offline((client) => client.publicKey(seed));
 }
 
-/**
- * Secret key of the admin of the in-browser ledger, the development admin key
- * `starstream node` defaults to, which only funds new wallets.
- */
-async function adminSeed(): Promise<Uint8Array> {
-  return new Uint8Array(
-    await crypto.subtle.digest("SHA-256", encoder.encode("admin")),
-  );
-}
-
 function signingWallet(): Uint8Array {
   const seed = wallet && wallets.get(wallet);
   if (!seed) {
@@ -315,29 +317,6 @@ async function addWallet(seed: Uint8Array): Promise<void> {
 // ----------------------------------------------------------------------------
 // Ledger
 
-const modules = new Map<string, Promise<WebAssembly.Module>>();
-
-function loadModule(url: string): Promise<WebAssembly.Module> {
-  let module = modules.get(url);
-  if (!module) {
-    const loading = (async () => {
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`failed to fetch \`${url}\`: ${res.status}`);
-      }
-      return WebAssembly.compile(await res.arrayBuffer());
-    })();
-    modules.set(url, loading);
-    loading.catch(() => {
-      if (modules.get(url) === loading) {
-        modules.delete(url);
-      }
-    });
-    module = loading;
-  }
-  return module;
-}
-
 function integer(s: string, what: string, bits: number, signed = false) {
   if (!(signed ? /^-?\d+$/ : /^\d+$/).test(s)) {
     throw new Error(`${what} is not a valid integer`);
@@ -353,8 +332,12 @@ function optional<T>(s: string, f: (s: string) => T): T | undefined {
   return s.trim() === "" ? undefined : f(s.trim());
 }
 
-/** The in-browser ledger, unless connected to a remote one. */
-let node: WasmLedger | undefined;
+/** Port to the in-browser ledger. */
+let host: MessagePort | undefined;
+/** Rejects each request waiting for a reply of `host`. */
+const waiting = new Set<(err: unknown) => void>();
+/** `generation` of the in-browser ledger the page is connected to, if any. */
+let attached: number | undefined;
 let ledger: Ledger | undefined;
 let client: WasmClient | undefined;
 let explorer: Explorer | undefined;
@@ -362,13 +345,13 @@ let info: NodeInfo = {
   running: false,
   url: ledgerUrl,
   remote: false,
+  shared: false,
   config: DEFAULT_CONFIG,
 };
 
 function stopNode(): void {
-  node?.dispose();
   client?.dispose();
-  node = undefined;
+  attached = undefined;
   ledger = undefined;
   client = undefined;
   explorer = undefined;
@@ -383,16 +366,12 @@ function stopNode(): void {
   };
 }
 
-/**
- * Connect the page to the ledger at `url`, sending requests through `fetch`,
- * and run `stop` if that fails.
- */
+/** Connect the page to the ledger at `url`, sending requests through `fetch`. */
 async function connect(
   url: string,
   fetch: typeof globalThis.fetch,
   admin: Uint8Array | undefined,
   fuel?: bigint,
-  stop = () => {},
 ): Promise<void> {
   const nextLedger = new Ledger(url, { fetch });
   let nextClient: WasmClient | undefined;
@@ -406,7 +385,6 @@ async function connect(
     network = await nextLedger.getNetworkName();
   } catch (err) {
     nextClient?.dispose();
-    stop();
     throw err;
   }
   stopNode();
@@ -440,6 +418,7 @@ async function dropAccountlessWallet(): Promise<void> {
 }
 
 async function connectRemote(url: string): Promise<void> {
+  info = { ...info, error: undefined };
   try {
     const base = new URL(url.trim()).href;
     await connect(base, (input, init) => fetch(input, init), undefined);
@@ -451,33 +430,132 @@ async function connectRemote(url: string): Promise<void> {
   send({ type: "node", info });
 }
 
-async function startNode(config: NodeConfig): Promise<void> {
+/** Send `request` to the in-browser ledger. */
+function toHost(request: LedgerHostRequest, transfer: Transferable[] = []) {
+  if (!host) {
+    throw new Error("the in-browser ledger is not initialized");
+  }
+  host.postMessage(request, transfer);
+}
+
+/** Send the request `f` makes to the in-browser ledger and return its reply. */
+async function ask<T>(f: (port: MessagePort) => LedgerHostRequest): Promise<T> {
+  const { port1, port2 } = new MessageChannel();
   try {
-    const admin = await publicKey(await adminSeed());
-    const fuel = optional(config.fuel, (s) => integer(s, "fuel", 64));
-    const next = await WasmLedger.start(
-      await loadModule(starstreamLedgerWasm),
-      {
-        network: config.network.trim() || "dev",
-        admin,
-        fuel,
-        maxRequests: optional(config.maxRequests, (s) =>
-          Number(integer(s, "maximum requests", 32)),
-        ),
-        cardanoBlockHeight: optional(config.cardanoBlockHeight, (s) =>
-          integer(s, "Cardano block height", 64, true),
-        ),
-        cardanoCurrentSlot: optional(config.cardanoCurrentSlot, (s) =>
-          integer(s, "Cardano current slot", 64, true),
-        ),
-      },
-    );
-    await connect("http://ledger/", next.fetch, admin, fuel, () =>
-      next.dispose(),
-    );
-    node = next;
-    info = { ...info, url: ledgerUrl, remote: false, config };
-    await dropAccountlessWallet();
+    toHost(f(port2), [port2]);
+    const result = await new Promise<Reply<T>>((resolve, reject) => {
+      waiting.add(reject);
+      port1.onmessage = ({ data }) => {
+        waiting.delete(reject);
+        resolve(data);
+      };
+    });
+    if ("error" in result) {
+      throw new Error(result.error);
+    }
+    return result.value;
+  } finally {
+    port1.close();
+  }
+}
+
+/** Send requests to the in-browser ledger over `host`. */
+const hostFetch: typeof fetch = async (input, init) => {
+  const request = new Request(input, init);
+  const { signal } = request;
+  const headers: [string, string][] = [];
+  request.headers.forEach((value, name) => headers.push([name, value]));
+  const body =
+    request.method === "GET" || request.method === "HEAD"
+      ? undefined
+      : await request.arrayBuffer();
+  signal.throwIfAborted();
+  const { port1, port2 } = new MessageChannel();
+  toHost(
+    {
+      type: "http",
+      request: { method: request.method, url: request.url, headers, body },
+      port: port2,
+    },
+    body ? [port2, body] : [port2],
+  );
+  const response = new Promise<HttpResponse>((resolve, reject) => {
+    waiting.add(reject);
+    port1.onmessage = ({ data }) => {
+      waiting.delete(reject);
+      resolve(data);
+    };
+    signal.addEventListener("abort", () => {
+      waiting.delete(reject);
+      port1.postMessage("abort");
+      reject(signal.reason);
+    });
+  });
+  try {
+    const { status, headers, body } = await response;
+    return new Response(body.byteLength > 0 ? body : null, {
+      status,
+      headers,
+    });
+  } finally {
+    port1.close();
+  }
+};
+
+/**
+ * Connect the page to the in-browser ledger as of `status`, unless already,
+ * and return whether it changed.
+ */
+async function attach(status: LedgerStatus): Promise<boolean> {
+  if (!status.running) {
+    stopNode();
+    return true;
+  }
+  if (status.generation === attached) {
+    return false;
+  }
+  await connect(
+    "http://ledger/",
+    hostFetch,
+    status.admin,
+    optional(status.config.fuel, (s) => integer(s, "fuel", 64)),
+  );
+  attached = status.generation;
+  info = { ...info, url: ledgerUrl, remote: false, config: status.config };
+  for (const seed of wallets.values()) {
+    const account = await publicKey(seed);
+    if ((await running().ledger.getAccountBalance(account)) === undefined) {
+      await ask((port) => ({ type: "fund", account, port }));
+    }
+  }
+  return true;
+}
+
+/** Start the in-browser ledger, replacing the running one only if `restart`. */
+async function startNode(config: NodeConfig, restart: boolean): Promise<void> {
+  info = { ...info, error: undefined };
+  try {
+    const options = {
+      network: config.network.trim() || "dev",
+      fuel: optional(config.fuel, (s) => integer(s, "fuel", 64)),
+      maxRequests: optional(config.maxRequests, (s) =>
+        Number(integer(s, "maximum requests", 32)),
+      ),
+      cardanoBlockHeight: optional(config.cardanoBlockHeight, (s) =>
+        integer(s, "Cardano block height", 64, true),
+      ),
+      cardanoCurrentSlot: optional(config.cardanoCurrentSlot, (s) =>
+        integer(s, "Cardano current slot", 64, true),
+      ),
+    };
+    const status = await ask<LedgerStatus>((port) => ({
+      type: "start",
+      config,
+      options,
+      restart,
+      port,
+    }));
+    await attach(status);
   } catch (err) {
     info = { ...info, error: errorMessage(err) };
   }
@@ -490,12 +568,7 @@ const ledgerFetch: typeof fetch = async (input, init) => {
   if (!request.url.startsWith(ledgerUrl)) {
     return fetch(request);
   }
-  if (!node) {
-    return new Response("the in-browser ledger is not running", {
-      status: 503,
-    });
-  }
-  return node.fetch(
+  return hostFetch(
     new Request(`http://ledger/${request.url.slice(ledgerUrl.length)}`, {
       method: request.method,
       headers: request.headers,
@@ -507,30 +580,6 @@ const ledgerFetch: typeof fetch = async (input, init) => {
     }),
   );
 };
-
-async function serve(
-  { method, url, headers, body }: HttpRequest,
-  port: MessagePort,
-): Promise<void> {
-  let response: HttpResponse;
-  try {
-    const res = await ledgerFetch(url, { method, headers, body });
-    const resHeaders: [string, string][] = [];
-    res.headers.forEach((value, name) => resHeaders.push([name, value]));
-    response = {
-      status: res.status,
-      headers: resHeaders,
-      body: await res.arrayBuffer(),
-    };
-  } catch (err) {
-    response = {
-      status: 502,
-      headers: [],
-      body: encoder.encode(errorMessage(err)).buffer as ArrayBuffer,
-    };
-  }
-  port.postMessage(response, [response.body]);
-}
 
 let controller = new AbortController();
 
@@ -747,7 +796,11 @@ let execs = 0;
 /** The last `exec` request cancelled, which is skipped if it has not started. */
 let cancelled = 0;
 
-async function handle(f: () => Promise<void>, exec?: number): Promise<void> {
+async function handle(
+  f: () => Promise<void>,
+  command: number,
+  exec?: number,
+): Promise<void> {
   controller = new AbortController();
   if (exec !== undefined && exec === cancelled) {
     controller.abort();
@@ -762,7 +815,7 @@ async function handle(f: () => Promise<void>, exec?: number): Promise<void> {
     }
   }
   sendFiles();
-  send({ type: "done" });
+  send({ type: "done", command });
 }
 
 // ----------------------------------------------------------------------------
@@ -931,11 +984,8 @@ async function perform(call: LedgerCall): Promise<unknown> {
         throw new Error("only the in-browser ledger can fund a new wallet");
       }
       const seed = crypto.getRandomValues(new Uint8Array(32));
-      await running().client.fund(
-        await adminSeed(),
-        await publicKey(seed),
-        WALLET_FUNDS,
-      );
+      const account = await publicKey(seed);
+      await ask((port) => ({ type: "fund", account, port }));
       await addWallet(seed);
       return undefined;
     }
@@ -1092,6 +1142,43 @@ function enqueue(f: () => Promise<void>): void {
   });
 }
 
+/** Reach the in-browser ledger over `port`, or run it here without one. */
+function listen(port?: MessagePort): void {
+  info = { ...info, shared: port !== undefined };
+  if (port) {
+    host = port;
+  } else {
+    const { port1, port2 } = new MessageChannel();
+    addTab(port2);
+    host = port1;
+  }
+  host.addEventListener(
+    "message",
+    ({ data }: MessageEvent<LedgerHostResponse>) => {
+      if (data.type === "changed") {
+        if (!info.remote) {
+          refresh();
+        }
+        return;
+      }
+      enqueue(async () => {
+        if (info.remote) {
+          return;
+        }
+        try {
+          if (!(await attach(data.status))) {
+            return;
+          }
+        } catch (err) {
+          info = { ...info, error: errorMessage(err) };
+        }
+        send({ type: "node", info });
+      });
+    },
+  );
+  host.start();
+}
+
 self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
   switch (data.type) {
     case "cancel":
@@ -1099,7 +1186,7 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
       controller.abort();
       return;
     case "http":
-      void serve(data.request, data.port);
+      void serve(ledgerFetch, data.request, data.port);
       return;
     case "download": {
       const file = lookup(data.path);
@@ -1112,6 +1199,11 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
       return;
     }
     case "explore":
+      refresh();
+      return;
+    case "sync":
+      send({ type: "node", info });
+      sendFiles();
       refresh();
       return;
     case "call": {
@@ -1129,19 +1221,37 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
     case "init":
       ledgerUrl = new URL(data.path, self.location.origin).href;
       info = { ...info, url: ledgerUrl };
-      enqueue(() => startNode(DEFAULT_CONFIG));
+      listen(data.host);
+      enqueue(() => startNode(DEFAULT_CONFIG, false));
+      return;
+    case "hostError":
+      host?.close();
+      for (const reject of waiting) {
+        reject(new Error("the shared in-browser ledger failed to load"));
+      }
+      waiting.clear();
+      attached = undefined;
+      listen();
+      enqueue(async () => {
+        if (!info.remote) {
+          await startNode(DEFAULT_CONFIG, false);
+        }
+      });
       return;
     case "start":
-      enqueue(() => startNode(data.config));
+      enqueue(() =>
+        startNode(
+          data.config,
+          attached !== undefined ||
+            JSON.stringify(data.config) !== JSON.stringify(info.config),
+        ),
+      );
       return;
     case "connect":
       enqueue(() => connectRemote(data.url));
       return;
     case "stop":
-      enqueue(async () => {
-        stopNode();
-        send({ type: "node", info });
-      });
+      enqueue(async () => toHost({ type: "stop" }));
       return;
     case "upload":
       enqueue(() =>
@@ -1150,12 +1260,12 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
             writeFile(path, bytes);
             stderr(`added \`${path}\``);
           }
-        }),
+        }, data.command),
       );
       return;
     case "exec": {
       const id = ++execs;
-      enqueue(() => handle(() => exec(data.line), id));
+      enqueue(() => handle(() => exec(data.line), data.command, id));
     }
   }
 });
