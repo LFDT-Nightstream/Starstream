@@ -46,6 +46,10 @@ pub struct Args {
     #[arg(long, value_name = "FUEL", default_value_t = DEFAULT_FUEL)]
     fuel: u64,
 
+    /// Accept contracts the proof system cannot prove yet.
+    #[arg(long)]
+    allow_unprovable: bool,
+
     /// Time to wait for graceful shutdown before exiting, in seconds.
     #[arg(long, value_name = "SECONDS", default_value_t = 10)]
     shutdown_timeout: u64,
@@ -138,6 +142,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         addr,
         max_requests,
         fuel,
+        allow_unprovable,
         shutdown_timeout,
         io_timeout,
         genesis,
@@ -162,6 +167,7 @@ async fn exec(args: Args) -> anyhow::Result<()> {
         wasmtime::Config::default(),
         max_requests,
         fuel,
+        allow_unprovable,
         network,
         admin,
         genesis,

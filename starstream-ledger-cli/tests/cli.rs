@@ -110,6 +110,7 @@ async fn cli() {
         engine,
         128,
         u64::MAX,
+        false,
         NETWORK,
         ADMIN.verifying_key(),
         [],

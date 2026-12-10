@@ -121,18 +121,22 @@ pub struct Ledger {
     max_requests: u32,
     permits: Semaphore,
     fuel: u64,
+    allow_unprovable: bool,
 }
 
 impl Ledger {
     /// Create a new ledger.
     ///
     /// Each UTXO method call over `/rpc` runs with `fuel` units of fuel.
+    /// Unless `allow_unprovable` is set, publishing rejects contracts the proof system does not support.
     /// `engine` must be configured with [`configure_wasmtime`].
     /// Panics if two `genesis` outputs share a coroutine ID.
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         engine: wasmtime::Engine,
         max_requests: u32,
         fuel: u64,
+        allow_unprovable: bool,
         network: impl Into<Arc<str>>,
         admin: VerifyingKey,
         genesis: impl Into<Box<[TransactionOutput]>>,
@@ -182,6 +186,7 @@ impl Ledger {
             max_requests: max_requests as _,
             permits: Semaphore::new(max_requests),
             fuel,
+            allow_unprovable,
         }
     }
 

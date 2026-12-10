@@ -76,6 +76,7 @@ starstream ledger transaction show tx.cbor
 ```
 starstream node [--network NETWORK] [--admin PUBKEY] [--addr ADDR]
                 [--max-requests N] [--io-timeout SECONDS] [--fuel FUEL]
+                [--allow-unprovable]
                 [--shutdown-timeout SECONDS]
                 [--cardano-block-height N] [--cardano-current-slot N]
                 [--genesis PATH [--import PATH]...]
@@ -98,6 +99,8 @@ The WASI build of `starstream` has no `node` subcommand.
   HTTP/1.1 is served.
 - **`--fuel`** (default `1000000000`): fuel for each UTXO method call
   made over [`POST /rpc`](#post-rpc).
+- **`--allow-unprovable`**: accept contracts the proof system cannot prove
+  yet. Off by default: publishing such a contract answers `400 Bad Request`.
 - **`--shutdown-timeout`** (default `10`): seconds to wait for in-flight
   requests on `SIGINT` or `SIGTERM`.
 - **`--cardano-block-height`**, **`--cardano-current-slot`** (default `0`):
