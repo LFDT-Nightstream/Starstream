@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ExplorerState, UtxoInfo } from "../../ledger-explorer";
-import type { Func, LedgerCall, Published } from "../../ledger.worker";
+import type { Func, LedgerCall } from "../../ledger.worker";
 import {
   amount,
   color,
@@ -21,7 +21,6 @@ interface Context {
   state: ExplorerState;
   /** Hex-encoded public keys of the wallets of the tab. */
   wallets: string[];
-  published: Record<string, Published>;
   call: Call;
   /** Run `call`, reporting its failure. */
   perform: (call: LedgerCall) => void;
@@ -344,20 +343,7 @@ function UtxoDetails({
           {!published ? (
             <p className={styles.hint}>
               The contract of this UTXO is not published on this ledger, so its
-              methods are unknown.{" "}
-              {ctx.published[utxo.contract] ? (
-                <button
-                  className={styles.link}
-                  onClick={() =>
-                    ctx.perform({
-                      op: "publishFile",
-                      path: ctx.published[utxo.contract].path,
-                    })
-                  }
-                >
-                  Publish {ctx.published[utxo.contract].path}
-                </button>
-              ) : null}
+              methods are unknown.
             </p>
           ) : (
             <Funcs loaded={methods}>

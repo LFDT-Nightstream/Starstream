@@ -182,7 +182,6 @@ function Explorer() {
   const [explorer, setExplorer] = useState<ExplorerMessage>();
   const [wallets, setWallets] = useState<string[]>([]);
   const [wallet, setWallet] = useState<string>();
-  const [files, setFiles] = useState<string[]>([]);
   const [selection, setSelection] = useState<Selection>();
   const [panel, setPanel] = useState<Panel>("details");
   const [terminal, setTerminal] = useState(false);
@@ -216,9 +215,6 @@ function Explorer() {
               ? { ...data, state: explorer.state }
               : data,
           );
-          return;
-        case "files":
-          setFiles(data.paths);
       }
     };
     let attached: Worker | undefined;
@@ -504,10 +500,8 @@ function Explorer() {
               state={state}
               wallets={wallets}
               wallet={wallet}
-              files={files}
               selection={selection}
               onSelect={select}
-              onDownload={(path) => post(worker, { type: "download", path })}
             />
           ) : (
             <div className={styles.empty}>
@@ -549,7 +543,6 @@ function Explorer() {
                 selection={selection}
                 state={state}
                 wallets={wallets}
-                published={explorer?.published ?? {}}
                 call={call}
                 perform={perform}
                 onSelect={select}

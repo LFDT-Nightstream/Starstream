@@ -13,8 +13,7 @@ import {
 } from "./format";
 import styles from "./styles.module.css";
 
-type Tab =
-  "blocks" | "transactions" | "utxos" | "contracts" | "accounts" | "files";
+type Tab = "blocks" | "transactions" | "utxos" | "contracts" | "accounts";
 
 function Row({
   to,
@@ -37,25 +36,21 @@ function Row({
   );
 }
 
-/** Views of everything on the ledger, and of the files of the terminal. */
+/** Views of everything on the ledger. */
 export function Tables({
   state,
   wallets,
   wallet,
-  files,
   selection,
   onSelect,
-  onDownload,
 }: {
   state: ExplorerState;
   /** Hex-encoded public keys of the wallets of the tab. */
   wallets: string[];
   /** Hex-encoded public key of the active wallet. */
   wallet: string | undefined;
-  files: string[];
   selection: Selection | undefined;
   onSelect: (selection: Selection) => void;
-  onDownload: (path: string) => void;
 }) {
   const [tab, setTab] = useState<Tab>("blocks");
   const [spent, setSpent] = useState(false);
@@ -69,7 +64,6 @@ export function Tables({
     ["utxos", `UTXOs (${live} live)`],
     ["contracts", `Contracts (${state.contracts.length})`],
     ["accounts", `Accounts (${state.accounts.length})`],
-    ["files", `Files (${files.length})`],
   ];
   const row = { selection, onSelect };
   return (
@@ -213,7 +207,7 @@ export function Tables({
                   ))}
                 </tbody>
               </>
-            ) : tab === "accounts" ? (
+            ) : (
               <>
                 <thead>
                   <tr>
@@ -241,24 +235,6 @@ export function Tables({
                   ))}
                 </tbody>
               </>
-            ) : (
-              <tbody>
-                {files.map((path) => (
-                  <tr key={path}>
-                    <td>
-                      <code>{path}</code>
-                    </td>
-                    <td className={styles.right}>
-                      <button
-                        className="button button--sm button--secondary"
-                        onClick={() => onDownload(path)}
-                      >
-                        Download
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
             )}
           </table>
         </div>

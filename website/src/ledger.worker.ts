@@ -46,12 +46,6 @@ export interface NodeInfo {
   error?: string;
 }
 
-/** Contract published from the page. */
-export interface Published {
-  /** Path of the component. */
-  path: string;
-}
-
 /** Coordination script or UTXO method. */
 export interface Func {
   name: string;
@@ -67,17 +61,11 @@ export interface Func {
 /** Action of the page. */
 export type LedgerCall =
   | { op: "publish"; files: { name: string; data: Uint8Array }[] }
-  | { op: "publishFile"; path: string }
   | { op: "newWallet" }
   | { op: "importWallet"; key: Uint8Array }
   | { op: "useWallet"; key: string }
   | { op: "exportWallet"; key: string }
-  | {
-      op: "script";
-      contract: string;
-      script: string;
-      args: unknown[];
-    }
+  | { op: "script"; contract: string; script: string; args: unknown[] }
   | { op: "scripts"; contract: string }
   | { op: "utxoMethods"; contract: string; instance: string }
   | {
@@ -126,9 +114,8 @@ export type LedgerWorkerRequest =
   | { type: "connect"; url: string }
   | { type: "stop" }
   | { type: "explore" }
-  /** Send the node, files and explorer of the tab again, to a page reattaching to it. */
+  /** Send the node and explorer of the tab again, to a page reattaching to it. */
   | { type: "sync" }
-  | { type: "download"; path: string }
   | { type: "call"; id: number; call: LedgerCall }
   | { type: "http"; request: HttpRequest; port: MessagePort };
 
@@ -144,13 +131,7 @@ export type LedgerWorkerResponse =
       wallets: string[];
       /** Hex-encoded public key of the active wallet, if any. */
       wallet: string | undefined;
-      /** Contracts published from the page, by digest. */
-      published: Record<string, Published>;
       error?: string;
-    }
-  | {
-      type: "files";
-      paths: string[];
     }
   | { type: "reply"; id: number; result?: unknown; error?: string };
 
@@ -256,20 +237,6 @@ function files(dir = root, prefix = ""): [string, Uint8Array][] {
       }
       return inode instanceof File ? [[path, inode.data]] : [];
     });
-}
-
-function sendFiles(): void {
-  const all = files();
-  const current = new Map(all);
-  for (const [contract, { path, data }] of published) {
-    if (current.get(path) !== data) {
-      published.delete(contract);
-    }
-  }
-  send({
-    type: "files",
-    paths: all.map(([path]) => path),
-  });
 }
 
 // ----------------------------------------------------------------------------
@@ -827,7 +794,6 @@ async function handle(
       stderr(`error: ${errorMessage(err)}`);
     }
   }
-  sendFiles();
   send({ type: "done", command });
 }
 
@@ -835,12 +801,6 @@ async function handle(
 // Page actions
 
 type ExplorerMessage = Extract<LedgerWorkerResponse, { type: "explorer" }>;
-
-/**
- * Contracts published from the page, by digest, with the data of their
- * component then, so that they stop being ones once overwritten.
- */
-const published = new Map<string, Published & { data: Uint8Array }>();
 
 function running(): { ledger: Ledger; client: WasmClient } {
   if (!ledger || !client) {
@@ -869,41 +829,27 @@ async function offline<T>(f: (client: WasmClient) => T): Promise<Awaited<T>> {
   }
 }
 
-async function compile(path: string): Promise<Uint8Array> {
+async function compile(
+  path: string,
+  sources: Record<string, Uint8Array>,
+): Promise<Uint8Array> {
   const compiler = await WasmCompiler.instantiate(
     await loadModule(starstreamCompilerWasm),
-  );
-  const sources = Object.fromEntries(
-    files().filter(
-      ([path]) => path.endsWith(".star") || path.endsWith(".wasm"),
-    ),
   );
   const { component } = compiler.compile(path, sources);
   return component;
 }
 
 /**
- * Publish `files`, compiling Starstream sources first, and return their
- * digests. Files another of the sources imports are only written, where it
- * imports them from.
+ * Place `files` each where another of them imports it from, or else at the
+ * root, and return them by where each is placed and the names of the
+ * imported ones.
  */
-async function publish(
-  files: { name: string; data: Uint8Array }[],
-): Promise<string[]> {
-  const { ledger, client } = running();
-  const key = signingWallet();
-  const named = files.map(({ name, data }) => ({
-    path: name.split("/").pop()!,
-    data,
-  }));
-  for (const { path } of named) {
-    if (!path.endsWith(".star") && !path.endsWith(".wasm")) {
-      throw new Error(
-        `\`${path}\` is neither a Starstream source (.star) nor a component (.wasm)`,
-      );
-    }
-  }
-  const sources = new Map(named.map(({ path, data }) => [path, data] as const));
+function place(files: { path: string; data: Uint8Array }[]): {
+  sources: Record<string, Uint8Array>;
+  imported: Set<string>;
+} {
+  const sources = new Map(files.map(({ path, data }) => [path, data] as const));
   const imports = (path: string): string[] =>
     path.endsWith(".star")
       ? Array.from(
@@ -912,12 +858,12 @@ async function publish(
         )
       : [];
   const imported = new Set(
-    named.flatMap(({ path }) =>
+    files.flatMap(({ path }) =>
       imports(path).map((from) => from.split("/").pop()!),
     ),
   );
   const written = new Map(
-    named
+    files
       .filter(({ path }) => !imported.has(path))
       .map(({ path }) => [path, path] as const),
   );
@@ -938,36 +884,51 @@ async function publish(
       }
     }
   }
-  const unplaced = named.find(({ path }) => !written.has(path));
+  const unplaced = files.find(({ path }) => !written.has(path));
   if (unplaced) {
     throw new Error(
       `\`${unplaced.path}\` is imported only by sources it imports itself`,
     );
   }
-  for (const { path, data } of named) {
-    const at = written.get(path)!;
-    writeFile(at, data);
+  return {
+    sources: Object.fromEntries(
+      files.map(({ path, data }) => [written.get(path)!, data]),
+    ),
+    imported,
+  };
+}
+
+/**
+ * Publish `files`, compiling Starstream sources first, and return their
+ * digests. Files another of the sources imports are only compiled into it.
+ */
+async function publish(
+  files: { name: string; data: Uint8Array }[],
+): Promise<string[]> {
+  const { ledger, client } = running();
+  const key = signingWallet();
+  const named = files.map(({ name, data }) => ({
+    path: name.split("/").pop()!,
+    data,
+  }));
+  for (const { path } of named) {
+    if (!path.endsWith(".star") && !path.endsWith(".wasm")) {
+      throw new Error(
+        `\`${path}\` is neither a Starstream source (.star) nor a component (.wasm)`,
+      );
+    }
   }
-  sendFiles();
+  const { sources, imported } = place(named);
   const digests = [];
   for (const { path, data } of named.filter(
     ({ path }) => !imported.has(path),
   )) {
-    let wasm = path;
-    let component = data;
-    if (path.endsWith(".star")) {
-      wasm = `${path.slice(0, -".star".length)}.wasm`;
-      component = await compile(path);
-      writeFile(wasm, component);
-      sendFiles();
+    const wasm = path.endsWith(".star") ? await compile(path, sources) : data;
+    const contract = await digest(wasm);
+    if (!(await ledger.getContractEnvelope(contract))) {
+      await client.publishContract(key, wasm);
     }
-    let bytes = await digest(component);
-    if (!(await ledger.getContractEnvelope(bytes))) {
-      bytes = await client.publishContract(key, component);
-    }
-    const contract = encodeDigest(bytes);
-    published.set(contract, { path: wasm, data: readFile(wasm) });
-    digests.push(contract);
+    digests.push(encodeDigest(contract));
   }
   return digests;
 }
@@ -990,8 +951,6 @@ async function perform(call: LedgerCall): Promise<unknown> {
   switch (call.op) {
     case "publish":
       return publish(call.files);
-    case "publishFile":
-      return publish([{ name: call.path, data: readFile(call.path) }]);
     case "newWallet": {
       if (info.remote) {
         throw new Error("only the in-browser ledger can fund a new wallet");
@@ -1039,12 +998,8 @@ async function perform(call: LedgerCall): Promise<unknown> {
               ),
             },
       );
-      return {
-        transaction: encodeDigest(
-          await client.submitTransaction(key, transaction),
-        ),
-        result,
-      };
+      const submitted = await client.submitTransaction(key, transaction);
+      return { transaction: encodeDigest(submitted), result };
     }
     case "scripts": {
       const scripts = await running().client.getCoordinationScripts(
@@ -1090,7 +1045,6 @@ async function perform(call: LedgerCall): Promise<unknown> {
 function isWrite(call: LedgerCall): boolean {
   return (
     call.op === "publish" ||
-    call.op === "publishFile" ||
     call.op === "newWallet" ||
     call.op === "importWallet" ||
     call.op === "useWallet" ||
@@ -1104,9 +1058,6 @@ async function explore(): Promise<ExplorerMessage | undefined> {
     state: undefined,
     wallets: [...wallets.keys()],
     wallet,
-    published: Object.fromEntries(
-      [...published].map(([contract, { path }]) => [contract, { path }]),
-    ),
   };
   const current = explorer;
   try {
@@ -1206,22 +1157,11 @@ self.addEventListener("message", ({ data }: { data: LedgerWorkerRequest }) => {
     case "http":
       void serve(ledgerFetch, data.request, data.port);
       return;
-    case "download": {
-      const file = lookup(data.path);
-      if (file instanceof File) {
-        const bytes = file.data.slice();
-        send({ type: "download", path: data.path, data: bytes }, [
-          bytes.buffer,
-        ]);
-      }
-      return;
-    }
     case "explore":
       refresh();
       return;
     case "sync":
       send({ type: "node", info });
-      sendFiles();
       refresh();
       return;
     case "call": {
