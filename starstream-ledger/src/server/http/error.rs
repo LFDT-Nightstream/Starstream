@@ -171,8 +171,10 @@ pub enum TransactionPostError {
     OutputInputNotFound(u32),
     #[error("input {0} is continued by more than one output")]
     OutputInputDuplicate(u32),
-    #[error("output continues input {0} with a different contract or instance")]
+    #[error("output continues input {0} with a different contract, instance or coroutine")]
     OutputCoroutineMismatch(u32),
+    #[error("output {0} creates a coroutine with another seed or a duplicate index")]
+    OutputCoroutineInvalid(u32),
     #[error(transparent)]
     Http(http::Error),
 }
@@ -186,7 +188,8 @@ impl TransactionPostError {
             | Self::NonceMissing(..)
             | Self::OutputInputNotFound(..)
             | Self::OutputInputDuplicate(..)
-            | Self::OutputCoroutineMismatch(..) => http::StatusCode::BAD_REQUEST,
+            | Self::OutputCoroutineMismatch(..)
+            | Self::OutputCoroutineInvalid(..) => http::StatusCode::BAD_REQUEST,
             Self::AlreadyExists(..) | Self::NonceTooLow { .. } => http::StatusCode::CONFLICT,
             Self::InputNotFound => http::StatusCode::NOT_FOUND,
             Self::InputUnauthorized => http::StatusCode::FORBIDDEN,

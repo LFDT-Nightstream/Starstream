@@ -21,7 +21,7 @@ use wasmtime::error::Context as _;
 
 use crate::server::wit::UtxoWit;
 use crate::wrpc::bindings;
-use crate::{Block, CardanoCtx, TransactionOutput, encode_digest, parse_digest};
+use crate::{Block, CardanoCtx, CoroutineId, TransactionOutput, encode_digest, parse_digest};
 
 #[cfg(feature = "genesis")]
 mod genesis;
@@ -94,21 +94,14 @@ struct OutputRef {
 }
 
 #[derive(Clone, Debug)]
-struct Utxo {
-    /// The output that created the coroutine this output is the tip of.
-    coroutine: OutputRef,
-    output: Arc<TransactionOutput>,
-}
-
-#[derive(Clone, Debug)]
 struct Transaction {
-    outputs: Vec<Option<Utxo>>,
+    outputs: Vec<Option<Arc<TransactionOutput>>>,
     envelope: Bytes,
     encoded: Bytes,
 }
 
 struct Genesis {
-    outputs: RwLock<Box<[Option<Utxo>]>>,
+    outputs: RwLock<Box<[Option<Arc<TransactionOutput>>]>>,
     encoded: Bytes,
 }
 
@@ -119,8 +112,8 @@ pub struct Ledger {
     contracts: RwLock<HashMap<[u8; 32], Arc<Contract>>>,
     accounts: RwLock<HashMap<VerifyingKey, Account>>,
     transactions: RwLock<HashMap<[u8; 32], Transaction>>,
-    /// Tips of the unspent coroutines, keyed by the output that created them.
-    coroutines: RwLock<HashMap<OutputRef, OutputRef>>,
+    /// Tips of the unspent coroutines.
+    coroutines: RwLock<HashMap<CoroutineId, OutputRef>>,
     admin: AdminAccount,
     genesis: Genesis,
     network: Arc<str>,
@@ -135,6 +128,7 @@ impl Ledger {
     ///
     /// Each UTXO method call over `/rpc` runs with `fuel` units of fuel.
     /// `engine` must be configured with [`configure_wasmtime`].
+    /// Panics if two `genesis` outputs share a coroutine ID.
     pub fn new(
         engine: wasmtime::Engine,
         max_requests: u32,
@@ -159,15 +153,16 @@ impl Ledger {
         let outputs = (0..)
             .zip(genesis)
             .map(|(index, output)| {
-                let coroutine = OutputRef {
+                let output = TransactionOutput::from(output);
+                let tip = OutputRef {
                     transaction: None,
                     index,
                 };
-                coroutines.insert(coroutine, coroutine);
-                Some(Utxo {
-                    coroutine,
-                    output: Arc::new(output.into()),
-                })
+                assert!(
+                    coroutines.insert(output.coroutine, tip).is_none(),
+                    "duplicate genesis coroutine ID"
+                );
+                Some(Arc::new(output))
             })
             .collect();
         Self {

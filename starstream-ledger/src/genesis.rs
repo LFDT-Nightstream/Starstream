@@ -1,6 +1,6 @@
 //! Execution of a ledger's genesis coordination scripts.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use anyhow::{Context as _, bail, ensure};
 use bytes::Bytes;
@@ -11,7 +11,9 @@ use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
 
 use crate::client::runtime::{Client, Contract, Ctx, call_coordination_script, compile_contract};
-use crate::{CardanoCtx, TransactionInput, TransactionOutput, encode_digest, parse_digest};
+use crate::{
+    CardanoCtx, CoroutineId, TransactionInput, TransactionOutput, encode_digest, parse_digest,
+};
 
 /// Coordination script call producing genesis outputs.
 #[derive(Debug, Deserialize)]
@@ -68,6 +70,7 @@ pub async fn build_genesis(
     let wizer = Wizer::new();
     let mut contracts: HashMap<_, Contract> = HashMap::with_capacity(imported.len());
     let mut outputs = Vec::default();
+    let mut next_coroutine = CoroutineId::default();
     for GenesisScript {
         contract,
         script,
@@ -113,10 +116,12 @@ pub async fn build_genesis(
         let mut results = vec![Val::Bool(false); ty.results().len()];
         let ctx = Ctx {
             cardano,
+            next_coroutine,
             ..Ctx::default()
         };
+        let mut store = Store::new(engine, ctx);
         let (tx, execution) = call_coordination_script(
-            &mut Store::new(engine, ctx),
+            &mut store,
             &GenesisClient(imported),
             &wizer,
             &contract,
@@ -124,11 +129,13 @@ pub async fn build_genesis(
             &script,
             &mut contracts,
             params,
+            BTreeMap::default(),
             &mut results,
             &mut Vec::default(),
             None,
         )
         .await?;
+        next_coroutine = store.data().next_coroutine;
         if let Err(err) = execution {
             warn!(?err, "failed to check execution trace");
         }

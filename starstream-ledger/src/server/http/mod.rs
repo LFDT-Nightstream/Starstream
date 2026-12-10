@@ -26,7 +26,7 @@ use wrpc::{Codec, Decode, Header, RawCodec};
 use crate::cose::read_envelope;
 use crate::runtime::apply_state;
 use crate::server::wit::{self, ComponentExports};
-use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, Utxo, UtxoCtx};
+use crate::server::{Contract, Ctx, Ledger, OutputRef, Transaction, UtxoCtx};
 use crate::wrpc::bindings;
 use crate::wrpc::bindings::starstream::ledger::types::GetError;
 use crate::wrpc::unpack_val;
@@ -36,8 +36,9 @@ use crate::wrpc::{
     LEDGER_NETWORK_INSTANCE, LEDGER_TRANSACTION_INSTANCE, LEDGER_UTXO_INSTANCE,
 };
 use crate::{
-    APPLICATION_COSE, APPLICATION_WASM, APPLICATION_WRPC, Action, Block, Fund, Message, Publish,
-    TransactionInput, TransactionOutput, encode_digest, parse_digest,
+    APPLICATION_COSE, APPLICATION_WASM, APPLICATION_WRPC, Action, Block, CoroutineId, Fund,
+    Message, Publish, TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
+    parse_digest,
 };
 
 mod accept;
@@ -368,6 +369,16 @@ impl Ledger {
                 return Err(TransactionPostError::OutputInputDuplicate(input));
             }
         }
+        let seed = coroutine_seed(nonces);
+        let mut created = HashSet::with_capacity(outputs.len());
+        for (index, output) in (0..).zip(outputs) {
+            if output.input.is_some() {
+                continue;
+            }
+            if output.coroutine.seed != seed || !created.insert(output.coroutine.index) {
+                return Err(TransactionPostError::OutputCoroutineInvalid(index));
+            }
+        }
         let transaction = bindings::starstream::ledger::types::Transaction::from(transaction);
         let mut encoded = BytesMut::new();
         wrpc::pack((Ok::<_, GetError>(&transaction),), &mut encoded)
@@ -413,10 +424,8 @@ impl Ledger {
             };
             spent_outputs.push(utxo.clone());
         }
-        let mut continued_coroutines = Vec::with_capacity(transaction.outputs.len());
         for output in &transaction.outputs {
             let Some(input) = output.input else {
-                continued_coroutines.push(None);
                 continue;
             };
             let Some(spent) = usize::try_from(input)
@@ -425,12 +434,13 @@ impl Ledger {
             else {
                 return Err(TransactionPostError::OutputInputNotFound(input));
             };
-            if output.contract != spent.output.contract
-                || *output.instance != *spent.output.instance
+            if output.contract != spent.contract
+                || *output.instance != *spent.instance
+                || output.coroutine.seed != spent.coroutine.seed
+                || output.coroutine.index != spent.coroutine.index
             {
                 return Err(TransactionPostError::OutputCoroutineMismatch(input));
             }
-            continued_coroutines.push(Some(spent.coroutine));
         }
         // TODO: Verify sum(inputs) >= sum(outputs) + fee
         for (key, nonce) in signer_nonces {
@@ -452,18 +462,14 @@ impl Ledger {
         }
         let outputs = (0..)
             .zip(transaction.outputs)
-            .zip(continued_coroutines)
-            .map(|((index, output), coroutine)| {
+            .map(|(index, output)| {
+                let output = TransactionOutput::from(output);
                 let tip = OutputRef {
                     transaction: Some(digest),
                     index,
                 };
-                let coroutine = coroutine.unwrap_or(tip);
-                coroutines.insert(coroutine, tip);
-                Some(Utxo {
-                    coroutine,
-                    output: Arc::new(output.into()),
-                })
+                coroutines.insert(output.coroutine, tip);
+                Some(Arc::new(output))
             })
             .collect();
         let tx = Transaction {
@@ -544,11 +550,11 @@ impl Ledger {
             let txs = self.transactions.read().await;
             let Transaction { outputs, .. } = txs.get(&transaction)?;
             let utxo = outputs.get(index)?;
-            utxo.as_ref().map(|utxo| Arc::clone(&utxo.output))
+            utxo.clone()
         } else {
             let outputs = self.genesis.outputs.read().await;
             let utxo = outputs.get(index)?;
-            utxo.as_ref().map(|utxo| Arc::clone(&utxo.output))
+            utxo.clone()
         }
     }
 
@@ -787,13 +793,10 @@ impl Ledger {
                 reject_query(query)?;
                 wrpc::serve(
                     req,
-                    async move |(id,): (bindings::starstream::ledger::types::TransactionInput,)| {
+                    async move |(id,): (bindings::starstream::ledger::types::CoroutineId,)| {
                         let coroutines = self.coroutines.read().await;
                         let tip = coroutines
-                            .get(&OutputRef {
-                                transaction: id.transaction,
-                                index: id.index,
-                            })
+                            .get(&CoroutineId::from(id))
                             .map(
                                 |tip| bindings::starstream::ledger::types::TransactionInput {
                                     transaction: tip.transaction,
@@ -899,7 +902,11 @@ impl Ledger {
 
                             let mut table = ResourceTable::default();
                             let cx_res = table
-                                .push(UtxoContext::new([0; 32], 0, Arc::clone(&cx)))
+                                .push(UtxoContext::new(
+                                    utxo.coroutine.seed,
+                                    utxo.coroutine.index,
+                                    Arc::clone(&cx),
+                                ))
                                 .map_err(RpcPostError::ResourceTable)?;
 
                             let ctx = Ctx {

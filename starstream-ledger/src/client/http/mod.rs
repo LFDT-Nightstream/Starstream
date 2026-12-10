@@ -1,6 +1,6 @@
 use core::task::{Context, Poll};
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use anyhow::{Context as _, ensure};
@@ -28,8 +28,8 @@ use crate::client::{
 use crate::cose::read_envelope;
 use crate::wrpc::{LEDGER_UTXO_INSTANCE, bindings};
 use crate::{
-    APPLICATION_COSE, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, Transaction,
-    TransactionInput, TransactionOutput, encode_digest, parse_digest,
+    APPLICATION_COSE, CoroutineId, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT,
+    Transaction, TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
 #[cfg(feature = "tcp")]
@@ -428,14 +428,14 @@ where
         nonce.checked_add(1).context("account nonce exhausted")
     }
 
-    /// Get the unspent output at the tip of the coroutine created by the output `id`, if any.
+    /// Get the unspent output at the tip of the coroutine `id`, if any.
     #[instrument(skip_all)]
     pub async fn get_coroutine_tip(
         &self,
-        id: &TransactionInput,
+        id: CoroutineId,
     ) -> anyhow::Result<Option<TransactionInput>> {
         let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
-        let id = bindings::starstream::ledger::types::TransactionInput::from(id.clone());
+        let id = bindings::starstream::ledger::types::CoroutineId::from(id);
         let tip = bindings::starstream::ledger::coroutine::get_tip(clt, &id).await?;
         match tip {
             Ok(tip) => Ok(Some(tip.into())),
@@ -464,7 +464,7 @@ where
     }
 
     /// Call the coordination script `export` exported by the contract `contract` with `args`,
-    /// loading UTXO arguments from the ledger.
+    /// loading UTXO arguments from the ledger, to build a transaction carrying `nonces`.
     /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
     /// the same input cannot be passed twice, and token parameters cannot be filled.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
@@ -481,6 +481,7 @@ where
         export: &CoordinationScriptExport,
         imports: &mut HashMap<[u8; 32], Contract>,
         args: Vec<CoordinationScriptArg>,
+        nonces: BTreeMap<[u8; 32], u64>,
         results: &mut [Val],
         utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
         prover: Option<&mut crate::client::runtime::TransactionProver>,
@@ -494,6 +495,7 @@ where
             export,
             imports,
             args,
+            nonces,
             results,
             utxos,
             prover,

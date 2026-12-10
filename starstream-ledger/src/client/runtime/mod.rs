@@ -26,8 +26,8 @@ use crate::client::CoordinationScriptArg;
 use crate::runtime::{apply_state, parse_state};
 use crate::wrpc::unpack_val;
 use crate::{
-    CardanoCtx, Transaction, TransactionEvent, TransactionInput, TransactionOutput, encode_digest,
-    parse_digest,
+    CardanoCtx, CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput,
+    coroutine_seed, encode_digest, parse_digest,
 };
 
 #[cfg(feature = "proving")]
@@ -182,6 +182,10 @@ pub async fn compile_contract(
 /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO
 /// parameter, the same input cannot be passed twice, and token parameters cannot be filled.
 ///
+/// `nonces` are the transaction's, one per signer. The coroutines the call creates are
+/// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
+/// Without nonces, the IDs are those of genesis coroutines.
+///
 /// `wasm` must be the original component bytes `contract` was compiled from,
 /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
 /// digest as `external_id`.
@@ -203,11 +207,13 @@ pub async fn call_coordination_script(
     export: &CoordinationScriptExport,
     imports: &mut HashMap<[u8; 32], Contract>,
     args: Vec<CoordinationScriptArg>,
+    nonces: BTreeMap<[u8; 32], u64>,
     results: &mut [Val],
     utxos: &mut Vec<Utxo<Arc<std::sync::Mutex<UtxoCtx>>>>,
     prover: Option<&mut TransactionProver>,
 ) -> wasmtime::Result<(Transaction, wasmtime::Result<TracedCall>)> {
     let cx = store.data_mut();
+    cx.next_coroutine.seed = coroutine_seed(&nonces);
     cx.required_signers.clear();
     cx.events.clear();
     cx.outputs.clear();
@@ -310,13 +316,14 @@ pub async fn call_coordination_script(
                     export: utxo_export.clone(),
                     methods: utxo.methods.into_iter().collect(),
                     input: Some(index),
+                    coroutine: utxo.coroutine,
                     dropped: false,
                 }));
-                let cx_res =
-                    store
-                        .data_mut()
-                        .table
-                        .push(UtxoContext::new([0; 32], 0, Arc::clone(&cx)))?;
+                let cx_res = store.data_mut().table.push(UtxoContext::new(
+                    utxo.coroutine.seed,
+                    utxo.coroutine.index,
+                    Arc::clone(&cx),
+                ))?;
                 let cx_res = cx_res.try_into_resource_any(&mut *store)?;
                 let contract = contract.instantiate(&mut *store).await?;
                 let utxo = contract
@@ -396,6 +403,7 @@ pub async fn call_coordination_script(
             storage,
             state,
             input: cx.input,
+            coroutine: cx.coroutine,
         });
         utxos.push(utxo);
     }
@@ -411,7 +419,7 @@ pub async fn call_coordination_script(
         outputs: tx_outputs,
         events,
         proof: Box::default(),
-        nonces: BTreeMap::default(),
+        nonces,
         required_signers: mem::take(&mut store.data_mut().required_signers),
     };
     #[cfg(feature = "proving")]
@@ -476,6 +484,8 @@ pub struct Ctx {
     pub starstream: StarstreamCtx,
     pub events: Vec<TransactionEvent>,
     pub outputs: Vec<starstream_runtime::Utxo<<Self as starstream_runtime::Host>::UtxoContext>>,
+    /// The ID of the next coroutine created.
+    pub next_coroutine: CoroutineId,
     #[cfg(feature = "proving")]
     pub traces: starstream_proving_runtime::WasmtimeTraceRegistry,
     pub cardano: CardanoCtx,
@@ -486,6 +496,7 @@ pub struct UtxoCtx {
     pub export: UtxoExport,
     pub methods: HashSet<(u64, u64, u64, u64)>,
     pub input: Option<u32>,
+    pub coroutine: CoroutineId,
     pub dropped: bool,
 }
 
@@ -534,13 +545,23 @@ impl starstream_runtime::Host for Ctx {
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
+        let coroutine = store.data().next_coroutine;
+        store.data_mut().next_coroutine.index = coroutine
+            .index
+            .checked_add(1)
+            .context("too many coroutines")?;
         let cx = UtxoCtx {
             export,
             methods: HashSet::default(),
             input: None,
+            coroutine,
             dropped: false,
         };
-        let cx = UtxoContext::new([0; 32], 0, Arc::new(std::sync::Mutex::new(cx)));
+        let cx = UtxoContext::new(
+            coroutine.seed,
+            coroutine.index,
+            Arc::new(std::sync::Mutex::new(cx)),
+        );
         let utxo = f(&mut store, cx).await?;
         store.as_context_mut().data_mut().outputs.push(utxo.clone());
         Ok(utxo)

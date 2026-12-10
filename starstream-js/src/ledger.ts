@@ -8,6 +8,7 @@ import * as genesisRpc from "./bindings/starstream/ledger/genesis.js";
 import * as networkRpc from "./bindings/starstream/ledger/network.js";
 import * as transactionRpc from "./bindings/starstream/ledger/transaction.js";
 import type {
+  CoroutineId,
   GetError,
   Transaction,
   TransactionInput,
@@ -226,12 +227,9 @@ export class Ledger {
     return tx?.outputs[output.index];
   }
 
-  /**
-   * Get the unspent output at the tip of the coroutine created by the output
-   * `id`, if any.
-   */
+  /** Get the unspent output at the tip of the coroutine `id`, if any. */
   async getCoroutineTip(
-    id: TransactionInput,
+    id: CoroutineId,
   ): Promise<TransactionInput | undefined> {
     const res = await coroutineRpc.getTip(this.transport(), id);
     return unwrapGet(res);
