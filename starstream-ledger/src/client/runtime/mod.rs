@@ -11,8 +11,8 @@ use sha2::{Digest as _, Sha256};
 use starstream_runtime::bindings::starstream;
 use starstream_runtime::{
     CoordinationScriptExport, CoordinationScriptImport, ScriptValueType, StarstreamCtx, Token,
-    TokenImport, Utxo, UtxoExport, UtxoImport, get_coordination_script_instance_import,
-    token_imports, utxo_imports,
+    TokenImport, Utxo, UtxoContext, UtxoExport, UtxoImport,
+    get_coordination_script_instance_import, token_imports, utxo_imports,
 };
 use tokio_util::codec::Encoder as _;
 use tracing::error;
@@ -312,7 +312,11 @@ pub async fn call_coordination_script(
                     input: Some(index),
                     dropped: false,
                 }));
-                let cx_res = store.data_mut().table.push(Arc::clone(&cx))?;
+                let cx_res =
+                    store
+                        .data_mut()
+                        .table
+                        .push(UtxoContext::new([0; 32], 0, Arc::clone(&cx)))?;
                 let cx_res = cx_res.try_into_resource_any(&mut *store)?;
                 let contract = contract.instantiate(&mut *store).await?;
                 let utxo = contract
@@ -525,7 +529,7 @@ impl starstream_runtime::Host for Ctx {
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
@@ -536,7 +540,8 @@ impl starstream_runtime::Host for Ctx {
             input: None,
             dropped: false,
         };
-        let utxo = f(&mut store, Arc::new(std::sync::Mutex::new(cx))).await?;
+        let cx = UtxoContext::new([0; 32], 0, Arc::new(std::sync::Mutex::new(cx)));
+        let utxo = f(&mut store, cx).await?;
         store.as_context_mut().data_mut().outputs.push(utxo.clone());
         Ok(utxo)
     }
@@ -561,7 +566,7 @@ impl starstream_runtime::Host for Ctx {
 
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
@@ -572,7 +577,7 @@ impl starstream_runtime::Host for Ctx {
 
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
         let mut cx = lock(cx)?;
@@ -582,7 +587,7 @@ impl starstream_runtime::Host for Ctx {
 
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.delete(cx)?;
         let mut cx = lock(&cx)?;

@@ -16,6 +16,7 @@ use http::header::{
 use http_body_util::BodyExt;
 use mediatype::MediaType;
 use sha2::{Digest as _, Sha256};
+use starstream_runtime::UtxoContext;
 use tokio::sync::TryAcquireError;
 use wasmparser::WasmFeatures;
 use wasmtime::component::{ResourceTable, Type, Val};
@@ -898,7 +899,7 @@ impl Ledger {
 
                             let mut table = ResourceTable::default();
                             let cx_res = table
-                                .push(Arc::clone(&cx))
+                                .push(UtxoContext::new([0; 32], 0, Arc::clone(&cx)))
                                 .map_err(RpcPostError::ResourceTable)?;
 
                             let ctx = Ctx {

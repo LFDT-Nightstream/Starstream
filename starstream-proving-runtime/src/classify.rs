@@ -300,6 +300,7 @@ fn classify_import(
         return Ok(match import.field.as_str() {
             RESUME_METHOD => ImportKind::YieldBegin,
             IMPLEMENTS_METHOD => ImportKind::RegisterMethod,
+            // TODO: bind the `coroutine-id-self-*` getters to the coroutine in the proof statement.
             _ => ImportKind::Advice,
         });
     }

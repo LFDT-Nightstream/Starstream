@@ -8,7 +8,8 @@
 //! values cross the JS boundary as JSON, lowered to/from
 //! [`wasmtime::component::Val`] against each function's declared type.
 
-use std::cell::RefCell;
+use core::cell::{Cell, RefCell};
+
 use std::collections::BTreeMap;
 use std::panic;
 use std::path::Path;
@@ -22,7 +23,7 @@ use starstream_compiler::{
     ModuleGraph, ModuleGraphError, ModuleId, TypedModuleGraph, typecheck_modules,
 };
 use starstream_runtime::{
-    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
+    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoContext, UtxoExport, bindings,
 };
 use starstream_runtime_web::{block_on, disable_cranelift_profiler};
 use starstream_types::{FileSystem, MemoryFs, encode_digest};
@@ -79,6 +80,14 @@ struct UtxoCtx {
     methods: Vec<MethodHash>,
 }
 
+/// The index of the coroutine ID of a new UTXO, sequential across all deployments.
+fn next_coroutine() -> wasmtime::Result<u32> {
+    let coroutine = COROUTINES.get();
+    let next = coroutine.checked_add(1).context("too many coroutines")?;
+    COROUTINES.set(next);
+    Ok(coroutine)
+}
+
 fn lock(cx: &Mutex<UtxoCtx>) -> wasmtime::Result<MutexGuard<'_, UtxoCtx>> {
     cx.lock().map_err(|err| format_err!("{err}"))
 }
@@ -130,12 +139,14 @@ impl Host for Ctx {
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
-        f(&mut store, Self::UtxoContext::default()).await
+        let coroutine = next_coroutine()?;
+        let cx = UtxoContext::new([0; 32], coroutine, Self::UtxoContext::default());
+        f(&mut store, cx).await
     }
 
     fn has_method(
@@ -158,7 +169,7 @@ impl Host for Ctx {
 
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: MethodHash,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get(&cx)?;
@@ -168,7 +179,7 @@ impl Host for Ctx {
 
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get(&cx)?;
         lock(cx)?.methods.clear();
@@ -177,7 +188,7 @@ impl Host for Ctx {
 
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         store.data_mut().table.delete(cx)?;
         Ok(())
@@ -241,6 +252,8 @@ struct Deployment {
 thread_local! {
     /// Deployed contracts keyed by digest; the sandbox is single-threaded.
     static CONTRACTS: RefCell<BTreeMap<u32, Deployment>> = const { RefCell::new(BTreeMap::new()) };
+    /// The index of the coroutine ID of the next UTXO, across all deployments.
+    static COROUTINES: Cell<u32> = const { Cell::new(0) };
 }
 
 /// Compile request: a snapshot of the editor's workspace.
@@ -517,7 +530,12 @@ fn handle_construct(input_len: usize) -> wasmtime::Result<u32> {
             },
         );
         let cx = Arc::new(Mutex::new(UtxoCtx::default()));
-        let cx_res = store.data_mut().table.push(Arc::clone(&cx))?;
+        let coroutine = next_coroutine()?;
+        let cx_res =
+            store
+                .data_mut()
+                .table
+                .push(UtxoContext::new([0; 32], coroutine, Arc::clone(&cx)))?;
         let cx_res = cx_res.try_into_resource_any(&mut store)?;
         let mut full = Vec::with_capacity(params.len() + 1);
         full.push(Val::Resource(cx_res));
