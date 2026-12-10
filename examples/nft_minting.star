@@ -2,11 +2,11 @@ contract;
 
 token Nft {
     storage {
-        let mut collection: u64;
+        let mut collection: CoroutineId;
         let mut id: u16;
     }
 
-    mint fn create(pub collection_: u64, pub id_: u16) {
+    mint fn create(pub collection_: CoroutineId, pub id_: u16) {
         runtime assert_coordination_script_is_from_this_contract();
 
         collection = collection_;
@@ -38,9 +38,7 @@ utxo Collection {
         }
 
         count = count + 1;
-        // TODO: get self's coroutine ID from runtime instead of 0.
-        // maybe `coroutine_id()` with a builtin CoroutineId type?
-        Nft::create(0, count)
+        Nft::create(CoroutineId::self(), count)
     }
 
     pub fn garbage_collect() {

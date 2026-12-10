@@ -196,6 +196,29 @@ fn register_prelude(
             variant: 0,
         },
     );
+
+    // For-now `CoroutineId` type and methods.
+    let coroutine_id_ty = Type::Int(IntWidth::U64);
+    prelude.types.insert(
+        "CoroutineId".to_string(),
+        TypeEntry::from(coroutine_id_ty.clone()),
+    );
+    let coroutine_id_ns = prelude.add_child("CoroutineId".to_owned());
+    coroutine_id_ns.constants.insert(
+        "self".to_owned(),
+        ConstantInfo {
+            span: DUMMY_SPAN,
+            ty: Type::Function(Arc::new(FunctionType {
+                kind: FunctionKind::Normal,
+                name_span: DUMMY_SPAN,
+                params: vec![],
+                result: coroutine_id_ty,
+                callee: Some(StaticFunction::Named(NameId::COROUTINE_ID_SELF)),
+            })),
+            type_params: vec![],
+            variant: 0,
+        },
+    );
 }
 
 /// Helper to register a prelude enum type, building both the `Type::Enum`

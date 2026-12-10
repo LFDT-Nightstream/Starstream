@@ -14,5 +14,8 @@ interface utxo-context {
         /// The `yield(...);` statement in a Utxo `main fn` calls this to mark
         /// a method hash as implemented at the current yield point.
         implements-method: func(hash: tuple<u64, u64, u64, u64>);
+
+        /// Get the coroutine ID of the current Utxo.
+        coroutine-id-self: func() -> u64;
     }
 }

@@ -405,7 +405,8 @@ impl NameId {
     pub const TOKEN_ATTACH: NameId = NameId(u32::MAX - 1);
     pub const TOKEN_DETACH: NameId = NameId(u32::MAX - 2);
     pub const ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT: NameId = NameId(u32::MAX - 3);
-    const MAX: u32 = u32::MAX - 4;
+    pub const COROUTINE_ID_SELF: NameId = NameId(u32::MAX - 4);
+    const MAX: u32 = u32::MAX - 5;
 }
 
 pub struct NameIdGen(NameId);

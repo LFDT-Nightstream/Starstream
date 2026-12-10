@@ -212,14 +212,22 @@ impl Compiler {
         });
         utxo_context.export_fn_2(
             "[method]utxo-context.implements-method",
-            [("self", utxo_context_type), ("hash", tuple)],
+            [("self", utxo_context_type.clone()), ("hash", tuple)],
             None,
         );
 
-        self.callables.insert(
-            NameId::ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT,
-            assert_this_contract,
+        let coroutine_id_self = self.import_function(
+            name,
+            "[method]utxo-context.coroutine-id-self",
+            &FuncType::new([ValType::I32], [ValType::I64]),
         );
+        utxo_context.export_fn_2(
+            "[method]utxo-context.coroutine-id-self",
+            [("self", utxo_context_type)],
+            Some(&Rc::new(ComponentAbiType::U64)),
+        );
+        self.callables
+            .insert(NameId::COROUTINE_ID_SELF, coroutine_id_self);
 
         self.world_type.import_interface(name, &utxo_context);
     }
