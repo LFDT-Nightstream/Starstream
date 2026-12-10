@@ -204,8 +204,10 @@ impl Ledger {
             wit::component_exports(&wasm, &types).map_err(PublishPostError::Wit)?;
 
         let digest: [u8; 32] = Sha256::digest(&wasm).into();
-        starstream_proving_runtime::check_component(&wasm, &scripts, &digest)
-            .map_err(PublishPostError::UnsupportedContract)?;
+        if !self.allow_unprovable {
+            starstream_proving_runtime::check_component(&wasm, &scripts, &digest)
+                .map_err(PublishPostError::UnsupportedContract)?;
+        }
         let mut contracts = self.contracts.write().await;
         let hash_map::Entry::Vacant(entry) = contracts.entry(digest) else {
             return Err(PublishPostError::AlreadyExists(digest));
