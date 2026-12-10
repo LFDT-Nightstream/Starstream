@@ -649,6 +649,7 @@
   padding: 8px 12px;
   background: #1a1b26;
   overflow: hidden;
+  caret-color: transparent;
 }
 
 .dropzone {
