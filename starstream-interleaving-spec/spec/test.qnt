@@ -565,7 +565,7 @@ module replay_trace {
     .then(enter_constructor(CTOR, UNIT_VALUE))
     .then(raise_effect(method, UNIT_VALUE))
     .then(enter_effect_handler(1, method, UNIT_VALUE))
-    .then(exit_effect_handler(true, { value: UNIT_VALUE }))
+    .then(exit_effect_handler({ value: UNIT_VALUE }))
     .then(resume_effect({ value: UNIT_VALUE }))
     .then(register_method(method))
     .then(return({ value: UNIT_VALUE }))

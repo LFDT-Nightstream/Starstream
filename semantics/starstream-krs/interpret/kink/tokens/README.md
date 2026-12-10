@@ -10,12 +10,19 @@ The `declared-token-burn` case invokes the unchanged native `call_token_mint` ex
 The amount read from token storage and returned to the caller is `1`.
 The ordered application events match the native test's values `10, 1, 20, 1`, with the second event attributed to the token process. [Source fixture](../../../../../starstream-to-wasm/tests/inputs/token_mint_burn.star) · [Native runtime test](../../../../../starstream-runtime/tests/token_mint_burn.rs)
 
+A `burn fn` takes the token first, then its declared parameters.
+The `declared-token-burn-args` case runs the embedded test of the native `token_burn_args.star` fixture, which burns a token with an amount of `3`.
+The burn body receives the amount, and the burn and the test both observe the remaining `7`, matching the native snapshot. [Source fixture](../../../../../starstream-to-wasm/tests/inputs/token_burn_args.star) · [Native snapshot](../../../../../starstream-to-wasm/tests/snapshots/inputs@token_burn_args.star.snap)
+Arguments that do not match the burn's parameters trap a guest caller and refuse a host burn request, as for mints.
+A burn with a parameter that is or holds a UTXO or token handle traps its caller the same way and leaves the token live, as the `burn_with_handle` case in `burn-handle.star` checks with a `Utxo` parameter. The checker does not yet accept token parameters that nest a handle, so the nested case is only reachable from typed input.
+The native runtime refuses such a burn earlier: it does not link or look up the declaring token's burn at all, so no call of it runs.
+
 An accepted burn consumes the public handle before the checked body runs.
 The body retains access to its own storage while it runs.
 The interpreter reserves the consumed identity after either return or trap, and a second burn using that handle fails.
 The cases in `burn-handle.star` exercise an attached token, a repeated burn, and a trapping burn body.
 The native test host accepts an attached burn and removes the associated owner when the body returns.
-The pinned ledger server host rejects burns before invoking the body. [Lifetime fixture](burn-handle.star) · [Native runtime linker](../../../../../starstream-runtime/src/lib.rs#L968) · [Native test host](../../../../../starstream-runtime/tests/common/mod.rs#L303) · [Ledger server host](../../../../../starstream-ledger/src/server/runtime.rs#L113)
+The pinned ledger server host rejects burns before invoking the body. [Lifetime fixture](burn-handle.star) · [Native runtime linker](../../../../../starstream-runtime/src/lib.rs#L984) · [Native test host](../../../../../starstream-runtime/tests/common/mod.rs#L303) · [Ledger server host](../../../../../starstream-ledger/src/server/runtime.rs#L113)
 
 ## Hydrated tokens
 

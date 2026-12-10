@@ -418,6 +418,26 @@ impl std::fmt::Display for PendingIntLiteral {
     }
 }
 
+/// Whether a value of this type is or holds a UTXO or token handle.
+fn has_handle(ty: &Type) -> bool {
+    match ty {
+        Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) => true,
+        Type::Tuple(types) => types.iter().any(has_handle),
+        Type::Record(record) => record.fields.iter().any(|field| has_handle(&field.ty)),
+        Type::Enum(enum_) => {
+            enum_.type_args.iter().any(has_handle)
+                || enum_.variants.iter().any(|variant| match &variant.kind {
+                    EnumVariantKind::Unit => false,
+                    EnumVariantKind::Tuple(types) => types.iter().any(has_handle),
+                    EnumVariantKind::Struct(fields) => {
+                        fields.iter().any(|field| has_handle(&field.ty))
+                    }
+                })
+        }
+        Type::Var(..) | Type::Int(..) | Type::Bool | Type::Unit | Type::Function(_) => false,
+    }
+}
+
 /// Internal stateful helper that owns the substitution map and generates fresh
 /// type variables while walking the AST.
 struct Inferencer {
@@ -1002,8 +1022,18 @@ impl Inferencer {
     ) -> Result<TypedAbiMethodDecl, TypeError> {
         let mut params = Vec::with_capacity(event.params.len());
         for param in &event.params {
+            let ty = self.type_from_annotation(env, &param.ty)?;
+            if has_handle(&ty) {
+                return Err(TypeError::new(
+                    TypeErrorKind::EventHandleParam {
+                        event: event.name.to_string(),
+                        param: param.name.to_string(),
+                    },
+                    param.ty.name_span(),
+                ));
+            }
             params.push(TypedFunctionParam {
-                ty: self.type_from_annotation(env, &param.ty)?,
+                ty,
                 // NB: event parameters are always public
                 public: true,
                 name: param.name.clone(),

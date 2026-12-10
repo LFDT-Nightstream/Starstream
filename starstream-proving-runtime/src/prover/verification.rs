@@ -218,7 +218,7 @@ pub fn prepare_verification(
             );
             bind(id, source_index, constructors)?;
         }
-        let module = crate::templates::first_core_module(source.wasm)?;
+        let module = crate::classify::first_core_module(source.wasm)?;
         let mut artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
         artifacts.host_event_bindings = templates.bindings;
         let mut preload = neo_wasm::preload_from_program_artifacts(&artifacts);
@@ -289,7 +289,7 @@ pub fn prepare_verification(
 }
 
 #[cfg(test)]
-#[path = "../tests/common/compile.rs"]
+#[path = "../../tests/common/compile.rs"]
 mod compile;
 
 #[cfg(test)]

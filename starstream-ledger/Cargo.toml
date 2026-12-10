@@ -25,9 +25,14 @@ http = [
     "wrpc/http",
 ]
 genesis = ["client", "dep:wasm-wave", "wasmtime/wave"]
-proving = ["client", "dep:starstream-proving-runtime"]
+proving = [
+    "client",
+    "dep:starstream-proving-runtime",
+    "starstream-proving-runtime/prover",
+]
 server = [
     "dep:anyhow",
+    "dep:starstream-proving-runtime",
     "dep:wit-component",
     "dep:wit-parser",
 ]

@@ -12,7 +12,7 @@ const artifact = elaborateGraph(await loadFixtureGraph({
 }));
 await Promise.all([
   Bun.write(join(generated, "program.json"), JSON.stringify(artifact)),
-  Bun.write(join(generated, "actions.json"), JSON.stringify([{ BurnToken: { id, target: burn } }])),
+  Bun.write(join(generated, "actions.json"), JSON.stringify([{ BurnToken: { id, target: burn, arguments: [] } }])),
   Bun.write(join(generated, "inputs.json"), JSON.stringify([{
     Declared: { id, declaration: token, storage: { total: amount }, owner: "Detached" },
   }])),

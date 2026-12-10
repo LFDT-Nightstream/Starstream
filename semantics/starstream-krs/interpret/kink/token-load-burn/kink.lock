@@ -37,7 +37,7 @@ view = "host-token-burn"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "e9251f21a161c0aa88faaa542b9a478375c2197f176f98ec39d11462aab19d22"
+request_sha256 = "3a00014494da6bffa94ddc2bf8373671390bae76cdc88761fdb4e6a9179d3a40"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

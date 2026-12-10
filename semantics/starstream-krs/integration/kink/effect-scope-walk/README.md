@@ -1,8 +1,9 @@
 # Nested effect-scope traces
 
-The corpus uses the source bytes passed to `trace_coordination_script` in the pinned
-[`effect_stack_walk.rs`](../../../../../starstream-proving-runtime/tests/effect_stack_walk.rs).
-`bun generate.ts` reconstructs the raw-string source and both constructor variants from that revision.
+The corpus uses the source bytes passed to `trace_coordination_script` in the checkout's
+[`effect_stack_walk.rs`](../../../../../starstream-proving-runtime/tests/effect_stack_walk.rs),
+and compares them with the native runtime built from the same
+[checkout](../../../native-revision.ts). `bun generate.ts` reconstructs the raw-string source and both constructor variants from that test.
 The handler source is shared by the original runtime test and the ignored Quint test.
 
 The native observer reads the effect-search steps from the interleaved execution and counts
@@ -18,8 +19,8 @@ the skip and handler milestones. The original Wasm constraint check, transaction
 satisfaction, and circuit rejection after removing the skip remain separate assertions. [Quint replay](quint/README.md)
 
 From `semantics/starstream-krs`, with the native ledger observer built and `KRS` set,
-generate the inputs and replay the lock. To use a separate pinned build, set
-`STARSTREAM_NATIVE_LEDGER_ORACLE` to its executable.
+generate the inputs and replay the lock. To use a separately built observer of the same
+checkout, set `STARSTREAM_NATIVE_LEDGER_ORACLE` to its executable.
 
 ```sh
 bun integration/kink/effect-scope-walk/generate.ts

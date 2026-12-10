@@ -87,7 +87,7 @@ module coordinator_calls_test {
     .then(return({ value: RESULT }))
     .then(receive_call_result({ value: RESULT }))
     .then(check(state.curr_cid_phase == EffectHandlerExecuting))
-    .then(exit_effect_handler(true, { value: RESULT }))
+    .then(exit_effect_handler({ value: RESULT }))
     .then(resume_effect({ value: RESULT }))
     .then(check(state.curr == Coord(2)))
     .then(return({ value: RESULT }))

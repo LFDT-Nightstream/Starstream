@@ -1,7 +1,7 @@
 //! Types for observing scalar effects in independent executions.
 
 use crate::Request;
-use k::builtin::{Bool, Bytes, Int, KSequence, List, bytes, string};
+use k::builtin::{Bytes, Int, KSequence, List, bytes, string};
 
 k::sorts! { EffectSignature; EffectStep; ObservedStorage; }
 
@@ -20,8 +20,8 @@ pub enum EffectEvent {
     Raise { effect: Bytes, root: Bytes },
     #[k::syntax("#effectEnterValue({effect}, {root})")]
     Enter { effect: Bytes, root: Bytes },
-    #[k::syntax("#effectReturnValue({handled}, {root})")]
-    Return { handled: Bool, root: Bytes },
+    #[k::syntax("#effectReturnValue({root})")]
+    Return { root: Bytes },
     #[k::syntax("#effectResumeValue({root})")]
     Resume { root: Bytes },
 }

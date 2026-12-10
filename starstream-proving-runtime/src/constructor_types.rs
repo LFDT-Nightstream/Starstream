@@ -57,9 +57,10 @@ impl<'a> ConstructorTypes<'a> {
                     wit_parser::abi::AbiVariant::GuestImport
                 };
                 if self.resolve.wasm_signature(abi, function).indirect_params
-                    || !function.params.iter().all(|param| {
-                        crate::coordinator_abi::by_value(self.resolve, param.ty, false)
-                    })
+                    || !function
+                        .params
+                        .iter()
+                        .all(|param| crate::coordinator_abi::by_value(self.resolve, param.ty))
                 {
                     return Err(TemplateBuildError::CoordinatorAbi {
                         message: format!(

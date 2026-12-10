@@ -272,7 +272,7 @@ pub enum Step {
         arguments: StarstreamValue,
     },
     /// Begin a dynamically handled effect call. The result is committed when
-    /// the import resumes, after one or more handler activations.
+    /// the import resumes, after the handler activation.
     RaiseEffect {
         effect: EffectIdentity,
         arguments: StarstreamValue,
@@ -297,7 +297,6 @@ pub enum Step {
         arguments: StarstreamValue,
     },
     ExitEffectHandler {
-        handled: bool,
         result: Out<StarstreamValue>,
     },
     /// Receive the top effect frame's result. The Wasm proof pairs the return

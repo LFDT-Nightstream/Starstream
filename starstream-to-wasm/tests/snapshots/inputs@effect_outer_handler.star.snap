@@ -1350,8 +1350,7 @@ TypedProgram {
       (call 15
         (i32.const 0)))
   )
-  (func (;27;) (type 7) (result i32)
-    (i32.const 1)
+  (func (;27;) (type 4)
     (call 12
       (i32.const 1))
   )
@@ -1373,14 +1372,14 @@ TypedProgram {
   (func (;29;) (type 4)
     (call 28)
   )
-  (func (;30;) (type 6) (param i32) (result i32)
+  (func (;30;) (type 0) (param i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
           (local.get 0)
           (i32.const 1)))
       (return_call 27))
-    (i32.const 0)
+    (unreachable)
   )
   (@custom "component-type"
     (component
@@ -1513,7 +1512,7 @@ TypedProgram {
               (export (;1;) "test9" (external-id "starstream:test:Effect search reaches outer instance handler") (func (type 24)))
               (type (;25;)
                 (instance
-                  (type (;0;) (func (param "frame-id" u32) (result u8)))
+                  (type (;0;) (func (param "frame-id" u32)))
                   (export (;0;) "hello" (func (type 0)))
                 )
               )
@@ -1631,7 +1630,7 @@ package starstream:self {
 
 package starstream:effect-handler {
   interface effects {
-    hello: func(frame-id: u32) -> u8;
+    hello: func(frame-id: u32);
   }
 }
 

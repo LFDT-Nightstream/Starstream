@@ -149,9 +149,6 @@ pub(crate) fn assign_base_columns(input: &Wit) -> Vec<F> {
                 + wit[COL_CALL_TARGET_IS_ZERO];
     }
     wit[COL_CALL_FRAME_SAVED_PHASE] = F::new(u64::from(input.call_frame_saved_phase.value()));
-    wit[COL_EFFECT_HANDLED] = F::from_bool(input.effect_handled);
-    wit[COL_EFFECT_RESTORE_DELTA] = wit[COL_EFFECT_HANDLED]
-        * (wit[COL_CALL_FRAME_SAVED_EFFECT_HEAD] - wit[COL_EFFECT_HEAD_BEFORE]);
     wit[COL_NEXT_TOKEN_ID_BEFORE] = F::from_u32(input.next_token_id_before);
     wit[COL_NEXT_TOKEN_ID_AFTER] = F::from_u32(input.next_token_id_after);
     wit[COL_NEXT_UTXO_ID_BEFORE] = F::new(u64::from(input.next_utxo_id_before));

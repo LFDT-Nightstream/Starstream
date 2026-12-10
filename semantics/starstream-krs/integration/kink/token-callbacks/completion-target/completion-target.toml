@@ -59,7 +59,7 @@ native_observation_sha256 = "7b34127598bf8d2fe25c8be98645aed149e369f29d982c0f501
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/observe.ts"
-sha256 = "f22a3ac7d123e96faa44a7c84c4066e87f72d9020bdffdf2b520e4a4e1088587"
+sha256 = "bbf8eceb779eebf8f0028d95f1bcec211d1bd772d64e811132b8c3f888b795a1"
 
 [[observer_source]]
 path = "semantics/starstream-krs/integration/kink/token-callbacks/completion-target/provenance.ts"

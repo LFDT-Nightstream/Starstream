@@ -64,6 +64,8 @@ const tokenEntry = "token_attach.star";
 const tokenGraph = elaborateGraph(loadModuleGraph(join(import.meta.dir, "../../../../../starstream-to-wasm/tests/inputs", tokenEntry)));
 const burnEntry = "token_mint_burn.star";
 const burnGraph = elaborateGraph(loadModuleGraph(join(import.meta.dir, "../../../../../starstream-to-wasm/tests/inputs", burnEntry)));
+const burnArgsEntry = "token_burn_args.star";
+const burnArgsGraph = elaborateGraph(loadModuleGraph(join(import.meta.dir, "../../../../../starstream-to-wasm/tests/inputs", burnArgsEntry)));
 const burnHandleEntry = "burn-handle.star";
 const burnHandleGraph = elaborateGraph(loadModuleGraph(join(import.meta.dir, burnHandleEntry)));
 
@@ -107,8 +109,14 @@ PGM = { "$data-file" = "declared-token-burn.json" }
 ENTRY = ${JSON.stringify(burnEntry)}
 ACTIONS = [{ CallExport = { name = "call_token_mint", arguments = [] } }]
 `);
+await Bun.write(join(generated, "declared-token-burn-args.json"), JSON.stringify(burnArgsGraph));
+await Bun.write(join(generated, "declared-token-burn-args.toml"), `[inputs]
+PGM = { "$data-file" = "declared-token-burn-args.json" }
+ENTRY = ${JSON.stringify(burnArgsEntry)}
+ACTIONS = [{ RunTest = { module = ${JSON.stringify(burnArgsEntry)}, index = 0 } }]
+`);
 await Bun.write(join(generated, "burn-handle.json"), JSON.stringify(burnHandleGraph));
-for (const name of ["burn_attached", "burn_twice", "fail_burn"]) {
+for (const name of ["burn_attached", "burn_twice", "burn_with_handle", "fail_burn"]) {
   await Bun.write(join(generated, `${name}.toml`), `[inputs]
 PGM = { "$data-file" = "burn-handle.json" }
 ENTRY = ${JSON.stringify(burnHandleEntry)}

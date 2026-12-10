@@ -143,7 +143,7 @@ async fn my_mint() -> wasmtime::Result<()> {
 
     let mut results = [Val::Bool(false)];
     token
-        .call_burn(&mut store, &MY_TOKEN.my_burn, &mut results)
+        .call_burn(&mut store, &MY_TOKEN.my_burn, [], &mut results)
         .instrument(info_span!("my_burn"))
         .await
         .context("failed to call `my_burn`")?;
@@ -188,7 +188,7 @@ async fn load() -> wasmtime::Result<()> {
 
     let mut results = [Val::Bool(false)];
     token
-        .call_burn(&mut store, &MY_TOKEN.my_burn, &mut results)
+        .call_burn(&mut store, &MY_TOKEN.my_burn, [], &mut results)
         .instrument(info_span!("my_burn"))
         .await
         .context("failed to call `my_burn`")?;

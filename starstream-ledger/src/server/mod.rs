@@ -19,6 +19,7 @@ use tracing::error;
 use wasmtime::component::{Component, ResourceTable};
 use wasmtime::error::Context as _;
 
+use crate::server::wit::UtxoWit;
 use crate::wrpc::bindings;
 use crate::{Block, CardanoCtx, TransactionOutput, encode_digest, parse_digest};
 
@@ -82,7 +83,7 @@ struct UtxoCtx {
 struct Contract {
     wasm: Bytes,
     envelope: Bytes,
-    utxo_wits: HashMap<Box<str>, (Bytes, Bytes)>,
+    utxo_wits: HashMap<Box<str>, UtxoWit>,
 }
 
 /// Reference to a transaction output, `transaction` is `None` for genesis.

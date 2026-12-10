@@ -1197,8 +1197,6 @@ TypedProgram {
   (type (;2;) (func (param i32 i32)))
   (type (;3;) (func (param i64 i64 i64 i64)))
   (type (;4;) (func))
-  (type (;5;) (func (result i32)))
-  (type (;6;) (func (param i32) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]utxo" (func (;0;) (type 0) (param i32)))
   (import "starstream:std/builtin" "[method]utxo.has-method" (func (;1;) (type 1) (param i32 i64 i64 i64 i64) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]token" (func (;2;) (type 0) (param i32)))
@@ -1211,13 +1209,11 @@ TypedProgram {
   (import "starstream:events/effects" "log" (func (;9;) (type 0) (param i32)))
   (export "test0" (func 12))
   (export "starstream:effect-handler/effects#hello" (func 13))
-  (func (;10;) (type 5) (result i32)
-    (i32.const 1)
+  (func (;10;) (type 4)
     (call 9
       (i32.const 4))
   )
-  (func (;11;) (type 5) (result i32)
-    (i32.const 1)
+  (func (;11;) (type 4)
     (call 9
       (i32.const 3))
     (call 8)
@@ -1251,7 +1247,7 @@ TypedProgram {
     (call 9
       (i32.const 7))
   )
-  (func (;13;) (type 6) (param i32) (result i32)
+  (func (;13;) (type 0) (param i32)
     (block ;; label = @1
       (br_if 0 (;@1;)
         (i32.ne
@@ -1264,7 +1260,7 @@ TypedProgram {
           (local.get 0)
           (i32.const 2)))
       (return_call 11))
-    (i32.const 0)
+    (unreachable)
   )
   (@custom "component-type"
     (component
@@ -1323,7 +1319,7 @@ TypedProgram {
               (export (;0;) "test0" (external-id "starstream:test:") (func (type 11)))
               (type (;12;)
                 (instance
-                  (type (;0;) (func (param "frame-id" u32) (result u8)))
+                  (type (;0;) (func (param "frame-id" u32)))
                   (export (;0;) "hello" (func (type 0)))
                 )
               )
@@ -1388,7 +1384,7 @@ package starstream:events {
 
 package starstream:effect-handler {
   interface effects {
-    hello: func(frame-id: u32) -> u8;
+    hello: func(frame-id: u32);
   }
 }
 

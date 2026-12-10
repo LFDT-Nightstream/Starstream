@@ -1,3 +1,4 @@
+use core::iter;
 use core::pin::Pin;
 
 use std::collections::HashSet;
@@ -489,6 +490,46 @@ fn forward_param<T: Host>(
     Ok(Val::Resource(resource))
 }
 
+/// Whether a value of this type is or holds a resource handle.
+fn has_handle(ty: &Type) -> bool {
+    match ty {
+        Type::List(ty) => has_handle(&ty.ty()),
+        Type::FixedLengthList(ty) => has_handle(&ty.ty()),
+        Type::Map(ty) => has_handle(&ty.key()) || has_handle(&ty.value()),
+        Type::Record(ty) => ty.fields().any(|field| has_handle(&field.ty)),
+        Type::Tuple(ty) => ty.types().any(|ty| has_handle(&ty)),
+        Type::Variant(ty) => ty
+            .cases()
+            .filter_map(|case| case.ty)
+            .any(|ty| has_handle(&ty)),
+        Type::Option(ty) => has_handle(&ty.ty()),
+        Type::Result(ty) => ty
+            .ok()
+            .into_iter()
+            .chain(ty.err())
+            .any(|ty| has_handle(&ty)),
+        Type::Future(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
+        Type::Stream(ty) => ty.ty().is_some_and(|ty| has_handle(&ty)),
+        Type::Own(..) | Type::Borrow(..) => true,
+        Type::Bool
+        | Type::S8
+        | Type::U8
+        | Type::S16
+        | Type::U16
+        | Type::S32
+        | Type::U32
+        | Type::S64
+        | Type::U64
+        | Type::Float32
+        | Type::Float64
+        | Type::Char
+        | Type::String
+        | Type::Enum(..)
+        | Type::Flags(..)
+        | Type::ErrorContext => false,
+    }
+}
+
 /// Link ABI event [`types::ComponentFunc`] in a [`LinkerInstance`]
 #[instrument(level = "trace", skip_all)]
 fn link_event_function<T: Host>(
@@ -497,6 +538,11 @@ fn link_event_function<T: Host>(
     abi_name: &str,
     name: &str,
 ) -> wasmtime::Result<()> {
+    if let Some((param, ..)) = ty.params().find(|(.., ty)| has_handle(ty)) {
+        bail!(
+            "event `{abi_name}#{name}` takes a handle in parameter `{param}`, events cannot carry handles"
+        )
+    }
     let abi_name = Arc::<str>::from(abi_name);
     let name = Arc::<str>::from(name);
     ensure!(ty.results().len() == 0);
@@ -529,10 +575,57 @@ fn link_event_instance<T: Host>(
             types::ComponentItem::ComponentInstance(..) => {
                 bail!("event instance component instance imports unsupported")
             }
-            types::ComponentItem::Type(..) => {}
-            types::ComponentItem::Resource(..) => {
-                bail!("event instance resource imports unsupported")
-            }
+            types::ComponentItem::Type(..) | types::ComponentItem::Resource(..) => {}
+        }
+    }
+    Ok(())
+}
+
+/// Whether a value holds a borrowed resource handle.
+fn has_borrows(val: &Val) -> bool {
+    match val {
+        Val::Resource(resource) => !resource.owned(),
+        Val::List(vals) | Val::Tuple(vals) | Val::FixedLengthList(vals) => {
+            vals.iter().any(has_borrows)
+        }
+        Val::Map(entries) => entries
+            .iter()
+            .any(|(key, value)| has_borrows(key) || has_borrows(value)),
+        Val::Record(fields) => fields.iter().any(|(.., val)| has_borrows(val)),
+        Val::Variant(.., Some(val))
+        | Val::Option(Some(val))
+        | Val::Result(Ok(Some(val)) | Err(Some(val))) => has_borrows(val),
+        Val::Variant(.., None)
+        | Val::Option(None)
+        | Val::Result(Ok(None) | Err(None))
+        | Val::Bool(..)
+        | Val::S8(..)
+        | Val::U8(..)
+        | Val::S16(..)
+        | Val::U16(..)
+        | Val::S32(..)
+        | Val::U32(..)
+        | Val::S64(..)
+        | Val::U64(..)
+        | Val::Float32(..)
+        | Val::Float64(..)
+        | Val::Char(..)
+        | Val::String(..)
+        | Val::Enum(..)
+        | Val::Flags(..)
+        | Val::Future(..)
+        | Val::Stream(..)
+        | Val::ErrorContext(..) => false,
+    }
+}
+
+/// Fails if a parameter of function `name` holds a borrowed handle.
+fn ensure_owned(name: &str, ty: &types::ComponentFunc, params: &[Val]) -> wasmtime::Result<()> {
+    for ((param, ..), val) in ty.params().zip(params) {
+        if has_borrows(val) {
+            bail!(
+                "`{name}` was passed a borrowed handle in parameter `{param}`, handles must be owned"
+            )
         }
     }
     Ok(())
@@ -550,7 +643,7 @@ fn link_effect_function<T: Host>(
     let name = Arc::<str>::from(name);
     linker.func_new_async(
         &Arc::clone(&name),
-        move |mut store, _ty, params, results| {
+        move |mut store, ty, params, results| {
             let identity = format!("{abi_name}#{name}");
             let digest = sha2::Sha256::digest(&identity);
             let hash = [
@@ -563,57 +656,29 @@ fn link_effect_function<T: Host>(
             let abi_name = Arc::clone(&abi_name);
             let name = Arc::clone(&name);
             Box::new(async move {
-                let params = params
-                    .iter()
-                    .map(|param| forward_param(store.as_context_mut(), param))
-                    .collect::<wasmtime::Result<Vec<_>>>()?;
+                ensure_owned(&identity, &ty, params)?;
                 let stack = store.as_context_mut().data_mut().starstream().effect_stack.clone();
                 debug!(abi = ?abi_name, effect = ?name, ?params, stack_len = ?stack.len(), hash = ?hash, "raise_effect");
-                for (i, frame) in stack.iter().enumerate().rev() {
-                    let instance = frame.instance;
-                    if frame.effects_handled.contains(&hash) {
-                        let Some(interface) = instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
-                            bail!("instance has no export for declared effect handler (missing interface)");
-                        };
-                        let Some(idx) = instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
-                            bail!("instance has no export for declared effect handler (missing handler)");
-                        };
+                let Some((i, &EffectStackFrame { instance, id, .. })) = stack.iter().enumerate().rfind(|(.., frame)| frame.effects_handled.contains(&hash)) else {
+                    bail!("effect not handled: {abi_name}::{name}{params:?}")
+                };
+                let Some(interface) = instance.get_export_index(store.as_context_mut(), None, &format!("starstream:effect-handler/{abi_name}")) else {
+                    bail!("instance has no export for declared effect handler (missing interface)");
+                };
+                let Some(idx) = instance.get_export_index(store.as_context_mut(), Some(&interface), &name) else {
+                    bail!("instance has no export for declared effect handler (missing handler)");
+                };
 
-                        debug!(frame = ?i, id = ?frame.id, handler = ?idx);
-                        let mut handler_result = Val::U8(0);
+                debug!(frame = ?i, ?id, handler = ?idx);
 
-                        // Truncate stack, call handler, then restore stack.
-                        store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
-                        let mut params_with_id = vec![Val::U32(frame.id)];
-                        params_with_id.extend_from_slice(&params);
-                        // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
-                        let call_result = call_func(store.as_context_mut(), &instance, CallKind::EffectHandler, idx, &params_with_id, std::slice::from_mut(&mut handler_result)).await;
-                        store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
-                        () = call_result?;
-
-                        debug!(result = ?handler_result);
-                        match handler_result {
-                            Val::U8(0) => continue,
-                            Val::U8(1) => return Ok(()),
-                            Val::Tuple(mut tuple) => match tuple[0] {
-                                Val::U8(0) => continue,
-                                Val::U8(1) => {
-                                    for (out, val) in results.iter_mut().zip(tuple.drain(1..)) {
-                                        *out = val;
-                                    }
-                                    return Ok(());
-                                }
-                                _ => {
-                                    return Err(wasmtime::Error::msg("invalid effect handler status code"));
-                                }
-                            }
-                            _ => {
-                                return Err(wasmtime::Error::msg("invalid effect handler status code"));
-                            }
-                        };
-                    }
-                }
-                bail!("effect not handled: {abi_name}::{name}{params:?}")
+                // Truncate stack, call handler, then restore stack.
+                store.as_context_mut().data_mut().starstream().effect_stack = stack[..i].to_vec();
+                let mut params_with_id = vec![Val::U32(id)];
+                params_with_id.extend_from_slice(params);
+                // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
+                let call_result = call_func(store.as_context_mut(), &instance, CallKind::EffectHandler, idx, &params_with_id, results).await;
+                store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
+                call_result
             })
         }
     )
@@ -1010,9 +1075,8 @@ fn link_token_burn<T: Host>(
     ty: types::ComponentFunc,
     name: &str,
 ) -> wasmtime::Result<()> {
-    let mut params = ty.params();
-    let (Some((_, Type::Own(..))), None) = (params.next(), params.next()) else {
-        bail!("function does not take owned resource type as the only parameter");
+    let Some((_, Type::Own(..))) = ty.params().next() else {
+        bail!("function does not take owned resource type as the first parameter");
     };
     let export_name = Arc::<str>::from(name);
     linker.func_new_async(name, move |mut store, _ty, params, results| {
@@ -1022,6 +1086,10 @@ fn link_token_burn<T: Host>(
                 bail!("first parameter is not a resource")
             };
             let token = token.try_into_resource::<Token>(&mut store)?;
+            let params = params[1..]
+                .iter()
+                .map(|param| forward_param(store.as_context_mut(), param))
+                .collect::<wasmtime::Result<Vec<_>>>()?;
             T::burn_token(store.as_context_mut(), token, |store, token| {
                 Box::pin(async move {
                     let &Token {
@@ -1033,14 +1101,9 @@ fn link_token_burn<T: Host>(
                         .get_export_index(&mut *store, Some(&instance_idx), &export_name)
                         .with_context(|| format!("`{export_name}` export was not found"))?;
                     let Token { resource, .. } = store.data_mut().table().delete(token)?;
-                    let params = {
-                        let mut ps = Vec::with_capacity(params.len());
-                        ps.push(Val::Resource(resource));
-                        for p in &params[1..] {
-                            ps.push(p.clone());
-                        }
-                        ps
-                    };
+                    let params = iter::once(Val::Resource(resource))
+                        .chain(params)
+                        .collect::<Vec<_>>();
                     call_func(
                         store,
                         &instance,
@@ -1194,7 +1257,7 @@ fn link_typed_token_function<T: Host>(
                 ((..), (Some(Type::Own(..)), None)) => {
                     link_token_mint(target, linker, ty, *instance_idx, instance_name, idx, name)
                 }
-                ((Some(Type::Own(..)), None), (..)) => link_token_burn(linker, ty, name),
+                ((Some(Type::Own(..)), ..), (..)) => link_token_burn(linker, ty, name),
                 _ => bail!("failed to classify typed token function"),
             }
         }
@@ -2229,11 +2292,8 @@ impl<T: Host> Contract<T> {
             .component()
             .get_export_index(Some(&token.instance_idx), name)
             .context("export not found")?;
-        let (Some((_, Type::Own(resource_ty))), None) = ({
-            let mut params = ty.params();
-            (params.next(), params.next())
-        }) else {
-            bail!("function does not take owned resource type as the only parameter");
+        let Some((_, Type::Own(resource_ty))) = ty.params().next() else {
+            bail!("function does not take owned resource type as the first parameter");
         };
         if resource_ty != token.resource_ty {
             bail!("resource type does not match token resource type");
@@ -2967,14 +3027,18 @@ impl Token {
         self,
         store: impl AsContextMut<Data: Host>,
         TokenBurnExport { idx, .. }: &TokenBurnExport,
+        params: impl IntoIterator<Item = Val>,
         results: impl AsMut<[Val]>,
     ) -> wasmtime::Result<()> {
+        let params = iter::once(Val::Resource(self.resource))
+            .chain(params)
+            .collect::<Vec<_>>();
         call_func(
             store,
             &self.instance,
             CallKind::TokenMethod,
             idx,
-            &[Val::Resource(self.resource)],
+            params,
             results,
         )
         .await

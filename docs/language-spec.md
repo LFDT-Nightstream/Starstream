@@ -468,6 +468,9 @@ displayed in IDE hover tooltips above the type information.
   ordinary functions.
   - `mint fn` items act as this type's constructors (analogous to a `utxo`'s
     `main fn`); each produces a handle to the newly minted token.
+  - `burn fn` items are called on a handle of the token type and consume it:
+    `t.burn(amount)`. A `burn fn` takes the token first, then its declared
+    parameters, which may be values or handles like a `mint fn`'s.
   - The methods of the `impl Token` block can be called on a handle of the
     token type: `t.attach(utxo)`, `t.detach(utxo)`.
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
@@ -699,6 +702,7 @@ visibility modifier:
 - `match` expressions evaluate the scrutinee first, then test arms sequentially. The first pattern whose shape matches the scrutinee executes. Pattern matching is exhaustive: all possible cases must be covered, and unreachable patterns are reported as errors. The wildcard pattern `_` matches any value without introducing a binding.
 - Function calls `f(arg1, arg2, ...)` evaluate the callee (which must be a function name), then evaluate arguments left-to-right, then execute the function body with parameters bound to argument values. The call expression evaluates to the function's return value.
 - Emit expressions `emit EventName(arg1, arg2, ...)` emit an event declared in an `abi` block. The event name must refer to an event definition in scope. Arguments are evaluated left-to-right and typechecked against the event's parameter types. The expression's type is always `()` (Unit). Unknown event names are type errors.
+- Events cannot carry handles: an event parameter holding a `Utxo`, `Token`, `utxo` type, `token` type or ABI value, even nested in a struct, tuple or enum, is a type error (E0065), and a contract with such an event fails to link.
 - Namespace-qualified calls `namespace::function(args...)` call a function from an imported namespace. The namespace must have been imported via `import namespace from ...;`.
 - `disclose(expr)` converts `expr` to the public visibility side without changing its static type. If `expr` is already public, the wrapper is redundant and should be removed.
 - `raise expr` wraps an effectful function call. The inner expression must be a call to an effectful function. Using `raise` on a non-effectful call is a type error.

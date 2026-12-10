@@ -22,7 +22,6 @@ fn nested_invocations() -> Trace {
         result: Out(StarstreamValue::UNIT_VALUE),
     };
     let exit = || Step::ExitEffectHandler {
-        handled: true,
         result: Out(RESULT),
     };
     let resume = || Step::ResumeEffect {

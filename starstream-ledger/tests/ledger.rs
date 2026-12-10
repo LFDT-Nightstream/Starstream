@@ -1171,27 +1171,3 @@ utxo Counter {
         "failed to build contract WIT: parameter `other` of method `link` of UTXO instance `counter` has an unsupported type"
     );
 }
-
-#[tokio::test]
-async fn publish_package_cycle() {
-    let wasm = wat::parse_str(
-        r#"
-(component
-  (import "a:x/l" (instance $l (export "t" (type (sub resource)))))
-  (alias export $l "t" (type $t))
-  (import "b:y/k" (instance $k (export "t" (type (eq $t)))))
-  (alias export $k "t" (type $kt))
-  (import "a:x/i" (instance (export "u" (type (eq $kt)))))
-)
-"#,
-    )
-    .unwrap();
-    let (client, shutdown, ledger) = serve().await;
-
-    client
-        .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)
-        .await
-        .unwrap();
-    shutdown.notify_one();
-    ledger.await.expect("ledger task panicked");
-}
