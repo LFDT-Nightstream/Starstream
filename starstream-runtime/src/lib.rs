@@ -1713,6 +1713,14 @@ fn link_utxo_context<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
     linker.func_wrap("[method]utxo-context.resume", |store, (cx,)| {
         T::resume(store, cx)
     })?;
+    linker.func_wrap(
+        "[method]utxo-context.coroutine-id-self",
+        |store, (cx,): (Resource<T::UtxoContext>,)| -> wasmtime::Result<(u64,)> {
+            // TODO: fetch ID for real - requires also *generating* an ID for real
+            let _ = (store, cx);
+            Ok((0,))
+        },
+    )?;
     Ok(())
 }
 
