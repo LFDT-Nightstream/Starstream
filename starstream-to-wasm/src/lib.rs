@@ -3974,12 +3974,11 @@ impl Compiler {
                                     ),
                                 ))
                             }
+                        } else if *name == NameId::COROUTINE_ID_SELF {
+                            // Maybe an ugly special case, but turn what's normally a non-method call into a call on the UTXO context.
+                            let core_fn_idx = self.get_or_create_coroutine_id_self();
+                            self.visit_call(func, bb, locals, span, core_fn_idx, args)
                         } else if let Some(core_fn_idx) = self.resolve_callable(*name) {
-                            if *name == NameId::COROUTINE_ID_SELF {
-                                // Maybe an ugly special case, but turn what's normally a non-method call into a call on the UTXO context.
-                                func.instructions(bb)
-                                    .global_get(self.context_global.unwrap());
-                            }
                             self.visit_call(func, bb, locals, span, core_fn_idx, args)
                         } else {
                             Err(self.push_error(

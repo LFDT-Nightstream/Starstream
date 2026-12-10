@@ -198,7 +198,16 @@ fn register_prelude(
     );
 
     // For-now `CoroutineId` type and methods.
-    let coroutine_id_ty = Type::Int(IntWidth::U64);
+    let coroutine_id_ty = Type::Record(Arc::new(RecordType {
+        name: Identifier::anon("CoroutineId"),
+        fields: vec![
+            RecordFieldType::anon("seed0", Type::Int(IntWidth::U64)),
+            RecordFieldType::anon("seed1", Type::Int(IntWidth::U64)),
+            RecordFieldType::anon("seed2", Type::Int(IntWidth::U64)),
+            RecordFieldType::anon("seed3", Type::Int(IntWidth::U64)),
+            RecordFieldType::anon("index", Type::Int(IntWidth::U32)),
+        ],
+    }));
     prelude.types.insert(
         "CoroutineId".to_string(),
         TypeEntry::from(coroutine_id_ty.clone()),
