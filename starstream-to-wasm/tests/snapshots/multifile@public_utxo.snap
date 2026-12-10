@@ -78,7 +78,11 @@ package starstream:std {
     resource utxo-context {
       resume: func();
       implements-method: func(hash: tuple<u64, u64, u64, u64>);
-      coroutine-id-self: func() -> u64;
+      coroutine-id-self-seed0: func() -> u64;
+      coroutine-id-self-seed1: func() -> u64;
+      coroutine-id-self-seed2: func() -> u64;
+      coroutine-id-self-seed3: func() -> u64;
+      coroutine-id-self-index: func() -> u32;
     }
   }
 }
