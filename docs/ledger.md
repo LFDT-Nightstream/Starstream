@@ -146,6 +146,7 @@ fuel.
   account's last nonce plus one.
 - **`contract script call [--key PATH [--network NETWORK] [--nonce N] |
   --simulate] [--import PATH]... [--output-transaction PATH]
+  [--prove --fprime-package DIR --small-package DIR --interleaving-package DIR]
   [--cardano-block-height N] [--cardano-current-slot N] <digest> <script>
   [<arg>]...`**: run a coordination script locally and submit the
   resulting transaction, logging its digest. UTXO arguments are
@@ -154,6 +155,10 @@ fuel.
   returned UTXOs replaced by their output index. `--import` resolves
   contracts from local files instead of the ledger, `--simulate` skips
   submission. `--nonce` defaults to the key's last nonce plus one.
+  `--prove` attaches and verifies a proof. Pass the F′, Small WASM, and
+  interleaving package directories from the Nightstream revision pinned in
+  `nightstream.rev`. After running `./scripts/fetch-nightstream`, see
+  `.deps/nightstream/crates/pgl-runs/live/README.md` for package setup.
 - **`utxo call [--transaction DIGEST] <index> <method> [<arg>]...`**: call
   a method of an unspent output, discarding the resulting state, and print
   its results as WAVE.

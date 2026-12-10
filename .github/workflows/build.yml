@@ -9,7 +9,11 @@ jobs:
     name: Linux
     runs-on: ubuntu-24.04
     steps:
-      - run: echo "Linux CI checks temporarily commented out"
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned Nightstream dependency
+        run: ./scripts/fetch-nightstream
+      - name: Check the ledger and CLI with the official prover
+        run: cargo check --locked -p starstream-ledger -p starstream-cli --features starstream-ledger/proving --tests --bins
       # - uses: actions/checkout@v4
       # - name: Install the pinned Quint CLI
       #   run: npm ci

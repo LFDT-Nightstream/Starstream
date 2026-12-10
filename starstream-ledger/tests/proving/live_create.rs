@@ -9,7 +9,7 @@ use starstream_ledger::client::runtime::{
     attach_pgl_proof, prepare_verification, prove_pgl, verify_pgl_piecewise_transaction_proof,
     verify_pgl_transaction_proof,
 };
-use starstream_proving_runtime::{TransactionStatement, WasmProfile, WasmSize};
+use starstream_proving_runtime::{CoroutineId, TransactionStatement, WasmProfile, WasmSize};
 
 struct CreateFixture {
     engine: Engine,
@@ -100,8 +100,10 @@ fn identity(
     roots: BTreeMap<u32, [u64; 4]>,
     commitment: [u64; 4],
 ) -> anyhow::Result<Identity> {
+    let mut expected_roots = [CoroutineId::Coord(1), CoroutineId::Utxo(0)].map(CoroutineId::encoded);
+    expected_roots.sort_unstable();
     ensure!(
-        roots.keys().copied().eq([1, 2]),
+        roots.keys().copied().eq(expected_roots),
         "unexpected create coroutine roots"
     );
     eprintln!(

@@ -35,6 +35,8 @@ Starstream working group on Discord: https://discord.gg/9eZaheySZE.
 
 Read more about how to use Starstream on the documentation website: https://lfdt-nightstream.github.io/Starstream/#getting-started
 
+After cloning or switching branches, run `./scripts/fetch-nightstream` before invoking Cargo. It checks out the [official Nightstream repository](https://github.com/LFDT-Nightstream/Nightstream) at the commit pinned in `nightstream.rev`, under `.deps/nightstream`. The pinned Cargo toolchain requires a local checkout for Nightstream’s SHA-256 Git repository. The `./starstream` launcher runs this step automatically.
+
 To begin working on Starstream from this repository:
 
 - Use `./starstream` to build and run the command-line interface and show its help message with more information.

@@ -224,8 +224,6 @@ enum ScriptCommand {
 
         /// Attach and verify a ProtogaLattice execution proof, built with the
         /// circuit packages below.
-        //
-        // TODO: cache the circuits?
         #[cfg(feature = "proving")]
         #[arg(long, requires_all = ["fprime_package", "small_package", "interleaving_package"])]
         prove: bool,

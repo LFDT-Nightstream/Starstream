@@ -1,7 +1,10 @@
 #!/bin/sh
+set -eu
+root=$(dirname "$(realpath "$0")")
+"$root/scripts/fetch-nightstream"
 exec \
     cargo run \
-    --manifest-path "$(dirname "$(realpath "$0")")/Cargo.toml" \
+    --manifest-path "$root/Cargo.toml" \
     --package starstream-cli \
     -- \
     "$@"
