@@ -5,8 +5,8 @@ use std::sync::{Arc, LazyLock, Mutex};
 
 use sha2::{Digest as _, Sha256};
 use starstream_runtime::{
-    Contract, CoordinationScriptExport, Host, MethodExport, StorageExport, Utxo, UtxoExport,
-    UtxoMainExport, get_coordination_script_instance_import, utxo_imports,
+    Contract, CoordinationScriptExport, Host, MethodExport, StorageExport, Utxo, UtxoContext,
+    UtxoExport, UtxoMainExport, get_coordination_script_instance_import, utxo_imports,
 };
 use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span, instrument};
@@ -233,7 +233,7 @@ async fn assert_call_method(
 
     let mut table = ResourceTable::default();
     let utxo_cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let utxo_cx_res = table.push(Arc::clone(&utxo_cx))?;
+    let utxo_cx_res = table.push(UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)))?;
     let mut store = wasmtime::Store::new(
         store.engine(),
         Ctx {
@@ -279,12 +279,9 @@ async fn assert_call_method(
     } = store.into_data();
     assert!(outputs.is_empty());
     assert_eq!(events, expected_events);
-    let utxo_cx = if expected_drop {
-        utxo_cx
-    } else {
-        drop(utxo_cx);
-        table.delete(Resource::new_own(utxo_cx_rep))?
-    };
+    if !expected_drop {
+        table.delete::<UtxoContext<Arc<Mutex<UtxoCtx>>>>(Resource::new_own(utxo_cx_rep))?;
+    }
     assert!(table.is_empty());
     let UtxoCtx { methods, dropped } = Arc::into_inner(utxo_cx)
         .expect("UTXO context must have been dropped")
@@ -461,7 +458,7 @@ async fn assert_call_finish(
 async fn load() -> wasmtime::Result<()> {
     let mut table = ResourceTable::default();
     let utxo_cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let utxo_cx_res = table.push(Arc::clone(&utxo_cx))?;
+    let utxo_cx_res = table.push(UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)))?;
     let mut store = wasmtime::Store::new(
         &ENGINE,
         Ctx {

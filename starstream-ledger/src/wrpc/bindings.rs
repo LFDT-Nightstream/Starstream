@@ -3,7 +3,7 @@
 use bytes::Bytes;
 
 use crate::runtime::{DataState, GlobalValue, ModuleState};
-use crate::{Transaction, TransactionEvent, TransactionInput, TransactionOutput};
+use crate::{CoroutineId, Transaction, TransactionEvent, TransactionInput, TransactionOutput};
 
 wrpc::generate!();
 
@@ -123,6 +123,24 @@ impl From<TransactionInput> for types::TransactionInput {
     }
 }
 
+impl From<types::CoroutineId> for CoroutineId {
+    fn from(v: types::CoroutineId) -> Self {
+        Self {
+            seed: v.seed,
+            index: v.index,
+        }
+    }
+}
+
+impl From<CoroutineId> for types::CoroutineId {
+    fn from(v: CoroutineId) -> Self {
+        Self {
+            seed: v.seed,
+            index: v.index,
+        }
+    }
+}
+
 impl From<types::TransactionOutput> for TransactionOutput {
     fn from(v: types::TransactionOutput) -> Self {
         Self {
@@ -132,6 +150,7 @@ impl From<types::TransactionOutput> for TransactionOutput {
             storage: Box::from(&*v.storage),
             state: v.state.into_iter().map(Into::into).collect(),
             input: v.input,
+            coroutine: v.coroutine.into(),
         }
     }
 }
@@ -145,6 +164,7 @@ impl From<TransactionOutput> for types::TransactionOutput {
             storage: Bytes::from(v.storage),
             state: v.state.into_iter().map(Into::into).collect(),
             input: v.input,
+            coroutine: v.coroutine.into(),
         }
     }
 }

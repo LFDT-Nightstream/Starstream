@@ -1008,13 +1008,15 @@ async function perform(call: LedgerCall): Promise<unknown> {
     case "script": {
       const { client } = running();
       const key = call.signer === "admin" ? secretKey(ADMIN) : await wallet();
+      const signer = client.publicKey(key);
       const { transaction, result } = await client.callCoordinationScript(
         parseDigest(call.contract),
         call.script,
         call.args,
         info.remote
-          ? undefined
+          ? { signer }
           : {
+              signer,
               cardanoBlockHeight: optional(
                 info.config.cardanoBlockHeight,
                 (s) => integer(s, "Cardano block height", 64, true),

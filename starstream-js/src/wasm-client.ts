@@ -50,6 +50,10 @@ interface Exports extends RuntimeWebExports {
     scriptLen: number,
     args: number,
     argsLen: number,
+    signer: number,
+    signerLen: number,
+    nonce: bigint,
+    hasNonce: number,
     cardanoBlockHeight: bigint,
     cardanoCurrentSlot: bigint,
   ): number;
@@ -81,8 +85,6 @@ interface Exports extends RuntimeWebExports {
     txLen: number,
     network: number,
     networkLen: number,
-    nonce: bigint,
-    hasNonce: number,
   ): number;
   client_public_key(key: number, len: number): number;
   client_fetch_response(
@@ -208,6 +210,18 @@ export interface Signature {
 
 /** Options of `WasmClient.callCoordinationScript`. */
 export interface CoordinationScriptOptions {
+  /**
+   * Ed25519 public key of the signer whose nonce the transaction carries,
+   * which determines the IDs of the coroutines it creates. Without it, the
+   * transaction carries no nonces, its coroutines get the IDs of genesis
+   * coroutines, and it cannot be submitted.
+   */
+  signer?: Uint8Array;
+  /**
+   * Nonce of `signer`, defaults to the one following the last one it used.
+   * Ignored without `signer`.
+   */
+  nonce?: bigint;
   /** Cardano block height reported to the script (`cardano#block-height`). */
   cardanoBlockHeight?: bigint;
   /** Cardano current slot reported to the script (`cardano#current-slot`). */
@@ -216,10 +230,7 @@ export interface CoordinationScriptOptions {
 
 /** Result of `WasmClient.callCoordinationScript`. */
 export interface CoordinationScriptCall<T = unknown> {
-  /**
-   * The CBOR-encoded transaction the call produced, unsigned, not submitted
-   * and without nonces.
-   */
+  /** The CBOR-encoded transaction the call produced, unsigned and not submitted. */
   transaction: Uint8Array;
   /** The result of the script. */
   result: T;
@@ -464,6 +475,7 @@ export class WasmClient {
     }
     const w = new Writer();
     params.forEach((ty, i) => pack(valueEncoder(ty), args[i] as InputValue, w));
+    const nonce = options?.nonce;
     const { value, results } = await this.run(
       "failed to call coordination script",
       "client_call",
@@ -471,6 +483,9 @@ export class WasmClient {
         contract,
         encoder.encode(script),
         w.finish(),
+        options?.signer ?? new Uint8Array(),
+        nonce ?? 0n,
+        nonce === undefined ? 0 : 1,
         options?.cardanoBlockHeight ?? 0n,
         options?.cardanoCurrentSlot ?? 0n,
       ],
@@ -529,25 +544,18 @@ export class WasmClient {
   }
 
   /**
-   * Submit the CBOR-encoded transaction `tx` with the nonce of the Ed25519
-   * secret key `key` as its only nonce, signed by `key`, and return its digest.
+   * Submit the CBOR-encoded transaction `tx`, signed by the Ed25519 secret key
+   * `key`, and return its digest.
    */
   async submitTransaction(
     key: Uint8Array,
     tx: Uint8Array,
-    options?: NonceOptions,
+    options?: EnvelopeOptions,
   ): Promise<Uint8Array> {
-    const { nonce } = options ?? {};
     const { value } = await this.run(
       "failed to submit transaction",
       "client_transact",
-      [
-        key,
-        tx,
-        encoder.encode(options?.network ?? ""),
-        nonce ?? 0n,
-        nonce === undefined ? 0 : 1,
-      ],
+      [key, tx, encoder.encode(options?.network ?? "")],
     );
     return value;
   }

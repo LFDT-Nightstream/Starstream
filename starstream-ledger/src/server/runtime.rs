@@ -3,7 +3,7 @@ use core::pin::Pin;
 use std::sync::Arc;
 
 use starstream_runtime::bindings::starstream;
-use starstream_runtime::{StarstreamCtx, Token, Utxo, UtxoExport};
+use starstream_runtime::{StarstreamCtx, Token, Utxo, UtxoContext, UtxoExport};
 use wasmtime::component::{Resource, ResourceTable, Val, types};
 use wasmtime::{StoreContextMut, bail};
 
@@ -45,7 +45,7 @@ impl starstream_runtime::Host for Ctx {
         _export: UtxoExport,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
@@ -71,7 +71,7 @@ impl starstream_runtime::Host for Ctx {
 
     fn implements_method(
         _store: StoreContextMut<Self>,
-        _cx: Resource<Self::UtxoContext>,
+        _cx: Resource<UtxoContext<Self::UtxoContext>>,
         _hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         bail!("attempted to update method set")
@@ -79,14 +79,14 @@ impl starstream_runtime::Host for Ctx {
 
     fn resume(
         _store: StoreContextMut<Self>,
-        _cx: Resource<Self::UtxoContext>,
+        _cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         bail!("attempted to resume")
     }
 
     fn drop_utxo_context(
         _store: StoreContextMut<Self>,
-        _cx: Resource<Self::UtxoContext>,
+        _cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         bail!("attempted to drop UTXO context")
     }

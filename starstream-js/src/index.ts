@@ -26,6 +26,7 @@ export { t, type Type } from "@bytecodealliance/wrpc";
 // Transactions
 
 export type {
+  CoroutineId,
   DataState,
   GlobalValue,
   ModuleState,

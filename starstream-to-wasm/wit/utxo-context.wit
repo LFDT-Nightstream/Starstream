@@ -15,7 +15,26 @@ interface utxo-context {
         /// a method hash as implemented at the current yield point.
         implements-method: func(hash: tuple<u64, u64, u64, u64>);
 
-        /// Get the coroutine ID of the current Utxo.
-        coroutine-id-self: func() -> u64;
+        // TODO: replace the `coroutine-id-self-*` getters with a single
+        // `coroutine-id-self` returning the whole ID once proving supports
+        // results returned through memory.
+
+        /// Word 0 of the seed of the ID of the coroutine this Utxo belongs to,
+        /// known during execution, also for a Utxo created in the running
+        /// transaction. The seed is 32 bytes, split into four little-endian
+        /// words: word 0 holds bytes 0..8, word 3 bytes 24..32.
+        coroutine-id-self-seed0: func() -> u64;
+
+        /// Word 1 of the seed of the ID of the coroutine this Utxo belongs to.
+        coroutine-id-self-seed1: func() -> u64;
+
+        /// Word 2 of the seed of the ID of the coroutine this Utxo belongs to.
+        coroutine-id-self-seed2: func() -> u64;
+
+        /// Word 3 of the seed of the ID of the coroutine this Utxo belongs to.
+        coroutine-id-self-seed3: func() -> u64;
+
+        /// The index of the ID of the coroutine this Utxo belongs to.
+        coroutine-id-self-index: func() -> u32;
     }
 }

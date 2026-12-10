@@ -32,6 +32,14 @@ interface types {
         index: u32,
     }
 
+    /// Identifies a coroutine by the seed of the transaction that created it, the SHA-256 of
+    /// each signer key followed by its little-endian nonce in ascending key order, and its
+    /// creation index there, which is distinct among the transaction's new outputs and may skip indices.
+    record coroutine-id {
+        seed: list<u8, 32>,
+        index: u32,
+    }
+
     record transaction-output {
         contract: list<u8, 32>,
         instance: string,
@@ -39,6 +47,7 @@ interface types {
         storage: list<u8>,
         state: list<module-state>,
         input: option<u32>,
+        coroutine: coroutine-id,
     }
 
     variant get-error {
@@ -88,9 +97,9 @@ interface transaction {
 }
 
 interface coroutine {
-    use types.{get-error, transaction-input};
+    use types.{coroutine-id, get-error, transaction-input};
 
-    get-tip: func(id: transaction-input) -> result<transaction-input, get-error>;
+    get-tip: func(id: coroutine-id) -> result<transaction-input, get-error>;
 }
 
 interface genesis {

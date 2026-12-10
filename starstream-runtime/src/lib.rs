@@ -1,4 +1,5 @@
 use core::iter;
+use core::ops::Deref;
 use core::pin::Pin;
 
 use std::collections::HashSet;
@@ -237,7 +238,7 @@ pub trait Host:
         export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
@@ -256,18 +257,18 @@ pub trait Host:
 
     fn implements_method(
         store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()>;
 
     fn resume(
         store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()>;
 
     fn drop_utxo_context(
         store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()>;
 
     fn drop_token(store: StoreContextMut<Self>, cx: Resource<Token>) -> wasmtime::Result<()>;
@@ -797,7 +798,7 @@ fn link_typed_utxo_main<T: Host>(
                     let cx_res = cx_res.try_into_resource_any(&mut *store)?;
                     params[0] = Val::Resource(cx_res);
                     instance
-                        .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
+                        .construct_utxo(store, instance_idx, instance_name, idx, params, cx.cx)
                         .await
                 })
             })
@@ -1703,7 +1704,7 @@ fn link_utxo_context<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     linker.resource(
         "utxo-context",
-        ResourceType::host::<T::UtxoContext>(),
+        ResourceType::host::<UtxoContext<T::UtxoContext>>(),
         |store, cx| T::drop_utxo_context(store, Resource::new_own(cx)),
     )?;
     linker.func_wrap(
@@ -1713,12 +1714,22 @@ fn link_utxo_context<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
     linker.func_wrap("[method]utxo-context.resume", |store, (cx,)| {
         T::resume(store, cx)
     })?;
+    for i in 0..4 {
+        linker.func_wrap(
+            &format!("[method]utxo-context.coroutine-id-self-seed{i}"),
+            move |mut store: StoreContextMut<T>,
+                  (cx,): (Resource<UtxoContext<T::UtxoContext>>,)| {
+                let cx = store.data_mut().table().get(&cx)?;
+                let (words, ..) = cx.seed.as_chunks();
+                Ok((u64::from_le_bytes(words[i]),))
+            },
+        )?;
+    }
     linker.func_wrap(
-        "[method]utxo-context.coroutine-id-self",
-        |store, (cx,): (Resource<T::UtxoContext>,)| -> wasmtime::Result<(u64,)> {
-            // TODO: fetch ID for real - requires also *generating* an ID for real
-            let _ = (store, cx);
-            Ok((0,))
+        "[method]utxo-context.coroutine-id-self-index",
+        |mut store: StoreContextMut<T>, (cx,): (Resource<UtxoContext<T::UtxoContext>>,)| {
+            let cx = store.data_mut().table().get(&cx)?;
+            Ok((cx.index,))
         },
     )?;
     Ok(())
@@ -1883,7 +1894,7 @@ impl<T: Host> Contract<T> {
                     &instance_ty,
                     instance_idx,
                     utxo_ty,
-                    ResourceType::host::<T::UtxoContext>(),
+                    ResourceType::host::<UtxoContext<T::UtxoContext>>(),
                     &storage_ty,
                 )?;
                 Ok(StorageExport {
@@ -2915,6 +2926,29 @@ impl CoordinationScriptExport {
     #[must_use]
     pub fn results(&self) -> &[ScriptValueType] {
         &self.results
+    }
+}
+
+/// The `utxo-context` resource: the host's context `T` of a UTXO and the ID of its coroutine.
+#[derive(Debug, Clone)]
+pub struct UtxoContext<T> {
+    seed: [u8; 32],
+    index: u32,
+    cx: T,
+}
+
+impl<T> UtxoContext<T> {
+    /// The context `cx` of a UTXO of the coroutine with the ID of `seed` and `index`.
+    pub fn new(seed: [u8; 32], index: u32, cx: T) -> Self {
+        Self { seed, index, cx }
+    }
+}
+
+impl<T> Deref for UtxoContext<T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        &self.cx
     }
 }
 

@@ -3,7 +3,7 @@ pub mod common;
 use std::sync::{Arc, LazyLock, Mutex};
 
 use sha2::{Digest as _, Sha256};
-use starstream_runtime::{Contract, Utxo};
+use starstream_runtime::{Contract, Utxo, UtxoContext};
 use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span};
 use wasmtime::component::{Component, Val};
@@ -39,7 +39,10 @@ async fn new_holder(
     let new = CONTRACT.get_utxo_main(&holder, "[static]utxo.new")?;
 
     let cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let cx_res = store.data_mut().table.push(Arc::clone(&cx))?;
+    let cx_res = store
+        .data_mut()
+        .table
+        .push(UtxoContext::new([0; 32], 0, Arc::clone(&cx)))?;
     let cx_res = cx_res.try_into_resource_any(store.as_context_mut())?;
     let utxo: Utxo<_> = instance
         .call_utxo_main(

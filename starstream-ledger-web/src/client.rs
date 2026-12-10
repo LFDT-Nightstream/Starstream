@@ -500,6 +500,8 @@ async fn call(
     contract: Vec<u8>,
     script: Vec<u8>,
     args: Vec<u8>,
+    signer: Vec<u8>,
+    nonce: Option<u64>,
     cardano: CardanoCtx,
 ) -> anyhow::Result<Outcome> {
     let script = string(script, "script name")?;
@@ -533,6 +535,19 @@ async fn call(
         }
     }
     ensure!(args.is_empty(), "trailing arguments");
+    let nonces = if signer.is_empty() {
+        BTreeMap::default()
+    } else {
+        let signer = VerifyingKey::try_from(&signer[..]).context("signer key is not valid")?;
+        let nonce = if let Some(nonce) = nonce {
+            nonce
+        } else {
+            let nonce = client.get_account_nonce(&signer).await?;
+            let nonce = nonce.unwrap_or_default();
+            nonce.checked_add(1).context("account nonce exhausted")?
+        };
+        BTreeMap::from([(signer.to_bytes(), nonce)])
+    };
 
     let mut results = vec![Val::Bool(false); ty.results().len()];
     let ctx = Ctx {
@@ -551,6 +566,7 @@ async fn call(
         &script,
         &mut contracts,
         params,
+        nonces,
         &mut results,
         &mut utxos,
         None,
@@ -624,23 +640,11 @@ async fn transact(
     key: Vec<u8>,
     tx: Vec<u8>,
     network: Vec<u8>,
-    nonce: Option<u64>,
 ) -> anyhow::Result<Outcome> {
-    let mut tx: Transaction = minicbor::decode(&tx).context("failed to decode transaction")?;
+    let tx: Transaction = minicbor::decode(&tx).context("failed to decode transaction")?;
     let key = signing_key(&key)?;
-    let account = key.verifying_key();
     let network = self::network(network)?;
-    let (network, nonce) = try_join!(client.resolve_network(network), async {
-        match nonce {
-            Some(nonce) => Ok(nonce),
-            None => {
-                let nonce = client.get_account_nonce(&account).await?;
-                let nonce = nonce.unwrap_or_default();
-                nonce.checked_add(1).context("account nonce exhausted")
-            }
-        }
-    })?;
-    tx.nonces = BTreeMap::from([(account.to_bytes(), nonce)]);
+    let network = client.resolve_network(network).await?;
     let digest = client.transact(key, &network, tx).await?;
     Ok(Outcome {
         value: digest.into(),
@@ -760,15 +764,18 @@ pub unsafe extern "C" fn client_utxo_methods(
 /// Call the coordination script `script` of the contract with `contract`
 /// digest with the Cardano context `cardano_block_height` and
 /// `cardano_current_slot` and the wRPC-encoded arguments `args`, each UTXO
-/// argument encoded as a `transaction-input` of the ledger WIT. The outcome
-/// carries the CBOR-encoded transaction the call produces, without signing or
-/// submitting it, as its value, and the wRPC-encoded result, if any, a UTXO
-/// result encoded as the index of its transaction output, as its results.
+/// argument encoded as a `transaction-input` of the ledger WIT. Unless empty,
+/// `signer` is the public key whose nonce the transaction carries: `nonce` if
+/// `has_nonce` is not 0, defaulting to the one following the last one used by
+/// the key. The outcome carries the CBOR-encoded transaction the call
+/// produces, without signing or submitting it, as its value, and the
+/// wRPC-encoded result, if any, a UTXO result encoded as the index of its
+/// transaction output, as its results.
 ///
 /// # Safety
 ///
-/// `contract`, `script` and `args` must be results of `client_alloc`, written
-/// in full, with their lengths.
+/// `contract`, `script`, `args` and `signer` must be results of
+/// `client_alloc`, written in full, with their lengths.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn client_call(
     contract: *mut u8,
@@ -777,17 +784,23 @@ pub unsafe extern "C" fn client_call(
     script_len: usize,
     args: *mut u8,
     args_len: usize,
+    signer: *mut u8,
+    signer_len: usize,
+    nonce: u64,
+    has_nonce: u32,
     cardano_block_height: i64,
     cardano_current_slot: i64,
 ) -> i32 {
     let contract = unsafe { take(contract, contract_len) };
     let script = unsafe { take(script, script_len) };
     let args = unsafe { take(args, args_len) };
+    let signer = unsafe { take(signer, signer_len) };
+    let nonce = (has_nonce != 0).then_some(nonce);
     let cardano = CardanoCtx {
         block_height: cardano_block_height,
         current_slot: cardano_current_slot,
     };
-    run(|client| call(client, contract, script, args, cardano))
+    run(|client| call(client, contract, script, args, signer, nonce, cardano))
 }
 
 /// Credit the account with key `account` with `amount`, signed by the admin
@@ -846,10 +859,8 @@ pub unsafe extern "C" fn client_publish(
 }
 
 /// Submit the CBOR-encoded transaction `tx`, signed by the signing key `key`,
-/// for `network`, defaulting to the ledger's if empty, with `nonce` if
-/// `has_nonce` is not 0 and the one following the last one used by the key
-/// otherwise as its only nonce. The outcome carries the digest of the
-/// transaction as its value.
+/// for `network`, defaulting to the ledger's if empty. The outcome carries the
+/// digest of the transaction as its value.
 ///
 /// # Safety
 ///
@@ -863,14 +874,11 @@ pub unsafe extern "C" fn client_transact(
     tx_len: usize,
     network: *mut u8,
     network_len: usize,
-    nonce: u64,
-    has_nonce: u32,
 ) -> i32 {
     let key = unsafe { take(key, key_len) };
     let tx = unsafe { take(tx, tx_len) };
     let network = unsafe { take(network, network_len) };
-    let nonce = (has_nonce != 0).then_some(nonce);
-    run(|client| transact(client, key, tx, network, nonce))
+    run(|client| transact(client, key, tx, network))
 }
 
 /// Pass the Ed25519 public key of the secret key `key` to `client_result` as
