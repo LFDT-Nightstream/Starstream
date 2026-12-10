@@ -1,14 +1,63 @@
 name = "starstream_quint"
 defaultTargets = ["TraceRefinement"]
 
-[[require]]
-name = "quint-lean"
-# Linked by check.sh to the shared patched Quint checkout.
-path = ".lake/quint/lean"
-
+# Listed first so the circuit's Mathlib chain fixes the shared package revisions.
 [[require]]
 name = "starstream_interleaving"
 path = "../lean"
+
+# Quint's Lean embedding targets Lean 4.35. Lake uses this project's toolchain and
+# manifest for it, so the checkout itself needs no changes.
+[[require]]
+name = "quint-lean"
+git = "https://github.com/quint-co/quint.git"
+rev = "42c827c624e59ec82d3f06ecc3d4031290888fd1"
+subDir = "lean"
+
+# The Veil commit Quint's embedding was written against, plus Lean 4.36 compatibility
+# (the changes of verse-lab/veil#249 that apply to that commit).
+[[require]]
+name = "veil"
+git = "https://github.com/ecioppettini/veil"
+rev = "e9bd9ce503c6e4c7ba5d3b9a27a4f3fe20883f92"
+
+# Veil's own lakefile still asks for the Lean 4.35 revisions of these three.
+[[require]]
+name = "auto"
+git = "https://github.com/leanprover-community/lean-auto.git"
+rev = "v4.36.0"
+
+[[require]]
+name = "lentil"
+git = "https://github.com/verse-lab/Lentil.git"
+rev = "75fb39dffb8cd2750cf9b3e1e98791ca849352ed"
+
+[[require]]
+name = "Lasso"
+git = "https://github.com/verse-lab/Lasso.git"
+rev = "74515461312c16e466a0fbd1f0debc1acae564ad"
+
+# Shared with the circuit's Mathlib. Quint and Veil lock the Lean 4.35 revisions, so pin the
+# circuit's here; check.sh fails when these drift from ../lean/lake-manifest.json.
+[[require]]
+name = "proofwidgets"
+git = "https://github.com/leanprover-community/ProofWidgets4"
+rev = "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+
+[[require]]
+name = "aesop"
+git = "https://github.com/leanprover-community/aesop"
+rev = "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+
+[[require]]
+name = "Qq"
+git = "https://github.com/leanprover-community/quote4"
+rev = "ff055a2fcc835935e0ae607339b455a5f5896b4b"
 
 [[input_file]]
 name = "quintSpec"

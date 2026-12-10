@@ -10,18 +10,27 @@ npm ci --prefix starstream-interleaving-spec
 starstream-interleaving-prover/quint-lean/check.sh
 ```
 
-The script fetches a pinned Quint checkout, applies the local Lean port, and
-builds the embedding. The four patches in `port/` move Quint's toolchain and
-shared package revisions to the circuit's versions and adapt Lean API calls in
-Veil, Lentil and lean-auto. The script fails when the three Lake manifests lock
-a shared package to different revisions, so regenerate `port/quint.patch` after
-a Nightstream bump changes them. The ordinary circuit check regenerates the
-export, then the script compiles the Quint wrapper to `lean_bridge.json` and
-rechecks the theorem against it.
+Quint's Lean embedding and its dependencies target Lean 4.35, while the circuit
+is on 4.36. [lakefile.toml](lakefile.toml) bridges that with pins, and nothing
+is patched locally:
 
-The checkout and its packages are kept in `quint-lean` inside the shared git
-directory, next to the circuit's `lake-packages`, so all worktrees reuse them.
-Set `STARSTREAM_QUINT_LEAN` to keep them elsewhere.
+- Quint is a git dependency at the revision matching the CLI. Lake builds it
+  with this project's toolchain and manifest.
+- Veil comes from a fork holding the commit Quint's embedding was written
+  against plus the Lean 4.36 changes of
+  [verse-lab/veil#249](https://github.com/verse-lab/veil/pull/249). Drop the
+  fork once Quint moves to a Veil release that includes them.
+- lean-auto, Lentil and Lasso are pinned to upstream revisions that build on
+  4.36, because that Veil commit still asks for older ones.
+- ProofWidgets, aesop, batteries and Qq are pinned to the revisions the
+  circuit's Mathlib uses. After a Nightstream bump changes them, the script
+  fails and names the packages to update in `lakefile.toml`; then run
+  `lake update`.
+
+The script runs the ordinary circuit check, which regenerates the export. It
+then compiles the Quint wrapper to `lean_bridge.json` and rechecks the theorem
+against it. Packages are built in the circuit's shared package directory, so
+all worktrees reuse them.
 
 ## Reviewing in VS Code
 
