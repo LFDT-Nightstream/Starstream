@@ -198,12 +198,11 @@ impl Ledger {
         )
         .validate_all(&wasm)
         .map_err(PublishPostError::Wasm)?;
-        let ComponentExports { utxo_wits, scripts } =
+        let ComponentExports { utxo_wits, .. } =
             wit::component_exports(&wasm, &types).map_err(PublishPostError::Wit)?;
 
         let digest: [u8; 32] = Sha256::digest(&wasm).into();
-        starstream_proving_runtime::check_component(&wasm, &scripts, &digest)
-            .map_err(PublishPostError::UnsupportedContract)?;
+        // TODO: check_component of starstream-proving-runtime is disabled until the proof system supports these contracts.
         let mut contracts = self.contracts.write().await;
         let hash_map::Entry::Vacant(entry) = contracts.entry(digest) else {
             return Err(PublishPostError::AlreadyExists(digest));

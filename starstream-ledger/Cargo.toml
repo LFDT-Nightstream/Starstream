@@ -32,7 +32,6 @@ proving = [
 ]
 server = [
     "dep:anyhow",
-    "dep:starstream-proving-runtime",
     "dep:wit-component",
     "dep:wit-parser",
 ]
