@@ -105,6 +105,34 @@ impl TransactionInput {
     }
 }
 
+/// Identifies a coroutine by the [coroutine_seed] of the transaction that created it and its
+/// creation index there, which is distinct among the transaction's new outputs and may skip indices.
+#[derive(
+    Debug, Clone, Copy, Default, Eq, Hash, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize,
+)]
+pub struct CoroutineId {
+    #[cbor(
+        n(0),
+        encode_with = "encode_cbor_digest",
+        decode_with = "decode_cbor_digest"
+    )]
+    #[serde(serialize_with = "serialize_digest")]
+    pub seed: [u8; 32],
+    #[n(1)]
+    pub index: u32,
+}
+
+/// The seed of the coroutines created by a transaction carrying `nonces`: the SHA-256 of each
+/// key followed by its little-endian nonce, in ascending key order.
+pub fn coroutine_seed(nonces: &BTreeMap<[u8; 32], u64>) -> [u8; 32] {
+    let mut hasher = Sha256::default();
+    for (key, nonce) in nonces {
+        hasher.update(key);
+        hasher.update(nonce.to_le_bytes());
+    }
+    hasher.finalize().into()
+}
+
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]
 pub struct TransactionOutput {
     #[cbor(
@@ -126,6 +154,8 @@ pub struct TransactionOutput {
     pub state: Vec<ModuleState>,
     #[n(5)]
     pub input: Option<u32>,
+    #[n(6)]
+    pub coroutine: CoroutineId,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq, Ord, PartialOrd, Encode, Decode, Serialize)]

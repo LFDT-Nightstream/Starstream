@@ -19,8 +19,8 @@ use starstream_ledger::client::runtime::{
     self, Client as _, Ctx, call_coordination_script, compile_contract, resolve_utxo_results,
 };
 use starstream_ledger::{
-    APPLICATION_WASM, CardanoCtx, Transaction, TransactionInput, TransactionOutput, encode_digest,
-    parse_digest,
+    APPLICATION_WASM, CardanoCtx, CoroutineId, Transaction, TransactionInput, TransactionOutput,
+    encode_digest, parse_digest,
 };
 use starstream_runtime::ScriptValueType;
 use tokio::try_join;
@@ -280,11 +280,14 @@ impl<T: runtime::Client> runtime::Client for ImportClient<'_, T> {
 
 #[derive(Debug, Subcommand)]
 enum CoroutineCommand {
-    /// Print the unspent output at the tip of the coroutine created by a UTXO,
-    /// as `[TRANSACTION]:INDEX`.
+    /// Print the unspent output at the tip of a coroutine, as `[TRANSACTION]:INDEX`.
     Tip {
-        #[command(flatten)]
-        utxo: UtxoArgs,
+        /// Seed of the coroutine ID, as base32-lower multibase multihash.
+        #[arg(value_parser = parse_digest)]
+        seed: [u8; 32],
+
+        /// Index of the coroutine ID.
+        index: u32,
     },
 }
 
@@ -590,6 +593,25 @@ where
             ensure!(args.next().is_none(), "trailing arguments");
             let mut results = vec![Val::Bool(false); ty.results().len()];
 
+            let (submit, nonces) = if let Some(key) = key {
+                let account = key.verifying_key();
+                let (network, nonce) = try_join!(client.resolve_network(network), async {
+                    match nonce {
+                        Some(nonce) => Ok(nonce),
+                        None => {
+                            let nonce = client.get_account_nonce(&account).await?;
+                            let nonce = nonce.unwrap_or_default();
+                            nonce.checked_add(1).context("account nonce exhausted")
+                        }
+                    }
+                })?;
+                (
+                    Some((key, network)),
+                    BTreeMap::from([(account.to_bytes(), nonce)]),
+                )
+            } else {
+                (None, BTreeMap::default())
+            };
             let mut utxos = Vec::default();
             let ctx = Ctx {
                 cardano: CardanoCtx {
@@ -605,7 +627,7 @@ where
             let mut prover = proving::prover(prove);
             #[cfg(not(feature = "proving"))]
             let mut prover = None;
-            let (mut tx, execution) = call_coordination_script(
+            let (tx, execution) = call_coordination_script(
                 &mut store,
                 &imports,
                 client.wizer(),
@@ -614,6 +636,7 @@ where
                 &script,
                 &mut contracts,
                 params,
+                nonces,
                 &mut results,
                 &mut utxos,
                 prover.as_mut(),
@@ -635,23 +658,6 @@ where
             resolve_utxo_results(&mut store, &utxos, zip(&mut results, script.results()))?;
             let results = wasm_wave::to_string(&Val::Tuple(results))
                 .context("failed to encode result tuple")?;
-            let submit = if let Some(key) = key {
-                let account = key.verifying_key();
-                let (network, nonce) = try_join!(client.resolve_network(network), async {
-                    match nonce {
-                        Some(nonce) => Ok(nonce),
-                        None => {
-                            let nonce = client.get_account_nonce(&account).await?;
-                            let nonce = nonce.unwrap_or_default();
-                            nonce.checked_add(1).context("account nonce exhausted")
-                        }
-                    }
-                })?;
-                tx.nonces = BTreeMap::from([(account.to_bytes(), nonce)]);
-                Some((key, network))
-            } else {
-                None
-            };
             if let Some(path) = output_transaction {
                 let tx = minicbor::to_vec(&tx).context("failed to encode transaction")?;
                 fs::write(&path, &tx)
@@ -664,10 +670,10 @@ where
             writeln!(std::io::stdout(), "{results}")
                 .context("failed to write result tuple to stdout")
         }
-        Command::Coroutine(CoroutineCommand::Tip { utxo }) => {
-            let id = TransactionInput::from(utxo);
-            let Some(TransactionInput { transaction, index }) =
-                client.get_coroutine_tip(&id).await?
+        Command::Coroutine(CoroutineCommand::Tip { seed, index }) => {
+            let Some(TransactionInput { transaction, index }) = client
+                .get_coroutine_tip(CoroutineId { seed, index })
+                .await?
             else {
                 bail!("coroutine not found")
             };

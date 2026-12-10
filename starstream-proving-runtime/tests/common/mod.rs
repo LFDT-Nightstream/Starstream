@@ -21,7 +21,8 @@ use starstream_proving_runtime::{
     register_tracing_component,
 };
 use starstream_runtime::{
-    Contract, ContractLookup, Host, StarstreamCtx, StorageExport, Token, Utxo, UtxoExport, bindings,
+    Contract, ContractLookup, Host, StarstreamCtx, StorageExport, Token, Utxo, UtxoContext,
+    UtxoExport, bindings,
 };
 use starstream_types::encode_digest;
 use wasmtime::component::{Component, Resource, ResourceTable, Val, types};
@@ -213,13 +214,13 @@ impl Host for Ctx {
         _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
         let cx = Self::UtxoContext::default();
-        let utxo = f(&mut store, Arc::clone(&cx)).await?;
+        let utxo = f(&mut store, UtxoContext::new([0; 32], 0, Arc::clone(&cx))).await?;
         store.data_mut().created.push(utxo.clone());
         Ok(utxo)
     }
@@ -243,7 +244,7 @@ impl Host for Ctx {
 
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
@@ -253,7 +254,7 @@ impl Host for Ctx {
 
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
         cx.lock().unwrap().methods.clear();
@@ -262,7 +263,7 @@ impl Host for Ctx {
 
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         store.data_mut().table.delete(cx)?;
         Ok(())

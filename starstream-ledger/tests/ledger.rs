@@ -28,8 +28,8 @@ use starstream_ledger::client::{build_fund_envelope, build_publish_envelope};
 use starstream_ledger::server::Ledger;
 use starstream_ledger::wrpc::LEDGER_BLOCK_INSTANCE;
 use starstream_ledger::{
-    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, Envelope, Message, Transaction,
-    TransactionInput, TransactionOutput, encode_digest,
+    APPLICATION_COSE, APPLICATION_WRPC, CardanoCtx, CoroutineId, Envelope, Message, Transaction,
+    TransactionInput, TransactionOutput, coroutine_seed, encode_digest,
 };
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio_util::codec::Encoder as _;
@@ -159,10 +159,20 @@ async fn http() {
             .collect::<Result<_, _>>()
             .unwrap(),
         input: None,
+        coroutine: CoroutineId {
+            seed: coroutine_seed(&BTreeMap::default()),
+            index: 0,
+        },
     };
     let genesis = [
         score_progress_genesis_utxo.clone(),
-        score_progress_genesis_utxo,
+        TransactionOutput {
+            coroutine: CoroutineId {
+                index: 1,
+                ..score_progress_genesis_utxo.coroutine
+            },
+            ..score_progress_genesis_utxo
+        },
     ];
 
     let mut engine_config = wasmtime::Config::default();
@@ -575,6 +585,7 @@ async fn http() {
             &score_example_export,
             &mut HashMap::default(),
             Vec::default(),
+            admin_nonce(3),
             &mut [],
             &mut utxos,
             None,
@@ -661,13 +672,15 @@ async fn http() {
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(&TransactionInput::genesis(0))
+        .get_coroutine_tip(genesis[0].coroutine)
         .await
         .unwrap();
     assert_eq!(tip, None);
-    let id = TransactionInput::new(tx_digest, 0);
-    let tip = client.get_coroutine_tip(&id).await.unwrap();
-    assert_eq!(tip, Some(id));
+    let tip = client
+        .get_coroutine_tip(outputs[0].coroutine)
+        .await
+        .unwrap();
+    assert_eq!(tip, Some(TransactionInput::new(tx_digest, 0)));
 
     let envelope = client.get_transaction_envelope(&tx_digest).await.unwrap();
     let envelope = envelope.unwrap();
@@ -784,6 +797,7 @@ async fn http() {
     );
     for output in &mut tx.outputs {
         output.input = Some(0);
+        output.coroutine = genesis[1].coroutine;
     }
     let mut moved = tx.clone();
     for output in &mut moved.outputs {
@@ -795,7 +809,7 @@ async fn http() {
         .expect_err("outputs must keep the coroutine of their input");
     assert_eq!(
         err.to_string(),
-        "output continues input 0 with a different contract or instance"
+        "output continues input 0 with a different contract, instance or coroutine"
     );
     let tx_digest: [u8; 32] = Sha256::digest(minicbor::to_vec(&tx).unwrap()).into();
     let tx_payload = minicbor::to_vec(Envelope {
@@ -810,7 +824,7 @@ async fn http() {
     let got = client.get_transaction(tx_digest).await.unwrap();
     assert_eq!(got.unwrap(), tx);
     let tip = client
-        .get_coroutine_tip(&TransactionInput::genesis(1))
+        .get_coroutine_tip(genesis[1].coroutine)
         .await
         .unwrap();
     assert_eq!(tip, Some(TransactionInput::new(tx_digest, 0)));
@@ -923,6 +937,7 @@ script fn create() {
         &create,
         &mut imports,
         Vec::default(),
+        admin_nonce(3),
         &mut [],
         &mut Vec::default(),
         None,
@@ -934,17 +949,7 @@ script fn create() {
         .publish_contract(ADMIN.clone(), NETWORK, 2, wasm)
         .await
         .unwrap();
-    let digest = client
-        .transact(
-            ADMIN.clone(),
-            NETWORK,
-            Transaction {
-                nonces: admin_nonce(3),
-                ..tx
-            },
-        )
-        .await
-        .unwrap();
+    let digest = client.transact(ADMIN.clone(), NETWORK, tx).await.unwrap();
 
     let input = TransactionInput::new(digest, 0);
     let err = client
@@ -1096,6 +1101,10 @@ utxo Counter {
         storage: Box::default(),
         state: Vec::default(),
         input: None,
+        coroutine: CoroutineId {
+            seed: coroutine_seed(&admin_nonce(3)),
+            index: 0,
+        },
     };
     let (client, shutdown, ledger) = serve().await;
     client

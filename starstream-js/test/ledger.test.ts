@@ -446,9 +446,12 @@ test("contract and UTXO method calls", async () => {
   await expect(
     client.callCoordinationScript(contract, "spin", []),
   ).rejects.toThrow("all fuel consumed");
-  const call = await client.callCoordinationScript(contract, "update", [
-    genesis,
-  ]);
+  const call = await client.callCoordinationScript(
+    contract,
+    "update",
+    [genesis],
+    { signer: ADMIN_PUBLIC_KEY },
+  );
   expect(call.result).toBeUndefined();
   const transaction = await client.submitTransaction(
     ADMIN_SEED,
@@ -470,7 +473,8 @@ test("contract and UTXO method calls", async () => {
   expect(await ledger.getOutput({ transaction, index: 0 })).toEqual(
     tx?.outputs[0],
   );
-  expect(await ledger.getCoroutineTip(genesis)).toEqual({
+  const [{ coroutine }] = await ledger.getGenesisOutputs();
+  expect(await ledger.getCoroutineTip(coroutine)).toEqual({
     transaction,
     index: 0,
   });
@@ -485,9 +489,12 @@ test("contract and UTXO method calls", async () => {
       [],
     ),
   ).toBe(47n);
-  const spend = await client.callCoordinationScript(contract, "update", [
-    { transaction, index: 0 },
-  ]);
+  const spend = await client.callCoordinationScript(
+    contract,
+    "update",
+    [{ transaction, index: 0 }],
+    { signer: ADMIN_PUBLIC_KEY },
+  );
   const spent = await client.submitTransaction(ADMIN_SEED, spend.transaction);
   expect(
     await ledger.callUtxoMethod(

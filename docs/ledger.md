@@ -153,15 +153,15 @@ fuel.
   other arguments are WAVE. Prints the results as a WAVE tuple, with
   returned UTXOs replaced by their output index. `--import` resolves
   contracts from local files instead of the ledger, `--simulate` skips
-  submission. `--nonce` defaults to the key's last nonce plus one.
+  submission. `--nonce` defaults to the key's last nonce plus one and is
+  resolved before the script runs, since it determines the coroutine IDs.
 - **`utxo call [--transaction DIGEST] <index> <method> [<arg>]...`**: call
   a method of an unspent output, discarding the resulting state, and print
   its results as WAVE.
 - **`utxo wit [--transaction DIGEST] <index>`**: print the WIT of an
   unspent output's methods.
-- **`coroutine tip [--transaction DIGEST] <index>`**: print the unspent
-  output at the tip of the coroutine the output created, as
-  `[TRANSACTION]:INDEX`.
+- **`coroutine tip <seed> <index>`**: print the unspent output at the tip
+  of the coroutine with that ID, as `[TRANSACTION]:INDEX`.
 - **`block height`**: print the block height.
 - **`block get <height>`**: print the envelopes of a block, hex-encoded,
   one per line.
@@ -193,12 +193,21 @@ fuel.
 - **UTXOs.** Transaction outputs, referenced as `(transaction, index)`; a
   missing transaction refers to the genesis outputs. Spent outputs are
   removed.
-- **Coroutines.** An output either creates a coroutine, identified by that
-  output's reference, or continues the coroutine of the transaction input
-  its `input` field indexes. An input whose `main fn` returns during the
-  transaction is consumed and has no such output, which ends its
-  coroutine. The ledger tracks the unspent output at the tip of each
-  coroutine.
+- **Coroutines.** An output either creates a coroutine or continues the
+  coroutine of the transaction input its `input` field indexes, and
+  carries the coroutine's ID `(seed, index)`. The seed is the SHA-256 of
+  the transaction's nonces, each key followed by its nonce as a
+  little-endian u64, in ascending key order (none for genesis), and the
+  index counts the coroutines the transaction created, including ones it
+  also ended, so it may skip values. Genesis coroutine indices count
+  across all genesis scripts in order.
+  An input whose `main fn` returns during the transaction is consumed and
+  has no such output, which ends its coroutine. The ledger tracks the
+  unspent output at the tip of each coroutine. A UTXO sees its coroutine
+  ID through `utxo-context`: `coroutine-id-self-seed0` to
+  `coroutine-id-self-seed3` return the seed as four little-endian u64
+  words, word 0 holding bytes 0..8, and `coroutine-id-self-index` the
+  index.
 - **Blocks.** Every accepted envelope is a new block, so the block height
   is the number of accepted envelopes. Block `1` holds the first one;
   height `0` is genesis, whose outputs are queried separately.
@@ -304,13 +313,15 @@ payload is a CBOR array `[network, context, message]`:
   integers, and options, results and tuples of them.
 - **Transaction** has any number of unspent inputs
   `[transaction: multihash / null, index]`, `null` referring to genesis,
-  none of them duplicated, outputs whose `contract` is a `multihash`, and
+  none of them duplicated, outputs whose `contract` is a `multihash` and
+  whose `coroutine` is `[seed: multihash, index]`, and
   `nonces`, a map from `key: bytes(32)` to nonce, with keys in strictly
   ascending order and exactly one nonce per signer. A `multihash` is the
   bytes of a binary sha2-256 multihash: `0x12 0x20` and the 32-byte digest.
   Spending a genesis output requires the admin's signature. Each input is
-  continued by at most one output, which keeps the input's contract and
-  instance.
+  continued by at most one output, which keeps the input's contract,
+  instance and coroutine. The other outputs create coroutines with the
+  transaction's seed, with distinct indices.
   Script calls collect required signer IDs during execution. The ledger rejects
   nonempty requirements until the contract ABI can represent envelope public keys.
 
