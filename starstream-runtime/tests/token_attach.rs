@@ -59,8 +59,8 @@ async fn new_holder(
     Ok(Val::Resource(utxo))
 }
 
-/// A script calling `.attach`/`.detach` on a `token`-declared value runs the
-/// token's own `impl Token` methods.
+/// A script attaching a token to a UTXO, or detaching it, runs the token's own
+/// `impl Token` hooks.
 #[test_log::test(tokio::test)]
 async fn move_token() -> wasmtime::Result<()> {
     let mut store = Store::new(&ENGINE, Ctx::default());

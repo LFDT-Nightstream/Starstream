@@ -31,14 +31,12 @@ utxo Holder {
 }
 
 script fn attach_any(t: Token, to: Utxo) {
-    t.attach(to);
+    to.attach(t);
 }
 
 script fn move_token(source: Utxo, dest: Utxo) {
-    let t = MyToken::my_mint();
-    t.attach(source);
-    t.detach(source);
-    attach_any(t, dest);
+    source.attach(MyToken::my_mint());
+    attach_any(MyToken::my_mint(), dest);
 }
 
 test "Attach a token to concrete utxos" {

@@ -475,23 +475,31 @@ displayed in IDE hover tooltips above the type information.
   - `burn fn` items are called on a handle of the token type and consume it:
     `t.burn(amount)`. A `burn fn` takes the token first, then its declared
     parameters, which may be values or handles like a `mint fn`'s.
-  - The methods of the `impl Token` block can be called on a handle of the
-    token type: `t.attach(utxo)`, `t.detach(utxo)`.
+  - The `impl Token` methods are hooks the runtime calls; they cannot be
+    called on a token handle. `u.attach(t)` moves the token `t` onto the
+    Utxo `u`'s stack of attached tokens and calls the token's `attach` hook
+    with `u`. `u.detach()` pops the token most recently attached to `u`,
+    calls its `detach` hook with `u` and returns it as `Option::Some(Token)`,
+    or returns `Option::None` if no token is attached to `u`. A Utxo loaded
+    from the ledger starts with no attached tokens for now. The hooks
+    themselves cannot attach or detach tokens: calling `attach` or `detach`
+    in a hook body is a type error (E0069), and the runtime traps on any
+    such call made by the hook, also through a plain function it calls. The
+    proof system does not model `attach` and `detach` yet.
   - Casts to and from the root `Token` handle work like those of a `utxo`:
     the upcast is unconditional, `Foo::downcast(t)` returns
     `Result<Foo, Token>`, and both move the handle.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0066), and a contract with one fails to load.
-  - The holder `u` of `t.attach(u)` and `t.detach(u)` must be a `Utxo`: a
-    typed `Foo` is not upcast implicitly there, so bind it first with
-    `let u: Utxo = h;`. The holder is borrowed, also inside the
-    `impl Token` methods. There it can only be used as a method receiver,
-    an `is` operand or the holder of another `attach` or `detach`: any
-    other use is a type error (E0067).
+  - `attach` and `detach` are methods of every `Utxo` and ABI handle; a
+    method of the ABI with the same name takes precedence. The holder
+    passed to the `impl Token` methods is borrowed: there it can only be
+    used as a method receiver or an `is` operand, and any other use is a
+    type error (E0067).
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
     the token resource, `mint` constructors, `burn` functions, the `impl Token`
-    methods (`attach`/`detach`, generated exactly like a `utxo`'s `impl <Abi>`,
+    hooks (`attach`/`detach`, exported exactly like a `utxo`'s `impl <Abi>`,
     since `Token` is a built-in ABI), and storage get/set are all emitted. Still
     outstanding: `indexed` storage support and runtime support.
 
@@ -508,9 +516,9 @@ and `token` handles are moved, never duplicated.
   returning it, or casting it, including the implicit upcast of
   a `Foo` passed where a `Utxo` is expected. Burning a token with a
   `burn fn` moves it too.
-- The receiver of a method call (`u.foo()`, or `t` in `t.attach(u)`), the
-  holder `u` (always a `Utxo`) of `t.attach(u)` and `t.detach(u)`, and the
-  operand of an `is` test are borrowed and remain usable.
+- The receiver of a method call (`u.foo()`, also `u` in `u.attach(t)` and
+  `u.detach()`) and the operand of an `is` test are borrowed and remain
+  usable. `u.attach(t)` moves the token `t`.
 - Functions, including scripts, `main fn`s, `mint fn`s, methods and
   effects, may also take handles nested in a struct, tuple or enum
   parameter or result. The proof system does not model owned handles

@@ -48,3 +48,4 @@ Looking for non-fatal diagnostics? See [Warning Codes](../warnings/README.md).
 | [E0066](./E0066.md) | `mint fn` takes its own token type |
 | [E0067](./E0067.md) | Borrowed holder used by value |
 | [E0068](./E0068.md) | Storage holds a handle |
+| [E0069](./E0069.md) | Token hook attaches or detaches a token |

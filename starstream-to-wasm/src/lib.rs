@@ -27,7 +27,7 @@ use wasm_encoder::{
     ComponentExternName, ComponentType, ComponentTypeRef, ComponentTypeSection, ConstExpr,
     CustomSection, DataSection, EntityType, ExportKind, ExportSection, FuncType, Function,
     FunctionSection, GlobalSection, GlobalType, Ieee32, Ieee64, ImportSection, InstanceType,
-    InstructionSink, MemorySection, MemoryType, Module, TypeSection, ValType,
+    InstructionSink, MemArg, MemArgTarget, MemorySection, MemoryType, Module, TypeSection, ValType,
 };
 
 use crate::component_abi::{
@@ -1326,41 +1326,23 @@ impl Compiler {
         // Core Wasm requires that all imported functions must precede all
         // defined functions, so import everything first.
 
-        // First, import builtins.
-        self.import_builtin();
-
-        // Utxo context methods needed if the program contains any UTXOs.
-        if definitions
-            .iter()
-            .any(|(_, d)| matches!(d, TypedDefinition::Utxo(_)))
-        {
-            self.import_utxo_context();
-            self.yield_global = Some(self.add_globals([ValType::I32], "yield"));
-            self.context_global = Some(self.add_globals([ValType::I32], "context"));
-        }
-
-        // Import anything the source file explicitly imports.
-        let mut imported_interfaces: BTreeMap<String, TypeBuilder<InstanceType>> = BTreeMap::new();
-        for &(module, definition) in definitions {
-            self.module = module;
-            match definition {
-                TypedDefinition::Import(def) => self.visit_import(&mut imported_interfaces, def),
-                TypedDefinition::Abi(def) => self.visit_abi(&mut imported_interfaces, def),
-                // All others handled below.
-                _ => {}
-            }
-        }
-        for (interface_name, instance) in imported_interfaces {
-            self.world_type.import_interface(&interface_name, &instance);
-        }
-
-        // Find the types that are downcast to, which import the casts.
+        // Find the types that are downcast to, which import the casts, and
+        // whether a UTXO's token is detached, which imports `detach`.
+        let mut detach = false;
         for &(.., definition) in definitions {
-            let mut visit = |expr: &TypedExpr| {
-                if let TypedExprKind::Downcast { .. } = expr.kind {
+            let mut visit = |expr: &TypedExpr| match &expr.kind {
+                TypedExprKind::Downcast { .. } => {
                     self.downcasts
                         .insert(Self::downcast_target(&expr.ty).clone());
                 }
+                TypedExprKind::Call { callee, .. } => {
+                    if let Type::Function(function) = &callee.node.ty
+                        && function.callee == Some(StaticFunction::Named(NameId::UTXO_DETACH))
+                    {
+                        detach = true;
+                    }
+                }
+                _ => {}
             };
             match definition {
                 TypedDefinition::Function(function) => {
@@ -1403,6 +1385,34 @@ impl Compiler {
                 | TypedDefinition::Enum(..)
                 | TypedDefinition::Abi(..) => {}
             }
+        }
+
+        // Then, import builtins.
+        self.import_builtin(detach);
+
+        // Utxo context methods needed if the program contains any UTXOs.
+        if definitions
+            .iter()
+            .any(|(_, d)| matches!(d, TypedDefinition::Utxo(_)))
+        {
+            self.import_utxo_context();
+            self.yield_global = Some(self.add_globals([ValType::I32], "yield"));
+            self.context_global = Some(self.add_globals([ValType::I32], "context"));
+        }
+
+        // Import anything the source file explicitly imports.
+        let mut imported_interfaces: BTreeMap<String, TypeBuilder<InstanceType>> = BTreeMap::new();
+        for &(module, definition) in definitions {
+            self.module = module;
+            match definition {
+                TypedDefinition::Import(def) => self.visit_import(&mut imported_interfaces, def),
+                TypedDefinition::Abi(def) => self.visit_abi(&mut imported_interfaces, def),
+                // All others handled below.
+                _ => {}
+            }
+        }
+        for (interface_name, instance) in imported_interfaces {
+            self.world_type.import_interface(&interface_name, &instance);
         }
 
         // Visit imported versions of Utxo and Token resource definitions.
@@ -2105,15 +2115,11 @@ impl Compiler {
             .insert((this_ty.clone(), method_id), idx);
 
         // Component import.
-        let sig = if let NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH = method_id {
-            self.token_hook_signature(this_ty, function)
-        } else {
-            self.star_to_component_signature(
-                Some(this_ty),
-                &function.ty.params,
-                &function.ty.result,
-            )
-        };
+        let sig = self.star_to_component_signature(
+            Some(this_ty),
+            &function.ty.params,
+            &function.ty.result,
+        );
         iface.export_fn(&wit_name, &sig);
     }
 
@@ -2434,32 +2440,9 @@ impl Compiler {
                         iface.export_fn(&wit_name, &sig);
                     }
                 }
-                // Tokens never yield, so the built-in `Token` ABI's
-                // `attach`/`detach` are always callable on the token handle.
-                // TODO: other Token ABI impls
-                TypedTokenPart::AbiImpl {
-                    span: _,
-                    abi,
-                    parts,
-                } => {
-                    let callable = token.ty.abis.iter().any(|a| a == abi);
-                    for function in parts.iter().filter(|_| callable) {
-                        let method_id = abi
-                            .methods
-                            .iter()
-                            .find(|method| method.name == function.name)
-                            .unwrap()
-                            .id;
-                        self.import_resource_method(
-                            &mut iface,
-                            &import_interface_name,
-                            resource_name,
-                            &this_ty,
-                            function,
-                            method_id,
-                        );
-                    }
-                }
+                // The runtime calls the built-in `Token` ABI's `attach` and
+                // `detach` hooks; they cannot be called on a token handle.
+                TypedTokenPart::AbiImpl { .. } => {}
             }
         }
 
@@ -4130,7 +4113,45 @@ impl Compiler {
                 match &func_ty.callee {
                     Some(StaticFunction::Named(name)) => {
                         if let TypedExprKind::FieldAccess { target, .. } = &callee.node.kind {
-                            if let Some(&core_fn_idx) =
+                            if *name == NameId::UTXO_ATTACH {
+                                self.visit_receiver_stack(
+                                    func,
+                                    bb,
+                                    locals,
+                                    target.span,
+                                    &target.node,
+                                )?;
+                                let attach = self.builtins.utxo_attach.unwrap();
+                                self.visit_call(func, bb, locals, span, attach, args)
+                            } else if *name == NameId::UTXO_DETACH {
+                                self.visit_receiver_stack(
+                                    func,
+                                    bb,
+                                    locals,
+                                    target.span,
+                                    &target.node,
+                                )?;
+                                let slot = self.builtins.utxo_detach_slot.unwrap();
+                                let slot = i32::try_from(slot).unwrap();
+                                func.instructions(bb)
+                                    .i32_const(slot)
+                                    .call(self.builtins.utxo_detach.unwrap())
+                                    .i32_const(slot)
+                                    .i32_load8_u(MemArg {
+                                        offset: 0,
+                                        align: 0,
+                                        target: MemArgTarget::Memory(0),
+                                        ordering: None,
+                                    })
+                                    .i32_const(slot)
+                                    .i32_load(MemArg {
+                                        offset: 4,
+                                        align: 2,
+                                        target: MemArgTarget::Memory(0),
+                                        ordering: None,
+                                    });
+                                Ok(())
+                            } else if let Some(&core_fn_idx) =
                                 self.method_callables.get(&(target.node.ty.clone(), *name))
                             {
                                 if self.burn_fns.contains(name) {
@@ -4150,17 +4171,7 @@ impl Compiler {
                                         &target.node,
                                     )?;
                                 }
-                                if let NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH = *name {
-                                    for arg in args {
-                                        self.visit_receiver_stack(
-                                            func, bb, locals, arg.span, &arg.node,
-                                        )?;
-                                    }
-                                    func.instructions(bb).call(core_fn_idx);
-                                    Ok(())
-                                } else {
-                                    self.visit_call(func, bb, locals, span, core_fn_idx, args)
-                                }
+                                self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else if let Some(&core_fn_idx) = self.callables.get(name) {
                                 self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else {
@@ -4293,9 +4304,8 @@ impl Compiler {
         Ok(())
     }
 
-    /// Compile a borrowed operand, a method receiver or the holder of a
-    /// token's `attach` or `detach`: unlike other reads, a handle local stays
-    /// valid.
+    /// Compile a borrowed operand, such as a method receiver: unlike other
+    /// reads, a handle local stays valid.
     fn visit_receiver_stack(
         &mut self,
         func: &mut StFunction,

@@ -3662,7 +3662,7 @@ TypedProgram {
   (type (;9;) (func (param i32 i32 i32 i32) (result i32)))
   (import "starstream:std/builtin" "[resource-drop]utxo" (func (;0;) (type 0) (param i32)))
   (import "starstream:std/builtin" "[method]utxo.has-method" (func (;1;) (type 1) (param i32 i64 i64 i64 i64) (result i32)))
-  (import "starstream:std/builtin" "attach" (func (;2;) (type 2) (param i32 i32)))
+  (import "starstream:std/builtin" "[method]utxo.attach" (func (;2;) (type 2) (param i32 i32)))
   (import "starstream:std/builtin" "push-effect-handler-frame" (func (;3;) (type 0) (param i32)))
   (import "starstream:std/builtin" "add-effect-handler" (func (;4;) (type 3) (param i64 i64 i64 i64)))
   (import "starstream:std/builtin" "pop-effect-handler-frame" (func (;5;) (type 4)))
@@ -4082,8 +4082,8 @@ TypedProgram {
                   (export (;5;) "token" (type (sub resource)))
                   (type (;6;) (borrow 5))
                   (type (;7;) (own 5))
-                  (type (;8;) (func (param "t" 6) (param "u" 1)))
-                  (export (;1;) "attach" (func (type 8)))
+                  (type (;8;) (func (param "self" 1) (param "t" 7)))
+                  (export (;1;) "[method]utxo.attach" (func (type 8)))
                   (type (;9;) (func (param "frame-id" u32)))
                   (export (;2;) "push-effect-handler-frame" (func (type 9)))
                   (type (;10;) (func (param "hash" 3)))
@@ -4308,11 +4308,10 @@ package starstream:std {
   interface builtin {
     resource utxo {
       has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+      attach: func(t: token);
     }
 
     resource token;
-
-    attach: func(t: borrow<token>, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -4359,8 +4358,8 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x8f9 - <unknown>!<wasm function 26>
-    1:    0x906 - <unknown>!<wasm function 27>
+    0:    0x916 - <unknown>!<wasm function 26>
+    1:    0x923 - <unknown>!<wasm function 27>
     1: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Passing a UTXO to a function twice traps ====
@@ -4368,8 +4367,8 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x92a - <unknown>!<wasm function 29>
-    1:    0x935 - <unknown>!<wasm function 30>
+    0:    0x947 - <unknown>!<wasm function 29>
+    1:    0x952 - <unknown>!<wasm function 30>
     1: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Reading a handle field of a moved struct traps ====
@@ -4377,8 +4376,8 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0x95f - <unknown>!<wasm function 32>
-    1:    0x96a - <unknown>!<wasm function 33>
+    0:    0x97c - <unknown>!<wasm function 32>
+    1:    0x987 - <unknown>!<wasm function 33>
     1: wasm trap: wasm `unreachable` instruction executed
 
 ==== Test: Downcasting a UTXO to its type moves it into `Ok` ====

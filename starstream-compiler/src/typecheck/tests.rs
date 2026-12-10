@@ -2076,10 +2076,11 @@ fn token_attach_detach_call() {
         }
 
         script fn move_token(source: Utxo, dest: Utxo) {
-            let t = MyToken::mint();
-            t.attach(source);
-            t.detach(source);
-            t.attach(dest);
+            source.attach(MyToken::mint());
+            let Option::Some(t) = source.detach() else {
+                return;
+            };
+            dest.attach(t);
         }
         "#
     );
@@ -2097,7 +2098,7 @@ fn event_handle_param_error() {
 }
 
 #[test]
-fn token_attach_typed_holder_error() {
+fn token_attach_method_error() {
     assert_typecheck_snapshot!(
         r#"
         token MyToken {
@@ -2109,16 +2110,9 @@ fn token_attach_typed_holder_error() {
             }
         }
 
-        utxo Holder {
-            main fn new() {
-                yield();
-            }
-        }
-
-        script fn attach_typed() {
+        script fn attach_token(u: Utxo) {
             let t = MyToken::mint();
-            let h = Holder::new();
-            t.attach(h);
+            t.attach(u);
         }
         "#
     );
@@ -3072,7 +3066,7 @@ fn module_exports_all_local_definition_kinds() {
                     u.tick();
                     let t = Coin::create();
                     let holder: Utxo = u;
-                    t.attach(holder);
+                    holder.attach(t);
                     emit Ping(disclose(1));
                     let _ = defs::answer();
                     match c1 {

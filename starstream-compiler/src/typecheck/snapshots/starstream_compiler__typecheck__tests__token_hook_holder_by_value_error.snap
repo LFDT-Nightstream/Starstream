@@ -4,7 +4,7 @@ description: "Source:\n\nabi Wallet {\n    fn deposit();\n}\n\nfn keep(u: Utxo) 
 ---
 E0067 (https://starstream.nightstream.dev/errors/E0067)
 
-  x the holder `to` is borrowed and can only be a method receiver, an `is` operand or the holder of `attach` or `detach`
+  x the holder `to` is borrowed and can only be a method receiver or an `is` operand
     ,-[test.star:15:18]
  14 |             }
  15 |             keep(to);

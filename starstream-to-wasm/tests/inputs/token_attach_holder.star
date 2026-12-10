@@ -31,16 +31,16 @@ utxo Holder {
 }
 
 script fn attach_any(t: Token, to: Utxo) {
-    t.attach(to);
+    to.attach(t);
 }
 
 script fn move_token(holder: Utxo, dest: Utxo) -> Utxo {
-    let t = MyToken::my_mint();
-    t.attach(holder);
-    t.detach(holder);
-    t.attach(holder);
-    let other = MyToken::my_mint();
-    other.attach(holder);
+    holder.attach(MyToken::my_mint());
+    let Option::Some(t) = holder.detach() else {
+        return holder;
+    };
+    holder.attach(t);
+    holder.attach(MyToken::my_mint());
     attach_any(MyToken::my_mint(), dest);
     holder
 }
@@ -59,9 +59,65 @@ script fn downcast_token(holder: Utxo) {
             error
         },
     };
-    back.attach(holder);
+    holder.attach(back);
 }
 
 test "Downcasting a token to its type moves it into `Ok`" {
     downcast_token(Holder::new());
+}
+
+token Marker {
+    storage {
+        let mut marked: bool;
+    }
+
+    mint fn mark() {
+        marked = true;
+    }
+
+    impl Token {
+        fn attach(to: Utxo) { }
+        fn detach(source: Utxo) { }
+    }
+}
+
+script fn detach_last(holder: Utxo) {
+    holder.attach(MyToken::my_mint());
+    holder.attach(Marker::mark());
+    let Option::Some(last) = holder.detach() else {
+        return;
+    };
+    holder.attach(last);
+}
+
+test "Detach the most recently attached token" {
+    detach_last(Holder::new());
+}
+
+script fn detach_empty(holder: Utxo) {
+    let Option::None = holder.detach() else {
+        return;
+    };
+    holder.attach(MyToken::my_mint());
+    let Option::Some(t) = holder.detach() else {
+        return;
+    };
+    let Option::None = holder.detach() else {
+        return;
+    };
+    holder.attach(t);
+}
+
+test "Detaching from a UTXO without tokens gives `None`" {
+    detach_empty(Holder::new());
+}
+
+script fn attach_twice(holder: Utxo) {
+    let t = MyToken::my_mint();
+    holder.attach(t);
+    holder.attach(t);
+}
+
+test "Attaching a moved token traps" {
+    attach_twice(Holder::new());
 }

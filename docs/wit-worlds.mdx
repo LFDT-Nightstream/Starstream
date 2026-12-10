@@ -18,8 +18,8 @@ interface between the Starstream runtime (host) and Starstream contract (guest).
 
 There is at most one handle to each Utxo and token, so a function parameter
 holding a `utxo` or `token` handle is `own`: passing the handle moves it to the
-callee. Only the `self` receiver of a method, the `utxo` holder of a token's
-`attach` and `detach`, and both arguments of the builtin `attach` are `borrow`s.
+callee. Only the `self` receiver of a method and the `utxo` holder passed to a
+token's `attach` and `detach` hooks are `borrow`s.
 A call or effect traps if it passes a borrowed handle in any other parameter,
 also nested in another type. Owned handles may be nested in a parameter or
 result. The proof system does not model owned handles yet.
@@ -125,7 +125,8 @@ Token `burn fn`s have the signature `static func(this: token) -> ...`.
 
 Every token implements the built-in `Token` ABI, so the exported `resource token`
 always has `attach` and `detach` methods taking a borrowed builtin `utxo`
-and returning nothing.
+and returning nothing. The runtime calls them from the builtin `utxo`'s
+`attach` and `detach` methods, with the token and the UTXO borrowed.
 
 For example:
 
@@ -152,9 +153,10 @@ Token `mint fn`s work like UTXO `main fn`s and have the signature `static func(.
 
 Token `burn fn`s have the signature `static func(this: token) -> ...`.
 
-The import may also include the `attach` and `detach` methods of the built-in
-`Token` ABI, with the same signatures as the export. The runtime forwards each
-call to the token's own `attach` or `detach` export, lending it the same `utxo`.
+The import does not include the `attach` and `detach` methods of the built-in
+`Token` ABI: a contract attaches a token to a UTXO, or detaches the token most
+recently attached to it, with the builtin `utxo`'s `attach` and `detach`
+methods.
 
 If needed, the import may also include `is`, `downcast` and `upcast`
 functions, which the runtime will provide. `is` borrows a handle and
@@ -174,8 +176,6 @@ package starstream:self {
 
         resource token {
             my-mint-fn: static func() -> token;
-            attach: func(utxo: borrow<builtin-utxo>);
-            detach: func(utxo: borrow<builtin-utxo>);
         }
 
         is: func(self: borrow<builtin-token>) -> bool;

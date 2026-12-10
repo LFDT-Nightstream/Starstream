@@ -281,6 +281,10 @@ pub enum TypeErrorKind {
     StorageHoldsHandle {
         name: String,
     },
+    /// An `impl Token` hook attaches or detaches a token.
+    TokenHookAttachDetach {
+        method: String,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -357,6 +361,7 @@ impl TypeErrorKind {
             TypeErrorKind::MintTakesOwnToken { .. } => error_code!(E0066),
             TypeErrorKind::BorrowedHolderByValue { .. } => error_code!(E0067),
             TypeErrorKind::StorageHoldsHandle { .. } => error_code!(E0068),
+            TypeErrorKind::TokenHookAttachDetach { .. } => error_code!(E0069),
         }
     }
 }
@@ -793,11 +798,17 @@ impl fmt::Display for TypeErrorKind {
             TypeErrorKind::BorrowedHolderByValue { name } => {
                 write!(
                     f,
-                    "the holder `{name}` is borrowed and can only be a method receiver, an `is` operand or the holder of `attach` or `detach`"
+                    "the holder `{name}` is borrowed and can only be a method receiver or an `is` operand"
                 )
             }
             TypeErrorKind::StorageHoldsHandle { name } => {
                 write!(f, "storage field `{name}` cannot hold a handle")
+            }
+            TypeErrorKind::TokenHookAttachDetach { method } => {
+                write!(
+                    f,
+                    "a token's `attach` and `detach` hooks cannot call `{method}` on a UTXO"
+                )
             }
             TypeErrorKind::ImportWasm { path, .. } => {
                 write!(f, "error importing {path:?}")
