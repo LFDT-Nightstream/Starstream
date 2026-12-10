@@ -153,7 +153,7 @@ impl Compiler {
         );
         builtin.export_fn_2("assert-coordination-script-is-from-this-contract", [], None);
         self.callables.insert(
-            NameId::ASSERT_COORDNATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+            NameId::ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT,
             assert_this_contract,
         );
 
@@ -214,6 +214,11 @@ impl Compiler {
             "[method]utxo-context.implements-method",
             [("self", utxo_context_type), ("hash", tuple)],
             None,
+        );
+
+        self.callables.insert(
+            NameId::ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+            assert_this_contract,
         );
 
         self.world_type.import_interface(name, &utxo_context);

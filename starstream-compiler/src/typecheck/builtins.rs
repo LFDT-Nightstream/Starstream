@@ -189,7 +189,7 @@ fn register_prelude(
                 params: vec![],
                 result: Type::Unit,
                 callee: Some(StaticFunction::Named(
-                    NameId::ASSERT_COORDNATION_SCRIPT_IS_FROM_THIS_CONTRACT,
+                    NameId::ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT,
                 )),
             })),
             type_params: vec![],
