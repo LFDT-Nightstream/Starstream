@@ -87,4 +87,18 @@ theorem resumeReads {w m f} (sel : Selected .resumeEffect w) (sat : circuit.Sat 
   · exact (EffectPorts.noWrite replay CallStackMemory.savedPhase push off (by decide)).2 _ _
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedPhase [frame] savedPhase Opcode.resumeEffect.selector = true) on)
 
+/-- Receiving a call result reads the caller and the saved phase of the frame it pops. -/
+theorem receiveReads {w m f} (sel : Selected .receiveCallResult w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m CallStackMemory.caller [word w frame] = some (word w callTarget) ∧
+    m CallStackMemory.savedPhase [word w frame] = some (word w savedPhase) := by
+  have off := pushOff (by decide) sel sat
+  have on := EffectPorts.on sel
+  have popOn : EffectPorts.gate w pop := gateOf (stackGates sel sat).2.2
+  refine ⟨?_, ?_⟩
+  · exact (EffectPorts.noWrite replay CallStackMemory.caller push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.caller [frame] callTarget pop = true) popOn)
+  · exact (EffectPorts.noWrite replay CallStackMemory.savedPhase push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedPhase [frame] savedPhase Opcode.receiveCallResult.selector = true) on)
+
 end FrameMemory

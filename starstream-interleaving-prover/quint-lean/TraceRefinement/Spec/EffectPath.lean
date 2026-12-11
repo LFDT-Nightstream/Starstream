@@ -73,7 +73,7 @@ invariant of the abstract arena alone: memory cannot supply it, because a readab
 need not belong to an allocated scope.
 
 TODO: this says nothing about the circuit, so it does not belong in `Represents`. Prove it
-(with `LocalScopes`, `RaisedFrames` and `TokenIdle`) as an invariant of the Quint transitions from
+(with `LocalScopes`, `SavedFrames` and `TokenIdle`) as an invariant of the Quint transitions from
 `new_transaction`, and take that proof instead of a caller-supplied hypothesis. -/
 structure ArenaLinks (arena : List EffectScope) (head : Option Int) : Prop where
   visible : ∀ i, head = some i → 0 ≤ i ∧ i < (arena.length : Int)
@@ -128,42 +128,49 @@ theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : String)
         simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup
       exact links.stored node (List.mem_of_getElem? unchanged) j parent
 
-/-- What an effect frame saved when it was raised: a phase to resume in that is neither a pending
-handler search nor a pending resume, a caller that is not a token, and an effect context that is still valid in the arena. -/
+/-- A phase a frame may have saved: its caller was not itself waiting for a handler search, a
+resume or a call result. -/
+def Resting (phase : CurrPhase) : Prop :=
+  phase ≠ .EffectHandlerPending ∧ phase ≠ .EffectResumePending ∧ phase ≠ .CallResultPending
+
+/-- What an effect frame saved when it was raised: a caller that is not a token, and an effect
+context that is still valid in the arena. -/
 structure SavedContext (arena : List EffectScope) (frame : CallFrame) : Prop where
-  phase : frame.saved_phase ≠ .EffectHandlerPending ∧ frame.saved_phase ≠ .EffectResumePending
   caller : ∀ i, frame.caller ≠ .Token i
   head : ∀ i, frame.saved_effect_head = some i → 0 ≤ i ∧ i < (arena.length : Int)
   scopes : LocalScopes arena frame.saved_effect_head frame.saved_effect_depth
 
-/-- Every effect frame on the call stack holds a valid saved context. Like `ArenaLinks`, this
-is an invariant of the abstract state alone and belongs with it (see the TODO there). -/
-def RaisedFrames (arena : List EffectScope) (stack : List CallFrame) : Prop :=
-  ∀ frame ∈ stack, frame.kind = .EffectCall → SavedContext arena frame
+/-- Every frame on the call stack saved a resting phase, and every effect frame holds a valid
+saved context. Like `ArenaLinks`, this is an invariant of the abstract state alone and belongs
+with it (see the TODO there). -/
+def SavedFrames (arena : List EffectScope) (stack : List CallFrame) : Prop :=
+  ∀ frame ∈ stack, Resting frame.saved_phase ∧ (frame.kind = .EffectCall → SavedContext arena frame)
 
-theorem RaisedFrames.transport {a b : List EffectScope} {stack} (raised : RaisedFrames a stack)
+theorem SavedFrames.transport {a b : List EffectScope} {stack} (saved : SavedFrames a stack)
     (grows : a.length ≤ b.length)
     (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
-    RaisedFrames b stack := by
-  intro frame member effect
-  obtain ⟨phase, caller, head, scopes⟩ := raised frame member effect
-  exact ⟨phase, caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
+    SavedFrames b stack := by
+  intro frame member
+  refine ⟨(saved frame member).1, fun effect => ?_⟩
+  obtain ⟨caller, head, scopes⟩ := (saved frame member).2 effect
+  exact ⟨caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
 
-theorem RaisedFrames.allocate {s : SpecState} (id : Int)
-    (raised : RaisedFrames s.state.effect_arena s.state.call_stack) :
-    RaisedFrames (afterPush s id).state.effect_arena s.state.call_stack :=
-  raised.transport (by simp [afterPush]) (pushKeeps s id)
+theorem SavedFrames.allocate {s : SpecState} (id : Int)
+    (saved : SavedFrames s.state.effect_arena s.state.call_stack) :
+    SavedFrames (afterPush s id).state.effect_arena s.state.call_stack :=
+  saved.transport (by simp [afterPush]) (pushKeeps s id)
 
-theorem RaisedFrames.register {s : SpecState} (i : Nat) (effect : String)
-    (raised : RaisedFrames s.state.effect_arena s.state.call_stack) :
-    RaisedFrames (afterAdd s i effect).state.effect_arena s.state.call_stack :=
-  raised.transport (by simp [afterAdd, Quint.List.replaceAt]) (addKeeps s i effect)
+theorem SavedFrames.register {s : SpecState} (i : Nat) (effect : String)
+    (saved : SavedFrames s.state.effect_arena s.state.call_stack) :
+    SavedFrames (afterAdd s i effect).state.effect_arena s.state.call_stack :=
+  saved.transport (by simp [afterAdd, Quint.List.replaceAt]) (addKeeps s i effect)
 
-theorem RaisedFrames.raise {arena stack} (raised : RaisedFrames arena stack) (frame : CallFrame)
-    (saved : SavedContext arena frame) : RaisedFrames arena (stack ++ [frame]) := by
-  intro f member effect
+theorem SavedFrames.raise {arena stack} (saved : SavedFrames arena stack) (frame : CallFrame)
+    (resting : Resting frame.saved_phase) (context : SavedContext arena frame) :
+    SavedFrames arena (stack ++ [frame]) := by
+  intro f member
   rcases List.mem_append.mp member with old | new
-  · exact raised f old effect
-  · rw [List.mem_singleton.mp new]; exact saved
+  · exact saved f old
+  · rw [List.mem_singleton.mp new]; exact ⟨resting, fun _ => context⟩
 
 end TraceRefinement

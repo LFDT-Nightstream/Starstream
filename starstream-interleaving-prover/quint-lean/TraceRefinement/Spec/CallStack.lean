@@ -1,7 +1,7 @@
 import TraceRefinement.Spec.EffectPath
 
 /-! The call stack as a Lean list: the top frame, the frame update of a handler exit and the pop
-of a resume, and how `RaisedFrames` follows them. -/
+of a resume, and how `SavedFrames` follows them. -/
 
 open lean_bridge
 
@@ -45,24 +45,35 @@ theorem stackAfterResume (s : SpecState) (result : List Int) :
   have idx : ((s.state.call_stack.length : Int) - 1).toNat = s.state.call_stack.length - 1 := by omega
   simp [afterResume, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
-theorem RaisedFrames.top {arena stack} (raised : RaisedFrames arena stack) (nonempty : 0 < stack.length)
-    (effect : («utils::last» stack).kind = .EffectCall) : SavedContext arena («utils::last» stack) :=
-  raised _ (lastFrame_mem nonempty) effect
+/-- A call result is received by dropping the top frame, like a resume. -/
+theorem stackAfterReceive (s : SpecState) (result : List Int) :
+    (afterReceive s result).state.call_stack = s.state.call_stack.take (s.state.call_stack.length - 1) := by
+  have idx : ((s.state.call_stack.length : Int) - 1).toNat = s.state.call_stack.length - 1 := by omega
+  simp [afterReceive, «utils::pop_last», Quint.List.slice, Quint.List.length, idx]
 
-theorem RaisedFrames.result {arena stack} (raised : RaisedFrames arena stack) (result : List Int) :
-    RaisedFrames arena (stack.set (stack.length - 1) { «utils::last» stack with expected_result := result }) := by
-  intro frame member effect
+theorem SavedFrames.resting {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length) :
+    Resting («utils::last» stack).saved_phase :=
+  (saved _ (lastFrame_mem nonempty)).1
+
+theorem SavedFrames.top {arena stack} (saved : SavedFrames arena stack) (nonempty : 0 < stack.length)
+    (effect : («utils::last» stack).kind = .EffectCall) : SavedContext arena («utils::last» stack) :=
+  (saved _ (lastFrame_mem nonempty)).2 effect
+
+theorem SavedFrames.result {arena stack} (saved : SavedFrames arena stack) (result : List Int) :
+    SavedFrames arena (stack.set (stack.length - 1) { «utils::last» stack with expected_result := result }) := by
+  intro frame member
   rcases List.mem_or_eq_of_mem_set member with old | rfl
-  · exact raised frame old effect
+  · exact saved frame old
   · have nonempty : 0 < stack.length := by
       cases stack with
       | nil => simp at member
       | cons => simp
-    obtain ⟨phase, caller, head, scopes⟩ := raised.top nonempty effect
-    exact ⟨phase, caller, head, scopes⟩
+    refine ⟨saved.resting nonempty, fun effect => ?_⟩
+    obtain ⟨caller, head, scopes⟩ := saved.top nonempty effect
+    exact ⟨caller, head, scopes⟩
 
-theorem RaisedFrames.pop {arena stack} (raised : RaisedFrames arena stack) (n : Nat) :
-    RaisedFrames arena (stack.take n) :=
-  fun frame member effect => raised frame (List.mem_of_mem_take member) effect
+theorem SavedFrames.pop {arena stack} (saved : SavedFrames arena stack) (n : Nat) :
+    SavedFrames arena (stack.take n) :=
+  fun frame member => saved frame (List.mem_of_mem_take member)
 
 end TraceRefinement

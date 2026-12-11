@@ -84,9 +84,9 @@ theorem representsZeroInitialized : Represents (registers witnessCarried) witnes
   frames := fun i frame lookup => by
     rw [show witnessState.state.call_stack = [] from rfl] at lookup
     cases lookup
-  raised := fun frame member => by
+  saved := fun frame member => by
     rw [show witnessState.state.call_stack = [] from rfl] at member
     cases member
-  resume := fun resuming => absurd resuming (by decide)
+  result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
 
 end TraceRefinement.Proof

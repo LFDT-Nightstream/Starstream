@@ -118,11 +118,11 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
   have methods := EffectDictionary.lengthPreserved satisfied
   have running := ExecutionRows.running sel satisfied
   have ht := running.2.trans (running.1.symm.trans tx)
-  have live : s.state.curr_cid_phase ≠ .EffectHandlerPending ∧ s.state.curr_cid_phase ≠ .EffectResumePending := by
+  have live : Resting s.state.curr_cid_phase := by
     have bound := ExecutionRows.guestPhase sel satisfied
     change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
     rw [phase] at bound
-    constructor <;> intro pending <;> rw [pending] at bound <;> contradiction
+    refine ⟨?_, ?_, ?_⟩ <;> intro pending <;> rw [pending] at bound <;> contradiction
   have guest := live.1
   have hc : (rowRegisters w "_AFTER").curr = coroutineCode s.state.curr :=
     (ExecutionRows.currPreserved sel satisfied).trans curr
@@ -131,7 +131,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
   have framesOut (other : op.rowOpcode ≠ .raiseEffect) : CallFrames f s.state.call_stack :=
     frames.keep (FrameMemory.stable other sel satisfied replay)
   have idle {t : SpecState} (same : t.state.curr_cid_phase = s.state.curr_cid_phase)
-      (resuming : t.state.curr_cid_phase = .EffectResumePending) : False := live.2 (same ▸ resuming)
+      (waiting : t.state.curr_cid_phase = .EffectResumePending ∨ t.state.curr_cid_phase = .CallResultPending) : False :=
+    waiting.elim (fun h => live.2.1 (same ▸ h)) (fun h => live.2.2 (same ▸ h))
   have path := localScopes guest
   cases op with
   | assertSignedBy =>

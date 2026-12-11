@@ -146,4 +146,23 @@ theorem resumeStep {events : EventSet} (s : SpecState) (result : List Int) (allo
   refine ⟨.ResumeEffectEvent result, available, rfl, ?_⟩
   exact ⟨allowed, valid, kind, expected, rfl⟩
 
+def afterReceive (s : SpecState) (result : List Int) : SpecState :=
+  let frame := «utils::last» s.state.call_stack
+  { last_event := .ReceiveCallResultEvent result, state := { s.state with
+      instance_stack := «utils::pop_last» s.state.instance_stack
+      call_stack := «utils::pop_last» s.state.call_stack
+      curr := frame.caller
+      curr_cid_phase := frame.saved_phase } }
+
+theorem receiveStep {events : EventSet} (s : SpecState) (result : List Int) (allowed : Allowed s .ReceiveCallResult)
+    (valid : «starstream::valid_value» result = true)
+    (caller : («utils::last» s.state.call_stack).caller = s.state.curr)
+    (expected : («utils::last» s.state.call_stack).expected_result = result)
+    (available : (.ReceiveCallResultEvent result : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_receive_call_result (afterReceive s result) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_receive_call_result.ext.derived_eq, take_receive_call_result.ext.tr]
+  refine ⟨.ReceiveCallResultEvent result, available, rfl, ?_⟩
+  exact ⟨allowed, valid, caller, expected, rfl⟩
+
 end TraceRefinement

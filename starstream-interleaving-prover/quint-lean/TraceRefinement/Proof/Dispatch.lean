@@ -40,8 +40,8 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     simp only [phase] at vals
     revert vals
     cases s.state.curr_cid_phase <;> decide
-  have resting : s.state.curr_cid_phase ≠ .EffectHandlerPending ∧ s.state.curr_cid_phase ≠ .EffectResumePending := by
-    rcases live with h | h | h <;> rw [h] <;> decide
+  have resting : Resting s.state.curr_cid_phase := by
+    rcases live with h | h | h <;> rw [h] <;> exact ⟨by decide, by decide, by decide⟩
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inl rfl)) sel satisfied i curr
@@ -76,8 +76,8 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     have flag : word w FrameMemory.isEffect = 1 :=
       congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inl rfl) sel satisfied)
     exact ⟨fun _ => rfl, fun _ => flag⟩
-  · exact raised.raise _ ⟨resting, fun i hi => nonToken i hi, links.visible, path resting.1⟩
-  · exact fun h => by cases h
+  · exact raised.raise _ resting ⟨fun i hi => nonToken i hi, links.visible, path resting.1⟩
+  · exact fun h => by rcases h with h | h <;> cases h
 
 theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
@@ -178,7 +178,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact tokenDepth
       · exact framesOut
       · exact raised
-      · exact fun h => absurd (pending.symm.trans h) (by decide)
+      · exact fun h => by rcases h with h | h <;> exact absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
       have present : EffectOperands.effect w ∈ node.effects := member.mp (by decide)
@@ -220,6 +220,6 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact fun _ _ => ⟨rfl, fun h => by cases h⟩
       · exact framesOut
       · exact raised
-      · exact fun h => by cases h
+      · exact fun h => by rcases h with h | h <;> cases h
 
 end TraceRefinement.Proof

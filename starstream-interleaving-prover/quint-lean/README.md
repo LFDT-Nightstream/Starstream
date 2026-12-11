@@ -48,7 +48,7 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
 `Represents` in turn refers to `DispatchContext`, `CallFrames`, `ArenaLinks`,
-`LocalScopes`, `RaisedFrames`, `TokenIdle` and `Preloaded`, which are defined next to their
+`LocalScopes`, `SavedFrames`, `TokenIdle` and `Preloaded`, which are defined next to their
 lemmas in `Bridge/` and `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
@@ -62,7 +62,7 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the nine supported
+  predicate on that memory. If every row selects one of the ten supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -78,7 +78,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all nine opcode proofs and
+  The axiom check on `segmentRefinement` covers all ten opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -126,16 +126,18 @@ writes.
 The frame memories describe every frame of the call stack: its caller, whether
 it is an effect frame, and the phase, head and local depth it saved. Raise
 writes them, and exit and resume read them back from the top frame.
-`RaisedFrames` adds what memory cannot show about an effect frame: the phase
-it saved is neither a pending handler search nor a pending resume, its caller
-is not a token, and its saved head and depth are still valid in the arena. Like `ArenaLinks`, this is an
-invariant of the Quint state that the caller supplies at entry.
+`SavedFrames` adds what memory cannot show. Every frame saved a phase that is
+not itself waiting for a handler search, a resume or a call result. An effect
+frame's caller is not a token, and its saved head and depth are still valid in
+the arena. Like `ArenaLinks`, this is an invariant of the Quint state that the
+caller supplies at entry.
 
-Between a handler's exit and the raiser's resume, the handler keeps the turn on
-both sides, as the raiser does during the search. In that phase the relation
-also requires that the top frame's expected result is the value in the
-pending-value registers. Resume then reads the caller from the frame and hands
-the turn back.
+A result on its way to its receiver waits in the pending-value registers. While
+a resume or a call result is pending, the relation requires that the top
+frame's expected result is that value. Between a handler's exit and the
+raiser's resume, the handler keeps the turn on both sides, as the raiser does
+during the search; resume then reads the caller from the frame and hands the
+turn back.
 
 `representsZeroInitialized` proves the relation for a concrete boundary with
 one allocated scope, all-zero RAM and a zero-padded two-entry method ROM, so
@@ -155,6 +157,7 @@ remains separate work.
 | `SkipEffectHandler` | The top frame identifies the pending effect. The head-inverse row gives a candidate, and a zero registration bit establishes absence there. Search advances to its parent. |
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
 | `ExitEffectHandler` | The handler body is balanced: local depth is zero. The top frame is an effect frame, and its saved head and depth become the current ones. The result goes to the pending-value registers and into the Quint frame. |
+| `ReceiveCallResult` | The caller has the turn: the frame's caller cell equals the current coroutine. The reported result equals the pending value, which is the frame's expected result. The frame is popped and its saved phase becomes current. |
 | `ResumeEffect` | The reported result equals the pending value, which is the frame's expected result. The frame is popped, and its caller and saved phase, read from frame RAM, become current. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and

@@ -30,6 +30,12 @@ def coroutineCode : CoroutineId → Int
   | .Utxo i => Encoding.packCoroutine i Encoding.CoroutineKind.Utxo
   | .Token i => Encoding.packCoroutine i Encoding.CoroutineKind.Token
 
+/-- Distinct coroutines have distinct packed identifiers. -/
+theorem coroutineCode_injective {a b : CoroutineId} (same : coroutineCode a = coroutineCode b) : a = b := by
+  cases a <;> cases b <;>
+    simp only [coroutineCode, Encoding.packCoroutine, Encoding.CoroutineKind.Coord, Encoding.CoroutineKind.Utxo,
+      Encoding.CoroutineKind.Token] at same <;> first | (congr 1; omega) | omega
+
 /-- Zero is the null head; arena index `i` is stored as `i+1`. -/
 def headCode : Option Int → Int
   | none => 0
