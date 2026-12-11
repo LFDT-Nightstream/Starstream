@@ -7,7 +7,13 @@ rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
 
+[features]
+pgl = ["dep:anyhow", "dep:minicbor", "dep:pgl-runs"]
+
 [dependencies]
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec" }
 thiserror = { workspace = true }
 pgl-application = { workspace = true }
+anyhow = { workspace = true, optional = true }
+minicbor = { workspace = true, features = ["derive", "std"], optional = true }
+pgl-runs = { workspace = true, optional = true }

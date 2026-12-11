@@ -1,18 +1,19 @@
+use starstream_interleaving_prover::proving::encoded_run::EncodedRun;
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use minicbor::{Decode, Encode};
 use pgl_application::FieldOps;
-use pgl_application::application::Affine;
 use pgl_application::nebula::live as capture;
 use pgl_runs::live::{
-    CreateContext, CreateVerifier, LiveProof, PiecewiseProof, ProveTimings, RunClaim, RunStart,
-    SetupTimings, VerifyTimings, WasmPackage,
+    CreateContext, CreateVerifier, LiveProof, PiecewiseProof, ProveTimings, RunClaim, SetupTimings,
+    VerifyTimings, WasmPackage,
 };
-use pgl_runs::{
-    Form, Fq, MemoryGeometry, MemoryPlan, OpSlot, R1csRow, ScanSlot, Segment, Statement, StepTrace,
-};
+use pgl_runs::{Fq, MemoryGeometry, Segment};
 use starstream_interleaving_prover::proving::LiveInterleaving;
+use starstream_interleaving_prover::proving::capture_inputs::{
+    geometry, run_start, segments, template,
+};
 
 use super::*;
 mod automatic;
@@ -229,22 +230,6 @@ pub struct EncodedPglProof {
     automatic: Option<Shape>,
 }
 
-#[derive(Encode, Decode)]
-struct EncodedRun {
-    #[n(0)]
-    steps: u32,
-    #[n(1)]
-    segments: u64,
-    #[n(2)]
-    z0: [u64; 4],
-    #[n(3)]
-    zn: [u64; 4],
-    #[n(4)]
-    final_state: Vec<u64>,
-    #[n(5)]
-    final_words: Vec<u64>,
-}
-
 impl PglProof {
     /// Trace-selected memory dimensions, when the automatic circuit was used.
     pub fn automatic_geometry(&self) -> Option<MemoryGeometry> {
@@ -302,19 +287,6 @@ impl PglProof {
     }
 }
 
-impl From<&RunClaim> for EncodedRun {
-    fn from(run: &RunClaim) -> Self {
-        Self {
-            steps: run.steps,
-            segments: run.segments,
-            z0: run.z0.map(Fq::get),
-            zn: run.zn.map(Fq::get),
-            final_state: run.final_state.iter().copied().map(Fq::get).collect(),
-            final_words: run.final_words.iter().copied().map(Fq::get).collect(),
-        }
-    }
-}
-
 impl EncodedPglProof {
     pub fn circuit_sizes(&self) -> wasmtime::Result<Vec<WasmSize>> {
         if let Some(shape) = self.automatic {
@@ -336,28 +308,12 @@ impl EncodedPglProof {
     }
 
     pub fn decode_proof(self) -> wasmtime::Result<PglProof> {
-        let words = |words: Vec<u64>| {
-            words
-                .into_iter()
-                .map(|word| Fq::from_canonical(word).context("noncanonical PGL field word"))
-                .collect::<wasmtime::Result<Vec<_>>>()
-        };
         let runs = self
             .runs
             .into_iter()
-            .map(|run| {
-                Ok(RunClaim {
-                    steps: run.steps,
-                    segments: run.segments,
-                    z0: words(run.z0.to_vec())?.try_into().unwrap(),
-                    zn: words(run.zn.to_vec())?.try_into().unwrap(),
-                    final_state: words(run.final_state)?,
-                    final_words: words(run.final_words)?
-                        .try_into()
-                        .map_err(|_| wasmtime::format_err!("wrong PGL carry width"))?,
-                })
-            })
-            .collect::<wasmtime::Result<_>>()?;
+            .map(EncodedRun::decode)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(pgl_error)?;
         Ok(PglProof {
             headers: self.headers,
             automatic: self.automatic,
@@ -766,7 +722,8 @@ impl PglTransactionProver {
                         program,
                         steps,
                         run.statement(),
-                    )?,
+                    )
+                    .map_err(pgl_error)?,
                 ),
             ))
         };
@@ -784,6 +741,7 @@ impl PglTransactionProver {
                 steps,
                 statement,
             )
+            .map_err(pgl_error)
         };
         let (wasm, interleaving) =
             if inputs.len() == 2 && std::env::var_os("PGL_PARALLEL_SEGMENTS").is_some() {
@@ -987,7 +945,8 @@ impl PglTransactionProver {
                         profile.geometry()?,
                         program.as_ref().unwrap_or(&source.program),
                         pgl_wasm::nebula::state_words(*initial),
-                    )?,
+                    )
+                    .map_err(pgl_error)?,
                 ))
             })
             .collect::<wasmtime::Result<Vec<_>>>()?;
@@ -996,7 +955,8 @@ impl PglTransactionProver {
             self.interleaving.geometry(),
             &program,
             self.interleaving.initial_words(&proof.methods),
-        )?;
+        )
+        .map_err(pgl_error)?;
         if proof.automatic.is_some() {
             self.prepare_package(false)?;
         } else {
@@ -1077,12 +1037,13 @@ impl PglTransactionProver {
                 let geometry = size.geometry()?;
                 let circuit =
                     capture::circuit(&geometry, application, application.r1cs(), &columns)?;
-                Ok((size, template(&geometry, circuit)?))
+                Ok((size, template(&geometry, circuit).map_err(pgl_error)?))
             })
             .collect::<wasmtime::Result<_>>()?;
         Ok((
             wasm,
-            template(&self.interleaving.geometry(), self.interleaving.circuit()?)?,
+            template(&self.interleaving.geometry(), self.interleaving.circuit()?)
+                .map_err(pgl_error)?,
         ))
     }
 
@@ -1150,179 +1111,6 @@ fn profile_tag(size: WasmSize) -> u8 {
 
 fn pgl_error(error: impl std::fmt::Display) -> wasmtime::Error {
     wasmtime::format_err!("{error}")
-}
-
-fn fq(word: u64) -> Fq {
-    Fq::from_canonical(word).expect("state words are canonical")
-}
-
-fn geometry(g: &nebula::Geometry) -> MemoryGeometry {
-    MemoryGeometry {
-        r: g.r,
-        mu: g.mu,
-        w_ts: g.w_ts,
-        b_ops: g.b_ops,
-        b_scan: g.b_scan,
-        n: g.n,
-        s_max: g.s_max,
-    }
-}
-
-fn run_start(
-    g: nebula::Geometry,
-    program: &nebula::Program,
-    words: Vec<u64>,
-) -> wasmtime::Result<RunStart> {
-    let (rom, ram) = capture::program_images(program);
-    Ok(RunStart {
-        plan: MemoryPlan::new(geometry(&g), rom.to_vec(), ram.to_vec())
-            .map_err(|error| wasmtime::format_err!("invalid PGL memory plan: {error:?}"))?,
-        initial: words.into_iter().map(fq).collect(),
-    })
-}
-
-fn template(g: &nebula::Geometry, circuit: capture::Circuit) -> wasmtime::Result<Segment> {
-    let width = |range: std::ops::Range<usize>| -> wasmtime::Result<std::ops::Range<u32>> {
-        Ok(u32::try_from(range.start)?..u32::try_from(range.end)?)
-    };
-    let form = |affine: Affine| -> wasmtime::Result<Form> {
-        let terms = affine
-            .terms()
-            .iter()
-            .map(|(variable, coefficient)| Ok((u32::try_from(variable.index())?, *coefficient)))
-            .collect::<wasmtime::Result<Vec<_>>>()?;
-        Ok(Form::new(terms, affine.constant_term()))
-    };
-    let rows = circuit
-        .rows
-        .into_iter()
-        .map(|[a, b, c]| {
-            Ok(R1csRow {
-                a: form(a)?,
-                b: form(b)?,
-                c: form(c)?,
-            })
-        })
-        .collect::<wasmtime::Result<Vec<_>>>()?;
-    Ok(Segment {
-        name: String::new(),
-        index: 0,
-        segments: 0,
-        carry_in: vec![],
-        carry_out: vec![],
-        state_in: [Fq::ZERO; 4],
-        state_out: [Fq::ZERO; 4],
-        circuit_rows: rows.len(),
-        variables: circuit.variables,
-        rows,
-        app_in: width(circuit.app_in)?,
-        app_out: width(circuit.app_out)?,
-        app_aux: width(circuit.app_aux)?,
-        op_slots: width(circuit.op_slots)?,
-        state: circuit.state,
-        declared_boolean: circuit.declared_boolean,
-        steps: vec![],
-        geometry: geometry(g),
-        op_words: circuit.op_words,
-        op_fields: circuit.op_fields,
-        trace: vec![],
-        rom: vec![],
-        ram: vec![],
-        statement: Statement {
-            steps: 0,
-            segments: 0,
-            final_ts: 0,
-            final_root: [Fq::ZERO; 4],
-        },
-    })
-}
-
-fn segments(
-    template: &Segment,
-    g: &nebula::Geometry,
-    program: &nebula::Program,
-    source: Vec<Vec<capture::Step>>,
-    statement: capture::Statement,
-) -> wasmtime::Result<Vec<Segment>> {
-    let (rom, ram) = capture::program_images(program);
-    let statement = Statement {
-        steps: statement.steps,
-        segments: statement.segments,
-        final_ts: statement.final_ts,
-        final_root: statement.final_root,
-    };
-    let segments = source.len();
-    source
-        .into_iter()
-        .enumerate()
-        .map(|(index, steps)| {
-            let first = steps.first().context("empty captured segment")?;
-            let last = steps.last().expect("first present");
-            let carry_in = first.carry_in.clone();
-            let carry_out = last.carry_out.clone();
-            let state_in = first.state_in;
-            let state_out = last.state_out;
-            let (steps, trace) = steps
-                .into_iter()
-                .map(|step| {
-                    (
-                        step.values,
-                        StepTrace {
-                            ops: step
-                                .ops
-                                .into_iter()
-                                .map(|[pad, write, ram, addr, vr, vw, rt, _]| OpSlot {
-                                    pad: pad == 1,
-                                    is_write: write == 1,
-                                    is_ram: ram == 1,
-                                    addr,
-                                    vr,
-                                    vw,
-                                    rt,
-                                })
-                                .collect(),
-                            initial: step
-                                .initial
-                                .into_iter()
-                                .map(|[value, stamp]| ScanSlot { value, stamp })
-                                .collect(),
-                            final_: step
-                                .final_
-                                .into_iter()
-                                .map(|[value, stamp]| ScanSlot { value, stamp })
-                                .collect(),
-                        },
-                    )
-                })
-                .unzip();
-            Ok(Segment {
-                name: String::new(),
-                index,
-                segments,
-                carry_in,
-                carry_out,
-                state_in,
-                state_out,
-                circuit_rows: template.circuit_rows,
-                variables: template.variables,
-                rows: vec![],
-                app_in: template.app_in.clone(),
-                app_out: template.app_out.clone(),
-                app_aux: template.app_aux.clone(),
-                op_slots: template.op_slots.clone(),
-                state: template.state.clone(),
-                declared_boolean: vec![],
-                steps,
-                geometry: geometry(g),
-                op_words: template.op_words,
-                op_fields: template.op_fields,
-                trace,
-                rom: rom.to_vec(),
-                ram: ram.to_vec(),
-                statement: statement.clone(),
-            })
-        })
-        .collect()
 }
 
 fn wasm_roots(headers: &[WasmHeader], runs: &[RunClaim]) -> wasmtime::Result<TraceCommitments> {

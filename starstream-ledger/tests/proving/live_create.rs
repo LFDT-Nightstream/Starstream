@@ -100,7 +100,8 @@ fn identity(
     roots: BTreeMap<u32, [u64; 4]>,
     commitment: [u64; 4],
 ) -> anyhow::Result<Identity> {
-    let mut expected_roots = [CoroutineId::Coord(1), CoroutineId::Utxo(0)].map(CoroutineId::encoded);
+    let mut expected_roots =
+        [CoroutineId::Coord(1), CoroutineId::Utxo(0)].map(CoroutineId::encoded);
     expected_roots.sort_unstable();
     ensure!(
         roots.keys().copied().eq(expected_roots),
@@ -316,6 +317,86 @@ fn package(name: &str) -> anyhow::Result<PathBuf> {
     std::env::var_os(name)
         .map(PathBuf::from)
         .with_context(|| format!("{name} must name a fixed circuit package directory"))
+}
+
+#[tokio::test]
+#[ignore = "requires the trusted F′ and interleaving packages; run in release"]
+async fn standalone_interleaving_round_trip() -> anyhow::Result<()> {
+    use starstream_interleaving_prover::proving::{
+        Limits, ProofConfig, method_dictionary,
+        standalone::{InterleavingProof, InterleavingProver, InterleavingVerifier},
+    };
+
+    let fixture = CreateFixture::new().await?;
+    let (_, call, _) = fixture.capture().await?;
+    let tx = call.execution.transaction;
+    let fprime = PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
+    let memory = PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
+    let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 16)?;
+    let prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+    let (proof, roots) = prover.prove_with_finalized_roots(&tx.trace, &tx.statement)?;
+    let wire = proof.to_bytes()?;
+    let expected = BTreeMap::from([
+        (
+            CoroutineId::Coord(1).encoded(),
+            [
+                5246142605331533478,
+                2886159235687695829,
+                17950409343571946707,
+                17118929595292300589,
+            ],
+        ),
+        (
+            CoroutineId::Utxo(0).encoded(),
+            [
+                2012363099220274660,
+                16851498721103685551,
+                5016930264245031318,
+                14316533454740559086,
+            ],
+        ),
+    ]);
+    assert_eq!(roots, expected);
+    let supplied = prover.prove(&tx.trace, &tx.statement, &expected)?;
+    drop(prover);
+
+    let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
+    let methods = method_dictionary(&tx.trace);
+    let proof = InterleavingProof::from_bytes(&wire)?;
+    verifier.verify(&methods, &proof, &tx.statement, &expected)?;
+    verifier.verify(&methods, &supplied, &tx.statement, &expected)?;
+    let mut changed = tx.statement.clone();
+    changed.signers.insert(23);
+    assert!(
+        verifier
+            .verify(&methods, &proof, &changed, &expected)
+            .is_err()
+    );
+    let mut changed_roots = expected.clone();
+    changed_roots.values_mut().next().unwrap()[0] ^= 1;
+    assert!(
+        verifier
+            .verify(&methods, &proof, &tx.statement, &changed_roots)
+            .is_err()
+    );
+    let mut changed_methods = methods.clone();
+    let last = changed_methods.last_mut().expect("the fixture has methods");
+    assert_ne!(last.0, [u32::MAX; 8]);
+    last.0 = [u32::MAX; 8];
+    assert!(
+        verifier
+            .verify(&changed_methods, &proof, &tx.statement, &expected)
+            .is_err()
+    );
+    let mut damaged = wire;
+    *damaged.last_mut().unwrap() ^= 1;
+    let damaged = InterleavingProof::from_bytes(&damaged)?;
+    assert!(
+        verifier
+            .verify(&methods, &damaged, &tx.statement, &expected)
+            .is_err()
+    );
+    Ok(())
 }
 
 #[tokio::test]

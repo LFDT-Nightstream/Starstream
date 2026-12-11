@@ -324,7 +324,7 @@ fn prepare_transaction(
     geometry: &nebula::Geometry,
     trace: &Trace,
     statement: &TransactionStatement,
-    roots: &crate::TraceCommitments,
+    roots: super::Roots<'_>,
 ) -> Result<(nebula::Program, PackedWitness), ProvingError> {
     let normalized =
         crate::step::normalize_with_inputs(trace, &statement.signers, &statement.output_tokens);
@@ -337,13 +337,19 @@ fn prepare_transaction(
     let mut packed = super::check_normalized(
         batch,
         normalized,
-        Some(roots),
+        roots,
         Some(statement),
         &statement.signers,
     )?;
     pad_to_segments(batch, &mut packed, padding, geometry)?;
     Ok((program, packed))
 }
+
+pub type PreparedInterleaving = (
+    nebula::Program,
+    Vec<Vec<nebula::live::Step>>,
+    nebula::live::Statement,
+);
 
 pub struct LiveInterleaving {
     batch: Batch,
@@ -391,14 +397,28 @@ impl LiveInterleaving {
         trace: &Trace,
         statement: &TransactionStatement,
         roots: &crate::TraceCommitments,
-    ) -> Result<
-        (
-            nebula::Program,
-            Vec<Vec<nebula::live::Step>>,
-            nebula::live::Statement,
-        ),
-        ProvingError,
-    > {
+    ) -> Result<PreparedInterleaving, ProvingError> {
+        self.prepare_roots(trace, statement, super::Roots::Expected(Some(roots)))
+    }
+
+    /// Extract the communication roots from the checked finalization rows.
+    pub fn prepare_with_finalized_roots(
+        &self,
+        trace: &Trace,
+        statement: &TransactionStatement,
+    ) -> Result<(PreparedInterleaving, crate::TraceCommitments), ProvingError> {
+        let mut roots = crate::TraceCommitments::new();
+        let prepared =
+            self.prepare_roots(trace, statement, super::Roots::FromFinalization(&mut roots))?;
+        Ok((prepared, roots))
+    }
+
+    fn prepare_roots(
+        &self,
+        trace: &Trace,
+        statement: &TransactionStatement,
+        roots: super::Roots<'_>,
+    ) -> Result<PreparedInterleaving, ProvingError> {
         let geometry = &self.config.geometry;
         let (program, packed) =
             prepare_transaction(&self.batch, &self.app, geometry, trace, statement, roots)?;
@@ -499,3 +519,10 @@ fn initial_state(methods: &[MethodHash]) -> Vec<F> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(feature = "pgl")]
+pub mod capture_inputs;
+#[cfg(feature = "pgl")]
+pub mod encoded_run;
+#[cfg(feature = "pgl")]
+pub mod standalone;

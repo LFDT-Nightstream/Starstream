@@ -36,7 +36,7 @@ sha2 = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", default-features = false }
 starstream-runtime = { workspace = true, optional = true }
 starstream-types = { workspace = true }
-starstream-interleaving-prover = { path = "../starstream-interleaving-prover", optional = true }
+starstream-interleaving-prover = { path = "../starstream-interleaving-prover", features = ["pgl"], optional = true }
 thiserror = { workspace = true }
 wasm-encoder = { workspace = true }
 wasmparser = { workspace = true }

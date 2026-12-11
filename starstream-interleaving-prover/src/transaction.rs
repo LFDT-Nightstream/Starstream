@@ -454,6 +454,7 @@ pub(crate) fn check_token_records(statement: &TransactionStatement) -> Result<()
 pub(crate) fn check_statement<R: AsRef<[F]>>(
     rows: impl IntoIterator<Item = R>,
     statement: &TransactionStatement,
+    mut finalized: Option<&mut crate::TraceCommitments>,
 ) -> Result<(), Error> {
     let reject = || Error::from(Unsatisfied::TransactionStatement);
     check_token_records(statement)?;
@@ -557,6 +558,23 @@ pub(crate) fn check_statement<R: AsRef<[F]>>(
                 COL_METHOD_HASH_VALUE
                     .map(|c| u32::try_from(at(c)).expect("range checked method limb")),
             );
+        }
+        let Some(finalized) = finalized.as_deref_mut() else {
+            continue;
+        };
+        let (owner, chain) =
+            if row[COL_SEL_GET_STORAGE] == F::ONE || row[COL_SEL_GET_TOKEN_STORAGE] == F::ONE {
+                (COL_BOUNDARY_COROUTINE_ID, COL_OUT)
+            } else if row[COL_SEL_SKIP_CONSUMED] == F::ONE {
+                (COL_BOUNDARY_COROUTINE_ID, COL_IN)
+            } else if row[COL_SEL_FINALIZE_COORDINATOR] == F::ONE {
+                (COL_EVENT_OWNER, COL_IN)
+            } else {
+                continue;
+            };
+        let owner = u32::try_from(at(owner)).map_err(|_| Unsatisfied::TransactionCommitment)?;
+        if finalized.insert(owner, chain.map(at)).is_some() {
+            return Err(Unsatisfied::TransactionCommitment.into());
         }
     }
     if entries != 1

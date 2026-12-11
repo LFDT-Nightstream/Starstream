@@ -228,14 +228,25 @@ fn verify_normalized(
     signers: &BTreeSet<u64>,
 ) -> Result<(), Error> {
     let batch = Batch::new(batch_size)?;
-    check_normalized(&batch, normalized, expected, statement, signers)?;
+    check_normalized(
+        &batch,
+        normalized,
+        Roots::Expected(expected),
+        statement,
+        signers,
+    )?;
     Ok(())
+}
+
+enum Roots<'a> {
+    Expected(Option<&'a crate::TraceCommitments>),
+    FromFinalization(&'a mut crate::TraceCommitments),
 }
 
 fn check_normalized(
     batch: &Batch,
     normalized: crate::step::NormalizedTrace,
-    roots: Option<&crate::TraceCommitments>,
+    roots: Roots<'_>,
     statement: Option<&starstream_interleaving_spec::TransactionStatement>,
     signers: &BTreeSet<u64>,
 ) -> Result<PackedWitness, Error> {
@@ -254,7 +265,7 @@ fn check_normalized(
 
 fn check_packed_statement(
     packed: &PackedWitness,
-    roots: Option<&crate::TraceCommitments>,
+    mut roots: Roots<'_>,
     statement: Option<&starstream_interleaving_spec::TransactionStatement>,
 ) -> Result<(), Error> {
     let mut terminal_claim = crate::terminal::TerminalClaim::Execution;
@@ -265,8 +276,15 @@ fn check_packed_statement(
             .zip(&packed.origins)
             .filter(|(_, origin)| origin.is_some())
             .map(|(row, _)| row.as_slice());
-        crate::transaction::check_statement(rows.clone(), statement)?;
-        let roots = roots.ok_or(Unsatisfied::TransactionStatement)?;
+        let destination = match &mut roots {
+            Roots::Expected(_) => None,
+            Roots::FromFinalization(observed) => Some(&mut **observed),
+        };
+        crate::transaction::check_statement(rows.clone(), statement, destination)?;
+        let roots = match roots {
+            Roots::Expected(expected) => expected.ok_or(Unsatisfied::TransactionStatement)?,
+            Roots::FromFinalization(observed) => observed,
+        };
         let digest = crate::transaction_commitment(statement, roots)?;
         if rows
             .next()
@@ -277,7 +295,7 @@ fn check_packed_statement(
         terminal_claim = crate::terminal::TerminalClaim::Transaction {
             commitment: digest.map(F::new),
         };
-    } else if let Some(expected) = roots {
+    } else if let Roots::Expected(Some(expected)) = roots {
         // Execution-only diagnostics compare roots directly; transactions
         // authenticate them through the aggregate digest above.
         check_commitment_statement(packed, expected)?;

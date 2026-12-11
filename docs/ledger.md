@@ -176,6 +176,19 @@ fuel.
   written by `--output-transaction`, as TOML. Genesis inputs have no
   `transaction` key.
 
+### Verifying only the interleaving
+
+Rust callers can enable the `pgl` feature of `starstream-interleaving-prover` and
+use `proving::standalone::{InterleavingProver, InterleavingVerifier}`. Both take
+a trusted `ProofConfig` and the F′ and interleaving package directories.
+
+Call `prove` with the trace, statement, and expected coroutine roots, or call
+`prove_with_finalized_roots` to obtain the roots from the checked finalization
+rows. Transfer the compressed proof with `to_bytes` and `from_bytes`. Supply the
+verifier with the independently expected method dictionary, statement, and roots.
+A consumer verifying the entire transaction must also verify the WASM executions
+and match their terminal communication roots to these roots.
+
 ## Model
 
 - **Digests.** Contracts are identified by the SHA-256 digest of their

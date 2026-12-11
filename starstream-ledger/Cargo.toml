@@ -101,6 +101,7 @@ wit-component = { workspace = true, optional = true }
 wit-parser = { workspace = true, optional = true }
 
 [dev-dependencies]
+starstream-interleaving-prover = { path = "../starstream-interleaving-prover", features = ["pgl"] }
 pgl-application = { workspace = true }
 pgl-wasm = { workspace = true }
 starstream-compiler = { workspace = true }
