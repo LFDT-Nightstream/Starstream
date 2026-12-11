@@ -344,5 +344,23 @@ balance, `403` for a missing admin signature, `404` for a missing or spent
 input, `408` for a stalled body, `409` for a stale nonce or an existing
 contract or transaction, and `413` for an oversized envelope.
 
+## Running the proof regressions
+
+Fetch the pinned dependency and prepare the trusted packages using
+`.deps/nightstream/crates/pgl-runs/live/README.md`. Set `PGL_LIVE_FPRIME`,
+`PGL_LIVE_INTERLEAVING`, `PGL_LIVE_SMALL`, `PGL_LIVE_AUTOMATIC_DIR`, and
+`PGL_LIVE_MEMORY_EMITTER` to the corresponding package, cache, and emitter
+paths. From the workspace root, run the proof cases serially in release mode.
+
+```sh
+cargo test --locked --release -p starstream-ledger --features proving --test proving transactions_prove_and_verify -- --ignored --test-threads=1
+cargo test --locked --release -p starstream-proving-runtime --test coordinator_calls cross_instance_payment_proof_round_trip -- --ignored
+cargo test --locked --release -p starstream-proving-runtime --test runtime_e2e minted_payment_proof_round_trip -- --ignored
+cargo test --locked --release -p starstream-proving-runtime --test runtime_e2e two_utxo_proofs -- --ignored
+cargo test --locked --release -p starstream-proving-runtime --test runtime_e2e minimal_method_call -- --ignored --test-threads=1
+PGL_PARALLEL_SEGMENTS=1 cargo test --locked --release -p starstream-proving-runtime --test rayon_proving -- --ignored
+cargo test --locked --release -p starstream-interleaving-prover --features pgl signed_transaction_proof_round_trip -- --ignored
+```
+
 [multibase]: https://github.com/multiformats/multibase
 [multihash]: https://github.com/multiformats/multihash

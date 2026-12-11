@@ -1035,3 +1035,294 @@ async fn minimal_method_call_runs_through_nebula() -> wasmtime::Result<()> {
     }
     Ok(())
 }
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn minted_payment_proof_round_trip() -> wasmtime::Result<()> {
+    use starstream_proving_runtime::decode_captured_execution;
+    let (traced, registry) =
+        common::trace_coordination_script_with_registry(MINT_PAYMENT, "mint-payment").await?;
+    let execution = decode_captured_execution(&registry, [])?;
+    let mut prover = common::proof::runtime()?;
+    let proof = prover.prove(&registry, &execution, false)?;
+    let wire = minicbor::to_vec(proof.encode_proof())?;
+    drop(prover);
+    let proof = common::proof::decode(&wire)?;
+    assert_eq!(proof.trace_roots()?, traced.commitments);
+    let verification = minted_payment_verification(&traced.wasm, proof.circuit_sizes()?)?;
+    common::proof::runtime()?.verify(&proof, &verification, &execution.transaction.statement)?;
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn two_utxo_proofs_keep_order_and_bind_each_finalized_root() -> wasmtime::Result<()> {
+    use starstream_proving_runtime::decode_captured_execution;
+
+    let (contracts, _) = common::DISTINCT_UTXO_TYPES
+        .split_once("script fn example()")
+        .expect("two UTXO definitions followed by the example script");
+    let source = format!(
+        "{contracts}script fn spend() {{
+            let a = FinishableCounter::new(10);
+            let b = ResettableCounter::new(20);
+            b.advance();
+            a.finish();
+        }}"
+    );
+    let (traced, registry) =
+        common::trace_coordination_script_with_registry(&source, "spend").await?;
+    let mut execution = decode_captured_execution(&registry, [])?;
+    let [output] = execution.transaction.statement.outputs.as_slice() else {
+        panic!("expected one surviving UTXO");
+    };
+    assert_eq!(output.utxo, 1);
+    use starstream_interleaving_prover::CoroutineId::{Coord, Utxo};
+    let ids = [Coord(1), Utxo(0), Utxo(1)].map(|id| id.encoded());
+    assert_ne!(traced.commitments[&ids[1]], traced.commitments[&ids[2]]);
+    let wasm = traced.wasm;
+    let mut prover = common::proof::runtime()?;
+    let cold = prover.prove(&registry, &execution, false)?;
+    assert!(cold.setup.is_some());
+    let cold_wire = minicbor::to_vec(cold.encode_proof())?;
+    drop(cold);
+    let warm = prover.prove(&registry, &execution, false)?;
+    assert!(warm.setup.is_none());
+    assert_eq!(minicbor::to_vec(warm.encode_proof())?, cold_wire);
+    common::proof::assert_coroutine_order(&cold_wire, &ids)?;
+    let warm = common::proof::decode(&cold_wire)?;
+    assert_eq!(warm.trace_roots()?, traced.commitments);
+    let digest = <sha2::Sha256 as sha2::Digest>::digest(&wasm).into();
+    let program = starstream_proving_runtime::VerificationProgram {
+        wasm: &wasm,
+        coordination_exports: &["spend"],
+        contract_digest: &digest,
+        is_original_image: true,
+        input_tokens: &[],
+        input_utxos: &[],
+        new_tokens: &[],
+        new_utxos: &[
+            (0, "finishable-counter".into()),
+            (1, "resettable-counter".into()),
+        ],
+    };
+    let verification =
+        starstream_proving_runtime::prepare_verification(&[program], warm.circuit_sizes()?)?;
+    let mut verifier = common::proof::runtime()?;
+    let statement = &execution.transaction.statement;
+    verifier.verify(&warm, &verification, statement)?;
+    let mut rebound = traced.commitments.clone();
+    rebound.insert(ids[1], traced.commitments[&ids[2]]);
+    rebound.insert(ids[2], traced.commitments[&ids[1]]);
+    let mut claims = warm.runs().to_vec();
+    for i in 1..=2 {
+        replace_finalized_root(
+            &mut claims[i],
+            traced.commitments[&ids[i]],
+            rebound[&ids[i]],
+        );
+    }
+    let original =
+        starstream_interleaving_prover::transaction_commitment(statement, &traced.commitments)?;
+    let forged = starstream_interleaving_prover::transaction_commitment(statement, &rebound)?;
+    assert_ne!(original, forged);
+    replace_finalized_root(claims.last_mut().unwrap(), original, forged);
+    let altered = common::proof::with_run_claims(&cold_wire, &claims)?;
+    assert_eq!(altered.trace_roots()?, rebound);
+    assert_eq!(altered.commitment(statement)?, forged);
+    let error = verifier
+        .verify(&altered, &verification, statement)
+        .unwrap_err();
+    assert!(error.to_string().starts_with("Proof("), "{error:#}");
+    drop(warm);
+
+    execution.transaction.utxos.swap(0, 1);
+    let error = prover
+        .prove(&registry, &execution, false)
+        .err()
+        .expect("swapped Wasm owners");
+    assert!(format!("{error:#}").contains("transaction commitment does not match the statement"));
+    Ok(())
+}
+
+fn replace_finalized_root(
+    claim: &mut pgl_runs::live::RunClaim,
+    original: [u64; 4],
+    changed: [u64; 4],
+) {
+    let positions: Vec<_> = claim
+        .final_state
+        .windows(4)
+        .enumerate()
+        .filter_map(|(i, words)| (words == original.map(pgl_runs::Fq::reduce)).then_some(i))
+        .collect();
+    let [position] = positions.as_slice() else {
+        panic!("expected exactly one occurrence of the finalized root");
+    };
+    claim.final_state[*position..*position + 4].copy_from_slice(&changed.map(pgl_runs::Fq::reduce));
+    claim.zn = protogalattice::state_digest(&claim.final_state, &claim.final_words);
+}
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn minimal_method_call_transaction_proves_and_verifies() -> wasmtime::anyhow::Result<()> {
+    let traced = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
+    verify_method_call_interleaving(&traced)
+}
+
+fn verify_method_call_interleaving(traced: &TracedExecution) -> wasmtime::anyhow::Result<()> {
+    use starstream_interleaving_prover::proving::{
+        Limits, ProofConfig, method_dictionary,
+        standalone::{InterleavingProof, InterleavingProver, InterleavingVerifier},
+    };
+    use std::path::PathBuf;
+    let tx = &traced.transaction;
+    let fprime = PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
+    let memory = PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
+    let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
+    let prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+    let proof = prover.prove(&tx.trace, &tx.statement, &traced.commitments)?;
+    let wire = proof.to_bytes()?;
+    drop(prover);
+    let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
+    let proof = InterleavingProof::from_bytes(&wire)?;
+    let methods = method_dictionary(&tx.trace);
+    verifier.verify(&methods, &proof, &tx.statement, &traced.commitments)?;
+    let mut other_statement = tx.statement.clone();
+    other_statement.outputs[0].storage.0[0] ^= 1;
+    assert!(
+        verifier
+            .verify(&methods, &proof, &other_statement, &traced.commitments)
+            .is_err()
+    );
+    let mut other_roots = traced.commitments.clone();
+    other_roots
+        .get_mut(&starstream_interleaving_prover::CoroutineId::Coord(1).encoded())
+        .unwrap()[1] ^= 1;
+    assert!(
+        verifier
+            .verify(&methods, &proof, &tx.statement, &other_roots)
+            .is_err()
+    );
+    Ok(())
+}
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn minimal_method_call_wasm_and_interleaving_proofs_verify() -> wasmtime::anyhow::Result<()> {
+    use pgl_application::nebula::live::circuit;
+    use pgl_runs::live::{CreateVerifier, WasmPackage};
+    use pgl_wasm::nebula::{WasmApplication, WasmSize, state_words};
+    use starstream_interleaving_prover::proving::{
+        Limits, LiveInterleaving, ProofConfig,
+        capture_inputs::{run_start, template},
+    };
+    use starstream_proving_runtime::{PglPackages, PglTransactionProver, WasmProfile};
+    use std::path::PathBuf;
+
+    let (traced, registry) =
+        common::trace_coordination_script_with_registry(MINIMAL_METHOD_CALL, "example").await?;
+    common::check_wasm_constraints(&traced)?;
+    let execution = starstream_proving_runtime::decode_captured_execution(&registry, [])?;
+    let fprime = PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
+    let memory = PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
+    let small = PathBuf::from(std::env::var("PGL_LIVE_SMALL")?);
+    let size = WasmSize::Small;
+    let mut prover = PglTransactionProver::new(PglPackages {
+        fprime: fprime.clone(),
+        wasm: [(size, small.clone())].into_iter().collect(),
+        interleaving: memory.clone(),
+    })?;
+    prover.set_wasm_profile(WasmProfile::Small)?;
+    let proof = prover.prove(&registry, &execution, true)?;
+    let proof = common::proof::decode(&minicbor::to_vec(proof.encode_proof())?)?;
+    assert_eq!(proof.trace_roots()?, traced.commitments);
+    let expected = common::proof::method_call_verification(&traced.wasm, &proof)?;
+    let timings = prover.verify(&proof, &expected, &execution.transaction.statement)?;
+    assert_eq!(timings.standalone.len(), traced.instances.len() + 1);
+    drop(prover);
+
+    let app = size.application()?;
+    let geometry = size.geometry();
+    let wasm = template(
+        &geometry,
+        circuit(&geometry, &app, app.r1cs(), &WasmApplication::columns())?,
+    )?;
+    let il = LiveInterleaving::new(ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?)?;
+    let il = template(&il.geometry(), il.circuit()?)?;
+    let verifier = CreateVerifier::load_sizes(
+        &fprime,
+        &[WasmPackage {
+            name: "small",
+            dir: &small,
+            template: &wasm,
+        }],
+        &memory,
+        &il,
+    )?;
+    let mut preload = pgl_wasm::preload_from_program_artifacts(&traced.artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
+        &mut preload,
+        &traced.templates.bindings,
+        &traced.artifacts,
+    );
+    let program = app.program(&preload)?;
+    for (index, instance) in traced.instances.iter().enumerate() {
+        let tables = &traced.templates.program_tables;
+        let (_, pc) = tables
+            .function_entries
+            .iter()
+            .find(|(fref, _)| *fref == u64::from(instance.entry_fref))
+            .unwrap();
+        let initial = pgl_wasm::host_event_top_level_initial_state(
+            tables,
+            *pc,
+            &traced.templates.bindings,
+            instance.entry_fref,
+            Default::default(),
+        )?;
+        assert_eq!(initial, instance.trace[0].state_before);
+        let start = run_start(geometry, &program, state_words(initial))?;
+        let claim = &proof.runs()[index];
+        let standalone = &proof.standalone_proofs()[index];
+        let verified = verifier.verify_wasm(&start, claim, standalone)?;
+        let mut final_state = instance.trace.last().unwrap().state_after;
+        assert!(final_state.is_terminal() && !final_state.trapped);
+        assert_eq!(
+            final_state.comm_chain,
+            traced.commitments[&common::coroutine_id(&traced.transaction, index)]
+        );
+        assert_eq!(
+            verified.claim().final_state,
+            state_words(final_state)
+                .into_iter()
+                .map(pgl_runs::Fq::reduce)
+                .collect::<Vec<_>>()
+        );
+        let mut wrong_initial = initial;
+        wrong_initial.pc ^= 1;
+        let wrong_start = run_start(geometry, &program, state_words(wrong_initial))?;
+        let mut wrong_entry = claim.clone();
+        wrong_entry.z0 =
+            protogalattice::state_digest(&wrong_start.initial, &wrong_start.plan.start_words());
+        assert!(matches!(
+            verifier.verify_wasm(&wrong_start, &wrong_entry, standalone),
+            Err(pgl_runs::live::LiveError::Standalone { .. })
+        ));
+        let mut wrong_proof = standalone.clone();
+        *wrong_proof.last_mut().unwrap() ^= 1;
+        assert!(verifier.verify_wasm(&start, claim, &wrong_proof).is_err());
+        final_state.comm_chain[0] ^= 1;
+        let mut altered = claim.clone();
+        altered.final_state = state_words(final_state)
+            .into_iter()
+            .map(pgl_runs::Fq::reduce)
+            .collect();
+        altered.zn = protogalattice::state_digest(&altered.final_state, &altered.final_words);
+        assert!(matches!(
+            verifier.verify_wasm(&start, &altered, standalone),
+            Err(pgl_runs::live::LiveError::Standalone { .. })
+        ));
+    }
+    verify_method_call_interleaving(&traced)
+}

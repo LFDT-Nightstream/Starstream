@@ -81,3 +81,7 @@ required-features = ["prover"]
 [[test]]
 name = "trace_rows"
 required-features = ["prover"]
+
+[[test]]
+name = "rayon_proving"
+required-features = ["prover"]

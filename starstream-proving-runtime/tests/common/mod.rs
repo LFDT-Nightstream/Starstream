@@ -6,6 +6,7 @@
 #![allow(dead_code)]
 
 mod compile;
+pub mod proof;
 pub use compile::{compile_component, compile_contract};
 
 use std::pin::Pin;

@@ -13,7 +13,10 @@ jobs:
       - name: Fetch the pinned Nightstream dependency
         run: ./scripts/fetch-nightstream
       - name: Check the ledger and CLI with the official prover
-        run: cargo check --locked -p starstream-ledger -p starstream-cli --features starstream-ledger/proving --tests --bins
+        run: >-
+          cargo check --locked -p starstream-ledger -p starstream-cli
+          -p starstream-proving-runtime -p starstream-interleaving-prover
+          --features starstream-ledger/proving --tests --bins
       # - uses: actions/checkout@v4
       # - name: Install the pinned Quint CLI
       #   run: npm ci

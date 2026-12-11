@@ -249,6 +249,12 @@ impl PglProof {
         )
     }
 
+    /// Separate compressed arguments in WASM run order, followed by interleaving.
+    /// Empty when the prover produced only the joint argument.
+    pub fn standalone_proofs(&self) -> &[Vec<u8>] {
+        &self.proof.standalone
+    }
+
     pub fn timings(&self) -> &ProveTimings {
         &self.proof.timings
     }
