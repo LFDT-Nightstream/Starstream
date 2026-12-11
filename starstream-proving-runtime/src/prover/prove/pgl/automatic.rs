@@ -436,15 +436,17 @@ mod tests {
         })
         .unwrap();
         let emitter = root.path().join("absent");
+        assert_eq!(runtime.wasm_profile, WasmProfile::Automatic);
+        assert_eq!(runtime.automatic.cache, root.path().join("automatic"));
+        assert!(runtime.automatic.installed_only);
         runtime.set_wasm_profile(WasmProfile::Small).unwrap();
-        assert!(runtime.set_wasm_profile(WasmProfile::Automatic).is_err());
         assert_eq!(runtime.wasm_profile, WasmProfile::Small);
         runtime.configure_wasm_packages(root.path().join("first"), emitter.clone());
         assert_eq!(runtime.wasm_profile, WasmProfile::Small);
         runtime.set_wasm_profile(WasmProfile::Automatic).unwrap();
         let temporary = tempfile::tempdir().unwrap();
         let scratch = temporary.path().to_owned();
-        runtime.automatic.as_mut().unwrap().fixed.insert(
+        runtime.automatic.fixed.insert(
             WasmSize::Small,
             PackageDirectory::Temporary {
                 staging: temporary,

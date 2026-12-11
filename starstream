@@ -2,6 +2,7 @@
 set -eu
 root=$(dirname "$(realpath "$0")")
 "$root/scripts/fetch-nightstream"
+export PATH="$root/.deps/nightstream/formal/.lake/build/bin:$PATH"
 exec \
     cargo run \
     --manifest-path "$root/Cargo.toml" \

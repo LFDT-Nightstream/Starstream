@@ -146,7 +146,7 @@ fuel.
   account's last nonce plus one.
 - **`contract script call [--key PATH [--network NETWORK] [--nonce N] |
   --simulate] [--import PATH]... [--output-transaction PATH]
-  [--prove --fprime-package DIR --small-package DIR --interleaving-package DIR]
+  [--prove --fprime-package DIR --interleaving-package DIR [--small-package DIR]]
   [--cardano-block-height N] [--cardano-current-slot N] <digest> <script>
   [<arg>]...`**: run a coordination script locally and submit the
   resulting transaction, logging its digest. UTXO arguments are
@@ -155,10 +155,16 @@ fuel.
   returned UTXOs replaced by their output index. `--import` resolves
   contracts from local files instead of the ledger, `--simulate` skips
   submission. `--nonce` defaults to the key's last nonce plus one.
-  `--prove` attaches and verifies a proof. Pass the F′, Small WASM, and
+  `--prove` attaches and verifies a proof. Automatic sizing is the default. Pass the F′ and
   interleaving package directories from the Nightstream revision pinned in
   `nightstream.rev`. After running `./scripts/fetch-nightstream`, see
   `.deps/nightstream/crates/pgl-runs/live/README.md` for package setup.
+  Build the pinned emitter with `(cd .deps/nightstream/formal && lake build pgl-memory-package)`.
+  The repository launcher finds that build. Installed binaries need
+  `pgl-memory-package` on the prover’s trusted `PATH` for cache misses. The prover caches generated WASM packages in the
+  `automatic` directory beside the interleaving package. The verifier uses
+  installed packages by default. An optional `--small-package DIR` supplies a
+  fixed fallback package.
 - **`utxo call [--transaction DIGEST] <index> <method> [<arg>]...`**: call
   a method of an unspent output, discarding the resulting state, and print
   its results as WAVE.

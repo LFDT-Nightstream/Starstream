@@ -9,21 +9,22 @@ use tracing::info;
 use wasmtime_wizer::Wizer;
 
 /// Prover of the transaction of a coordination script call, if `prove` is set. Clap requires
-/// every package directory with `prove`.
+/// the F′ and interleaving directories with `prove`.
 pub fn prover(
     prove: bool,
     fprime: Option<PathBuf>,
     small: Option<PathBuf>,
     interleaving: Option<PathBuf>,
 ) -> anyhow::Result<Option<PglTransactionProver>> {
-    let (true, Some(fprime), Some(small), Some(interleaving)) =
-        (prove, fprime, small, interleaving)
-    else {
+    let (true, Some(fprime), Some(interleaving)) = (prove, fprime, interleaving) else {
         return Ok(None);
     };
     Ok(Some(PglTransactionProver::new(PglPackages {
         fprime,
-        wasm: [(WasmSize::Small, small)].into(),
+        wasm: small
+            .into_iter()
+            .map(|dir| (WasmSize::Small, dir))
+            .collect(),
         interleaving,
     })?))
 }

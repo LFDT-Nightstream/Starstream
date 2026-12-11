@@ -834,7 +834,7 @@ async fn piecewise_live_create_rejects_changed_boundaries_and_pieces() -> anyhow
     Ok(())
 }
 
-fn configure_wasm_profile(prover: &mut PglTransactionProver) -> anyhow::Result<()> {
+pub(super) fn configure_wasm_profile(prover: &mut PglTransactionProver) -> anyhow::Result<()> {
     let cache = std::env::var_os("PGL_LIVE_AUTOMATIC_DIR");
     if let Some(dir) = &cache {
         prover.configure_wasm_packages(dir.into(), package("PGL_LIVE_MEMORY_EMITTER")?);
@@ -842,16 +842,13 @@ fn configure_wasm_profile(prover: &mut PglTransactionProver) -> anyhow::Result<(
     match std::env::var("PGL_LIVE_WASM_PROFILE").as_deref() {
         Ok("automatic") => prover.set_wasm_profile(WasmProfile::Automatic)?,
         Ok("small") => prover.set_wasm_profile(WasmProfile::Small)?,
-        Err(std::env::VarError::NotPresent) if cache.is_some() => {
-            prover.set_wasm_profile(WasmProfile::Automatic)?
-        }
         Err(std::env::VarError::NotPresent) => (),
         other => anyhow::bail!("unknown live benchmark WASM profile: {other:?}"),
     }
     Ok(())
 }
 
-fn live_packages() -> anyhow::Result<PglPackages> {
+pub(super) fn live_packages() -> anyhow::Result<PglPackages> {
     Ok(PglPackages {
         fprime: package("PGL_LIVE_FPRIME")?,
         wasm: [
@@ -902,7 +899,9 @@ async fn verify_exported_joint_create() -> anyhow::Result<()> {
         verifier.prepared_key_bytes() == 0,
         "verifier retained a prover commitment key"
     );
-    if std::env::var_os("PGL_LIVE_AUTOMATIC_DIR").is_some() {
+    let encoded = cbor_item(&tx.proof, &[4])?;
+    let proof: starstream_proving_runtime::EncodedPglProof = minicbor::decode(&tx.proof[encoded])?;
+    if proof.decode_proof()?.automatic_geometry().is_some() {
         let mut altered = tx.clone();
         let mut proof = altered.proof.to_vec();
         let table_index = cbor_item(&proof, &[4, 5, 0, 10])?;

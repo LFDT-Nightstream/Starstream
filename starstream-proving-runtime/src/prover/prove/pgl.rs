@@ -46,13 +46,13 @@ impl CircuitProfile {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum WasmProfile {
     /// Use the smallest named circuit that fits each run.
-    #[default]
     Smallest,
     Micro,
     Small,
     Medium,
     Large,
     /// Specialize the joint circuit to the capture, falling back to a fitting named size.
+    #[default]
     Automatic,
 }
 
@@ -79,7 +79,7 @@ pub struct PglTransactionProver {
     commitment_key_budget: usize,
     applications: BTreeMap<WasmSize, WasmApplication>,
     wasm_profile: WasmProfile,
-    automatic: Option<automatic::Packages>,
+    automatic: automatic::Packages,
     active: Option<automatic::Application>,
     verifying_application: Option<automatic::Application>,
     interleaving: LiveInterleaving,
@@ -335,6 +335,9 @@ impl EncodedPglProof {
 }
 
 impl PglTransactionProver {
+    /// Default to Automatic sizing. Provers cache packages beside the trusted interleaving
+    /// directory and invoke `pgl-memory-package` from the operator's PATH on a miss.
+    /// Verifiers require installed packages until the operator configures an emitter.
     pub fn new(packages: PglPackages) -> wasmtime::Result<Self> {
         Self::with_commitment_key_budget(packages, 0)
     }
@@ -349,12 +352,18 @@ impl PglTransactionProver {
             .keys()
             .map(|&size| Ok((size, size.application()?)))
             .collect::<wasmtime::Result<_>>()?;
+        let automatic = automatic::Packages {
+            cache: packages.interleaving.with_file_name("automatic"),
+            emitter: PathBuf::from("pgl-memory-package"),
+            installed_only: true,
+            fixed: BTreeMap::new(),
+        };
         Ok(Self {
             packages,
             commitment_key_budget,
             applications,
             wasm_profile: WasmProfile::default(),
-            automatic: None,
+            automatic,
             active: None,
             verifying_application: None,
             interleaving: LiveInterleaving::new(ProofConfig::for_limits(
@@ -373,13 +382,8 @@ impl PglTransactionProver {
     }
 
     /// Select the profile for subsequent proofs. A named profile must fit every run.
-    /// Automatic requires a configured package cache and emitter. Piecewise proofs use
-    /// fitting named circuits when the selected profile is Automatic.
+    /// Piecewise proofs use fitting named circuits when the selected profile is Automatic.
     pub fn set_wasm_profile(&mut self, profile: WasmProfile) -> wasmtime::Result<()> {
-        ensure!(
-            profile != WasmProfile::Automatic || self.automatic.is_some(),
-            "configure the WASM package cache and emitter before selecting Automatic"
-        );
         self.wasm_profile = profile;
         Ok(())
     }
@@ -389,12 +393,12 @@ impl PglTransactionProver {
     /// circuit setup. A verifier with an empty cache can run the emitter in temporary storage
     /// before the final proof check. Call `require_installed_verifier_packages` to disable this.
     pub fn configure_wasm_packages(&mut self, cache: PathBuf, emitter: PathBuf) {
-        self.automatic = Some(automatic::Packages {
+        self.automatic = automatic::Packages {
             cache,
             emitter,
             installed_only: false,
             fixed: BTreeMap::new(),
-        });
+        };
         self.active = None;
         self.verifying_application = None;
         self.prover = None;
@@ -410,10 +414,7 @@ impl PglTransactionProver {
     /// Reject verifier package cache misses, including named fallback profiles. Provers may
     /// continue to populate the configured cache from locally captured executions.
     pub fn require_installed_verifier_packages(&mut self) -> wasmtime::Result<()> {
-        let config = self
-            .automatic
-            .as_mut()
-            .context("automatic circuits are disabled")?;
+        let config = &mut self.automatic;
         config.installed_only = true;
         config
             .fixed
@@ -440,10 +441,6 @@ impl PglTransactionProver {
     }
 
     fn activate(&mut self, shape: Shape, g: &nebula::Geometry) -> wasmtime::Result<()> {
-        ensure!(
-            self.automatic.is_some(),
-            "automatic WASM circuits are disabled"
-        );
         if self
             .active
             .as_ref()
@@ -463,10 +460,7 @@ impl PglTransactionProver {
         if self.packages.wasm.contains_key(&size) {
             return Ok(());
         }
-        let config = self
-            .automatic
-            .as_mut()
-            .context("missing fixed WASM memory package")?;
+        let config = &mut self.automatic;
         if let Some(package) = config.fixed.get_mut(&size) {
             if prover {
                 package.publish()?;
@@ -496,17 +490,12 @@ impl PglTransactionProver {
             }
         } else {
             let g = active.shape.geometry()?;
-            active.package = Some(
-                self.automatic
-                    .as_ref()
-                    .context("automatic circuits disabled")?
-                    .directory(
-                        active.shape,
-                        &g,
-                        nebula::Application::width(&active.app),
-                        prover,
-                    )?,
-            );
+            active.package = Some(self.automatic.directory(
+                active.shape,
+                &g,
+                nebula::Application::width(&active.app),
+                prover,
+            )?);
         }
         Ok(())
     }
@@ -1060,7 +1049,7 @@ impl PglTransactionProver {
                         .wasm
                         .get(&size)
                         .map(|p| p.as_path())
-                        .or_else(|| self.automatic.as_ref()?.fixed.get(&size).map(|p| p.path()))
+                        .or_else(|| self.automatic.fixed.get(&size).map(|p| p.path()))
                         .expect("prepared fixed package"),
                     CircuitProfile::Automatic(_) => self
                         .active

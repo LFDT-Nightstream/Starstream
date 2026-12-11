@@ -225,7 +225,7 @@ enum ScriptCommand {
         /// Attach and verify a ProtogaLattice execution proof, built with the
         /// circuit packages below.
         #[cfg(feature = "proving")]
-        #[arg(long, requires_all = ["fprime_package", "small_package", "interleaving_package"])]
+        #[arg(long, requires_all = ["fprime_package", "interleaving_package"])]
         prove: bool,
 
         /// The F′ circuit package directory, for `--prove`.
@@ -233,7 +233,7 @@ enum ScriptCommand {
         #[arg(long, value_name = "DIR", requires = "prove")]
         fprime_package: Option<PathBuf>,
 
-        /// The Small WASM circuit package directory, for `--prove`.
+        /// An optional fixed Small WASM fallback package for `--prove`.
         #[cfg(feature = "proving")]
         #[arg(long, value_name = "DIR", requires = "prove")]
         small_package: Option<PathBuf>,
