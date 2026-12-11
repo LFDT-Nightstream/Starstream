@@ -1,6 +1,7 @@
 use core::iter;
 use core::ops::Deref;
 use core::pin::Pin;
+use core::sync::atomic::{AtomicBool, Ordering};
 
 use std::collections::HashSet;
 use std::sync::{Arc, OnceLock};
@@ -779,7 +780,7 @@ fn link_typed_utxo_main<T: Host>(
                     let cx_res = cx_res.try_into_resource_any(&mut *store)?;
                     params[0] = Val::Resource(cx_res);
                     instance
-                        .construct_utxo(store, instance_idx, instance_name, idx, params, cx.cx)
+                        .construct_utxo(store, instance_idx, instance_name, idx, params, cx)
                         .await
                 })
             })
@@ -815,8 +816,10 @@ fn link_typed_utxo_method<T: Host>(
                     instance,
                     instance_idx,
                     resource,
+                    ref ended,
                     ..
                 } = store.data_mut().table().get(&utxo)?;
+                ensure!(!ended.load(Ordering::Relaxed), "UTXO has ended");
                 let idx = instance
                     .get_export_index(&mut store, Some(&instance_idx), name.as_ref())
                     .with_context(|| format!("`{name}` export was not found"))?;
@@ -938,8 +941,10 @@ fn link_dynamic_utxo_function<T: Host>(
                 instance,
                 instance_idx,
                 resource,
+                ref ended,
                 ..
             } = store.data_mut().table().get(&utxo)?;
+            ensure!(!ended.load(Ordering::Relaxed), "UTXO has ended");
             let idx = instance
                 .get_export_index(&mut store, Some(&instance_idx), &export_name)
                 .context("method export index not found")?;
@@ -1087,6 +1092,8 @@ fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
             let export_name = Arc::clone(&export_name);
             Box::new(async move {
+                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
+                ensure!(!ended, "UTXO has ended");
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
@@ -1124,6 +1131,8 @@ fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
         move |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
             let export_name = Arc::clone(&export_name);
             Box::new(async move {
+                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
+                ensure!(!ended, "UTXO has ended");
                 T::detach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
@@ -1586,6 +1595,8 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
         "attach",
         |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
             Box::new(async move {
+                let ended = store.data_mut().table().get(&utxo).map(Utxo::has_ended)?;
+                ensure!(!ended, "UTXO has ended");
                 T::attach_token(store.as_context_mut(), token, utxo, |store, token, utxo| {
                     Box::pin(async move {
                         let &Token {
@@ -1628,7 +1639,12 @@ fn link_utxo_context<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
     linker.resource(
         "utxo-context",
         ResourceType::host::<UtxoContext<T::UtxoContext>>(),
-        |store, cx| T::drop_utxo_context(store, Resource::new_own(cx)),
+        |mut store, rep| {
+            let cx = Resource::<UtxoContext<T::UtxoContext>>::new_own(rep);
+            let utxo_cx = store.data_mut().table().get(&cx)?;
+            utxo_cx.ended.store(true, Ordering::Relaxed);
+            T::drop_utxo_context(store, cx)
+        },
     )?;
     linker.func_wrap(
         "[method]utxo-context.implements-method",
@@ -2428,7 +2444,7 @@ impl ContractInstance {
         instance_name: Arc<str>,
         name: impl ExportLookup,
         params: impl AsRef<[Val]>,
-        cx: T,
+        UtxoContext { cx, ended, .. }: UtxoContext<T>,
     ) -> wasmtime::Result<Utxo<T>> {
         let resource = self.call_constructor(store, name, params).await?;
         Ok(Utxo {
@@ -2438,22 +2454,27 @@ impl ContractInstance {
             external_id: Arc::clone(&self.external_id),
             resource,
             cx,
+            ended,
         })
     }
 
     #[instrument(level = "trace", skip_all)]
-    pub async fn call_utxo_main<T>(
+    pub async fn call_utxo_main<T: Host>(
         &self,
-        store: impl AsContextMut<Data: Host>,
+        mut store: impl AsContextMut<Data = T>,
         UtxoExport {
             instance_idx,
             instance_name,
             ..
         }: &UtxoExport,
         UtxoMainExport { idx, .. }: &UtxoMainExport,
-        cx: T,
-        params: impl AsRef<[Val]>,
-    ) -> wasmtime::Result<Utxo<T>> {
+        cx: UtxoContext<T::UtxoContext>,
+        params: impl IntoIterator<Item = Val>,
+    ) -> wasmtime::Result<Utxo<T::UtxoContext>> {
+        let mut store = store.as_context_mut();
+        let cx_res = store.data_mut().table().push(cx.clone())?;
+        let cx_res = cx_res.try_into_resource_any(&mut store)?;
+        let params: Vec<_> = iter::once(Val::Resource(cx_res)).chain(params).collect();
         self.construct_utxo(
             store,
             *instance_idx,
@@ -2466,24 +2487,27 @@ impl ContractInstance {
     }
 
     #[instrument(level = "trace", skip_all)]
-    pub async fn load_utxo<T>(
+    pub async fn load_utxo<T: Host>(
         &self,
-        store: impl AsContextMut<Data: Host>,
+        mut store: impl AsContextMut<Data = T>,
         UtxoExport {
             instance_idx,
             instance_name,
             ..
         }: &UtxoExport,
         StorageExport { set, .. }: &StorageExport,
-        cx: T,
-        params: impl AsRef<[Val]>,
-    ) -> wasmtime::Result<Utxo<T>> {
+        cx: UtxoContext<T::UtxoContext>,
+        storage: Val,
+    ) -> wasmtime::Result<Utxo<T::UtxoContext>> {
+        let mut store = store.as_context_mut();
+        let cx_res = store.data_mut().table().push(cx.clone())?;
+        let cx_res = cx_res.try_into_resource_any(&mut store)?;
         self.construct_utxo(
             store,
             *instance_idx,
             Arc::clone(instance_name),
             set,
-            params,
+            [Val::Resource(cx_res), storage],
             cx,
         )
         .await
@@ -2845,12 +2869,18 @@ pub struct UtxoContext<T> {
     seed: [u8; 32],
     index: u32,
     cx: T,
+    ended: Arc<AtomicBool>,
 }
 
 impl<T> UtxoContext<T> {
     /// The context `cx` of a UTXO of the coroutine with the ID of `seed` and `index`.
     pub fn new(seed: [u8; 32], index: u32, cx: T) -> Self {
-        Self { seed, index, cx }
+        Self {
+            seed,
+            index,
+            cx,
+            ended: Arc::default(),
+        }
     }
 }
 
@@ -2870,6 +2900,7 @@ pub struct Utxo<T> {
     external_id: Arc<str>,
     resource: ResourceAny,
     cx: T,
+    ended: Arc<AtomicBool>,
 }
 
 impl<T> Utxo<T> {
@@ -2898,6 +2929,12 @@ impl<T> Utxo<T> {
     #[must_use]
     pub fn context(&self) -> &T {
         &self.cx
+    }
+
+    /// Whether the UTXO's `main fn` has returned, dropping its `utxo-context`.
+    #[must_use]
+    pub fn has_ended(&self) -> bool {
+        self.ended.load(Ordering::Relaxed)
     }
 
     pub fn storage(&self, export: &StorageExport) -> Storage {

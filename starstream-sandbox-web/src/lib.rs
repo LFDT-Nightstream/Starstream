@@ -531,18 +531,10 @@ fn handle_construct(input_len: usize) -> wasmtime::Result<u32> {
         );
         let cx = Arc::new(Mutex::new(UtxoCtx::default()));
         let coroutine = next_coroutine()?;
-        let cx_res =
-            store
-                .data_mut()
-                .table
-                .push(UtxoContext::new([0; 32], coroutine, Arc::clone(&cx)))?;
-        let cx_res = cx_res.try_into_resource_any(&mut store)?;
-        let mut full = Vec::with_capacity(params.len() + 1);
-        full.push(Val::Resource(cx_res));
-        full.extend(params);
+        let cx = UtxoContext::new([0; 32], coroutine, cx);
 
         let instance = block_on(dep.contract.instantiate(&mut store))?;
-        let utxo = block_on(instance.call_utxo_main(&mut store, &export, &main, cx, &full))?;
+        let utxo = block_on(instance.call_utxo_main(&mut store, &export, &main, cx, params))?;
         flush_events(&mut store);
 
         let id = dep.next_id;

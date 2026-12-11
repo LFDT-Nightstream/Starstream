@@ -10,7 +10,7 @@ use starstream_runtime::{
 };
 use starstream_types::encode_digest;
 use tracing::{Instrument as _, info_span, instrument};
-use wasmtime::component::{Component, Resource, ResourceTable, Val};
+use wasmtime::component::{Component, Val};
 use wasmtime::error::Context as _;
 use wasmtime::{Store, bail};
 
@@ -231,26 +231,16 @@ async fn assert_call_method(
     let new_storage = get_progress_storage(store, utxo, storage_export).await?;
     assert_eq!(new_storage, *expected_storage);
 
-    let mut table = ResourceTable::default();
     let utxo_cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let utxo_cx_res = table.push(UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)))?;
-    let mut store = wasmtime::Store::new(
-        store.engine(),
-        Ctx {
-            table,
-            ..Default::default()
-        },
-    );
-    let utxo_cx_rep = utxo_cx_res.rep();
-    let utxo_cx_res = utxo_cx_res.try_into_resource_any(&mut store)?;
+    let mut store = wasmtime::Store::new(store.engine(), Ctx::default());
     let instance = contract.instantiate(&mut store).await?;
     let utxo = instance
         .load_utxo(
             &mut store,
             utxo_export,
             storage_export,
-            utxo_cx.clone(),
-            [Val::Resource(utxo_cx_res), Val::Record(old_storage.into())],
+            UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)),
+            Val::Record(old_storage.into()),
         )
         .await?;
     let mut loaded_results = vec![Val::Bool(false); results.len()];
@@ -266,12 +256,13 @@ async fn assert_call_method(
     assert_eq!(loaded_storage, new_storage);
     assert_eq!(loaded_results, results);
 
+    assert_eq!(utxo.has_ended(), expected_drop);
     utxo.drop(&mut store)
         .await
         .context("failed to drop loaded UTXO")?;
 
     let Ctx {
-        mut table,
+        table,
         starstream,
         events,
         outputs,
@@ -279,10 +270,8 @@ async fn assert_call_method(
     } = store.into_data();
     assert!(outputs.is_empty());
     assert_eq!(events, expected_events);
-    if !expected_drop {
-        table.delete::<UtxoContext<Arc<Mutex<UtxoCtx>>>>(Resource::new_own(utxo_cx_rep))?;
-    }
-    assert!(table.is_empty());
+    assert_eq!(table.is_empty(), expected_drop);
+    drop(table);
     let UtxoCtx { methods, dropped } = Arc::into_inner(utxo_cx)
         .expect("UTXO context must have been dropped")
         .into_inner()
@@ -456,25 +445,16 @@ async fn assert_call_finish(
 
 #[test_log::test(tokio::test)]
 async fn load() -> wasmtime::Result<()> {
-    let mut table = ResourceTable::default();
     let utxo_cx = Arc::new(Mutex::new(UtxoCtx::default()));
-    let utxo_cx_res = table.push(UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)))?;
-    let mut store = wasmtime::Store::new(
-        &ENGINE,
-        Ctx {
-            table,
-            ..Default::default()
-        },
-    );
-    let utxo_cx_res = utxo_cx_res.try_into_resource_any(&mut store)?;
+    let mut store = wasmtime::Store::new(&ENGINE, Ctx::default());
     let instance = CONTRACT.instantiate(&mut store).await?;
     let utxo = instance
         .call_utxo_main(
             &mut store,
             &PROGRESS_UTXO.utxo,
             &PROGRESS_UTXO.new,
-            Arc::clone(&utxo_cx),
-            [Val::Resource(utxo_cx_res)],
+            UtxoContext::new([0; 32], 0, Arc::clone(&utxo_cx)),
+            [],
         )
         .instrument(info_span!("new"))
         .await
