@@ -52,6 +52,7 @@ fn package(name: &str) -> wasmtime::Result<PathBuf> {
 struct InterleavingResult {
     proof: CompressedInterleavingProof,
     proving: Duration,
+    compression: Duration,
 }
 
 fn prove_finalized(
@@ -59,7 +60,7 @@ fn prove_finalized(
     transaction: &InterleavedTransaction,
 ) -> wasmtime::Result<(TraceCommitments, InterleavingResult)> {
     let started = Instant::now();
-    let (proof, roots) = interleaving
+    let (proof, roots, compression) = interleaving
         .prove_with_finalized_roots(&transaction.trace, &transaction.statement)
         .map_err(wasmtime::Error::from_anyhow)
         .context("failed to prove the interleaving")?;
@@ -67,7 +68,8 @@ fn prove_finalized(
         roots,
         InterleavingResult {
             proof,
-            proving: started.elapsed(),
+            proving: started.elapsed() - compression,
+            compression,
         },
     ))
 }
@@ -162,7 +164,6 @@ pub struct WasmProofTimings {
 #[derive(Clone, Debug, Default)]
 pub struct ProofTimings {
     pub wasm: Vec<WasmProofTimings>,
-    /// The standalone interleaving prover includes compression in its proving time.
     pub interleaving: ProofPhaseTimings,
     pub interleaving_circuit_reused: bool,
     /// Sum of the component phases, including phases that ran at the same time.
@@ -528,13 +529,14 @@ impl TransactionProver {
             None => {
                 let roots = trace_commitments(&instances);
                 let started = Instant::now();
-                let proof = interleaving
-                    .prove(&transaction.trace, &transaction.statement, &roots)
+                let (proof, compression) = interleaving
+                    .prove_timed(&transaction.trace, &transaction.statement, &roots)
                     .map_err(wasmtime::Error::from_anyhow)
                     .context("failed to prove the interleaving")?;
                 let result = InterleavingResult {
                     proof,
-                    proving: started.elapsed(),
+                    proving: started.elapsed() - compression,
+                    compression,
                 };
                 proof_wall += started.elapsed();
                 result
@@ -543,6 +545,7 @@ impl TransactionProver {
         let proof = result.proof;
         timings.prove_compress_wall = proof_wall;
         timings.interleaving.proving = result.proving;
+        timings.interleaving.compression = result.compression;
 
         timings.total.accumulate(timings.interleaving);
 

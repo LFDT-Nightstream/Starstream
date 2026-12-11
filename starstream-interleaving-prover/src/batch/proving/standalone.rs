@@ -1,6 +1,6 @@
 //! Compressed proofs of the interleaving alone. The caller must bind the expected
 //! coroutine roots to its independently verified WASM executions.
-use std::path::Path;
+use std::{path::Path, time::Duration};
 
 use anyhow::{Result, ensure};
 use minicbor::{Decode, Encode};
@@ -71,25 +71,36 @@ impl InterleavingProver {
         statement: &TransactionStatement,
         roots: &TraceCommitments,
     ) -> Result<CompressedInterleavingProof> {
+        Ok(self.prove_timed(trace, statement, roots)?.0)
+    }
+
+    /// Prove the trace and report how long the backend spent compressing its argument.
+    pub fn prove_timed(
+        &self,
+        trace: &Trace,
+        statement: &TransactionStatement,
+        roots: &TraceCommitments,
+    ) -> Result<(CompressedInterleavingProof, Duration)> {
         self.prove_prepared(self.application.prepare(trace, statement, roots)?)
     }
 
-    /// Return roots from the checked finalization rows for comparison with the WASM proofs.
+    /// Return the proof, roots from the checked finalization rows, and compression time.
     pub fn prove_with_finalized_roots(
         &self,
         trace: &Trace,
         statement: &TransactionStatement,
-    ) -> Result<(CompressedInterleavingProof, TraceCommitments)> {
+    ) -> Result<(CompressedInterleavingProof, TraceCommitments, Duration)> {
         let (prepared, roots) = self
             .application
             .prepare_with_finalized_roots(trace, statement)?;
-        Ok((self.prove_prepared(prepared)?, roots))
+        let (proof, compression) = self.prove_prepared(prepared)?;
+        Ok((proof, roots, compression))
     }
 
     fn prove_prepared(
         &self,
         (program, steps, claim): PreparedInterleaving,
-    ) -> Result<CompressedInterleavingProof> {
+    ) -> Result<(CompressedInterleavingProof, Duration)> {
         let segments = capture_inputs::segments(
             &self.template,
             &self.application.geometry(),
@@ -101,10 +112,13 @@ impl InterleavingProver {
         let [claim] = proof.runs.as_slice() else {
             anyhow::bail!("expected one interleaving claim")
         };
-        Ok(CompressedInterleavingProof {
-            claim: EncodedRun::from(claim),
-            proof: proof.joint,
-        })
+        Ok((
+            CompressedInterleavingProof {
+                claim: EncodedRun::from(claim),
+                proof: proof.joint,
+            },
+            proof.timings.joint,
+        ))
     }
 }
 

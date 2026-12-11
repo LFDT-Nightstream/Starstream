@@ -398,7 +398,6 @@ impl LiveInterleaving {
         program(&self.app, methods, statement)
     }
 
-    /// The verifier's initial state for the method dictionary `methods`.
     fn initial_words(&self, methods: &[MethodHash]) -> Vec<u64> {
         state_words(&initial_state(methods))
     }
@@ -412,7 +411,6 @@ impl LiveInterleaving {
         self.prepare_roots(trace, statement, super::Roots::Expected(Some(roots)))
     }
 
-    /// Extract the communication roots from the checked finalization rows.
     fn prepare_with_finalized_roots(
         &self,
         trace: &Trace,

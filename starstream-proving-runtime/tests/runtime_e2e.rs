@@ -1090,7 +1090,7 @@ mod proving {
         prove_interleaving(&execution).map_err(wasmtime::Error::from_anyhow)
     }
 
-    fn prove_interleaving(execution: &TracedExecution) -> anyhow::Result<()> {
+    fn prove_interleaving(execution: &TracedExecution) -> wasmtime::anyhow::Result<()> {
         use starstream_interleaving_prover::proving::{
             CompressedInterleavingProof, InterleavingProver, InterleavingVerifier, Limits,
             ProofConfig, method_dictionary,

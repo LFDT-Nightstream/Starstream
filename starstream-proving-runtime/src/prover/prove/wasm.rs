@@ -253,7 +253,7 @@ impl WasmProofContext {
             .map_err(wasmtime::Error::from_anyhow)?;
         let (mut memory, z0) =
             HonestRun::<Secret<Fq>>::start_with_state(&start.plan, &start.initial);
-        let cpu = Cpu::default();
+        let cpu = Cpu::default().with_threads(rayon::current_num_threads());
         let mut ivc = LaneIvc::start(&self.assembly, &self.setup, &cpu, &z0).map_err(error)?;
         let n = self.verifier.n;
         for segment in &segments {
