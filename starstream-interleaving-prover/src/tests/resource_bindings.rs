@@ -1,8 +1,8 @@
 use crate::ccs::layout::*;
 use crate::tests::CONSTRUCTOR;
 use crate::{Error, Unsatisfied, build_witness_rows, verify_witness_rows};
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_spec::{MethodHash, ResourceHandle, StarstreamValue, Step, Trace};
 
 fn bindings(first_input: bool, second_input: bool, duplicate: bool) -> Trace {
@@ -211,7 +211,7 @@ fn attach_resolves_both_handles_and_requires_a_detached_token() {
         });
     assert!(matches!(
         crate::verify_transaction_sat(&trace, 1, &statement, &Default::default()),
-        Err(Error::Unsatisfied(Unsatisfied::Memory(neo_application::MemoryCheckError::ReadModifyWriteMismatch {
+        Err(Error::Unsatisfied(Unsatisfied::Memory(pgl_application::MemoryCheckError::ReadModifyWriteMismatch {
             memory: crate::memory::MemoryId::TokenOwner, address, row, expected, actual: 0,
         }))) if row == call && address == [Token(0).encoded()] && expected == Utxo(0).encoded()
     ));
@@ -368,7 +368,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
     // Execution-only preload leaves the token detached. Only Attach can supply the owner.
     check_token_output(&trace, 0).unwrap();
     assert!(matches!(check_token_output(&trace, 1),
-        Err(Error::Unsatisfied(Unsatisfied::Memory(neo_application::MemoryCheckError::ReadMismatch {
+        Err(Error::Unsatisfied(Unsatisfied::Memory(pgl_application::MemoryCheckError::ReadMismatch {
             memory: crate::memory::MemoryId::TokenOwner, address, row, expected, actual,
         }))) if row == getter && address == [Token(0).encoded()] && expected == Utxo(0).encoded() && actual == Utxo(1).encoded()
     ));
@@ -378,7 +378,7 @@ fn token_finalization_reads_the_owner_written_by_attach() {
 fn mint_requires_token_entry_matching_attach_interface_and_a_final_owner() {
     use crate::CoroutineId::{Token, Utxo};
     use crate::memory::MemoryId;
-    use neo_application::MemoryCheckError::{ReadMismatch, ZeroReadMismatch};
+    use pgl_application::MemoryCheckError::{ReadMismatch, ZeroReadMismatch};
     let unit = StarstreamValue::UNIT_VALUE;
     let done = Step::Return {
         result: unit.clone().into(),

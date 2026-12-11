@@ -1,6 +1,6 @@
 use crate::{ccs::layout::*, opcode::Opcode, step::Wit};
-use neo_math::F;
-use p3_field::{Field, PrimeCharacteristicRing, PrimeField64};
+use pgl_application::F;
+use pgl_application::FieldOps;
 
 pub fn build_witness_vector(input: &Wit) -> Vec<F> {
     let mut wit = assign_base_columns(input);
