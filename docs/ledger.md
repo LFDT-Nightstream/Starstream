@@ -334,5 +334,52 @@ balance, `403` for a missing admin signature, `404` for a missing or spent
 input, `408` for a stalled body, `409` for a stale nonce or an existing
 contract or transaction, and `413` for an oversized envelope.
 
+## Native proof packages
+
+The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `TransactionProver::new` to require GPU execution of the compression sum-check for every WASM and interleaving proof. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+
+The prover and verifier load trusted circuit packages from local directories.
+From the Starstream checkout, fetch the pinned Nightstream source and run its Lean
+emitter once. The prover selects a WASM size for each instance. Install each size
+you expect to prove or verify.
+
+```sh
+./scripts/fetch-nightstream
+nightstream_dir="$PWD/.deps/nightstream"
+package_dir="$PWD/target/nightstream-packages"
+export PGL_LIVE_FPRIME="$nightstream_dir/vectors/lane_package_v2"
+export PGL_LIVE_INTERLEAVING="$package_dir/interleaving"
+export PGL_LIVE_MICRO="$package_dir/micro" PGL_LIVE_SMALL="$package_dir/small"
+export PGL_LIVE_MEDIUM="$package_dir/medium" PGL_LIVE_LARGE="$package_dir/large"
+
+(
+    set -e
+    cd "$nightstream_dir/formal"
+    lake build pgl-memory-package
+    emitter=.lake/build/bin/pgl-memory-package
+    mkdir -p "$PGL_LIVE_INTERLEAVING"
+    "$emitter" interleaving 37 "$PGL_LIVE_INTERLEAVING"
+    for size in micro small medium large; do
+        mkdir -p "$package_dir/$size"
+        "$emitter" "$size" 47 "$package_dir/$size" 1
+    done
+)
+```
+
+The standalone `transaction_proof_round_trip` regression uses three rows per
+batch. Generate its trusted package separately from the ledger's 16-row batch
+package, then run both standalone proof regressions.
+
+```sh
+export PGL_TEST_INTERLEAVING_BATCH3="$package_dir/interleaving-batch3"
+emitter="$PWD/scripts/interleaving-package.lean"
+(cd "$nightstream_dir/formal" && lake env lean --run "$emitter" "$PGL_TEST_INTERLEAVING_BATCH3" 9 13 168 8 8)
+cargo test --locked --release -p starstream-interleaving-prover transaction_proof_ -- --ignored --test-threads=1
+```
+
+For an interleaving benchmark with custom limits, pass the geometry of the
+locally selected `ProofConfig` to this emitter in the order `r mu b_ops n s_max`.
+Set `PGL_LIVE_INTERLEAVING` to the generated directory for that benchmark run.
+
 [multibase]: https://github.com/multiformats/multibase
 [multihash]: https://github.com/multiformats/multihash

@@ -1,5 +1,5 @@
-use neo_math::F;
-use p3_field::{PrimeCharacteristicRing, PrimeField64};
+use pgl_application::F;
+use pgl_application::FieldOps;
 
 use crate::{
     Unsatisfied,

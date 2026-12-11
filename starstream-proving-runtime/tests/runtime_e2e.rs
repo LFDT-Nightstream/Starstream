@@ -1,8 +1,8 @@
 //! Run compiled Starstream contracts on `starstream-runtime-next` under
-//! Neo-Wasm's single-step tracer, normalize the captured instructions with the
+//! pgl-wasm's single-step tracer, normalize the captured instructions with the
 //! generated host-event bindings, decode the absorbed blocks, and check the
 //! interleaved transaction against the circuit, the per-coroutine event
-//! commitments Neo-Wasm proves, and the Quint specification.
+//! commitments pgl-wasm proves, and the Quint specification.
 
 mod common;
 
@@ -241,13 +241,13 @@ async fn send_single_token_from_storage() -> wasmtime::Result<()> {
     let mut roots = TraceCommitments::new();
     let mut entry_handles = [handle].into_iter();
     for (_, captured) in registry.instances()? {
-        let wasm = neo_wasm::traces_from_wasmtime_steps_with_host_events(
+        let wasm = pgl_wasm::traces_from_wasmtime_steps_with_host_events(
             captured.steps(),
             captured.artifacts(),
             Default::default(),
         )
         .map_err(|e| wasmtime::format_err!("normalize payment trace: {e}"))?;
-        let blocks = neo_wasm::comm_chain::absorbed_event_blocks(&wasm)
+        let blocks = pgl_wasm::comm_chain::absorbed_event_blocks(&wasm)
             .into_iter()
             .map(|block| block.words)
             .collect::<Vec<_>>();
@@ -584,7 +584,7 @@ fn check_transaction(
     )
     .map_err(|error| wasmtime::format_err!("circuit rejected the transaction: {error}"))?;
 
-    // The circuit binds every coroutine's events to the chain Neo-Wasm proved
+    // The circuit binds every coroutine's events to the chain pgl-wasm proved
     // for it, and the transaction digest to those roots: another UTXO chain
     // is rejected by one of the two.
     let mut tampered: TraceCommitments = execution.commitments.clone();
@@ -993,12 +993,30 @@ async fn distinct_utxo_types_route_shared_methods_and_reject_foreign_methods()
     Ok(())
 }
 
+#[cfg(not(all(feature = "metal", target_arch = "aarch64", target_os = "macos")))]
+#[tokio::test]
+async fn explicit_metal_proving_rejects_an_unsupported_build() -> wasmtime::Result<()> {
+    use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+    let (_, registry) =
+        common::trace_coordination_script_with_registry(MINIMAL_METHOD_CALL, "example").await?;
+    let execution = decode_captured_execution(&registry, [])?;
+    let error = TransactionProver::new(Engine::Metal)
+        .prove(&registry, &execution)
+        .err()
+        .expect("Metal proving requires a supported build");
+    assert!(
+        format!("{error:#}").contains("Metal requires the metal feature and an Apple Silicon Mac"),
+        "{error:#}"
+    );
+    Ok(())
+}
+
 #[cfg(feature = "proof-tests")]
 mod proving {
     use super::*;
 
     #[tokio::test]
-    #[ignore = "Nebula proofs; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
     async fn minted_payment_proof_round_trip() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
         let (traced, registry) =
@@ -1012,7 +1030,7 @@ mod proving {
     }
 
     #[tokio::test]
-    #[ignore = "Nebula proofs; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
     async fn two_utxo_proofs_keep_order_and_bind_each_finalized_root() -> wasmtime::Result<()> {
         use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
 
@@ -1040,7 +1058,10 @@ mod proving {
         let wasm = traced.wasm;
         let mut prover = TransactionProver::new(Engine::Optimized);
         let (cold, _) = prover.prove(&registry, &execution)?;
-        let expected = cold.interleaving.to_bytes()?;
+        let expected = cold
+            .interleaving
+            .to_bytes()
+            .map_err(wasmtime::Error::from_anyhow)?;
         drop(cold);
         let (warm, timings) = prover.prove(&registry, &execution)?;
         assert!(timings.interleaving_circuit_reused);
@@ -1051,7 +1072,12 @@ mod proving {
                 .map(|instance| instance.coroutine)
                 .eq(ids)
         );
-        assert!(warm.interleaving.to_bytes()? == expected);
+        assert!(
+            warm.interleaving
+                .to_bytes()
+                .map_err(wasmtime::Error::from_anyhow)?
+                == expected
+        );
         let verification = common::prepare_contract_verification(&wasm, "spend", &warm)?;
         prover.verify(&warm, &verification, &execution.transaction.statement)?;
         drop(warm);
@@ -1068,23 +1094,24 @@ mod proving {
     }
 
     #[tokio::test]
-    #[ignore = "Nebula proof; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
     async fn minimal_method_call_transaction_proves_and_verifies() -> wasmtime::Result<()> {
         let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
-        prove_interleaving(&execution)
+        prove_interleaving(&execution).map_err(wasmtime::Error::from_anyhow)
     }
 
     #[tokio::test]
-    #[ignore = "Wasm and interleaving Nebula proofs; run with --release --features proof-tests -- --ignored"]
+    #[ignore = "requires trusted Nightstream packages; run with --release --features proof-tests -- --ignored"]
     async fn minimal_method_call_wasm_and_interleaving_proofs_verify() -> wasmtime::Result<()> {
         let execution = trace_coordination_script(MINIMAL_METHOD_CALL, "example").await?;
         common::prove_wasm_instances(&execution)?;
-        prove_interleaving(&execution)
+        prove_interleaving(&execution).map_err(wasmtime::Error::from_anyhow)
     }
 
-    fn prove_interleaving(execution: &TracedExecution) -> wasmtime::Result<()> {
+    fn prove_interleaving(execution: &TracedExecution) -> wasmtime::anyhow::Result<()> {
         use starstream_interleaving_prover::proving::{
-            InterleavingProofContext, Limits, ProofConfig, method_dictionary,
+            CompressedInterleavingProof, InterleavingProver, InterleavingVerifier, Limits,
+            ProofConfig, method_dictionary,
         };
 
         let transaction = &execution.transaction;
@@ -1099,7 +1126,7 @@ mod proving {
             .map(|s| s.parse::<usize>())
             .transpose()?
             .unwrap_or(8);
-        let mut config = if std::env::var_os("STARSTREAM_PROOF_TIGHT_MEMORY").is_some() {
+        let config = if std::env::var_os("STARSTREAM_PROOF_TIGHT_MEMORY").is_some() {
             ProofConfig::for_trace_benchmark(
                 &transaction.trace,
                 &transaction.statement,
@@ -1110,19 +1137,22 @@ mod proving {
             ProofConfig::for_limits(Limits::SMALL_DEFAULTS, batch_size)?
                 .with_segment_batches(segment_batches)?
         };
-        config.engine = common::proof_engine();
+        let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
+        let memory = std::path::PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
         eprintln!(
-            "interleaving: {} rows, batch {batch_size}, {:?}, {:?}",
+            "interleaving: {} rows, batch {batch_size}, {:?}",
             transaction.trace.0.len(),
-            config.geometry,
-            config.engine
+            config.geometry
         );
-        let context = InterleavingProofContext::new(config)
-            .map_err(|error| wasmtime::format_err!("preprocessing failed: {error}"))?;
+        let mut prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+        if cfg!(feature = "metal") {
+            prover.require_metal()?;
+        }
+        let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
         let methods = method_dictionary(&transaction.trace);
         eprintln!("interleaving preprocessing: {:?}", start.elapsed());
         let start = std::time::Instant::now();
-        let proof = context
+        let proof = prover
             .prove(
                 &transaction.trace,
                 &transaction.statement,
@@ -1131,7 +1161,7 @@ mod proving {
             .map_err(|error| wasmtime::format_err!("proving failed: {error}"))?;
         eprintln!("interleaving proving: {:?}", start.elapsed());
         let start = std::time::Instant::now();
-        context
+        verifier
             .verify(
                 &methods,
                 &proof,
@@ -1145,7 +1175,7 @@ mod proving {
         other_statement.outputs[0].storage.0[0] =
             other_statement.outputs[0].storage.0[0].wrapping_add(1);
         assert!(
-            context
+            verifier
                 .verify(&methods, &proof, &other_statement, &execution.commitments)
                 .is_err(),
             "a proof must not verify against another statement"
@@ -1155,56 +1185,29 @@ mod proving {
             .get_mut(&starstream_interleaving_prover::CoroutineId::Coord(1).encoded())
             .expect("Coord(1)")[1] ^= 1;
         assert!(
-            context
+            verifier
                 .verify(&methods, &proof, &transaction.statement, &other_commitments)
                 .is_err(),
             "a proof must not verify against other coroutine roots"
         );
-        let start = std::time::Instant::now();
-        let setup = context
-            .compression_setup()
-            .map_err(|error| wasmtime::format_err!("compression setup failed: {error}"))?;
-        let key = context
-            .compression_key()
-            .map_err(|error| wasmtime::format_err!("compression key failed: {error}"))?;
-        eprintln!("interleaving compression setup: {:?}", start.elapsed());
-        let start = std::time::Instant::now();
-        let compressed = context
-            .compress(&proof, &setup)
-            .map_err(|error| wasmtime::format_err!("compression failed: {error}"))?;
-        eprintln!("interleaving compression: {:?}", start.elapsed());
-        let start = std::time::Instant::now();
-        context
-            .verify_compressed(
-                &methods,
-                &compressed,
-                &key,
-                &transaction.statement,
-                &execution.commitments,
-            )
-            .map_err(|error| wasmtime::format_err!("compressed verification failed: {error}"))?;
-        eprintln!(
-            "interleaving compressed verification: {:?}",
-            start.elapsed()
-        );
+        let decoded = CompressedInterleavingProof::from_bytes(&proof.to_bytes()?)?;
+        verifier.verify(
+            &methods,
+            &decoded,
+            &transaction.statement,
+            &execution.commitments,
+        )?;
         assert!(
-            context
-                .verify_compressed(
-                    &methods,
-                    &compressed,
-                    &key,
-                    &other_statement,
-                    &execution.commitments
-                )
+            verifier
+                .verify(&methods, &decoded, &other_statement, &execution.commitments)
                 .is_err(),
             "a compressed proof must not verify against another statement"
         );
         assert!(
-            context
-                .verify_compressed(
+            verifier
+                .verify(
                     &methods,
-                    &compressed,
-                    &key,
+                    &decoded,
                     &transaction.statement,
                     &other_commitments
                 )
@@ -1238,17 +1241,18 @@ async fn storage_counter_transaction_satisfies_the_circuit() -> wasmtime::Result
 async fn minimal_method_call_runs_through_nebula() -> wasmtime::Result<()> {
     let execution =
         common::trace_coordination_script(common::MINIMAL_METHOD_CALL, "example").await?;
-    let mut preload = neo_wasm::preload_from_program_artifacts(&execution.artifacts);
-    neo_wasm::memory_semantics::preload_host_event_tables(
+    let mut preload = pgl_wasm::preload_from_program_artifacts(&execution.artifacts);
+    pgl_wasm::memory_semantics::preload_host_event_tables(
         &mut preload,
         &execution.templates.bindings,
         &execution.artifacts,
     );
     for instance in &execution.instances {
-        let size = neo_wasm::nebula::WasmSize::for_run(&preload, &instance.trace)?;
+        let size = pgl_wasm::nebula::WasmSize::for_run(&preload, &instance.trace)?;
         let app = size.application()?;
         let program = app.program(&preload)?;
-        let mut run = nightstream::nebula::Run::new(app, &program, instance.trace[0].state_before);
+        let mut run =
+            pgl_application::nebula::Run::new(app, &program, instance.trace[0].state_before);
         for segment in size.segments(&instance.trace)? {
             run.segment(&segment?)?;
         }

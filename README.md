@@ -38,6 +38,7 @@ Read more about how to use Starstream on the documentation website: https://lfdt
 To begin working on Starstream from this repository:
 
 - Use `./starstream` to build and run the command-line interface and show its help message with more information.
+- Before invoking Cargo directly, run `./scripts/fetch-nightstream` to fetch the official Nightstream revision from `nightstream.rev`. The CLI launcher does this automatically.
 - Use `cargo test` to run the [tests](#tests).
 - See [`website/`] for how to build it and its organization.
 - See [`vscode-starstream/`] for build instructions. Use VSCode's "Launch extension" mode to debug.

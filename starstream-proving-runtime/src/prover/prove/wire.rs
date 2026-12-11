@@ -1,9 +1,9 @@
 use minicbor::{Decode, Encode};
-use neo_wasm::{
+use pgl_application::FieldOps;
+use pgl_wasm::{
     WasmCountdownState, WasmEventAbsorbState, WasmFrameMoveState, WasmHostEventState,
     WasmOutputState, WasmStepState,
 };
-use nightstream::PrimeField64;
 
 use super::*;
 
@@ -62,7 +62,10 @@ impl TransactionProof {
         Ok(EncodedTransactionProof {
             instances,
             methods: self.methods.iter().map(|m| m.0).collect(),
-            interleaving: self.interleaving.to_bytes()?,
+            interleaving: self
+                .interleaving
+                .to_bytes()
+                .map_err(wasmtime::Error::from_anyhow)?,
         })
     }
 }
@@ -112,14 +115,15 @@ impl EncodedTransactionProof {
                     program: program.clone(),
                     initial: *initial,
                     last: i.last.into(),
-                    proof: nebula::FinalProof::from_bytes(&i.proof)?,
+                    proof: WasmProof::from_bytes(&i.proof)?,
                 })
             })
             .collect::<wasmtime::Result<_>>()?;
         Ok(TransactionProof {
             instances,
             methods: self.methods.into_iter().map(MethodHash).collect(),
-            interleaving: CompressedInterleavingProof::from_bytes(&self.interleaving)?,
+            interleaving: CompressedInterleavingProof::from_bytes(&self.interleaving)
+                .map_err(wasmtime::Error::from_anyhow)?,
         })
     }
 }

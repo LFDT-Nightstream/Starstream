@@ -6,7 +6,7 @@ use crate::classify::{
     parse_function_exports, parse_function_types,
 };
 use crate::coordinator_abi::{CoordinatorAbis, ScriptAbi};
-use neo_wasm::host_event_bindings::{
+use pgl_wasm::host_event_bindings::{
     EventBlock, EventSequenceBuilder, EventSources, HostEventBindings, HostEventBindingsBuilder,
     Limb, MemoryBase, SlotBinding, opaque_value_root,
 };
@@ -27,7 +27,7 @@ const _: () = assert!(INLINE_ROOT_WORDS <= ROOT_WORDS);
 /// Host-event templates for one compiled component.
 #[derive(Clone, Debug)]
 pub struct ComponentTemplates {
-    pub program_tables: neo_wasm::WasmProgramTables,
+    pub program_tables: pgl_wasm::WasmProgramTables,
     pub bindings: HostEventBindings,
     /// Import frefs keyed by `(module, field)`.
     pub import_frefs: BTreeMap<(String, String), u32>,
@@ -106,7 +106,7 @@ fn build_templates(
     let (exports, export_kinds) =
         classify_exports(module, &types, coordination_exports, coordinator_abis)?;
     let imports = classify_imports(module, &types, coordinator_abis)?;
-    let artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
+    let artifacts = pgl_wasm::extract_wasm_program_artifacts(module)?;
     let mut bindings = HostEventBindingsBuilder::new(&artifacts.tables);
     let mut import_frefs = BTreeMap::new();
     let mut export_frefs = BTreeMap::new();
@@ -289,27 +289,27 @@ impl Sequence {
     fn map(
         mut self,
         words: usize,
-        f: impl FnOnce(EventSequenceBuilder) -> Result<EventSequenceBuilder, neo_wasm::WasmBuildError>,
-    ) -> Result<Self, neo_wasm::WasmBuildError> {
+        f: impl FnOnce(EventSequenceBuilder) -> Result<EventSequenceBuilder, pgl_wasm::WasmBuildError>,
+    ) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.builder = f(self.builder)?;
         self.words += words;
         Ok(self)
     }
 
-    fn constant_i32(self, value: u32) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn constant_i32(self, value: u32) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(1, |builder| builder.constant_i32(value))
     }
 
-    fn arg_i32(self, arg: u8) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn arg_i32(self, arg: u8) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(1, |builder| builder.arg_i32(arg))
     }
 
-    fn arg_i64(self, arg: u8) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn arg_i64(self, arg: u8) -> Result<Self, pgl_wasm::WasmBuildError> {
         self.map(2, |builder| builder.arg_i64(arg))
     }
 
     /// Append a root in its own four-word slot.
-    fn root(mut self, root: Root) -> Result<Self, neo_wasm::WasmBuildError> {
+    fn root(mut self, root: Root) -> Result<Self, pgl_wasm::WasmBuildError> {
         let offset = self.words % BLOCK_SIZE;
         if offset + ROOT_WORDS > BLOCK_SIZE || self.root_block == Some(self.words / BLOCK_SIZE) {
             for _ in offset..BLOCK_SIZE {
@@ -339,7 +339,7 @@ impl Sequence {
         params: &[ValType],
         root: Root,
         resources: &[(usize, u8)],
-    ) -> Result<Self, neo_wasm::WasmBuildError> {
+    ) -> Result<Self, pgl_wasm::WasmBuildError> {
         let mut sources = root.sources.into_iter();
         let mut values = Vec::new();
         let mut types = Vec::new();
@@ -370,7 +370,7 @@ impl Sequence {
         Ok(sequence)
     }
 
-    fn finish(self) -> Result<Vec<EventBlock>, neo_wasm::WasmBuildError> {
+    fn finish(self) -> Result<Vec<EventBlock>, pgl_wasm::WasmBuildError> {
         self.builder.finish()
     }
 }
@@ -1129,7 +1129,7 @@ fn result_advice_events(import: &FunctionImport) -> Result<Vec<EventBlock>, Temp
 
 #[cfg(test)]
 mod tests {
-    use neo_wasm::host_event_bindings::{
+    use pgl_wasm::host_event_bindings::{
         ExportTemplate, ImportTemplate, absorbed_blocks, expand_export_entry, expand_export_exit,
         expand_import_events,
     };

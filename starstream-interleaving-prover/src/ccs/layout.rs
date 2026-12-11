@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 
-use neo_application::{RangeCheckBitFamily, RangeCheckLayout, define_column_region};
+use pgl_application::{RangeCheckBitFamily, RangeCheckLayout, define_column_region};
 
 pub const PUBLIC_INPUTS: usize = 1;
 
@@ -200,7 +200,7 @@ define_column_region! {
         COL_POSEIDON_INPUT_ROOT: [Field; 12] => "selected input roots for three shared program/transaction compression gadgets",
         COL_EVENT_BLOCKS: [Field; 24] => "three shared program/transaction blocks; program blocks precede transaction blocks",
         COL_EVENT_HASHES: [Field; 12] => "shared compression outputs selected separately for each chain",
-        COL_EVENT_AUX: [Field; 3 * neo_application::EVENT_COMMITMENT_AUX_COLUMNS] => "shared Poseidon compression auxiliaries",
+        COL_EVENT_AUX: [Field; 3 * pgl_application::EVENT_COMMITMENT_AUX_COLUMNS] => "shared Poseidon compression auxiliaries",
         COL_IO_BEFORE: [Field; 4] => "transaction IO and instance-root digest before this row",
         COL_IO_AFTER: [Field; 4] => "transaction IO and instance-root digest after this row",
     ]

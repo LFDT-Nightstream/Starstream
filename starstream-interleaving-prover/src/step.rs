@@ -1,7 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use neo_math::F;
-use p3_field::PrimeCharacteristicRing;
+use pgl_application::F;
+use pgl_application::FieldOps;
 use starstream_interleaving_spec::{
     EventIdentity, MethodHash, ResourceArguments, ResourceHandle, StarstreamValue, Step, Trace,
 };
