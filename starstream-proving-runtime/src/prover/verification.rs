@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use neo_wasm::nebula::{WasmLimits, WasmSize};
-use neo_wasm::{CommChainState, WasmStepState};
-use nightstream::{PrimeField64, nebula::Program};
+use pgl_application::{FieldOps, nebula::Program};
+use pgl_wasm::nebula::{WasmLimits, WasmSize};
+use pgl_wasm::{CommChainState, WasmStepState};
 use starstream_interleaving_prover::CoroutineId;
 use wasmtime::ensure;
 use wasmtime::error::Context as _;
@@ -219,10 +219,10 @@ pub fn prepare_verification(
             bind(id, source_index, constructors)?;
         }
         let module = crate::classify::first_core_module(source.wasm)?;
-        let mut artifacts = neo_wasm::extract_wasm_program_artifacts(module)?;
+        let mut artifacts = pgl_wasm::extract_wasm_program_artifacts(module)?;
         artifacts.host_event_bindings = templates.bindings;
-        let mut preload = neo_wasm::preload_from_program_artifacts(&artifacts);
-        neo_wasm::memory_semantics::preload_host_event_tables(
+        let mut preload = pgl_wasm::preload_from_program_artifacts(&artifacts);
+        pgl_wasm::memory_semantics::preload_host_event_tables(
             &mut preload,
             &artifacts.host_event_bindings,
             &artifacts,
@@ -235,7 +235,7 @@ pub fn prepare_verification(
                 .iter()
                 .find_map(|&(function, pc)| (function == u64::from(*fref)).then_some(pc))
                 .context("export has no program entry")?;
-            allowed_initial_states.push(neo_wasm::host_event_top_level_initial_state(
+            allowed_initial_states.push(pgl_wasm::host_event_top_level_initial_state(
                 &artifacts.tables,
                 pc,
                 &artifacts.host_event_bindings,

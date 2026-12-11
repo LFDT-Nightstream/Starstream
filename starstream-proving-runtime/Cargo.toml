@@ -13,7 +13,6 @@ proof-tests = ["prover"]
 metal = ["prover", "protogalattice/metal", "starstream-interleaving-prover/metal"]
 prover = [
     "dep:minicbor",
-    "dep:anyhow",
     "dep:lzma-rs",
     "dep:serde_json",
     "dep:pgl-wasm",
@@ -27,7 +26,6 @@ prover = [
 ]
 
 [dependencies]
-anyhow = { workspace = true, optional = true }
 lzma-rs = { version = "0.3", optional = true }
 serde_json = { workspace = true, optional = true }
 rayon = { version = "1.12", optional = true }

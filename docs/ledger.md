@@ -334,5 +334,35 @@ balance, `403` for a missing admin signature, `404` for a missing or spent
 input, `408` for a stalled body, `409` for a stale nonce or an existing
 contract or transaction, and `413` for an oversized envelope.
 
+## Native proof packages
+
+The native prover uses the optimized engine. Explicit Metal and CUDA engine selection is unavailable with this backend. The prover and verifier load trusted circuit packages from local directories.
+From the Starstream checkout, fetch the pinned Nightstream source and run its Lean
+emitter once. The prover selects a WASM size for each instance. Install each size
+you expect to prove or verify.
+
+```sh
+./scripts/fetch-nightstream
+nightstream_dir="$PWD/.deps/nightstream"
+package_dir="$PWD/target/nightstream-packages"
+export PGL_LIVE_FPRIME="$nightstream_dir/vectors/lane_package_v2"
+export PGL_LIVE_INTERLEAVING="$package_dir/interleaving"
+export PGL_LIVE_MICRO="$package_dir/micro" PGL_LIVE_SMALL="$package_dir/small"
+export PGL_LIVE_MEDIUM="$package_dir/medium" PGL_LIVE_LARGE="$package_dir/large"
+
+(
+    set -e
+    cd "$nightstream_dir/formal"
+    lake build pgl-memory-package
+    emitter=.lake/build/bin/pgl-memory-package
+    mkdir -p "$PGL_LIVE_INTERLEAVING"
+    "$emitter" interleaving 37 "$PGL_LIVE_INTERLEAVING"
+    for size in micro small medium large; do
+        mkdir -p "$package_dir/$size"
+        "$emitter" "$size" 47 "$package_dir/$size" 1
+    done
+)
+```
+
 [multibase]: https://github.com/multiformats/multibase
 [multihash]: https://github.com/multiformats/multihash

@@ -3920,7 +3920,6 @@ dependencies = [
 name = "starstream-proving-runtime"
 version = "0.0.0"
 dependencies = [
- "anyhow",
  "lzma-rs",
  "minicbor",
  "multibase",
