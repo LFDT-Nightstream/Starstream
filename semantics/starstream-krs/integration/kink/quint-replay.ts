@@ -2,6 +2,7 @@ import { ok, strictEqual } from "node:assert/strict";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { nativeFiles, nativeSource } from "../../native-revision";
 
 export type RootWord = number | bigint;
 export type NativeStep = {
@@ -13,11 +14,13 @@ export type NativeStep = {
   handled?: boolean;
   method?: number[];
   resource?: number;
+  resource_ids?: number[];
+  resources?: { handles: number[]; kinds: number };
   result?: RootWord[];
   script?: number[];
 };
 
-// The pinned Quint model represents its Goldilocks words as signed integers.
+// The Quint model represents its Goldilocks words as signed integers.
 // Wide Starstream roots arrive as exact integers and can cross the midpoint.
 const fieldModulus = 0xffff_ffff_0000_0001n;
 export function centeredWord(word: RootWord): bigint {
@@ -31,10 +34,6 @@ function invoke(repository: string, command: string[]) {
   const result = Bun.spawnSync(command, { cwd: repository, stdout: "pipe", stderr: "pipe" });
   strictEqual(result.exitCode, 0, result.stdout.toString() + result.stderr.toString());
   return result.stdout;
-}
-
-export function gitSource(repository: string, revision: string, path: string) {
-  return invoke(repository, ["git", "show", `${revision}:${path}`]);
 }
 
 function uint(value?: number) {
@@ -56,12 +55,16 @@ function root(words?: RootWord[]) {
 }
 
 export function qnt(step: NativeStep) {
-  const { event, script, method, constructor, effect, arguments: args, resource, result, frame_id, handled } = step;
+  const { event, script, method, constructor, effect, arguments: args, resource, result, frame_id, handled, resource_ids, resources } = step;
   const names = (words?: number[]) => JSON.stringify(identity(words));
   const out = (value: string | number) => `{ value: ${value} }`;
   switch (event) {
-    case "begin_execution": return `${event}(${names(script)}, ${root(args)})`;
-    case "enter_call": return `${event}(${names(method)}, ${root(args)})`;
+    case "begin_execution":
+      ok(resource_ids === undefined || (resource_ids.length === 4 && resource_ids.every(id => id === 0)), "Expected no entry resources");
+      return `${event}(${names(script)}, ${root(args)})`;
+    case "enter_call":
+      ok(resources === undefined || (resources.kinds === 0 && resources.handles.length === 4 && resources.handles.every(handle => handle === 0)), "Expected no call resources");
+      return `${event}(${names(method)}, ${root(args)})`;
     case "new_utxo": case "enter_constructor": return `${event}(${names(constructor)}, ${root(args)})`;
     case "register_method": return `${event}(${names(method)})`;
     case "receive_new_resource_handle": return `${event}(${out(uint(resource))})`;
@@ -82,18 +85,18 @@ export function qnt(step: NativeStep) {
 
 export async function stageExecution(repository: string, revision: string, prefix: string, initial = "new_tx") {
   const cli = Bun.env.QUINT ?? join(repository, "starstream-interleaving-spec/node_modules/.bin/quint");
-  const pinned = (path: string) => gitSource(repository, revision, path);
-  const quintManifest = JSON.parse(pinned("starstream-interleaving-spec/package.json").toString());
+  const quintManifest = JSON.parse(nativeSource(repository, revision, "starstream-interleaving-spec/package.json").toString());
   strictEqual(invoke(repository, [cli, "--version"]).toString().trim(), quintManifest.devDependencies["@informalsystems/quint"]);
   const evidence = await mkdtemp(join(tmpdir(), prefix));
   const spec = join(evidence, "spec");
   await mkdir(spec);
   const specPrefix = "starstream-interleaving-spec/spec/";
-  const files = invoke(repository, ["git", "ls-tree", "-r", "--name-only", revision, specPrefix]).toString().trim().split("\n");
+  const files = nativeFiles(repository, revision, specPrefix).filter((file) => file.endsWith(".qnt"));
+  ok(files.length > 0, `No Quint specification at ${revision}`);
   for (const file of files) {
     const name = file.slice(specPrefix.length);
     ok(/^[a-z_]+\.qnt$/.test(name), file);
-    await Bun.write(join(spec, name), pinned(file));
+    await Bun.write(join(spec, name), nativeSource(repository, revision, file));
   }
 
   async function run<State>(name: string, actions: string[], expectRejection = false): Promise<State[]> {
