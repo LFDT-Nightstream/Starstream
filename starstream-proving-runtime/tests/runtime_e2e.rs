@@ -763,7 +763,8 @@ async fn traced_transactions_satisfy_the_quint_specification() -> wasmtime::Resu
             // The circuit checks membership at the call, before entering the callee.
             assert!(matches!(
                 verify_sat(&invalid, &Default::default()),
-                Err(Error::Unsatisfied(Unsatisfied::Memory { .. }))
+                Err(Error::Unsatisfied(Unsatisfied::Constraint { step, constraint, .. }))
+                    if step == call_index && constraint == "current ABI membership"
             ));
             assert!(matches!(invalid.0[call_index], Step::CallMethod { .. }));
         }
