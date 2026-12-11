@@ -296,7 +296,68 @@ fn authorized_amount_contract() -> wasmtime::Result<Vec<u8>> {
     )
 }
 
-async fn authorized_amount_workflow() -> anyhow::Result<()> {
+impl ProofFixture<'_> {
+    async fn round_trip(
+        &self,
+        prover: &mut PglTransactionProver,
+        store: Store<Ctx>,
+        call: TracedCall,
+        transaction: Transaction,
+    ) -> anyhow::Result<Transaction> {
+        ensure!(
+            call.proof_stats.is_some(),
+            "missing attached proof statistics"
+        );
+        drop(call);
+        let engine = store.engine().clone();
+        drop(store);
+        let bytes = minicbor::to_vec(&transaction)?;
+        drop(transaction);
+        let decoded: Transaction = minicbor::decode(&bytes)?;
+        verify_pgl_transaction_proof(prover, &decoded, self, &engine, &Wizer::new()).await?;
+        if let Some(previous) = self.previous {
+            for change_storage in [true, false] {
+                let mut other = previous.clone();
+                let output = &mut other.outputs[0];
+                if change_storage {
+                    output.storage[0] ^= 1;
+                } else {
+                    output.methods.clear();
+                }
+                let mut changed = decoded.clone();
+                changed.inputs[0] = TransactionInput::new(other.digest()?, 0);
+                let other_store = ProofFixture {
+                    wasm: self.wasm,
+                    previous: Some(&other),
+                };
+                let err = verify_pgl_transaction_proof(
+                    prover,
+                    &changed,
+                    &other_store,
+                    &engine,
+                    &Wizer::new(),
+                )
+                .await
+                .unwrap_err();
+                ensure!(
+                    format!("{err:#}").contains("Transaction(Commitment)"),
+                    "expected a rejected input commitment, got {err:#}"
+                );
+            }
+        }
+        Ok(decoded)
+    }
+}
+
+fn regression_prover() -> anyhow::Result<PglTransactionProver> {
+    let mut prover = PglTransactionProver::new(live_create::live_packages()?)?;
+    live_create::configure_wasm_profile(&mut prover)?;
+    Ok(prover)
+}
+
+async fn authorized_amount_workflow(
+    mut prover: Option<&mut PglTransactionProver>,
+) -> anyhow::Result<()> {
     let wasm = authorized_amount_contract()?;
     let mut config = wasmtime::Config::default();
     starstream_ledger::configure_wasmtime(&mut config);
@@ -325,15 +386,25 @@ async fn authorized_amount_workflow() -> anyhow::Result<()> {
         vec![],
         &mut [],
         &mut vec![],
-        None,
+        prover.as_deref_mut(),
     )
     .await?;
     let call = execution?;
     assert_eq!(call.programs.len(), 1);
     assert!(created.inputs.is_empty());
     assert_eq!(created.outputs.len(), 1);
-    assert!(created.proof.is_empty());
-    assert!(call.proof_stats.is_none());
+    let created = if let Some(prover) = prover.as_deref_mut() {
+        ProofFixture {
+            wasm: &wasm,
+            previous: None,
+        }
+        .round_trip(prover, store, call, created)
+        .await?
+    } else {
+        assert!(created.proof.is_empty());
+        assert!(call.proof_stats.is_none());
+        created
+    };
 
     let client = TestClient(Some(created.outputs[0].clone()));
     // Each branch spends the same fixture independently.
@@ -356,7 +427,7 @@ async fn authorized_amount_workflow() -> anyhow::Result<()> {
             vec![input.clone().into()],
             &mut [],
             &mut vec![],
-            None,
+            prover.as_deref_mut(),
         )
         .await;
         if !authorized {
@@ -374,10 +445,12 @@ async fn authorized_amount_workflow() -> anyhow::Result<()> {
             2,
             "retain the input snapshot as well as the coordinator"
         );
-        starstream_ledger::client::runtime::prepare_verification(
-            &call.programs,
-            [starstream_proving_runtime::WasmSize::Small],
-        )?;
+        if prover.is_none() {
+            starstream_ledger::client::runtime::prepare_verification(
+                &call.programs,
+                [starstream_proving_runtime::WasmSize::Small],
+            )?;
+        }
         let execution = &call.execution;
         let [event] = transaction.events.as_slice() else {
             anyhow::bail!("expected one amount event");
@@ -387,13 +460,115 @@ async fn authorized_amount_workflow() -> anyhow::Result<()> {
         assert_eq!(transaction.inputs, [input]);
         assert!(transaction.outputs.is_empty());
         assert!(execution.transaction.statement.outputs.is_empty());
+        if let Some(prover) = prover.as_deref_mut() {
+            ProofFixture {
+                wasm: &wasm,
+                previous: Some(&created),
+            }
+            .round_trip(prover, store, call, transaction)
+            .await?;
+        }
     }
     Ok(())
 }
 
 #[tokio::test]
 async fn authorized_amount_execution_is_checked() -> anyhow::Result<()> {
-    authorized_amount_workflow().await
+    authorized_amount_workflow(None).await
+}
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn authorized_amount_transactions_prove_and_verify() -> anyhow::Result<()> {
+    authorized_amount_workflow(Some(&mut regression_prover()?)).await
+}
+
+#[tokio::test]
+#[ignore = "requires trusted PGL packages; run in release mode"]
+async fn coordination_script_transactions_prove_and_verify() -> anyhow::Result<()> {
+    let wasm = common::compile_contract(
+        "abi MethodCall { fn accept(value: u64); }
+        utxo MethodCallUtxo {
+            main fn new(initial: u64) { yield(MethodCall); }
+            impl MethodCall { fn accept(pub value: u64) {} }
+        }
+        script fn example() {
+            let instance = MethodCallUtxo::new(55);
+            instance.accept(13);
+        }
+        script fn again(instance: MethodCallUtxo) {
+            instance.accept(21);
+        }",
+    )?;
+    let mut engine_config = wasmtime::Config::default();
+    starstream_ledger::configure_wasmtime(&mut engine_config);
+    let engine = Engine::new(&engine_config)?;
+    let wizer = Wizer::new();
+    let mut imports = HashMap::new();
+    let contract = compile_contract(
+        &TestClient(None),
+        &engine,
+        &wizer,
+        &wasm,
+        &Sha256::digest(&wasm).into(),
+        &mut imports,
+    )
+    .await?;
+    let mut prover = regression_prover()?;
+
+    let example = contract.get_coordination_script("example")?;
+    let mut store = Store::new(&engine, Ctx::default());
+    let (transaction, execution) = call_coordination_script(
+        &mut store,
+        &TestClient(None),
+        &wizer,
+        &contract,
+        &wasm,
+        &example,
+        &mut imports,
+        Vec::default(),
+        &mut [],
+        &mut Vec::default(),
+        Some(&mut prover),
+    )
+    .await?;
+    assert_eq!(transaction.outputs.len(), 1);
+    let created = ProofFixture {
+        wasm: &wasm,
+        previous: None,
+    }
+    .round_trip(&mut prover, store, execution?, transaction)
+    .await?;
+
+    let client = TestClient(Some(created.outputs[0].clone()));
+    let again = contract.get_coordination_script("again")?;
+    let mut store = Store::new(&engine, Ctx::default());
+    let digest = created.digest()?;
+    let (transaction, execution) = call_coordination_script(
+        &mut store,
+        &client,
+        &wizer,
+        &contract,
+        &wasm,
+        &again,
+        &mut imports,
+        vec![CoordinationScriptArg::Utxo(TransactionInput {
+            transaction: Some(digest),
+            index: 0,
+        })],
+        &mut [],
+        &mut Vec::default(),
+        Some(&mut prover),
+    )
+    .await?;
+    assert_eq!(transaction.inputs.len(), 1);
+    ProofFixture {
+        wasm: &wasm,
+        previous: Some(&created),
+    }
+    .round_trip(&mut prover, store, execution?, transaction)
+    .await?;
+    Ok(())
 }
 
 /// Spend a P2PK UTXO and check that the transaction requires the stored signer. With a prover,

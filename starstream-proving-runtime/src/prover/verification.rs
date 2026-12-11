@@ -508,6 +508,11 @@ mod tests {
         let (_, resolved) = expected.resolve_source(0, WasmSize::Small, digest, entry)?;
         assert_eq!(*resolved, initial);
         assert!(
+            expected
+                .resolve_source(0, WasmSize::Small, digest, entry - 1)
+                .is_err()
+        );
+        assert!(
             prepare(&changed)?
                 .resolve_source(0, WasmSize::Small, digest, entry)
                 .is_err()
