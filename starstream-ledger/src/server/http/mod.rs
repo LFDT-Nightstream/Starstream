@@ -902,38 +902,26 @@ impl Ledger {
                                 .collect::<wasmtime::Result<Vec<_>>>();
                             let mut params = params.map_err(RpcPostError::ParameterConversion)?;
 
-                            let mut table = ResourceTable::default();
-                            let cx_res = table
-                                .push(UtxoContext::new(
-                                    utxo.coroutine.seed,
-                                    utxo.coroutine.index,
-                                    Arc::clone(&cx),
-                                ))
-                                .map_err(RpcPostError::ResourceTable)?;
+                            let cx = UtxoContext::new(
+                                utxo.coroutine.seed,
+                                utxo.coroutine.index,
+                                Arc::clone(&cx),
+                            );
 
                             let ctx = Ctx {
-                                table,
+                                table: ResourceTable::default(),
                                 starstream: Default::default(),
                                 cardano: self.cardano,
                             };
                             let mut store = wasmtime::Store::new(&self.engine, ctx);
                             store.set_fuel(self.fuel).map_err(RpcPostError::Runtime)?;
-                            let cx_res = cx_res
-                                .try_into_resource_any(&mut store)
-                                .map_err(RpcPostError::Runtime)?;
 
                             let contract = contract
                                 .instantiate(&mut store)
                                 .await
                                 .map_err(RpcPostError::execution)?;
                             let utxo = contract
-                                .load_utxo(
-                                    &mut store,
-                                    utxo_export,
-                                    storage_export,
-                                    cx,
-                                    [Val::Resource(cx_res), storage],
-                                )
+                                .load_utxo(&mut store, utxo_export, storage_export, cx, storage)
                                 .await
                                 .map_err(RpcPostError::execution)?;
                             params[0] = Val::Resource(utxo.resource());

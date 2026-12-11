@@ -283,8 +283,6 @@ pub enum RpcPostError {
     Runtime(wasmtime::Error),
     #[error("execution trapped: {0}")]
     Trap(wasmtime::Trap),
-    #[error("resource table error: {0}")]
-    ResourceTable(wasmtime::component::ResourceTableError),
     #[error("handler dropped an unread parameter")]
     Unread,
     #[error("handler failed: {0}")]
@@ -347,7 +345,6 @@ impl RpcPostError {
             | Self::StorageDecoding(..)
             | Self::Runtime(..)
             | Self::ParameterConversion(..)
-            | Self::ResourceTable(..)
             | Self::Unread
             | Self::Handler(..)
             | Self::ResultEncoding(..) => http::StatusCode::INTERNAL_SERVER_ERROR,
