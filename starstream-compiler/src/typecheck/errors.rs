@@ -268,6 +268,23 @@ pub enum TypeErrorKind {
         event: String,
         param: String,
     },
+    /// A token's `mint fn` takes a handle of its own token type.
+    MintTakesOwnToken {
+        token: String,
+        param: String,
+    },
+    /// The borrowed holder of an `impl Token` hook is used by value.
+    BorrowedHolderByValue {
+        name: String,
+    },
+    /// A UTXO or token storage field holds a UTXO or token handle.
+    StorageHoldsHandle {
+        name: String,
+    },
+    /// An `impl Token` hook attaches or detaches a token.
+    TokenHookAttachDetach {
+        method: String,
+    },
     ImportWasm {
         path: PathBuf,
         inner: ImportWasmError,
@@ -341,6 +358,10 @@ impl TypeErrorKind {
             TypeErrorKind::IfWithoutElseValue => error_code!(E0062),
             TypeErrorKind::NamespaceAlreadyDefined { .. } => error_code!(E0063),
             TypeErrorKind::EventHandleParam { .. } => error_code!(E0065),
+            TypeErrorKind::MintTakesOwnToken { .. } => error_code!(E0066),
+            TypeErrorKind::BorrowedHolderByValue { .. } => error_code!(E0067),
+            TypeErrorKind::StorageHoldsHandle { .. } => error_code!(E0068),
+            TypeErrorKind::TokenHookAttachDetach { .. } => error_code!(E0069),
         }
     }
 }
@@ -766,6 +787,27 @@ impl fmt::Display for TypeErrorKind {
                 write!(
                     f,
                     "event `{event}` cannot carry a handle, but parameter `{param}` holds one"
+                )
+            }
+            TypeErrorKind::MintTakesOwnToken { token, param } => {
+                write!(
+                    f,
+                    "a `mint fn` of token `{token}` cannot take a `{token}`, but parameter `{param}` does"
+                )
+            }
+            TypeErrorKind::BorrowedHolderByValue { name } => {
+                write!(
+                    f,
+                    "the holder `{name}` is borrowed and can only be a method receiver, an `is` operand or downcast"
+                )
+            }
+            TypeErrorKind::StorageHoldsHandle { name } => {
+                write!(f, "storage field `{name}` cannot hold a handle")
+            }
+            TypeErrorKind::TokenHookAttachDetach { method } => {
+                write!(
+                    f,
+                    "a token's `attach` and `detach` hooks cannot call `{method}` on a UTXO"
                 )
             }
             TypeErrorKind::ImportWasm { path, .. } => {

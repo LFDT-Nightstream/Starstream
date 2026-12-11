@@ -1,0 +1,7 @@
+{
+  "cells": {
+    "phase": "type-rejected",
+    "rendered": "E0031 (https://starstream.nightstream.dev/errors/E0031)\n\n  x argument 1 has type `Holder` but `Utxo` was expected\n    ,-[test.star:19:14]\n 18 |     let h = Holder::new();\n 19 |     t.attach(h);\n    :              ^\n 20 | }\n    `----\n  help: the holder of `attach` and `detach` must be a `Utxo`, so upcast a typed UTXO first: `let u: Utxo = h;`"
+  },
+  "end": "final"
+}

@@ -14,7 +14,7 @@ use crate::common::{Ctx, ENGINE, Event, NoopContractLookup, UtxoCtx, compile_con
 
 static CONTRACT: LazyLock<Contract<Ctx>> = LazyLock::new(|| {
     let wasm = compile_contract(include_str!(
-        "../../starstream-to-wasm/tests/inputs/token_attach.star"
+        "../../starstream-to-wasm/tests/inputs/token_attach_holder.star"
     ))
     .unwrap();
     let component = Component::from_binary(&ENGINE, &wasm).unwrap();
@@ -59,8 +59,8 @@ async fn new_holder(
     Ok(Val::Resource(utxo))
 }
 
-/// A script calling `.attach`/`.detach` on a `token`-declared value runs the
-/// token's own `impl Token` methods.
+/// A script attaching a token to a UTXO, or detaching it, runs the token's own
+/// `impl Token` hooks.
 #[test_log::test(tokio::test)]
 async fn move_token() -> wasmtime::Result<()> {
     let mut store = Store::new(&ENGINE, Ctx::default());
@@ -73,11 +73,15 @@ async fn move_token() -> wasmtime::Result<()> {
     let dest = new_holder(&mut store, &instance).await?;
 
     let move_token = CONTRACT.get_coordination_script("move-token")?;
+    let mut results = [Val::Bool(false)];
     instance
-        .call_coordination_script(&mut store, &move_token, [source, dest], [])
+        .call_coordination_script(&mut store, &move_token, [source, dest], &mut results)
         .instrument(info_span!("move-token"))
         .await
         .context("failed to call `move-token` coordination script")?;
+    let [Val::Resource(..)] = results else {
+        panic!("`move-token` did not return the holder");
+    };
 
     let Ctx {
         starstream, events, ..
@@ -87,7 +91,9 @@ async fn move_token() -> wasmtime::Result<()> {
         [
             event("attached", 1),
             event("detached", 0),
-            event("attached", 1)
+            event("attached", 1),
+            event("attached", 1),
+            event("attached", 1),
         ]
     );
     assert!(starstream.instance_stack.is_empty());

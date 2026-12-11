@@ -28,12 +28,81 @@ k::equations! {
     direct: (_) => false;
 }
 
+#[k::function(total, internal)]
+pub fn IsMoved(value: k::Term<RuntimeValue>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsMoved;
+    moved: (ValueData::Moved()) => true;
+    #[k::equation(owise)]
+    present: (_) => false;
+}
+
+#[k::function(total, internal)]
+pub fn IsBorrowed(value: k::Term<RuntimeValue>) -> k::Term<Bool>;
+
+k::equations! {
+    for IsBorrowed;
+    borrowed: (ValueData::Borrowed(_)) => true;
+    #[k::equation(owise)]
+    owned: (_) => false;
+}
+
+/// `value` with each handle it holds, itself included, replaced by `#movedHandle`.
+#[k::function(total, internal)]
+pub fn MovedHandles(value: k::Term<RuntimeValue>) -> k::Term<RuntimeValue>;
+
+k::equations! {
+    for MovedHandles;
+    moved_resource_handle: (ValueData::Handle(_, _)) => ValueData::Moved();
+    moved_token_handle: (ValueData::TokenHandle(_)) => ValueData::Moved();
+    moved_tuple_handles: (ValueData::Tuple(values)) => ValueData::Tuple(MovedHandlesIn(values));
+    moved_record_handles: (ValueData::Record(values)) => ValueData::Record(MovedHandlesIn(values));
+    moved_variant_handles: (ValueData::Variant(index, values)) => ValueData::Variant(index, MovedHandlesIn(values));
+    #[k::equation(owise)]
+    no_handles: (value) => value;
+}
+
+#[k::function(total)]
+fn MovedHandlesIn(values: k::Term<List<RuntimeValue>>) -> k::Term<List<RuntimeValue>>;
+
+k::equations! {
+    for MovedHandlesIn;
+    next_moved_handles: ([value, rest @ ..]) => list::concat(list::item(MovedHandles(value)), MovedHandlesIn(rest));
+    all_moved_handles: (values @ []) => values;
+}
+
+/// The tuple element or record field at `path` in `value`.
+#[k::function(partial, internal)]
+pub fn ValueAt(value: k::Term<RuntimeValue>, path: k::Term<List<Int>>) -> k::Term<RuntimeValue>;
+
+k::equations! {
+    for ValueAt;
+    value_here: (value, []) => value;
+    tuple_value_at: (ValueData::Tuple(values), [index, rest @ ..]) => ValueAt(list::get(values, index), rest);
+    record_value_at: (ValueData::Record(values), [index, rest @ ..]) => ValueAt(list::get(values, index), rest);
+}
+
+/// `value` with the handles held at `path` replaced by `#movedHandle`.
+#[k::function(partial, internal)]
+pub fn MoveAt(value: k::Term<RuntimeValue>, path: k::Term<List<Int>>) -> k::Term<RuntimeValue>;
+
+k::equations! {
+    for MoveAt;
+    move_here: (value, []) => MovedHandles(value);
+    tuple_move_at: (ValueData::Tuple(values), [index, rest @ ..]) =>
+        ValueData::Tuple(list::update(values, index, MoveAt(list::get(values, index), rest)));
+    record_move_at: (ValueData::Record(values), [index, rest @ ..]) =>
+        ValueData::Record(list::update(values, index, MoveAt(list::get(values, index), rest)));
+}
+
 #[k::function(partial, internal)]
 pub fn CurrentValue(value: k::Term<RuntimeValue>, places: k::Term<Map<Int, RuntimeValue>>) -> k::Term<RuntimeValue>;
 
 k::equations! {
     for CurrentValue;
     refer_to_live_place: (ValueData::PlaceReference(id), places) => map::get(places, id);
+    borrowed_value: (ValueData::Borrowed(value), _) => value;
     #[k::equation(owise)]
     direct_value: (value, _) => value;
 }

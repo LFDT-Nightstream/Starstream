@@ -20,9 +20,9 @@ utxo Holder {
 }
 
 test "Move a badge to the third holder" {
-    let source = Holder::new();
+    let source: Utxo = Holder::new();
     let unused = Holder::new();
-    let destination = Holder::new();
+    let destination: Utxo = Holder::new();
     let badge: Badge = Badge::issue();
     badge.attach(source);
     badge.detach(source);

@@ -156,7 +156,7 @@ id = "declared-token-cannot-burn-twice"
 programs = ["generated/burn_twice.toml"]
 pattern = '''
 <outcome> "trap" </outcome>
-<guestOutcome> # guestTrapped("unavailable-token-burn") </guestOutcome>
+<guestOutcome> # guestTrapped("moved-handle") </guestOutcome>
 <tokens> 0 |-> # burnedTokenState(0, # declared("burn-handle.star", # declToken, "Payment")) </tokens>
 <applicationEvents>
   ListItem(# guestEmit(# token(0), # declaredAbiEvent ("burn-handle.star", "TokenEvents", "Burned"), ListItem(7)))

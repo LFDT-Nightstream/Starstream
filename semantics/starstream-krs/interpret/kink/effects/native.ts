@@ -35,7 +35,7 @@ const result = Bun.spawnSync([join(packageDirectory, "target/debug/starstream-na
 if (result.exitCode !== 0) throw new Error(result.stderr.toString());
 const answer = parseExactJson(result.stdout.toString()) as {
   end: string;
-  cells?: { outcome: string; scalar_events?: { abi: string; name: string; values: unknown[] }[] };
+  cells?: { outcome: string; error?: string; scalar_events?: { abi: string; name: string; values: unknown[] }[] };
   readings?: unknown[];
 };
 if (!answer.cells) {
@@ -52,7 +52,7 @@ if (!answer.cells) {
     console.log(JSON.stringify({ end: "could-not-apply", reason: `Invocation returned ${outcome}`, readings: [] }));
   }
 } else {
-  const { outcome, scalar_events: events = [] } = answer.cells;
+  const { outcome, error, scalar_events: events = [] } = answer.cells;
   if (outcome === "returned" && answer.cells.scalar_events === undefined) {
     throw new Error("Native embedded test needs the scalar event projection");
   }
@@ -67,7 +67,8 @@ if (!answer.cells) {
       values,
     } };
   });
-  const stopped = outcome === "trap" || outcome === "unhandled-effect";
+  const movedHandle = outcome === "other-runtime-error" && error?.startsWith("unknown handle index") === true;
+  const stopped = outcome === "trap" || outcome === "unhandled-effect" || movedHandle;
   if (!stopped && outcome !== "returned" && outcome !== "completed") {
     throw new Error(`Unexpected native effect outcome ${outcome}`);
   }

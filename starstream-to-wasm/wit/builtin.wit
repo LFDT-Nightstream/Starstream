@@ -6,6 +6,10 @@ interface builtin {
     /// A generic handle to any Utxo.
     resource utxo {
         has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+        /// Attach a Token to this Utxo, on top of its stack of attached tokens.
+        attach: func(t: token);
+        /// Detach the Token most recently attached to this Utxo, if any.
+        detach: func() -> option<token>;
     }
 
     /// A generic handle to any Token.
@@ -17,8 +21,4 @@ interface builtin {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
     /// Announce control flow passing the end of `try` block.
     pop-effect-handler-frame: func();
-
-    /// Attempt to attach a Token to a Utxo.
-    attach: func(t: borrow<token>, u: borrow<utxo>);
-    // ^ TODO: `own<token>` might be more proper, but could need extra compiler handling.
 }

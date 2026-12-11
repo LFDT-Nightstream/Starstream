@@ -3,7 +3,7 @@
 use crate::host::IsRuntimeCallee;
 use crate::names::IdentifierText;
 use crate::parameters::ParameterTypes;
-use crate::plan::{ExpressionOrigin, PlanValue, ValueBindings, ValueScope, WithError,
+use crate::plan::{ExpressionOrigin, PlanBorrowedValue, PlanValue, ValueBindings, ValueScope, WithError,
     Binding, BindingName, BindingPlace, BoundName, CalleeResultIsKnown, Child, Collect, Pending, Plan, PlanCoercibleValue,
     Qualified,
 };
@@ -205,8 +205,15 @@ fn last_argument(
 fn PlanArgument(
     value: k::Term<SourceExpr>, ty: k::Term<ValueType>, scope: k::Term<ValueScope>, site: k::Term<Int>,
     target: k::Term<ArgumentContext>, position: k::Term<Int>,
-) -> k::Term<Plan> {
-    LocateArgument(PlanCoercibleValue(value, Expected::Fixed(ty), scope, site), target, position, ExpressionOrigin(value))
+) -> k::Term<Plan>;
+
+k::equations! {
+    for PlanArgument;
+    token_holder: (value, ty, scope, site, target @ ArgumentSite::Target(Callee::TokenOperation(_)), position) =>
+        LocateArgument(PlanBorrowedValue(value, Expected::Fixed(ty), scope, site), target, position, ExpressionOrigin(value));
+    #[k::equation(owise)]
+    coercible_argument: (value, ty, scope, site, target, position) =>
+        LocateArgument(PlanCoercibleValue(value, Expected::Fixed(ty), scope, site), target, position, ExpressionOrigin(value));
 }
 
 #[k::function(total)]
@@ -391,7 +398,7 @@ k::equations! {
     #[k::equation(owise)]
     method_requires_receiver_check: (_, receiver, receiver_type, name, args, expected, scope, site) =>
         Pending::DeferredMethod(receiver, receiver_type, IdentifierText(name), ValueBindings(scope),
-            PrepareMethodArguments(args, scope, site), expected);
+            PrepareNamedMethodArguments(IdentifierText(name), args, scope, site), expected);
 }
 
 #[k::function(partial, internal)]
@@ -427,6 +434,43 @@ k::sorts! { MethodArgument; }
 pub enum PreparedMethodArgument {
     #[k::syntax("#methodArgument({actual}, {value})")]
     Value { actual: TypeRef, value: Plan },
+    #[k::syntax("#methodHolderArgument({actual}, {value}, {holder})")]
+    Holder { actual: TypeRef, value: Plan, holder: Plan },
+}
+
+#[k::function(partial)]
+fn PrepareHolderArgument(value: k::Term<SourceExpr>, scope: k::Term<ValueScope>, site: k::Term<Int>) -> k::Term<MethodArgument> {
+    let actual = Expected::Inferred(Child(site, 1));
+    PreparedMethodArgument::Holder(actual, PlanValue(value, actual, scope, Child(site, 2)),
+        PlanBorrowedValue(value, Expected::Fixed(AggregateType::AnyUtxo()), scope, Child(site, 2)))
+}
+
+#[k::function(partial)]
+fn PrepareNamedMethodArguments(
+    name: k::Term<string::String>, args: k::Term<Arguments>, scope: k::Term<ValueScope>, site: k::Term<Int>,
+) -> k::Term<List<MethodArgument>>;
+
+k::equations! {
+    for PrepareNamedMethodArguments;
+    #[k::requires(IsTokenOperationName(name))]
+    trailing_holder: (name, ActualArguments::Trailing(value), scope, site) =>
+        list::item(PrepareHolderArgument(value, scope, Child(site, 1)));
+    #[k::equation(owise)]
+    other_method_arguments: (_, args, scope, site) => PrepareMethodArguments(args, scope, site);
+}
+
+#[k::equation]
+#[k::requires(IsTokenOperationName(name))]
+fn single_holder(
+    name: string::String, value: SourceExpr, scope: ValueScope, site: Int,
+    k::term![PrepareNamedMethodArguments(name, value, scope, site)]: k::Term<List>,
+) -> k::Term<List> {
+    list::item(PrepareHolderArgument(value, scope, Child(site, 1)))
+}
+
+#[k::function(total)]
+fn IsTokenOperationName(name: k::Term<string::String>) -> k::Term<Bool> {
+    string::eq(name, "attach") || string::eq(name, "detach")
 }
 
 #[k::function(partial)]
@@ -456,27 +500,31 @@ fn final_method_argument(
 }
 
 #[k::function(partial)]
-fn BindMethodArgument(argument: k::Term<MethodArgument>, parameter: k::Term<ValueType>) -> k::Term<Plan>;
+fn BindMethodArgument(callee: k::Term<CallTarget>, argument: k::Term<MethodArgument>, parameter: k::Term<ValueType>) -> k::Term<Plan>;
 
 k::equations! {
     for BindMethodArgument;
-    bind_method_argument: (PreparedMethodArgument::Value(actual, value), parameter) =>
+    bind_method_argument: (_, PreparedMethodArgument::Value(actual, value), parameter) =>
+        Pending::ResourceCoercion(value, actual, parameter);
+    bind_token_holder: (Callee::TokenOperation(_), PreparedMethodArgument::Holder(_, _, holder), _) => holder;
+    #[k::equation(owise)]
+    bind_holder_named_argument: (_, PreparedMethodArgument::Holder(actual, value, _), parameter) =>
         Pending::ResourceCoercion(value, actual, parameter);
 }
 
 #[k::function(partial)]
 fn BindMethodArguments(
-    arguments: k::Term<List<MethodArgument>>, parameters: k::Term<List<ValueType>>, index: k::Term<Int>,
+    callee: k::Term<CallTarget>, arguments: k::Term<List<MethodArgument>>, parameters: k::Term<List<ValueType>>, index: k::Term<Int>,
 ) -> k::Term<List<Plan>>;
 
 k::equations! {
     for BindMethodArguments;
     #[k::requires(index < list::size(arguments))]
-    bind_next_method_argument: (arguments, parameters, index) =>
-        list::concat(list::item(BindMethodArgument(list::get(arguments, index), list::get(parameters, index))),
-            BindMethodArguments(arguments, parameters, index + 1));
+    bind_next_method_argument: (callee, arguments, parameters, index) =>
+        list::concat(list::item(BindMethodArgument(callee, list::get(arguments, index), list::get(parameters, index))),
+            BindMethodArguments(callee, arguments, parameters, index + 1));
     #[k::requires(index == list::size(arguments))]
-    all_arguments_bound: (arguments, _, index) => [];
+    all_arguments_bound: (_, arguments, _, index) => [];
 }
 
 #[k::function(partial, internal)]
@@ -535,7 +583,7 @@ k::equations! {
     for BindPreparedMethod;
     #[k::requires(list::size(args) == list::size(parameters))]
     known_method: (BoundName::Bound(BindingPlace::Function(callee, parameters), actual, _), receiver, args, expected) =>
-        Pending::Method(receiver, callee, BindMethodArguments(args, parameters, 0), actual, expected);
+        Pending::Method(receiver, callee, BindMethodArguments(callee, args, parameters, 0), actual, expected);
     #[k::requires(list::size(args) != list::size(parameters))]
     wrong_arity: (BoundName::Bound(BindingPlace::Function(callee, parameters), actual, _), receiver, args, expected) =>
         Pending::Method(receiver, callee, list::item(Pending::Error("call-argument-count")), actual, expected);

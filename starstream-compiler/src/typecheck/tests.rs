@@ -2076,10 +2076,11 @@ fn token_attach_detach_call() {
         }
 
         script fn move_token(source: Utxo, dest: Utxo) {
-            let t = MyToken::mint();
-            t.attach(source);
-            t.detach(source);
-            t.attach(dest);
+            source.attach(MyToken::mint());
+            let Option::Some(t) = source.detach() else {
+                return;
+            };
+            dest.attach(t);
         }
         "#
     );
@@ -2091,6 +2092,89 @@ fn event_handle_param_error() {
         r#"
         abi Events {
             event Moved(source: Option<Utxo>);
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_attach_method_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn mint() {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+
+        script fn attach_token(u: Utxo) {
+            let t = MyToken::mint();
+            t.attach(u);
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_mint_takes_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: MyToken) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_mint_takes_nested_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: Option<MyToken>) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_hook_holder_by_value_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        abi Wallet {
+            fn deposit();
+        }
+
+        fn keep(u: Utxo) {}
+
+        utxo Holder {}
+
+        token MyToken {
+            mint fn mint() {}
+
+            impl Token {
+                fn attach(to: Utxo) {
+                    if to is Wallet {
+                        to.deposit();
+                    }
+                    let held = Holder::downcast(to);
+                    keep(to);
+                }
+                fn detach(source: Utxo) {}
+            }
         }
         "#
     );
@@ -2984,7 +3068,8 @@ fn module_exports_all_local_definition_kinds() {
                     let u = Counter::new();
                     u.tick();
                     let t = Coin::create();
-                    t.attach(u);
+                    let holder: Utxo = u;
+                    holder.attach(t);
                     emit Ping(disclose(1));
                     let _ = defs::answer();
                     match c1 {

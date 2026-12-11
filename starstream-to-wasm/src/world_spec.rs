@@ -7,7 +7,7 @@
 
 use std::{collections::BTreeMap, rc::Rc};
 
-use starstream_types::{AbiType, Identifier, NameId, Type, TypedFunctionParam};
+use starstream_types::{AbiType, Identifier, Type, TypedFunctionParam};
 use wasm_encoder::{FuncType, InstanceType, ValType};
 
 use crate::{
@@ -21,6 +21,11 @@ use crate::{
 #[derive(Default)]
 pub struct Builtins {
     pub has_method: Option<u32>,
+    pub utxo_attach: Option<u32>,
+    pub utxo_detach: Option<u32>,
+    /// Return slot of `utxo_detach`.
+    pub utxo_detach_slot: Option<u32>,
+    pub utxo_drop: Option<u32>,
 
     pub utxo_context_resource: Option<Rc<Resource>>,
     pub utxo_context_drop: Option<u32>,
@@ -34,7 +39,7 @@ pub struct Builtins {
 
 impl Compiler {
     /// Implicit `starstream:std/builtin` import.
-    pub fn import_builtin(&mut self) {
+    pub fn import_builtin(&mut self, detach: bool) {
         let module = "starstream:std/builtin";
         if self.world_type.has_imported(module) {
             return;
@@ -48,13 +53,11 @@ impl Compiler {
         });
         self.star_to_component
             .insert(Type::UtxoAny, utxo_type.clone());
-        let utxo_drop = self.import_function(
+        self.builtins.utxo_drop = Some(self.import_function(
             module,
             "[resource-drop]utxo",
             &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((utxo_resource.clone(), utxo_drop));
+        ));
         self.builtins.has_method = Some(self.import_function(
             module,
             "[method]utxo.has-method",
@@ -87,40 +90,35 @@ impl Compiler {
                 resource: token_resource.clone(),
             }),
         );
-        let token_drop = self.import_function(
-            module,
-            "[resource-drop]token",
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns
-            .push((token_resource.clone(), token_drop));
+        let token_type = Rc::new(ComponentAbiType::Own {
+            resource: token_resource,
+        });
 
         // Token attaching.
-        let attach = self.import_function(
+        self.builtins.utxo_attach = Some(self.import_function(
             module,
-            "attach",
+            "[method]utxo.attach",
             &FuncType::new([ValType::I32, ValType::I32], []),
-        );
-        self.method_callables
-            .insert((Type::from(Type::token()), NameId::TOKEN_ATTACH), attach);
+        ));
         builtin.export_fn_2(
-            "attach",
-            [
-                (
-                    "t",
-                    Rc::new(ComponentAbiType::Borrow {
-                        resource: token_resource.clone(),
-                    }),
-                ),
-                (
-                    "u",
-                    Rc::new(ComponentAbiType::Borrow {
-                        resource: utxo_resource.clone(),
-                    }),
-                ),
-            ],
+            "[method]utxo.attach",
+            [("self", utxo_type.clone()), ("t", token_type.clone())],
             None,
         );
+        if detach {
+            let token_option = Rc::new(ComponentAbiType::Option { inner: token_type });
+            self.builtins.utxo_detach = Some(self.import_function(
+                module,
+                "[method]utxo.detach",
+                &FuncType::new([ValType::I32, ValType::I32], []),
+            ));
+            self.builtins.utxo_detach_slot = Some(self.alloc_static(8, 4));
+            builtin.export_fn_2(
+                "[method]utxo.detach",
+                [("self", utxo_type.clone())],
+                Some(&token_option),
+            );
+        }
 
         // Effect handling.
         self.builtins.push_effect_handler_frame = Some(self.import_function(
@@ -266,7 +264,7 @@ impl Compiler {
         );
 
         // Component import
-        let sig = self.star_to_effect_signature(params, result);
+        let sig = self.star_to_component_signature(None, params, result);
         imported_interfaces
             .entry(interface)
             .or_insert_with(|| TypeBuilder::new_interface(&self.world_type))

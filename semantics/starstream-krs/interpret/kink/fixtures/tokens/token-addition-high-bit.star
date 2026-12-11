@@ -28,7 +28,7 @@ utxo Holder {
 }
 
 test "Addition above the signed boundary" {
-    let holder = Holder::new();
+    let holder: Utxo = Holder::new();
     let t: CounterToken = CounterToken::issue();
     t.attach(holder);
 }

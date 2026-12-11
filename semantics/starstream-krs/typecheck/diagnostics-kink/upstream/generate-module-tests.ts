@@ -1,16 +1,15 @@
 // Preserve the exact workspace inputs to each native check_modules invocation.
 import { mkdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
+import { checkout, nativeSource as readNative } from "../../../native-revision";
 
 const directory = import.meta.dir;
 const workspace = resolve(directory, "../../..");
 const repo = resolve(workspace, "../..");
 const inventoryPath = join(workspace, "docs/kink-upstream-migration.toml");
 const inventory = await Bun.file(inventoryPath).text();
-const { baseline } = Bun.TOML.parse(inventory) as { baseline: string };
 const nativeSource = "starstream-compiler/src/typecheck/tests.rs";
-const native = Bun.spawnSync(["git", "show", `${baseline}:${nativeSource}`], { cwd: repo });
-if (native.exitCode !== 0) throw new Error(native.stderr.toString().trim());
+const native = readNative(repo, checkout, nativeSource).toString();
 
 const expected = {
   module_does_not_export_prelude_items: [
@@ -42,7 +41,7 @@ function dedent(text: string): string {
 
 const documents: string[] = [];
 const mappings: string[] = [];
-const nativeTests = new Map([...native.stdout.toString().matchAll(/^#\[test\]\nfn (\w+)\(\) \{\n([\s\S]*?)^\}/gm)]
+const nativeTests = new Map([...native.matchAll(/^#\[test\]\nfn (\w+)\(\) \{\n([\s\S]*?)^\}/gm)]
   .map(([, name, body]) => [name, body]));
 const filePattern = /\(\s*"\/ws\/([\w.]+)",\s*(?:"((?:[^"\\]|\\.)*)"|indoc!\s*\{r#"([\s\S]*?)"#\}),?\s*\)/g;
 for (const [test, assertions] of Object.entries(expected)) {

@@ -50,7 +50,7 @@ script fn mint(destination: Attach<Nft>, collection: Collection, amount: u16) {
 
     // TODO: add collection types
     while (start < amount) {
-        collection.mint_nft().attach(destination);
+        destination.attach(collection.mint_nft());
 
         start = start + 1;
     }

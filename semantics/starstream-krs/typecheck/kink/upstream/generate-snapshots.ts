@@ -1,28 +1,21 @@
-// Import single-file typechecker snapshots from the pinned Starstream revision.
+// Import single-file typechecker snapshots from the Starstream checkout.
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { checkout, nativeFiles, nativeSource as readNative } from "../../../native-revision";
 
 const directory = import.meta.dir;
 const workspace = resolve(directory, "../../..");
 const repo = resolve(workspace, "../..");
 const inventoryPath = join(workspace, "docs", "kink-upstream-migration.toml");
 const inventory = await Bun.file(inventoryPath).text();
-const { baseline } = Bun.TOML.parse(inventory) as { baseline: string };
 const nativeSource = "starstream-compiler/src/typecheck/tests.rs";
 const snapshotDirectory = "starstream-compiler/src/typecheck/snapshots";
 const nativeModule = "typecheck::tests";
 
-function git(...args: string[]): string {
-  const result = Bun.spawnSync(["git", ...args], { cwd: repo, stderr: "pipe" });
-  if (result.exitCode !== 0) throw new Error(result.stderr.toString().trim());
-  return result.stdout.toString();
-}
-
-const cases = git("ls-tree", "-r", "--name-only", baseline, "--", snapshotDirectory)
-  .trimEnd().split("\n").map((snapshot) => {
+const cases = nativeFiles(repo, checkout, snapshotDirectory).map((snapshot) => {
     const test = /starstream_compiler__typecheck__tests__(.+)\.snap$/.exec(snapshot)?.[1];
     if (!test) throw new Error(`Unknown typechecker snapshot name: ${snapshot}`);
-    const contents = git("show", `${baseline}:${snapshot}`);
+    const contents = readNative(repo, checkout, snapshot).toString();
     const separator = contents.indexOf("\n---\n", 4);
     if (separator < 0) throw new Error(`Missing snapshot body: ${snapshot}`);
     const metadata = contents.slice(0, separator);
@@ -31,7 +24,7 @@ const cases = git("ls-tree", "-r", "--name-only", baseline, "--", snapshotDirect
     const prefix = "Source:\n\n";
     const source: string | undefined = description && JSON.parse(description);
     if (!source?.startsWith(prefix) || !metadata.split("\n").includes(`source: ${nativeSource}`)) {
-      throw new Error(`Missing pinned typechecker input: ${snapshot}`);
+      throw new Error(`Missing typechecker input: ${snapshot}`);
     }
 
     // The native harness renders parser errors without codes and type errors with codes.
@@ -144,7 +137,7 @@ ${end}`;
 await Bun.write(inventoryPath, inventory.includes(start)
   ? inventory.slice(0, inventory.indexOf(start)) + section + inventory.slice(inventory.indexOf(end) + end.length)
   : inventory.trimEnd() + "\n\n" + section + "\n");
-console.log(`Authored ${cases.length} KINK fixtures for pinned typechecker snapshots.`);
+console.log(`Authored ${cases.length} KINK fixtures for typechecker snapshots.`);
 for (const [expected, group] of Map.groupBy(cases, (fixture) => fixture.expected)) {
   console.log(`${expected}: ${group.length}`);
 }

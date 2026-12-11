@@ -1148,6 +1148,15 @@ request_sha256 = "06aa758d5f69425c6c1d490d900729787e1012dabd51c4c7364a24cd66314b
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker-snapshot"
+program = "typecheck::tests::token_attach_typed_holder_error"
+view = "native-typecheck"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d8ebaad139733a3dfa7c721f558a313ecd97d031689f4ca70bde899d88137595"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker-snapshot"
 program = "typecheck::tests::token_attach_wrong_signature_error"
 view = "native-typecheck"
 required = true
@@ -1166,12 +1175,30 @@ request_sha256 = "5e7211a5a512d3c25c8b129f125c66374a1ea10ed223cfb1fb2fd508e13380
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker-snapshot"
+program = "typecheck::tests::token_hook_holder_by_value_error"
+view = "native-typecheck"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a79b944f301ac141f0b97eaf8f4f8f6dd16e0afddbea12131720ec241ec66dce"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker-snapshot"
 program = "typecheck::tests::token_mint_return_type_error"
 view = "native-typecheck"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "6bdb32d8325a124e0b0669a4a3e958e4f991dddaff43e4c7bfb73d3354d0c302"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker-snapshot"
+program = "typecheck::tests::token_mint_takes_own_token_error"
+view = "native-typecheck"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ee6e9f57d649992c823bd2b7ec897b827e0066fccc8d656a3e9f899b87ed69c1"
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker-snapshot"
@@ -1558,8 +1585,8 @@ request_sha256 = "9fe132f5bb4bf941bd2c4439283d8a205dcdf45d3b265a37f2d64f24e93cf6
 implementation = "native-starstream-typechecker-snapshot"
 view = "native-typecheck"
 required = true
-compared = 169
-agreeing = 169
+compared = 172
+agreeing = 172
 
 # Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
 # of one implementation: `equal` (its value is the snapshot's), `different` and `pending` (no
@@ -1568,6 +1595,6 @@ agreeing = 169
 [[compare.snapshot]]
 projection = "native-typecheck"
 implementation = "native-starstream-typechecker-snapshot"
-equal = 169
+equal = 172
 different = 0
 pending = 0

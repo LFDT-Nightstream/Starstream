@@ -1148,6 +1148,15 @@ request_sha256 = "b4f45002746c51b3932e30c138c65751efd7306c0b37e039130068e82aeecb
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_attach_typed_holder_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "7383733ca26ab91adff51bb38f247f95803d4e268267eb18133f87d170a1ff78"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
 program = "typecheck::tests::token_attach_wrong_signature_error"
 view = "acceptance"
 required = true
@@ -1166,12 +1175,30 @@ request_sha256 = "7f219512de25ff76bcb2c9001cf714a3ad20fc3c699e0fd6e803eb2e4edd6d
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_hook_holder_by_value_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "1b2b28d758d721394bdb1878ff2fdeae79ba31f180b19268f1982adf45160bbd"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
 program = "typecheck::tests::token_mint_return_type_error"
 view = "acceptance"
 required = true
 verdict = "equal"
 outcome = "rejected"
 request_sha256 = "5e9dd6bf0139f4bb3f112b4e5da92176bc461d8c9b0a0b153b936d2b1eee8a97"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "typecheck::tests::token_mint_takes_own_token_error"
+view = "acceptance"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "233b84f7816ee5309ea91df8a5129df4614e07ec11b42087d2dbd80e2ba5c59f"
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
@@ -1558,5 +1585,5 @@ request_sha256 = "bfd6185fa5e3293da1eb4eb64e159d403ff2936c3b3fe702a8673b9acff8bd
 implementation = "native-starstream-typechecker"
 view = "acceptance"
 required = true
-compared = 163
-agreeing = 163
+compared = 166
+agreeing = 166

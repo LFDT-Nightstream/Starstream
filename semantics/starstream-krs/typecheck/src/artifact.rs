@@ -953,6 +953,8 @@ k::equations! {
     for NumberMethodArgumentBlocks;
     next_argument: ([PreparedMethodArgument::Value(_, value), rest @ ..], locals) =>
         NumberMethodArgumentBlocks(rest, NumberValueBlocks(value, locals));
+    next_holder_argument: ([PreparedMethodArgument::Holder(_, value, _), rest @ ..], locals) =>
+        NumberMethodArgumentBlocks(rest, NumberValueBlocks(value, locals));
     complete: ([], locals) => locals;
 }
 

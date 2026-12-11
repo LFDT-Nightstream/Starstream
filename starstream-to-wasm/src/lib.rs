@@ -2,7 +2,7 @@
 #![allow(clippy::too_many_arguments)]
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ops::Range;
 use std::sync::Arc;
 use std::{borrow::Cow, collections::HashMap, rc::Rc};
@@ -12,9 +12,9 @@ use sha2::Digest;
 use starstream_compiler::typecheck::TypedModuleContents;
 use starstream_compiler::{TypedModuleExport, TypedWasmModule, WasmLinkage};
 use starstream_types::{
-    AbiType, BinaryOp, DUMMY_SPAN, EnumType, EnumVariantKind, FunctionExport, FunctionKind,
-    FunctionType, ImportSource, IntWidth, IntegerLiteral, Literal, NameId, Span, Spanned,
-    StaticFunction, Type, TypedAbiDef, TypedAbiMethodDecl, TypedBlock, TypedDefinition,
+    AbiType, BinaryOp, DUMMY_SPAN, EnumType, EnumVariantKind, EnumVariantType, FunctionExport,
+    FunctionKind, FunctionType, ImportSource, IntWidth, IntegerLiteral, Literal, NameId, Span,
+    Spanned, StaticFunction, Type, TypedAbiDef, TypedAbiMethodDecl, TypedBlock, TypedDefinition,
     TypedEffectHandler, TypedEnumDef, TypedExpr, TypedExprKind, TypedFunctionDef,
     TypedFunctionParam, TypedIfCondition, TypedImportDef, TypedMatchArm, TypedPattern,
     TypedProgram, TypedStatement, TypedStructDef, TypedTestDef, TypedTokenDef, TypedTokenPart,
@@ -27,11 +27,11 @@ use wasm_encoder::{
     ComponentExternName, ComponentType, ComponentTypeRef, ComponentTypeSection, ConstExpr,
     CustomSection, DataSection, EntityType, ExportKind, ExportSection, FuncType, Function,
     FunctionSection, GlobalSection, GlobalType, Ieee32, Ieee64, ImportSection, InstanceType,
-    InstructionSink, MemorySection, MemoryType, Module, TypeSection, ValType,
+    InstructionSink, MemArg, MemArgTarget, MemorySection, MemoryType, Module, TypeSection, ValType,
 };
 
 use crate::component_abi::{
-    ComponentAbiFunctionSignature, ComponentAbiType, MAX_FLAT_PARAMS, MAX_FLAT_RESULTS, Resource,
+    ComponentAbiFunctionSignature, ComponentAbiType, MAX_FLAT_PARAMS, MAX_FLAT_RESULTS,
 };
 use crate::component_encoder::TypeBuilder;
 use crate::decision_tree::{Ctor, DecisionTree, Matrix, Pat, Row};
@@ -249,7 +249,6 @@ struct Compiler {
     world_type: TypeBuilder<ComponentType>,
     star_to_component: HashMap<Type, Rc<ComponentAbiType>>,
     resource_abi_fns: HashMap<Type, (u32, u32)>,
-    resource_drop_fns: Vec<(Rc<Resource>, u32)>,
 
     // Linking order determines which library is named when metadata conflicts.
     libraries: BTreeMap<ModuleId, (String, Arc<[u8]>, WasmLinkage)>,
@@ -271,9 +270,17 @@ struct Compiler {
     callables: HashMap<NameId, u32>,
     /// Map from (this type, name) to function index, for calling ABI methods on concrete UTXOs.
     method_callables: HashMap<(Type, NameId), u32>,
+    /// `burn fn`s, whose receiver is moved rather than borrowed.
+    burn_fns: HashSet<NameId>,
     /// Imported `upcast` function of each concrete `utxo` type, converting a
     /// handle of that type into a handle to the root `Utxo`.
     upcast_fns: HashMap<Type, u32>,
+    /// Concrete `utxo` and `token` types that the program downcasts to.
+    downcasts: HashSet<Type>,
+    /// Imported `is` function of each type in `downcasts`.
+    is_fns: HashMap<Type, u32>,
+    /// Imported trapping `downcast` function of each type in `downcasts`.
+    downcast_fns: HashMap<Type, u32>,
     intrinsics: intrinsics::Intrinsics,
     builtins: world_spec::Builtins,
     effect_handlers: BTreeMap<NameId, Effect>,
@@ -734,6 +741,8 @@ impl Compiler {
     // ------------------------------------------------------------------------
     // Component table management
 
+    /// Handle parameters are owned, since passing a handle moves it; only the
+    /// `this` receiver is borrowed.
     fn star_to_component_signature(
         &mut self,
         this: Option<&Type>,
@@ -747,8 +756,12 @@ impl Compiler {
         let params = this
             .into_iter()
             .chain(params.iter().filter_map(|p| {
-                self.star_to_component_type(&p.ty)
-                    .map(|t| (to_kebab_case(p.name.as_str()), t))
+                self.star_to_component_type(&p.ty).map(|t| {
+                    (
+                        to_kebab_case(p.name.as_str()),
+                        t.convert_resource_to_owned(),
+                    )
+                })
             }))
             .collect::<Vec<_>>();
         let mut result = self.star_to_component_type(result);
@@ -758,16 +771,18 @@ impl Compiler {
         ComponentAbiFunctionSignature { params, result }
     }
 
-    /// Effects move the handles passed to them, so their handle parameters
-    /// are owned.
-    fn star_to_effect_signature(
+    /// The built-in `Token` ABI's `attach` and `detach` borrow the holder
+    /// UTXO instead of taking it.
+    fn token_hook_signature(
         &mut self,
-        params: &[TypedFunctionParam],
-        result: &Type,
+        this: &Type,
+        function: &TypedFunctionDef,
     ) -> ComponentAbiFunctionSignature {
-        let mut sig = self.star_to_component_signature(None, params, result);
-        for (.., ty) in &mut sig.params {
-            *ty = ty.convert_resource_to_owned();
+        let mut sig = self.star_to_component_signature(Some(this), &[], &function.ty.result);
+        for p in &function.ty.params {
+            if let Some(ty) = self.star_to_component_type(&p.ty) {
+                sig.params.push((to_kebab_case(p.name.as_str()), ty));
+            }
         }
         sig
     }
@@ -837,26 +852,22 @@ impl Compiler {
         }
     }
 
-    /// Find the borrowed handles to imported resources among an exported
-    /// function's parameters. The Component Model requires the callee to drop
-    /// each of them before returning. Yields `(flat param index, drop fn)`
-    /// pairs, with flat indices starting at `first_flat_idx`.
+    /// Find the borrowed builtin `utxo` handles among an exported function's
+    /// parameters. The Component Model requires the callee to drop each of
+    /// them before returning. Yields `(flat param index, drop fn)` pairs, with
+    /// flat indices starting at `first_flat_idx`.
     fn param_borrow_drops(
-        &mut self,
+        &self,
         params: &[TypedFunctionParam],
         first_flat_idx: u32,
     ) -> Vec<(u32, u32)> {
-        let mut borrow_drops = Vec::new();
+        let mut borrow_drops = Vec::default();
         let mut flat_idx = first_flat_idx;
         for p in params {
-            if let Some(ty) = self.star_to_component_type(&p.ty)
-                && let ComponentAbiType::Borrow { resource } = &*ty
-                && let Some((_, drop_fn)) = self
-                    .resource_drop_fns
-                    .iter()
-                    .find(|(r, _)| Rc::ptr_eq(r, resource))
+            if let Type::UtxoAny = p.ty
+                && let Some(drop_fn) = self.builtins.utxo_drop
             {
-                borrow_drops.push((flat_idx, *drop_fn));
+                borrow_drops.push((flat_idx, drop_fn));
             }
             flat_idx += Self::star_count_core_types(&p.ty);
         }
@@ -869,10 +880,9 @@ impl Compiler {
         span: Span,
         sig: &ComponentAbiFunctionSignature,
         core: &CoreFn,
-        borrow_drops: Vec<(u32, u32)>,
     ) {
         if let Some(func_idx) =
-            self.make_component_export_wrapper_fn(span, sig, core.idx, &core.ty, borrow_drops)
+            self.make_component_export_wrapper_fn(span, sig, core.idx, &core.ty, Vec::default())
         {
             self.export_core_fn(wit_name, func_idx);
             self.world_type.export_fn(wit_name, sig);
@@ -880,7 +890,10 @@ impl Compiler {
     }
 
     fn export_component_ty(&mut self, name: &str, ty: &Type) {
-        let component_ty = self.star_to_component_type(ty).unwrap();
+        let component_ty = self
+            .star_to_component_type(ty)
+            .unwrap()
+            .convert_resource_to_owned();
         self.world_type
             .export_ty(&to_kebab_case(name), &component_ty);
     }
@@ -1313,8 +1326,69 @@ impl Compiler {
         // Core Wasm requires that all imported functions must precede all
         // defined functions, so import everything first.
 
-        // First, import builtins.
-        self.import_builtin();
+        // Find the types that are downcast to, which import the casts, and
+        // whether a UTXO's token is detached, which imports `detach`.
+        let mut detach = false;
+        for &(.., definition) in definitions {
+            let mut visit = |expr: &TypedExpr| match &expr.kind {
+                TypedExprKind::Downcast { .. } => {
+                    self.downcasts
+                        .insert(Self::downcast_target(&expr.ty).clone());
+                }
+                TypedExprKind::Call { callee, .. } => {
+                    if let Type::Function(function) = &callee.node.ty
+                        && function.callee == Some(StaticFunction::Named(NameId::UTXO_DETACH))
+                    {
+                        detach = true;
+                    }
+                }
+                _ => {}
+            };
+            match definition {
+                TypedDefinition::Function(function) => {
+                    visit_block_exprs(&function.body, &mut visit)
+                }
+                TypedDefinition::Test(test) => visit_block_exprs(&test.body, &mut visit),
+                TypedDefinition::Utxo(utxo) => {
+                    for part in &utxo.parts {
+                        match part {
+                            TypedUtxoPart::Storage(..) => {}
+                            TypedUtxoPart::Function(function) => {
+                                visit_block_exprs(&function.body, &mut visit)
+                            }
+                            TypedUtxoPart::AbiImpl { parts, .. } => {
+                                for function in parts {
+                                    visit_block_exprs(&function.body, &mut visit);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Token(token) => {
+                    for part in &token.parts {
+                        match part {
+                            TypedTokenPart::Storage(..) => {}
+                            TypedTokenPart::Function(function) => {
+                                visit_block_exprs(&function.body, &mut visit)
+                            }
+                            TypedTokenPart::AbiImpl { parts, .. } => {
+                                for function in parts {
+                                    visit_block_exprs(&function.body, &mut visit);
+                                }
+                            }
+                        }
+                    }
+                }
+                TypedDefinition::Contract
+                | TypedDefinition::Import(..)
+                | TypedDefinition::Struct(..)
+                | TypedDefinition::Enum(..)
+                | TypedDefinition::Abi(..) => {}
+            }
+        }
+
+        // Then, import builtins.
+        self.import_builtin(detach);
 
         // Utxo context methods needed if the program contains any UTXOs.
         if definitions
@@ -1394,13 +1468,11 @@ impl Compiler {
                             &func.ty.params,
                             &func.ty.result,
                         );
-                        let borrow_drops = self.param_borrow_drops(&func.ty.params, 0);
                         self.export_component_fn(
                             &to_kebab_case(func.name.as_str()),
                             func.name.span,
                             &sig,
                             &core,
-                            borrow_drops,
                         );
                     }
                 }
@@ -1471,11 +1543,11 @@ impl Compiler {
                         self.callables.insert(id, func_idx);
 
                         // Component import
-                        let sig = if func_ty.kind == FunctionKind::Raise {
-                            self.star_to_effect_signature(&func_ty.params, &func_ty.result)
-                        } else {
-                            self.star_to_component_signature(None, &func_ty.params, &func_ty.result)
-                        };
+                        let sig = self.star_to_component_signature(
+                            None,
+                            &func_ty.params,
+                            &func_ty.result,
+                        );
                         let name: ComponentExternName<'_> = ComponentExternName {
                             name: kebab.into(),
                             implements: None,
@@ -1489,7 +1561,10 @@ impl Compiler {
                     }
                 }
                 Type::Record(_) | Type::Enum(_) => {
-                    let abi_ty = self.star_to_component_type(&item.ty).unwrap();
+                    let abi_ty = self
+                        .star_to_component_type(&item.ty)
+                        .unwrap()
+                        .convert_resource_to_owned();
                     let name = to_kebab_case(item.imported.as_str());
                     let iface = imported_interfaces
                         .entry(module.to_owned())
@@ -1785,7 +1860,7 @@ impl Compiler {
         let mut results = Vec::with_capacity(1);
         _ = self.star_to_core_types(effect.ty.name_span, &mut results, &effect.ty.result);
 
-        let mut sig = self.star_to_effect_signature(&effect.ty.params, &effect.ty.result);
+        let mut sig = self.star_to_component_signature(None, &effect.ty.params, &effect.ty.result);
         sig.params
             .insert(0, ("frame-id".to_owned(), Rc::new(ComponentAbiType::U32)));
 
@@ -1833,6 +1908,52 @@ impl Compiler {
         self.export_component_ty(enum_.ty.name.as_str(), &Type::Enum(enum_.ty.clone()));
     }
 
+    /// Import `is` and `downcast` from a typed `utxo` or `token`
+    /// interface if the program downcasts to `this_ty`, whose root is `root`.
+    fn import_downcast(
+        &mut self,
+        iface: &mut TypeBuilder<InstanceType>,
+        module: &str,
+        this_ty: &Type,
+        root: &Type,
+    ) {
+        if !self.downcasts.contains(this_ty) {
+            return;
+        }
+        let is_fn =
+            self.import_function(module, "is", &FuncType::new([ValType::I32], [ValType::I32]));
+        self.is_fns.insert(this_ty.clone(), is_fn);
+        let is = self.star_to_component_signature(Some(root), &[], &Type::Bool);
+        iface.export_fn("is", &is);
+
+        let downcast_fn = self.import_function(
+            module,
+            "downcast",
+            &FuncType::new([ValType::I32], [ValType::I32]),
+        );
+        self.downcast_fns.insert(this_ty.clone(), downcast_fn);
+        let mut downcast = self.star_to_component_signature(Some(root), &[], this_ty);
+        if *root == Type::TokenAny {
+            for (.., ty) in &mut downcast.params {
+                *ty = ty.convert_resource_to_owned();
+            }
+        }
+        iface.export_fn("downcast", &downcast);
+    }
+
+    /// The `Foo` of the `Option<Foo>` or `Result<Foo, _>` that
+    /// `Foo::downcast` returns.
+    fn downcast_target(ty: &Type) -> &Type {
+        let Type::Enum(result) = ty else {
+            panic!("`downcast` returns an `Option` or a `Result`, not {ty:?}");
+        };
+        result
+            .variants
+            .iter()
+            .find_map(|variant| Self::payload(variant).first().copied())
+            .expect("`downcast` result has a payload")
+    }
+
     /// Handles all imports for a Utxo definition, including the WIT import
     /// from `starstream:self` and the core new/drop imports used by the
     /// export half.
@@ -1855,12 +1976,6 @@ impl Compiler {
                 resource: resource.clone(),
             }),
         );
-        let drop_fn = self.import_function(
-            &import_interface_name,
-            &format!("[resource-drop]{resource_name}"),
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns.push((resource.clone(), drop_fn));
 
         // Allocate the synthetic `resource.new` and `resource.drop` imports.
         let new_fn = self.import_function(
@@ -1876,18 +1991,18 @@ impl Compiler {
         self.resource_abi_fns
             .insert(this_ty.clone(), (new_fn, drop_fn));
 
-        // `upcast`: borrow a handle of this type, return a handle to the root
-        // `Utxo`. Provided by the runtime for every typed UTXO interface.
+        // `upcast`: borrow a handle of this type and get a new handle to
+        // the root `Utxo`. Provided by the runtime for every typed UTXO
+        // interface.
         let upcast_fn = self.import_function(
             &import_interface_name,
             "upcast",
             &FuncType::new([ValType::I32], [ValType::I32]),
         );
         self.upcast_fns.insert(this_ty.clone(), upcast_fn);
-        iface.export_fn(
-            "upcast",
-            &self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny),
-        );
+        let upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny);
+        iface.export_fn("upcast", &upcast);
+        self.import_downcast(&mut iface, &import_interface_name, &this_ty, &Type::UtxoAny);
 
         // Allocate imports for `main fn`s and always-implemented ABI fns.
         for part in &utxo.parts {
@@ -2005,14 +2120,12 @@ impl Compiler {
             .insert((this_ty.clone(), method_id), idx);
 
         // Component import.
-        iface.export_fn(
-            &wit_name,
-            &self.star_to_component_signature(
-                Some(this_ty),
-                &function.ty.params,
-                &function.ty.result,
-            ),
+        let sig = self.star_to_component_signature(
+            Some(this_ty),
+            &function.ty.params,
+            &function.ty.result,
         );
+        iface.export_fn(&wit_name, &sig);
     }
 
     fn visit_utxo(&mut self, utxo: &TypedUtxoDef) {
@@ -2212,12 +2325,6 @@ impl Compiler {
                 resource: resource.clone(),
             }),
         );
-        let drop_fn = self.import_function(
-            &import_interface_name,
-            &format!("[resource-drop]{resource_name}"),
-            &FuncType::new([ValType::I32], []),
-        );
-        self.resource_drop_fns.push((resource.clone(), drop_fn));
 
         // Allocate the synthetic `resource.new` and `resource.drop` imports.
         let new_fn = self.import_function(
@@ -2233,16 +2340,23 @@ impl Compiler {
         self.resource_abi_fns
             .insert(this_ty.clone(), (new_fn, drop_fn));
 
-        // `upcast`: convert from this token handle to builtin `Token`.
+        // `upcast`: move this token handle into a builtin `Token` handle.
         let upcast_fn = self.import_function(
             &import_interface_name,
             "upcast",
             &FuncType::new([ValType::I32], [ValType::I32]),
         );
         self.upcast_fns.insert(this_ty.clone(), upcast_fn);
-        iface.export_fn(
-            "upcast",
-            &self.star_to_component_signature(Some(&this_ty), &[], &Type::TokenAny),
+        let mut upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::TokenAny);
+        for (.., ty) in &mut upcast.params {
+            *ty = ty.convert_resource_to_owned();
+        }
+        iface.export_fn("upcast", &upcast);
+        self.import_downcast(
+            &mut iface,
+            &import_interface_name,
+            &this_ty,
+            &Type::TokenAny,
         );
 
         // Allocate imports for `mint fn`s, `burn fn`s, and ABI impl fns.
@@ -2318,6 +2432,7 @@ impl Compiler {
                         );
                         self.method_callables
                             .insert((this_ty.clone(), function.id), idx);
+                        self.burn_fns.insert(function.id);
 
                         // Component import.
                         let mut sig = self.star_to_component_signature(
@@ -2330,32 +2445,9 @@ impl Compiler {
                         iface.export_fn(&wit_name, &sig);
                     }
                 }
-                // Tokens never yield, so the built-in `Token` ABI's
-                // `attach`/`detach` are always callable on the token handle.
-                // TODO: other Token ABI impls
-                TypedTokenPart::AbiImpl {
-                    span: _,
-                    abi,
-                    parts,
-                } => {
-                    let callable = token.ty.abis.iter().any(|a| a == abi);
-                    for function in parts.iter().filter(|_| callable) {
-                        let method_id = abi
-                            .methods
-                            .iter()
-                            .find(|method| method.name == function.name)
-                            .unwrap()
-                            .id;
-                        self.import_resource_method(
-                            &mut iface,
-                            &import_interface_name,
-                            resource_name,
-                            &this_ty,
-                            function,
-                            method_id,
-                        );
-                    }
-                }
+                // The runtime calls the built-in `Token` ABI's `attach` and
+                // `detach` hooks; they cannot be called on a token handle.
+                TypedTokenPart::AbiImpl { .. } => {}
             }
         }
 
@@ -2500,7 +2592,7 @@ impl Compiler {
                     // `impl Token` (and any `impl <UserAbi>`) is generated exactly
                     // like a `utxo`'s `impl <Abi>`: each method is exported as a
                     // `[method]` on the resource. `Token` is simply a built-in ABI.
-                    _ = abi; // TODO: generate cast functions (mirrors `utxo`)
+                    // TODO: generate cast functions (mirrors `utxo`)
                     for function in parts {
                         let core = self.visit_function(
                             Some(&this_ty),
@@ -2508,20 +2600,30 @@ impl Compiler {
                             function,
                             &(&() as &dyn Locals, &token_storage),
                         );
-                        let sig = self.star_to_component_signature(
-                            Some(&this_ty),
-                            &function.ty.params,
-                            &function.ty.result,
-                        );
+                        let hook = abi.methods.iter().any(|method| {
+                            method.name == function.name
+                                && matches!(method.id, NameId::TOKEN_ATTACH | NameId::TOKEN_DETACH)
+                        });
+                        let sig = if hook {
+                            self.token_hook_signature(&this_ty, function)
+                        } else {
+                            self.star_to_component_signature(
+                                Some(&this_ty),
+                                &function.ty.params,
+                                &function.ty.result,
+                            )
+                        };
+                        let borrow_drops = if hook {
+                            self.param_borrow_drops(
+                                &function.ty.params,
+                                Self::star_count_core_types(&this_ty),
+                            )
+                        } else {
+                            Vec::default()
+                        };
                         let wit_name = format!(
                             "[method]{resource_name}.{}",
                             to_kebab_case(function.name.as_str())
-                        );
-                        // Skip the implicit `self` handle, which is this
-                        // component's own resource and needs no drop.
-                        let borrow_drops = self.param_borrow_drops(
-                            &function.ty.params,
-                            Self::star_count_core_types(&this_ty),
                         );
                         if let Some(func_idx) = self.make_component_export_wrapper_fn(
                             function.name.span,
@@ -3038,12 +3140,13 @@ impl Compiler {
                 func.cfg.seal(bb_end, BlockType::Empty);
                 *bb = bb_end;
             }
-            // An unused upcast has no effect of its own, so skip the call.
-            TypedExprKind::Disclose { expr: inner } | TypedExprKind::Upcast { expr: inner } => {
+            TypedExprKind::Disclose { expr: inner } => {
                 self.visit_expr_drop(func, bb, locals, inner.span, &inner.node)?;
             }
             // Function calls
-            TypedExprKind::Call { .. }
+            TypedExprKind::Upcast { .. }
+            | TypedExprKind::Downcast { .. }
+            | TypedExprKind::Call { .. }
             | TypedExprKind::Emit { .. }
             | TypedExprKind::Raise { .. }
             | TypedExprKind::Runtime { .. }
@@ -3112,6 +3215,7 @@ impl Compiler {
                     && let Some(var) = locals.get(solo.as_str())
                 {
                     var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                    self.move_out(func, bb, span, var, &expr.ty);
                     Ok(())
                 } else if let Type::Enum(enum_) = &expr.ty
                     && let Some(variant) = *constant
@@ -3720,6 +3824,14 @@ impl Compiler {
                 Ok(())
             }
             // Field access
+            TypedExprKind::FieldAccess { target, .. }
+                if Self::holds_handles(&target.node.ty)
+                    && let Some(var) = Self::place(locals, expr) =>
+            {
+                var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                self.move_out(func, bb, span, var, &expr.ty);
+                Ok(())
+            }
             TypedExprKind::FieldAccess { target, field } => {
                 // Right now intermediates point to the stack only, which is
                 // awkward when we want to access only one field of a local.
@@ -3878,8 +3990,69 @@ impl Compiler {
                         format!("no upcast function found for type {}", inner.node.ty),
                     ));
                 };
-                self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                if let Type::Utxo(..) = inner.node.ty {
+                    self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
+                } else {
+                    self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                }
                 func.instructions(bb).call(upcast_fn);
+                Ok(())
+            }
+            TypedExprKind::Downcast { expr: inner } => {
+                let target = Self::downcast_target(&expr.ty);
+                let (Some(&is_fn), Some(&downcast_fn)) =
+                    (self.is_fns.get(target), self.downcast_fns.get(target))
+                else {
+                    return Err(self.push_error(
+                        inner.span,
+                        format!("no downcast function found for type {target}"),
+                    ));
+                };
+                let borrowed = matches!(target, Type::Utxo(..));
+                if borrowed {
+                    self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
+                } else {
+                    self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                }
+                let handle = func.add_locals([ValType::I32]);
+                let is_type = func.add_locals([ValType::I32]);
+                func.instructions(bb)
+                    .local_tee(handle)
+                    .call(is_fn)
+                    .local_tee(is_type);
+
+                let bb_ok = func.cfg.add_block();
+                let bb_err = func.cfg.add_block();
+                let bb_end = func.cfg.add_block();
+                func.cfg.fill(
+                    *bb,
+                    Out::If {
+                        f: bb_err,
+                        t: bb_ok,
+                    },
+                );
+                func.cfg.seal(bb_ok, BlockType::Empty);
+                func.cfg.seal(bb_err, BlockType::Empty);
+
+                func.instructions(&bb_ok)
+                    .local_get(handle)
+                    .call(downcast_fn);
+                func.cfg.fill(bb_ok, Out::Next(bb_end));
+
+                if borrowed {
+                    func.instructions(&bb_err).i32_const(0);
+                } else {
+                    func.instructions(&bb_err).local_get(handle);
+                }
+                func.cfg.fill(bb_err, Out::Next(bb_end));
+
+                func.cfg.seal(bb_end, BlockType::Result(ValType::I32));
+                *bb = bb_end;
+                func.instructions(bb).local_set(handle).local_get(is_type);
+                if !borrowed {
+                    func.instructions(bb).i32_eqz();
+                }
+                func.instructions(bb).local_get(handle);
                 Ok(())
             }
             // Data constructors
@@ -3958,11 +4131,76 @@ impl Compiler {
                 match &func_ty.callee {
                     Some(StaticFunction::Named(name)) => {
                         if let TypedExprKind::FieldAccess { target, .. } = &callee.node.kind {
-                            if let Some(&core_fn_idx) =
+                            if *name == NameId::UTXO_ATTACH {
+                                self.visit_utxo_receiver_stack(func, bb, locals, target)?;
+                                let attach = self.builtins.utxo_attach.unwrap();
+                                self.visit_call(func, bb, locals, span, attach, args)
+                            } else if *name == NameId::UTXO_DETACH {
+                                self.visit_utxo_receiver_stack(func, bb, locals, target)?;
+                                let slot = self.builtins.utxo_detach_slot.unwrap();
+                                let slot = i32::try_from(slot).unwrap();
+                                func.instructions(bb)
+                                    .i32_const(slot)
+                                    .call(self.builtins.utxo_detach.unwrap())
+                                    .i32_const(slot)
+                                    .i32_load8_u(MemArg {
+                                        offset: 0,
+                                        align: 0,
+                                        target: MemArgTarget::Memory(0),
+                                        ordering: None,
+                                    })
+                                    .i32_const(slot)
+                                    .i32_load(MemArg {
+                                        offset: 4,
+                                        align: 2,
+                                        target: MemArgTarget::Memory(0),
+                                        ordering: None,
+                                    });
+                                Ok(())
+                            } else if let Some(&core_fn_idx) =
                                 self.method_callables.get(&(target.node.ty.clone(), *name))
                             {
-                                self.visit_expr_stack(func, bb, locals, target.span, &target.node)?;
-                                self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                if self.burn_fns.contains(name) {
+                                    self.visit_expr_stack(
+                                        func,
+                                        bb,
+                                        locals,
+                                        target.span,
+                                        &target.node,
+                                    )?;
+                                } else {
+                                    self.visit_receiver_stack(
+                                        func,
+                                        bb,
+                                        locals,
+                                        target.span,
+                                        &target.node,
+                                    )?;
+                                }
+                                if let Type::Abi(abi) = &target.node.ty
+                                    && let Some(method) =
+                                        abi.methods.iter().find(|method| method.id == *name)
+                                {
+                                    let handle = func.add_locals([ValType::I32]);
+                                    func.instructions(bb).local_tee(handle);
+                                    for arg in args {
+                                        self.visit_expr_stack(
+                                            func, bb, locals, arg.span, &arg.node,
+                                        )?;
+                                    }
+                                    func.instructions(bb).local_get(handle);
+                                    self.push_method_identity(func, bb, method);
+                                    func.instructions(bb)
+                                        .call(self.builtins.has_method.unwrap())
+                                        .i32_eqz()
+                                        .if_(BlockType::Empty)
+                                        .unreachable()
+                                        .end()
+                                        .call(core_fn_idx);
+                                    Ok(())
+                                } else {
+                                    self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                }
                             } else if let Some(&core_fn_idx) = self.callables.get(name) {
                                 self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else {
@@ -4012,7 +4250,9 @@ impl Compiler {
 
                         Ok(())
                     }
-                    None => Err(self.push_error(callee_span, "function pointers not supported")),
+                    Some(StaticFunction::Downcast) | None => {
+                        Err(self.push_error(callee_span, "function pointers not supported"))
+                    }
                 }
             }
             TypedExprKind::Error => {
@@ -4091,6 +4331,202 @@ impl Compiler {
         }
         func.instructions(bb).call(core_fn_idx);
         Ok(())
+    }
+
+    /// Compile a borrowed operand, such as a method receiver: unlike other
+    /// reads, a handle local stays valid.
+    fn visit_receiver_stack(
+        &mut self,
+        func: &mut StFunction,
+        bb: &mut usize,
+        locals: &dyn Locals,
+        span: Span,
+        expr: &TypedExpr,
+    ) -> Result<()> {
+        match &expr.kind {
+            TypedExprKind::Grouping(inner) | TypedExprKind::Disclose { expr: inner } => {
+                self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)
+            }
+            _ if let Some(var) = Self::place(locals, expr) => {
+                var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
+                Ok(())
+            }
+            // TODO: drop an owned temporary once the proof models unbind dropped handles.
+            _ => self.visit_expr_stack(func, bb, locals, span, expr),
+        }
+    }
+
+    /// Compile the receiver of a builtin UTXO method: a typed UTXO is upcast
+    /// to a new root handle.
+    fn visit_utxo_receiver_stack(
+        &mut self,
+        func: &mut StFunction,
+        bb: &mut usize,
+        locals: &dyn Locals,
+        target: &Spanned<TypedExpr>,
+    ) -> Result<()> {
+        self.visit_receiver_stack(func, bb, locals, target.span, &target.node)?;
+        if let Type::Utxo(..) = target.node.ty {
+            let Some(&upcast_fn) = self.upcast_fns.get(&target.node.ty) else {
+                return Err(self.push_error(
+                    target.span,
+                    format!("no upcast function found for type {}", target.node.ty),
+                ));
+            };
+            // TODO: drop the new handle once the proof models unbind dropped handles.
+            func.instructions(bb).call(upcast_fn);
+        }
+        Ok(())
+    }
+
+    /// The variable holding `expr`, a variable or a field of one, possibly
+    /// nested, parenthesized or disclosed.
+    fn place(locals: &dyn Locals, expr: &TypedExpr) -> Option<Var> {
+        match &expr.kind {
+            TypedExprKind::Grouping(inner) | TypedExprKind::Disclose { expr: inner } => {
+                Self::place(locals, &inner.node)
+            }
+            TypedExprKind::ScopedName { name, .. } => {
+                let [solo] = &name[..] else {
+                    return None;
+                };
+                locals.get(solo.as_str())
+            }
+            TypedExprKind::FieldAccess { target, field } => {
+                let Type::Record(record) = &target.node.ty else {
+                    return None;
+                };
+                let var = Self::place(locals, &target.node)?;
+                let mut offset = 0;
+                for f in &record.fields {
+                    if f.name.as_str() == field.as_str() {
+                        return Some(var.offset(offset));
+                    }
+                    offset = offset.saturating_add(Self::star_count_core_types(&f.ty));
+                }
+                None
+            }
+            _ => None,
+        }
+    }
+
+    /// Invalidate the handles of a value of type `ty` just moved out of `var`,
+    /// unless it is a global.
+    fn move_out(&mut self, func: &mut StFunction, bb: &mut usize, span: Span, var: Var, ty: &Type) {
+        let Var::Local(local) = var else {
+            return;
+        };
+        if let Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) =
+            ty
+        {
+            func.instructions(bb)
+                .local_get(local)
+                .i32_eqz()
+                .if_(BlockType::Empty)
+                .unreachable()
+                .end()
+                .i32_const(0)
+                .local_set(local);
+            return;
+        }
+        if !Self::holds_handles(ty) {
+            return;
+        }
+        let mut types = Vec::default();
+        _ = self.star_to_core_types(span, &mut types, ty);
+        Self::clear_handles(func, bb, local, &types, 0, &mut [ty].into_iter());
+    }
+
+    /// Whether a value of type `ty` may hold a handle.
+    fn holds_handles(ty: &Type) -> bool {
+        match ty {
+            Type::UtxoAny | Type::Utxo(..) | Type::TokenAny | Type::Token(..) | Type::Abi(..) => {
+                true
+            }
+            Type::Tuple(items) => items.iter().any(Self::holds_handles),
+            Type::Record(record) => record.fields.iter().any(|f| Self::holds_handles(&f.ty)),
+            Type::Enum(enum_) => enum_
+                .variants
+                .iter()
+                .any(|variant| Self::payload(variant).into_iter().any(Self::holds_handles)),
+            _ => false,
+        }
+    }
+
+    /// The types of the payload of `variant`, in order.
+    fn payload(variant: &EnumVariantType) -> Vec<&Type> {
+        match &variant.kind {
+            EnumVariantKind::Unit => Vec::default(),
+            EnumVariantKind::Tuple(types) => types.iter().collect(),
+            EnumVariantKind::Struct(fields) => fields.iter().map(|f| &f.ty).collect(),
+        }
+    }
+
+    /// Set to 0 the core slots of `local` holding a handle of values of types
+    /// `tys` laid out from `offset`, `types` being the core types of the whole
+    /// local. Only the active variant of an enum is cleared.
+    fn clear_handles(
+        func: &mut StFunction,
+        bb: &usize,
+        local: u32,
+        types: &[ValType],
+        mut offset: u32,
+        tys: &mut dyn Iterator<Item = &Type>,
+    ) {
+        for ty in tys {
+            match ty {
+                Type::UtxoAny
+                | Type::Utxo(..)
+                | Type::TokenAny
+                | Type::Token(..)
+                | Type::Abi(..) => {
+                    let slot = usize::try_from(offset).unwrap_or(usize::MAX);
+                    zero(func.instructions(bb), types[slot]);
+                    func.instructions(bb)
+                        .local_set(local.saturating_add(offset));
+                }
+                Type::Tuple(items) => {
+                    Self::clear_handles(func, bb, local, types, offset, &mut items.iter())
+                }
+                Type::Record(record) => Self::clear_handles(
+                    func,
+                    bb,
+                    local,
+                    types,
+                    offset,
+                    &mut record.fields.iter().map(|f| &f.ty),
+                ),
+                Type::Enum(enum_) => {
+                    for (index, variant) in enum_.variants.iter().enumerate() {
+                        let payload = Self::payload(variant);
+                        if !payload.iter().any(|ty| Self::holds_handles(ty)) {
+                            continue;
+                        }
+                        func.instructions(bb)
+                            .local_get(local.saturating_add(offset));
+                        let slot = usize::try_from(offset).unwrap_or(usize::MAX);
+                        if types[slot] == ValType::I64 {
+                            func.instructions(bb).i32_wrap_i64();
+                        }
+                        func.instructions(bb)
+                            .i32_const(i32::try_from(index).unwrap())
+                            .i32_eq()
+                            .if_(BlockType::Empty);
+                        Self::clear_handles(
+                            func,
+                            bb,
+                            local,
+                            types,
+                            offset.saturating_add(1),
+                            &mut payload.into_iter(),
+                        );
+                        func.instructions(bb).end();
+                    }
+                }
+                _ => {}
+            }
+            offset = offset.saturating_add(Self::star_count_core_types(ty));
+        }
     }
 
     fn check_implements_abi(
@@ -5001,6 +5437,14 @@ enum Var {
 }
 
 impl Var {
+    /// The variable `offset` core slots further.
+    fn offset(self, offset: u32) -> Var {
+        match self {
+            Var::Local(local) => Var::Local(local.saturating_add(offset)),
+            Var::Global(global) => Var::Global(global.saturating_add(offset)),
+        }
+    }
+
     fn load(&self, mut sink: InstructionSink, count: u32) {
         match self {
             Var::Local(local) => {
@@ -5030,6 +5474,100 @@ impl Var {
                 }
             }
         }
+    }
+}
+
+/// Call `f` on every expression of `block`, outer ones first.
+fn visit_block_exprs(block: &TypedBlock, f: &mut dyn FnMut(&TypedExpr)) {
+    for statement in &block.statements {
+        match statement {
+            TypedStatement::VariableDeclaration {
+                value, else_branch, ..
+            } => {
+                visit_exprs(&value.node, f);
+                if let Some(block) = else_branch {
+                    visit_block_exprs(block, f);
+                }
+            }
+            TypedStatement::Assignment { value, .. }
+            | TypedStatement::Expression(value)
+            | TypedStatement::Return(Some(value)) => visit_exprs(&value.node, f),
+            TypedStatement::While { condition, body } => {
+                visit_exprs(&condition.node, f);
+                visit_block_exprs(body, f);
+            }
+            TypedStatement::TryWith { subject, effects } => {
+                visit_block_exprs(subject, f);
+                for handler in effects {
+                    visit_block_exprs(&handler.body, f);
+                }
+            }
+            TypedStatement::Return(None) | TypedStatement::Resume => {}
+        }
+    }
+    if let Some(tail) = &block.tail_expression {
+        visit_exprs(&tail.node, f);
+    }
+}
+
+/// Call `f` on `expr` and every expression in it, outer ones first.
+fn visit_exprs(expr: &TypedExpr, f: &mut dyn FnMut(&TypedExpr)) {
+    f(expr);
+    match &expr.kind {
+        TypedExprKind::Grouping(inner)
+        | TypedExprKind::Disclose { expr: inner }
+        | TypedExprKind::Upcast { expr: inner }
+        | TypedExprKind::Downcast { expr: inner }
+        | TypedExprKind::FieldAccess { target: inner, .. }
+        | TypedExprKind::Unary { expr: inner, .. } => visit_exprs(&inner.node, f),
+        TypedExprKind::Binary { left, right, .. } => {
+            visit_exprs(&left.node, f);
+            visit_exprs(&right.node, f);
+        }
+        TypedExprKind::Tuple(items) => {
+            for item in items {
+                visit_exprs(&item.node, f);
+            }
+        }
+        TypedExprKind::StructConstructor { fields, .. } => {
+            for field in fields {
+                visit_exprs(&field.value.node, f);
+            }
+        }
+        TypedExprKind::Call { callee, args }
+        | TypedExprKind::Emit { callee, args }
+        | TypedExprKind::Raise { callee, args }
+        | TypedExprKind::Runtime { callee, args } => {
+            visit_exprs(&callee.node, f);
+            for arg in args {
+                visit_exprs(&arg.node, f);
+            }
+        }
+        TypedExprKind::Block(block) => visit_block_exprs(block, f),
+        TypedExprKind::If {
+            branches,
+            else_branch,
+        } => {
+            for (condition, block) in branches {
+                if let TypedIfCondition::Bool(condition) = condition {
+                    visit_exprs(&condition.node, f);
+                }
+                visit_block_exprs(block, f);
+            }
+            if let Some(block) = else_branch {
+                visit_block_exprs(block, f);
+            }
+        }
+        TypedExprKind::Match { scrutinee, arms } => {
+            visit_exprs(&scrutinee.node, f);
+            for arm in arms {
+                visit_block_exprs(&arm.body, f);
+            }
+        }
+        TypedExprKind::ScopedName { .. }
+        | TypedExprKind::Literal(..)
+        | TypedExprKind::Yield { .. }
+        | TypedExprKind::Error => {}
     }
 }
 

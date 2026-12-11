@@ -57,6 +57,7 @@ beforeAll(async () => {
       scripts: [{ contract, script: "example" }],
     },
     imports: [wasm],
+    allowUnprovable: true,
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
 }, 600_000);

@@ -78,6 +78,8 @@ struct Config {
     cardano_block_height: i64,
     #[serde(default)]
     cardano_current_slot: i64,
+    #[serde(default)]
+    allow_unprovable: bool,
 }
 
 fn report_error(err: &str) {
@@ -126,6 +128,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
         fuel,
         cardano_block_height,
         cardano_current_slot,
+        allow_unprovable,
     } = serde_json::from_slice(config).context("failed to parse ledger config")?;
     let admin = VerifyingKey::from_bytes(&admin).context("invalid admin key")?;
     let cardano = CardanoCtx {
@@ -139,7 +142,7 @@ fn start(config: &[u8]) -> anyhow::Result<()> {
             engine_config,
             max_requests.unwrap_or(u32::from(DEFAULT_MAX_REQUESTS)),
             fuel.unwrap_or(DEFAULT_FUEL),
-            false,
+            allow_unprovable,
             network,
             admin,
             genesis,

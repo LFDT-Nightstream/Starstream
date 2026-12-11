@@ -436,7 +436,7 @@ k::rules! {
         image, instance_events,
     } => {
         k: [Execute(Token(id), EntryCode(CallbackEntry(LookupDeclaration(image, declaration), action)),
-            Activation([ValueData::Handle(utxo, resource)], map::empty())),
+            Activation([ValueData::Borrowed(ValueData::Handle(utxo, resource))], map::empty())),
             Frame::FinishTransfer(caller, id, index, action, utxo, owner, destination, activation), ..],
         instance_events: list::concat(instance_events, list::item(Event::TokenCallbackEntered(caller, id, index, action, utxo))),
     };

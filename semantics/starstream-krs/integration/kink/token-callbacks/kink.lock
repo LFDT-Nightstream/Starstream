@@ -51,6 +51,25 @@ request_sha256 = "2aae48b8051bc6dea74789204c62ca63502a975f7ff401bce0499163ebefd5
 
 [[compare.verdict]]
 implementation = "native-embedded-token-test"
+program = "inputs/token_attach_holder.star/test-1"
+view = "ordered-token-callbacks"
+required = false
+verdict = "different"
+difference = '{"also_differ":["events"],"at":"cell","cell":"outcome","compared":["outcome","events"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","test_name","script_name"],"outside":"implementation","path":"outcome","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"returned","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3d6dfb54d9a9946d8c3c2b7fa42f8860614835b8150a76c6800db18174e1a82"
+
+[[compare.verdict]]
+implementation = "native-embedded-token-test"
+program = "inputs/token_attach_holder.star/test-1"
+view = "native-token-callbacks"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f3d6dfb54d9a9946d8c3c2b7fa42f8860614835b8150a76c6800db18174e1a82"
+
+[[compare.verdict]]
+implementation = "native-embedded-token-test"
 program = "starstream-runtime/token_mint_burn/call_token_mint"
 view = "ordered-token-callbacks"
 required = false
@@ -80,6 +99,16 @@ request_sha256 = "2aae48b8051bc6dea74789204c62ca63502a975f7ff401bce0499163ebefd5
 
 [[compare.verdict]]
 implementation = "krs-embedded-token-test"
+program = "inputs/token_attach_holder.star/test-1"
+view = "ordered-token-callbacks"
+required = false
+verdict = "different"
+difference = '{"also_differ":["events"],"at":"cell","cell":"outcome","compared":["outcome","events"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":"","offset":0,"rendering":"document","truncated":false}},"not_compared":["k","operation","source","entry_path","test_name","script_name"],"outside":"implementation","path":"outcome","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":"returned","offset":0,"rendering":"document","truncated":false}},"segments":[],"views":{}}'
+outcome = "final"
+request_sha256 = "f3d6dfb54d9a9946d8c3c2b7fa42f8860614835b8150a76c6800db18174e1a82"
+
+[[compare.verdict]]
+implementation = "krs-embedded-token-test"
 program = "starstream-runtime/token_mint_burn/call_token_mint"
 view = "ordered-token-callbacks"
 required = false
@@ -102,6 +131,12 @@ classes = [["native-embedded-token-test", "krs-embedded-token-test"]]
 
 [[compare.check]]
 check = "token-callbacks-preserve-event-order"
+program = "inputs/token_attach_holder.star/test-1"
+verdict = "holds"
+classes = [["native-embedded-token-test", "krs-embedded-token-test"]]
+
+[[compare.check]]
+check = "token-callbacks-preserve-event-order"
 program = "starstream-runtime/token_mint_burn/call_token_mint"
 verdict = "holds"
 classes = [["native-embedded-token-test", "krs-embedded-token-test"]]
@@ -113,21 +148,21 @@ classes = [["native-embedded-token-test", "krs-embedded-token-test"]]
 implementation = "native-embedded-token-test"
 view = "ordered-token-callbacks"
 required = false
-compared = 2
+compared = 3
 agreeing = 0
 
 [[compare.view]]
 implementation = "native-embedded-token-test"
 view = "native-token-callbacks"
 required = true
-compared = 2
-agreeing = 2
+compared = 3
+agreeing = 3
 
 [[compare.view]]
 implementation = "krs-embedded-token-test"
 view = "ordered-token-callbacks"
 required = false
-compared = 2
+compared = 3
 agreeing = 0
 
 # Each [[compare.snapshot]] counts the programs of one snapshot projection, named by one view
@@ -137,6 +172,6 @@ agreeing = 0
 [[compare.snapshot]]
 projection = "native-token-callbacks"
 implementation = "native-embedded-token-test"
-equal = 2
+equal = 3
 different = 0
 pending = 0

@@ -1,0 +1,14 @@
+---
+source: starstream-compiler/src/typecheck/tests.rs
+description: "Source:\n\ntoken MyToken {\n    mint fn mint() {}\n\n    impl Token {\n        fn attach(to: Utxo) {}\n        fn detach(source: Utxo) {}\n    }\n}\n\nscript fn attach_token(u: Utxo) {\n    let t = MyToken::mint();\n    t.attach(u);\n}\n"
+---
+E0048 (https://starstream.nightstream.dev/errors/E0048)
+
+  x ABI `MyToken` has no method named `attach`
+    ,-[test.star:12:7]
+ 11 |     let t = MyToken::mint();
+ 12 |     t.attach(u);
+    :       ^^^^^^
+ 13 | }
+    `----
+  help: attach the token to a UTXO `u` with `u.attach(t)`

@@ -55,6 +55,8 @@ const codes = new Map([
   ["let-else-fallthrough", "E0058"],
   ["resume-outside-method", "E0061"],
   ["value-in-if-without-else", "E0062"],
+  ["mint-own-token", "E0066"],
+  ["borrowed-holder-by-value", "E0067"],
 ]);
 
 type Request = {

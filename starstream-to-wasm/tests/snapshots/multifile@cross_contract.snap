@@ -36,11 +36,10 @@ package starstream:std {
   interface builtin {
     resource utxo {
       has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+      attach: func(t: token);
     }
 
     resource token;
-
-    attach: func(t: borrow<token>, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -66,11 +65,10 @@ package starstream:std {
   interface builtin {
     resource utxo {
       has-method: func(hash: tuple<u64, u64, u64, u64>) -> bool;
+      attach: func(t: token);
     }
 
     resource token;
-
-    attach: func(t: borrow<token>, u: borrow<utxo>);
 
     push-effect-handler-frame: func(frame-id: u32);
 
@@ -83,7 +81,7 @@ package starstream:std {
 
 package starstream:contract {
   interface scripts {
-    @external-id("bciqg4argp6tfoevbdooebxhyp7sppufedzdp5ur3c57klv2sc7gx3qi")
+    @external-id("bciqagds6h7flh2kahfnaudqwlxzf2s2kwudrwf7jyht5af2d2yrehta")
     helper: func() -> s64;
   }
 }
