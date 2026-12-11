@@ -64,6 +64,11 @@ impl InterleavingProver {
         })
     }
 
+    /// Require Metal for every compressed proof produced by this context.
+    pub fn require_metal(&mut self) -> Result<()> {
+        Ok(self.context.require_metal()?)
+    }
+
     /// Prove a finished transaction trace against the caller's expected roots.
     pub fn prove(
         &self,

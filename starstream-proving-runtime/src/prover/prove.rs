@@ -327,19 +327,31 @@ impl TransactionProver {
     }
 
     fn require_supported_engine(&self) -> wasmtime::Result<()> {
-        ensure!(
-            self.engine == Engine::Optimized,
-            "the official Nightstream prover does not implement the {:?} backend",
-            self.engine
-        );
-        Ok(())
+        match self.engine {
+            Engine::Optimized => Ok(()),
+            Engine::Metal
+                if cfg!(all(
+                    feature = "metal",
+                    target_os = "macos",
+                    target_arch = "aarch64"
+                )) =>
+            {
+                Ok(())
+            }
+            Engine::Metal => bail!("Metal requires the metal feature and an Apple Silicon Mac"),
+            Engine::Cuda => bail!("the CUDA engine is not connected to this crate"),
+        }
     }
 
     fn wasm_circuit(&mut self, size: WasmSize) -> wasmtime::Result<&Arc<WasmProofContext>> {
         Ok(match self.wasm.entry(size) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                entry.insert(Arc::new(WasmProofContext::new(size)?))
+                let mut context = WasmProofContext::new(size)?;
+                if self.engine == Engine::Metal {
+                    context.require_metal()?;
+                }
+                entry.insert(Arc::new(context))
             }
         })
     }
@@ -347,14 +359,18 @@ impl TransactionProver {
     fn interleaving(&mut self) -> wasmtime::Result<&InterleavingProver> {
         if self.interleaving.is_none() {
             let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, BATCH_SIZE)?;
-            self.interleaving = Some(Arc::new(
-                InterleavingProver::new(
-                    config,
-                    &package("PGL_LIVE_FPRIME")?,
-                    &package("PGL_LIVE_INTERLEAVING")?,
-                )
-                .map_err(wasmtime::Error::from_anyhow)?,
-            ));
+            let mut context = InterleavingProver::new(
+                config,
+                &package("PGL_LIVE_FPRIME")?,
+                &package("PGL_LIVE_INTERLEAVING")?,
+            )
+            .map_err(wasmtime::Error::from_anyhow)?;
+            if self.engine == Engine::Metal {
+                context
+                    .require_metal()
+                    .map_err(wasmtime::Error::from_anyhow)?;
+            }
+            self.interleaving = Some(Arc::new(context));
         }
         Ok(self.interleaving.as_deref().expect("initialized above"))
     }
@@ -387,7 +403,11 @@ impl TransactionProver {
         let cached = self
             .interleaving
             .as_ref()
-            .filter(|_| !coroutines.is_empty() && rayon::current_thread_index().is_none())
+            .filter(|_| {
+                self.engine == Engine::Optimized
+                    && !coroutines.is_empty()
+                    && rayon::current_thread_index().is_none()
+            })
             .cloned();
         let mut early_interleaving = None;
         let mut proof_wall = Duration::ZERO;

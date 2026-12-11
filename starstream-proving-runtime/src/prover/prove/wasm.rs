@@ -217,6 +217,11 @@ impl WasmProofContext {
         })
     }
 
+    /// Require Metal for every compressed proof produced by this context.
+    pub fn require_metal(&mut self) -> Result<()> {
+        self.compression.require_metal().map_err(error)
+    }
+
     /// Prove this complete instance, in segment order, from the supplied program and endpoints.
     pub fn prove(
         &self,

@@ -336,7 +336,9 @@ contract or transaction, and `413` for an oversized envelope.
 
 ## Native proof packages
 
-The native prover uses the optimized engine. Explicit Metal and CUDA engine selection is unavailable with this backend. The prover and verifier load trusted circuit packages from local directories.
+The native prover defaults to `ProofEngine::Optimized`. On an Apple Silicon Mac, enable the `starstream-proving-runtime/metal` Cargo feature and pass `ProofEngine::Metal` to `TransactionProver::new` to require GPU execution of the compression sum-check for every WASM and interleaving proof. A missing Metal device or a failed GPU operation returns a proving error. Witness preparation and proof verification run on the host. Selecting `ProofEngine::Cuda` returns an unsupported-engine error.
+
+The prover and verifier load trusted circuit packages from local directories.
 From the Starstream checkout, fetch the pinned Nightstream source and run its Lean
 emitter once. The prover selects a WASM size for each instance. Install each size
 you expect to prove or verify.

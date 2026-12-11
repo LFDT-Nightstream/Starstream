@@ -7,7 +7,9 @@ use sha2::{Digest as _, Sha256};
 use starstream_ledger::Transaction;
 use starstream_ledger::client::CoordinationScriptArg;
 use starstream_ledger::client::runtime::{Client, Ctx, call_coordination_script, compile_contract};
-use starstream_ledger::client::runtime::{TracedCall, TransactionProver, verify_transaction_proof};
+use starstream_ledger::client::runtime::{
+    ProofEngine, TracedCall, TransactionProver, verify_transaction_proof,
+};
 use starstream_ledger::{TransactionInput, TransactionOutput, encode_digest};
 use wasmtime::{Engine, Store};
 use wasmtime_wizer::Wizer;
@@ -326,8 +328,7 @@ impl ProofFixture<'_> {
     }
 }
 
-async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
-    use starstream_ledger::client::runtime::{ProofEngine, TransactionProver};
+async fn authorized_amount_workflow(proof_engine: Option<ProofEngine>) -> anyhow::Result<()> {
     let wasm = common::compile_contract(
         r#"
         abi Amount {
@@ -382,10 +383,10 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
         &mut imports,
     )
     .await?;
-    let mut prover = prove.then(|| TransactionProver::new(ProofEngine::Optimized));
+    let mut prover = proof_engine.map(TransactionProver::new);
     let mut store = Store::new(&engine, Ctx::default());
     let create = contract.get_coordination_script("create")?;
-    if prove {
+    if prover.is_some() {
         eprintln!("create stored amount");
     }
     let (created, execution) = call_coordination_script(
@@ -430,7 +431,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
             transaction: Some(digest),
             index: 0,
         };
-        if prove && authorized {
+        if prover.is_some() && authorized {
             eprintln!("spend stored amount");
         }
         let result = call_coordination_script(
@@ -463,7 +464,7 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
             2,
             "retain the input snapshot as well as the coordinator"
         );
-        if !prove {
+        if prover.is_none() {
             starstream_ledger::client::runtime::prepare_verification(
                 &call.programs,
                 [starstream_proving_runtime::WasmSize::Small],
@@ -492,13 +493,30 @@ async fn authorized_amount_workflow(prove: bool) -> anyhow::Result<()> {
 
 #[tokio::test]
 async fn authorized_amount_execution_is_checked() -> anyhow::Result<()> {
-    authorized_amount_workflow(false).await
+    authorized_amount_workflow(None).await
 }
 
 #[tokio::test]
 #[ignore = "Nebula proofs; run with --release -- --ignored --nocapture"]
 async fn authorized_amount_transactions_prove_and_verify() -> anyhow::Result<()> {
-    authorized_amount_workflow(true).await
+    authorized_amount_workflow(Some(ProofEngine::Optimized)).await
+}
+
+#[tokio::test]
+#[ignore = "requires a Metal GPU and trusted proof packages; run in release mode"]
+async fn authorized_amount_transactions_prove_and_verify_with_metal() -> anyhow::Result<()> {
+    authorized_amount_workflow(Some(ProofEngine::Metal)).await
+}
+
+#[tokio::test]
+async fn explicit_cuda_proving_returns_an_unsupported_backend_error() {
+    let error = authorized_amount_workflow(Some(ProofEngine::Cuda))
+        .await
+        .expect_err("CUDA proving is unsupported");
+    assert!(
+        format!("{error:#}").contains("the CUDA engine is not connected to this crate"),
+        "{error:#}"
+    );
 }
 
 /// Reuse one prover across UTXO creation and a subsequent spend.

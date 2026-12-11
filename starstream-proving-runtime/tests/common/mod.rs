@@ -678,7 +678,11 @@ pub fn prove_wasm_instances(execution: &TracedExecution) -> wasmtime::Result<()>
         let context = match compiled.entry(size) {
             std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
             std::collections::btree_map::Entry::Vacant(entry) => {
-                entry.insert(WasmProofContext::new(size)?)
+                let mut context = WasmProofContext::new(size)?;
+                if cfg!(feature = "metal") {
+                    context.require_metal()?;
+                }
+                entry.insert(context)
             }
         };
         let final_state = instance.trace.last().expect("nonempty trace").state_after;

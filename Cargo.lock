@@ -2972,6 +2972,7 @@ dependencies = [
  "pgl-arith",
  "pollster",
  "wgpu",
+ "zeroize",
 ]
 
 [[package]]

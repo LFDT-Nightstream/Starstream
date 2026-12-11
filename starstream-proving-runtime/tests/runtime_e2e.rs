@@ -993,6 +993,24 @@ async fn distinct_utxo_types_route_shared_methods_and_reject_foreign_methods()
     Ok(())
 }
 
+#[cfg(not(all(feature = "metal", target_arch = "aarch64", target_os = "macos")))]
+#[tokio::test]
+async fn explicit_metal_proving_rejects_an_unsupported_build() -> wasmtime::Result<()> {
+    use starstream_proving_runtime::{Engine, TransactionProver, decode_captured_execution};
+    let (_, registry) =
+        common::trace_coordination_script_with_registry(MINIMAL_METHOD_CALL, "example").await?;
+    let execution = decode_captured_execution(&registry, [])?;
+    let error = TransactionProver::new(Engine::Metal)
+        .prove(&registry, &execution)
+        .err()
+        .expect("Metal proving requires a supported build");
+    assert!(
+        format!("{error:#}").contains("Metal requires the metal feature and an Apple Silicon Mac"),
+        "{error:#}"
+    );
+    Ok(())
+}
+
 #[cfg(feature = "proof-tests")]
 mod proving {
     use super::*;
@@ -1126,7 +1144,10 @@ mod proving {
             transaction.trace.0.len(),
             config.geometry
         );
-        let prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+        let mut prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
+        if cfg!(feature = "metal") {
+            prover.require_metal()?;
+        }
         let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
         let methods = method_dictionary(&transaction.trace);
         eprintln!("interleaving preprocessing: {:?}", start.elapsed());
