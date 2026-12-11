@@ -235,6 +235,7 @@ pub fn typecheck_modules(
             ModuleContents::Empty => {}
             ModuleContents::Starstream(program) => {
                 let mut env = TypeEnv::new();
+                inferencer.typed_definitions.clear();
 
                 // Pass 1: register imports
                 env.root
@@ -742,31 +743,30 @@ impl Inferencer {
             }
         }
 
-        if errors.is_empty() {
-            // Collect typed AST.
-            let mut typed_definitions = Vec::with_capacity(definitions.len());
-            for definition in definitions {
-                match self.typed_definitions.remove(&definition.node) {
-                    Some(def) => typed_definitions.push(def),
-                    None => panic!("missing TypedDefinition for {:?}", definition.node),
-                }
-            }
-            assert!(
-                self.typed_definitions.is_empty(),
-                "No errors, but typed definition was unused: {:#?}",
-                self.typed_definitions
-            );
-
-            Ok((
-                TypedProgram {
-                    definitions: typed_definitions,
-                },
-                traces,
-            ))
-        } else {
-            self.typed_definitions.clear();
-            Err(errors)
+        if !errors.is_empty() {
+            return Err(errors);
         }
+
+        // Collect typed AST.
+        let mut typed_definitions = Vec::with_capacity(definitions.len());
+        for definition in definitions {
+            match self.typed_definitions.remove(&definition.node) {
+                Some(def) => typed_definitions.push(def),
+                None => panic!("missing TypedDefinition for {:?}", definition.node),
+            }
+        }
+        assert!(
+            self.typed_definitions.is_empty(),
+            "No errors, but typed definition was unused: {:#?}",
+            self.typed_definitions
+        );
+
+        Ok((
+            TypedProgram {
+                definitions: typed_definitions,
+            },
+            traces,
+        ))
     }
 
     fn register_struct(

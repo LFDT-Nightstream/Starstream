@@ -47,5 +47,7 @@ package starstream:std {
     add-effect-handler: func(hash: tuple<u64, u64, u64, u64>);
 
     pop-effect-handler-frame: func();
+
+    assert-coordination-script-is-from-this-contract: func();
   }
 }

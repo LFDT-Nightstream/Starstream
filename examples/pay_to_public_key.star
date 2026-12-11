@@ -18,7 +18,7 @@ utxo PayToPublicKey {
         let mut _recipient: PublicKey;
     }
 
-    main fn start(pub recipient: PublicKey) {
+    main fn new(pub recipient: PublicKey) {
         _recipient = recipient;
         yield(IPayToPublicKey);
     }
@@ -38,7 +38,7 @@ utxo PayToPublicKey {
 // PayToPublicKey does not enforce that its callers must be defined in this
 // contract, but this serves as a demonstration and standard entry point.
 script fn send_single_token(pub recipient: PublicKey, t: Token) {
-    let send_to = PayToPublicKey::start(recipient);
+    let send_to = PayToPublicKey::new(recipient);
     t.attach(send_to);
 }
 

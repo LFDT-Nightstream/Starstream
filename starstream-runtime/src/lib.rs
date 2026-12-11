@@ -195,8 +195,23 @@ impl<T> ContractLookup<T> for &dyn ContractLookup<T> {
 /// Runtime-internal data structures which all implementors of `Host` must include.
 #[derive(Default, Debug)]
 pub struct StarstreamCtx {
-    pub instance_stack: Vec<Instance>,
+    pub instance_stack: Vec<InstanceStackFrame>,
     pub effect_stack: Vec<EffectStackFrame>,
+}
+
+#[derive(Debug)]
+pub struct InstanceStackFrame {
+    pub instance: Instance,
+    pub kind: CallKind,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum CallKind {
+    CoordinationScript,
+    UtxoMethod,
+    TokenMethod,
+    EffectHandler,
+    Storage,
 }
 
 #[derive(Debug, Clone)]
@@ -402,6 +417,7 @@ fn get_func(
 async fn call_func<T: Host>(
     mut store: impl AsContextMut<Data = T>,
     instance: &Instance,
+    kind: CallKind,
     name: impl ExportLookup,
     params: impl AsRef<[Val]>,
     mut results: impl AsMut<[Val]>,
@@ -419,7 +435,10 @@ async fn call_func<T: Host>(
         .data_mut()
         .starstream()
         .instance_stack
-        .push(*instance);
+        .push(InstanceStackFrame {
+            instance: *instance,
+            kind,
+        });
     let result = f
         .call_async(&mut store, params.as_ref(), results.as_mut())
         .await
@@ -659,7 +678,7 @@ fn link_effect_function<T: Host>(
                 let mut params_with_id = vec![Val::U32(id)];
                 params_with_id.extend_from_slice(params);
                 // Use call_func to also push the handler to the `instance_stack` in case of `try` within `with`.
-                let call_result = call_func(store.as_context_mut(), &instance, idx, &params_with_id, results).await;
+                let call_result = call_func(store.as_context_mut(), &instance, CallKind::EffectHandler, idx, &params_with_id, results).await;
                 store.as_context_mut().data_mut().starstream().effect_stack = stack.to_vec();
                 call_result
             })
@@ -832,7 +851,15 @@ fn link_typed_utxo_method<T: Host>(
                     }
                     ps
                 };
-                call_func(&mut store, &instance, idx, &params, results).await?;
+                call_func(
+                    &mut store,
+                    &instance,
+                    CallKind::UtxoMethod,
+                    idx,
+                    &params,
+                    results,
+                )
+                .await?;
                 Ok(())
             })
         }
@@ -957,7 +984,15 @@ fn link_dynamic_utxo_function<T: Host>(
                 }
                 ps
             };
-            call_func(&mut store, &instance, idx, &params, results).await?;
+            call_func(
+                &mut store,
+                &instance,
+                CallKind::UtxoMethod,
+                idx,
+                &params,
+                results,
+            )
+            .await?;
             Ok(())
         })
     })
@@ -1075,7 +1110,15 @@ fn link_token_burn<T: Host>(
                     let params = iter::once(Val::Resource(resource))
                         .chain(params)
                         .collect::<Vec<_>>();
-                    call_func(store, &instance, idx, &params, results).await
+                    call_func(
+                        store,
+                        &instance,
+                        CallKind::TokenMethod,
+                        idx,
+                        &params,
+                        results,
+                    )
+                    .await
                 })
             })
             .await
@@ -1109,6 +1152,7 @@ fn link_token_attach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
                         call_func(
                             store,
                             &instance,
+                            CallKind::TokenMethod,
                             idx,
                             &[Val::Resource(resource), Val::Resource(utxo)],
                             &mut [],
@@ -1148,6 +1192,7 @@ fn link_token_detach<T: Host>(linker: &mut LinkerInstance<T>, name: &str) -> was
                         call_func(
                             store,
                             &instance,
+                            CallKind::TokenMethod,
                             idx,
                             &[Val::Resource(resource), Val::Resource(utxo)],
                             &mut [],
@@ -1558,9 +1603,10 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
 
     // Effect handling.
     linker.func_wrap("push-effect-handler-frame", |mut store, (id,): (u32,)| {
-        let Some(&instance) = store.data_mut().starstream().instance_stack.last() else {
+        let Some(instance) = store.data_mut().starstream().instance_stack.last() else {
             bail!("no current instance on stack to associate with push-effect-handler-frame");
         };
+        let instance = instance.instance;
         store
             .data_mut()
             .starstream()
@@ -1591,6 +1637,7 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
         Ok(())
     })?;
 
+    // Token attach.
     linker.func_wrap_async(
         "attach",
         |mut store, (token, utxo): (Resource<Token>, Resource<Utxo<T::UtxoContext>>)| {
@@ -1616,6 +1663,7 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
                         call_func(
                             store,
                             &instance,
+                            CallKind::TokenMethod,
                             idx,
                             &[Val::Resource(resource), Val::Resource(utxo)],
                             &mut [],
@@ -1625,6 +1673,35 @@ fn link_builtin<T: Host>(linker: &mut Linker<T>) -> wasmtime::Result<()> {
                 })
                 .await
             })
+        },
+    )?;
+
+    // TODO: Token detach.
+
+    // Assert same contract.
+    linker.func_wrap(
+        "assert-coordination-script-is-from-this-contract",
+        |mut store, ()| -> Result<(), wasmtime::Error> {
+            // Check that top frame is Utxo or Token method.
+            let (last, rest) = store
+                .data_mut()
+                .starstream()
+                .instance_stack
+                .split_last()
+                .unwrap();
+            if !matches!(last.kind, CallKind::UtxoMethod | CallKind::TokenMethod) {
+                bail!("assert-coordination-script-is-from-this-contract can only be called from a Utxo or Token method");
+            }
+            let last_instance = last.instance;
+            // Walk stack for the calling coordination script.
+            let script = rest.iter().rev().find(|f| f.kind == CallKind::CoordinationScript).unwrap();
+            let script_instance = script.instance;
+            // TODO: track and compare external ID here instead of comparing
+            // text, as Wizer-resumed Utxo may have a different text.
+            if last_instance.instance_pre(&store).component().text() != script_instance.instance_pre(&store).component().text() {
+                bail!("private method called by outside coordination script (assert-coordination-script-is-from-this-contract failed)");
+            }
+            Ok(())
         },
     )?;
 
@@ -2425,11 +2502,12 @@ impl ContractInstance {
     async fn call_constructor(
         &self,
         store: impl AsContextMut<Data: Host>,
+        kind: CallKind,
         name: impl ExportLookup,
         params: impl AsRef<[Val]>,
     ) -> wasmtime::Result<ResourceAny> {
         let mut results = [Val::Bool(false)];
-        call_func(store, &self.instance, name, params, &mut results).await?;
+        call_func(store, &self.instance, kind, name, params, &mut results).await?;
         let [Val::Resource(resource)] = results else {
             bail!("invalid return value")
         };
@@ -2446,7 +2524,9 @@ impl ContractInstance {
         params: impl AsRef<[Val]>,
         UtxoContext { cx, ended, .. }: UtxoContext<T>,
     ) -> wasmtime::Result<Utxo<T>> {
-        let resource = self.call_constructor(store, name, params).await?;
+        let resource = self
+            .call_constructor(store, CallKind::UtxoMethod, name, params)
+            .await?;
         Ok(Utxo {
             instance: self.instance,
             instance_idx,
@@ -2522,7 +2602,9 @@ impl ContractInstance {
         name: impl ExportLookup,
         params: impl AsRef<[Val]>,
     ) -> wasmtime::Result<Token> {
-        let resource = self.call_constructor(store, name, params).await?;
+        let resource = self
+            .call_constructor(store, CallKind::TokenMethod, name, params)
+            .await?;
         Ok(Token {
             instance: self.instance,
             instance_idx,
@@ -2587,7 +2669,15 @@ impl ContractInstance {
         params: impl AsRef<[Val]>,
         results: impl AsMut<[Val]>,
     ) -> wasmtime::Result<()> {
-        call_func(store, &self.instance, idx, params, results).await
+        call_func(
+            store,
+            &self.instance,
+            CallKind::CoordinationScript,
+            idx,
+            params,
+            results,
+        )
+        .await
     }
 }
 
@@ -2953,7 +3043,15 @@ impl<T> Utxo<T> {
         params: impl AsRef<[Val]>,
         results: impl AsMut<[Val]>,
     ) -> wasmtime::Result<()> {
-        call_func(store, &self.instance, idx, &params, results).await
+        call_func(
+            store,
+            &self.instance,
+            CallKind::UtxoMethod,
+            idx,
+            &params,
+            results,
+        )
+        .await
     }
 
     #[instrument(level = "trace", skip_all)]
@@ -3014,7 +3112,15 @@ impl Token {
         let params = iter::once(Val::Resource(self.resource))
             .chain(params)
             .collect::<Vec<_>>();
-        call_func(store, &self.instance, idx, params, results).await
+        call_func(
+            store,
+            &self.instance,
+            CallKind::TokenMethod,
+            idx,
+            params,
+            results,
+        )
+        .await
     }
 
     #[instrument(level = "trace", skip_all)]
@@ -3027,6 +3133,7 @@ impl Token {
         call_func(
             store,
             &self.instance,
+            CallKind::TokenMethod,
             attach,
             &[Val::Resource(self.resource), Val::Resource(utxo)],
             &mut [],
@@ -3044,6 +3151,7 @@ impl Token {
         call_func(
             store,
             &self.instance,
+            CallKind::TokenMethod,
             detach,
             &[Val::Resource(self.resource), Val::Resource(utxo)],
             &mut [],
@@ -3075,6 +3183,7 @@ impl Storage {
         call_func(
             store,
             &self.instance,
+            CallKind::Storage,
             self.get,
             &[Val::Resource(self.resource)],
             &mut results,
