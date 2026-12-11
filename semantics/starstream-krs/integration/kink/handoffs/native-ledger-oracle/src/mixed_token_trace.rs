@@ -26,7 +26,7 @@ type ResourceContext = Arc<Mutex<UtxoCtx>>;
 struct CaptureHost {
     table: ResourceTable,
     starstream: StarstreamCtx,
-    traces: neo_wasm::WasmtimeTraceRegistry,
+    traces: pgl_wasm::WasmtimeTraceRegistry,
     minted: Vec<Token>,
     signers: BTreeSet<u64>,
 }
@@ -171,11 +171,11 @@ impl Host for CaptureHost {
 }
 
 impl WasmTraceSink for CaptureHost {
-    fn wasm_trace_registry(&self) -> &neo_wasm::WasmtimeTraceRegistry {
+    fn wasm_trace_registry(&self) -> &pgl_wasm::WasmtimeTraceRegistry {
         &self.traces
     }
 
-    fn wasm_trace_registry_mut(&mut self) -> &mut neo_wasm::WasmtimeTraceRegistry {
+    fn wasm_trace_registry_mut(&mut self) -> &mut pgl_wasm::WasmtimeTraceRegistry {
         &mut self.traces
     }
 }

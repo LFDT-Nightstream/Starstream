@@ -10,11 +10,16 @@ license.workspace = true
 [features]
 default = ["prover"]
 proof-tests = ["prover"]
-metal = ["prover", "nightstream/metal", "starstream-interleaving-prover/metal"]
+metal = ["prover", "protogalattice/metal", "starstream-interleaving-prover/metal"]
 prover = [
     "dep:minicbor",
-    "dep:neo-wasm",
-    "dep:nightstream",
+    "dep:anyhow",
+    "dep:lzma-rs",
+    "dep:serde_json",
+    "dep:pgl-wasm",
+    "dep:pgl-application",
+    "dep:pgl-runs",
+    "dep:protogalattice",
     "dep:rayon",
     "dep:starstream-interleaving-prover",
     "dep:starstream-runtime",
@@ -22,10 +27,15 @@ prover = [
 ]
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
+lzma-rs = { version = "0.3", optional = true }
+serde_json = { workspace = true, optional = true }
 rayon = { version = "1.12", optional = true }
 minicbor = { workspace = true, optional = true, features = ["derive", "std"] }
-neo-wasm = { workspace = true, optional = true }
-nightstream = { workspace = true, optional = true }
+pgl-wasm = { workspace = true, optional = true }
+pgl-application = { workspace = true, optional = true }
+pgl-runs = { workspace = true, optional = true }
+protogalattice = { workspace = true, optional = true }
 sha2 = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", default-features = false }
 starstream-runtime = { workspace = true, optional = true }
@@ -48,8 +58,6 @@ wasmtime = { workspace = true, optional = true, features = [
 [dev-dependencies]
 multibase = { workspace = true }
 multihash = { workspace = true, features = ["alloc"] }
-neo-ccs = { workspace = true }
-neo-math = { workspace = true }
 starstream-compiler = { workspace = true }
 starstream-interleaving-spec = { path = "../starstream-interleaving-spec", features = ["quint"] }
 starstream-to-wasm = { workspace = true }

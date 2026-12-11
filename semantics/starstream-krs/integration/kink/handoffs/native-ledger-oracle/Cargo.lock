@@ -3,21 +3,30 @@
 version = 4
 
 [[package]]
+name = "aarch64-dit"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9efa702db6036977a20c358ccda8d39e8cb49ba69a4baf863de6d78103e376c2"
+dependencies = [
+ "cpufeatures 0.2.17",
+]
+
+[[package]]
+name = "addr2line"
+version = "0.25.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b"
+dependencies = [
+ "gimli 0.32.3",
+]
+
+[[package]]
 name = "addr2line"
 version = "0.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "59317f77929f0e679d39364702289274de2f0f0b22cbf50b2b8cff2169a0b27a"
 dependencies = [
  "gimli 0.33.0",
-]
-
-[[package]]
-name = "addr2line"
-version = "0.27.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e567177890eb1617b1f774005b66b26b2377afd138a2ca37aae7d8f0c81429d4"
-dependencies = [
- "gimli 0.34.0",
 ]
 
 [[package]]
@@ -38,13 +47,13 @@ dependencies = [
 [[package]]
 name = "akita-algebra"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
- "rand_core 0.6.4",
+ "rand_core",
  "rayon",
  "tracing",
 ]
@@ -58,7 +67,7 @@ dependencies = [
  "akita-serialization 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
  "jolt-field",
  "jolt-poly",
- "rand_core 0.6.4",
+ "rand_core",
  "rayon",
  "tracing",
 ]
@@ -66,10 +75,10 @@ dependencies = [
 [[package]]
 name = "akita-challenges"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "serde",
  "smallvec",
@@ -90,15 +99,15 @@ dependencies = [
 [[package]]
 name = "akita-config"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-schedules 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-schedules 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
 ]
 
@@ -120,18 +129,18 @@ dependencies = [
 [[package]]
 name = "akita-cpu-backend"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "akita-prover",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
  "rayon",
@@ -141,7 +150,7 @@ dependencies = [
 [[package]]
 name = "akita-error"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
  "thiserror 2.0.21",
 ]
@@ -157,18 +166,18 @@ dependencies = [
 [[package]]
 name = "akita-params"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-transcript",
  "serde",
- "sha3 0.12.0",
+ "sha3",
 ]
 
 [[package]]
@@ -185,26 +194,26 @@ dependencies = [
  "jolt-field",
  "jolt-transcript",
  "serde",
- "sha3 0.12.0",
+ "sha3",
 ]
 
 [[package]]
 name = "akita-pcs"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "akita-cpu-backend",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "akita-prover",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "akita-setup",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-verifier 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-verifier 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "rayon",
  "tracing",
@@ -213,17 +222,17 @@ dependencies = [
 [[package]]
 name = "akita-prover"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
  "tracing",
@@ -232,11 +241,11 @@ dependencies = [
 [[package]]
 name = "akita-schedules"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "postcard",
  "serde",
  "serde_bytes",
@@ -260,7 +269,7 @@ dependencies = [
 [[package]]
 name = "akita-serialization"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
  "jolt-field",
  "jolt-poly",
@@ -280,14 +289,14 @@ dependencies = [
 [[package]]
 name = "akita-setup"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "akita-cpu-backend",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "tracing",
 ]
@@ -295,12 +304,12 @@ dependencies = [
 [[package]]
 name = "akita-sumcheck"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
 ]
@@ -321,12 +330,12 @@ dependencies = [
 [[package]]
 name = "akita-transcript"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-transcript",
- "sha3 0.12.0",
+ "sha3",
  "spongefish",
 ]
 
@@ -338,25 +347,25 @@ dependencies = [
  "akita-error 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
  "jolt-field",
  "jolt-transcript",
- "sha3 0.12.0",
+ "sha3",
  "spongefish",
 ]
 
 [[package]]
 name = "akita-types"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
- "rand_core 0.6.4",
+ "rand_core",
  "shake",
  "tracing",
 ]
@@ -375,7 +384,7 @@ dependencies = [
  "akita-transcript 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
  "jolt-field",
  "jolt-poly",
- "rand_core 0.6.4",
+ "rand_core",
  "shake",
  "tracing",
 ]
@@ -383,17 +392,17 @@ dependencies = [
 [[package]]
 name = "akita-verifier"
 version = "0.1.0"
-source = "git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be#5a2a2db2c554cdd4dde7dd2f303cb304ce5460be"
+source = "git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64#bee78ecd12537270dd7fdf832f2fcc742e198e64"
 dependencies = [
- "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
+ "akita-algebra 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-challenges 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-error 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-serialization 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-sumcheck 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-transcript 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
  "jolt-field",
  "jolt-poly",
  "rayon",
@@ -422,21 +431,21 @@ dependencies = [
 
 [[package]]
 name = "allocator-api2"
-version = "0.2.22"
+version = "0.2.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"
+checksum = "683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923"
 
 [[package]]
 name = "anyhow"
-version = "1.0.105"
+version = "1.0.104"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
+checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "ar_archive_writer"
-version = "0.5.5"
+version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec"
+checksum = "73cd58deff2140a0a8eae87e417bd01db68a33e148aa93d1e8cd837e55e312b6"
 dependencies = [
  "object 0.39.1",
 ]
@@ -452,6 +461,12 @@ name = "arrayvec"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23b62fc65de8e4e7f52534fb52b0f3ed04746ae267519eef2a83941e8085068b"
+
+[[package]]
+name = "arrayvec"
+version = "0.7.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"
 
 [[package]]
 name = "async-trait"
@@ -484,15 +499,15 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "backtrace"
-version = "0.3.77"
+version = "0.3.76"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "42f4220217f3288537b83684130f42fad43320b1c3b805f1910d683d52ded24f"
+checksum = "bb531853791a215d7c62a30daf0dde835f381ab5de4589cfe7c649d2cbe92bd6"
 dependencies = [
- "addr2line 0.27.1",
+ "addr2line 0.25.1",
  "cfg-if",
  "libc",
- "miniz_oxide",
- "object 0.40.0",
+ "miniz_oxide 0.8.9",
+ "object 0.37.3",
  "rustc-demangle",
  "windows-link",
 ]
@@ -535,13 +550,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
-name = "bincode"
-version = "1.3.3"
+name = "bit-set"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b1f45e9417d87227c7a56d22e471c6206462cba514c7590c09aff4cf6d1ddcad"
+checksum = "09ec2f926cc3060f09db9ebc5b52823d85268d24bb917e472c0c4bea35780a7d"
 dependencies = [
- "serde",
+ "bit-vec",
 ]
+
+[[package]]
+name = "bit-vec"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"
 
 [[package]]
 name = "bitflags"
@@ -568,6 +589,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "block2"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cdeb9d870516001442e364c5220d3574d2da8dc765554b4a617230d33fa58ef5"
+dependencies = [
+ "objc2",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -577,16 +607,42 @@ dependencies = [
 ]
 
 [[package]]
-name = "bytes"
-version = "1.12.2"
+name = "bytemuck"
+version = "1.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
+dependencies = [
+ "bytemuck_derive",
+]
+
+[[package]]
+name = "bytemuck_derive"
+version = "1.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "byteorder"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
+
+[[package]]
+name = "bytes"
+version = "1.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "cc"
-version = "1.12.0"
+version = "1.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66"
+checksum = "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"
 dependencies = [
  "find-msvc-tools",
  "shlex",
@@ -597,6 +653,12 @@ name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
+
+[[package]]
+name = "cfg_aliases"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "chumsky"
@@ -646,6 +708,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fa961b519f0b462e3a3b4a34b64d119eeaca1d59af726fe450bbba07a9fc0a1"
 dependencies = [
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "codespan-reporting"
+version = "0.13.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681"
+dependencies = [
+ "unicode-width 0.2.3",
 ]
 
 [[package]]
@@ -770,7 +841,7 @@ dependencies = [
  "postcard",
  "pulley-interpreter",
  "regalloc2",
- "rustc-hash",
+ "rustc-hash 2.1.3",
  "serde",
  "serde_derive",
  "sha2",
@@ -857,10 +928,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d1f395483422e6a1961f5e07cc8e200391f3766a5b33b240303c65b301df857c"
 
 [[package]]
-name = "crc32fast"
-version = "1.5.6"
+name = "crc"
+version = "3.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
+checksum = "5eb8a2a1cd12ab0d987a5d5e825195d372001a4094a0376319d5a0ad71c1ba0d"
+dependencies = [
+ "crc-catalog",
+]
+
+[[package]]
+name = "crc-catalog"
+version = "2.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853"
+
+[[package]]
+name = "crc32fast"
+version = "1.5.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f97d3416d5337d15c4b0d78c8c91df922ca143f57ec20e2d1c188333047ef04"
 dependencies = [
  "cfg-if",
 ]
@@ -1000,6 +1086,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "dispatch2"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
+dependencies = [
+ "bitflags",
+ "objc2",
+]
+
+[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1008,6 +1104,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "document-features"
+version = "0.2.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d4b8a88685455ed29a21542a33abd9cb6510b6b129abadabdcef0f4c55bc8f61"
+dependencies = [
+ "litrs",
 ]
 
 [[package]]
@@ -1074,9 +1179,9 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "errno"
-version = "0.3.15"
+version = "0.3.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
  "windows-sys",
@@ -1096,9 +1201,9 @@ checksum = "28dea519a9695b9977216879a3ebfddf92f1c08c05d984f8996aecd6ecdc811d"
 
 [[package]]
 name = "find-msvc-tools"
-version = "0.1.16"
+version = "0.1.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e44f110d1777dc6559a51e7d45083945ded4f1bf3305494350f693b6d20b9c8"
+checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
 name = "fixedbitset"
@@ -1108,12 +1213,12 @@ checksum = "0ce7134b9999ecaf8bcd65542e436736ef32ddca1b3e06094cb6ec5755203b80"
 
 [[package]]
 name = "flate2"
-version = "1.1.11"
+version = "1.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
+checksum = "6e634e2e0ebac1ee034020da1ca582e17ffe4e0f5e985823721e168928136dcb"
 dependencies = [
  "crc32fast",
- "miniz_oxide",
+ "miniz_oxide 0.9.1",
  "zlib-rs",
 ]
 
@@ -1137,9 +1242,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.3"
+version = "1.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
+checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
 dependencies = [
  "percent-encoding",
 ]
@@ -1255,18 +1360,6 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.3.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
-dependencies = [
- "cfg-if",
- "libc",
- "r-efi 5.3.0",
- "wasip2",
-]
-
-[[package]]
-name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
@@ -1274,9 +1367,15 @@ dependencies = [
  "cfg-if",
  "js-sys",
  "libc",
- "r-efi 6.0.0",
+ "r-efi",
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "gimli"
+version = "0.32.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
 
 [[package]]
 name = "gimli"
@@ -1291,12 +1390,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gimli"
-version = "0.34.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1033caf0b349c518623b5396bfb2cf0bddf44f0306d543a250e5743297aafd10"
-
-[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1304,6 +1397,7 @@ checksum = "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b"
 dependencies = [
  "cfg-if",
  "crunchy",
+ "num-traits",
  "zerocopy",
 ]
 
@@ -1350,9 +1444,9 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "http"
-version = "1.6.0"
+version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05"
+checksum = "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0"
 dependencies = [
  "bytes",
  "itoa",
@@ -1369,9 +1463,9 @@ dependencies = [
 
 [[package]]
 name = "icu_collections"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd"
+checksum = "fa68d21081c4a05d5a901a1c62add574c77048b6a1c67be3b50ce0b60d4ca513"
 dependencies = [
  "displaydoc",
  "potential_utf",
@@ -1397,9 +1491,9 @@ dependencies = [
 
 [[package]]
 name = "icu_locale_fallback"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "406e9ae5b95d8aa37db6293405931b766a6172d1848daee22d70eb44aa78a43c"
+checksum = "251af8e57c9400e3eb58242fe5b8b1152b2a64fdf4cf632f923c38ccee6f2fa9"
 dependencies = [
  "icu_locale_core",
  "icu_locale_fallback_data",
@@ -1411,15 +1505,15 @@ dependencies = [
 
 [[package]]
 name = "icu_locale_fallback_data"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3632ebbd0c5c3637ba1a40bdf8288f2cb9d2268e73441a69d5fc73d7cfbaa87c"
+checksum = "decf2a22ec8fa68f1a0c1129a3f8583f8f8bc24e8b9ccbe98ead99f62a4dc3a8"
 
 [[package]]
 name = "icu_normalizer"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599"
+checksum = "12f9cf5f235641ed274641dd81c3f28d870e276763d0797aeeab72317b1c646f"
 dependencies = [
  "icu_collections",
  "icu_normalizer_data",
@@ -1431,15 +1525,15 @@ dependencies = [
 
 [[package]]
 name = "icu_normalizer_data"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc"
+checksum = "1563da1ed3e0b3bf3d74c9b85917ac9c56464d2f57242270c09c9e752f8021a0"
 
 [[package]]
 name = "icu_properties"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f"
+checksum = "7e7ca276ad3145661a65914e6daf131ca5120cd3dcee8f8f3214b8875184a148"
 dependencies = [
  "displaydoc",
  "icu_collections",
@@ -1452,9 +1546,9 @@ dependencies = [
 
 [[package]]
 name = "icu_properties_data"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf"
+checksum = "e590f038c1464a96894fd6d10127e90a8be4509f56ff7ecef851b15cee0b7caa"
 
 [[package]]
 name = "icu_provider"
@@ -1475,9 +1569,9 @@ dependencies = [
 
 [[package]]
 name = "icu_segmenter"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61b195dc605f81aa181bec9b3bd14e26cc71b903e4644f6af578ca9772c7a710"
+checksum = "82d07aafccd67af15d02512a6adf5896fbc5ed00f2e99b471d2efa14016db3db"
 dependencies = [
  "icu_collections",
  "icu_locale_fallback",
@@ -1486,15 +1580,14 @@ dependencies = [
  "potential_utf",
  "smallvec",
  "utf8_iter",
- "zerotrie",
  "zerovec",
 ]
 
 [[package]]
 name = "icu_segmenter_data"
-version = "2.4.0"
+version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "913a7d294ad056474749152107309fdee3ec17d2482d1ab70fdc61a81c64b9a3"
+checksum = "ae293c039020f9ec10710af98d29ce6aa2051486638b49c9a6409f3b4a9e98ad"
 
 [[package]]
 name = "id-arena"
@@ -1572,7 +1665,7 @@ source = "git+https://github.com/a16z/jolt?rev=25d87ba68bde9f4a85ac986f5487b2e7b
 dependencies = [
  "cc",
  "num-traits",
- "rand_core 0.6.4",
+ "rand_core",
  "rayon",
  "serde",
  "spongefish",
@@ -1595,7 +1688,7 @@ dependencies = [
  "jolt-field",
  "jolt-utils",
  "num-traits",
- "rand_core 0.6.4",
+ "rand_core",
  "rayon",
  "serde",
  "thiserror 2.0.21",
@@ -1609,7 +1702,7 @@ source = "git+https://github.com/a16z/jolt?rev=25d87ba68bde9f4a85ac986f5487b2e7b
 dependencies = [
  "getrandom 0.4.3",
  "jolt-field",
- "sha3 0.12.0",
+ "sha3",
  "shake",
  "spongefish",
 ]
@@ -1629,16 +1722,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"
 dependencies = [
  "cfg-if",
+ "futures-util",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "keccak"
-version = "0.1.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653"
-dependencies = [
- "cpufeatures 0.2.17",
 ]
 
 [[package]]
@@ -1676,6 +1761,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
+name = "libloading"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link",
+]
+
+[[package]]
 name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1692,6 +1787,12 @@ name = "litemap"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
+
+[[package]]
+name = "litrs"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175"
 
 [[package]]
 name = "lock_api"
@@ -1726,8 +1827,8 @@ dependencies = [
  "fnv",
  "proc-macro2",
  "quote",
- "regex-automata 0.4.19",
- "regex-syntax 0.8.12",
+ "regex-automata 0.4.18",
+ "regex-syntax 0.8.11",
  "syn 2.0.119",
 ]
 
@@ -1738,6 +1839,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "52d3a9855747c17eaf4383823f135220716ab49bea5fbea7dd42cc9a92f8aa31"
 dependencies = [
  "logos-codegen",
+]
+
+[[package]]
+name = "lzma-rs"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "297e814c836ae64db86b36cf2a557ba54368d03f6afcd7d947c266692f71115e"
+dependencies = [
+ "byteorder",
+ "crc",
 ]
 
 [[package]]
@@ -1830,6 +1941,15 @@ dependencies = [
 
 [[package]]
 name = "miniz_oxide"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
+dependencies = [
+ "adler2",
+]
+
+[[package]]
+name = "miniz_oxide"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
@@ -1867,195 +1987,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
-name = "neo-ajtai"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "keccak 0.2.2",
- "neo-ccs",
- "neo-math",
- "neo-params",
- "p3-field",
- "rand 0.9.5",
- "rayon",
- "serde",
- "sha3 0.10.9",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "neo-application"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-ccs",
- "neo-math",
- "p3-field",
- "p3-poseidon2",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "neo-ccs"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-math",
- "neo-params",
- "p3-field",
- "p3-matrix",
- "p3-poseidon2",
- "rayon",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "neo-math"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-params",
- "num-bigint",
- "p3-field",
- "p3-matrix",
- "rand 0.9.5",
- "serde",
-]
-
-[[package]]
-name = "neo-params"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "num-bigint",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "neo-reductions"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-ajtai",
- "neo-ccs",
- "neo-math",
- "neo-params",
- "neo-transcript",
- "p3-field",
- "rayon",
- "serde",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "neo-transcript"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-ccs",
- "neo-math",
- "p3-field",
-]
-
-[[package]]
-name = "neo-wasm"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "futures",
- "neo-application",
- "neo-ccs",
- "neo-math",
- "nightstream",
- "p3-field",
- "thiserror 2.0.21",
- "wasmparser 0.240.0",
- "wasmtime",
-]
-
-[[package]]
-name = "nightstream"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "bincode",
- "neo-ajtai",
- "neo-application",
- "neo-ccs",
- "neo-math",
- "neo-params",
- "neo-reductions",
- "neo-transcript",
- "nightstream-fprime",
- "ns-compress",
- "p3-field",
- "rayon",
- "ruzstd",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "nightstream-fprime"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "neo-ajtai",
- "neo-ccs",
- "neo-math",
- "neo-params",
- "neo-transcript",
- "p3-field",
- "rayon",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "ns-compress"
-version = "0.1.0"
-source = "git+https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git?rev=ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0#ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0"
-dependencies = [
- "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-config 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
- "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-params 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
- "akita-pcs",
- "akita-serialization 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
- "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=5a2a2db2c554cdd4dde7dd2f303cb304ce5460be)",
- "akita-types 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
- "akita-verifier 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
- "jolt-field",
- "neo-ajtai",
- "neo-ccs",
- "neo-math",
- "neo-reductions",
- "neo-transcript",
- "p3-field",
- "rayon",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "num-bigint"
-version = "0.4.8"
+name = "naga"
+version = "30.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"
+checksum = "fd0dd362bf26c0ffdd143df6da66a25d287e196eff482f117771010b207ad163"
 dependencies = [
- "num-integer",
+ "arrayvec 0.7.9",
+ "bit-set",
+ "bitflags",
+ "cfg-if",
+ "cfg_aliases",
+ "codespan-reporting",
+ "half",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "libm",
+ "log",
+ "naga-types",
  "num-traits",
+ "once_cell",
+ "rustc-hash 1.1.0",
+ "thiserror 2.0.21",
+ "unicode-ident",
 ]
 
 [[package]]
-name = "num-integer"
-version = "0.1.47"
+name = "naga-types"
+version = "30.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
+checksum = "14474170feb673cfb18b3565111a9869797cc1d290fb9ec969c53f5e1e231c6d"
 dependencies = [
- "num-traits",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "rustc-hash 1.1.0",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
@@ -2065,6 +2030,102 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
+ "libm",
+]
+
+[[package]]
+name = "objc2"
+version = "0.6.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8"
+dependencies = [
+ "objc2-encode",
+]
+
+[[package]]
+name = "objc2-core-foundation"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
+dependencies = [
+ "bitflags",
+ "dispatch2",
+ "objc2",
+]
+
+[[package]]
+name = "objc2-core-graphics"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e022c9d066895efa1345f8e33e584b9f958da2fd4cd116792e15e07e4720a807"
+dependencies = [
+ "dispatch2",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-io-surface",
+]
+
+[[package]]
+name = "objc2-encode"
+version = "4.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef25abbcd74fb2609453eb695bd2f860d389e457f67dc17cafc8b8cbc89d0c33"
+
+[[package]]
+name = "objc2-foundation"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272"
+dependencies = [
+ "bitflags",
+ "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-io-surface"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "180788110936d59bab6bd83b6060ffdfffb3b922ba1396b312ae795e1de9d81d"
+dependencies = [
+ "bitflags",
+ "objc2",
+ "objc2-core-foundation",
+]
+
+[[package]]
+name = "objc2-metal"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a0125f776a10d00af4152d74616409f0d4a2053a6f57fa5b7d6aa2854ac04794"
+dependencies = [
+ "bitflags",
+ "block2",
+ "objc2",
+ "objc2-foundation",
+]
+
+[[package]]
+name = "objc2-quartz-core"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "96c1358452b371bf9f104e21ec536d37a650eb10f7ee379fff67d2e08d537f1f"
+dependencies = [
+ "bitflags",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation",
+ "objc2-metal",
+]
+
+[[package]]
+name = "object"
+version = "0.37.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff76201f031d8863c38aa7f905eca4f53abbfa15f609db4277d44cd8938f33fe"
+dependencies = [
+ "memchr",
 ]
 
 [[package]]
@@ -2096,115 +2157,32 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "owo-colors"
-version = "4.4.2"
+version = "4.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "87951d615e539b79093477ecd12fd25e8870d41a7f842dfb76bbda747f971117"
+checksum = "13c45bb4a6ae1280ec0803b1ef9d3455eb50f01efbbe1447ab020f1d54fba9d8"
 
 [[package]]
-name = "p3-dft"
-version = "0.5.3"
+name = "parking_lot"
+version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17771aca44632f9cc11f2718d7ea7ec06794946c4190ef3a985bfc893f14c18a"
+checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "itertools",
- "p3-field",
- "p3-matrix",
- "p3-maybe-rayon",
- "p3-util",
- "spin",
- "tracing",
+ "lock_api",
+ "parking_lot_core",
 ]
 
 [[package]]
-name = "p3-field"
-version = "0.5.3"
+name = "parking_lot_core"
+version = "0.9.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6f3eb24d0591fd4d282d89cbe4e4efba5571c699375006f80b2cbf53ce83461c"
+checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
 dependencies = [
- "itertools",
- "num-bigint",
- "p3-maybe-rayon",
- "p3-util",
- "paste",
- "rand 0.10.4",
- "serde",
- "tracing",
+ "cfg-if",
+ "libc",
+ "redox_syscall",
+ "smallvec",
+ "windows-link",
 ]
-
-[[package]]
-name = "p3-matrix"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea9c94c0714944e7b8a9a62e6340b1e3e1d3f8ecfd3e35c08798360200e73eff"
-dependencies = [
- "itertools",
- "p3-field",
- "p3-maybe-rayon",
- "p3-util",
- "rand 0.10.4",
- "serde",
- "tracing",
-]
-
-[[package]]
-name = "p3-maybe-rayon"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d1ffb2d24a932d4fa5258f3288130973175f1982c7606f9f7df5270c895531c"
-
-[[package]]
-name = "p3-mds"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b5441fa8116246ec9e6c835f15273cb27777ca572960ec87476b67fef13e01e"
-dependencies = [
- "p3-dft",
- "p3-field",
- "p3-symmetric",
- "p3-util",
- "rand 0.10.4",
-]
-
-[[package]]
-name = "p3-poseidon2"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06394851c161d17e4aa4ad2aad5557d32f14cadd1dc838f965d8e1821a63b8c5"
-dependencies = [
- "p3-field",
- "p3-mds",
- "p3-symmetric",
- "p3-util",
- "rand 0.10.4",
-]
-
-[[package]]
-name = "p3-symmetric"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ac1a276d421f8ef3361bb7d8c39a02c93c6b3f10eeaa559cc4c50222f9a5b82"
-dependencies = [
- "itertools",
- "p3-field",
- "p3-util",
- "serde",
-]
-
-[[package]]
-name = "p3-util"
-version = "0.5.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d67ad92cd9397a7377acd7116d0920b603ba7bec9a3528ab56fe1224586f44c6"
-dependencies = [
- "serde",
- "transpose",
-]
-
-[[package]]
-name = "paste"
-version = "1.0.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
 
 [[package]]
 name = "percent-encoding"
@@ -2223,6 +2201,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "pgl-application"
+version = "0.1.0"
+dependencies = [
+ "pgl-arith",
+ "rayon",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "pgl-arith"
+version = "0.1.0"
+
+[[package]]
+name = "pgl-hash"
+version = "0.1.0"
+dependencies = [
+ "keccak",
+ "pgl-arith",
+]
+
+[[package]]
+name = "pgl-metal"
+version = "0.1.0"
+dependencies = [
+ "bytemuck",
+ "pgl-arith",
+ "pollster",
+ "wgpu",
+]
+
+[[package]]
+name = "pgl-runs"
+version = "0.1.0"
+dependencies = [
+ "lzma-rs",
+ "protogalattice",
+ "serde_json",
+]
+
+[[package]]
+name = "pgl-wasm"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "pgl-application",
+ "thiserror 2.0.21",
+ "wasmparser 0.240.0",
+ "wasmtime",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2236,6 +2265,27 @@ checksum = "f950b2377845cebe5cf8b5165cb3cc1a5e0fa5cfa3e1f7f55707d8fd82e0a7b7"
 dependencies = [
  "der",
  "spki",
+]
+
+[[package]]
+name = "pollster"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
+
+[[package]]
+name = "portable-atomic"
+version = "1.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+
+[[package]]
+name = "portable-atomic-util"
+version = "0.2.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715"
+dependencies = [
+ "portable-atomic",
 ]
 
 [[package]]
@@ -2262,21 +2312,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "ppv-lite86"
-version = "0.2.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
-dependencies = [
- "zerocopy",
-]
-
-[[package]]
 name = "pretty"
 version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0d22152487193190344590e4f30e219cf3fe140d9e7a3fdb683d82aa2c5f4156"
 dependencies = [
- "arrayvec",
+ "arrayvec 0.5.2",
  "typed-arena",
  "unicode-width 0.2.3",
 ]
@@ -2298,6 +2339,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
+]
+
+[[package]]
+name = "profiling"
+version = "1.0.18"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
+
+[[package]]
+name = "protogalattice"
+version = "0.1.0"
+dependencies = [
+ "aarch64-dit",
+ "akita-config 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-config 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
+ "akita-params 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-params 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
+ "akita-pcs",
+ "akita-serialization 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
+ "akita-types 0.1.0 (git+https://github.com/nicarq/akita.git?rev=bee78ecd12537270dd7fdf832f2fcc742e198e64)",
+ "akita-types 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
+ "akita-verifier 0.1.0 (git+https://github.com/LayerZero-Labs/akita.git?rev=d50f700fb1a292395a717cef0e6f437c7ce2cdb1)",
+ "getrandom 0.4.3",
+ "jolt-field",
+ "pgl-arith",
+ "pgl-hash",
+ "pgl-metal",
+ "rayon",
+ "subtle",
+ "zeroize",
 ]
 
 [[package]]
@@ -2344,44 +2415,9 @@ dependencies = [
 
 [[package]]
 name = "r-efi"
-version = "5.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
-
-[[package]]
-name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
-name = "rand"
-version = "0.9.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41"
-dependencies = [
- "rand_chacha",
- "rand_core 0.9.5",
-]
-
-[[package]]
-name = "rand"
-version = "0.10.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
-dependencies = [
- "rand_core 0.10.1",
-]
-
-[[package]]
-name = "rand_chacha"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb"
-dependencies = [
- "ppv-lite86",
- "rand_core 0.9.5",
-]
 
 [[package]]
 name = "rand_core"
@@ -2393,19 +2429,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "rand_core"
-version = "0.9.5"
+name = "raw-window-handle"
+version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
-dependencies = [
- "getrandom 0.3.4",
-]
+checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
-name = "rand_core"
-version = "0.10.1"
+name = "raw-window-metal"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
+checksum = "40d213455a5f1dc59214213c7330e074ddf8114c9a42411eb890c767357ce135"
+dependencies = [
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-foundation",
+ "objc2-quartz-core",
+]
 
 [[package]]
 name = "rayon"
@@ -2428,16 +2467,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "regalloc2"
-version = "0.15.4"
+name = "redox_syscall"
+version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f96f9aafc8017a29aac9910047746450f7379d9e9bb9c7dae1cf6ff925aac4e0"
+checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
+dependencies = [
+ "bitflags",
+]
+
+[[package]]
+name = "regalloc2"
+version = "0.15.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "757712e8e61590d6d4f5d563483755538b5aa13467837a3b41cd9832509a7f85"
 dependencies = [
  "allocator-api2",
  "bumpalo",
  "hashbrown 0.17.2",
  "log",
- "rustc-hash",
+ "rustc-hash 2.1.3",
  "serde",
  "smallvec",
 ]
@@ -2455,13 +2503,13 @@ dependencies = [
 
 [[package]]
 name = "regex-automata"
-version = "0.4.19"
+version = "0.4.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
+checksum = "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
 dependencies = [
  "aho-corasick",
  "memchr",
- "regex-syntax 0.8.12",
+ "regex-syntax 0.8.11",
 ]
 
 [[package]]
@@ -2472,15 +2520,27 @@ checksum = "dbb5fb1acd8a1a18b3dd5be62d25485eb770e05afb408a9627d14d451bae12da"
 
 [[package]]
 name = "regex-syntax"
-version = "0.8.12"
+version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+
+[[package]]
+name = "renderdoc-sys"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 
 [[package]]
 name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b74b56ffa8bb2830709a538c2cbcae9aa062db0d2a42563bfb09bdaae44020eb"
+
+[[package]]
+name = "rustc-hash"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"
 
 [[package]]
 name = "rustc-hash"
@@ -2515,15 +2575,6 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
-
-[[package]]
-name = "ruzstd"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69e4ce4a039f42bf25920b95667e4d789e98749ab11bbb8d2c2936f788421bb5"
-dependencies = [
- "twox-hash",
-]
 
 [[package]]
 name = "scopeguard"
@@ -2607,22 +2658,12 @@ dependencies = [
 
 [[package]]
 name = "sha3"
-version = "0.10.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77fd7028345d415a4034cf8777cd4f8ab1851274233b45f84e3d955502d93874"
-dependencies = [
- "digest 0.10.7",
- "keccak 0.1.6",
-]
-
-[[package]]
-name = "sha3"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bc9bad02c26382724b2d2692c6f179285e4b54eeecd7968f52a50059c3c11759"
 dependencies = [
  "digest 0.11.3",
- "keccak 0.2.2",
+ "keccak",
  "sponge-cursor",
 ]
 
@@ -2633,7 +2674,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09057cb2149ad4cbd2da1e26b351f9a4c354219421229c69c3063e6f61947c4a"
 dependencies = [
  "digest 0.11.3",
- "keccak 0.2.2",
+ "keccak",
  "sponge-cursor",
 ]
 
@@ -2649,7 +2690,7 @@ version = "2.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"
 dependencies = [
- "rand_core 0.6.4",
+ "rand_core",
 ]
 
 [[package]]
@@ -2681,20 +2722,11 @@ dependencies = [
 
 [[package]]
 name = "spdx"
-version = "0.13.7"
+version = "0.13.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9704219ef7583d19c5f5ef7de4635606e5f6fc27528d41b6bae654cb5a3df1b3"
+checksum = "646c5a367da914e3babcb9cd8e91c37ccaac42325b8f86f036513ad103f2a716"
 dependencies = [
  "smallvec",
-]
-
-[[package]]
-name = "spin"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "023a211cb3138dbc438680b32560ad89f699977624c9f8dbb95a47d5b4c07dd3"
-dependencies = [
- "lock_api",
 ]
 
 [[package]]
@@ -2721,7 +2753,7 @@ checksum = "62560b5029264a655fc461a0ecadc4d24862799190897d3225b3272b7a3f13b7"
 dependencies = [
  "digest 0.11.3",
  "getrandom 0.4.3",
- "keccak 0.2.2",
+ "keccak",
  "zeroize",
 ]
 
@@ -2762,11 +2794,11 @@ dependencies = [
 name = "starstream-interleaving-prover"
 version = "0.0.0"
 dependencies = [
- "neo-application",
- "neo-ccs",
- "neo-math",
- "nightstream",
- "p3-field",
+ "anyhow",
+ "minicbor",
+ "pgl-application",
+ "pgl-runs",
+ "protogalattice",
  "starstream-interleaving-spec",
  "thiserror 2.0.21",
 ]
@@ -2818,10 +2850,7 @@ dependencies = [
  "anyhow",
  "bytes",
  "hex",
- "neo-ccs",
- "neo-math",
- "neo-wasm",
- "nightstream",
+ "pgl-wasm",
  "serde",
  "serde_json",
  "sha2",
@@ -2844,10 +2873,15 @@ dependencies = [
 name = "starstream-proving-runtime"
 version = "0.0.0"
 dependencies = [
+ "anyhow",
+ "lzma-rs",
  "minicbor",
- "neo-wasm",
- "nightstream",
+ "pgl-application",
+ "pgl-runs",
+ "pgl-wasm",
+ "protogalattice",
  "rayon",
+ "serde_json",
  "sha2",
  "starstream-interleaving-prover",
  "starstream-interleaving-spec",
@@ -2909,10 +2943,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "strength_reduce"
-version = "0.2.4"
+name = "static_assertions"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe895eb47f22e2ddd4dabc02bce419d2e643c8e3b585c78158b349195bc24d82"
+checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
 name = "subtle"
@@ -2976,9 +3010,9 @@ dependencies = [
 
 [[package]]
 name = "target-lexicon"
-version = "0.13.6"
+version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
+checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
 
 [[package]]
 name = "tempfile"
@@ -3147,22 +3181,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "transpose"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ad61aed86bc3faea4300c7aee358b4c6d0c8d6ccc36524c96e4c92ccf26e77e"
-dependencies = [
- "num-integer",
- "strength_reduce",
-]
-
-[[package]]
-name = "twox-hash"
-version = "2.1.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2"
-
-[[package]]
 name = "typed-arena"
 version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3206,9 +3224,9 @@ checksum = "eb066959b24b5196ae73cb057f45598450d2c5f71460e98c49b738086eff9c06"
 
 [[package]]
 name = "url"
-version = "2.5.9"
+version = "2.5.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
+checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -3287,15 +3305,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
 
 [[package]]
-name = "wasip2"
-version = "1.0.4+wasi-0.2.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"
-dependencies = [
- "wit-bindgen",
-]
-
-[[package]]
 name = "wasm-bindgen"
 version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3305,6 +3314,17 @@ dependencies = [
  "rustversion",
  "wasm-bindgen-macro",
  "wasm-bindgen-shared",
+]
+
+[[package]]
+name = "wasm-bindgen-futures"
+version = "0.4.80"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"
+dependencies = [
+ "js-sys",
+ "tokio",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -3694,6 +3714,158 @@ dependencies = [
 ]
 
 [[package]]
+name = "web-sys"
+version = "0.3.107"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
+dependencies = [
+ "js-sys",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "wgpu"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "146fc3d654250e6207921a66c87534c621bc886c70df83dcf466c1d66813810e"
+dependencies = [
+ "arrayvec 0.7.9",
+ "bitflags",
+ "bytemuck",
+ "cfg-if",
+ "cfg_aliases",
+ "document-features",
+ "hashbrown 0.17.2",
+ "js-sys",
+ "log",
+ "portable-atomic",
+ "profiling",
+ "raw-window-handle",
+ "smallvec",
+ "static_assertions",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+ "wgpu-core",
+ "wgpu-hal",
+ "wgpu-types",
+]
+
+[[package]]
+name = "wgpu-core"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ad661da2ee99f208c30090b585284b2ab5b8bf2358ddf2d2215592808ec62f1a"
+dependencies = [
+ "arrayvec 0.7.9",
+ "bit-set",
+ "bit-vec",
+ "bitflags",
+ "bytemuck",
+ "cfg_aliases",
+ "document-features",
+ "hashbrown 0.17.2",
+ "indexmap",
+ "log",
+ "naga",
+ "naga-types",
+ "once_cell",
+ "parking_lot",
+ "portable-atomic",
+ "profiling",
+ "raw-window-handle",
+ "rustc-hash 1.1.0",
+ "smallvec",
+ "thiserror 2.0.21",
+ "wgpu-core-deps-apple",
+ "wgpu-core-deps-windows-linux-android",
+ "wgpu-hal",
+ "wgpu-naga-bridge",
+ "wgpu-types",
+]
+
+[[package]]
+name = "wgpu-core-deps-apple"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d3f2f24aee039ffe9ef527300daf6b7428c58edeefdaa1700f4fa0fd754df16"
+dependencies = [
+ "wgpu-hal",
+]
+
+[[package]]
+name = "wgpu-core-deps-windows-linux-android"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1331b08fa2362c5d454eccc4448e6e4f01eccfea569a00e310adbfc4415f2bdc"
+dependencies = [
+ "wgpu-hal",
+]
+
+[[package]]
+name = "wgpu-hal"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a57452fe453658e141aafdb09de1028afa498805fab518238ddf372a518813ff"
+dependencies = [
+ "arrayvec 0.7.9",
+ "bitflags",
+ "block2",
+ "bytemuck",
+ "cfg-if",
+ "cfg_aliases",
+ "hashbrown 0.17.2",
+ "libloading",
+ "log",
+ "naga",
+ "naga-types",
+ "objc2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation",
+ "objc2-metal",
+ "objc2-quartz-core",
+ "parking_lot",
+ "portable-atomic",
+ "portable-atomic-util",
+ "profiling",
+ "raw-window-handle",
+ "raw-window-metal",
+ "renderdoc-sys",
+ "smallvec",
+ "static_assertions",
+ "thiserror 2.0.21",
+ "wgpu-naga-bridge",
+ "wgpu-types",
+]
+
+[[package]]
+name = "wgpu-naga-bridge"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44a62ead68aad7cd40ac9e2cd2b8ec64f32dfbad2765f429b9fb74b8b735869f"
+dependencies = [
+ "naga",
+ "wgpu-types",
+]
+
+[[package]]
+name = "wgpu-types"
+version = "30.0.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9f6ee0bd50f5ab79fb8c25e3f33afb27126f034af4ba5909c7a0967058659e6"
+dependencies = [
+ "bitflags",
+ "bytemuck",
+ "js-sys",
+ "log",
+ "naga-types",
+ "raw-window-handle",
+ "static_assertions",
+ "web-sys",
+]
+
+[[package]]
 name = "winapi-util"
 version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3716,12 +3888,6 @@ checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
  "windows-link",
 ]
-
-[[package]]
-name = "wit-bindgen"
-version = "0.57.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
 
 [[package]]
 name = "wit-bindgen-core"
@@ -4016,9 +4182,9 @@ dependencies = [
 
 [[package]]
 name = "zlib-rs"
-version = "0.6.9"
+version = "0.6.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"
+checksum = "b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112"
 
 [[package]]
 name = "zmij"
