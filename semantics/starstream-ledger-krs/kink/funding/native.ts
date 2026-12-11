@@ -1,9 +1,10 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
+import { checkout } from "../../../starstream-krs/native-revision";
 import { blocksFromNative, type Block, type NativeBlock } from "../block-actions";
 import { published } from "../publication/observe-native";
 import { exactQuantity as quantity, type Accounts, type Bytes, type Quantity } from "./account-inputs";
 
-export const revision = "87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a";
+export const revision = checkout;
 export const admin = { $hex: "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" };
 export const scoreDigest = "2d20c7de85815c0a6ead182df326a94b8c0293caccbd5a5f564802d9095cfd6e";
 const scoreCase = new URL("../publication/score-http/cases/score-nonce-1.json", import.meta.url);
@@ -97,10 +98,10 @@ export function readResult(request: Exclude<Request, { Fund: unknown }>, state: 
     return record ? { AccountFound: { account: record } } : { AccountAbsent: { key: admin } };
   }
   const height = request.GetBlock.height;
-  if (height >= 1 && height <= state.height) {
-    return { BlockFound: { action: cells(state).blocks[height - 1] } };
+  if (height >= 0 && height < state.height) {
+    return { BlockFound: { action: cells(state).blocks[height] } };
   }
-  // The pinned observer also performs the zero and next-height calls at each snapshot.
-  ok(height === 0 || height === state.height + 1);
+  // The observer also reads the first two absent blocks at each snapshot.
+  ok(height === state.height || height === state.height + 1);
   return { BlockAbsent: { height } };
 }

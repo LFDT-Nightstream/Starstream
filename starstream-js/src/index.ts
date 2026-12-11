@@ -4,12 +4,7 @@
 // Ledgers
 
 export { Ledger, type FuncType } from "./ledger.ts";
-export {
-  WasmLedger,
-  type Genesis,
-  type GenesisScript,
-  type WasmLedgerOptions,
-} from "./wasm-ledger.ts";
+export { WasmLedger, type WasmLedgerOptions } from "./wasm-ledger.ts";
 export { WasmCompiler, type Compiled } from "./wasm-compiler.ts";
 export {
   WasmClient,

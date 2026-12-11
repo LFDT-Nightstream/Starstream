@@ -1,17 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_CONFIG, type NodeConfig } from "../../ledger-config";
-import type { Func, NodeInfo } from "../../ledger.worker";
-import type { Call } from "./Details";
+import type { NodeInfo } from "../../ledger.worker";
 import styles from "./styles.module.css";
-import {
-  genesisCallable,
-  initialDrafts,
-  ParamFields,
-  signature,
-  toArgs,
-  toWave,
-  type Draft,
-} from "./ValueInput";
 
 function Copyable({ label, value }: { label: string; value?: string }) {
   return (
@@ -54,43 +44,28 @@ function TextField({
   );
 }
 
-/** Coordination scripts of the component at a path, as loaded. */
-type Scripts = { path: string; imports: string; revision: string } & (
-  { funcs: Func[]; error?: undefined } | { funcs?: undefined; error: string }
-);
-
 /** Status and configuration of the ledger the page is connected to. */
 export function NodeSettings({
   info,
-  preset,
-  files,
-  revisions,
-  call,
   onStart,
   onStop,
   onConnect,
-  onDownload,
+  onLoad,
+  onExport,
 }: {
   info: NodeInfo | undefined;
-  /** Changes to the configuration to suggest. */
-  preset: Partial<NodeConfig> | undefined;
-  files: string[];
-  /** Revision of each file, which changes whenever the file does. */
-  revisions: Record<string, number>;
-  call: Call;
   onStart: (config: NodeConfig) => void;
   onStop: () => void;
   onConnect: (url: string) => void;
-  onDownload: (path: string) => void;
+  onLoad: (config: NodeConfig, state: Uint8Array) => void;
+  onExport: () => void;
 }) {
+  const statePicker = useRef<HTMLInputElement>(null);
   const [remote, setRemote] = useState(info?.remote ?? false);
   const [url, setUrl] = useState(info?.remote ? info.url : "");
   const [config, setConfig] = useState<NodeConfig>(
     info?.config ?? DEFAULT_CONFIG,
   );
-  const [scripts, setScripts] = useState<Scripts>();
-  const [form, setForm] = useState<{ func: Func; drafts: Draft[] }>();
-  const [invalid, setInvalid] = useState<string>();
   useEffect(() => {
     if (info?.running && !info.error) {
       setRemote(info.remote);
@@ -101,94 +76,9 @@ export function NodeSettings({
       }
     }
   }, [info]);
-  useEffect(() => {
-    if (preset) {
-      setRemote(false);
-      setConfig((config) => ({ ...config, ...preset }));
-    }
-  }, [preset]);
-  const contract = config.genesisContract;
-  const wasm = files.filter((path) => path.endsWith(".wasm"));
-  const imports = JSON.stringify(
-    config.imports.filter((path) => wasm.includes(path)),
-  );
-  const revision = JSON.stringify(
-    [contract, ...(JSON.parse(imports) as string[])].map(
-      (path) => revisions[path],
-    ),
-  );
-  useEffect(() => {
-    if (!contract) {
-      setScripts(undefined);
-      return;
-    }
-    let current = true;
-    call({
-      op: "fileScripts",
-      path: contract,
-      imports: JSON.parse(imports) as string[],
-    }).then(
-      (funcs) =>
-        current &&
-        setScripts({
-          path: contract,
-          imports,
-          revision,
-          funcs: (funcs as Func[]).filter(genesisCallable),
-        }),
-      (err: unknown) =>
-        current &&
-        setScripts({
-          path: contract,
-          imports,
-          revision,
-          error: err instanceof Error ? err.message : String(err),
-        }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [call, contract, imports, revision]);
-  const loaded =
-    scripts?.path === contract &&
-    scripts.imports === imports &&
-    scripts.revision === revision;
-  const func = loaded
-    ? scripts.funcs?.find(({ name }) => name === config.genesisScript)
-    : undefined;
-  const drafts = func
-    ? form?.func === func
-      ? form.drafts
-      : initialDrafts(func)
-    : [];
-  const set =
-    (key: keyof Omit<NodeConfig, "imports" | "genesisArgs">) =>
-    (value: string) =>
-      setConfig((config) => ({ ...config, [key]: value }));
+  const set = (key: keyof NodeConfig) => (value: string) =>
+    setConfig((config) => ({ ...config, [key]: value }));
   const running = info?.running ?? false;
-
-  const start = () => {
-    setInvalid(undefined);
-    let genesisArgs: string[] = [];
-    if (contract) {
-      if (!func) {
-        setInvalid("choose the genesis script to run");
-        return;
-      }
-      try {
-        const args = toArgs(func, drafts);
-        genesisArgs = func.params.map(({ ty }, i) => toWave(ty, args[i]));
-      } catch (err) {
-        setInvalid((err as Error).message);
-        return;
-      }
-    }
-    onStart({
-      ...config,
-      imports: config.imports.filter((path) => wasm.includes(path)),
-      genesisArgs,
-    });
-  };
 
   return (
     <div>
@@ -241,9 +131,7 @@ export function NodeSettings({
           <p className={styles.hint}>
             The page sends its requests to the ledger from this browser, so the
             ledger must allow cross-origin requests, like{" "}
-            <code>starstream node</code> does. Scripts run as the ledger admin
-            sign with <code>admin.key</code>, which must then be the admin key
-            of that ledger.
+            <code>starstream node</code> does.
           </p>
         </form>
       ) : (
@@ -253,7 +141,7 @@ export function NodeSettings({
               <button
                 className="button button--sm button--primary"
                 disabled={!info}
-                onClick={start}
+                onClick={() => onStart(config)}
               >
                 {running && !info?.remote ? "Restart" : "Start"}
               </button>
@@ -266,107 +154,52 @@ export function NodeSettings({
               </button>
               <button
                 className="button button--sm button--secondary"
-                disabled={!files.includes("admin.key")}
-                onClick={() => onDownload("admin.key")}
+                disabled={!info}
+                onClick={() => statePicker.current?.click()}
               >
-                Download admin key
+                Load state
+              </button>
+              <input
+                ref={statePicker}
+                type="file"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (file) {
+                    void file
+                      .arrayBuffer()
+                      .then((data) => onLoad(config, new Uint8Array(data)));
+                  }
+                }}
+              />
+              <button
+                className="button button--sm button--secondary"
+                disabled={!running || info?.remote}
+                onClick={onExport}
+              >
+                Export state
               </button>
             </div>
-            {invalid ? (
-              <div className="alert alert--danger margin-top--sm">
-                {invalid}
-              </div>
-            ) : null}
             <p className={styles.hint}>
-              Starting the node starts a new, empty ledger. Pages of this site
-              in this browser reach it at its URL while this page is open.
+              The in-browser ledger lives only while{" "}
+              {info?.shared ? "a tab that opened this page" : "this tab"} stays
+              open: export its state to keep it.
             </p>
-          </div>
-
-          <h4 className={styles.sectionTitle}>Genesis</h4>
-          <div className={styles.section}>
-            <Field label="Contract">
-              <select
-                value={contract}
-                onChange={(e) =>
-                  setConfig((config) => ({
-                    ...config,
-                    genesisContract: e.target.value,
-                    genesisScript: "",
-                  }))
-                }
-              >
-                <option value="">none, start without UTXOs</option>
-                {wasm.map((path) => (
-                  <option key={path}>{path}</option>
-                ))}
-              </select>
-            </Field>
-            {contract ? (
-              !loaded ? (
-                <p className={styles.hint}>loading…</p>
-              ) : scripts.error !== undefined ? (
-                <p className={styles.error}>{scripts.error}</p>
-              ) : scripts.funcs.length === 0 ? (
-                <p className={styles.hint}>
-                  No coordination script of <code>{contract}</code> can run at
-                  genesis, which runs only scripts taking no UTXOs, as none
-                  exist yet, and no parameters this page does not support.
-                </p>
-              ) : (
-                <>
-                  <Field label="Coordination script">
-                    <select
-                      value={config.genesisScript}
-                      onChange={(e) => set("genesisScript")(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        choose a script
-                      </option>
-                      {scripts.funcs.map((func) => (
-                        <option key={func.name} value={func.name}>
-                          {signature(func)}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  {func ? (
-                    <div className={styles.invoke}>
-                      <ParamFields
-                        func={func}
-                        utxos={[]}
-                        drafts={drafts}
-                        onChange={(drafts) => setForm({ func, drafts })}
-                      />
-                    </div>
-                  ) : null}
-                </>
-              )
-            ) : null}
-            {wasm.length > (contract ? 1 : 0) ? (
-              <fieldset className={styles.field}>
-                <span>Other contracts to import</span>
-                {wasm
-                  .filter((path) => path !== contract)
-                  .map((path) => (
-                    <label key={path} className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={config.imports.includes(path)}
-                        onChange={(e) =>
-                          setConfig((config) => ({
-                            ...config,
-                            imports: e.target.checked
-                              ? [...config.imports, path]
-                              : config.imports.filter((p) => p !== path),
-                          }))
-                        }
-                      />
-                      {path}
-                    </label>
-                  ))}
-              </fieldset>
-            ) : null}
+            <p className={styles.hint}>
+              Restarting the node starts a new, empty ledger for{" "}
+              {info?.shared
+                ? "every tab of this site in this browser"
+                : "this tab"}
+              , and loading a state starts it from a ledger state file of the
+              network set below, as exporting the state or{" "}
+              <code>starstream ledger state export</code> writes. Its admin is
+              the development admin key <code>starstream node</code> defaults
+              to, which funds each new wallet and, when the ledger starts
+              without a state, each wallet of a tab on it that has no account
+              there. Pages of this site reach it at its URL while this tab is
+              open.
+            </p>
           </div>
 
           <details className={styles.advanced}>

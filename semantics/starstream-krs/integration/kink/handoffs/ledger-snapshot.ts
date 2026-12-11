@@ -14,7 +14,7 @@ export type Snapshot = {
   digest: string; instance: string; methods: Words[]; storage: string; modules: NativeModule[]; input: number | null;
 };
 
-export type OutputReference = { Genesis: { index: number } } | { Transaction: { digest: Bytes; index: number } };
+export type OutputReference = { Transaction: { digest: Bytes; index: number } };
 type Method = { Hash: { first: WireInt; second: WireInt; third: WireInt; fourth: WireInt } };
 type Global = { I32: { value: WireInt } } | { I64: { value: WireInt } } |
   { F32: { bits: WireInt } } | { F64: { bits: WireInt } } | { V128: { bits: Bytes } };
@@ -31,7 +31,6 @@ export type Output = {
   };
 };
 
-export const genesis = (index: number): OutputReference => ({ Genesis: { index } });
 export const transaction = (digest: string, index = 0): OutputReference => ({ Transaction: { digest: bytes(digest), index } });
 export function bytes($hex: string): Bytes {
   ok(/^(?:[a-f0-9]{2})*$/.test($hex), "Expected lower-case hex bytes");

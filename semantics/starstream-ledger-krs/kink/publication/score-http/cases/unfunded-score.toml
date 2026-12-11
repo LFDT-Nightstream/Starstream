@@ -5,5 +5,5 @@ ACCOUNTS = { "$map" = [] }
 BLOCKS = []
 
 [provenance]
-found_by = "starstream-ledger/tests/ledger.rs::http:334–363"
-reason = "Original signed Score publication by an absent account at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+found_by = "starstream-ledger/tests/ledger.rs::http:311–340"
+reason = "Original signed Score publication by an absent account, observed with the native ledger built from the checkout"

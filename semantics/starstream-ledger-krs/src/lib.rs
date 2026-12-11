@@ -6,8 +6,6 @@ pub mod account;
 pub mod block;
 #[cfg(ledger_mode = "funding")]
 pub mod funding;
-#[cfg(ledger_mode = "genesis")]
-pub mod genesis;
 #[cfg(ledger_mode = "client")]
 pub mod client;
 #[cfg(any(ledger_mode = "publication", ledger_mode = "read"))]
@@ -29,7 +27,6 @@ pub mod rpc_interface;
     ledger_mode = "client",
     ledger_mode = "publication",
     ledger_mode = "funding",
-    ledger_mode = "genesis",
     ledger_mode = "statement",
     ledger_mode = "submit",
     ledger_mode = "wire"
@@ -44,7 +41,7 @@ pub mod transaction;
 #[cfg(ledger_mode = "wire")]
 pub mod wire;
 
-use k::builtin::{Bytes, Int, List, string};
+use k::builtin::{Bytes, Int, string};
 use snapshot::OutputSnapshot;
 use transaction::PublishedTransaction;
 
@@ -56,16 +53,12 @@ k::sorts! {
 
 #[k::constructors(sort = OutputRef, result = k::KResult)]
 pub enum Reference {
-    #[k::syntax("genesisOutput({index})")]
-    Genesis { index: Int },
     #[k::syntax("transactionOutput({digest}, {index})")]
     Transaction { digest: Bytes, index: Int },
 }
 
 #[k::constructors(sort = ReadRequest, result = k::KResult)]
 pub enum Read {
-    #[k::syntax("getGenesis")]
-    GetGenesis(),
     #[k::syntax("getInputUtxo({reference})")]
     GetInput { reference: OutputRef },
     #[k::syntax("getTransaction({digest})")]
@@ -78,8 +71,6 @@ pub enum Read {
 pub enum Result {
     #[k::syntax("#ledgerReadPending")]
     Pending(),
-    #[k::syntax("#resolvedGenesis({outputs})")]
-    GenesisOutputs { outputs: List<OutputSnapshot> },
     #[k::syntax("#resolvedOutput({output})")]
     Output { output: OutputSnapshot },
     #[k::syntax("#resolvedTransaction({transaction})")]

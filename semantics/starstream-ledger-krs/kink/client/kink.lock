@@ -89,11 +89,11 @@ projections = [
 ]
 
 [[run.mutation]]
-id = "ignore-genesis-index-width"
+id = "ignore-transaction-index-width"
 status = "killed"
-killer = "cases/prepare-genesis-negative-index.toml"
+killer = "cases/prepare-transaction-negative-index.toml"
 projections = [
-  { name = "client-result", status = "killed", killer = "cases/prepare-genesis-negative-index.toml" },
+  { name = "client-result", status = "killed", killer = "cases/prepare-transaction-negative-index.toml" },
 ]
 
 [[run.mutation]]
@@ -149,14 +149,6 @@ id = "cases/prepare-continued-snapshot.toml"
 expectation = "holds"
 
 [[run.program]]
-id = "cases/prepare-genesis-negative-index.toml"
-expectation = "holds"
-
-[[run.program]]
-id = "cases/prepare-genesis-overflow-index.toml"
-expectation = "holds"
-
-[[run.program]]
 id = "cases/prepare-malformed-contract.toml"
 expectation = "holds"
 
@@ -182,6 +174,10 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/prepare-missing-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-transaction-negative-index.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -335,9 +331,9 @@ status = "hit"
 witness = "cases/prepare-malformed-transaction-index.toml"
 
 [[query.pattern]]
-id = "out-of-range-genesis-positions-refused-before-lookup"
+id = "out-of-range-transaction-positions-refused-before-lookup"
 status = "hit"
-witness = "cases/prepare-genesis-negative-index.toml"
+witness = "cases/prepare-transaction-negative-index.toml"
 
 [[query.pattern]]
 id = "prepared-continuation-retains-previous-input"

@@ -4,7 +4,6 @@ import * as adminRpc from "./bindings/starstream/ledger/admin.js";
 import * as blockRpc from "./bindings/starstream/ledger/block.js";
 import * as contractRpc from "./bindings/starstream/ledger/contract.js";
 import * as coroutineRpc from "./bindings/starstream/ledger/coroutine.js";
-import * as genesisRpc from "./bindings/starstream/ledger/genesis.js";
 import * as networkRpc from "./bindings/starstream/ledger/network.js";
 import * as transactionRpc from "./bindings/starstream/ledger/transaction.js";
 import type {
@@ -15,9 +14,13 @@ import type {
   TransactionOutput,
 } from "./bindings/starstream/ledger/types.js";
 import {
+  encoder,
   fromFetch,
   invoke,
   InvokeError,
+  pack,
+  t,
+  Writer,
   type InputValue,
   type Invoke,
   type Type,
@@ -136,14 +139,33 @@ export class Ledger {
     return networkRpc.getName(this.transport());
   }
 
-  /** Get the height of the latest ledger block. */
+  /** Get the number of ledger blocks. */
   async getBlockHeight(): Promise<bigint> {
     return blockRpc.getHeight(this.transport());
   }
 
-  /** Get the signed envelopes of the block at `height`, if any. Genesis, at height 0, has none. */
+  /** Get the signed envelopes of the block at `height`, if any. */
   async getBlock(height: bigint): Promise<Uint8Array[] | undefined> {
     return blockRpc.getBlock(this.transport(), height);
+  }
+
+  /**
+   * Get every block of the ledger as a ledger state, as written by
+   * `starstream ledger state export`.
+   */
+  async exportState(): Promise<Uint8Array> {
+    const height = await this.getBlockHeight();
+    const blocks: Uint8Array[][] = [];
+    for (let i = 0n; i < height; i++) {
+      const block = await this.getBlock(i);
+      if (!block) {
+        throw new Error(`block ${i} not found`);
+      }
+      blocks.push(block);
+    }
+    const w = new Writer();
+    pack(encoder(t.list(t.list(t.list(t.u8)))), blocks, w);
+    return w.finish();
   }
 
   /** Get the last nonce the ledger admin used for funding. */
@@ -207,22 +229,13 @@ export class Ledger {
     return unwrapGet(res);
   }
 
-  /** Get the outputs of the genesis block. */
-  async getGenesisOutputs(): Promise<TransactionOutput[]> {
-    return genesisRpc.getOutputs(this.transport());
-  }
-
   /**
    * Get the output referenced by `output`, if any, whether or not it has been
-   * spent. An undefined `output.transaction` refers to a genesis output.
+   * spent.
    */
   async getOutput(
     output: TransactionInput,
   ): Promise<TransactionOutput | undefined> {
-    if (!output.transaction) {
-      const outputs = await this.getGenesisOutputs();
-      return outputs[output.index];
-    }
     const tx = await this.getTransaction(output.transaction);
     return tx?.outputs[output.index];
   }
@@ -236,10 +249,10 @@ export class Ledger {
   }
 
   private utxoUrl(output: TransactionInput): string {
-    const query = new URLSearchParams({ index: String(output.index) });
-    if (output.transaction) {
-      query.set("transaction", encodeDigest(output.transaction));
-    }
+    const query = new URLSearchParams({
+      transaction: encodeDigest(output.transaction),
+      index: String(output.index),
+    });
     return `${this.url}?${query}`;
   }
 

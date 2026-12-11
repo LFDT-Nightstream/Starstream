@@ -184,7 +184,6 @@ pub async fn compile_contract(
 ///
 /// `nonces` are the transaction's, one per signer. The coroutines the call creates are
 /// identified by their [coroutine_seed] and indices continuing from [Ctx::next_coroutine].
-/// Without nonces, the IDs are those of genesis coroutines.
 ///
 /// `wasm` must be the original component bytes `contract` was compiled from,
 /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
@@ -244,11 +243,7 @@ pub async fn call_coordination_script(
                 ensure!(
                     utxo_inputs.insert(input),
                     "input `{}:{}` is passed to more than one parameter",
-                    input
-                        .transaction
-                        .as_ref()
-                        .map(encode_digest)
-                        .unwrap_or_default(),
+                    encode_digest(&input.transaction),
                     input.index,
                 );
             }
