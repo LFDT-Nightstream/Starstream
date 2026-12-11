@@ -703,6 +703,8 @@ fn link_utxo_is<T: Host>(
 }
 
 /// Link UTXO downcast, which traps if the UTXO has another type.
+///
+/// The result is a new handle to the borrowed UTXO.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_downcast<T: Host>(
     target: &ContractImportTarget<'_, T>,
@@ -714,22 +716,33 @@ fn link_utxo_downcast<T: Host>(
     linker.func_wrap(
         "downcast",
         move |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            ensure!(!utxo.owned(), "a UTXO cast borrows its operand");
             let entry = store.data_mut().table().get(&utxo)?;
+            let entry = entry.clone();
             ensure!(
                 entry.external_id == external_id && entry.instance_name == instance_name,
                 "cannot downcast a UTXO of another type"
             );
+            let utxo = store.data_mut().table().push(entry)?;
             Ok((utxo,))
         },
     )
 }
 
 /// Link UTXO upcast.
+///
+/// The result is a new handle to the borrowed UTXO.
 #[instrument(level = "trace", skip_all)]
 fn link_utxo_upcast<T: Host>(linker: &mut LinkerInstance<T>) -> wasmtime::Result<()> {
     linker.func_wrap(
         "upcast",
-        |_store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| Ok((utxo,)),
+        |mut store, (utxo,): (Resource<Utxo<T::UtxoContext>>,)| {
+            ensure!(!utxo.owned(), "a UTXO cast borrows its operand");
+            let entry = store.data_mut().table().get(&utxo)?;
+            let entry = entry.clone();
+            let utxo = store.data_mut().table().push(entry)?;
+            Ok((utxo,))
+        },
     )
 }
 

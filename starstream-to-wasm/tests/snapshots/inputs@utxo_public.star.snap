@@ -5779,7 +5779,7 @@ TypedProgram {
                   (export (;4;) "s-utxo" (type (eq 3)))
                   (type (;5;) (borrow 4))
                   (type (;6;) (own 4))
-                  (type (;7;) (func (param "self" 2) (result 6)))
+                  (type (;7;) (func (param "self" 1) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
                   (type (;8;) (func (param "self" 1)))
                   (export (;1;) "[method]utxo.advance" (func (type 8)))
@@ -5949,7 +5949,7 @@ package starstream:self {
       add: func(x: s64) -> s64;
     }
 
-    upcast: func(self: utxo) -> s-utxo;
+    upcast: func(self: borrow<utxo>) -> s-utxo;
   }
 }
 

@@ -16,10 +16,11 @@ and coordination scripts defined in the contract.
 The shape of those imports and exports are described here and define the
 interface between the Starstream runtime (host) and Starstream contract (guest).
 
-There is at most one handle to each Utxo and token, so a function parameter
-holding a `utxo` or `token` handle is `own`: passing the handle moves it to the
-callee. Only the `self` receiver of a method and the `utxo` holder passed to a
-token's `attach` and `detach` hooks are `borrow`s.
+A function parameter holding a `utxo` or `token` handle is `own`: passing the
+handle moves it to the callee. Only the `self` receiver of a method, the `utxo`
+holder passed to a token's `attach` and `detach` hooks, the operand of `is` and
+the operand of a `utxo` `upcast` or `downcast` are `borrow`s. There is at most one handle to
+each token, but casting a `utxo` handle gives a new handle to the same Utxo.
 A call or effect traps if it passes a borrowed handle in any other parameter,
 also nested in another type. Owned handles may be nested in a parameter or
 result. The proof system does not model owned handles yet.
@@ -79,8 +80,9 @@ Contracts which import Utxos do so by importing interfaces from `starstream:utxo
 with the Utxo's name containing a `resource utxo`.
 If needed, the import may also include `is`, `downcast` and `upcast`
 functions, which the runtime will provide. `is` borrows a handle and
-tells whether it is of this type. `downcast` and `upcast` take ownership of the
-handle; `downcast` traps if the handle is of another type.
+tells whether it is of this type. `downcast` and `upcast` borrow the handle
+and return a new handle to the same UTXO; `downcast` traps if the handle is of
+another type.
 
 For example:
 
@@ -99,8 +101,8 @@ package starstream:utxo {
         }
 
         is: func(self: borrow<builtin-utxo>) -> bool;
-        downcast: func(self: builtin-utxo) -> utxo;
-        upcast: func(self: utxo) -> builtin-utxo;
+        downcast: func(self: borrow<builtin-utxo>) -> utxo;
+        upcast: func(self: borrow<utxo>) -> builtin-utxo;
     }
 }
 ```

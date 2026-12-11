@@ -462,10 +462,11 @@ displayed in IDE hover tooltips above the type information.
   - `main fn` items within the `utxo` block act as this type's constructors
   - Can be unconditionally upcast to the root `Utxo` handle
   - Can attempt to downcast from the root `Utxo` handle: `Foo::downcast(u)`
-    returns `Result<Foo, Utxo>`, whose `Err` holds the original handle.
+    returns `Option<Foo>`, which is `None` if `u` is not a `Foo`.
     `downcast` is reserved, so neither a `main fn` nor a `mint fn` can be
     named `downcast`.
-  - Both casts move the handle (see [Handle ownership](#handle-ownership)).
+  - Both casts borrow the handle and give a new handle to the same Utxo
+    (see [Handle ownership](#handle-ownership)).
 - `token Foo` syntax declares a token type. A `token` block bundles storage
   fields (optionally `indexed`), one or more `mint` functions, zero or more
   `burn` functions, an `impl Token { … }` block (with `attach`/`detach`), and
@@ -486,17 +487,17 @@ displayed in IDE hover tooltips above the type information.
     in a hook body is a type error (E0069), and the runtime traps on any
     such call made by the hook, also through a plain function it calls. The
     proof system does not model `attach` and `detach` yet.
-  - Casts to and from the root `Token` handle work like those of a `utxo`:
-    the upcast is unconditional, `Foo::downcast(t)` returns
-    `Result<Foo, Token>`, and both move the handle.
+  - Casts to and from the root `Token` handle move the handle, unlike those
+    of a `utxo`: the upcast is unconditional, and `Foo::downcast(t)` returns
+    `Result<Foo, Token>`, whose `Err` holds the original handle.
   - A token's `mint fn` cannot take a handle of its own token type, also
     nested in a struct, tuple or enum: such a `mint fn` is a type error
     (E0066), and a contract with one fails to load.
-  - `attach` and `detach` are methods of every `Utxo` and ABI handle; a
-    method of the ABI with the same name takes precedence. The holder
-    passed to the `impl Token` methods is borrowed: there it can only be
-    used as a method receiver or an `is` operand, and any other use is a
-    type error (E0067).
+  - `attach` and `detach` are methods of every `Utxo`, `utxo` and UTXO ABI
+    handle, but not of a `Token`; a method of the `utxo` or ABI with the
+    same name takes precedence. The holder passed to the `impl Token` methods is borrowed:
+    there it can only be used as a method receiver, an `is` operand or a
+    `downcast` operand, and any other use is a type error (E0067).
   - **Work in progress.** Tokens are parsed, type-checked, and compiled to wasm:
     the token resource, `mint` constructors, `burn` functions, the `impl Token`
     hooks (`attach`/`detach`, exported exactly like a `utxo`'s `impl <Abi>`,
@@ -507,18 +508,22 @@ No user-defined generics at this time.
 
 ### Handle ownership
 
-There is at most one handle to each Utxo and token: `Utxo`, `Token`, `utxo`
-and `token` handles are moved, never duplicated.
+There is at most one handle to each token: `Token` and `token` handles are
+moved, never duplicated. `Utxo` and `utxo` handles are moved too, but casting
+one gives a new handle, so there can be several handles to one Utxo.
 
-- Every use of a handle by value moves it: passing it as a function
-  argument, whatever the callee (script, UTXO or token method, `main fn`,
-  `mint fn`, plain function, or effect), binding it to another variable,
-  returning it, or casting it, including the implicit upcast of
-  a `Foo` passed where a `Utxo` is expected. Burning a token with a
-  `burn fn` moves it too.
+- Every use of a handle by value moves it, except a Utxo cast (see below):
+  passing it as a function argument, whatever the callee (script, UTXO or
+  token method, `main fn`, `mint fn`, plain function, or effect), binding it
+  to another variable, returning it, or casting a token. Burning a token with a `burn fn` moves
+  it too.
 - The receiver of a method call (`u.foo()`, also `u` in `u.attach(t)` and
-  `u.detach()`) and the operand of an `is` test are borrowed and remain
-  usable. `u.attach(t)` moves the token `t`.
+  `u.detach()`), the operand of an `is` test and the operand of a Utxo cast
+  are borrowed and remain usable. A Utxo cast is `Foo::downcast(u)` or the
+  implicit upcast of a `Foo` used where a `Utxo` is expected: passed as an
+  argument, bound or assigned to a `Utxo` variable, or returned as a `Utxo`.
+  It gives a new handle to the same Utxo. `u.attach(t)` moves the token
+  `t`.
 - Functions, including scripts, `main fn`s, `mint fn`s, methods and
   effects, may also take handles nested in a struct, tuple or enum
   parameter or result. The proof system does not model owned handles
@@ -894,7 +899,7 @@ script fn example() -> i64 {
 ```
 
 Public methods are callable on concrete `Foo` handles without an ABI cast.
-Erasing a handle to `Utxo` loses this static access; downcast it back to `Foo`
+Erasing a handle to `Utxo` loses this static access; downcast it to `Foo`
 to recover access. Public methods do not bypass UTXO lifetime rules.
 
 Their bodies follow the same rules as explicit ABI methods: they may access

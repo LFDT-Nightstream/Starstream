@@ -617,7 +617,7 @@ async fn minimal_method_call_transaction_satisfies_the_circuit() -> wasmtime::Re
     check_transaction(&execution, storage, &["accept"])
 }
 
-#[ignore = "TODO: the proof system does not model owned handles yet, so this fails against the current runtime"]
+#[ignore = "TODO: the narrowed-call `has-method` check emits an extra HasMethod event that the proof templates do not expect"]
 #[tokio::test]
 async fn abi_checks_bind_both_guest_branches() -> wasmtime::Result<()> {
     let source = r#"

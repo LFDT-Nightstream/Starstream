@@ -1,6 +1,6 @@
 #![allow(clippy::result_large_err)]
 
-use core::mem;
+use core::{mem, slice};
 
 use std::{
     cell::RefCell,
@@ -1232,7 +1232,12 @@ impl Inferencer {
         let mut ns = Namespace::default();
         ns.insert_constant(
             &Identifier::new("downcast", def.name.span()),
-            self.downcast_constant(def.name.span(), ty.clone(), Type::UtxoAny),
+            self.downcast_constant(
+                def.name.span(),
+                Type::UtxoAny,
+                "Option",
+                slice::from_ref(&ty),
+            ),
         )?;
 
         for part in &def.parts {
@@ -1264,16 +1269,24 @@ impl Inferencer {
         Ok(())
     }
 
-    /// `Foo::downcast`, taking a `root` handle and returning `Result<Foo, root>`.
-    fn downcast_constant(&self, span: Span, ty: Type, root: Type) -> ConstantInfo {
-        let result = &self.builtins.prelude().types["Result"];
+    /// `Foo::downcast`, taking a `root` handle and returning the prelude type
+    /// `result` applied to `args`: `Option<Foo>` for a UTXO, which borrows the
+    /// root, and `Result<Foo, Token>` for a token, which moves it.
+    fn downcast_constant(
+        &self,
+        span: Span,
+        root: Type,
+        result: &str,
+        args: &[Type],
+    ) -> ConstantInfo {
+        let result = &self.builtins.prelude().types[result];
         ConstantInfo::new(
             span,
             Type::from(FunctionType {
                 kind: FunctionKind::Normal,
                 name_span: span,
-                params: vec![TypedFunctionParam::anon("handle", root.clone())],
-                result: Self::apply_type_args(&result.ty, &result.type_params, &[ty, root]),
+                params: vec![TypedFunctionParam::anon("handle", root)],
+                result: Self::apply_type_args(&result.ty, &result.type_params, args),
                 callee: Some(StaticFunction::Downcast),
             }),
         )
@@ -1478,7 +1491,12 @@ impl Inferencer {
         let mut ns = Namespace::default();
         ns.insert_constant(
             &Identifier::new("downcast", def.name.span()),
-            self.downcast_constant(def.name.span(), ty.clone(), Type::from(Type::token())),
+            self.downcast_constant(
+                def.name.span(),
+                Type::from(Type::token()),
+                "Result",
+                &[ty.clone(), Type::from(Type::token())],
+            ),
         )?;
 
         for part in &def.parts {
@@ -3583,8 +3601,10 @@ impl Inferencer {
                             .iter()
                             .chain(utxo.always_abis.iter().flat_map(|abi| &abi.methods))
                             .find(|method| method.name.as_str() == field.name)
+                            .map(|method| method.ty.clone())
+                            .or_else(|| self.utxo_method(&field.name))
                         {
-                            break 'method Type::Function(method.ty.clone());
+                            break 'method Type::Function(method);
                         }
                         return Err(TypeError::new(
                             TypeErrorKind::AbiMethodNotFound {
@@ -4089,6 +4109,8 @@ impl Inferencer {
         let mut children = vec![callee_trace];
         let mut typed_args = Vec::with_capacity(args.len());
         for (index, (arg, param)) in args.iter().zip(func.params.iter()).enumerate() {
+            self.borrowed_operand =
+                func.callee == Some(StaticFunction::Downcast) && param.ty == Type::UtxoAny;
             let (typed_arg, arg_trace) = self.infer_expr(env, arg, ctx)?;
             let typed_arg = self.coerce(typed_arg, &param.ty);
             let actual_ty = &typed_arg.node.ty;

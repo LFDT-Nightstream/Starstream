@@ -2160,6 +2160,8 @@ fn token_hook_holder_by_value_error() {
 
         fn keep(u: Utxo) {}
 
+        utxo Holder {}
+
         token MyToken {
             mint fn mint() {}
 
@@ -2168,6 +2170,7 @@ fn token_hook_holder_by_value_error() {
                     if to is Wallet {
                         to.deposit();
                     }
+                    let held = Holder::downcast(to);
                     keep(to);
                 }
                 fn detach(source: Utxo) {}

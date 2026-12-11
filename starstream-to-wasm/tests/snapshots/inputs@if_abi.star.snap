@@ -459,6 +459,7 @@ TypedProgram {
   (import "starstream:contract/dynamic-utxo" "hello" (func (;6;) (type 5) (param i32) (result i32)))
   (export "maybe-hello" (func 7))
   (func (;7;) (type 5) (param i32) (result i32)
+    (local i32)
     (block (result i32) ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -473,7 +474,18 @@ TypedProgram {
         (br 1 (;@1;)
           (i32.const 0)))
       (call 6
-        (local.get 0)))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const 1054880662928880172)
+              (i64.const -6997826614512064474)
+              (i64.const 6792174941159429659)
+              (i64.const 2637011046949389427)))
+          (then
+            (unreachable)))))
   )
   (@custom "component-type"
     (component

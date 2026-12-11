@@ -798,7 +798,7 @@ impl fmt::Display for TypeErrorKind {
             TypeErrorKind::BorrowedHolderByValue { name } => {
                 write!(
                     f,
-                    "the holder `{name}` is borrowed and can only be a method receiver or an `is` operand"
+                    "the holder `{name}` is borrowed and can only be a method receiver, an `is` operand or downcast"
                 )
             }
             TypeErrorKind::StorageHoldsHandle { name } => {

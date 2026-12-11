@@ -5929,6 +5929,7 @@ TypedProgram {
       (i32.const 1))
   )
   (func (;40;) (type 0) (param i32)
+    (local i32)
     (block ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -5949,7 +5950,18 @@ TypedProgram {
         (i64.const 6971151319575858812)
         (i64.const 7575422253805601197))
       (call 13
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -5521765347682078104)
+              (i64.const 3280860043420341656)
+              (i64.const 8199434769496639849)
+              (i64.const 3465127222637580594)))
+          (then
+            (unreachable))))
       (call 5))
   )
   (func (;41;) (type 4)
@@ -6027,7 +6039,7 @@ TypedProgram {
       (i32.const 2))
   )
   (func (;47;) (type 2) (param i32 i32)
-    (local i32 i32 i32)
+    (local i32 i32 i32 i32)
     (block ;; label = @1
       (block ;; label = @2
         (block ;; label = @3
@@ -6073,7 +6085,18 @@ TypedProgram {
           (i64.const 6971151319575858812)
           (i64.const 7575422253805601197))
         (call 13
-          (local.get 4))
+          (local.tee 5
+            (local.get 4))
+          (if ;; label = @3
+            (i32.eqz
+              (call 1
+                (local.get 5)
+                (i64.const -5521765347682078104)
+                (i64.const 3280860043420341656)
+                (i64.const 8199434769496639849)
+                (i64.const 3465127222637580594)))
+            (then
+              (unreachable))))
         (call 5)))
   )
   (func (;48;) (type 4)
@@ -6108,6 +6131,7 @@ TypedProgram {
       (i32.const 3))
   )
   (func (;51;) (type 0) (param i32)
+    (local i32)
     (block ;; label = @1
       (block ;; label = @2
         (br_if 0 (;@2;)
@@ -6128,11 +6152,22 @@ TypedProgram {
         (i64.const 6971151319575858812)
         (i64.const 7575422253805601197))
       (call 13
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -5521765347682078104)
+              (i64.const 3280860043420341656)
+              (i64.const 8199434769496639849)
+              (i64.const 3465127222637580594)))
+          (then
+            (unreachable))))
       (call 5))
   )
   (func (;52;) (type 4)
-    (local i32)
+    (local i32 i32)
     (block ;; label = @1
       (block ;; label = @2
         (local.set 0
@@ -6156,7 +6191,18 @@ TypedProgram {
         (i64.const -967088287658394360)
         (i64.const 7410606011425551250))
       (call 14
-        (local.get 0))
+        (local.tee 1
+          (local.get 0))
+        (if ;; label = @2
+          (i32.eqz
+            (call 1
+              (local.get 1)
+              (i64.const -4521789619867215885)
+              (i64.const 7421336594547513078)
+              (i64.const 6484414684862981452)
+              (i64.const 5835783294918514047)))
+          (then
+            (unreachable))))
       (call 5))
   )
   (func (;53;) (type 4)
@@ -6317,7 +6363,7 @@ TypedProgram {
                   (export (;4;) "s-utxo" (type (eq 3)))
                   (type (;5;) (borrow 4))
                   (type (;6;) (own 4))
-                  (type (;7;) (func (param "self" 2) (result 6)))
+                  (type (;7;) (func (param "self" 1) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
                   (type (;8;) (func (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 8)))
@@ -6339,7 +6385,7 @@ TypedProgram {
                   (export (;4;) "s-utxo" (type (eq 3)))
                   (type (;5;) (borrow 4))
                   (type (;6;) (own 4))
-                  (type (;7;) (func (param "self" 2) (result 6)))
+                  (type (;7;) (func (param "self" 1) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
                   (type (;8;) (func (result 2)))
                   (export (;1;) "[static]utxo.new" (func (type 8)))
@@ -6568,7 +6614,7 @@ package starstream:self {
       hand-off: func();
     }
 
-    upcast: func(self: utxo) -> s-utxo;
+    upcast: func(self: borrow<utxo>) -> s-utxo;
   }
   interface trigger-utxo {
     use starstream:std/builtin.{utxo as s-utxo};
@@ -6578,7 +6624,7 @@ package starstream:self {
       trigger: func();
     }
 
-    upcast: func(self: utxo) -> s-utxo;
+    upcast: func(self: borrow<utxo>) -> s-utxo;
   }
 }
 
@@ -6628,8 +6674,8 @@ panic: call_coordination_script: failed to call function
 
 Caused by:
     0: error while executing at wasm backtrace:
-    0:    0xee5 - <unknown>!<wasm function 44>
-    1:    0xef5 - <unknown>!<wasm function 45>
+    0:    0xf1d - <unknown>!<wasm function 44>
+    1:    0xf2d - <unknown>!<wasm function 45>
     1: unknown handle index 0
 
 ==== Test: Handler takes a UTXO handle nested in an effect parameter ====

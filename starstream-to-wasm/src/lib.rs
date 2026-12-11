@@ -1933,18 +1933,25 @@ impl Compiler {
         );
         self.downcast_fns.insert(this_ty.clone(), downcast_fn);
         let mut downcast = self.star_to_component_signature(Some(root), &[], this_ty);
-        for (.., ty) in &mut downcast.params {
-            *ty = ty.convert_resource_to_owned();
+        if *root == Type::TokenAny {
+            for (.., ty) in &mut downcast.params {
+                *ty = ty.convert_resource_to_owned();
+            }
         }
         iface.export_fn("downcast", &downcast);
     }
 
-    /// The `Foo` of the `Result<Foo, _>` that `Foo::downcast` returns.
+    /// The `Foo` of the `Option<Foo>` or `Result<Foo, _>` that
+    /// `Foo::downcast` returns.
     fn downcast_target(ty: &Type) -> &Type {
         let Type::Enum(result) = ty else {
-            panic!("`downcast` returns a `Result`, not {ty:?}");
+            panic!("`downcast` returns an `Option` or a `Result`, not {ty:?}");
         };
-        Self::payload(&result.variants[0])[0]
+        result
+            .variants
+            .iter()
+            .find_map(|variant| Self::payload(variant).first().copied())
+            .expect("`downcast` result has a payload")
     }
 
     /// Handles all imports for a Utxo definition, including the WIT import
@@ -1984,18 +1991,16 @@ impl Compiler {
         self.resource_abi_fns
             .insert(this_ty.clone(), (new_fn, drop_fn));
 
-        // `upcast`: move a handle of this type into a handle to the root
-        // `Utxo`. Provided by the runtime for every typed UTXO interface.
+        // `upcast`: borrow a handle of this type and get a new handle to
+        // the root `Utxo`. Provided by the runtime for every typed UTXO
+        // interface.
         let upcast_fn = self.import_function(
             &import_interface_name,
             "upcast",
             &FuncType::new([ValType::I32], [ValType::I32]),
         );
         self.upcast_fns.insert(this_ty.clone(), upcast_fn);
-        let mut upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny);
-        for (.., ty) in &mut upcast.params {
-            *ty = ty.convert_resource_to_owned();
-        }
+        let upcast = self.star_to_component_signature(Some(&this_ty), &[], &Type::UtxoAny);
         iface.export_fn("upcast", &upcast);
         self.import_downcast(&mut iface, &import_interface_name, &this_ty, &Type::UtxoAny);
 
@@ -3985,7 +3990,11 @@ impl Compiler {
                         format!("no upcast function found for type {}", inner.node.ty),
                     ));
                 };
-                self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                if let Type::Utxo(..) = inner.node.ty {
+                    self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
+                } else {
+                    self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                }
                 func.instructions(bb).call(upcast_fn);
                 Ok(())
             }
@@ -3999,7 +4008,12 @@ impl Compiler {
                         format!("no downcast function found for type {target}"),
                     ));
                 };
-                self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                let borrowed = matches!(target, Type::Utxo(..));
+                if borrowed {
+                    self.visit_receiver_stack(func, bb, locals, inner.span, &inner.node)?;
+                } else {
+                    self.visit_expr_stack(func, bb, locals, inner.span, &inner.node)?;
+                }
                 let handle = func.add_locals([ValType::I32]);
                 let is_type = func.add_locals([ValType::I32]);
                 func.instructions(bb)
@@ -4025,16 +4039,20 @@ impl Compiler {
                     .call(downcast_fn);
                 func.cfg.fill(bb_ok, Out::Next(bb_end));
 
-                func.instructions(&bb_err).local_get(handle);
+                if borrowed {
+                    func.instructions(&bb_err).i32_const(0);
+                } else {
+                    func.instructions(&bb_err).local_get(handle);
+                }
                 func.cfg.fill(bb_err, Out::Next(bb_end));
 
                 func.cfg.seal(bb_end, BlockType::Result(ValType::I32));
                 *bb = bb_end;
-                func.instructions(bb)
-                    .local_set(handle)
-                    .local_get(is_type)
-                    .i32_eqz()
-                    .local_get(handle);
+                func.instructions(bb).local_set(handle).local_get(is_type);
+                if !borrowed {
+                    func.instructions(bb).i32_eqz();
+                }
+                func.instructions(bb).local_get(handle);
                 Ok(())
             }
             // Data constructors
@@ -4114,23 +4132,11 @@ impl Compiler {
                     Some(StaticFunction::Named(name)) => {
                         if let TypedExprKind::FieldAccess { target, .. } = &callee.node.kind {
                             if *name == NameId::UTXO_ATTACH {
-                                self.visit_receiver_stack(
-                                    func,
-                                    bb,
-                                    locals,
-                                    target.span,
-                                    &target.node,
-                                )?;
+                                self.visit_utxo_receiver_stack(func, bb, locals, target)?;
                                 let attach = self.builtins.utxo_attach.unwrap();
                                 self.visit_call(func, bb, locals, span, attach, args)
                             } else if *name == NameId::UTXO_DETACH {
-                                self.visit_receiver_stack(
-                                    func,
-                                    bb,
-                                    locals,
-                                    target.span,
-                                    &target.node,
-                                )?;
+                                self.visit_utxo_receiver_stack(func, bb, locals, target)?;
                                 let slot = self.builtins.utxo_detach_slot.unwrap();
                                 let slot = i32::try_from(slot).unwrap();
                                 func.instructions(bb)
@@ -4171,7 +4177,30 @@ impl Compiler {
                                         &target.node,
                                     )?;
                                 }
-                                self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                if let Type::Abi(abi) = &target.node.ty
+                                    && let Some(method) =
+                                        abi.methods.iter().find(|method| method.id == *name)
+                                {
+                                    let handle = func.add_locals([ValType::I32]);
+                                    func.instructions(bb).local_tee(handle);
+                                    for arg in args {
+                                        self.visit_expr_stack(
+                                            func, bb, locals, arg.span, &arg.node,
+                                        )?;
+                                    }
+                                    func.instructions(bb).local_get(handle);
+                                    self.push_method_identity(func, bb, method);
+                                    func.instructions(bb)
+                                        .call(self.builtins.has_method.unwrap())
+                                        .i32_eqz()
+                                        .if_(BlockType::Empty)
+                                        .unreachable()
+                                        .end()
+                                        .call(core_fn_idx);
+                                    Ok(())
+                                } else {
+                                    self.visit_call(func, bb, locals, span, core_fn_idx, args)
+                                }
                             } else if let Some(&core_fn_idx) = self.callables.get(name) {
                                 self.visit_call(func, bb, locals, span, core_fn_idx, args)
                             } else {
@@ -4322,8 +4351,32 @@ impl Compiler {
                 var.load(func.instructions(bb), Self::star_count_core_types(&expr.ty));
                 Ok(())
             }
+            // TODO: drop an owned temporary once the proof models unbind dropped handles.
             _ => self.visit_expr_stack(func, bb, locals, span, expr),
         }
+    }
+
+    /// Compile the receiver of a builtin UTXO method: a typed UTXO is upcast
+    /// to a new root handle.
+    fn visit_utxo_receiver_stack(
+        &mut self,
+        func: &mut StFunction,
+        bb: &mut usize,
+        locals: &dyn Locals,
+        target: &Spanned<TypedExpr>,
+    ) -> Result<()> {
+        self.visit_receiver_stack(func, bb, locals, target.span, &target.node)?;
+        if let Type::Utxo(..) = target.node.ty {
+            let Some(&upcast_fn) = self.upcast_fns.get(&target.node.ty) else {
+                return Err(self.push_error(
+                    target.span,
+                    format!("no upcast function found for type {}", target.node.ty),
+                ));
+            };
+            // TODO: drop the new handle once the proof models unbind dropped handles.
+            func.instructions(bb).call(upcast_fn);
+        }
+        Ok(())
     }
 
     /// The variable holding `expr`, a variable or a field of one, possibly

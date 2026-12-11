@@ -49,6 +49,19 @@ test "Reuse a holder across attach and detach" {
     move_token(Holder::new(), Holder::new());
 }
 
+script fn attach_typed() {
+    let h = Holder::new();
+    h.attach(MyToken::my_mint());
+    let Option::Some(t) = h.detach() else {
+        return;
+    };
+    h.attach(t);
+}
+
+test "Attach to and detach from a typed holder" {
+    attach_typed();
+}
+
 script fn downcast_token(holder: Utxo) {
     let t: Token = MyToken::my_mint();
     let back = match MyToken::downcast(t) {

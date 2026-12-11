@@ -152,7 +152,7 @@ TypedProgram {
                   (export (;4;) "s-utxo" (type (eq 3)))
                   (type (;5;) (borrow 4))
                   (type (;6;) (own 4))
-                  (type (;7;) (func (param "self" 2) (result 6)))
+                  (type (;7;) (func (param "self" 1) (result 6)))
                   (export (;0;) "upcast" (func (type 7)))
                 )
               )
@@ -244,6 +244,6 @@ package starstream:self {
 
     resource utxo;
 
-    upcast: func(self: utxo) -> s-utxo;
+    upcast: func(self: borrow<utxo>) -> s-utxo;
   }
 }

@@ -12,7 +12,7 @@ script fn upcast_twice() {
     takes(h);
 }
 
-test "Upcasting a UTXO twice traps" {
+test "Upcasting a UTXO twice borrows it" {
     upcast_twice();
 }
 
@@ -56,33 +56,34 @@ utxo Other {
 script fn downcast_back() {
     let u: Utxo = Holder::new();
     let h = match Holder::downcast(u) {
-        Result::Ok(h) => {
+        Option::Some(h) => {
             h
         },
-        Result::Err(other) => {
+        Option::None => {
             error
         },
     };
     takes(h);
+    takes(u);
 }
 
-test "Downcasting a UTXO to its type moves it into `Ok`" {
+test "Downcasting a UTXO to its type borrows it into `Some`" {
     downcast_back();
 }
 
 script fn downcast_other() {
     let u: Utxo = Other::new();
     let back = match Holder::downcast(u) {
-        Result::Ok(h) => {
+        Option::Some(h) => {
             error
         },
-        Result::Err(other) => {
-            other
+        Option::None => {
+            u
         },
     };
     takes(back);
 }
 
-test "Downcasting a UTXO to another type moves it back into `Err`" {
+test "Downcasting a UTXO to another type gives `None`" {
     downcast_other();
 }
