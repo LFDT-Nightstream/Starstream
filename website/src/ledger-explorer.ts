@@ -37,14 +37,16 @@ export interface BlockInfo {
 }
 
 export interface UtxoInfo {
-  /** Digest of the transaction that created it, empty for genesis outputs. */
+  /** Digest of the transaction that created it. */
   transaction: string;
   index: number;
   contract: string;
   instance: string;
   /** Size of its storage in bytes. */
   storage: number;
-  /** Height of the block that created it, 0 for genesis outputs. */
+  /** Number of tokens attached to it. */
+  tokens: number;
+  /** Height of the block that created it. */
   height: bigint;
   /** Digest of the transaction that spent it, if any. */
   spentBy?: string;
@@ -52,7 +54,7 @@ export interface UtxoInfo {
 
 /** Reference to an output. */
 export interface UtxoRef {
-  /** Digest of the transaction that created it, empty for genesis outputs. */
+  /** Digest of the transaction that created it. */
   transaction: string;
   index: number;
 }
@@ -95,7 +97,7 @@ export interface ExplorerState {
   blocks: BlockInfo[];
   contracts: ContractInfo[];
   transactions: TransactionInfo[];
-  /** Genesis outputs first, then transaction outputs in block order. */
+  /** Transaction outputs in block order. */
   utxos: UtxoInfo[];
   accounts: AccountInfo[];
 }
@@ -191,7 +193,6 @@ export async function readEnvelope(
 export class Explorer {
   private readonly blocks = new Map<bigint, BlockInfo>();
   private readonly transactions = new Map<string, Transaction>();
-  private genesis: TransactionOutput[] | undefined;
 
   constructor(
     private readonly ledger: Ledger,
@@ -222,18 +223,20 @@ export class Explorer {
    * another ledger replaced it at the same URL.
    */
   private async validate(): Promise<void> {
-    const known = this.blocks.get(BigInt(this.blocks.size));
+    const known = this.blocks.get(BigInt(this.blocks.size) - 1n);
     if (!known) {
-      this.genesis = undefined;
       return;
     }
-    const digests = ({ envelopes }: BlockInfo) =>
+    const digests = (envelopes: EnvelopeInfo[]) =>
       envelopes.map(({ digest }) => digest).join();
-    const block = await this.fetchBlock(known.height);
-    if (digests(block) !== digests(known)) {
+    const envelopes = await this.ledger.getBlock(known.height);
+    if (
+      !envelopes ||
+      digests(await Promise.all(envelopes.map(readEnvelope))) !==
+        digests(known.envelopes)
+    ) {
       this.blocks.clear();
       this.transactions.clear();
-      this.genesis = undefined;
     }
   }
 
@@ -256,9 +259,8 @@ export class Explorer {
       ledger.getBlockHeight(),
       ledger.getAdminNonce(),
     ]);
-    this.genesis ??= await ledger.getGenesisOutputs();
     const blocks: BlockInfo[] = [];
-    for (let h = 1n; h <= height; h++) {
+    for (let h = 0n; h < height; h++) {
       blocks.push(await this.block(h));
     }
 
@@ -271,20 +273,23 @@ export class Explorer {
       outputs: TransactionOutput[],
       height: bigint,
     ) =>
-      outputs.forEach(({ contract: bytes, instance, storage }, index) => {
-        const contract = encodeDigest(bytes);
-        if (!contracts.has(contract)) {
-          contracts.set(contract, { digest: contract });
-        }
-        utxos.set(`${transaction}:${index}`, {
-          transaction,
-          index,
-          contract,
-          instance,
-          storage: storage.length,
-          height,
-        });
-      });
+      outputs.forEach(
+        ({ contract: bytes, instance, storage, tokens }, index) => {
+          const contract = encodeDigest(bytes);
+          if (!contracts.has(contract)) {
+            contracts.set(contract, { digest: contract });
+          }
+          utxos.set(`${transaction}:${index}`, {
+            transaction,
+            index,
+            contract,
+            instance,
+            storage: storage.length,
+            tokens: tokens.length,
+            height,
+          });
+        },
+      );
 
     const admins = new Set(
       blocks.flatMap(({ envelopes }) =>
@@ -296,7 +301,6 @@ export class Explorer {
     if (this.admin) {
       admins.add(this.admin);
     }
-    addOutputs("", this.genesis, 0n);
     for (const { height, envelopes } of blocks) {
       for (const envelope of envelopes) {
         for (const key of envelope.signers) {
@@ -325,7 +329,7 @@ export class Explorer {
           case "transaction": {
             const tx = await this.transaction(envelope.digest);
             const inputs = tx.inputs.map(({ transaction, index }): UtxoRef => ({
-              transaction: transaction ? encodeDigest(transaction) : "",
+              transaction: encodeDigest(transaction),
               index,
             }));
             for (const { transaction, index } of inputs) {

@@ -2,11 +2,18 @@ import { useState, type ReactNode } from "react";
 import type { ExplorerState } from "../../ledger-explorer";
 import { Swatch } from "./Details";
 import { Graph } from "./Graph";
-import { amount, digest, key, same, utxoLabel, type Selection } from "./format";
+import {
+  amount,
+  digest,
+  key,
+  same,
+  utxoLabel,
+  walletName,
+  type Selection,
+} from "./format";
 import styles from "./styles.module.css";
 
-type Tab =
-  "blocks" | "transactions" | "utxos" | "contracts" | "accounts" | "files";
+type Tab = "blocks" | "transactions" | "utxos" | "contracts" | "accounts";
 
 function Row({
   to,
@@ -29,21 +36,21 @@ function Row({
   );
 }
 
-/** Views of everything on the ledger, and of the files of the terminal. */
+/** Views of everything on the ledger. */
 export function Tables({
   state,
+  wallets,
   wallet,
-  files,
   selection,
   onSelect,
-  onDownload,
 }: {
   state: ExplorerState;
+  /** Hex-encoded public keys of the wallets of the tab. */
+  wallets: string[];
+  /** Hex-encoded public key of the active wallet. */
   wallet: string | undefined;
-  files: string[];
   selection: Selection | undefined;
   onSelect: (selection: Selection) => void;
-  onDownload: (path: string) => void;
 }) {
   const [tab, setTab] = useState<Tab>("blocks");
   const [spent, setSpent] = useState(false);
@@ -57,7 +64,6 @@ export function Tables({
     ["utxos", `UTXOs (${live} live)`],
     ["contracts", `Contracts (${state.contracts.length})`],
     ["accounts", `Accounts (${state.accounts.length})`],
-    ["files", `Files (${files.length})`],
   ];
   const row = { selection, onSelect };
   return (
@@ -138,6 +144,7 @@ export function Tables({
                     <th>Instance</th>
                     <th>Contract</th>
                     <th>Storage</th>
+                    <th>Tokens</th>
                     <th>Status</th>
                   </tr>
                 </thead>
@@ -161,6 +168,7 @@ export function Tables({
                         <code>{digest(u.contract)}</code>
                       </td>
                       <td>{u.storage} B</td>
+                      <td>{u.tokens}</td>
                       <td>
                         {u.spentBy ? (
                           "spent"
@@ -201,7 +209,7 @@ export function Tables({
                   ))}
                 </tbody>
               </>
-            ) : tab === "accounts" ? (
+            ) : (
               <>
                 <thead>
                   <tr>
@@ -219,7 +227,9 @@ export function Tables({
                     >
                       <td>
                         <code>{key(a.key)}</code>
-                        {a.key === wallet ? " (your wallet)" : ""}
+                        {wallets.includes(a.key)
+                          ? ` (${walletName(wallets, a.key)}${a.key === wallet ? ", active" : ""})`
+                          : ""}
                       </td>
                       <td>{amount(a.balance)}</td>
                       <td>{amount(a.nonce)}</td>
@@ -227,24 +237,6 @@ export function Tables({
                   ))}
                 </tbody>
               </>
-            ) : (
-              <tbody>
-                {files.map((path) => (
-                  <tr key={path}>
-                    <td>
-                      <code>{path}</code>
-                    </td>
-                    <td className={styles.right}>
-                      <button
-                        className="button button--sm button--secondary"
-                        onClick={() => onDownload(path)}
-                      >
-                        Download
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
             )}
           </table>
         </div>

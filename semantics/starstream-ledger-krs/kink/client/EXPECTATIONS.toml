@@ -15,8 +15,8 @@ programs = ["cases/prepare.toml"]
 pattern = '''
 <result>
   clientPrepared(
-    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine)))
-    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine))))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x28\x01\x28\x02", _:List, newCoroutine, .List)))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), outputSnapshot(C:Bytes, "counter", M:Set, b"\x01\x14\x01\x14\x02", _:List, newCoroutine, .List))))
 </result>
 '''
 
@@ -35,7 +35,7 @@ id = "invalid-contract-width-refused-before-guest-hydration"
 programs = ["cases/prepare-malformed-contract.toml"]
 pattern = '''
 <result> clientRejected("invalid-contract-digest") </result>
-<genesis> .List </genesis>
+<transactions> .Map </transactions>
 <references> .List </references>
 <bindings> .Map </bindings>
 <outputs> .List </outputs>
@@ -46,7 +46,7 @@ id = "invalid-published-contract-width-refused-before-guest-hydration"
 programs = ["cases/prepare-malformed-snapshot.toml"]
 pattern = '''
 <result> clientRejected("invalid-contract-digest") </result>
-<genesis> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine)) </genesis>
+<transactions> b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc" |-> ListItem(outputSnapshot(b"\x01\x02", "meter", .Set, b"\x00", .List, newCoroutine, .List)) </transactions>
 <references> .List </references>
 <bindings> .Map </bindings>
 <outputs> .List </outputs>
@@ -58,8 +58,8 @@ programs = ["cases/continue-a.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
-    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", .List, originContinued(0))),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", .List, originContinued(0), .List)),
     ListItem(eventEvent("counter-api", "updated", b"\x0a")), .Set)
 </result>
 '''
@@ -70,8 +70,8 @@ programs = ["cases/continue-b.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(0)) ListItem(referenceGenesis(1)),
-    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", .List, originContinued(1))),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
+    ListItem(outputSnapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", .List, originContinued(1), .List)),
     ListItem(eventEvent("counter-api", "updated", b"\x0b")), .Set)
 </result>
 '''
@@ -82,9 +82,9 @@ programs = ["cases/mixed-output-lineage.toml"]
 pattern = '''
 <result>
   clientAssembled(
-    ListItem(referenceGenesis(1)) ListItem(referenceGenesis(0)),
-    ListItem(outputSnapshot(C:Bytes, "counter", _:Set, b"\x01\x14\x01\x14\x02", _:List, originContinued(1)))
-    ListItem(outputSnapshot(C, "counter", .Set, b"\x63", .List, newCoroutine)),
+    ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)) ListItem(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)),
+    ListItem(outputSnapshot(C:Bytes, "counter", _:Set, b"\x01\x14\x01\x14\x02", _:List, originContinued(1), .List))
+    ListItem(outputSnapshot(C, "counter", .Set, b"\x63", .List, newCoroutine, .List)),
     .List, .Set)
 </result>
 '''
@@ -155,7 +155,7 @@ pattern = '''
   clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
     outputSnapshot(_:Bytes, "method-call-utxo",
       SetItem(methodHash(6293323611664033217, 9940277064545634748, 5712767438110621306, 16407664355646125989)),
-      b"\x01\x01\x37\x02", .List, newCoroutine))))
+      b"\x01\x01\x37\x02", .List, newCoroutine, .List))))
 </result>
 '''
 
@@ -183,8 +183,8 @@ programs = ["cases/prepare-malformed-transaction-index.toml"]
 pattern = '<result> clientRejected("invalid-output-index") </result>'
 
 [[pattern]]
-id = "out-of-range-genesis-positions-refused-before-lookup"
-programs = ["cases/prepare-genesis-negative-index.toml", "cases/prepare-genesis-overflow-index.toml"]
+id = "out-of-range-transaction-positions-refused-before-lookup"
+programs = ["cases/prepare-transaction-negative-index.toml", "cases/prepare-malformed-transaction-index.toml"]
 pattern = '''
 <result> clientRejected("invalid-output-index") </result>
 <references> .List </references>
@@ -198,7 +198,7 @@ programs = ["cases/prepare-continued-snapshot.toml"]
 pattern = '''
 <result>
   clientPrepared(ListItem(loadedLoaded(referenceTransaction(D:Bytes, 0),
-    outputSnapshot(C:Bytes, "meter", .Set, b"\x01\x37", .List, continuedInput(0)))))
+    outputSnapshot(C:Bytes, "meter", .Set, b"\x01\x37", .List, continuedInput(0), .List))))
 </result>
 '''
 
@@ -216,13 +216,56 @@ pattern = '''
 id = "prepared-outputs-retain-the-captured-module-state"
 programs = ["cases/prepare.toml"]
 pattern = '''
-<genesis>
-  ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine))
-  ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine))
-</genesis>
+<transactions>
+  b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc" |-> (
+    ListItem(outputSnapshot(CA:Bytes, "counter", MA:Set, SA:Bytes, ModulesA:List, newCoroutine, .List))
+    ListItem(outputSnapshot(CB:Bytes, "counter", MB:Set, SB:Bytes, ModulesB:List, newCoroutine, .List)))
+</transactions>
 <result>
   clientPrepared(
-    ListItem(loadedLoaded(referenceGenesis(1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine)))
-    ListItem(loadedLoaded(referenceGenesis(0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine))))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1), outputSnapshot(CB, "counter", MB, SB, ModulesB, newCoroutine, .List)))
+    ListItem(loadedLoaded(referenceTransaction(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0), outputSnapshot(CA, "counter", MA, SA, ModulesA, newCoroutine, .List))))
 </result>
+'''
+
+[[pattern]]
+id = "prepared-input-carries-its-minted-tokens"
+programs = ["cases/prepare-input-tokens.toml"]
+pattern = '''
+<result>
+  clientPrepared(ListItem(loadedLoaded(referenceTransaction(b"\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb", 0),
+    outputSnapshot(_:Bytes, "wallet", .Set, b"\x01", .List, newCoroutine,
+      ListItem(outputToken(b"\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee", "coin", b"\x05", carriedToken(b"\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb", 1)))
+      ListItem(outputToken(b"\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee", "coin", b"\x07", carriedToken(b"\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd\xdd", 0)))))))
+</result>
+'''
+
+[[pattern]]
+id = "continuation-carries-input-tokens-before-attached-tokens"
+programs = ["cases/assemble-output-tokens.toml"]
+pattern = '''
+<result>
+  clientAssembled(ListItem(referenceTransaction(_:Bytes, 0)),
+    ListItem(outputSnapshot(_:Bytes, "wallet", .Set, b"\x02", .List, continuedInput(0),
+      ListItem(outputToken(b"\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee", "coin", b"\x07", carriedToken(b"\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb\xbb", 1)))
+      ListItem(outputToken(b"\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee", "coin", b"\x0b", mintedToken(1)))))
+    ListItem(outputSnapshot(_:Bytes, "wallet", .Set, b"\x03", .List, newCoroutine,
+      ListItem(outputToken(b"\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee\xee", "coin", b"\x09", mintedToken(0))))),
+    .List, .Set)
+</result>
+'''
+
+[[pattern]]
+id = "ended-input-cannot-drop-its-tokens"
+programs = ["cases/ended-input-tokens.toml"]
+pattern = '<result> clientRejected("ended-input-holds-tokens") </result>'
+
+[[pattern]]
+id = "malformed-token-refused-before-hydration"
+programs = ["cases/prepare-malformed-token.toml"]
+pattern = '''
+<result> clientRejected("invalid-token") </result>
+<references> .List </references>
+<bindings> .Map </bindings>
+<outputs> .List </outputs>
 '''

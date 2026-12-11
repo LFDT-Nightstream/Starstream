@@ -6,7 +6,7 @@ use wrpc::{FrameDecodeError, HeaderDecodeError, PackError, ReceiveError, ServeEr
 
 use crate::cose::EnvelopeReadError;
 use crate::wrpc::LEDGER_UTXO_INSTANCE;
-use crate::{APPLICATION_COSE, APPLICATION_WRPC, DigestParseError, encode_digest};
+use crate::{APPLICATION_COSE, APPLICATION_WRPC, DigestParseError, TokenId, encode_digest};
 
 #[derive(Debug, Error)]
 pub enum ContractGetError {
@@ -175,6 +175,14 @@ pub enum TransactionPostError {
     OutputCoroutineMismatch(u32),
     #[error("output {0} creates a coroutine with another seed or a duplicate index")]
     OutputCoroutineInvalid(u32),
+    #[error("tokens attached to input {0} are not carried over")]
+    InputTokensDropped(u32),
+    #[error("token mint index {0} is used more than once")]
+    TokenMintDuplicate(u32),
+    #[error("token `{0}` is not attached to an input or is carried over more than once")]
+    TokenUnavailable(TokenId),
+    #[error("token `{0}` is carried over with a different contract or instance")]
+    TokenMismatch(TokenId),
     #[error(transparent)]
     Http(http::Error),
 }
@@ -189,7 +197,11 @@ impl TransactionPostError {
             | Self::OutputInputNotFound(..)
             | Self::OutputInputDuplicate(..)
             | Self::OutputCoroutineMismatch(..)
-            | Self::OutputCoroutineInvalid(..) => http::StatusCode::BAD_REQUEST,
+            | Self::OutputCoroutineInvalid(..)
+            | Self::InputTokensDropped(..)
+            | Self::TokenMintDuplicate(..)
+            | Self::TokenUnavailable(..)
+            | Self::TokenMismatch(..) => http::StatusCode::BAD_REQUEST,
             Self::AlreadyExists(..) | Self::NonceTooLow { .. } => http::StatusCode::CONFLICT,
             Self::InputNotFound => http::StatusCode::NOT_FOUND,
             Self::InputUnauthorized => http::StatusCode::FORBIDDEN,
@@ -386,10 +398,14 @@ impl RpcGetError {
 
 #[derive(Debug, Error)]
 pub enum UtxoQueryError {
-    #[error("unknown query parameter `{0}`, expected `index` and optionally `transaction`")]
+    #[error("unknown query parameter `{0}`, expected `transaction` and `index`")]
     UnknownParameter(Box<str>),
     #[error("query parameter `{0}` specified more than once")]
     DuplicateParameter(Box<str>),
+    #[error("`transaction` and `index` query parameters missing")]
+    Missing,
+    #[error("`transaction` query parameter missing")]
+    TransactionMissing,
     #[error("`index` query parameter missing")]
     IndexMissing,
     #[error("failed to parse transaction digest: {0}")]

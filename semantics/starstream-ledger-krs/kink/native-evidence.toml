@@ -31,11 +31,9 @@ archive_test_path = "starstream-ledger/tests/ledger_wire_reference.rs"
 archive_preparation = "Copy the native test to archive_test_path in an archive of the pinned revision. Set STARSTREAM_WIRE_CASES to the absolute path of kink/wire/cases."
 command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--features", "toml/parse", "--test", "ledger_wire_reference", "--", "--exact", "compare_wire_reference_cases", "--nocapture"]
 passed = [
-  "decode-genesis",
   "decode-index-overflow",
   "decode-negative-index",
   "decode-transaction",
-  "encode-genesis",
   "encode-index-overflow",
   "encode-short-digest",
   "encode-transaction-index-overflow",
@@ -62,12 +60,13 @@ native_admission = "starstream-ledger/src/server/http/mod.rs::handle_transaction
 corpus = "submit/FLOW.toml"
 native_test = "submit/native-admission.rs"
 archive_test_path = "starstream-ledger/src/server/http/semantics_admission.rs"
-archive_preparation = "Copy the native test to archive_test_path and declare #[cfg(test)] mod semantics_admission; in its parent module in an archive of the pinned revision."
+archive_preparation = "Copy the native test to archive_test_path and declare #[cfg(test)] mod semantics_admission; in its parent module in the checkout."
 command = ["cargo", "test", "--locked", "--release", "-p", "starstream-ledger", "--lib", "--", "--exact", "server::http::semantics_admission::ordered_input_lineage_and_duplicate_continuation", "--nocapture"]
 passed = ["ordered-input-continuations", "duplicate-output-continuation"]
-accepted_digest = "b06254a6509c9bbe7f44f1c627aab3579c32d522ce9297814b496bdd6a44ceee"
-rejected_digest = "516a6560e41a0c05c7206db7fad1db985a9762462e70dbdc17ed08b09801b504"
-observation = "An in-memory ledger refuses duplicate continuations before spending either input or changing its nonce, tips, or block history. It then accepts the distinct continuations with the same nonce, preserving input lineage and starting a fresh coroutine at the middle output position."
+setup_digest = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"
+accepted_digest = "9b2585d2e6838e226a586b811ce12ff7781b9f025b9d17ca0863a15ea7c6df7b"
+rejected_digest = "958763332a6f9005ff0ab8fd54b85297f9cea46c7383769a5e1d178f3f73dee5"
+observation = "An in-memory ledger started from the signed envelope of a setup transaction with two outputs, admitted as block 0 at signer nonce 1, refuses duplicate continuations before spending either input or changing its nonce, tips, or block history. It then accepts the distinct continuations with the same nonce, preserving input lineage and starting a fresh coroutine at the middle output position."
 
 [application_events]
 native_collection = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"

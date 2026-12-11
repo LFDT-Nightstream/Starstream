@@ -6,4 +6,4 @@ BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6
 
 [provenance]
 found_by = "starstream-ledger/tests/ledger.rs::publish_unsupported_utxo_method"
-reason = "Pinned component publication and observed post-state at 87d5d7ad9a1d3a9396cee3d90c9d93a838a3cb0a"
+reason = "Component publication and post-state observed with the native ledger built from the checkout"

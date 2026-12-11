@@ -5,7 +5,8 @@
     },
     "inputs": [
       {
-        "Genesis": {
+        "Transaction": {
+          "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
           "index": 0
         }
       }
@@ -121,7 +122,8 @@
             "$hex": "2a04"
           },
           "modules": [],
-          "input": "New"
+          "input": "New",
+          "tokens": []
         }
       }
     ],

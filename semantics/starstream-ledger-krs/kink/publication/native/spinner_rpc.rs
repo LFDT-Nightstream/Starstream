@@ -1,6 +1,7 @@
 use super::{LocalLedger, NETWORK, output_snapshot};
 use anyhow::{Result, ensure};
 use ed25519_dalek::SigningKey;
+use futures::stream;
 use http::Uri;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -20,16 +21,28 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     let key = admin.verifying_key();
     let budget = 1_000_000;
     let initial_balance = 1 << 20;
-    let ledger = Ledger::new(engine, 128, budget, NETWORK, key, [], CardanoCtx::default());
-    let local = LocalLedger(&ledger);
-    let client = ClientBuilder::new(local, local, Uri::from_static("/")).build();
+    let ledger = Ledger::new(
+        engine,
+        128,
+        budget,
+        NETWORK,
+        key,
+        stream::empty(),
+        CardanoCtx::default(),
+    )
+    .await?;
+    let mut config = wasmtime::Config::default();
+    starstream_ledger::configure_wasmtime(&mut config);
+    let engine = Engine::new(&config).map_err(|error| anyhow::anyhow!("{error:#}"))?;
+    let client = ClientBuilder::new(LocalLedger(&ledger), Uri::from_static("/"), engine).build();
+    let expected_contract: [u8; 32] = Sha256::digest(wasm).into();
     let mut imports = Default::default();
     let compiled = compile_contract(
         &client,
         client.engine(),
         client.wizer(),
         wasm,
-        None,
+        &expected_contract,
         &mut imports,
     )
     .await?;
@@ -69,7 +82,6 @@ pub async fn observe(wasm: &[u8]) -> Result<Value> {
     let contract = client
         .publish_contract(admin.clone(), NETWORK, 2, wasm)
         .await?;
-    let expected_contract: [u8; 32] = Sha256::digest(wasm).into();
     ensure!(contract == expected_contract);
     ensure!(client.get_contract(contract).await?.as_deref() == Some(wasm));
     transaction.nonces.insert(key.to_bytes(), 3);

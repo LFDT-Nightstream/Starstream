@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { runDefinition } from "../../../starstream-krs/krs-run";
 
 type Hex = { $hex: string };
-type Reference = { Genesis: { index: number } };
+type Reference = { Transaction: { digest: Hex; index: number } };
 type Origin = "New" | { Continued: { index: number } };
-type Snapshot = { Snapshot: { contract: Hex; instance: string; methods: unknown; storage: Hex; modules: unknown[]; input: Origin } };
+type Snapshot = { Snapshot: { contract: Hex; instance: string; methods: unknown; storage: Hex; modules: unknown[]; input: Origin; tokens: unknown[] } };
 type Stored = { index: number; storage: string; root: string[]; methods: number[][] };
 type NativeCase = {
   id: string;
@@ -28,7 +28,8 @@ const generated = join(import.meta.dir, "generated");
 const manifest = join(import.meta.dir, "../../Cargo.toml");
 const capture = await Bun.file(join(import.meta.dir, "native-observations.json")).json() as { revision: string; cases: NativeCase[] };
 const bytes = ($hex: string): Hex => ({ $hex });
-const genesis = (index: number): Reference => ({ Genesis: { index } });
+const SETUP = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc";
+const setup = (index: number): Reference => ({ Transaction: { digest: bytes(SETUP), index } });
 
 function words32(words: number[]) {
   const data = Buffer.alloc(4 * words.length);
@@ -74,7 +75,9 @@ for (const observed of capture.cases) {
   const { Assemble } = await Bun.file(join(cases, `${observed.id}.json`)).json() as Assembly;
   const inputs = await Promise.all(Assemble.inputs.map(async ({ Hydrated }) => ({ Hydrated: {
     ...Hydrated,
-    snapshot: await Bun.file(join(cases, Hydrated.snapshot["$data-file"])).json() as Snapshot,
+    snapshot: { Snapshot: (await Bun.file(join(cases, Hydrated.snapshot["$data-file"])).json() as {
+      "Output::Snapshot": Snapshot["Snapshot"];
+    })["Output::Snapshot"] },
   } })));
   const end = runDefinition("starstream-ledger-krs", "client", "--manifest-path", manifest,
     "--input", `PGM=${JSON.stringify({ Assemble: { inputs, outcome: Assemble.outcome } })}`);
@@ -101,11 +104,11 @@ for (const observed of capture.cases) {
   } };
   const loaded = observed.inputs.map(({ index, storage, root: r }, position) => {
     const { reference, snapshot } = inputs[position].Hydrated;
-    if (reference.Genesis.index !== index || snapshot.Snapshot.contract.$hex !== observed.contract ||
+    if (reference.Transaction.digest.$hex !== SETUP || reference.Transaction.index !== index || snapshot.Snapshot.contract.$hex !== observed.contract ||
         snapshot.Snapshot.instance !== observed.instance || snapshot.Snapshot.storage.$hex !== storage) {
       throw new Error(`Loaded native snapshot differs at input ${position} in ${observed.id}`);
     }
-    return { Input: { reference: genesis(index), snapshot, root: root(r) } };
+    return { Input: { reference: setup(index), snapshot, root: root(r) } };
   });
   const stored = observed.outputs.map((output) => storedValue(observed, output));
   const transaction = { Contents: { inputs: references, outputs, events, nonces: { $map: [] }, required_signers: { $set: [] } } };

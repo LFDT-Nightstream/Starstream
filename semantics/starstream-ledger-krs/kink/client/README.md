@@ -16,14 +16,15 @@ The snapshot projection leaves module state empty.
 Nearby cases cover a missing transaction, an absent output position, a malformed digest and an out-of-range position.
 
 The assembly controls check duplicate hydrated and continuing handles and reject a changed continuation export.
+The token cases prepare an input holding a minted and a carried token, assemble a continuation that holds its input's carried token before a newly attached one, and refuse an input that ends while holding a token.
 The run observes the computation cell along with the result so KINK can classify a finished or refused end.
-All 25 case expectations and 25 pattern obligations hold, and all ten authored mutations are killed.
+All 28 case expectations and 29 pattern obligations hold, and all 14 authored mutations are killed.
 One pattern compares both prepared outputs with the native-captured input snapshots, including each complete module state.
-The authored width controls exercise negative and overflowing genesis indices and an overflowing previous-input index.
+The authored width controls exercise negative and overflowing transaction output indices and an overflowing previous-input index.
 The positive continued snapshot preserves its previous-input index 0 through preparation.
 These cases use the `u32` and `option<u32>` fields of the completion-target WIT contract. [Ledger WIT](../../../../starstream-ledger/wit/ledger.wit)
 
-Tier-one coverage records 151 of 180 obligations.
+Tier-one coverage records 170 of 197 obligations.
 The client selects the snapshot projection, and the read facet owns lookup through full published transactions.
 Negative lookup indices stop at the common reference check before reaching the list-indexing rules. [Evidence](evidence.toml) · [Shared lookup](../../src/lookup.rs)
 

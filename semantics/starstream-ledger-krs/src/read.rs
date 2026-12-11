@@ -1,19 +1,31 @@
 //! Read published transactions, output snapshots, and contract interfaces.
 
 use crate::component::{Published, PublishedComponent};
-use crate::live::LiveOutput;
+use crate::live::{LiveOutput, TokenId, TokenRef};
 use crate::lookup::{OutputView, ResolveLiveOutput, ResolveOutput};
-use crate::reference::ValidDigest;
+use crate::reference::{ValidDigest, ValidIndex};
 use crate::rpc_interface::{Public, RpcInstance};
-use crate::snapshot::{Output, OutputSnapshot};
+use crate::snapshot::Output;
 use crate::transaction::PublishedTransaction;
 use crate::{OutputRef, Read, ReadRequest, ReadResult, Result};
-use k::builtin::{Bytes, KSequence, List, Map, list, map, string};
+use k::builtin::{Bool, Bytes, Int, KSequence, List, Map, list, map, string};
 
 #[k::constructors(sort = ReadRequest, result = k::KResult)]
 pub enum RpcLookup {
     #[k::syntax("getRpcInterface({reference})")]
     GetRpcInterface { reference: OutputRef },
+}
+
+#[k::constructors(sort = ReadRequest, result = k::KResult)]
+pub enum TokenLookup {
+    #[k::syntax("getTokenCoroutine({token})")]
+    GetCoroutine { token: TokenRef },
+}
+
+#[k::constructors(sort = ReadResult, result = k::KResult, internal)]
+pub enum TokenLookupResult {
+    #[k::syntax("#resolvedCoroutine({coroutine})")]
+    Coroutine { coroutine: OutputRef },
 }
 
 #[k::constructors(sort = ReadResult, result = k::KResult, internal)]
@@ -29,11 +41,11 @@ pub struct LedgerRead {
     #[k::cell]
     pub k: KSequence,
     #[k::cell]
-    pub genesis: List<OutputSnapshot>,
-    #[k::cell]
     pub transactions: Map<Bytes, PublishedTransaction>,
     #[k::cell]
     pub live: Map<OutputRef, LiveOutput>,
+    #[k::cell]
+    pub tokens: Map<TokenRef, OutputRef>,
     #[k::cell]
     pub contracts: Map<Bytes, PublishedComponent>,
     #[k::cell]
@@ -44,13 +56,18 @@ impl LedgerRead {
     #[k::init]
     pub fn init(
         #[k::config_var(name = "PGM", main)] request: ReadRequest,
-        #[k::config_var(name = "GENESIS", default = [])] genesis: List<OutputSnapshot>,
         #[k::config_var(name = "TRANSACTIONS", default = map::empty())] transactions: Map<Bytes, PublishedTransaction>,
         #[k::config_var(name = "LIVE", default = map::empty())] live: Map<OutputRef, LiveOutput>,
+        #[k::config_var(name = "TOKENS", default = map::empty())] tokens: Map<TokenRef, OutputRef>,
         #[k::config_var(name = "CONTRACTS", default = map::empty())] contracts: Map<Bytes, PublishedComponent>,
     ) -> Self {
-        Self { k: k::k![request], genesis, transactions, live, contracts, result: Result::Pending() }
+        Self { k: k::k![request], transactions, live, tokens, contracts, result: Result::Pending() }
     }
+}
+
+#[k::function(total)]
+fn ValidTokenId(transaction: k::Term<Bytes>, index: k::Term<Int>) -> k::Term<Bool> {
+    ValidDigest(transaction) && ValidIndex(index)
 }
 
 #[k::function(total)]
@@ -89,10 +106,10 @@ fn SelectRpcInterface(
 k::equations! {
     for ResolveRpcInterface;
     #[k::requires(map::in_keys(digest, contracts))]
-    registered_contract: (Result::Output(Output::Snapshot(digest, instance, _, _, _, _)), contracts) =>
+    registered_contract: (Result::Output(Output::Snapshot(digest, instance, _, _, _, _, _)), contracts) =>
         RpcForInstance(map::get(contracts, digest), instance);
     #[k::requires(!map::in_keys(digest, contracts))]
-    missing_contract: (Result::Output(Output::Snapshot(digest, _, _, _, _, _)), contracts) =>
+    missing_contract: (Result::Output(Output::Snapshot(digest, _, _, _, _, _, _)), contracts) =>
         Result::Rejected("contract-not-found");
     unavailable_output: (Result::Rejected(reason), _) => Result::Rejected(reason);
 }
@@ -123,13 +140,9 @@ k::equations! {
 k::rules! {
     for LedgerRead;
 
-    lookup_genesis: {
-        k: [Read::GetGenesis()], genesis, result: _,
-    } => { k: [], result: Result::GenesisOutputs(genesis) };
-
     lookup_output: {
-        k: [Read::GetInput(reference)], genesis, transactions, result: _,
-    } => { k: [], result: ResolveOutput(reference, genesis, OutputView::Transactions(transactions)) };
+        k: [Read::GetInput(reference)], transactions, result: _,
+    } => { k: [], result: ResolveOutput(reference, OutputView::Transactions(transactions)) };
 
     lookup_rpc_interface: {
         k: [RpcLookup::GetRpcInterface(reference)], live, contracts, result: _,
@@ -152,6 +165,21 @@ k::rules! {
         k: [Read::GetTransaction(digest)], result: _,
     } => { k: [], result: Result::Rejected("invalid-transaction-digest") };
 
+    #[k::requires(ValidTokenId(transaction, index) && map::in_keys(token, tokens))]
+    lookup_token_coroutine: {
+        k: [TokenLookup::GetCoroutine(token @ TokenId::Id(transaction, index))], tokens, result: _,
+    } => { k: [], result: TokenLookupResult::Coroutine(map::get(tokens, token)) };
+
+    #[k::requires(ValidTokenId(transaction, index) && !map::in_keys(token, tokens))]
+    absent_token: {
+        k: [TokenLookup::GetCoroutine(token @ TokenId::Id(transaction, index))], tokens, result: _,
+    } => { k: [], result: Result::Rejected("token-not-found") };
+
+    #[k::requires(!ValidTokenId(transaction, index))]
+    malformed_token: {
+        k: [TokenLookup::GetCoroutine(TokenId::Id(transaction, index))], result: _,
+    } => { k: [], result: Result::Rejected("invalid-token") };
+
     #[k::requires(ValidDigest(digest) && map::in_keys(digest, contracts))]
     lookup_contract: {
         k: [Read::GetContract(digest)], contracts, result: _,
@@ -169,11 +197,6 @@ k::rules! {
 }
 
 #[k::end(finished)]
-pub fn found_genesis(
-    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Result::GenesisOutputs(_)), .. }: LedgerRead,
-) {}
-
-#[k::end(finished)]
 pub fn found_output(
     k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Result::Output(_)), .. }: LedgerRead,
 ) {}
@@ -186,6 +209,11 @@ pub fn found_transaction(
 #[k::end(finished)]
 pub fn found_contract(
     k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Result::Component(_)), .. }: LedgerRead,
+) {}
+
+#[k::end(finished)]
+pub fn found_token_coroutine(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(TokenLookupResult::Coroutine(_)), .. }: LedgerRead,
 ) {}
 
 #[k::end(finished)]

@@ -1,10 +1,10 @@
 {
   "$map": [
     [
-      {"Genesis": {"index": 0}},
+      {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}},
       {
         "Unspent": {
-          "coroutine": {"Genesis": {"index": 0}},
+          "coroutine": {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}},
           "output": {
             "Snapshot": {
               "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
@@ -12,7 +12,8 @@
               "methods": {"$set": []},
               "storage": {"$hex": "2a"},
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": [{"Attached": {"contract": {"$hex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}, "instance": "coin", "storage": {"$hex": "05"}, "origin": {"Minted": {"index": 0}}}}]
             }
           }
         }

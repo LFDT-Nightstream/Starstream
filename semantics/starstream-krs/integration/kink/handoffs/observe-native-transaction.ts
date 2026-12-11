@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { decodeEventAmount } from "./application-event";
 import { parseInterleaverJson } from "./interleave";
 
-type Reference = { transaction: string | null; index: number };
+type Reference = { transaction: string; index: number };
 type Loaded = { reference: Reference; count: number | bigint };
 type Output = { input: number | null; count: number | bigint; methods: (number | bigint)[][] };
 type Application = { abi_name: string; name: string; params: string };
@@ -44,8 +44,10 @@ export function captureNativeTransaction(request: ArrayBuffer): NativeCapture {
   return parseInterleaverJson(captured.stdout.toString());
 }
 
-function genesisIndex(reference: Reference): number {
-  if (reference.transaction !== null) throw new Error("Expected a genesis reference in the handoff fixture");
+const SETUP = "bciqmztgmztgmztgmztgmztgmztgmztgmztgmztgmztgmztgmztgmzta";
+
+function setupIndex(reference: Reference): number {
+  if (reference.transaction !== SETUP) throw new Error("Expected a setup transaction reference in the handoff fixture");
   return reference.index;
 }
 
@@ -89,7 +91,7 @@ if (import.meta.main) {
       reloaded_inputs: guest.reloaded_inputs.map(observedInput),
     } } : {
     Returned: {
-      inputs: guest.inputs.map(genesisIndex),
+      inputs: guest.inputs.map(setupIndex),
       outputs: guest.outputs.map(continued),
       events: guest.application_events.map(applicationEvent),
     },
@@ -105,7 +107,7 @@ if (import.meta.main) {
   console.log(JSON.stringify({
     end: "final",
     cells: {
-      loaded_inputs: loaded_inputs.map(({ reference, count }) => ({ Loaded: { index: genesisIndex(reference), count } })),
+      loaded_inputs: loaded_inputs.map(({ reference, count }) => ({ Loaded: { index: setupIndex(reference), count } })),
       guest: projectedGuest,
       trace: projectedTrace,
     },

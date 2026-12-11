@@ -1872,7 +1872,7 @@ impl<T: Host> Contract<T> {
 
     #[instrument(level = "trace", skip_all)]
     fn get_token_typed(
-        &self,
+        component: &Component,
         name: &str,
         instance_ty: types::ComponentInstance,
     ) -> wasmtime::Result<TokenExport> {
@@ -1983,8 +1983,7 @@ impl<T: Host> Contract<T> {
             Ok(idx)
         }
 
-        let engine = self.pre.engine();
-        let component = self.pre.component();
+        let engine = component.engine();
         let instance_idx = component
             .get_export_index(None, name)
             .context("export not found")?;
@@ -2034,7 +2033,7 @@ impl<T: Host> Contract<T> {
         let types::ComponentItem::ComponentInstance(ty) = ty else {
             bail!("export is not an instance")
         };
-        self.get_token_typed(name, ty)
+        Self::get_token_typed(self.pre.component(), name, ty)
     }
 
     /// Iterate over exported tokens along with their names
@@ -2051,7 +2050,7 @@ impl<T: Host> Contract<T> {
                     else {
                         return None;
                     };
-                    Some((name, self.get_token_typed(name, ty)))
+                    Some((name, Self::get_token_typed(self.pre.component(), name, ty)))
                 }
                 _ => None,
             },
@@ -2380,6 +2379,7 @@ impl<T: Host> Contract<T> {
             .context("failed to instantiate component")?;
         Ok(ContractInstance {
             component: self.pre.component().clone(),
+            ty: self.ty.clone(),
             instance,
             external_id: Arc::clone(&self.external_id),
         })
@@ -2390,6 +2390,7 @@ impl<T: Host> Contract<T> {
 #[derive(Debug, Clone)]
 pub struct ContractInstance {
     component: Component,
+    ty: types::Component,
     instance: Instance,
     external_id: Arc<str>,
 }
@@ -2500,6 +2501,8 @@ impl ContractInstance {
     ) -> wasmtime::Result<Token> {
         let resource = self.call_constructor(store, name, params).await?;
         Ok(Token {
+            component: self.component.clone(),
+            ty: self.ty.clone(),
             instance: self.instance,
             instance_idx,
             instance_name,
@@ -2928,6 +2931,8 @@ impl<T> Utxo<T> {
 
 #[derive(Debug, Clone)]
 pub struct Token {
+    component: Component,
+    ty: types::Component,
     instance: Instance,
     instance_idx: ComponentExportIndex,
     instance_name: Arc<str>,
@@ -2956,6 +2961,19 @@ impl Token {
     #[must_use]
     pub fn resource(&self) -> ResourceAny {
         self.resource
+    }
+
+    /// Token export of the contract instance that created the token.
+    #[instrument(level = "trace", skip_all)]
+    pub fn export<T: Host>(&self) -> wasmtime::Result<TokenExport> {
+        let types::ComponentExtern { ty, .. } = self
+            .ty
+            .get_export(self.component.engine(), &self.instance_name)
+            .context("export not found")?;
+        let types::ComponentItem::ComponentInstance(ty) = ty else {
+            bail!("export is not an instance")
+        };
+        Contract::<T>::get_token_typed(&self.component, &self.instance_name, ty)
     }
 
     pub fn storage(&self, export: &StorageExport) -> Storage {

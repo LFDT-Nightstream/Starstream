@@ -1,6 +1,6 @@
 [inputs]
 PGM = { Prepare = { inputs = [{ Input = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } }, contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter" } }] } }
-TRANSACTIONS = { "$map" = [[{ "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, { "$list" = [{ "Output::Snapshot" = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter", methods = [], storage = { "$hex" = "0137" }, modules = [], input = { Continued = { index = 4294967296 } } } }] }]] }
+TRANSACTIONS = { "$map" = [[{ "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, { "$list" = [{ "Output::Snapshot" = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "meter", methods = [], storage = { "$hex" = "0137" }, modules = [], input = { Continued = { index = 4294967296 } }, tokens = [] } }] }]] }
 
 [expect]
 compare = []

@@ -18,9 +18,13 @@ use starstream_ledger::client::http::{Client, Transport};
 use starstream_ledger::client::runtime::{
     self, Client as _, Ctx, call_coordination_script, compile_contract, resolve_utxo_results,
 };
+use starstream_ledger::client::{
+    build_fund_envelope, build_publish_envelope, build_transaction_envelope,
+};
+use starstream_ledger::cose::read_envelope;
 use starstream_ledger::{
-    APPLICATION_WASM, CardanoCtx, CoroutineId, Transaction, TransactionInput, TransactionOutput,
-    encode_digest, parse_digest,
+    APPLICATION_WASM, CardanoCtx, CoroutineId, Fund, Publish, TokenId, Transaction,
+    TransactionInput, TransactionOutput, encode_digest, encode_state, parse_digest,
 };
 use starstream_runtime::ScriptValueType;
 use tokio::try_join;
@@ -92,14 +96,15 @@ enum Command {
     #[command(subcommand)]
     Coroutine(CoroutineCommand),
 
+    /// Query tokens.
+    #[command(subcommand)]
+    Token(TokenCommand),
+
     /// Compute the digest of a file.
     Digest {
         /// Path to the file.
         path: PathBuf,
     },
-
-    /// Print the genesis outputs.
-    Genesis,
 
     /// Manage signing keys.
     #[command(subcommand)]
@@ -108,6 +113,10 @@ enum Command {
     /// Query the ledger network.
     #[command(subcommand)]
     Network(NetworkCommand),
+
+    /// Write ledger states, the initial blocks a node starts from.
+    #[command(subcommand)]
+    State(StateCommand),
 
     /// Inspect transactions.
     #[command(subcommand)]
@@ -140,6 +149,15 @@ enum AccountCommand {
         #[arg(long)]
         nonce: Option<u64>,
 
+        /// Write the signed envelope to a file. Still submits it, unless `--sign-only` is given.
+        #[arg(long, value_name = "PATH")]
+        output_envelope: Option<PathBuf>,
+
+        /// Only sign the envelope and write it, without submitting it. Requires `--network`,
+        /// `--nonce` and `--output-envelope`.
+        #[arg(long, requires_all = ["network", "nonce", "output_envelope"])]
+        sign_only: bool,
+
         /// Hex-encoded Ed25519 public key of the account to fund.
         #[arg(value_parser = parse_verifying_key)]
         account: VerifyingKey,
@@ -168,7 +186,7 @@ enum BlockCommand {
         /// Height of the block.
         height: u64,
     },
-    /// Get the height of the latest ledger block.
+    /// Get the number of ledger blocks.
     Height,
 }
 
@@ -189,6 +207,15 @@ enum ContractCommand {
         #[arg(long)]
         nonce: Option<u64>,
 
+        /// Write the signed envelope to a file. Still submits it, unless `--sign-only` is given.
+        #[arg(long, value_name = "PATH")]
+        output_envelope: Option<PathBuf>,
+
+        /// Only sign the envelope and write it, without submitting it. Requires `--network`,
+        /// `--nonce` and `--output-envelope`.
+        #[arg(long, requires_all = ["network", "nonce", "output_envelope"])]
+        sign_only: bool,
+
         /// Path to the contract.
         wasm: PathBuf,
     },
@@ -199,28 +226,30 @@ enum ContractCommand {
 
 #[derive(Debug, Subcommand)]
 enum ScriptCommand {
-    /// Call a coordination script exported by a published contract and submit the resulting transaction.
+    /// Call a coordination script exported by a contract, published or `--import`ed, and submit
+    /// the resulting transaction, or only write its signed envelope with `--sign-only`.
     Call {
         /// Path to a file containing the hex-encoded Ed25519 signing key.
-        #[arg(
-            long,
-            value_name = "PATH",
-            required_unless_present = "simulate",
-            conflicts_with = "simulate"
-        )]
-        key: Option<PathBuf>,
+        #[arg(long, value_name = "PATH")]
+        key: PathBuf,
 
         /// Network identifier the envelope is bound to, defaults to the one reported by the ledger.
-        #[arg(long, conflicts_with = "simulate")]
+        #[arg(long)]
         network: Option<String>,
 
         /// Transaction nonce, defaults to the one following the last nonce used by the key.
-        #[arg(long, conflicts_with = "simulate")]
+        #[arg(long)]
         nonce: Option<u64>,
 
-        /// Simulate the call instead of submitting the transaction.
-        #[arg(long)]
-        simulate: bool,
+        /// Write the signed envelope to a file. Still submits it, unless `--sign-only` is given.
+        #[arg(long, value_name = "PATH")]
+        output_envelope: Option<PathBuf>,
+
+        /// Only sign the envelope and write it, without submitting it. UTXO inputs and contracts
+        /// that are not `--import`ed are still read from the ledger. Requires `--network`,
+        /// `--nonce` and `--output-envelope`.
+        #[arg(long, requires_all = ["network", "nonce", "output_envelope"])]
+        sign_only: bool,
 
         /// Attach and verify an execution proof. Circuit setup takes about a minute.
         //
@@ -229,7 +258,7 @@ enum ScriptCommand {
         #[arg(long)]
         prove: bool,
 
-        /// Write the encoded transaction to a file.
+        /// Write the encoded transaction to a file. Still submits it, unless `--sign-only` is given.
         #[arg(long, value_name = "PATH")]
         output_transaction: Option<PathBuf>,
 
@@ -245,16 +274,15 @@ enum ScriptCommand {
         #[arg(long, default_value_t = 0)]
         cardano_current_slot: i64,
 
-        /// Digest of the published contract, as base32-lower multibase multihash.
+        /// Digest of the contract, as base32-lower multibase multihash.
         #[arg(value_parser = parse_digest)]
         digest: [u8; 32],
 
         /// Script to call.
         script: Box<str>,
 
-        /// Script arguments. UTXO parameters are given as `[TRANSACTION]:INDEX` input
-        /// references, where `TRANSACTION` is a digest as base32-lower multibase multihash
-        /// and an empty `TRANSACTION` refers to the genesis block.
+        /// Script arguments. UTXO parameters are given as `TRANSACTION:INDEX` input
+        /// references, where `TRANSACTION` is a digest as base32-lower multibase multihash.
         /// All other parameters are WAVE-encoded.
         args: Vec<Box<str>>,
     },
@@ -280,13 +308,27 @@ impl<T: runtime::Client> runtime::Client for ImportClient<'_, T> {
 
 #[derive(Debug, Subcommand)]
 enum CoroutineCommand {
-    /// Print the unspent output at the tip of a coroutine, as `[TRANSACTION]:INDEX`.
+    /// Print the unspent output at the tip of a coroutine, as `TRANSACTION:INDEX`.
     Tip {
         /// Seed of the coroutine ID, as base32-lower multibase multihash.
         #[arg(value_parser = parse_digest)]
         seed: [u8; 32],
 
         /// Index of the coroutine ID.
+        index: u32,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum TokenCommand {
+    /// Print the ID of the coroutine holding a token, as `SEED INDEX`.
+    Coroutine {
+        /// Digest of the transaction that minted the token, as base32-lower multibase
+        /// multihash.
+        #[arg(value_parser = parse_digest)]
+        transaction: [u8; 32],
+
+        /// Mint index of the token in the transaction.
         index: u32,
     },
 }
@@ -301,6 +343,26 @@ enum KeyCommand {
 enum NetworkCommand {
     /// Get the name of the network the ledger accepts envelopes for.
     Name,
+}
+
+#[derive(Debug, Subcommand)]
+enum StateCommand {
+    /// Write a ledger state holding signed envelopes, in order, as one block.
+    Pack {
+        /// Path to write the ledger state to.
+        #[arg(long, value_name = "PATH")]
+        output: PathBuf,
+
+        /// Paths to signed envelopes, as written by `--output-envelope`.
+        #[arg(required = true)]
+        envelopes: Vec<PathBuf>,
+    },
+    /// Write a ledger state holding every block of the ledger.
+    Export {
+        /// Path to write the ledger state to.
+        #[arg(long, value_name = "PATH")]
+        output: PathBuf,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -321,9 +383,9 @@ enum TransactionCommand {
 #[derive(Debug, clap::Args)]
 struct UtxoArgs {
     /// Digest of the transaction that produced the UTXO, as base32-lower multibase
-    /// multihash, defaults to the genesis block.
-    #[arg(long, value_name = "DIGEST", value_parser = parse_digest)]
-    transaction: Option<[u8; 32]>,
+    /// multihash.
+    #[arg(value_parser = parse_digest)]
+    transaction: [u8; 32],
 
     /// Index of the UTXO in the transaction outputs.
     index: u32,
@@ -405,11 +467,8 @@ fn read_signing_key(path: &Path) -> anyhow::Result<SigningKey> {
 fn parse_input(s: &str) -> anyhow::Result<TransactionInput> {
     let (transaction, index) = s
         .rsplit_once(':')
-        .context("input must be formatted as `[TRANSACTION]:INDEX`")?;
+        .context("input must be formatted as `TRANSACTION:INDEX`")?;
     let index = index.parse().context("input index is not valid")?;
-    if transaction.is_empty() {
-        return Ok(TransactionInput::genesis(index));
-    }
     let transaction = parse_digest(transaction).context("transaction digest is not valid")?;
     Ok(TransactionInput::new(transaction, index))
 }
@@ -438,6 +497,8 @@ where
             key,
             network,
             nonce,
+            output_envelope,
+            sign_only,
             account,
             amount,
         }) => {
@@ -448,7 +509,21 @@ where
                     None => client.next_admin_nonce().await,
                 }
             })?;
-            client.fund(key, &network, nonce, &account, amount).await
+            let fund = Fund {
+                nonce,
+                account: account.to_bytes(),
+                amount,
+            };
+            let envelope = build_fund_envelope(key, network, fund)?;
+            if let Some(path) = output_envelope {
+                fs::write(&path, &envelope)
+                    .with_context(|| format!("failed to write `{}`", path.display()))?;
+            }
+            if sign_only {
+                Ok(())
+            } else {
+                client.submit_fund_envelope(envelope).await
+            }
         }
         Command::Account(AccountCommand::Nonce { account }) => {
             let nonce = client.get_account_nonce(&account).await?;
@@ -482,17 +557,12 @@ where
             writeln!(std::io::stdout(), "{}", encode_digest(&digest.into()))
                 .context("failed to write digest to stdout")
         }
-        Command::Genesis => {
-            let outputs = client.get_genesis().await?;
-            let outputs = toml::Value::try_from(outputs).context("failed to encode TOML")?;
-            let genesis = toml::Table::from_iter([("outputs".to_string(), outputs)]);
-            let genesis = toml::to_string_pretty(&genesis).context("failed to encode TOML")?;
-            write!(std::io::stdout(), "{genesis}").context("failed to write genesis to stdout")
-        }
         Command::Contract(ContractCommand::Publish {
             key,
             network,
             nonce,
+            output_envelope,
+            sign_only,
             wasm,
         }) => {
             let key = read_signing_key(&key)?;
@@ -504,7 +574,20 @@ where
                     None => client.next_account_nonce(&key.verifying_key()).await,
                 }
             })?;
-            let digest = client.publish_contract(key, &network, nonce, wasm).await?;
+            let publish = Publish {
+                nonce,
+                wasm: wasm.as_slice().into(),
+            };
+            let envelope = build_publish_envelope(key, network, publish)?;
+            if let Some(path) = output_envelope {
+                fs::write(&path, &envelope)
+                    .with_context(|| format!("failed to write `{}`", path.display()))?;
+            }
+            let digest = if sign_only {
+                Sha256::digest(&wasm).into()
+            } else {
+                client.submit_publish_envelope(envelope).await?
+            };
             writeln!(std::io::stdout(), "{}", encode_digest(&digest))
                 .context("failed to write digest to stdout")
         }
@@ -512,7 +595,8 @@ where
             key,
             network,
             nonce,
-            simulate,
+            output_envelope,
+            sign_only,
             #[cfg(feature = "proving")]
             prove,
             output_transaction,
@@ -523,13 +607,7 @@ where
             script,
             args,
         })) => {
-            let key = if simulate {
-                None
-            } else {
-                let key = key.context("`--key` is required to submit the transaction")?;
-                let key = read_signing_key(&key)?;
-                Some(key)
-            };
+            let key = read_signing_key(&key)?;
             let mut imported = HashMap::with_capacity(imports.len());
             for path in imports {
                 let wasm = fs::read(&path)
@@ -593,25 +671,17 @@ where
             ensure!(args.next().is_none(), "trailing arguments");
             let mut results = vec![Val::Bool(false); ty.results().len()];
 
-            let (submit, nonces) = if let Some(key) = key {
-                let account = key.verifying_key();
-                let (network, nonce) = try_join!(client.resolve_network(network), async {
-                    match nonce {
-                        Some(nonce) => Ok(nonce),
-                        None => {
-                            let nonce = client.get_account_nonce(&account).await?;
-                            let nonce = nonce.unwrap_or_default();
-                            nonce.checked_add(1).context("account nonce exhausted")
-                        }
+            let account = key.verifying_key();
+            let (network, nonce) = try_join!(client.resolve_network(network), async {
+                match nonce {
+                    Some(nonce) => Ok(nonce),
+                    None => {
+                        let nonce = client.get_account_nonce(&account).await?;
+                        let nonce = nonce.unwrap_or_default();
+                        nonce.checked_add(1).context("account nonce exhausted")
                     }
-                })?;
-                (
-                    Some((key, network)),
-                    BTreeMap::from([(account.to_bytes(), nonce)]),
-                )
-            } else {
-                (None, BTreeMap::default())
-            };
+                }
+            })?;
             let mut utxos = Vec::default();
             let ctx = Ctx {
                 cardano: CardanoCtx {
@@ -636,7 +706,7 @@ where
                 &script,
                 &mut contracts,
                 params,
-                nonces,
+                BTreeMap::from([(account.to_bytes(), nonce)]),
                 &mut results,
                 &mut utxos,
                 prover.as_mut(),
@@ -663,8 +733,19 @@ where
                 fs::write(&path, &tx)
                     .with_context(|| format!("failed to write `{}`", path.display()))?;
             }
-            if let Some((key, network)) = submit {
-                let digest = client.transact(key, &network, tx).await?;
+            let signed = sign_only
+                .then(|| tx.digest())
+                .transpose()
+                .context("failed to encode transaction")?;
+            let envelope = build_transaction_envelope(key, network, tx)?;
+            if let Some(path) = output_envelope {
+                fs::write(&path, &envelope)
+                    .with_context(|| format!("failed to write `{}`", path.display()))?;
+            }
+            if let Some(digest) = signed {
+                info!(digest = %encode_digest(&digest), "wrote transaction envelope");
+            } else {
+                let digest = client.submit_transaction_envelope(envelope).await?;
                 info!(digest = %encode_digest(&digest), "submitted transaction");
             }
             writeln!(std::io::stdout(), "{results}")
@@ -677,9 +758,18 @@ where
             else {
                 bail!("coroutine not found")
             };
-            let transaction = transaction.as_ref().map(encode_digest).unwrap_or_default();
+            let transaction = encode_digest(&transaction);
             writeln!(std::io::stdout(), "{transaction}:{index}")
                 .context("failed to write coroutine tip to stdout")
+        }
+        Command::Token(TokenCommand::Coroutine { transaction, index }) => {
+            let id = TokenId { transaction, index };
+            let Some(CoroutineId { seed, index }) = client.get_token_coroutine(&id).await? else {
+                bail!("token not found")
+            };
+            let seed = encode_digest(&seed);
+            writeln!(std::io::stdout(), "{seed} {index}")
+                .context("failed to write token coroutine to stdout")
         }
         Command::Key(KeyCommand::Generate) => {
             let key = SigningKey::generate(&mut OsRng);
@@ -693,6 +783,31 @@ where
         Command::Network(NetworkCommand::Name) => {
             let name = client.get_network().await?;
             writeln!(std::io::stdout(), "{name}").context("failed to write network name to stdout")
+        }
+        Command::State(StateCommand::Pack { output, envelopes }) => {
+            let mut block = Vec::with_capacity(envelopes.len());
+            for path in envelopes {
+                let envelope = fs::read(&path)
+                    .with_context(|| format!("failed to read `{}`", path.display()))?;
+                read_envelope(&envelope)
+                    .with_context(|| format!("`{}` is not a valid envelope", path.display()))?;
+                block.push(Bytes::from(envelope));
+            }
+            let state = encode_state(&[block]).context("failed to encode ledger state")?;
+            fs::write(&output, state)
+                .with_context(|| format!("failed to write `{}`", output.display()))
+        }
+        Command::State(StateCommand::Export { output }) => {
+            let height = client.block_height().await?;
+            let mut state = Vec::default();
+            for height in 0..height {
+                let envelopes = client.get_block(height).await?;
+                let envelopes = envelopes.with_context(|| format!("block {height} not found"))?;
+                state.push(envelopes);
+            }
+            let state = encode_state(&state).context("failed to encode ledger state")?;
+            fs::write(&output, state)
+                .with_context(|| format!("failed to write `{}`", output.display()))
         }
         Command::Transaction(TransactionCommand::Get { digest }) => {
             let tx = client.get_transaction(digest).await?;

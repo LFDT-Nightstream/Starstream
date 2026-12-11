@@ -1,6 +1,6 @@
 [inputs]
 PGM = { "$data-file" = "prepare.json" }
-GENESIS = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }]
+TRANSACTIONS = { "$map" = [[{ "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, { "$list" = [{ "$data-file" = "input-a.json" }, { "$data-file" = "input-b.json" }] }]] }
 
 [expect]
 halt = "stuck"
@@ -9,4 +9,4 @@ compare = []
 
 [provenance]
 found_by = "native ledger handoff observer"
-reason = "Read the two captured genesis snapshots in descending reference order."
+reason = "Read the two captured setup snapshots in descending reference order."

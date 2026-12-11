@@ -22,3 +22,77 @@ expect = "kill"
 rule = "starstream_ledger--submit--duplicate_input"
 find = ", _:List , _:Int , Seen:Set ) => false"
 replace = ", Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set )"
+
+[[mutation]]
+id = "drop-continued-output-tokens"
+misunderstanding = "A continued output loses the tokens attached to it when it is published."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--continued_identity"
+find = "Origin:PreviousInput , Tokens:List ) , State:SpendResult )"
+replace = "Origin:PreviousInput , .List ) , State:SpendResult )"
+
+[[mutation]]
+id = "allow-repeated-mint-index"
+misunderstanding = "Two outputs of a transaction may hold tokens minted under the same index."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--minted_token"
+find = "(notBool Index:Int in Seen:Set)"
+replace = "true"
+
+[[mutation]]
+id = "carry-token-without-input"
+misunderstanding = "An output may carry a token that no input of the transaction holds."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--token_unavailable"
+find = '# submissionRejected ( "token-unavailable" )'
+replace = "# submissionAccepted ( .Map , .Map , .Map )"
+
+[[mutation]]
+id = "match-carried-token-contract-only"
+misunderstanding = "A carried token may change its instance as long as its contract stays the same."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--same_token"
+find = "(Instance:String ==String HeldInstance:String)"
+replace = "true"
+
+[[mutation]]
+id = "drop-spent-input-tokens"
+misunderstanding = "A spent input's tokens may be dropped instead of carried to an output."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--all_tokens_carried"
+find = "size(Available:Map) ==Int 0"
+replace = "true"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--input_tokens_dropped"
+delete = true
+
+[[mutation]]
+id = "index-token-under-its-output"
+misunderstanding = "The token index names the output holding a token rather than its coroutine."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--index_output_tokens"
+find = "coroutine ( {Live:Map [ transactionOutput ( Digest:Bytes , Position:Int ) ]}:>LiveOutput )"
+replace = "transactionOutput ( Digest:Bytes , Position:Int )"
+
+[[mutation]]
+id = "match-carried-token-instance-only"
+misunderstanding = "A carried token may change its contract as long as its instance name stays the same."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--same_token"
+find = "(Contract:Bytes ==K HeldContract:Bytes)"
+replace = "true"

@@ -5,8 +5,8 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "accept-snapshot"
-find = "Loaded:List ListItem(# loadedInput ( Reference:OutputRef , Snapshot:OutputSnapshot ))"
-replace = "ListItem(# loadedInput ( Reference:OutputRef , Snapshot:OutputSnapshot )) Loaded:List"
+find = "Loaded:List ListItem(# loadedInput ( Reference:OutputRef , carryTokens ( Reference:OutputRef , Snapshot:OutputSnapshot ) ))"
+replace = "ListItem(# loadedInput ( Reference:OutputRef , carryTokens ( Reference:OutputRef , Snapshot:OutputSnapshot ) )) Loaded:List"
 
 [[mutation]]
 id = "use-handle-as-previous-input-index"
@@ -35,8 +35,8 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "record-new-output"
-find = "Outputs:List ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine ))"
-replace = "ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine )) Outputs:List"
+find = "Outputs:List ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine , Tokens:List ))"
+replace = "ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine , Tokens:List )) Outputs:List"
 
 [[mutation]]
 id = "match-only-component"
@@ -79,12 +79,12 @@ find = "}:>List , Index:Int )"
 replace = "}:>List , 0 )"
 
 [[mutation]]
-id = "ignore-genesis-index-width"
-misunderstanding = "Genesis input positions do not need to fit the ledger interface's unsigned index."
+id = "ignore-transaction-index-width"
+misunderstanding = "Transaction output positions do not need to fit the ledger interface's unsigned index."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_ledger--reference--invalid_genesis_index"
+rule = "starstream_ledger--reference--invalid_transaction_index"
 find = '"invalid-output-index"'
 replace = '""'
 
@@ -97,3 +97,43 @@ expect = "kill"
 rule = "starstream_ledger--reference--invalid_lineage"
 find = '"invalid-previous-input-index"'
 replace = '""'
+
+[[mutation]]
+id = "keep-minted-origin-of-loaded-tokens"
+misunderstanding = "A loaded input's minted token can keep the mint index alone, without the transaction that minted it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--client--carry_minted_token"
+find = "carriedToken ( Digest:Bytes , Index:Int )"
+replace = "mintedToken ( Index:Int )"
+
+[[mutation]]
+id = "ignore-token-width"
+misunderstanding = "A snapshot's tokens can be prepared with a mint index outside its wire representation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--reference--invalid_token"
+find = '"invalid-token"'
+replace = '""'
+
+[[mutation]]
+id = "drop-carried-tokens-of-continuation"
+misunderstanding = "A continuing output holds only the tokens attached to it in this transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "record-continuing-output"
+find = "Carried:List Tokens:List"
+replace = "Tokens:List"
+
+[[mutation]]
+id = "let-ended-input-drop-tokens"
+misunderstanding = "An input that ends in this transaction may drop the tokens attached to it."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--client--ended_input_tokens"
+find = "(size(Tokens:List) >Int 0)"
+replace = "false"

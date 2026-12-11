@@ -1,0 +1,29 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2]] }
+LIVE = { "$data-file" = "live.json" }
+TIPS = { "$data-file" = "tips.json" }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2" }
+inputs = []
+outputs = [
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "vault", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "01" }, origin = { Minted = { index = 0 } } } }] } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "vault", methods = { "$set" = [] }, storage = { "$hex" = "31" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "02" }, origin = { Minted = { index = 0 } } } }] } },
+]
+events = []
+nonces = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 3]] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "token-mint-duplicate"
+
+[provenance]
+found_by = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+reason = "Two outputs cannot hold tokens minted under the same index of the transaction."

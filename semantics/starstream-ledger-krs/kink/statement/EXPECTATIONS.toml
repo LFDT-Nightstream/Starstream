@@ -4,8 +4,8 @@ programs = ["generated/continue-a.toml"]
 pattern = '''
 <result> # boundStatement(
   transactionContents(
-    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
-    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", _:List, continuedInput(0))),
+    ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", _:List, continuedInput(0), .List)),
     ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
   declaredStatement(_:Bytes, _:Bytes,
     ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
@@ -19,8 +19,8 @@ programs = ["generated/continue-b.toml"]
 pattern = '''
 <result> # boundStatement(
   transactionContents(
-    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
-    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", _:List, continuedInput(1))),
+    ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 0)) ListItem(transactionOutput(b"\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc\xcc", 1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", _:List, continuedInput(1), .List)),
     ListItem(transactionEvent("counter-api", "updated", b"\x0b")), .Map, .Set),
   declaredStatement(_:Bytes, _:Bytes,
     ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),

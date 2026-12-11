@@ -2,7 +2,7 @@
   "$map": [
     [
       {
-        "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+        "$hex": "b1a1559b183d554734daaf72cb8b12a7c29b2de230e4c1db82b1d60fd6f36fdf"
       },
       {
         "Contents": {
@@ -19,7 +19,8 @@
                   "$hex": ""
                 },
                 "modules": [],
-                "input": "New"
+                "input": "New",
+                "tokens": []
               }
             }
           ],

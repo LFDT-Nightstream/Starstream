@@ -20,7 +20,14 @@ function post(
   worker.postMessage(request, transfer);
 }
 
-function upload(worker: Worker, done: (err?: unknown) => void): () => boolean {
+/** Commands of every terminal of the tab, numbering the next one. */
+let commands = 0;
+
+function upload(
+  worker: Worker,
+  command: number,
+  done: (err?: unknown) => void,
+): () => boolean {
   const input = document.createElement("input");
   input.type = "file";
   input.multiple = true;
@@ -46,7 +53,7 @@ function upload(worker: Worker, done: (err?: unknown) => void): () => boolean {
       active = false;
       post(
         worker,
-        { type: "upload", files },
+        { type: "upload", files, command },
         files.map(({ data }) => data.buffer),
       );
     } catch (err) {
@@ -112,6 +119,7 @@ export function Terminal({ worker, open }: { worker: Worker; open: boolean }) {
       let line = "";
       let cursor = 0;
       let busy = false;
+      let command = 0;
       let cancelling = false;
       let cancelUpload: (() => boolean) | undefined;
 
@@ -174,11 +182,16 @@ export function Terminal({ worker, open }: { worker: Worker; open: boolean }) {
             term.write(`\x1b[2m${crlf(data.text)}\x1b[0m`);
             return;
           case "done":
-            prompt();
+            if (data.command === command) {
+              prompt();
+            }
         }
       };
       worker.addEventListener("message", onMessage);
       cleanup = () => {
+        if (busy && !cancelUpload?.()) {
+          post(worker, { type: "cancel" });
+        }
         worker.removeEventListener("message", onMessage);
         window.removeEventListener("resize", onResize);
         fit.current = undefined;
@@ -189,6 +202,7 @@ export function Terminal({ worker, open }: { worker: Worker; open: boolean }) {
       const submit = () => {
         term.write(`${move(cursor, line.length)}\r\n`);
         busy = true;
+        command = ++commands;
         const trimmed = line.trim();
         if (trimmed) {
           history.push(line);
@@ -197,7 +211,7 @@ export function Terminal({ worker, open }: { worker: Worker; open: boolean }) {
           term.clear();
           prompt();
         } else if (trimmed === "upload") {
-          cancelUpload = upload(worker, (err) => {
+          cancelUpload = upload(worker, command, (err) => {
             if (err !== undefined) {
               term.write(
                 `\x1b[2merror: ${err instanceof Error ? err.message : String(err)}\x1b[0m\r\n`,
@@ -206,7 +220,7 @@ export function Terminal({ worker, open }: { worker: Worker; open: boolean }) {
             prompt();
           });
         } else {
-          post(worker, { type: "exec", line });
+          post(worker, { type: "exec", line, command });
         }
       };
 

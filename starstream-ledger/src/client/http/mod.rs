@@ -28,7 +28,7 @@ use crate::client::{
 use crate::cose::read_envelope;
 use crate::wrpc::{LEDGER_UTXO_INSTANCE, bindings};
 use crate::{
-    APPLICATION_COSE, CoroutineId, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT,
+    APPLICATION_COSE, CoroutineId, Fund, PUBLISH_CONTEXT, Publish, TRANSACTION_CONTEXT, TokenId,
     Transaction, TransactionInput, TransactionOutput, encode_digest, parse_digest,
 };
 
@@ -141,9 +141,7 @@ pub fn build_transaction_get_request(
 
 fn utxo_endpoint(TransactionInput { transaction, index }: &TransactionInput) -> String {
     let mut query = form_urlencoded::Serializer::new(String::default());
-    if let Some(transaction) = transaction {
-        query.append_pair("transaction", &encode_digest(transaction));
-    }
+    query.append_pair("transaction", &encode_digest(transaction));
     query.append_pair("index", &index.to_string());
     let query = query.finish();
     format!("rpc?{query}")
@@ -311,11 +309,7 @@ where
         TransactionInput { transaction, index }: &TransactionInput,
     ) -> anyhow::Result<TransactionOutput> {
         let index = usize::try_from(*index).context("index does not fit in usize")?;
-        if let Some(transaction) = transaction {
-            self.get_transaction_utxo(*transaction, index).await
-        } else {
-            self.get_genesis_utxo(index).await
-        }
+        self.get_transaction_utxo(*transaction, index).await
     }
 }
 
@@ -337,7 +331,7 @@ where
         &self.wizer
     }
 
-    /// Get the height of the latest ledger block.
+    /// Get the number of ledger blocks.
     #[instrument(skip_all)]
     pub async fn block_height(&self) -> anyhow::Result<u64> {
         let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
@@ -444,6 +438,20 @@ where
         }
     }
 
+    /// Get the ID of the coroutine holding the token `id`, if any; see
+    /// [`Self::get_coroutine_tip`] for its current output.
+    #[instrument(skip_all)]
+    pub async fn get_token_coroutine(&self, id: &TokenId) -> anyhow::Result<Option<CoroutineId>> {
+        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
+        let id = bindings::starstream::ledger::types::TokenId::from(id.clone());
+        let coroutine = bindings::starstream::ledger::token::get_coroutine(clt, &id).await?;
+        match coroutine {
+            Ok(coroutine) => Ok(Some(coroutine.into())),
+            Err(bindings::starstream::ledger::types::GetError::NotFound) => Ok(None),
+            Err(err) => Err(err).context("failed to get token coroutine"),
+        }
+    }
+
     /// Get the transaction UTXO referenced by `digest` and `idx`.
     #[instrument(skip_all)]
     pub async fn get_transaction_utxo(
@@ -456,17 +464,12 @@ where
         outputs.into_iter().nth(idx).context("output not found")
     }
 
-    /// Get the genesis UTXO referenced by `idx`.
-    #[instrument(skip_all)]
-    pub async fn get_genesis_utxo(&self, idx: usize) -> anyhow::Result<TransactionOutput> {
-        let outputs = self.get_genesis().await?;
-        outputs.into_iter().nth(idx).context("output not found")
-    }
-
     /// Call the coordination script `export` exported by the contract `contract` with `args`,
     /// loading UTXO arguments from the ledger, to build a transaction carrying `nonces`.
     /// A value cannot fill a UTXO or token parameter, a UTXO fills only a UTXO parameter,
     /// the same input cannot be passed twice, and token parameters cannot be filled.
+    /// The call fails if a minted token is neither attached nor burned, a UTXO's coroutine
+    /// ends while it holds tokens, or an attached token was not minted in this transaction.
     /// Contracts in `imports` are used to resolve imports instead of the ledger.
     /// `wasm` must be the original component bytes `contract` was compiled from,
     /// and `contract` must have been compiled with the [encode_digest] of `wasm`'s
@@ -557,8 +560,7 @@ where
         account: &VerifyingKey,
         amount: u64,
     ) -> anyhow::Result<()> {
-        let req = build_fund_request(
-            &self.api_base,
+        let envelope = build_fund_envelope(
             key,
             network,
             Fund {
@@ -567,6 +569,13 @@ where
                 amount,
             },
         )?;
+        self.submit_fund_envelope(envelope).await
+    }
+
+    /// Submit the signed fund `envelope`.
+    #[instrument(skip_all)]
+    pub async fn submit_fund_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<()> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
@@ -585,8 +594,7 @@ where
         nonce: u64,
         wasm: impl Into<Box<[u8]>>,
     ) -> anyhow::Result<[u8; 32]> {
-        let req = build_contract_publish_request(
-            &self.api_base,
+        let envelope = build_publish_envelope(
             key,
             network,
             Publish {
@@ -594,6 +602,13 @@ where
                 wasm: wasm.into(),
             },
         )?;
+        self.submit_publish_envelope(envelope).await
+    }
+
+    /// Submit the signed publish `envelope` and return the contract digest.
+    #[instrument(skip_all)]
+    pub async fn submit_publish_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<[u8; 32]> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
@@ -608,7 +623,14 @@ where
         network: &str,
         tx: Transaction,
     ) -> anyhow::Result<[u8; 32]> {
-        let req = build_transaction_request(&self.api_base, key, network, tx)?;
+        let envelope = build_transaction_envelope(key, network, tx)?;
+        self.submit_transaction_envelope(envelope).await
+    }
+
+    /// Submit the signed transaction `envelope` and return the transaction digest.
+    #[instrument(skip_all)]
+    pub async fn submit_transaction_envelope(&self, envelope: Vec<u8>) -> anyhow::Result<[u8; 32]> {
+        let req = build_envelope_request(&self.api_base, envelope)?;
         let (http::response::Parts { status, .. }, body) = self.http.request(req).await?;
         let body = String::from_utf8_lossy(&body);
         ensure!(status.is_success(), "{body}");
@@ -649,14 +671,6 @@ where
         let body = bindings::starstream::ledger::transaction::get_envelope(clt, digest).await?;
         verify_envelope(body, digest, TRANSACTION_CONTEXT)
             .context("failed to get transaction envelope")
-    }
-
-    /// Get the genesis outputs.
-    #[instrument(skip_all)]
-    pub async fn get_genesis(&self) -> anyhow::Result<Vec<TransactionOutput>> {
-        let clt = wrpc_client(&self.api_base, "rpc", self.http.wrpc())?;
-        let outputs = bindings::starstream::ledger::genesis::get_outputs(clt).await?;
-        Ok(outputs.into_iter().map(Into::into).collect())
     }
 
     /// Get the Wasm bytes of the contract identified by `digest`.

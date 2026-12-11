@@ -1,11 +1,12 @@
 {
   "Submit": {
     "digest": {
-      "$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "$hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
     },
     "inputs": [
       {
-        "Genesis": {
+        "Transaction": {
+          "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"},
           "index": 1
         }
       }
@@ -125,7 +126,8 @@
             "Continued": {
               "index": 1
             }
-          }
+          },
+          "tokens": []
         }
       }
     ],

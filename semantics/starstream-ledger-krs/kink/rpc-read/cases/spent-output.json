@@ -2,7 +2,7 @@
   "$map": [
     [
       {
-        "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+        "$hex": "b1a1559b183d554734daaf72cb8b12a7c29b2de230e4c1db82b1d60fd6f36fdf"
       },
       {
         "Contents": {
@@ -19,7 +19,8 @@
                   "$hex": ""
                 },
                 "modules": [],
-                "input": "New"
+                "input": "New",
+                "tokens": []
               }
             }
           ],
@@ -40,7 +41,7 @@
     ],
     [
       {
-        "$hex": "5a9ec96591ac41cefffca3d15bcabf4264a3bdf45529e8bbf91491a8f7be8c33"
+        "$hex": "50f5c6968d452aebb5a352cd952758d1be16cfad61265c500f49fc8a32d7c147"
       },
       {
         "Contents": {
@@ -48,7 +49,7 @@
             {
               "Transaction": {
                 "digest": {
-                  "$hex": "638f90b96c39252c7ae7fddc3ead15a17b8def472a97f740e0529b09697fbd75"
+                  "$hex": "b1a1559b183d554734daaf72cb8b12a7c29b2de230e4c1db82b1d60fd6f36fdf"
                 },
                 "index": 0
               }

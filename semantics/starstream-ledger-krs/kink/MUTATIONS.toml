@@ -1,0 +1,9 @@
+[[mutation]]
+id = "look-up-token-by-transaction-only"
+misunderstanding = "A transaction mints at most one token, so its digest alone finds the coroutine holding the token."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "lookup-token-coroutine"
+find = "{Tokens:Map [ Token:TokenRef ]}:>OutputRef"
+replace = "{Tokens:Map [ tokenId ( Transaction:Bytes , 0 ) ]}:>OutputRef"

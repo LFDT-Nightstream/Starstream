@@ -1,0 +1,28 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2]] }
+LIVE = { "$data-file" = "live.json" }
+TIPS = { "$data-file" = "tips.json" }
+
+[inputs.PGM.Submit]
+digest = { "$hex" = "b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3" }
+inputs = []
+outputs = [
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "vault", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "05" }, origin = { Carried = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } } } }] } },
+]
+events = []
+nonces = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 3]] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "token-unavailable"
+
+[provenance]
+found_by = "starstream-ledger/src/server/http/mod.rs::handle_transaction_post"
+reason = "A carried token must be attached to an input of the transaction, even while it is held by a live output."

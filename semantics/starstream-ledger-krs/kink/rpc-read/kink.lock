@@ -38,7 +38,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::read::read_rejected","reason":"contract-not-found"}'
 outcome = "rejected"
-request_sha256 = "ffce8cc3e29f14a5271cacf6b28acccd886a7abc3eba4019ca2b76ee193882e9"
+request_sha256 = "3fa71d1425a81583dfe82a620449902bd6156a413a08cc6ad072e378aa751b04"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-output-rpc"
@@ -48,7 +48,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::read::rpc_instance_rejected","reason":"utxo-instance-not-found"}'
 outcome = "rejected"
-request_sha256 = "32d6a471cf0d825af150d1bc2e9794d20be08e8115da6646dd59c63e8d422336"
+request_sha256 = "ee29b37955b4a302e930922855f54013285e680f32bb2e7eaf3f5e663264a275"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-output-rpc"
@@ -58,7 +58,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::read::read_rejected","reason":"utxo-not-found"}'
 outcome = "rejected"
-request_sha256 = "a108682ab5cf08250ae9e5539d8a73069780a946715a44904ac68b256160493c"
+request_sha256 = "23b41085f15670f6ed2110dae93d14b4d861b67297baf7cfa8eee4bc92e542a0"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-output-rpc"
@@ -67,7 +67,7 @@ view = "output-rpc-interface"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "8bbe9dd553400cc26ec80e6ea83bfee1c974f75a633ed819c89f03f3bdcff61a"
+request_sha256 = "f287fedb3fd0f5ca56c61f888289a0db14d83f94b18cf9277c2643841f5aad75"
 
 [[compare.verdict]]
 implementation = "pinned-ledger-output-rpc"
@@ -77,7 +77,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"crate::read::read_rejected","reason":"utxo-not-found"}'
 outcome = "rejected"
-request_sha256 = "510b0a696b72ca00c900b516823b273c2f57dece9ad6afce930c636e423d5dfd"
+request_sha256 = "80766c907b9d081de29eb5a60d5f8d4fe327c18cd5a4429f9e253f9ea584c7ae"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are

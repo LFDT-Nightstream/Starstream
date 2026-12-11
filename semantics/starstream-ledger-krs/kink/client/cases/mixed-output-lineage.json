@@ -1,8 +1,8 @@
 {
   "Assemble": {
     "inputs": [
-      { "Hydrated": { "reference": { "Genesis": { "index": 1 } }, "handle": 12, "snapshot": { "$data-file": "input-b.json" } } },
-      { "Hydrated": { "reference": { "Genesis": { "index": 0 } }, "handle": 5, "snapshot": { "$data-file": "input-a.json" } } }
+      { "Hydrated": { "reference": { "Transaction": { "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 1 } }, "handle": 12, "snapshot": { "$data-file": "input-b.json" } } },
+      { "Hydrated": { "reference": { "Transaction": { "digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0 } }, "handle": 5, "snapshot": { "$data-file": "input-a.json" } } }
     ],
     "outcome": {
       "Returned": {
@@ -15,7 +15,8 @@
               "methods": [],
               "storage": { "$hex": "63" },
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           } } }
         ],

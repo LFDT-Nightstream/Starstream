@@ -1,19 +1,21 @@
 [inputs]
 SIGNERS = [{ "$data-file" = "admin-key.json" }]
-ADMIN = { "$data-file" = "admin-key.json" }
-LIVE = { "$data-file" = "ordered-genesis-live.json" }
-TIPS = { "$map" = [ [{ Genesis = { index = 0 } }, { Genesis = { index = 0 } }], [{ Genesis = { index = 1 } }, { Genesis = { index = 1 } }] ] }
+LIVE = { "$data-file" = "ordered-setup-live.json" }
+PUBLISHED = { "$data-file" = "ordered-setup-published.json" }
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1]] }
+BLOCKS = [{ Submitted = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" } } }]
+TIPS = { "$map" = [ [{ Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 0 } }, { Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 0 } }], [{ Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 1 } }, { Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 1 } }] ] }
 
 [inputs.PGM.Submit]
-digest = { "$hex" = "b06254a6509c9bbe7f44f1c627aab3579c32d522ce9297814b496bdd6a44ceee" }
-inputs = [{ Genesis = { index = 1 } }, { Genesis = { index = 0 } }]
+digest = { "$hex" = "9b2585d2e6838e226a586b811ce12ff7781b9f025b9d17ca0863a15ea7c6df7b" }
+inputs = [{ Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 1 } }, { Transaction = { digest = { "$hex" = "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5" }, index = 0 } }]
 outputs = [
-  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "11" }, modules = [], input = { Continued = { index = 1 } } } },
-  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "fresh", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New" } },
-  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "second", methods = { "$set" = [] }, storage = { "$hex" = "21" }, modules = [], input = { Continued = { index = 0 } } } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "11" }, modules = [], input = { Continued = { index = 1 } }, tokens = [] } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "fresh", methods = { "$set" = [] }, storage = { "$hex" = "30" }, modules = [], input = "New", tokens = [] } },
+  { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "second", methods = { "$set" = [] }, storage = { "$hex" = "21" }, modules = [], input = { Continued = { index = 0 } }, tokens = [] } },
 ]
 events = []
-nonces = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 1] ] }
+nonces = { "$map" = [ [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, 2] ] }
 required_signers = []
 
 [expect]

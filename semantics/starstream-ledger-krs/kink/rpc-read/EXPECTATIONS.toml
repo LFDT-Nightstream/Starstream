@@ -47,7 +47,7 @@ pattern = '''
 <live> .Map </live>
 <transactions>
   Original:Bytes |-> transactionContents(.List,
-    ListItem(snapshot(_:Bytes, "counter", .Set, _:Bytes, .List, newCoroutine)), .List, _:Map, .Set)
+    ListItem(snapshot(_:Bytes, "counter", .Set, _:Bytes, .List, newCoroutine, .List)), .List, _:Map, .Set)
   Spend:Bytes |-> transactionContents(ListItem(transactionOutput(Original, 0)),
     .List, .List, _:Map, .Set)
 </transactions>

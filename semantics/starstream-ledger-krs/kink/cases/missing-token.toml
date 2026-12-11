@@ -1,0 +1,12 @@
+[inputs]
+PGM = { GetCoroutine = { token = { Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 2 } } } }
+TOKENS = { "$map" = [[{ Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 0 } }, { Transaction = { digest = { "$hex" = "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd" }, index = 0 } }], [{ Id = { transaction = { "$hex" = "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc" }, index = 1 } }, { Transaction = { digest = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, index = 2 } }]] }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+
+[provenance]
+found_by = "starstream-ledger/wit/ledger.wit::token.get-coroutine"
+reason = "A token that is not held by an unspent coroutine is not found."

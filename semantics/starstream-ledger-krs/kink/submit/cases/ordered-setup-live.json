@@ -1,10 +1,10 @@
 {
   "$map": [
     [
-      {"Genesis": {"index": 0}},
+      {"Transaction": {"digest": {"$hex": "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"}, "index": 0}},
       {
         "Unspent": {
-          "coroutine": {"Genesis": {"index": 0}},
+          "coroutine": {"Transaction": {"digest": {"$hex": "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"}, "index": 0}},
           "output": {
             "Snapshot": {
               "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
@@ -12,17 +12,18 @@
               "methods": {"$set": []},
               "storage": {"$hex": "10"},
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           }
         }
       }
     ],
     [
-      {"Genesis": {"index": 1}},
+      {"Transaction": {"digest": {"$hex": "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"}, "index": 1}},
       {
         "Unspent": {
-          "coroutine": {"Genesis": {"index": 1}},
+          "coroutine": {"Transaction": {"digest": {"$hex": "524c3bc926b523ada9de1138273f9dde3d030d8a648fe472ba7ae32857680aa5"}, "index": 1}},
           "output": {
             "Snapshot": {
               "contract": {"$hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
@@ -30,7 +31,8 @@
               "methods": {"$set": []},
               "storage": {"$hex": "20"},
               "modules": [],
-              "input": "New"
+              "input": "New",
+              "tokens": []
             }
           }
         }

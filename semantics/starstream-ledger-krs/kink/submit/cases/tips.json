@@ -1,8 +1,8 @@
 {
   "$map": [
     [
-      {"Genesis": {"index": 0}},
-      {"Genesis": {"index": 0}}
+      {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}},
+      {"Transaction": {"digest": {"$hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}, "index": 0}}
     ]
   ]
 }

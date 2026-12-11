@@ -1,0 +1,11 @@
+[inputs]
+PGM = { Assemble = { inputs = [{ Hydrated = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 0 } }, handle = 3, snapshot = { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet", methods = [], storage = { "$hex" = "01" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "07" }, origin = { Carried = { transaction = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 1 } } } }] } } } }], outcome = { Returned = { outputs = [{ Observed = { handle = 3, snapshot = { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet", methods = [], storage = { "$hex" = "02" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "0b" }, origin = { Minted = { index = 1 } } } }] } } } }, { Observed = { handle = 4, snapshot = { Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "wallet", methods = [], storage = { "$hex" = "03" }, modules = [], input = "New", tokens = [{ Attached = { contract = { "$hex" = "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" }, instance = "coin", storage = { "$hex" = "09" }, origin = { Minted = { index = 0 } } } }] } } } }], events = [] } } } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "starstream-ledger/src/client/runtime/mod.rs::call_coordination_script"
+reason = "A continuing output holds its input's carried tokens followed by the tokens attached in this transaction, and a new output holds only the tokens attached to it."

@@ -1,5 +1,6 @@
 [inputs]
-PGM = { GetInput = { reference = { Genesis = { index = 4294967295 } } } }
+PGM = { GetInput = { reference = { Transaction = { digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }, index = 4294967295 } } } }
+TRANSACTIONS = { "$data-file" = "transactions.json" }
 
 [expect]
 compare = []

@@ -42,6 +42,63 @@ killed_by = [
   "cases/duplicate-output-continuation.toml",
 ]
 
+[[run.mutation]]
+id = "drop-continued-output-tokens"
+status = "killed"
+killer = "cases/continue.toml"
+killed_by = [
+  "cases/continue.toml",
+]
+
+[[run.mutation]]
+id = "allow-repeated-mint-index"
+status = "killed"
+killer = "cases/token-mint-duplicate.toml"
+killed_by = [
+  "cases/token-mint-duplicate.toml",
+]
+
+[[run.mutation]]
+id = "carry-token-without-input"
+status = "killed"
+killer = "cases/token-unavailable.toml"
+killed_by = [
+  "cases/token-carried-twice.toml",
+  "cases/token-unavailable.toml",
+]
+
+[[run.mutation]]
+id = "match-carried-token-contract-only"
+status = "killed"
+killer = "cases/token-mismatch.toml"
+killed_by = [
+  "cases/token-mismatch.toml",
+]
+
+[[run.mutation]]
+id = "drop-spent-input-tokens"
+status = "killed"
+killer = "cases/input-tokens-dropped.toml"
+killed_by = [
+  "cases/input-tokens-dropped.toml",
+]
+
+[[run.mutation]]
+id = "index-token-under-its-output"
+status = "killed"
+killer = "cases/continue.toml"
+killed_by = [
+  "cases/continue.toml",
+]
+
+[[run.mutation]]
+id = "match-carried-token-instance-only"
+status = "killed"
+killer = "cases/token-contract-mismatch.toml"
+killed_by = [
+  "cases/token-contract-mismatch.toml",
+]
+
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
 # the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
@@ -100,6 +157,10 @@ id = "cases/http-spent-input.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/input-tokens-dropped.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/max-signer-nonce.toml"
 expectation = "holds"
 
@@ -125,6 +186,30 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/signer-nonce-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-carried-twice.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-contract-mismatch.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-mint-duplicate.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-mismatch.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-move.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/token-unavailable.toml"
 expectation = "holds"
 
 [query]
@@ -176,12 +261,12 @@ status = "hit"
 witness = "cases/http-new-output.toml"
 
 [[query.pattern]]
-id = "http-continued-output-updates-the-existing-genesis-tip"
+id = "http-continued-output-updates-the-existing-setup-tip"
 status = "hit"
 witness = "cases/http-continued-output.toml"
 
 [[query.pattern]]
-id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
+id = "http-rejected-initial-submission-preserves-both-setup-outputs"
 status = "hit"
 witness = "cases/http-duplicate-input.toml"
 
@@ -239,3 +324,28 @@ witness = "cases/required-signers-unavailable.toml"
 id = "authorized-amount-spend-consumes-the-only-output-without-continuing-it"
 status = "hit"
 witness = "cases/authorized-amount-spend.toml"
+
+[[query.pattern]]
+id = "carried-token-moves-to-the-coroutine-of-its-new-output"
+status = "hit"
+witness = "cases/token-move.toml"
+
+[[query.pattern]]
+id = "repeated-mint-index-is-refused"
+status = "hit"
+witness = "cases/token-mint-duplicate.toml"
+
+[[query.pattern]]
+id = "carried-token-must-come-from-an-input"
+status = "hit"
+witness = "cases/token-unavailable.toml"
+
+[[query.pattern]]
+id = "carried-token-keeps-its-contract-and-instance"
+status = "hit"
+witness = "cases/token-mismatch.toml"
+
+[[query.pattern]]
+id = "spent-input-tokens-must-be-carried"
+status = "hit"
+witness = "cases/input-tokens-dropped.toml"
