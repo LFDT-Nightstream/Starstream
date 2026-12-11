@@ -1077,11 +1077,11 @@ module starstream {
       state' = {
         call_stack: state.call_stack.replaceAt(state.call_stack.length() - 1,
           { expected_result: result.value, ...frame }),
-        // Restore the raiser's chain. The pending phase prevents guest code
-        // running before the raiser resumes.
+        // Restore the raiser's chain. The handler keeps the turn, as the
+        // raiser does during the search: resume_effect hands it back. The
+        // pending phase prevents guest code running in between.
         effect_head: frame.saved_effect_head,
         effect_local_depth: frame.saved_effect_depth,
-        curr: frame.caller,
         curr_cid_phase: EffectResumePending,
         ...state
       }
