@@ -96,9 +96,9 @@ fn transaction_proof_round_trip() -> anyhow::Result<()> {
         &Trace::new(trace.0[..7].to_vec()),
         &[Utxo(0), Coord(1), Coord(1), Coord(1), Utxo(0)],
     );
-    let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 16)?;
+    let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 3)?;
     let fprime = std::env::var("PGL_LIVE_FPRIME")?;
-    let memory = std::env::var("PGL_LIVE_INTERLEAVING")?;
+    let memory = std::env::var("PGL_TEST_INTERLEAVING_BATCH3")?;
     let prover = InterleavingProver::new(config.clone(), fprime.as_ref(), memory.as_ref())?;
     let proof = prover.prove(&trace, &statement, &roots)?;
     drop(prover);

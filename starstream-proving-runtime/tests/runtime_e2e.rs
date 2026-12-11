@@ -1121,6 +1121,11 @@ mod proving {
         };
         let fprime = std::path::PathBuf::from(std::env::var("PGL_LIVE_FPRIME")?);
         let memory = std::path::PathBuf::from(std::env::var("PGL_LIVE_INTERLEAVING")?);
+        eprintln!(
+            "interleaving: {} rows, batch {batch_size}, {:?}",
+            transaction.trace.0.len(),
+            config.geometry
+        );
         let prover = InterleavingProver::new(config.clone(), &fprime, &memory)?;
         let verifier = InterleavingVerifier::new(config, &fprime, &memory)?;
         let methods = method_dictionary(&transaction.trace);

@@ -364,5 +364,20 @@ export PGL_LIVE_MEDIUM="$package_dir/medium" PGL_LIVE_LARGE="$package_dir/large"
 )
 ```
 
+The standalone `transaction_proof_round_trip` regression uses three rows per
+batch. Generate its trusted package separately from the ledger's 16-row batch
+package, then run both standalone proof regressions.
+
+```sh
+export PGL_TEST_INTERLEAVING_BATCH3="$package_dir/interleaving-batch3"
+emitter="$PWD/scripts/interleaving-package.lean"
+(cd "$nightstream_dir/formal" && lake env lean --run "$emitter" "$PGL_TEST_INTERLEAVING_BATCH3" 9 13 168 8 8)
+cargo test --locked --release -p starstream-interleaving-prover transaction_proof_ -- --ignored --test-threads=1
+```
+
+For an interleaving benchmark with custom limits, pass the geometry of the
+locally selected `ProofConfig` to this emitter in the order `r mu b_ops n s_max`.
+Set `PGL_LIVE_INTERLEAVING` to the generated directory for that benchmark run.
+
 [multibase]: https://github.com/multiformats/multibase
 [multihash]: https://github.com/multiformats/multihash
