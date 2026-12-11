@@ -299,3 +299,94 @@ fn relation_census() {
         }
     }
 }
+
+#[test]
+fn transaction_claim_binds_statement_roots_and_finished_phase() {
+    let (trace, statement, roots) = transaction_fixture();
+    let expected = crate::transaction_commitment(&statement, &roots)
+        .unwrap()
+        .map(F::new);
+    for size in [1, 3, 8] {
+        super::super::verify_transaction(&trace, size, &statement, &roots).unwrap();
+        let batch = Batch::new(size).unwrap();
+        let packed = batch.pack(&normalize(&trace).steps);
+        let claim = final_state(&batch, &packed);
+        check_final_state(
+            &claim,
+            TerminalClaim::Transaction {
+                commitment: expected,
+            },
+        )
+        .unwrap();
+        let actual_initial: Vec<_> = batch
+            .continuity
+            .links()
+            .map(|link| packed.rows[0][link.next_step_column])
+            .collect();
+        assert_eq!(actual_initial, initial_state(&method_dictionary(&trace)));
+        let mut changed = statement.clone();
+        changed.inputs[0].storage.0[0] += 1;
+        let wrong = crate::transaction_commitment(&changed, &roots)
+            .unwrap()
+            .map(F::new);
+        assert_eq!(
+            check_final_state(&claim, TerminalClaim::Transaction { commitment: wrong }),
+            Err(FinalClaimError::Terminal(
+                Unsatisfied::TransactionCommitment
+            ))
+        );
+        let mut changed_roots = roots.clone();
+        changed_roots.values_mut().next().unwrap()[0] += 1;
+        let wrong = crate::transaction_commitment(&statement, &changed_roots)
+            .unwrap()
+            .map(F::new);
+        assert_eq!(
+            check_final_state(&claim, TerminalClaim::Transaction { commitment: wrong }),
+            Err(FinalClaimError::Terminal(
+                Unsatisfied::TransactionCommitment
+            ))
+        );
+        let mut running = claim.clone();
+        running[carried_index(COL_TX_PHASE_AFTER)] =
+            F::new(crate::ivc_state::TxPhase::Running as u64);
+        assert_eq!(
+            check_final_state(
+                &running,
+                TerminalClaim::Transaction {
+                    commitment: expected
+                }
+            ),
+            Err(FinalClaimError::Terminal(Unsatisfied::TransactionStatement))
+        );
+    }
+}
+
+#[test]
+fn final_claim_requires_termination_and_correct_width() {
+    let batch = Batch::new(3).unwrap();
+    let normalized = normalize(&crate::tests::constructor_trace([1, 2, 3, 4]));
+    let claim = final_state(&batch, &batch.pack(&normalized.steps));
+    assert_eq!(
+        check_final_state(&claim[..claim.len() - 1], TerminalClaim::Execution),
+        Err(FinalClaimError::LengthMismatch {
+            expected: claim.len(),
+            actual: claim.len() - 1
+        })
+    );
+    let mut nonterminal = claim;
+    nonterminal[carried_index(COL_CALL_SP_AFTER)] = F::ONE;
+    assert_eq!(
+        check_final_state(&nonterminal, TerminalClaim::Execution),
+        Err(FinalClaimError::Terminal(
+            Unsatisfied::TerminalCallStackNotEmpty { actual: F::ONE }
+        ))
+    );
+}
+
+pub(super) fn carried_index(column: usize) -> usize {
+    build_ivc_state_continuity_links()
+        .into_iter()
+        .flat_map(|g| g.links)
+        .position(|link| link.previous_step_column == column)
+        .unwrap()
+}

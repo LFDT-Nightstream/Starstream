@@ -10,9 +10,10 @@ use pgl_runs::{
 };
 
 use super::{
-    LiveInterleaving, PreparedInterleaving, ProofConfig, capture_inputs, encoded_run::EncodedRun,
+    LiveInterleaving, PreparedInterleaving, ProofConfig, capture_inputs, check_final_state,
+    encoded_run::EncodedRun,
 };
-use crate::ivc_state::build_ivc_state_continuity_links;
+
 use crate::{TraceCommitments, terminal::TerminalClaim, transaction_commitment};
 use starstream_interleaving_spec::{MethodHash, Trace, TransactionStatement};
 
@@ -147,21 +148,95 @@ impl InterleavingVerifier {
         };
         let verified = self.verifier.verify(&[], &start, &proof)?;
         let state = &verified.interleaving().claim().final_state;
-        let columns: Vec<_> = build_ivc_state_continuity_links()
-            .into_iter()
-            .flat_map(|g| g.links.into_iter().map(|link| link.previous_step_column))
-            .collect();
-        ensure!(
-            columns.len() == state.len(),
-            "unexpected interleaving final state width"
-        );
         let commitment = transaction_commitment(statement, roots)?.map(pgl_runs::Fq::reduce);
-        TerminalClaim::Transaction { commitment }.check(|column| {
-            state[columns
-                .iter()
-                .position(|&carried| carried == column)
-                .expect("terminal columns are carried")]
-        })?;
+        check_final_state(state, TerminalClaim::Transaction { commitment })?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ccs::layout::COL_EFFECT_ARENA_LEN_AFTER;
+    use crate::ivc_state::CoroutineId::{Coord, Utxo};
+    use crate::proving::{Limits, method_dictionary};
+    use pgl_runs::{Fq, live::LiveError};
+    use starstream_interleaving_spec::Step;
+
+    #[test]
+    #[ignore = "requires the trusted F′ and interleaving packages; run in release mode"]
+    fn signed_transaction_proof_round_trip() -> Result<()> {
+        let (mut trace, mut statement) = crate::transaction::tests::fixture();
+        trace.0.insert(4, Step::AssertSignedBy { key: 17 });
+        statement.signers.extend([0, 17]);
+        let roots = crate::commitment::tests::expected(
+            &Trace::new(trace.0[..7].to_vec()),
+            &[Utxo(0), Coord(1), Coord(1), Coord(1), Utxo(0)],
+        );
+        let config = ProofConfig::for_limits(Limits::SMALL_DEFAULTS, 16)?;
+        let fprime = std::env::var("PGL_LIVE_FPRIME")?;
+        let memory = std::env::var("PGL_LIVE_INTERLEAVING")?;
+        let prover = InterleavingProver::new(config.clone(), fprime.as_ref(), memory.as_ref())?;
+        let proof = prover.prove(&trace, &statement, &roots)?;
+        drop(prover);
+        let methods = method_dictionary(&trace);
+        let verifier = InterleavingVerifier::new(config, fprime.as_ref(), memory.as_ref())?;
+        verifier.verify(&methods, &proof, &statement, &roots)?;
+        let wire = proof.to_bytes()?;
+        let mut decoded = InterleavingProof::from_bytes(&wire)?;
+        assert_eq!(decoded.to_bytes()?, wire);
+        verifier.verify(&methods, &decoded, &statement, &roots)?;
+        assert!(InterleavingProof::from_bytes(&wire[..wire.len() - 1]).is_err());
+        let mut changed_statement = statement.clone();
+        changed_statement.signers.remove(&17);
+        assert!(
+            verifier
+                .verify(&methods, &proof, &changed_statement, &roots)
+                .is_err()
+        );
+        let mut changed_statement = statement.clone();
+        changed_statement.outputs[0].storage.0[0] += 1;
+        assert!(
+            verifier
+                .verify(&methods, &proof, &changed_statement, &roots)
+                .is_err()
+        );
+        let mut changed_roots = roots.clone();
+        changed_roots.values_mut().next().unwrap()[0] += 1;
+        assert!(
+            verifier
+                .verify(&methods, &proof, &statement, &changed_roots)
+                .is_err()
+        );
+        let mut other_methods = methods.clone();
+        other_methods.push(MethodHash([u32::MAX; 8]));
+        assert!(
+            verifier
+                .verify(&other_methods, &proof, &statement, &roots)
+                .is_err()
+        );
+        let mut corrupted = wire;
+        *corrupted.last_mut().unwrap() ^= 1;
+        assert!(
+            InterleavingProof::from_bytes(&corrupted)
+                .and_then(|p| verifier.verify(&methods, &p, &statement, &roots))
+                .is_err()
+        );
+        let mut claim = decoded.claim.decode()?;
+        claim.final_state[crate::proving::tests::carried_index(COL_EFFECT_ARENA_LEN_AFTER)] +=
+            Fq::ONE;
+        claim.zn = protogalattice::state_digest(&claim.final_state, &claim.final_words);
+        decoded.claim = EncodedRun::from(&claim);
+        let rejected = verifier
+            .verify(&methods, &decoded, &statement, &roots)
+            .unwrap_err();
+        assert!(
+            matches!(
+                rejected.downcast_ref::<LiveError>(),
+                Some(LiveError::Proof(_))
+            ),
+            "{rejected:#}"
+        );
         Ok(())
     }
 }

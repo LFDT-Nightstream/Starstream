@@ -17,3 +17,6 @@ pgl-application = { workspace = true }
 anyhow = { workspace = true, optional = true }
 minicbor = { workspace = true, features = ["derive", "std"], optional = true }
 pgl-runs = { workspace = true, optional = true }
+
+[dev-dependencies]
+protogalattice.workspace = true

@@ -3,6 +3,8 @@
 
 use super::*;
 pub use crate::memory::MemoryId;
+#[cfg(any(feature = "pgl", test))]
+use crate::terminal::TerminalClaim;
 use pgl_application::FieldOps;
 use pgl_application::MemoryPortActivation;
 use pgl_application::nebula::{self, R1csApplication, RowRelation, Size};
@@ -515,6 +517,41 @@ fn initial_state(methods: &[MethodHash]) -> Vec<F> {
             column => panic!("missing canonical initial value for carried column {column}"),
         })
         .collect()
+}
+
+#[cfg(any(feature = "pgl", test))]
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+enum FinalClaimError {
+    #[error("final-state length is {actual}, expected {expected}")]
+    LengthMismatch { expected: usize, actual: usize },
+    #[error(transparent)]
+    Terminal(#[from] Unsatisfied),
+}
+
+#[cfg(any(feature = "pgl", test))]
+fn check_final_state(
+    final_state: &[F],
+    expected_terminal: TerminalClaim,
+) -> Result<(), FinalClaimError> {
+    let groups = build_ivc_state_continuity_links();
+    let links = groups
+        .iter()
+        .flat_map(|group| &group.links)
+        .collect::<Vec<_>>();
+    if final_state.len() != links.len() {
+        return Err(FinalClaimError::LengthMismatch {
+            expected: links.len(),
+            actual: final_state.len(),
+        });
+    }
+    expected_terminal.check(|column| {
+        let index = links
+            .iter()
+            .position(|link| link.previous_step_column == column)
+            .expect("terminal columns are carried");
+        final_state[index]
+    })?;
+    Ok(())
 }
 
 #[cfg(test)]

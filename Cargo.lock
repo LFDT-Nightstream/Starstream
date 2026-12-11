@@ -3739,6 +3739,7 @@ dependencies = [
  "minicbor",
  "pgl-application",
  "pgl-runs",
+ "protogalattice",
  "starstream-interleaving-spec",
  "thiserror 2.0.21",
 ]
