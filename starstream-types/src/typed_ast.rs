@@ -268,6 +268,13 @@ pub enum TypedExprKind {
     Upcast {
         expr: Box<Spanned<TypedExpr>>,
     },
+    /// `Foo::downcast(expr)` of a `utxo` or `token` type `Foo`: borrows a
+    /// root UTXO handle and gives a new handle in `Some`, or `None` if it is
+    /// of another type; moves a root token handle into `Ok`, or back into
+    /// `Err` if it is of another type.
+    Downcast {
+        expr: Box<Spanned<TypedExpr>>,
+    },
     /// Event emission expression: `emit some_emit_fn(args...)`
     Emit {
         callee: Box<Spanned<TypedExpr>>,
@@ -406,7 +413,9 @@ impl NameId {
     pub const TOKEN_DETACH: NameId = NameId(u32::MAX - 2);
     pub const ASSERT_COORDINATION_SCRIPT_IS_FROM_THIS_CONTRACT: NameId = NameId(u32::MAX - 3);
     pub const COROUTINE_ID_SELF: NameId = NameId(u32::MAX - 4);
-    const MAX: u32 = u32::MAX - 5;
+    pub const UTXO_ATTACH: NameId = NameId(u32::MAX - 5);
+    pub const UTXO_DETACH: NameId = NameId(u32::MAX - 6);
+    const MAX: u32 = u32::MAX - 7;
 }
 
 pub struct NameIdGen(NameId);

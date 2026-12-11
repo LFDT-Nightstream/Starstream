@@ -297,6 +297,7 @@ pub fn eval(expr: &TypedExpr, locals: &Locals) -> ControlFlow<Value, Value> {
         TypedExprKind::Disclose { expr } | TypedExprKind::Upcast { expr } => {
             eval(&expr.node, locals)?
         }
+        TypedExprKind::Downcast { .. } => todo!("interpreter: downcast is not yet implemented"),
         TypedExprKind::Block(block) => eval_block(block, locals)?,
         TypedExprKind::If {
             branches,

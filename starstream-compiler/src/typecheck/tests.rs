@@ -1863,9 +1863,15 @@ fn if_is_narrowing_with_method_call() {
             fn transfer(amount: i64) -> bool;
         }
 
-        fn test(x: Utxo) {
+        fn test(x: Utxo, t: Token) {
             if x is TokenAbi {
+                x.attach(t);
                 x.transfer(100);
+                let mut n = 0;
+                while (n < 2) {
+                    x.detach();
+                    n = n + 1;
+                }
             }
         }
         "#
@@ -2076,10 +2082,11 @@ fn token_attach_detach_call() {
         }
 
         script fn move_token(source: Utxo, dest: Utxo) {
-            let t = MyToken::mint();
-            t.attach(source);
-            t.detach(source);
-            t.attach(dest);
+            source.attach(MyToken::mint());
+            let Option::Some(t) = source.detach() else {
+                return;
+            };
+            dest.attach(t);
         }
         "#
     );
@@ -2091,6 +2098,52 @@ fn event_handle_param_error() {
         r#"
         abi Events {
             event Moved(pub source: Option<Utxo>);
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_mint_takes_own_token_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        token MyToken {
+            mint fn merge(a: Option<MyToken>) {}
+
+            impl Token {
+                fn attach(to: Utxo) {}
+                fn detach(source: Utxo) {}
+            }
+        }
+        "#
+    );
+}
+
+#[test]
+fn token_hook_holder_by_value_error() {
+    assert_typecheck_snapshot!(
+        r#"
+        abi Wallet {
+            fn deposit();
+        }
+
+        fn keep(u: Utxo) {}
+
+        utxo Holder {}
+
+        token MyToken {
+            mint fn mint() {}
+
+            impl Token {
+                fn attach(to: Utxo) {
+                    if to is Wallet {
+                        to.deposit();
+                    }
+                    let held = Holder::downcast(to);
+                    keep(to);
+                }
+                fn detach(source: Utxo) {}
+            }
         }
         "#
     );
@@ -2984,7 +3037,8 @@ fn module_exports_all_local_definition_kinds() {
                     let u = Counter::new();
                     u.tick();
                     let t = Coin::create();
-                    t.attach(u);
+                    let holder: Utxo = u;
+                    holder.attach(t);
                     emit Ping(disclose(1));
                     let _ = defs::answer();
                     match c1 {

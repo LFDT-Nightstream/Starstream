@@ -136,16 +136,14 @@ impl starstream_runtime::Host for Ctx {
 
     async fn detach_token<'a>(
         _store: StoreContextMut<'a, Self>,
-        _token: Resource<Token>,
         _utxo: Resource<Utxo<Self::UtxoContext>>,
         _f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Resource<Token>,
             Resource<Utxo<Self::UtxoContext>>,
-        )
-            -> Pin<Box<dyn Future<Output = wasmtime::Result<()>> + Send + 'b>>
-        + Send,
-    ) -> wasmtime::Result<()> {
+        ) -> Pin<
+            Box<dyn Future<Output = wasmtime::Result<Option<Resource<Token>>>> + Send + 'b>,
+        > + Send,
+    ) -> wasmtime::Result<Option<Resource<Token>>> {
         bail!("attempted to detach token")
     }
 

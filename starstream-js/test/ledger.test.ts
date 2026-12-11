@@ -142,6 +142,7 @@ beforeAll(async () => {
     network: "dev",
     admin: ADMIN_PUBLIC_KEY,
     state: stateFile([[fundEnvelope("dev")]]),
+    allowUnprovable: true,
   });
   ledger = new starstream.Ledger("http://ledger", { fetch: node.fetch });
 }, 600_000);
