@@ -90,7 +90,7 @@ theorem readArgs {w m f} (sel : Selected .enterEffectHandler w) (satisfied : cir
     m CallStackMemory.effectArgument [8*word w frame + i] = some (word w (limb i)) := by
   have off : circuit.memoryWitness w raised = 0 := EffectPorts.off sel (by decide : Opcode.raiseEffect ≠ .enterEffectHandler)
   have bound : word w frame < 2^32 := by
-    rw [show word w frame = _ from readFrameAddress (Or.inr rfl) sel satisfied]
+    rw [show word w frame = _ from readFrameAddress rfl sel satisfied]
     have h := stackBound satisfied
     unfold word
     omega

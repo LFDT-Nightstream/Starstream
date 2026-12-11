@@ -22,8 +22,7 @@ private theorem witnessNode {i : Nat} {node : EffectScope}
   subst i
   exact ⟨rfl, (Option.some.inj lookup).symm⟩
 
-theorem representsZeroInitialized : Represents witnessCarried witnessMemory witnessState where
-  size := by decide
+theorem representsZeroInitialized : Represents (registers witnessCarried) witnessMemory witnessState where
   txPhase := by decide
   curr := by decide
   currPhase := by decide
@@ -78,9 +77,16 @@ theorem representsZeroInitialized : Represents witnessCarried witnessMemory witn
     · intro pending
       exact absurd pending (by decide)
   localScopes := fun _ => .push (head := 0) witnessScope rfl (.base _ _)
-  tokenDepth := by
+  token := by
     intro i token
     rw [show witnessState.state.curr = .Coord 0 from rfl] at token
     cases token
+  frames := fun i frame lookup => by
+    rw [show witnessState.state.call_stack = [] from rfl] at lookup
+    cases lookup
+  raised := fun frame member => by
+    rw [show witnessState.state.call_stack = [] from rfl] at member
+    cases member
+  resume := fun resuming => absurd resuming (by decide)
 
 end TraceRefinement.Proof

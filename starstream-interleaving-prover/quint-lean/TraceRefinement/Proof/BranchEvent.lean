@@ -66,5 +66,11 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   case take_enter_effect_handler_12 =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_enter_effect_handler_12.ext.derived_eq, take_enter_effect_handler_12.ext.tr] at h
     recorded h t
+  case take_exit_effect_handler =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_exit_effect_handler.ext.derived_eq, take_exit_effect_handler.ext.tr] at h
+    recorded h t
+  case take_resume_effect =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_resume_effect.ext.derived_eq, take_resume_effect.ext.tr] at h
+    recorded h t
 
 end TraceRefinement.Proof

@@ -9,6 +9,8 @@ module lean_bridge {
     | RaiseEffectEvent({ effect: str, arguments: StarstreamValue })
     | SkipEffectHandlerEvent
     | EnterEffectHandlerEvent({ frame_id: int, effect: str, arguments: StarstreamValue })
+    | ExitEffectHandlerEvent(StarstreamValue)
+    | ResumeEffectEvent(StarstreamValue)
 
   // The circuit trace supplies one set of events for the entire replay.
   const events: Set[Event]
@@ -26,6 +28,8 @@ module lean_bridge {
       | RaiseEffectEvent(e) => raise_effect(e.effect, e.arguments)
       | SkipEffectHandlerEvent => skip_effect_handler
       | EnterEffectHandlerEvent(e) => enter_effect_handler(e.frame_id, e.effect, e.arguments)
+      | ExitEffectHandlerEvent(result) => exit_effect_handler({ value: result })
+      | ResumeEffectEvent(result) => resume_effect({ value: result })
     },
     last_event' = event,
   }

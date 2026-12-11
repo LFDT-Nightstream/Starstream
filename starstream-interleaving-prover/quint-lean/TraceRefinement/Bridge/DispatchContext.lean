@@ -6,7 +6,7 @@ open StarstreamCircuit CircuitRow lean_bridge NightstreamFPrime.Spec.Nebula.Memo
 
 namespace TraceRefinement
 
-/-- Only a pending search can inspect the top effect frame in this opcode set. -/
+/-- The effect identity and arguments of the top frame, which only a pending search reads. -/
 def Pending (name : Int → String) (m : MemoryState) (s : SpecState) : Prop :=
   s.state.curr_cid_phase = .EffectHandlerPending →
     (∀ i, s.state.curr ≠ .Token i) ∧

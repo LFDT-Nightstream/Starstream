@@ -25,7 +25,7 @@ theorem LocalScopes.pop {arena i n} (path : LocalScopes arena (some i) n) (posit
     simpa [Quint.List.nth, List.getD, atHead, show ¬(j : Int) < 0 by omega] using rest
 
 /-- Updating registrations leaves every parent link in the local path usable. -/
-private theorem LocalScopes.transport {a b : List EffectScope} {head n} (path : LocalScopes a head n)
+theorem LocalScopes.transport {a b : List EffectScope} {head n} (path : LocalScopes a head n)
     (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
     LocalScopes b head n := by
   induction path with
@@ -34,23 +34,17 @@ private theorem LocalScopes.transport {a b : List EffectScope} {head n} (path : 
     obtain ⟨node', h, parent⟩ := same _ _ lookup
     exact .push node' h (parent ▸ ih)
 
-theorem LocalScopes.allocate {s : SpecState} (id : Int)
-    (path : LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth) :
-    LocalScopes (afterPush s id).state.effect_arena (afterPush s id).state.effect_head
-      (afterPush s id).state.effect_local_depth := by
-  apply LocalScopes.push (head := s.state.effect_arena.length) (scope := {
-    parent := s.state.effect_head, owner := s.state.curr, frame_id := id, effects := Quint.Set.ofList [] })
-  · simp [afterPush]
-  · apply path.transport
-    intro i node hi
-    have lt := (List.getElem?_eq_some_iff.mp hi).choose
-    exact ⟨node, by simpa [afterPush, List.getElem?_append_left lt] using hi, rfl⟩
+/-- Allocating a scope keeps every older node. -/
+theorem pushKeeps (s : SpecState) (id : Int) (i : Nat) (node : EffectScope)
+    (lookup : s.state.effect_arena[i]? = some node) :
+    ∃ node' : EffectScope, (afterPush s id).state.effect_arena[i]? = some node' ∧ node'.parent = node.parent := by
+  have lt := (List.getElem?_eq_some_iff.mp lookup).choose
+  exact ⟨node, by simpa [afterPush, List.getElem?_append_left lt] using lookup, rfl⟩
 
-theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
-    (path : LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth) :
-    LocalScopes (afterAdd s i effect).state.effect_arena s.state.effect_head s.state.effect_local_depth := by
-  apply path.transport
-  intro j node lookup
+/-- Registering an effect changes one node's effect set and no parent link. -/
+theorem addKeeps (s : SpecState) (i : Nat) (effect : String) (j : Nat) (node : EffectScope)
+    (lookup : s.state.effect_arena[j]? = some node) :
+    ∃ node' : EffectScope, (afterAdd s i effect).state.effect_arena[j]? = some node' ∧ node'.parent = node.parent := by
   by_cases same : j = i
   · subst j
     have lt := (List.getElem?_eq_some_iff.mp lookup).choose
@@ -60,12 +54,26 @@ theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
       by simp [afterAdd, Quint.List.replaceAt, lt, old], rfl⟩
   · exact ⟨node, by simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup, rfl⟩
 
+theorem LocalScopes.allocate {s : SpecState} (id : Int)
+    (path : LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth) :
+    LocalScopes (afterPush s id).state.effect_arena (afterPush s id).state.effect_head
+      (afterPush s id).state.effect_local_depth := by
+  apply LocalScopes.push (head := s.state.effect_arena.length) (scope := {
+    parent := s.state.effect_head, owner := s.state.curr, frame_id := id, effects := Quint.Set.ofList [] })
+  · simp [afterPush]
+  · exact path.transport (pushKeeps s id)
+
+theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
+    (path : LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth) :
+    LocalScopes (afterAdd s i effect).state.effect_arena s.state.effect_head s.state.effect_local_depth :=
+  path.transport (addKeeps s i effect)
+
 /-- The visible head and every stored parent link name an allocated node. This is an
 invariant of the abstract arena alone: memory cannot supply it, because a readable cell
 need not belong to an allocated scope.
 
 TODO: this says nothing about the circuit, so it does not belong in `Represents`. Prove it
-(with `LocalScopes` and the token depth clause) as an invariant of the Quint transitions from
+(with `LocalScopes`, `RaisedFrames` and `TokenIdle`) as an invariant of the Quint transitions from
 `new_transaction`, and take that proof instead of a caller-supplied hypothesis. -/
 structure ArenaLinks (arena : List EffectScope) (head : Option Int) : Prop where
   visible : ∀ i, head = some i → 0 ≤ i ∧ i < (arena.length : Int)
@@ -119,5 +127,43 @@ theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : String)
     · have unchanged : s.state.effect_arena[k]? = some node := by
         simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup
       exact links.stored node (List.mem_of_getElem? unchanged) j parent
+
+/-- What an effect frame saved when it was raised: a phase to resume in that is neither a pending
+handler search nor a pending resume, a caller that is not a token, and an effect context that is still valid in the arena. -/
+structure SavedContext (arena : List EffectScope) (frame : CallFrame) : Prop where
+  phase : frame.saved_phase ≠ .EffectHandlerPending ∧ frame.saved_phase ≠ .EffectResumePending
+  caller : ∀ i, frame.caller ≠ .Token i
+  head : ∀ i, frame.saved_effect_head = some i → 0 ≤ i ∧ i < (arena.length : Int)
+  scopes : LocalScopes arena frame.saved_effect_head frame.saved_effect_depth
+
+/-- Every effect frame on the call stack holds a valid saved context. Like `ArenaLinks`, this
+is an invariant of the abstract state alone and belongs with it (see the TODO there). -/
+def RaisedFrames (arena : List EffectScope) (stack : List CallFrame) : Prop :=
+  ∀ frame ∈ stack, frame.kind = .EffectCall → SavedContext arena frame
+
+theorem RaisedFrames.transport {a b : List EffectScope} {stack} (raised : RaisedFrames a stack)
+    (grows : a.length ≤ b.length)
+    (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
+    RaisedFrames b stack := by
+  intro frame member effect
+  obtain ⟨phase, caller, head, scopes⟩ := raised frame member effect
+  exact ⟨phase, caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
+
+theorem RaisedFrames.allocate {s : SpecState} (id : Int)
+    (raised : RaisedFrames s.state.effect_arena s.state.call_stack) :
+    RaisedFrames (afterPush s id).state.effect_arena s.state.call_stack :=
+  raised.transport (by simp [afterPush]) (pushKeeps s id)
+
+theorem RaisedFrames.register {s : SpecState} (i : Nat) (effect : String)
+    (raised : RaisedFrames s.state.effect_arena s.state.call_stack) :
+    RaisedFrames (afterAdd s i effect).state.effect_arena s.state.call_stack :=
+  raised.transport (by simp [afterAdd, Quint.List.replaceAt]) (addKeeps s i effect)
+
+theorem RaisedFrames.raise {arena stack} (raised : RaisedFrames arena stack) (frame : CallFrame)
+    (saved : SavedContext arena frame) : RaisedFrames arena (stack ++ [frame]) := by
+  intro f member effect
+  rcases List.mem_append.mp member with old | new
+  · exact raised f old effect
+  · rw [List.mem_singleton.mp new]; exact saved
 
 end TraceRefinement

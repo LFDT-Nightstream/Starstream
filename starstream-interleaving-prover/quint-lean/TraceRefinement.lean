@@ -21,9 +21,9 @@ neither abstract intermediate states nor per-row semantic guards. -/
 theorem traceRefinement {input output initial final rows} (s : SpecState)
     (run : circuit.ValidRun input output initial final rows)
     (preload : Preloaded initial s.state.tx_signers)
-    (rep : Represents input initial s)
+    (rep : Represents (registers input) initial s)
     (supported : ∀ w ∈ rows, Supported w) :
-    ∃ t, Steps (MatchingStep (traceEvents rows)) s rows t ∧ Represents output final t ∧ Preloaded final t.state.tx_signers := by
+    ∃ t, Steps (MatchingStep (traceEvents rows)) s rows t ∧ Represents (registers output) final t ∧ Preloaded final t.state.tx_signers := by
   obtain ⟨t, steps, boundary, sameSigners⟩ := Proof.walk rows run.1 run.2.1 run.2.2.2.1 (BoundaryReplay.replayRows.mpr run.2.2.2.2)
     (fun w hw => (run.2.2.1 w hw).1) supported
     (fun _ hw => Proof.traceEvents_available hw) (fun _ hw active => signerMember run hw active preload) rep
@@ -36,9 +36,9 @@ theorem segmentRefinement {input output initial final} (prior : List circuit.Ass
     (run : circuit.ValidRun input output initial final (prior ++ (w :: tail) ++ later))
     (supported : ∀ row ∈ w :: tail, Supported row) :
     ∃ m f, Replay initial (prior.flatMap circuit.events) m ∧ Replay f (later.flatMap circuit.events) final ∧
-      ∀ (s : SpecState), Preloaded initial s.state.tx_signers → Represents (circuit.stateIn w) m s →
+      ∀ (s : SpecState), Preloaded initial s.state.tx_signers → Represents (registers (circuit.stateIn w)) m s →
         ∃ t, Steps (MatchingStep (traceEvents (w :: tail))) s (w :: tail) t ∧
-          Represents (circuit.stateOut ((w :: tail).getLast (by simp))) f t ∧ Preloaded f t.state.tx_signers := by
+          Represents (registers (circuit.stateOut ((w :: tail).getLast (by simp)))) f t ∧ Preloaded f t.state.tx_signers := by
   obtain ⟨m, f, before, segment, after⟩ := BoundaryReplay.slice prior w tail later run
   exact ⟨m, f, before, after, fun s preload rep =>
     traceRefinement s segment (SignerBridge.preloadPreserved before preload) rep supported⟩
@@ -53,7 +53,7 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
 /-- The entry relation is satisfiable on total memory. Every RAM cell is readable and zero,
 and the method ROM is padded with zero entries beyond its two slots, as under Nightstream's
 `Binding.Initial`. One scope is allocated and visible, with an empty set of registered effects. -/
-theorem representsZeroInitialized : Represents witnessCarried witnessMemory witnessState :=
+theorem representsZeroInitialized : Represents (registers witnessCarried) witnessMemory witnessState :=
   Proof.representsZeroInitialized
 
 /-- info: 'TraceRefinement.representsZeroInitialized' depends on axioms: [propext, Classical.choice, Quot.sound] -/

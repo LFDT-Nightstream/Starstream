@@ -108,4 +108,42 @@ theorem enterStep {events : EventSet} (s : SpecState) (i id : Int) (effect : Str
   · exact frame
   · rfl
 
+def afterExit (s : SpecState) (result : List Int) : SpecState :=
+  let frame := «utils::last» s.state.call_stack
+  { last_event := .ExitEffectHandlerEvent result, state := { s.state with
+      call_stack := Quint.List.replaceAt s.state.call_stack (Quint.List.length s.state.call_stack - 1)
+        { frame with expected_result := result }
+      effect_head := frame.saved_effect_head
+      effect_local_depth := frame.saved_effect_depth
+      curr_cid_phase := .EffectResumePending } }
+
+theorem exitStep {events : EventSet} (s : SpecState) (result : List Int) (allowed : Allowed s .ExitEffectHandler)
+    (valid : «starstream::valid_value» result = true)
+    (kind : («utils::last» s.state.call_stack).kind = .EffectCall)
+    (balanced : s.state.effect_local_depth = 0)
+    (available : (.ExitEffectHandlerEvent result : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_exit_effect_handler (afterExit s result) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_exit_effect_handler.ext.derived_eq, take_exit_effect_handler.ext.tr]
+  refine ⟨.ExitEffectHandlerEvent result, available, rfl, ?_⟩
+  exact ⟨allowed, valid, kind, balanced, rfl⟩
+
+def afterResume (s : SpecState) (result : List Int) : SpecState :=
+  let frame := «utils::last» s.state.call_stack
+  { last_event := .ResumeEffectEvent result, state := { s.state with
+      call_stack := «utils::pop_last» s.state.call_stack
+      curr := frame.caller
+      curr_cid_phase := frame.saved_phase } }
+
+theorem resumeStep {events : EventSet} (s : SpecState) (result : List Int) (allowed : Allowed s .ResumeEffect)
+    (valid : «starstream::valid_value» result = true)
+    (kind : («utils::last» s.state.call_stack).kind = .EffectCall)
+    (expected : («utils::last» s.state.call_stack).expected_result = result)
+    (available : (.ResumeEffectEvent result : lean_bridge.Event) ∈ events) :
+    BridgeStep events s .take_resume_effect (afterResume s result) := by
+  simp only [BridgeStep, relationalTransitionSystem, Next, NextAct,
+    take_resume_effect.ext.derived_eq, take_resume_effect.ext.tr]
+  refine ⟨.ResumeEffectEvent result, available, rfl, ?_⟩
+  exact ⟨allowed, valid, kind, expected, rfl⟩
+
 end TraceRefinement

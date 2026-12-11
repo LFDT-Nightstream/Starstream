@@ -47,21 +47,22 @@ The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
 `representsZeroInitialized`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
-`Represents` in turn refers to `DispatchContext`, `ArenaLinks`, `LocalScopes`
-and `Preloaded`, which are defined next to their lemmas in `Bridge/` and `Spec/`.
+`Represents` in turn refers to `DispatchContext`, `CallFrames`, `ArenaLinks`,
+`LocalScopes`, `RaisedFrames`, `TokenIdle` and `Preloaded`, which are defined next to their
+lemmas in `Bridge/` and `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
 | Directory | Contents |
 | --- | --- |
 | `Circuit/` | Facts about exported rows, memory ports and replay. No Quint. |
-| `Spec/` | The imported Quint module, its step lemmas and arena invariants. No circuit. |
-| `Bridge/` | Relations between circuit memory and Quint state: operands, dictionary, scope tables, signer preload. |
+| `Spec/` | The imported Quint module, its step lemmas, and the arena and call-stack invariants. No circuit. |
+| `Bridge/` | Relations between circuit memory and Quint state: operands, dictionary, scope tables, call frames, signer preload. |
 | `Proof/` | The per-opcode simulation proofs and the induction over rows, in namespace `TraceRefinement.Proof`. |
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the seven supported
+  predicate on that memory. If every row selects one of the nine supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
@@ -77,7 +78,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all seven opcode proofs and
+  The axiom check on `segmentRefinement` covers all nine opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -88,6 +89,7 @@ phase codes, coroutine tags, and packing radix used by the prover.
 [Encoding.lean](TraceRefinement/Bridge/Encoding.lean) match each Quint constructor
 to its Rust encoding.
 
+`Represents` is stated on `Registers`, the named control values of a boundary.
 Both ends use the same carried-vector layout. `registers` locates each
 position by its before-column in the exported continuity table. Lean checks
 that reading the output vector at that position yields the corresponding
@@ -95,7 +97,8 @@ after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 
 The representation relates the transaction phase, current coroutine and phase,
 call-stack length, effect arena length, visible head, local depth and method
-dictionary length. A token invocation has zero local depth. Outside a pending
+dictionary length. While a token has the turn, local depth is zero and no
+resume is pending (`TokenIdle`). Outside a pending
 search, the head must have enough ancestors to account for every locally owned
 scope. During search, skipping a candidate moves the head while preserving the
 raiser's depth.
@@ -120,6 +123,20 @@ effect frame must already agree with the abstract effect identity and
 arguments. A raise inside the segment establishes that condition from its own
 writes.
 
+The frame memories describe every frame of the call stack: its caller, whether
+it is an effect frame, and the phase, head and local depth it saved. Raise
+writes them, and exit and resume read them back from the top frame.
+`RaisedFrames` adds what memory cannot show about an effect frame: the phase
+it saved is neither a pending handler search nor a pending resume, its caller
+is not a token, and its saved head and depth are still valid in the arena. Like `ArenaLinks`, this is an
+invariant of the Quint state that the caller supplies at entry.
+
+Between a handler's exit and the raiser's resume, the handler keeps the turn on
+both sides, as the raiser does during the search. In that phase the relation
+also requires that the top frame's expected result is the value in the
+pending-value registers. Resume then reads the caller from the frame and hands
+the turn back.
+
 `representsZeroInitialized` proves the relation for a concrete boundary with
 one allocated scope, all-zero RAM and a zero-padded two-entry method ROM, so
 the entry conditions are satisfiable on total memory. Deriving them from a
@@ -137,13 +154,20 @@ remains separate work.
 | `RaiseEffect` | The new top frame stores the method slot and eight argument limbs. The Quint state saves the raiser's context and enters the pending phase. |
 | `SkipEffectHandler` | The top frame identifies the pending effect. The head-inverse row gives a candidate, and a zero registration bit establishes absence there. Search advances to its parent. |
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
+| `ExitEffectHandler` | The handler body is balanced: local depth is zero. The top frame is an effect frame, and its saved head and depth become the current ones. The result goes to the pending-value registers and into the Quint frame. |
+| `ResumeEffect` | The reported result equals the pending value, which is the frame's expected result. The frame is popped, and its caller and saved phase, read from frame RAM, become current. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and
-range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean)
-and [EffectMemory.lean](TraceRefinement/Circuit/EffectMemory.lean) relate the active stack and scope
-ports to replay. [DispatchContext.lean](TraceRefinement/Bridge/DispatchContext.lean) carries the
+range facts from the exported R1CS rows. [EffectFrame.lean](TraceRefinement/Bridge/EffectFrame.lean),
+[EffectMemory.lean](TraceRefinement/Circuit/EffectMemory.lean) and
+[FrameMemory.lean](TraceRefinement/Circuit/FrameMemory.lean) relate the active stack and scope
+ports to replay. [CallFrames.lean](TraceRefinement/Bridge/CallFrames.lean) relates the frame
+memories to the Quint call stack. [DispatchContext.lean](TraceRefinement/Bridge/DispatchContext.lean) carries the
 dictionary, scope tables, and pending frame across boundaries.
-[EffectPath.lean](TraceRefinement/Spec/EffectPath.lean) holds the arena invariants.
+[EffectPath.lean](TraceRefinement/Spec/EffectPath.lean) holds the arena invariants and
+[CallStack.lean](TraceRefinement/Spec/CallStack.lean) the list facts about the top frame.
 [EffectOperands.lean](TraceRefinement/Bridge/EffectOperands.lean) decodes Rust's hexadecimal effect
-identities and four centered Goldilocks argument words.
+identities and the four centered field words of an argument or result root. Its `fieldHalf`
+theorem ties Quint's `FIELD_HALF` to the exported field modulus, so the build fails if the
+specification and the circuit stop agreeing on the field.
 [EffectActions.lean](TraceRefinement/Spec/EffectActions.lean) proves the corresponding Veil transitions.

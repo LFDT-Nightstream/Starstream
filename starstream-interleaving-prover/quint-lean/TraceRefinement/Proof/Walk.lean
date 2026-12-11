@@ -1,5 +1,6 @@
 import TraceRefinement.Proof.Guest
 import TraceRefinement.Proof.Dispatch
+import TraceRefinement.Proof.Resume
 
 /-! The dispatch over all supported opcodes and the induction over rows. -/
 
@@ -18,9 +19,9 @@ set_option maxRecDepth 8192
 private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
     (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (rep : Represents (circuit.stateIn w) m s) (available : RowAvailable events w)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w)
     (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers) :
-    ∃ t, MatchingStep events w s t ∧ Represents (circuit.stateOut w) f t ∧ t.state.tx_signers = s.state.tx_signers := by
+    ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   cases op with
   | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep available (fun _ => member sel.active)
   | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep available (by simp)
@@ -29,6 +30,8 @@ private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows
   | skipEffectHandler => exact advanceSearch (Or.inl rfl) sel satisfied replay rep available
   | enterEffectHandler => exact advanceSearch (Or.inr rfl) sel satisfied replay rep available
   | raiseEffect => exact advanceRaise sel satisfied replay rep available
+  | exitEffectHandler => exact advanceExit sel satisfied replay rep available
+  | resumeEffect => exact advanceResume sel satisfied replay rep available
 
 theorem walk {events : EventSet} (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}
@@ -40,8 +43,8 @@ theorem walk {events : EventSet} (rows : List circuit.Assignment)
     (supported : ∀ w ∈ rows, Supported w)
     (available : ∀ w ∈ rows, RowAvailable events w)
     (members : ∀ w ∈ rows, circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers)
-    (rep : Represents input m s) :
-    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents output final t ∧ t.state.tx_signers = s.state.tx_signers := by
+    (rep : Represents (registers input) m s) :
+    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents (registers output) final t ∧ t.state.tx_signers = s.state.tx_signers := by
   induction rows generalizing input m s with
   | nil => simp at firstRow
   | cons w ws ih =>

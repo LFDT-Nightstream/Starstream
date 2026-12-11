@@ -25,8 +25,13 @@ end ScopeMemory
 
 namespace CallStackMemory
 
+def caller := idOf "call_stack_caller"
 def effectArgument := idOf "call_stack_effect_argument"
 def effectIndex := idOf "call_stack_effect_index"
+def isEffect := idOf "call_stack_is_effect"
+def savedPhase := idOf "call_stack_saved_phase"
+def savedHead := idOf "call_stack_saved_effect_head"
+def savedDepth := idOf "call_stack_saved_effect_depth"
 
 end CallStackMemory
 
