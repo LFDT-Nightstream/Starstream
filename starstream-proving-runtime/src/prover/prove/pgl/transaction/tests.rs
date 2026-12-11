@@ -305,13 +305,15 @@ fn refuses_io_words_other_than_the_commitment() {
 
 #[test]
 fn linked_create_roles_follow_the_ledger_order() {
-    let (coordinator, utxo) = (CoroutineId::Coord(5), CoroutineId::Utxo(3));
+    let (coordinator, utxo) = (CoroutineId::Coord(1), CoroutineId::Utxo(3));
     assert!(check_roles(&[coordinator, utxo]).is_ok());
+    assert!(check_roles(&[coordinator]).is_ok());
+    assert!(check_roles(&[coordinator, utxo, CoroutineId::Utxo(4)]).is_ok());
+    assert!(check_roles(&[coordinator, CoroutineId::Coord(2)]).is_ok());
     let refused = [
-        &[coordinator][..],
+        &[][..],
+        &[CoroutineId::Coord(2), coordinator],
         &[utxo, coordinator],
-        &[coordinator, coordinator],
-        &[coordinator, utxo, utxo],
         &[CoroutineId::Coord(u32::MAX), utxo],
     ];
     for roles in refused {

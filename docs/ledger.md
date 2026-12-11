@@ -344,6 +344,19 @@ balance, `403` for a missing admin signature, `404` for a missing or spent
 input, `408` for a stalled body, `409` for a stale nonce or an existing
 contract or transaction, and `413` for an oversized envelope.
 
+## Piecewise proofs
+
+`PglTransactionProver::prove_pieces` splits each WASM run into two pieces.
+The joint argument checks both pieces against their shared midpoint, in captured
+run order, followed by the interleaving. A coordinator and two UTXOs therefore
+use seven proof statements. The first run belongs to the entry coordinator.
+The current compression limit of 64 statements allows up to 31 WASM runs,
+subject to the circuit and transaction limits.
+
+Piecewise proving requires one two-step segment per WASM run and a single-block
+interleaving segment. Automatic and Smallest use the Medium WASM circuit for
+this format. Ordinary transaction proofs use the selected WASM profile as usual.
+
 ## Running the proof regressions
 
 Fetch the pinned dependency and prepare the trusted packages using

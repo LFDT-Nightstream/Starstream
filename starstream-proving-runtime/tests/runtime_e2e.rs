@@ -1106,8 +1106,10 @@ async fn two_utxo_proofs_keep_order_and_bind_each_finalized_root() -> wasmtime::
             (1, "resettable-counter".into()),
         ],
     };
-    let verification =
-        starstream_proving_runtime::prepare_verification(&[program], warm.circuit_sizes()?)?;
+    let verification = starstream_proving_runtime::prepare_verification(
+        std::slice::from_ref(&program),
+        warm.circuit_sizes()?,
+    )?;
     let mut verifier = common::proof::runtime()?;
     let statement = &execution.transaction.statement;
     verifier.verify(&warm, &verification, statement)?;
@@ -1135,6 +1137,42 @@ async fn two_utxo_proofs_keep_order_and_bind_each_finalized_root() -> wasmtime::
         .unwrap_err();
     assert!(error.to_string().starts_with("Proof("), "{error:#}");
     drop(warm);
+
+    let pieces = prover.prove_pieces(&registry, &execution)?;
+    let bytes = minicbor::to_vec(pieces.encode_proof())?;
+    let encoded: starstream_proving_runtime::EncodedPglPiecewiseProof = minicbor::decode(&bytes)?;
+    let expected =
+        starstream_proving_runtime::prepare_verification(&[program], encoded.circuit_sizes()?)?;
+    let decoded = encoded.decode_proof()?;
+    assert_eq!(decoded.logical().trace_roots()?, traced.commitments);
+    common::proof::assert_coroutine_order(
+        &minicbor::to_vec(decoded.logical().encode_proof())?,
+        &ids,
+    )?;
+    let mut fresh = common::proof::runtime()?;
+    fresh.verify_pieces(&decoded, &expected, statement)?;
+    let mut reader = minicbor::Decoder::new(&bytes);
+    reader.array()?;
+    reader.skip()?;
+    reader.skip()?;
+    let boundaries = reader.position();
+    let mut midpoints: Vec<[u64; 4]> = reader.decode()?;
+    assert_eq!(midpoints.len(), ids.len());
+    assert_ne!(midpoints[1], midpoints[2]);
+    midpoints.swap(1, 2);
+    let mut swapped = bytes[..boundaries].to_vec();
+    swapped.extend(minicbor::to_vec(&midpoints)?);
+    let encoded: starstream_proving_runtime::EncodedPglPiecewiseProof = minicbor::decode(&swapped)?;
+    assert!(
+        fresh
+            .verify_pieces(&encoded.decode_proof()?, &expected, statement)
+            .is_err()
+    );
+    midpoints.pop();
+    let mut missing = bytes[..boundaries].to_vec();
+    missing.extend(minicbor::to_vec(midpoints)?);
+    let encoded: starstream_proving_runtime::EncodedPglPiecewiseProof = minicbor::decode(&missing)?;
+    assert!(encoded.decode_proof().is_err());
 
     execution.transaction.utxos.swap(0, 1);
     let error = prover

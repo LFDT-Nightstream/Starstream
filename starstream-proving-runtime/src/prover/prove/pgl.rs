@@ -166,17 +166,16 @@ impl EncodedPglPiecewiseProof {
             "piecewise proof cannot contain standalone proofs"
         );
         ensure!(
-            self.midpoints.len() == 2
-                && self.proof.headers.len() == 2
-                && self.proof.runs.len() == 3,
-            "expected two WASM runs and one interleaving run"
+            self.midpoints.len() == self.proof.headers.len()
+                && self.proof.runs.len() == self.proof.headers.len() + 1,
+            "expected a header and midpoint per WASM run, followed by one interleaving claim"
         );
         ensure!(
             self.proof
                 .runs
                 .iter()
                 .map(|r| (r.steps, r.segments))
-                .eq([(2, 1), (2, 1), (1, 1)]),
+                .eq(std::iter::repeat_n((2, 1), self.midpoints.len()).chain([(1, 1)])),
             "invalid linked create run lengths"
         );
         Ok(())
@@ -522,6 +521,8 @@ impl PglTransactionProver {
         Ok(self.prove_inner(registry, execution, standalone, false)?.0)
     }
 
+    /// Prove two linked pieces for each captured WASM run, followed by the interleaving.
+    /// Automatic and Smallest select Medium, whose segment contains two single-step blocks.
     pub fn prove_pieces(
         &mut self,
         registry: &pgl_wasm::WasmtimeTraceRegistry,
@@ -552,8 +553,11 @@ impl PglTransactionProver {
         use rayon::prelude::*;
         let mut widths = automatic::Widths::default();
         let mut sizing = Duration::ZERO;
-        let profile = self.wasm_profile;
-        let choose_automatic = profile == WasmProfile::Automatic && !pieces;
+        let profile = match (pieces, self.wasm_profile) {
+            (true, WasmProfile::Automatic | WasmProfile::Smallest) => WasmProfile::Medium,
+            _ => self.wasm_profile,
+        };
+        let choose_automatic = profile == WasmProfile::Automatic;
         let mut inputs = instances
             .into_iter()
             .zip(coroutines)

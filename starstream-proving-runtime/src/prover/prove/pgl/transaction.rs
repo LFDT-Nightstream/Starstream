@@ -10,7 +10,7 @@
 //! | check | whose |
 //! |---|---|
 //! | each run's claim: `z_0`, `z_n`, a closed carry, its segments in its steps, timestamp and root, then the argument | the proof system's, Lean's `ClaimChecks`, `CompressSetup.game` and `V1LaneFinalKnowledge` |
-//! | a linked create's WASM runs are a coordinator and then a UTXO | Starstream's |
+//! | the first piecewise WASM run belongs to the entry coordinator | Starstream's |
 //! | a WASM run ends terminal and not trapped | Starstream's (`is_terminal() && !trapped`) |
 //! | no two WASM runs claim one coroutine | Starstream's |
 //! | the interleaving starts at the verifier's state for the proof's method dictionary | Starstream's (`initial_state(methods)`) |
@@ -37,7 +37,7 @@ use starstream_interleaving_spec::TransactionStatement;
 /// index counts the WASM runs from 0, then the interleaving.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum TransactionReject {
-    /// A linked create's WASM runs are not a coordinator followed by a UTXO.
+    /// The first piecewise run is missing or does not belong to the coordinator.
     Roles,
     /// Run `run`'s state has a word count other than its circuit's names, or lacks a word that a
     /// check reads.
@@ -118,14 +118,9 @@ pub(super) fn verify_pieces(
     accept(statement, methods, wasm, &runs)
 }
 
-/// A linked create proves the coordinator and then a UTXO, as the ledger orders them.
 pub(super) fn check_roles(coroutines: &[CoroutineId]) -> Result<(), VerifyError> {
     match coroutines {
-        [a @ CoroutineId::Coord(_), b @ CoroutineId::Utxo(_)]
-            if a.checked_encoded().is_some() && b.checked_encoded().is_some() =>
-        {
-            Ok(())
-        }
+        [CoroutineId::Coord(1), ..] => Ok(()),
         _ => Err(TransactionReject::Roles.into()),
     }
 }
