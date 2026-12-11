@@ -32,6 +32,11 @@ pub use batch::verify_sat_with_commitments;
 /// have separate chains. Contains exactly the instances that emitted events.
 pub type TraceCommitments = BTreeMap<u32, [u64; 4]>;
 
+// The specification's word range is the proof system's field.
+const _: () = assert!(
+    starstream_interleaving_spec::FIELD_MODULUS == <F as p3_field::PrimeField64>::ORDER_U64
+);
+
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error(transparent)]
@@ -69,6 +74,10 @@ pub enum Unsatisfied {
     TransactionCommitment,
     #[error("per-instance trace commitments do not match the statement")]
     TraceCommitments,
+    /// A result root is committed as four field elements, so a word at or
+    /// above the modulus would silently reduce to another result.
+    #[error("step {step} has a result word outside the field")]
+    NonCanonicalResult { step: usize },
     #[error("constraint {constraint:?} failed at relation row {row} for step {step}")]
     Constraint {
         /// Index in the original trace, never an index of a padding slot.

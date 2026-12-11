@@ -13,14 +13,14 @@ module starstream {
   // simulator are representative)
   import utils.* from "./utils"
 
-  // Opaque object root: four centered Goldilocks representatives in
+  // Opaque object root: four centered field representatives in
   // [-(p-1)/2, (p-1)/2], which fit the evaluator's signed 64-bit integers.
   // The program proof owns schema/length framing and payload hashing.
   type StarstreamValue = List[int]
   // Unit is emitted as four constants, not as an empty-object hash.
   pure val UNIT_VALUE = List(0, 0, 0, 0)
-  // (p-1)/2, written directly to avoid evaluating 2^64 or p in Quint.
-  pure val FIELD_HALF = 9223372034707292160
+  // (p-1)/2 for p = 2^64 - 59, written directly to avoid evaluating 2^64 or p in Quint.
+  pure val FIELD_HALF = 9223372036854775778
   type ResourceHandle = int
   type EventIdentity = str
   // The receiver's registered ABI determines which method selectors it accepts.

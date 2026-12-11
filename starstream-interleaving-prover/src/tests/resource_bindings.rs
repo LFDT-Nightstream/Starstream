@@ -301,7 +301,8 @@ fn check_token_output(trace: &Trace, owner: u32) -> Result<(), Error> {
         owner,
         storage: StarstreamValue::UNIT_VALUE,
     };
-    let normalized = crate::step::normalize_with_inputs(trace, &Default::default(), &[output]);
+    let normalized =
+        crate::step::normalize_with_inputs(trace, &Default::default(), &[output]).unwrap();
     let preload = crate::memory::preload_tables(&normalized.method_table);
     let rows = normalized
         .steps

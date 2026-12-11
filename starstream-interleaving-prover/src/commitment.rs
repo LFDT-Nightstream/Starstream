@@ -209,9 +209,13 @@ pub(crate) fn constraints(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
                 b.push_linear_zero([(fields[i], F::ONE), (lo, -F::ONE), (hi, -F::new(1 << 32))]);
                 b.push_row(delta, [(inv, F::ONE)], [(COL_ONE, F::ONE), (flag, -F::ONE)]);
                 b.push_row(delta, [(flag, F::ONE)], []);
-                // p = 0xffffffff00000001: if hi is maximal, lo must be zero.
-                // The family's range decomposition supplies both u32 bounds.
-                b.push_row([(lo, F::ONE)], [(flag, F::ONE)], []);
+                // p = 2^64 - 59: if hi is maximal, lo + 59 must still be a u32.
+                // The family's range decomposition supplies the u32 bounds.
+                b.push_linear_zero([
+                    (COL_CANONICAL_LOW_SHIFTED[group * 4 + i], F::ONE),
+                    (lo, -F::ONE),
+                    (flag, -F::new(59)),
+                ]);
             }
         }
     });
@@ -335,12 +339,18 @@ pub(crate) fn assign_native_from_bus(row: &mut [F], opcode: Opcode) {
     }
     for (group, (_, words)) in roots().into_iter().enumerate() {
         for i in 0..4 {
-            let delta = row[words[2 * i + 1]] - F::new(u64::from(u32::MAX));
-            row[COL_CANONICAL_HIGH_MAX[group * 4 + i]] =
-                if delta == F::ZERO { F::ONE } else { F::ZERO };
-            row[COL_CANONICAL_HIGH_INV[group * 4 + i]] = delta.try_inverse().unwrap_or(F::ZERO);
+            assign_canonical_advice(row, group * 4 + i, words[2 * i], words[2 * i + 1]);
         }
     }
+}
+
+/// Advice showing that `lo + 2^32 * hi` does not wrap the field.
+pub(crate) fn assign_canonical_advice(row: &mut [F], index: usize, lo: usize, hi: usize) {
+    let delta = row[hi] - F::new(u64::from(u32::MAX));
+    let flag = if delta == F::ZERO { F::ONE } else { F::ZERO };
+    row[COL_CANONICAL_HIGH_MAX[index]] = flag;
+    row[COL_CANONICAL_HIGH_INV[index]] = delta.try_inverse().unwrap_or(F::ZERO);
+    row[COL_CANONICAL_LOW_SHIFTED[index]] = row[lo] + F::new(59) * flag;
 }
 
 #[cfg(test)]

@@ -17,13 +17,13 @@ pub use trace::{
 // (but this crate does not depend on neo_wasm)
 pub const BLOCK_SIZE: usize = 8;
 
-/// Goldilocks' canonical modulus.
-pub const FIELD_MODULUS: u64 = 0xffff_ffff_0000_0001;
+/// The proof system's field modulus, 2^64 - 59.
+pub const FIELD_MODULUS: u64 = 0xffff_ffff_ffff_ffc5;
 
 /// Number of words in a method identity.
 ///
 /// Right now this is sha256 split into 8 (32bit) limbs for exact
-/// representation (Goldilocks can't represent full 64 bits)
+/// representation (the field can't represent full 64 bits)
 ///
 /// A further optimization could be a more compact encoding, or dropping two
 /// bits

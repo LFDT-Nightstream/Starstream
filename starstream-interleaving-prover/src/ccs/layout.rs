@@ -199,6 +199,7 @@ define_column_region! {
         COL_RESULT_ROOT: [Field; 4] => "opaque result root of this row's event",
         COL_CANONICAL_HIGH_MAX: [Boolean; 12] => "whether the high u32 limb equals 0xffffffff",
         COL_CANONICAL_HIGH_INV: [Field; 12] => "inverse of high limb minus 0xffffffff",
+        COL_CANONICAL_LOW_SHIFTED: [U32; 12] => "low limb, plus 59 when the high limb is maximal",
         COL_POSEIDON_INPUT_ROOT: [Field; 12] => "selected input roots for three shared program/transaction compression gadgets",
         COL_EVENT_BLOCKS: [Field; 24] => "three shared program/transaction blocks; program blocks precede transaction blocks",
         COL_EVENT_HASHES: [Field; 12] => "shared compression outputs selected separately for each chain",
