@@ -5,7 +5,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 
 use super::common::{
-    Ctx, ENGINE, UtxoCtx, cardano_fixture, is_language_trap, method_hash, scalar_argument,
+    Ctx, ENGINE, UtxoCtx, cardano_fixture, language_trap_kind, method_hash, scalar_argument,
     scalar_result_reading,
 };
 use serde::Deserialize;
@@ -262,11 +262,9 @@ impl Driver {
     async fn run(&mut self, actions: Vec<Action>) -> wasmtime::Result<&'static str> {
         for action in actions {
             if let Err(error) = self.step(action).await {
-                if is_language_trap(&error) {
-                    self.trap_kind = Some(match error.downcast_ref::<wasmtime::Trap>() {
-                        Some(wasmtime::Trap::UnreachableCodeReached) => "explicit-error",
-                        _ => "integer-trap",
-                    });
+                if let Some(kind) = language_trap_kind(&error) {
+                    ensure_runtime_stacks_empty(self.primary_store.data())?;
+                    self.trap_kind = Some(kind);
                     return Ok("trap");
                 }
                 return Err(error);
@@ -850,4 +848,93 @@ fn ensure_runtime_stacks_empty(context: &Ctx) -> wasmtime::Result<()> {
         "runtime effect stack is populated"
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const EFFECTS: &str = r#"
+abi Effects {
+    effect Ask(value: i64) -> i64;
+    effect Other(value: i64) -> i64;
+}
+
+script fn fail() -> i64 {
+    let mut answer: i64 = 0;
+    try {
+        answer = raise Ask(11);
+    } with Other(value) {
+        value + 1
+    }
+    answer
+}
+
+script fn control() -> i64 {
+    let mut answer: i64 = 0;
+    try {
+        answer = raise Ask(11);
+    } with Ask(value) {
+        value + 3
+    }
+    answer
+}
+"#;
+
+    async fn invoke(
+        contract: &Contract<Ctx>,
+        store: &mut Store<Ctx>,
+        name: &str,
+    ) -> wasmtime::Result<Val> {
+        let script = contract.get_coordination_script(name)?;
+        let instance = contract.instantiate(&mut *store).await?;
+        let mut results = [Val::Bool(false)];
+        instance
+            .call_coordination_script(store, &script, &[], &mut results)
+            .await?;
+        let [result] = results;
+        Ok(result)
+    }
+
+    #[tokio::test]
+    async fn store_after_unhandled_effect() -> wasmtime::Result<()> {
+        let wasm = compile(EFFECTS, CompileOptions::default())
+            .unwrap()
+            .to_component()
+            .map_err(|error| format_err!("{error:#}"))?;
+        let component = Component::from_binary(&ENGINE, &wasm)?;
+        let id = encode_digest(&Sha256::digest(&wasm).into());
+        let contract = Contract::new(&component, &id, &Dependencies::default())?;
+        let mut store = Store::new(&ENGINE, Ctx::default());
+        assert!(matches!(
+            invoke(&contract, &mut store, "control").await?,
+            Val::S64(14)
+        ));
+        ensure_runtime_cleanup(store.data())?;
+        let error = invoke(&contract, &mut store, "fail").await.unwrap_err();
+        assert!(
+            format!("{error:#}").contains("effect not handled:"),
+            "{error:#}"
+        );
+        ensure_runtime_cleanup(store.data())?;
+        let mut fresh = Store::new(&ENGINE, Ctx::default());
+        assert!(matches!(
+            invoke(&contract, &mut fresh, "control").await?,
+            Val::S64(14)
+        ));
+        ensure_runtime_cleanup(fresh.data())?;
+        // The runtime cleaned both stacks, but the pinned Wasmtime store
+        // still refuses entry even through a newly instantiated component.
+        let retry = invoke(&contract, &mut store, "control").await.unwrap_err();
+        assert!(
+            matches!(
+                retry.downcast_ref::<wasmtime::Trap>(),
+                Some(wasmtime::Trap::CannotEnterComponent)
+            ),
+            "{retry:#}"
+        );
+        assert_eq!(language_trap_kind(&retry), None);
+        assert_eq!(language_trap_kind(&error), Some("unhandled-effect"));
+        ensure_runtime_cleanup(store.data())
+    }
 }

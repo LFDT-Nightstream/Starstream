@@ -439,11 +439,19 @@ pub fn scalar_argument(value: &Value, ty: types::Type) -> Option<Val> {
     }
 }
 
-pub fn is_language_trap(error: &wasmtime::Error) -> bool {
-    matches!(
-        error.downcast_ref::<Trap>(),
-        Some(Trap::UnreachableCodeReached | Trap::IntegerOverflow | Trap::IntegerDivisionByZero)
-    ) || error
-        .chain()
-        .any(|cause| cause.to_string().contains("UTXO has ended"))
+pub fn language_trap_kind(error: &wasmtime::Error) -> Option<&'static str> {
+    match error.downcast_ref::<Trap>() {
+        Some(Trap::UnreachableCodeReached) => Some("wasm-unreachable"),
+        Some(Trap::IntegerOverflow | Trap::IntegerDivisionByZero) => Some("integer-trap"),
+        _ => error.chain().find_map(|cause| {
+            let message = cause.to_string();
+            if message.starts_with("effect not handled:") {
+                Some("unhandled-effect")
+            } else if message.contains("UTXO has ended") {
+                Some("unavailable-resource-method")
+            } else {
+                None
+            }
+        }),
+    }
 }

@@ -238,7 +238,21 @@ class OracleServer {
   }
 }
 
-async function handleRequest(raw: string, askOracle: (payload: unknown) => Promise<OracleResponse>): Promise<string> {
+// Unreachable does not identify a source-level cause. Re-run the very
+// same source and action sequence in a fresh store with wrapping arithmetic.
+// A trap that persists is left unclassified.
+async function trapCause(
+  kind: string | undefined,
+  checked: boolean,
+  wrappingControl: () => Promise<OracleResponse>,
+): Promise<string> {
+  if (!kind) throw new Error("Native trap has no observed cause");
+  if (kind !== "wasm-unreachable" || !checked) return kind;
+  const control = await wrappingControl();
+  return control.end === "final" && control.cells?.outcome === "completed" ? "integer-trap" : kind;
+}
+
+export async function handleRequest(raw: string, askOracle: (payload: unknown) => Promise<OracleResponse>): Promise<string> {
   const request = parseExactJson(raw) as {
     protocol: string;
     inputs: {
@@ -315,11 +329,13 @@ async function handleRequest(raw: string, askOracle: (payload: unknown) => Promi
   const isRunTest = invocations.every((a) => "RunTest" in a);
 
   if (observed.cells.outcome === "trap") {
+    const kind = await trapCause(observed.cells.trap_kind, check_overflows ?? true,
+      () => askOracle(oracleInputs(sourceHex, invocations, false)));
     return JSON.stringify({
       end: "final",
       cells: {
         outcome: "trap",
-        guest_outcome: { Trapped: { kind: "integer-trap" } },
+        guest_outcome: { Trapped: { kind } },
         observations: observed.cells.observations,
       },
       readings: [],
@@ -383,7 +399,7 @@ async function handleRequest(raw: string, askOracle: (payload: unknown) => Promi
   });
 }
 
-if (Bun.argv[2] === "--serve") {
+if (import.meta.main && Bun.argv[2] === "--serve") {
   const leg = Bun.argv[3];
   if (!leg) throw new Error("missing leg after --serve");
   const server = await OracleServer.start();
@@ -410,7 +426,7 @@ if (Bun.argv[2] === "--serve") {
       }
     }
   }
-} else {
+} else if (import.meta.main) {
   const stdout = await handleRequest(await Bun.stdin.text(), invokeOracleOneShot);
   console.log(stdout);
 }

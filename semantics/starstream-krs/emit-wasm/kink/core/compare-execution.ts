@@ -80,9 +80,8 @@ function native(source: string, checked: boolean, name: string, args: bigint[]):
   assert.equal(reply.end, "final", reply.reason);
   const { outcome, observations, trap_kind } = reply.cells;
   if (outcome === "trap") {
-    // Native checked arithmetic emits unreachable, classified as explicit-error
-    // by the component driver. These scalar fixtures contain no explicit errors.
-    assert.equal(trap_kind, "explicit-error");
+    // These scalar fixtures isolate checked arithmetic as the only source of unreachable.
+    assert.equal(trap_kind, "wasm-unreachable");
     assert.deepEqual(observations, []);
     return "integer-trap";
   }
