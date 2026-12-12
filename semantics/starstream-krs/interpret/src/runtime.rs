@@ -210,7 +210,7 @@ k::rules! {
         k: [Evaluate(receiver, Value(_), Ignore(next), activation), ..],
     } => { k: [Execute(receiver, next, activation), ..] };
     evaluate_local_value: {
-        k: [Execute(receiver, SetLocal(slot, operand, next), activation), ..],
+        k: [Execute(receiver, SetLocal(slot, _, operand, next), activation), ..],
     } => {
         k: [Resolve(receiver, operand, Assign(slot, next), activation), ..],
     };

@@ -3136,3 +3136,12 @@ pattern = '''
   ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(3)))
   ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(8)))
 </applicationEvents>'''
+
+[[pattern]]
+id = "refuse-invalid-activation-before-publishing-the-instance"
+programs = ["refused/activation-missing-temporary.toml", "refused/activation-mistyped-temporary.toml", "refused/activation-out-of-range-temporary.toml", "refused/activation-missing-local.toml", "refused/activation-missing-argument.toml", "refused/activation-mistyped-argument.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-suspension-activation" </reason>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>'''

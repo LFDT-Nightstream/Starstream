@@ -1377,3 +1377,12 @@ expect = "kill"
 rule = "starstream_interpret--runtime--snapshot--restore_try_point"
 find = "# tryInstruction ( Suffix:Code , Handlers:List , Next:Code )"
 replace = "# tryInstruction ( Suffix:Code , .List , Next:Code )"
+
+[[mutation]]
+id = "accept-untyped-activation-slot"
+misunderstanding = "A saved slot only needs to exist, regardless of the value it carries."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--typed_slot"
+find = "valueMatchesType ( Ty:ValueType , {Locals:Map [ Slot:Int ]}:>RuntimeValue )"
+replace = "true"

@@ -156,9 +156,10 @@ pub enum Instruction {
     Return { ty: ValueType, value: Operand },
     #[k::syntax("discard({value}, {next})")]
     Discard { value: Operand, next: Code },
-    #[k::syntax("setLocal({slot}, {value}, {next})")]
+    #[k::syntax("setLocal({slot}, {ty}, {value}, {next})")]
     SetLocal {
         slot: Int,
+        ty: ValueType,
         value: Operand,
         next: Code,
     },

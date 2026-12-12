@@ -8,7 +8,8 @@ use crate::integer::{IntegerOperator, Operator};
 use crate::lower_utxo::{LowerResources, YieldMethods};
 use crate::lower_value::{
     Child, EmitPreparation, OperandPlan, OperandsYield, PlanValue, PlanValues, Preparation,
-    PreparationYields, Prepare, Temporary, Use, UseValue, Value, ValuePlan, ValueYields, Values,
+    PreparationYields, Prepare, SavedType, Temporary, Use, UseValue, Value, ValuePlan, ValueYields,
+    Values,
 };
 use k::builtin::{Int, List, list};
 use starstream_syntax::PrimitiveType;
@@ -152,7 +153,7 @@ k::equations! {
         LowerAt(Body::Assign(slot, value, next), result, exit, site, context);
     assign_local: (Body::Assign(slot, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
-            Use::Local(slot, LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
+            Use::Local(slot, SavedType(value), LowerAt(next, result, exit, Child(site, 2), AfterExpression(context, value))), result, context);
     assign_captured_place: (Body::AssignCapture(slot, value, next), result, exit, site, context) =>
         UseValue(PlanValue(value, Child(site, 1)),
             Use::Capture(slot, LowerAt(next, result, exit, Child(site, 2), context)), result, context);
@@ -170,7 +171,7 @@ k::equations! {
     continue_after_tail: (Body::Tail(value), result, Exit::Continue(next), site, context) =>
         UseValue(PlanValue(value, Child(site, 1)), Use::Ignore(next), result, context);
     result_after_tail: (Body::Tail(value), result, Exit::Store(slot, next), site, context) =>
-        UseValue(PlanValue(value, Child(site, 1)), Use::Local(slot, next), result, context);
+        UseValue(PlanValue(value, Child(site, 1)), Use::Local(slot, SavedType(value), next), result, context);
     explicit_return: (Body::Return(value), result, _, site, context) => LowerReturn(value, result, site, context);
     unreachable_suffix: (Body::UnreachableSuffix(terminal, _), result, exit, site, context) =>
         LowerAt(terminal, result, exit, site, context);
@@ -280,7 +281,7 @@ k::equations! {
     #[k::equation(owise)]
     prepared_test: (condition, slot, body, next, result, context) =>
         Instruction::WhilePrepared(
-            UseValue(condition, Use::Local(slot, Instruction::CheckPreparedWhile()), result, context), slot, body, next);
+            UseValue(condition, Use::Local(slot, starstream_syntax::Type::Bool(), Instruction::CheckPreparedWhile()), result, context), slot, body, next);
 }
 
 #[k::function(partial)]
