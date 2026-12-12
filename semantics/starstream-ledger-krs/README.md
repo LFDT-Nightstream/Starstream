@@ -62,6 +62,11 @@ The guest runtime and interleaver own token loading, attaching, and finalization
 
 ## Reading and submitting
 
+The [funding corpus](kink/funding/FLOW.toml) works over authenticated signer aliases and literal recipient bytes.
+The KRS funding rules check recipient width and assume a valid, non-weak Ed25519 key at that width.
+The native oracle forwards the exact recipient bytes to the ledger, including for setup blocks and readback.
+The native-only control `funding_recipient_is_literal_even_when_no_signing_key_is_known` checks rejection of a weak key and acceptance of a valid recipient outside the signer catalog.
+
 The [publication corpus](kink/publication/FLOW.toml) takes a validated component, its digest, the derived RPC policy result, the payer, and the ordered block history. It looks up the payer in the same account map used by funding. The original Score case receives an absent-account refusal before funding. Successful publication updates nonce and balance, stores the component, and appends its digest to the block history. The package-cycle and unsupported-method cases also compare state against the pinned in-memory ledger.
 
 The [RPC interface corpus](kink/rpc-interface/FLOW.toml) uses the live output index produced by submission and the typed component entry stored by publication. The original output resolves to its ordered interface before a spend. The same reference is absent after the spend, while historical reads retain its published snapshot.

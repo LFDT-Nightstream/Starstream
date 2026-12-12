@@ -209,3 +209,35 @@ async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::R
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn funding_recipient_is_literal_even_when_no_signing_key_is_known() -> anyhow::Result<()> {
+    let admin = hex_json(
+        &ed25519_dalek::SigningKey::from_bytes(&[0x42; 32])
+            .verifying_key()
+            .to_bytes(),
+    );
+    let request = |key: &[u8; 32]| {
+        json!({
+            "admin": admin, "signers": [admin], "admin_nonce": 0,
+            "request": {"Fund": {"nonce": 1, "account": hex_json(key), "amount": 5}}
+        })
+    };
+    // An encoded identity point is a weak key, even though it has 32 bytes.
+    let mut weak = [0u8; 32];
+    weak[0] = 1;
+    let refused = funding::evaluate(&request(&weak)).await?;
+    assert_eq!(refused["refused"]["reason"], "invalid-input", "{refused}");
+    let mut seed = [0; 32];
+    seed[1] = 1;
+    let recipient = ed25519_dalek::SigningKey::from_bytes(&seed)
+        .verifying_key()
+        .to_bytes();
+    let accepted = funding::evaluate(&request(&recipient)).await?;
+    assert_eq!(accepted["cells"]["accounts"][0][0], hex_json(&recipient));
+    assert_eq!(
+        accepted["cells"]["blocks"][0]["Funded"]["account"],
+        hex_json(&recipient)
+    );
+    Ok(())
+}

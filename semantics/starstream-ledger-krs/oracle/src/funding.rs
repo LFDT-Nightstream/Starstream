@@ -97,12 +97,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             let nonce = u64::try_from(parse_i128(&f["nonce"])?)?;
             let amount = u64::try_from(parse_i128(&f["amount"])?)?;
             tracked_keys.insert(acct);
-            let real_acct = keybook.verifying_key(acct).to_bytes();
             let env = encode_fund_envelope(
                 std::slice::from_ref(&admin_sk),
                 Fund {
                     nonce,
-                    account: real_acct,
+                    account: acct,
                     amount,
                 },
             )?;
@@ -118,6 +117,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         for (acct, nonce, balance) in &init_accounts {
             if *nonce > 0 {
                 let sk = keybook.signing_key(*acct);
+                if sk.verifying_key().to_bytes() != *acct {
+                    return Ok(could_not_apply(
+                        "no signing key for literal funded account nonce setup",
+                    ));
+                }
                 let base_wasm = minimal_component_wasm();
                 let Some(want_len) = refusal_envelope_len(*balance) else {
                     return Ok(could_not_apply(
@@ -152,12 +156,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                 let amount = u64::try_from(parse_i128(&f["amount"])?)?;
                 tracked_keys.insert(acct);
                 current_admin_nonce = nonce;
-                let real_acct = keybook.verifying_key(acct).to_bytes();
                 let env = encode_fund_envelope(
                     std::slice::from_ref(&admin_sk),
                     Fund {
                         nonce,
-                        account: real_acct,
+                        account: acct,
                         amount,
                     },
                 )?;
@@ -296,19 +299,19 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             ));
         };
 
-        let real_account = keybook.verifying_key(account_case).to_bytes();
+        // Only signers have symbolic aliases. Recipient bytes must reach native key validation.
         let env = encode_fund_envelope(
             &signer_keys,
             Fund {
                 nonce,
-                account: real_account,
+                account: account_case,
                 amount,
             },
         )?;
         let (status, body) = post_cose(&ledger, env).await?;
         if status == StatusCode::OK {
             tracked_keys.insert(account_case);
-            let state = read_funding_state(&ledger, &keybook, &tracked_keys).await?;
+            let state = read_funding_state(&ledger, &tracked_keys).await?;
             return Ok(final_answer(json!({
                 "result": {"Credited": {"account": hex_json(&account_case)}},
                 "accounts": state.accounts,
@@ -321,13 +324,12 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     if let Some(ga) = unwrap_variant(req, "GetAccount") {
         let acct_case = parse_bytes32(&ga["account"])?;
-        let real_acct = keybook.verifying_key(acct_case).to_bytes();
         let mut client = wrpc_client(&ledger);
-        let bal = account::get_balance(&mut client, &real_acct).await?;
-        let nonce = account::get_nonce(&mut client, &real_acct).await?;
+        let bal = account::get_balance(&mut client, &acct_case).await?;
+        let nonce = account::get_nonce(&mut client, &acct_case).await?;
         match (nonce, bal) {
             (Ok(n), Ok(b)) => {
-                let state = read_funding_state(&ledger, &keybook, &tracked_keys).await?;
+                let state = read_funding_state(&ledger, &tracked_keys).await?;
                 return Ok(final_answer(json!({
                     "result": {"AccountFound": {"account": {"Balance": {"nonce": u64_json(n), "balance": u64_json(b)}}}},
                     "accounts": state.accounts,
@@ -348,7 +350,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     if req.as_str() == Some("GetHeight") {
         let mut client = wrpc_client(&ledger);
         let height = block::get_height(&mut client).await?;
-        let state = read_funding_state(&ledger, &keybook, &tracked_keys).await?;
+        let state = read_funding_state(&ledger, &tracked_keys).await?;
         return Ok(final_answer(json!({
             "result": {"Height": {"height": u64_json(height)}},
             "accounts": state.accounts,
@@ -378,8 +380,8 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                 let raw = envelopes
                     .first()
                     .ok_or_else(|| anyhow!("block {height} has no actions"))?;
-                let action = decode_block_action(raw, &keybook)?;
-                let state = read_funding_state(&ledger, &keybook, &tracked_keys).await?;
+                let action = decode_block_action(raw)?;
+                let state = read_funding_state(&ledger, &tracked_keys).await?;
                 return Ok(final_answer(json!({
                     "result": {"BlockFound": {"action": action}},
                     "accounts": state.accounts,
@@ -418,18 +420,14 @@ struct FundingState {
 
 async fn read_funding_state(
     ledger: &Arc<Ledger>,
-    keybook: &KeyBook,
     tracked_keys: &BTreeSet<[u8; 32]>,
 ) -> anyhow::Result<FundingState> {
     let mut client = wrpc_client(ledger);
     let admin_nonce = admin::get_nonce(&mut client).await?;
     let mut accounts = Vec::new();
     for &case_key in tracked_keys {
-        // Look up mapped key
-        let mut kb_lookup = KeyBook::new();
-        let real_key = kb_lookup.verifying_key(case_key).to_bytes();
-        let bal = account::get_balance(&mut client, &real_key).await?;
-        let nonce = account::get_nonce(&mut client, &real_key).await?;
+        let bal = account::get_balance(&mut client, &case_key).await?;
+        let nonce = account::get_nonce(&mut client, &case_key).await?;
         if let (Ok(n), Ok(b)) = (nonce, bal) {
             accounts.push(json!([
                 hex_json(&case_key),
@@ -442,7 +440,7 @@ async fn read_funding_state(
     for h in 1..=height {
         if let Some(envs) = block::get_block(&mut client, h).await? {
             for env in envs {
-                blocks.push(decode_block_action(&env, keybook)?);
+                blocks.push(decode_block_action(&env)?);
             }
         }
     }
@@ -453,11 +451,11 @@ async fn read_funding_state(
     })
 }
 
-fn decode_block_action(raw: &[u8], keybook: &KeyBook) -> anyhow::Result<Value> {
+fn decode_block_action(raw: &[u8]) -> anyhow::Result<Value> {
     let (_, env) = read_envelope(raw).context("failed to decode block action envelope")?;
     Ok(match env.message {
         Message::Fund(f) => json!({"Funded": {
-            "account": hex_json(&keybook.unmap(&f.account)),
+            "account": hex_json(&f.account),
             "nonce": u64_json(f.nonce),
             "amount": u64_json(f.amount),
         }}),
