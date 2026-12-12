@@ -821,3 +821,23 @@ expect = "kill"
 rule = "starstream_typecheck--resource_flow--known_alias"
 find = "Starts:Map [ Slot:Int <- {Starts:Map [ Original:Int ]}:>Int ]"
 replace = "Starts:Map [ Slot:Int <- Slot:Int ]"
+
+[[mutation]]
+id = "external-script-is-local"
+misunderstanding = "A script from another contract entry can be called as a local function."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--coordinator_target_1"
+find = "# callCoordinatorTarget"
+replace = "# callLocalTarget"
+
+[[mutation]]
+id = "lose-callback-warning-at-conformance"
+misunderstanding = "Checking token conformance supersedes the warnings from checking callback bodies."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--token--preserve_callback_warnings"
+find = "=> prependTokenWarnings ( finishTokenCallbacks ( Checked:TokenContents , Contents:TokenContents ) , Warnings:List )"
+replace = "=> finishTokenCallbacks ( Checked:TokenContents , Contents:TokenContents )"

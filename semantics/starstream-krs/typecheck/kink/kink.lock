@@ -87464,3 +87464,11 @@ witness = "cases/allocation-distinct.star"
 claims = [
   { program = "cases/allocation-distinct.star", verdict = "holds" },
 ]
+
+[[query.pattern]]
+id = "callback-warning-survives-later-conformance-error"
+status = "hit"
+witness = "refused/coverage-witnesses__warning-before-conformance.star"
+claims = [
+  { program = "refused/coverage-witnesses__warning-before-conformance.star", verdict = "holds" },
+]

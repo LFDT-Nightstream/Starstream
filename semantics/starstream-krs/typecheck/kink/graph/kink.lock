@@ -690,11 +690,27 @@ projections = [
   { name = "checked-graph", status = "killed", killer = "refused/allocation-alias-before.toml" },
 ]
 
+[[run.mutation]]
+id = "external-script-is-local"
+status = "killed"
+killer = "cases/external-coordination-result.toml"
+projections = [
+  { name = "checked-graph", status = "killed", killer = "cases/external-coordination-result.toml" },
+]
+
+[[run.mutation]]
+id = "lose-callback-warning-at-conformance"
+status = "killed"
+killer = "refused/checker-graph-token-warning-frontier__warning-before-conformance.toml"
+projections = [
+  { name = "checked-graph", status = "killed", killer = "refused/checker-graph-token-warning-frontier__warning-before-conformance.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "checked-graph"
-killed = 83
+killed = 85
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -6514,4 +6530,20 @@ status = "hit"
 witness = "cases/allocation-distinct.toml"
 claims = [
   { program = "cases/allocation-distinct.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "contract-entry-import-and-call-use-coordinator-targets"
+status = "hit"
+witness = "cases/external-coordination-result.toml"
+claims = [
+  { program = "cases/external-coordination-result.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "callback-warning-survives-later-conformance-error"
+status = "hit"
+witness = "refused/checker-graph-token-warning-frontier__warning-before-conformance.toml"
+claims = [
+  { program = "refused/checker-graph-token-warning-frontier__warning-before-conformance.toml", verdict = "holds" },
 ]

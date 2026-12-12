@@ -2268,3 +2268,40 @@ programs = ["cases/allocation-distinct.toml"]
 pattern = """
 <outcome> "completed" </outcome>
 """
+
+[[pattern]]
+id = "contract-entry-import-and-call-use-coordinator-targets"
+programs = ["cases/external-coordination-result.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedScript("mint_owned", .List, # checkedConcreteTokenResult(# declared("provider.star", # declToken, "MyToken")),
+      # typedTail(# typedCallExpr(# callTokenMint(# declared("provider.star", # declTokenMint, "MyToken::my_mint")), .List,
+        # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), # sourceUnlocated)))) _:List
+    ), _:Map))
+    ListItem(# linkedTypedModule("caller.star", # typedProgram(
+      _:List ListItem(# typedScript("mint_then_burn", .List, u64,
+      # typedLetValue("t", 0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), false,
+        # typedCallExpr(# callCoordinatorTarget(# declared("provider.star", # declCoordinator, "mint_owned")), .List,
+          # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), # sourceUnlocated),
+        # typedTail(# typedMethodCallExpr(
+          # typedValueLocal(0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken"))),
+          # callTokenBurn(# declared("provider.star", # declTokenBurn, "MyToken::my_burn")), .List, u64, # sourceUnlocated))))) _:List
+    ), _:Map, ListItem(# checkedImport(# sourceUnlocated, "mint_owned",
+      # callCoordinatorTarget(# declared("provider.star", # declCoordinator, "mint_owned")), .List,
+      # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), .List)))),
+    ListItem("caller.star") ListItem("provider.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "callback-warning-survives-later-conformance-error"
+programs = ["refused/checker-graph-token-warning-frontier__warning-before-conformance.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-count" </reason>
+<warnings> ListItem(# moduleWarnings("warning-before-conformance.star", # tokenWarnings("Counter", ListItem(# tokenMemberWarnings(# tokenAttachMember, "attach", ListItem(# unnecessaryDisclosure(5))))))) </warnings>
+"""
