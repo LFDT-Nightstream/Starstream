@@ -16,7 +16,7 @@ use starstream_interleaving_spec::interleaver::{
 };
 use starstream_interleaving_spec::{
     EntryCall, InputToken, InputUtxo, MethodHash, MethodSelector, OutputToken, OutputUtxo,
-    StarstreamValue, Trace, TransactionStatement,
+    QuintError, QuintVerifier, StarstreamValue, Trace, TransactionStatement,
 };
 
 #[derive(Deserialize)]
@@ -398,16 +398,43 @@ fn run_schedule() -> Result<Value, Box<dyn std::error::Error>> {
     Ok(answer)
 }
 
+/// Replay the caller's exact scheduled trace. Re-running the scheduler here
+/// would repair a changed event and hide the first disabled transition.
+fn verify_scheduled() -> Result<Value, Box<dyn std::error::Error>> {
+    #[derive(Deserialize)]
+    struct Scheduled {
+        steps: Trace,
+        statement: TransactionStatement,
+    }
+
+    let scheduled: Scheduled = serde_json::from_reader(io::stdin().lock())?;
+    Ok(
+        match QuintVerifier::new()?.verify_transaction(&scheduled.steps, &scheduled.statement) {
+            Ok(()) => json!({ "outcome": "verified" }),
+            Err(QuintError::RejectedStep { index, .. }) => {
+                json!({ "outcome": "disabled", "index": index })
+            }
+            Err(QuintError::IncompleteExecution(_)) => json!({ "outcome": "incomplete" }),
+            Err(error) => return Err(error.into()),
+        },
+    )
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let answer = match std::env::args().nth(1).as_deref() {
-        Some("--commitment") => run_commitment()?,
-        Some("--fold") => {
-            json!({"digest": digest_blocks(serde_json::from_reader(io::stdin().lock())?)?})
-        }
-        Some("--trace-roots") => trace_roots()?,
-        Some("--schedule") => run_schedule()?,
-        _ => return Err("expected --commitment, --fold, --trace-roots or --schedule".into()),
-    };
+    let answer =
+        match std::env::args().nth(1).as_deref() {
+            Some("--commitment") => run_commitment()?,
+            Some("--fold") => {
+                json!({"digest": digest_blocks(serde_json::from_reader(io::stdin().lock())?)?})
+            }
+            Some("--trace-roots") => trace_roots()?,
+            Some("--schedule") => run_schedule()?,
+            Some("--verify-scheduled") => verify_scheduled()?,
+            _ => return Err(
+                "expected --commitment, --fold, --trace-roots, --schedule or --verify-scheduled"
+                    .into(),
+            ),
+        };
     serde_json::to_writer(io::stdout().lock(), &answer)?;
     Ok(())
 }
