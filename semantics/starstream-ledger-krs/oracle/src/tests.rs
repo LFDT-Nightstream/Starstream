@@ -99,3 +99,113 @@ async fn published_history_preserves_spends_and_symbolic_references() -> anyhow:
     assert_eq!(invalid["end"], "could-not-apply", "{invalid}");
     Ok(())
 }
+
+#[tokio::test]
+async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::Result<()> {
+    use ed25519_dalek::SigningKey;
+    use http::StatusCode;
+    use starstream_ledger::wrpc::bindings::starstream::ledger::{
+        account, block, coroutine, transaction, types,
+    };
+    use starstream_ledger::{
+        CoroutineId, Transaction, TransactionInput, TransactionOutput, coroutine_seed,
+    };
+
+    let key = SigningKey::from_bytes(&[0x42; 32]);
+    let signer = key.verifying_key().to_bytes();
+    let ledger = new_ledger(key.verifying_key(), vec![]);
+    let mut client = wrpc_client(&ledger);
+    let nonces = [(signer, 1)].into_iter().collect();
+    let id = CoroutineId {
+        seed: coroutine_seed(&nonces),
+        index: 7,
+    };
+    let fresh = TransactionOutput {
+        contract: [0xaa; 32],
+        instance: "meter".into(),
+        methods: Default::default(),
+        storage: Box::new([42]),
+        state: vec![],
+        input: None,
+        coroutine: id,
+    };
+    let first = Transaction {
+        inputs: vec![],
+        outputs: vec![fresh.clone()],
+        events: vec![],
+        proof: Box::new([]),
+        nonces,
+        required_signers: Default::default(),
+    };
+    let envelope = |tx| encode_transaction_envelope(std::slice::from_ref(&key), tx);
+    assert_eq!(
+        post_cose(&ledger, envelope(first.clone())?).await?.0,
+        StatusCode::CREATED
+    );
+    let prefix = block::get_block(&mut client, 1).await?.unwrap();
+    let reference = TransactionInput::new(first.digest()?, 0);
+    let mut next = Transaction {
+        inputs: vec![reference.clone()],
+        outputs: vec![TransactionOutput {
+            input: Some(0),
+            storage: Box::new([43]),
+            ..fresh
+        }],
+        nonces: [(signer, 2)].into_iter().collect(),
+        ..first.clone()
+    };
+    let tip = types::CoroutineId::from(id);
+    for wrong in [
+        CoroutineId { index: 0, ..id },
+        CoroutineId {
+            seed: [0; 32],
+            ..id
+        },
+    ] {
+        next.outputs[0].coroutine = wrong;
+        let (status, body) = post_cose(&ledger, envelope(next.clone())?).await?;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            body,
+            "output continues input 0 with a different contract, instance or coroutine"
+        );
+        assert_eq!(block::get_height(&mut client).await?, 1);
+        assert_eq!(block::get_block(&mut client, 1).await?.unwrap(), prefix);
+        assert_eq!(account::get_nonce(&mut client, &signer).await?.unwrap(), 1);
+        assert_eq!(
+            account::get_balance(&mut client, &signer).await?.unwrap(),
+            0
+        );
+        assert_eq!(
+            TransactionInput::from(coroutine::get_tip(&mut client, &tip).await?.unwrap()),
+            reference
+        );
+        assert!(matches!(
+            transaction::get_transaction(&mut client, &next.digest()?).await?,
+            Err(types::GetError::NotFound)
+        ));
+    }
+    next.outputs[0].coroutine = id;
+    assert_eq!(
+        post_cose(&ledger, envelope(next.clone())?).await?.0,
+        StatusCode::CREATED
+    );
+    assert_eq!(block::get_height(&mut client).await?, 2);
+    assert_eq!(block::get_block(&mut client, 1).await?.unwrap(), prefix);
+    assert_eq!(account::get_nonce(&mut client, &signer).await?.unwrap(), 2);
+    assert_eq!(
+        TransactionInput::from(coroutine::get_tip(&mut client, &tip).await?.unwrap()),
+        TransactionInput::new(next.digest()?, 0)
+    );
+    for tx in [first, next] {
+        assert_eq!(
+            Transaction::from(
+                transaction::get_transaction(&mut client, &tx.digest()?)
+                    .await?
+                    .unwrap()
+            ),
+            tx
+        );
+    }
+    Ok(())
+}
