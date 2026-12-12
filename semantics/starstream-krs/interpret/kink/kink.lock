@@ -36412,6 +36412,7 @@ status = "hit"
 witness = "refused/entry-selection-entry-export-not-found.toml"
 claims = [
   { program = "refused/entry-selection-entry-export-not-found.toml", verdict = "holds" },
+  { program = "refused/exports-ordinary-helper-ordinary-add-is-private.toml", verdict = "holds" },
 ]
 
 [[query.pattern]]
@@ -38515,4 +38516,31 @@ witness = "refused/handler-clause-graph.toml"
 claims = [
   { program = "refused/handler-clause-graph.toml", verdict = "holds" },
   { program = "refused/handler-clause-single.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "declared-token-load-allows-the-attachment-callback"
+status = "hit"
+witness = "cases/tokens/token-runtime-coverage-load-declared.toml"
+claims = [
+  { program = "cases/tokens/token-runtime-coverage-load-declared.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "wrong-declaration-or-storage-stops-after-holder-hydration"
+status = "hit"
+witness = "refused/token-runtime-coverage-load-declared-invalid-storage.toml"
+claims = [
+  { program = "refused/token-runtime-coverage-load-declared-invalid-storage.toml", verdict = "holds" },
+  { program = "refused/token-runtime-coverage-load-declared-missing-layout.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-host-burn-arguments-preserve-the-loaded-token"
+status = "hit"
+witness = "refused/token-burn-nested-abi-handle.toml"
+claims = [
+  { program = "refused/token-burn-nested-abi-handle.toml", verdict = "holds" },
+  { program = "refused/token-burn-nested-resource-handle.toml", verdict = "holds" },
+  { program = "refused/token-host-burn-invalid-arguments.toml", verdict = "holds" },
 ]
