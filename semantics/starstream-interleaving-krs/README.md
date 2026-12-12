@@ -32,11 +32,32 @@ The input retains logical storage values and ABI names. [Canonical corpus](kink/
 The `utxo-output-action` definition applies one attempted storage getter, ABI read or consumed-slot skip at an observed checkpoint.
 It compares the actual attempted action against its declared output, the ordered ABI bindings and the current cursors. [Canonical corpus](kink/utxo-output-action/FLOW.toml)
 
+A live output must have at least one registered method (D23).
+During construction or immediately after `YieldBegin` a live slot may temporarily have zero registrations.
+A caller cannot finalize then because the stack still contains the invocation.
+On return the empty enabled set marks the slot consumed. A loaded input must already have a method before execution begins.
+This corresponds to [Quint's completed_lifecycle_matches_abi_count](../../starstream-interleaving-spec/spec/starstream.qnt).
+The [methodless live control](kink/utxo-output-action/cases/injected-methodless-live.toml) injects an inconsistent checkpoint into KRS and has no frozen Quint peer.
+
 ## Transaction execution checkpoints
 
 The `transaction-execution` definition models entry, resolved UTXO method dispatch, return, and signer assertion at a running checkpoint.
 It retains the projected call frames, resolver, lifecycle, and effect scope state.
-The canonical corpus compares execution advances, refusals, and signer assertions against frozen Quint. [Canonical corpus](kink/transaction-execution/FLOW.toml) · [Lock](kink/transaction-execution/kink.lock)
+A single step returns its changed fields alongside the successor checkpoint.
+The `Replay` request applies a list of those steps with no intervening checkpoint inputs.
+An allocation creates an ordered ABI list for the new slot. Repeated registrations append to that list and add only one entry to the enabled set.
+Entering a call consumes the previous resource vector and the next entry starts from empty lanes unless another call supplies them.
+The result is `Replayed` with the complete projected state or `Stopped` with the zero-based index of the first disabled step.
+A successful prefix can still have frames. Append `Complete` to require an empty stack and a current coordinator in the running phase.
+
+[replay.ts](replay.ts) loads UTXO storage and preloads through `transaction-loading` and supplies its ordered methods to execution.
+It appends `Complete` before returning the output boundary.
+An entry word must be canonical for the replay modulus 18446744069414584321 before conversion to the centered representative used by Quint.
+The commitment transcript accepts unsigned words below 18446744073709551557. Comparisons across both phases retain the original unsigned word and require membership in both domains.
+Malformed input and unsupported events raise adapter errors.
+Build the oracle as above and run `bun test replay.test.ts` with pinned KRS and Quint to compare a forward-and-consume history and two disabled entries against live Quint.
+
+The canonical corpus compares completion and signer assertions against frozen Quint. Its other execution cases use KRS expectations and mutations. [Canonical corpus](kink/transaction-execution/FLOW.toml) · [Lock](kink/transaction-execution/kink.lock)
 
 ## Transaction finalization
 

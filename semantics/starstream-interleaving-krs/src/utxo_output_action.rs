@@ -138,7 +138,9 @@ fn Apply(step: k::Term<OutputAction>) -> k::Term<OutputActionResult>;
 k::equations! {
     for Apply;
 
-    #[k::requires(cursor < next_utxo && declared_slot == cursor && ValidStorage(storage)
+    // At the output boundary Return has already consumed an empty ABI.
+    // Reject inconsistent injected checkpoints even if the statement agrees.
+    #[k::requires(count > 0 && cursor < next_utxo && declared_slot == cursor && ValidStorage(storage)
         && kequal::eq(storage, declared_storage) && list::size(methods) == count)]
     get_storage: (Step::Get(Checkpoint::Before(Phase::Running(), true, cursor, next_utxo, seen, 0, _),
         Utxo::Live(count), Declared::Output(declared_slot, declared_storage, methods), storage)) =>

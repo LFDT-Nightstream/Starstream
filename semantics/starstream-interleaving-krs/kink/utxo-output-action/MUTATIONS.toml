@@ -67,3 +67,12 @@ expect = "kill"
 rule = "starstream_interleaving--utxo_output_action--read_abi"
 find = "(Remaining:Int >Int 0)"
 replace = "true"
+
+[[mutation]]
+id = "publish-methodless-live-slot"
+misunderstanding = "A methodless live slot can be exported when its declaration also has no methods."
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--get_storage"
+find = "(Count:Int >Int 0)"
+replace = "true"

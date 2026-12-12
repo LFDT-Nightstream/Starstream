@@ -7,8 +7,18 @@ cases = "cases/*.toml"
 [[patterns]]
 files = "PATTERNS.toml"
 
+[run]
+projections = ["output-action-result"]
+
+[[projection]]
+name = "output-action-result"
+kind = "end"
+compare = ["result"]
+
 [[projection]]
 name = "frozen-utxo-output-action"
+# No reachable completed Quint checkpoint has a methodless live slot.
+domain = { exclude = ["cases/injected-methodless-live.toml"] }
 kind = "end"
 compare = ["result"]
 

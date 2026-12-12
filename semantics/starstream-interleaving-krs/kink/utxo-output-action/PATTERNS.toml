@@ -17,3 +17,8 @@ pattern = '<result> # outputActionAdvanced(1, 0, 0, 0) </result>'
 id = "abi-order-must-match-registration-and-statement"
 programs = ["cases/refused-10-10.toml", "cases/refused-12-14.toml", "cases/refused-13-14.toml"]
 pattern = '<result> # outputActionDisabled </result>'
+
+[[pattern]]
+id = "no-live-outputs-without-methods"
+programs = ["cases/injected-methodless-live.toml"]
+pattern = '<result> # outputActionDisabled </result>'

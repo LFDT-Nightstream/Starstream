@@ -31,7 +31,7 @@ id = "ignore-declared-utxo-output-slot"
 status = "killed"
 killer = "cases/refused-42-9.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/refused-42-9.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/refused-42-9.toml" },
 ]
 
 [[run.mutation]]
@@ -39,7 +39,7 @@ id = "ignore-declared-utxo-storage"
 status = "killed"
 killer = "cases/refused-41-9.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/refused-41-9.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/refused-41-9.toml" },
 ]
 
 [[run.mutation]]
@@ -47,7 +47,7 @@ id = "ignore-utxo-method-count"
 status = "killed"
 killer = "cases/refused-11-9.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/refused-11-9.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/refused-11-9.toml" },
 ]
 
 [[run.mutation]]
@@ -55,7 +55,7 @@ id = "ignore-registered-utxo-method"
 status = "killed"
 killer = "cases/refused-12-14.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/refused-12-14.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/refused-12-14.toml" },
 ]
 
 [[run.mutation]]
@@ -63,7 +63,7 @@ id = "ignore-declared-utxo-method"
 status = "killed"
 killer = "cases/refused-10-10.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/refused-10-10.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/refused-10-10.toml" },
 ]
 
 [[run.mutation]]
@@ -71,7 +71,7 @@ id = "allow-skipping-live-utxo-output"
 status = "killed"
 killer = "cases/control-skip-live-empty-stack.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/control-skip-live-empty-stack.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/control-skip-live-empty-stack.toml" },
 ]
 
 [[run.mutation]]
@@ -79,14 +79,22 @@ id = "read-abi-without-pending-methods"
 status = "killed"
 killer = "cases/control-read-with-zero-budget.toml"
 projections = [
-  { name = "frozen-utxo-output-action", status = "killed", killer = "cases/control-read-with-zero-budget.toml" },
+  { name = "output-action-result", status = "killed", killer = "cases/control-read-with-zero-budget.toml" },
+]
+
+[[run.mutation]]
+id = "publish-methodless-live-slot"
+status = "killed"
+killer = "cases/injected-methodless-live.toml"
+projections = [
+  { name = "output-action-result", status = "killed", killer = "cases/injected-methodless-live.toml" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "frozen-utxo-output-action"
-killed = 7
+name = "output-action-result"
+killed = 8
 survivors = 0
 
 [coverage]
@@ -144,6 +152,15 @@ waived = [
 # apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
 [coverage.flips]
 run = true
+
+[[coverage.flip]]
+id = "flip--get_storage--IntGreater"
+negates = "count > 0"
+rules = [
+  "rule:crate::utxo_output_action::get_storage",
+]
+status = "distinguished"
+killer = "cases/accepted-0-9.toml"
 
 [[coverage.flip]]
 id = "flip--get_storage--IntLess"
@@ -408,6 +425,15 @@ request_sha256 = "f1599c0fb33667f888fd5139c9a5c649fe145a7c79caf82e81b889cbcf8694
 
 [[compare.verdict]]
 implementation = "frozen-quint-utxo-output-action"
+program = "cases/injected-methodless-live.toml"
+view = "frozen-utxo-output-action"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-utxo-output-action"
 program = "cases/refused-10-10.toml"
 view = "frozen-utxo-output-action"
 required = true
@@ -591,4 +617,12 @@ claims = [
   { program = "cases/refused-10-10.toml", verdict = "holds" },
   { program = "cases/refused-12-14.toml", verdict = "holds" },
   { program = "cases/refused-13-14.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "no-live-outputs-without-methods"
+status = "hit"
+witness = "cases/injected-methodless-live.toml"
+claims = [
+  { program = "cases/injected-methodless-live.toml", verdict = "holds" },
 ]
