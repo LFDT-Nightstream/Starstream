@@ -984,7 +984,7 @@ k::equations! {
         BodyCheck::Ready(AsResult(result), TypedBlockOf(plan, types,
             Slots::Frame(NumberLocals(plan, map::empty()), 0, 0, [], captures)));
     reject_invalid_body: (_, _, _, Validity::Invalid(reason), _) => BodyCheck::Rejected(reason);
-    capture_runtime_undefined: (_, _, _, Validity::CaptureRequired(), _) => BodyCheck::Unsupported("handler-capture");
+    reject_handler_capture: (_, _, _, Validity::CaptureRequired(), _) => BodyCheck::Rejected("handler-capture");
     lexical_carrier_unavailable: (_, _, _, Validity::LexicalCarrierRequired(), _) =>
         BodyCheck::Unsupported("polymorphic-lexical-carrier");
     enum_payload_record_coverage_unavailable: (_, _, _, Validity::EnumRecordCoverageRequired(), _) =>

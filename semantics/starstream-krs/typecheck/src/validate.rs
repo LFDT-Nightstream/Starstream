@@ -113,18 +113,6 @@ fn SupportsDataFields(
     enums: k::Term<CompoundValueMode>,
 ) -> k::Term<Bool>;
 
-#[k::function(partial)]
-fn ValidateCaptureData(
-    ty: k::Term<TypeRef>,
-    types: k::Term<Substitution>,
-) -> k::Term<PlanValidity> {
-    kequal::ite(
-        SupportsDataValue(Resolved(ty, types), CompoundValue::Closed()),
-        Validity::Ready(),
-        Validity::CaptureRequired(),
-    )
-}
-
 k::equations! {
     for Follow;
     follow_valid_plan: (Validity::Ready(), next) => next;
@@ -201,8 +189,8 @@ k::equations! {
     yield_continuation: (Yield(_, rest), types) => Validate(rest, types);
     storage_assignment: (StorageWrite(_, _, _, value, rest), types) =>
         Follow(Validate(value, types), Validate(rest, types));
-    data_captured_assignment: (CapturedWrite(BindingPlace::MutableAt(_, _), _, expected, value, rest), types) =>
-        Follow(ValidateCallBoundary(value, types), Follow(ValidateCaptureData(expected, types), Validate(rest, types)));
+    enclosing_place_assignment: (CapturedWrite(BindingPlace::MutableAt(_, _), _, _, value, rest), types) =>
+        Follow(ValidateCallBoundary(value, types), Follow(Validity::CaptureRequired(), Validate(rest, types)));
     captured_assignment: (CapturedWrite(BindingPlace::Capture(_), _, _, value, rest), types) =>
         Follow(ValidateCallBoundary(value, types), Follow(Validity::CaptureRequired(), Validate(rest, types)));
     local_assignment: (Write(_, _, actual, declaration, value, rest), types) =>
@@ -216,10 +204,10 @@ k::equations! {
         Follow(Validate(literal, types), Validate(rest, types));
     argument_reference: (Reference(BindingPlace::Argument(_), _, _), _) => Validity::Ready();
     public_argument_reference: (Reference(BindingPlace::PublicArgument(_), _, _), _) => Validity::Ready();
-    checked_data_capture: (Reference(BindingPlace::CaptureAt(_, _), actual, _), types) =>
-        ValidateCaptureData(actual, types);
-    checked_data_place_read: (Reference(BindingPlace::MutableAt(_, _), actual, _), types) =>
-        ValidateCaptureData(actual, types);
+    // Handler parameters and bindings introduced inside the clause remain ordinary locals.
+    // Any access crossing the lexical handler boundary is invalid, even for scalar data.
+    enclosing_value_read: (Reference(BindingPlace::CaptureAt(_, _), _, _), _) => Validity::CaptureRequired();
+    enclosing_place_read: (Reference(BindingPlace::MutableAt(_, _), _, _), _) => Validity::CaptureRequired();
     unresolved_backend_capture: (Reference(BindingPlace::Capture(_), _, _), _) => Validity::CaptureRequired();
     stored_value_reference: (Reference(BindingPlace::Storage(_), actual, _), types) =>
         kequal::ite(SupportsStoredValue(Resolved(actual, types)), Validity::Ready(), Validity::Unsupported());

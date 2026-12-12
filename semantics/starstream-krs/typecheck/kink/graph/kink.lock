@@ -5067,7 +5067,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "repeated-first-read-reuses-one-slot"
+id = "reject-repeated-first"
 status = "hit"
 witness = "cases/handler-capture__coverage-witnesses__repeated-first.toml"
 claims = [
@@ -5075,7 +5075,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "repeated-later-origin-reuses-second-slot"
+id = "reject-repeated-second"
 status = "hit"
 witness = "cases/handler-capture__coverage-witnesses__repeated-second.toml"
 claims = [
@@ -5083,7 +5083,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "tuple-capture-preserves-ordered-member-types"
+id = "reject-aggregate-capture"
 status = "hit"
 witness = "cases/handler-capture__joined-artifact-replay__aggregate-capture.toml"
 claims = [
@@ -5091,7 +5091,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "nested-record-capture-forwards-fields-and-slots"
+id = "reject-nested-record-capture"
 status = "hit"
 witness = "cases/handler-capture__joined-artifact-replay__nested-record-capture.toml"
 claims = [
@@ -5099,7 +5099,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "narrowed-resource-remains-outside-checked-captures"
+id = "reject-narrowed-receiver-capture"
 status = "hit"
 witness = "cases/handler-capture__joined-artifact-replay__narrowed-receiver-capture.toml"
 claims = [
@@ -5115,7 +5115,7 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "nested-mutable-place-retains-record-type-and-shared-slot"
+id = "reject-nested-mutable-record"
 status = "hit"
 witness = "cases/handler-capture__mutable-graph-continuity__nested-mutable-record.toml"
 claims = [

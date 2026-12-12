@@ -49,221 +49,46 @@ pattern = """
 """
 
 [[pattern]]
-id = "repeated-first-read-reuses-one-slot"
+id = "reject-repeated-first"
 programs = ["cases/handler-capture__coverage-witnesses__repeated-first.toml"]
 pattern = """
-<outcome> "completed" </outcome>
-<typedModuleGraph>
-  # typedModuleGraph(ListItem(# typedModule("repeated-first.star", # typedProgram(
-    _:List ListItem(# typedTest(# namedTest("Capture slots"),
-      # checkedLet("first", 0, i64, false, _:TypedExpression,
-        # checkedLet("second", 1, i64, false, _:TypedExpression,
-          # typedTryWith(_:TypedBody,
-            ListItem(# typedCapturingHandlerClause(
-              # effectOfAbi(# declaredAbiEffect("repeated-first.star", "Effects", "Ask"), "effects", "ask"),
-              ListItem(# typedParameter("input", 0, i64)), i64,
-              ListItem(# captureLocal(0, i64)),
-              # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64),
-                # typedBinary(# typedAdd, i64, # typedCaptureRead(1, i64), # typedCaptureRead(1, i64)))))), _:TypedBody))))
-    ) _:List), _:Map)), ListItem("repeated-first.star"))
-</typedModuleGraph>
+<outcome> "rejected" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
 
 [[pattern]]
-id = "repeated-later-origin-reuses-second-slot"
+id = "reject-repeated-second"
 programs = ["cases/handler-capture__coverage-witnesses__repeated-second.toml"]
 pattern = """
-<outcome> "completed" </outcome>
-<typedModuleGraph>
-  # typedModuleGraph(ListItem(# typedModule("repeated-second.star", # typedProgram(
-    _:List ListItem(# typedTest(# namedTest("Capture slots"),
-      # checkedLet("first", 0, i64, false, _:TypedExpression,
-        # checkedLet("second", 1, i64, false, _:TypedExpression,
-          # typedTryWith(_:TypedBody,
-            ListItem(# typedCapturingHandlerClause(
-              # effectOfAbi(# declaredAbiEffect("repeated-second.star", "Effects", "Ask"), "effects", "ask"),
-              ListItem(# typedParameter("input", 0, i64)), i64,
-              ListItem(# captureLocal(0, i64)) ListItem(# captureLocal(1, i64)),
-              # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64),
-                # typedBinary(# typedAdd, i64, # typedCaptureRead(1, i64),
-                  # typedBinary(# typedAdd, i64, # typedCaptureRead(2, i64), # typedCaptureRead(2, i64))))))), _:TypedBody))))
-    ) _:List), _:Map)), ListItem("repeated-second.star"))
-</typedModuleGraph>
+<outcome> "rejected" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
 
 [[pattern]]
-id = "tuple-capture-preserves-ordered-member-types"
+id = "reject-aggregate-capture"
 programs = ["cases/handler-capture__joined-artifact-replay__aggregate-capture.toml"]
 pattern = """
-<outcome> "completed" </outcome>
-<typedModuleGraph>
-# typedModuleGraph(
-  ListItem(
-    # typedModule(
-      "aggregate-capture.star",
-      # typedProgram(_:List ListItem(
-        # typedScript(
-          "run",
-          .List,
-          # checkedUnitType,
-          # typedLetValue(
-            "payload",
-            0,
-            tupleType(memberType(i64, memberType(bool, noMemberTypes))),
-            false,
-            _:TypedExpression,
-            # typedTryWith(
-              _:TypedBody,
-              ListItem(
-                # typedCapturingHandlerClause(
-                  # effectOfAbi(# declaredAbiEffect("aggregate-capture.star", "Effects", "Get"), "effects", "get"),
-                  .List,
-                  i64,
-                  ListItem(# captureLocal(0, tupleType(memberType(i64, memberType(bool, noMemberTypes))))),
-                  # typedLetValue(
-                    "_copy",
-                    0,
-                    tupleType(memberType(i64, memberType(bool, noMemberTypes))),
-                    false,
-                    # typedCaptureRead(0, tupleType(memberType(i64, memberType(bool, noMemberTypes)))),
-                    _:TypedBody
-                  )
-                )
-              ),
-              _:TypedBody
-            )
-          )
-        )
-      ) _:List),
-      .Map
-    )
-  ),
-  ListItem("aggregate-capture.star")
-)
-</typedModuleGraph>
+<outcome> "rejected" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
 
 [[pattern]]
-id = "nested-record-capture-forwards-fields-and-slots"
+id = "reject-nested-record-capture"
 programs = ["cases/handler-capture__joined-artifact-replay__nested-record-capture.toml"]
 pattern = """
-<outcome> "completed" </outcome>
-<typedModuleGraph>
-# typedModuleGraph(
-  ListItem(
-    # typedModule(
-      "nested-record-capture.star",
-      # typedProgram(_:List ListItem(
-        # typedScript(
-          "run",
-          .List,
-          i64,
-          # typedLetValue(
-            "payload",
-            0,
-            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
-            false,
-            _:TypedExpression,
-            # checkedLet(
-              "result",
-              1,
-              i64,
-              true,
-              _:TypedExpression,
-              # typedTryWith(
-                _:TypedBody,
-                ListItem(
-                  # typedCapturingHandlerClause(
-                    # effectOfAbi(
-                      # declaredAbiEffect("nested-record-capture.star", "Effects", "Outer"),
-                      "effects",
-                      "outer"
-                    ),
-                    .List,
-                    i64,
-                    ListItem(
-                      # captureLocal(
-                        0,
-                        # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
-                      )
-                    ),
-                    # checkedLet(
-                      "inner",
-                      0,
-                      i64,
-                      true,
-                      _:TypedExpression,
-                      # typedTryWith(
-                        _:TypedBody,
-                        ListItem(
-                          # typedCapturingHandlerClause(
-                            # effectOfAbi(
-                              # declaredAbiEffect("nested-record-capture.star", "Effects", "Inner"),
-                              "effects",
-                              "inner"
-                            ),
-                            .List,
-                            i64,
-                            ListItem(
-                              # captureInheritedArgument(
-                                0,
-                                # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
-                              )
-                            ),
-                            # checkedLet(
-                              "enabled",
-                              0,
-                              bool,
-                              false,
-                              # typedRecordField(
-                                # typedCaptureRead(
-                                  0,
-                                  # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
-                                ),
-                                1,
-                                bool
-                              ),
-                              # typedIf(
-                                _:TypedExpression,
-                                # typedTail(
-                                  # typedRecordField(
-                                    # typedCaptureRead(
-                                      0,
-                                      # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
-                                    ),
-                                    0,
-                                    i64
-                                  )
-                                ),
-                                _:TypedBody
-                              )
-                            )
-                          )
-                        ),
-                        _:TypedBody
-                      )
-                    )
-                  )
-                ),
-                _:TypedBody
-              )
-            )
-          )
-        )
-      ) _:List),
-      .Map
-    )
-  ),
-  ListItem("nested-record-capture.star")
-)
-</typedModuleGraph>
+<outcome> "rejected" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
 
 [[pattern]]
-id = "narrowed-resource-remains-outside-checked-captures"
+id = "reject-narrowed-receiver-capture"
 programs = ["cases/handler-capture__joined-artifact-replay__narrowed-receiver-capture.toml"]
 pattern = """
-<outcome> "unsupported" </outcome>
+<outcome> "rejected" </outcome>
 <reason> "handler-capture" </reason>
 <typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
@@ -278,43 +103,12 @@ pattern = """
 """
 
 [[pattern]]
-id = "nested-mutable-place-retains-record-type-and-shared-slot"
+id = "reject-nested-mutable-record"
 programs = ["cases/handler-capture__mutable-graph-continuity__nested-mutable-record.toml"]
 pattern = """
-<outcome> "completed" </outcome>
-<typedModuleGraph>
-  # typedModuleGraph(
-    ListItem(# typedModule("nested-mutable-record.star",
-      # typedProgram(_:List ListItem(
-        # typedScript("run", .List, i64,
-          # typedLetValue("payload", 0,
-            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
-            true, _:TypedExpression,
-            # checkedLet("result", 1, i64, true, _:TypedExpression,
-              # typedTryWith(_:TypedBody,
-                ListItem(# typedCapturingHandlerClause(
-                  # effectOfAbi(# declaredAbiEffect("nested-mutable-record.star", "Effects", "Outer"), "effects", "outer"),
-                  .List, i64,
-                  ListItem(# captureLocalPlace(0,
-                    # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))))),
-                  # checkedLet("inner", 0, i64, true, _:TypedExpression,
-                    # typedTryWith(_:TypedBody,
-                      ListItem(# typedCapturingHandlerClause(
-                        # effectOfAbi(# declaredAbiEffect("nested-mutable-record.star", "Effects", "Inner"), "effects", "inner"),
-                        .List, i64,
-                        ListItem(# captureInheritedPlace(0,
-                          # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))))),
-                        # typedLetValue("before", 0,
-                          # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
-                          false,
-                          # typedCaptureRead(0,
-                            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))),
-                          # checkedAssignCapture(0, _:TypedExpression, _:TypedBody)))),
-                      _:TypedBody)))),
-                _:TypedBody))))
-      ) _:List), .Map)),
-    ListItem("nested-mutable-record.star"))
-</typedModuleGraph>
+<outcome> "rejected" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
 """
 
 [[pattern]]

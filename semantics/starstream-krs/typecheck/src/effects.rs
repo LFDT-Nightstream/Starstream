@@ -376,9 +376,8 @@ k::equations! {
     unsupported_parameters: (_, _, ParameterCheck::Unsupported(), _, _, _, _) => PlannedHandler::Unsupported();
 }
 
-// Keep lexical capture origins so unsupported forms still receive source diagnostics.
-// Immutable scalar reads reach closure publication.
-// Mutable scalar locals retain their lexical place through handler publication.
+// Retain origins until validation to preserve source diagnostics (such as
+// an immutable assignment) before rejecting access to enclosing locals.
 k::equations! {
     for HandlerBinding;
     immutable_parameter: (BoundName::Bound(place @ BindingPlace::Argument(_), ty, false), site) =>

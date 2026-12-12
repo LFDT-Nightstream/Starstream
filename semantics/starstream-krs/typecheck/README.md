@@ -10,7 +10,9 @@ Record literals check field names and types. The checked fields follow declarati
 The signer case checks a ledger public key stored by a constructor and read by a resource method before it resumes the continuation.
 An import of a script from a separately selected contract has a coordinator target. A call to an embedded script has a local target with the same declaration identity.
 Workspace selection is supplied by the source graph's entry list.
-Local ABI effects carry the component-facing ABI and method names into the checked artifact. The checker resolves raised calls and ordered handler clauses, including scalar arguments and results. Captured outer bindings remain unpublishable while native Wasm lowering lacks handler captures.
+Local ABI effects carry the component-facing ABI and method names into the checked artifact. The checker resolves raised calls and ordered handler clauses, including scalar arguments and results. A handler may read its parameters, bindings declared in its own body and the current resource's storage.
+References to enclosing activation arguments and locals are rejected with `handler-capture`.
+The checker preserves more specific declaration or assignment errors discovered before capture validation.
 Embedded tests carry their bodies and distinguish an absent description from an explicitly empty description. Both use the same native export annotation spelling.
 The declaration registration pass checks aggregate names against the prelude and earlier aggregate declarations.
 It checks repeated record fields and enum variants before the checker attempts to publish an artifact.
@@ -37,7 +39,7 @@ Source origins are currently unlocated in the checked artifact.
 
 - Check first-class callable values and retain the callee computation in the checked artifact. Match the native diagnosis of a callee with an unresolved inferred type.
 - Extend checked aggregate terms for refutable tuple patterns in match arms, record and nested payload bindings, generic enum constructors, and aggregate result types. A refutable named binding without `else` still needs the source form that reaches native E0057. [Native type inference cases](../../../starstream-compiler/src/typecheck/tests.rs)
-- Model ownership, borrows, capability narrowing, imported effects, and handler captures. Constructor and public-local disclosure checks cover only the currently modeled forms. Use the native [inference rules](../../../starstream-compiler/src/typecheck/infer.rs) and the [resource and ABI specification](../../../docs/language-spec.md#public-utxo-methods) to scope additional witnesses.
+- Model ownership, borrows, capability narrowing, and imported effects. Constructor and public-local disclosure checks cover only the currently modeled forms. Use the native [inference rules](../../../starstream-compiler/src/typecheck/infer.rs) and the [resource and ABI specification](../../../docs/language-spec.md#public-utxo-methods) to scope additional witnesses.
 - Check token signature registration, member bodies, storage, and ABI conformance. Native registration can report `E0011` for an unknown mint result type before checking declaration shape. An invalid preceding ABI implementation can report `E0048` before the checker reaches an annotated mint.
 - Extend name resolution to namespace imports, imported Wasm and WIT shapes beyond the supplied signatures, and ambiguous or invalid visibility. The native [module loader](../../../starstream-compiler/src/module_graph.rs) supplies reference cases.
 - Compare primary diagnostic locations, related labels, multi-error ordering, and warnings once typed source origins are wired end-to-end.

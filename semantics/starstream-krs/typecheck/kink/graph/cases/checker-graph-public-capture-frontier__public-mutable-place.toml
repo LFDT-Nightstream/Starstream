@@ -3,9 +3,9 @@
 
 [expect]
 halt = "stuck"
-class = "finished"
+class = "refused"
 compare = ["outcome","reason"]
 
 [expect.cells]
-outcome = "completed"
-reason = ""
+outcome = "rejected"
+reason = "handler-capture"

@@ -4187,8 +4187,6 @@ module STARSTREAM-TYPECHECK
   syntax PlanValidity ::= "validateArguments" "(" List "," Int "," Substitution ")" [symbol(validateArguments), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateCallBoundary
   syntax PlanValidity ::= "validateCallBoundary" "(" Plan "," Substitution ")" [symbol(validateCallBoundary), function]
-  // KRS starstream-typecheck/src/validate.rs: ValidateCaptureData
-  syntax PlanValidity ::= "validateCaptureData" "(" TypeRef "," Substitution ")" [symbol(validateCaptureData), private, function]
   // KRS starstream-typecheck/src/validate.rs: ValidateCatchAll
   syntax PlanValidity ::= "validateCatchAll" "(" Bool "," Plan "," ArmPlan "," Substitution ")" [symbol(validateCatchAll), function]
   // KRS starstream-typecheck/src/validate.rs: ValidateEnumArms
@@ -5037,8 +5035,6 @@ module STARSTREAM-TYPECHECK
   rule callResultValue ( unitType , _:Int ) => # checkedUnit [label(starstream_typecheck--artifact--call_returned_unit)]
   // KRS starstream-typecheck/src/artifact.rs: call_returned_utxo
   rule callResultValue ( # resourceType ( Declaration:DeclarationId ) , Slot:Int ) => # typedResourceLocal ( Slot:Int , Declaration:DeclarationId ) [label(starstream_typecheck--artifact--call_returned_utxo)]
-  // KRS starstream-typecheck/src/artifact.rs: capture_runtime_undefined
-  rule publishBody ( _:ValueType , _:Plan , _:Substitution , # checkedPlanNeedsHandlerCapture , _:Map ) => # unsupportedTypedBody ( #token("\"handler-capture\"","String")::String ) [label(starstream_typecheck--artifact--capture_runtime_undefined)]
   // KRS starstream-typecheck/src/artifact.rs: captured_assignment
   rule typedBlockOf ( # planCapturedWrite ( Place:Place , _:TypeRef , _:TypeRef , Value:Plan , Next:Plan ) , Types:Substitution , Locals:BodySlots ) => beforeCallValue ( Value:Plan , Types:Substitution , Locals:BodySlots , # checkedAssignCapture ( captureSlot ( Locals:BodySlots , Place:Place ) , typedValueOf ( Value:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) ) ) [label(starstream_typecheck--artifact--captured_assignment)]
   // KRS starstream-typecheck/src/artifact.rs: captured_data
@@ -5469,6 +5465,8 @@ module STARSTREAM-TYPECHECK
   rule asResult ( # recordShape ( Fields:List ) ) => # checkedRecordResult ( Fields:List ) [label(starstream_typecheck--artifact--record_result)]
   // KRS starstream-typecheck/src/artifact.rs: record_wildcard_decision
   rule recordDecisionArms ( # armCatchAll ( Body:Plan , _:ArmPlan ) ) => # armCatchAll ( Body:Plan , # endArms ) [label(starstream_typecheck--artifact--record_wildcard_decision)]
+  // KRS starstream-typecheck/src/artifact.rs: reject_handler_capture
+  rule publishBody ( _:ValueType , _:Plan , _:Substitution , # checkedPlanNeedsHandlerCapture , _:Map ) => # rejectedTypedBody ( #token("\"handler-capture\"","String")::String ) [label(starstream_typecheck--artifact--reject_handler_capture)]
   // KRS starstream-typecheck/src/artifact.rs: reject_invalid_body
   rule publishBody ( _:ValueType , _:Plan , _:Substitution , # invalidCheckedPlan ( Reason:CheckProblem ) , _:Map ) => # rejectedTypedBody ( Reason:CheckProblem ) [label(starstream_typecheck--artifact--reject_invalid_body)]
   // KRS starstream-typecheck/src/artifact.rs: rejection_warnings
@@ -10831,12 +10829,8 @@ module STARSTREAM-TYPECHECK
   rule validate ( # planCapturedWrite ( # capturedPlace ( _:Place ) , _:TypeRef , _:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( # checkedPlanNeedsHandlerCapture , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--captured_assignment)]
   // KRS starstream-typecheck/src/validate.rs: checked_boolean
   rule validateMatch ( bool , Arms:ArmPlan , Types:Substitution ) => validateScalarArms ( Arms:ArmPlan , Types:Substitution , .Set , #token("2","Int")::Int ) [label(starstream_typecheck--validate--checked_boolean)]
-  // KRS starstream-typecheck/src/validate.rs: checked_data_capture
-  rule validate ( # planReference ( # captureAt ( _:Int , _:Place ) , Actual:TypeRef , _:TypeRef ) , Types:Substitution ) => validateCaptureData ( Actual:TypeRef , Types:Substitution ) [label(starstream_typecheck--validate--checked_data_capture)]
   // KRS starstream-typecheck/src/validate.rs: checked_data_fields
   rule supportsDataFields ( .List , _:CompoundValueMode ) => true [label(starstream_typecheck--validate--checked_data_fields)]
-  // KRS starstream-typecheck/src/validate.rs: checked_data_place_read
-  rule validate ( # planReference ( # captureMutableAt ( _:Int , _:Place ) , Actual:TypeRef , _:TypeRef ) , Types:Substitution ) => validateCaptureData ( Actual:TypeRef , Types:Substitution ) [label(starstream_typecheck--validate--checked_data_place_read)]
   // KRS starstream-typecheck/src/validate.rs: checked_enum
   rule validateMatch ( # enumShape ( _:EnumRepresentation , _:List ) , Arms:ArmPlan , Types:Substitution ) => validateEnumArms ( Arms:ArmPlan , Types:Substitution ) [label(starstream_typecheck--validate--checked_enum)]
   // KRS starstream-typecheck/src/validate.rs: checked_enum_record_bodies
@@ -10893,8 +10887,6 @@ module STARSTREAM-TYPECHECK
   rule validate ( # planBranchThen ( Branch:Plan , Next:Plan ) , Types:Substitution ) => follow ( validate ( Branch:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) ) [label(starstream_typecheck--validate--continued_branch)]
   // KRS starstream-typecheck/src/validate.rs: coroutine_resume
   rule validate ( # plannedResume , _:Substitution ) => # validCheckedPlan [label(starstream_typecheck--validate--coroutine_resume)]
-  // KRS starstream-typecheck/src/validate.rs: data_captured_assignment
-  rule validate ( # planCapturedWrite ( # captureMutableAt ( _:Int , _:Place ) , _:TypeRef , Expected:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( validateCaptureData ( Expected:TypeRef , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--data_captured_assignment)]
   // KRS starstream-typecheck/src/validate.rs: defer_enum_record_coverage
   rule follow ( # checkedPlanNeedsEnumRecordCoverage , _:PlanValidity ) => # checkedPlanNeedsEnumRecordCoverage [owise, label(starstream_typecheck--validate--defer_enum_record_coverage)]
   // KRS starstream-typecheck/src/validate.rs: defer_handler_capture
@@ -10923,6 +10915,12 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: empty_or_nonexhaustive_scalar
   rule validateScalarArms ( # endArms , _:Substitution , Seen:Set , Count:Int ) => # invalidCheckedPlan ( #token("\"non-exhaustive-match\"","String")::String )
     requires (Count:Int ==Int #token("0","Int")::Int) orElseBool (size(Seen:Set) =/=Int Count:Int) [label(starstream_typecheck--validate--empty_or_nonexhaustive_scalar)]
+  // KRS starstream-typecheck/src/validate.rs: enclosing_place_assignment
+  rule validate ( # planCapturedWrite ( # captureMutableAt ( _:Int , _:Place ) , _:TypeRef , _:TypeRef , Value:Plan , Rest:Plan ) , Types:Substitution ) => follow ( validateCallBoundary ( Value:Plan , Types:Substitution ) , follow ( # checkedPlanNeedsHandlerCapture , validate ( Rest:Plan , Types:Substitution ) ) ) [label(starstream_typecheck--validate--enclosing_place_assignment)]
+  // KRS starstream-typecheck/src/validate.rs: enclosing_place_read
+  rule validate ( # planReference ( # captureMutableAt ( _:Int , _:Place ) , _:TypeRef , _:TypeRef ) , _:Substitution ) => # checkedPlanNeedsHandlerCapture [label(starstream_typecheck--validate--enclosing_place_read)]
+  // KRS starstream-typecheck/src/validate.rs: enclosing_value_read
+  rule validate ( # planReference ( # captureAt ( _:Int , _:Place ) , _:TypeRef , _:TypeRef ) , _:Substitution ) => # checkedPlanNeedsHandlerCapture [label(starstream_typecheck--validate--enclosing_value_read)]
   // KRS starstream-typecheck/src/validate.rs: enum_default
   rule validateEnumArms ( # armCatchAll ( Body:Plan , Rest:ArmPlan ) , Types:Substitution ) => follow ( validate ( Body:Plan , Types:Substitution ) , validateEnumArms ( Rest:ArmPlan , Types:Substitution ) ) [label(starstream_typecheck--validate--enum_default)]
   // KRS starstream-typecheck/src/validate.rs: enum_record_coverage_after_unsupported
@@ -11181,8 +11179,6 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: validate_argument
   rule validateArguments ( Arguments:List , Index:Int , Types:Substitution ) => follow ( validate ( {Arguments:List [ Index:Int ]}:>Plan , Types:Substitution ) , validateArguments ( Arguments:List , Index:Int +Int #token("1","Int")::Int , Types:Substitution ) )
     requires Index:Int <Int size(Arguments:List) [label(starstream_typecheck--validate--validate_argument)]
-  // KRS starstream-typecheck/src/validate.rs: ValidateCaptureData
-  rule validateCaptureData ( Ty:TypeRef , Types:Substitution ) => #if supportsDataValue ( resolved ( Ty:TypeRef , Types:Substitution ) , # closedDataEnums ) #then # validCheckedPlan #else # checkedPlanNeedsHandlerCapture #fi [label(starstream_typecheck--validate--validate_capture_data)]
   // KRS starstream-typecheck/src/validate.rs: ValidateLexicalCarrier
   rule validateLexicalCarrier ( Declaration:TypeRef , Instance:TypeRef , Types:Substitution ) => #if (resolved ( Declaration:TypeRef , Types:Substitution ) ==K resolved ( Instance:TypeRef , Types:Substitution )) #then # validCheckedPlan #else # checkedPlanNeedsLexicalCarrier #fi [label(starstream_typecheck--validate--validate_lexical_carrier)]
   // KRS starstream-typecheck/src/validate.rs: validate_named_record_match_row

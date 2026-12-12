@@ -19,14 +19,14 @@ find = "# checkedConcreteTokenResult ( Declaration:DeclarationId )"
 replace = "# checkedUnitType"
 
 [[mutation]]
-id = "allocate-duplicate-handler-capture"
-misunderstanding = "Each use of an outer binding allocates a separate capture slot in the handler."
+id = "allow-enclosing-handler-read"
+misunderstanding = "A handler can copy an immutable enclosing value on entry."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_typecheck--capture--append_capture_1"
-find = "appendCapture ( Uses:List , Origin:Place , _:TypeRef , _:Bool ) => Uses:List"
-replace = "appendCapture ( Uses:List , Origin:Place , Ty:TypeRef , Mutable:Bool ) => Uses:List ListItem(# captureUse ( Origin:Place , Ty:TypeRef , Mutable:Bool ))"
+rule = "starstream_typecheck--validate--enclosing_value_read"
+find = "=> # checkedPlanNeedsHandlerCapture"
+replace = "=> # validCheckedPlan"
 
 [[mutation]]
 id = "omit-current-token-member-binding"
