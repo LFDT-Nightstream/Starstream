@@ -1,0 +1,702 @@
+# See semantics-review.md for scope, status definitions and priorities.
+revision = "4903051da"
+
+[[task]]
+id = "scope"
+level = 0
+after = []
+findings = ["Q9","C2","I5"]
+completion = "Identify the reviewed worktree, emitted definitions, adapters, native binaries, pinned references and input sets for each affected corpus. Retain missing evidence as unknown."
+status = "partial"
+evidence = [
+  "starstream-krs/status.ts",
+  "starstream-krs/docs/architecture.html",
+]
+control = "Missing lock sections and optional comparisons limit the claims the dashboard can support."
+limit = "No per-command binary fingerprint for every historical run. Preserve tool and input digests on the next lock refresh."
+
+[[task]]
+id = "graph-policy"
+level = 0
+after = []
+findings = ["T1","L11"]
+completion = "Document coordinator dependencies versus owned helper code and single-file behavior. Align language-spec.md:521 with the architecture or explicitly mark the extension."
+status = "covered"
+evidence = [
+  "../docs/language-spec.md",
+  "starstream-krs/typecheck/kink/graph/cases/external-coordination-result.toml",
+  "starstream-krs/typecheck/kink/graph/refused/artifact-boundary-private.toml",
+]
+control = "Selecting the provider changes both call and import to coordinator targets. A private helper cannot cross that boundary."
+limit = "The workspace rule at language-spec.md section on cross-contract calls is a KRS extension. Keep the embedded-provider twin when changing entry selection."
+
+[[task]]
+id = "guest-policy"
+level = 0
+after = []
+findings = ["L2","L3","L7","L12"]
+completion = "Apply team D12–D18 and D21. Specify pending raisers for yield inside a handler, saved references, store reuse and privileged terminal inspection."
+status = "partial"
+evidence = [
+  "starstream-krs/interpret/src/capability.rs",
+  "starstream-krs/interpret/kink/refused/handler-clause-graph.toml",
+  "starstream-krs/interpret/kink/refused/activation-nested-handle.toml",
+]
+control = "A clause yield is refused before guest entry. A handle inside an extra tuple is not portable."
+limit = "Decide whether to reject the clause in the checker or encode the pending raiser and result destination before enabling it."
+
+[[task]]
+id = "wire-policy"
+level = 0
+after = []
+findings = ["D9","I2","I4","I6"]
+completion = "Specify entry lanes, canonical event words and the distinct transcript domain. Define outcomes for malformed, encodable and replay-valid statements."
+status = "covered"
+evidence = [
+  "starstream-interleaving-krs/replay.test.ts",
+  "starstream-krs/integration/kink/handoffs/interleave.test.ts",
+]
+control = "Reject ambiguous handles, a fifth lane and noncanonical field elements. A commitment word can be outside the replay domain."
+limit = "Keep caller handles separate from public IDs. Recheck the intersection if either modulus changes."
+
+[[task]]
+id = "wasm-policy"
+level = 0
+after = []
+findings = ["W3","W4","W8","Q7","Q8"]
+completion = "Separate strict linking, fixture stubs and feature exclusions. Pin validator version and distinguish lookup, validation, link and execution failures."
+status = "covered"
+evidence = [
+  "wasm-krs/README.md",
+  "wasm-krs/kink/FLOW.toml",
+  "wasm-krs/kink/refused/link-missing.wast",
+]
+control = "Ordinary scripts must link unused imports. Only syntax fixtures request stubs."
+limit = "Wasmtime 51 supplies a reference within the declared features. Track rejection phase separately when text conversion fails earlier."
+
+[[task]]
+id = "evidence"
+level = 0
+after = []
+findings = ["E1","E2","Q4","Q9"]
+completion = "Define the minimum evidence for each claimed behavior, including the discriminating observation and a known-wrong control. Preserve optional scope and unsupported results."
+status = "partial"
+evidence = [
+  "starstream-krs/status.ts",
+  "wasm-krs/scripts/triage-upstream.test.ts",
+]
+control = "A missing runner or value yields no agreement. A killed mutation alone does not validate the expected result."
+limit = "Require a field-specific control and its baseline source for each promoted claim. Reconcile optional rows separately."
+
+[[task]]
+id = "sites"
+level = 0
+after = []
+findings = ["L1","L9","T7"]
+completion = "Give inference sites distinct paths, retain definite-use reasoning past harmless bindings and exercise both checker facets with controls."
+status = "covered"
+evidence = [
+  "starstream-krs/typecheck/kink/cases/records__independent-fifth-field.star",
+  "starstream-krs/typecheck/kink/refused/allocation-alias-after.star",
+  "starstream-krs/typecheck/kink/graph/refused/allocation-scalar-before.toml",
+]
+control = "A fifth field has its own inference site. Inserting a scalar binding or copying a handle cannot erase a known use."
+limit = "Retain the distinct-allocation control. This checks definite reuse within the tracked flow, without claiming general alias analysis."
+
+[[task]]
+id = "basic-entry"
+level = 0
+after = []
+findings = ["L4","L8","L10","D8"]
+completion = "Check script signatures and client argument precedence, avoid dense expansion of sparse handles and return an explicit unsupported classification."
+status = "partial"
+evidence = [
+  "starstream-krs/interpret/kink/refused/script-extra.toml",
+  "starstream-krs/interpret/kink/refused/script-token-result.toml",
+  "starstream-ledger-krs/src/client.rs",
+  "starstream-krs/interpret/src/configuration.rs",
+]
+control = "Extra arguments are refused before script entry. Unreadable results have a separate refusal. The client checks arity first."
+limit = "Recheck maximum sparse handles and every standalone unsupported class separately. Arity controls alone cannot establish termination."
+
+[[task]]
+id = "layout"
+level = 0
+after = []
+findings = ["L2"]
+completion = "Describe argument, local and temporary layouts at existing suspension points. Round-trip the same image and reject a corrupted required slot."
+status = "covered"
+evidence = [
+  "starstream-krs/interpret/src/runtime/snapshot.rs",
+  "starstream-krs/interpret/kink/refused/activation-missing-local.toml",
+  "starstream-krs/interpret/kink/refused/activation-missing-temporary.toml",
+  "starstream-krs/interpret/kink/refused/activation-mistyped-argument.toml",
+]
+control = "Missing and mistyped required activation slots prevent restoration."
+limit = "Extra portable slots are allowed. Check any new saved slot against its declaration and same-image round trip."
+
+[[task]]
+id = "ledger-policy"
+level = 0
+after = []
+findings = ["D2","D10","D11"]
+completion = "Name the trusted ledger inputs, literal recipients, symbolic aliases and persistent lineage. Decide which histories a native fixture can reproduce."
+status = "covered"
+evidence = [
+  "starstream-ledger-krs/session.ts",
+  "starstream-ledger-krs/oracle/src/common.rs",
+  "starstream-ledger-krs/oracle/src/tests.rs",
+]
+control = "Literal funding recipients remain intact even when the fixture has no matching signing key. Skipped creation indices survive retry."
+limit = "The host supplies authenticated digests and keys. Keep synthetic aliases scoped to the fixture that defines them."
+
+[[task]]
+id = "migration"
+level = 0
+after = []
+findings = ["Q9","I11"]
+completion = "Map historical peer assertions to surviving, replaced, deferred or missing observations. Keep receipts from incompatible revisions separate."
+status = "partial"
+evidence = [
+  "starstream-krs/docs/architecture.html",
+  "starstream-interleaving-krs/kink/token-output-tail/comparators/observe-native.ts",
+]
+control = "The historical token adapter checks source and capture digests and supplies missing lanes before replaying a suffix."
+limit = "No complete assertion-by-assertion inventory across revisions. Recover an old assertion only where its current observation is missing."
+
+[[task]]
+id = "health"
+level = 1
+after = ["scope","evidence"]
+findings = ["Q9","E2","I10"]
+completion = "Report scope, waiver and dependency counts. Triage the 57 first killers and 91 interpreter cases by compared field. Preserve current report and exit status."
+status = "partial"
+evidence = [
+  "starstream-krs/status.ts",
+  "starstream-krs/docs/semantics-review-cases.tsv",
+  "starstream-krs/interpret/kink/PATTERNS.toml",
+  "starstream-krs/interpret/kink/kink.lock",
+]
+control = "An outcome-only comparison can agree while the event order differs. A first killer records a witness, not the entire assertion domain."
+limit = "The case register tracks both historical queues. Check the unasserted fields first, then classify open shared rules and waivers before relying on the aggregate percentages."
+
+[[task]]
+id = "source"
+level = 1
+after = ["scope"]
+findings = ["L6","O4","O5","E3","T4","C2"]
+completion = "Bind source, catalogs, checked artifact and selected entry. Preserve comments correctly in native syntax observations and retain typed bodies."
+status = "partial"
+evidence = [
+  "starstream-krs/interpret/kink/native-source.test.ts",
+  "starstream-krs/interpret/checked-inputs.test.ts",
+  "starstream-krs/typed-ast/kink/observe-native.ts",
+]
+control = "Substituting a body or entry fails the digest pairing. Both handler artifacts and the Cardano fixture are regenerated in tests."
+limit = "Most recorded pairs establish identity only. Extend independent regeneration first to cases whose call target or result is compared."
+
+[[task]]
+id = "guest-observer"
+level = 1
+after = ["scope","evidence"]
+findings = ["O2","O3","O6","L5"]
+completion = "Compare real ordered events and supported outcome classes. Keep missing maps or causes unavailable. Drain diagnostics and test a persistent observer twice."
+status = "covered"
+evidence = [
+  "starstream-krs/interpret/kink/observe-native.test.ts",
+  "starstream-krs/integration/kink/handoffs/effect-events.test.ts",
+  "starstream-krs/integration/src/bin/starstream-native-oracle/execution.rs",
+]
+control = "A missing trap cause or allocation count fails observation. The persistent adapter recovers after a malformed row and checks successive results."
+limit = "Wasm unreachable remains ambiguous. Keep outcome-only comparisons for those cases and verify ordered payloads separately."
+
+[[task]]
+id = "wire-observer"
+level = 1
+after = ["scope","evidence"]
+findings = ["D1","D5","D12"]
+completion = "Use a successful CBOR twin, isolate field errors, enumerate published interfaces independently and separate adapter rejection from native reads."
+status = "partial"
+evidence = [
+  "starstream-ledger-krs/oracle/src/tests.rs",
+  "starstream-ledger-krs/oracle/src/rpc_interface.rs",
+]
+control = "Bad numeric fields reach the native decoder. The publication observer sees an interface omitted from the request."
+limit = "Audit the rejection phase of each remaining read fixture before attributing the refusal to native decoding."
+
+[[task]]
+id = "exact"
+level = 1
+after = ["scope"]
+findings = ["I3","W9"]
+completion = "Preserve exact integer values through each adapter. Round-trip string and numeric encodings at 2^53 and both moduli. Reject lossy paths."
+status = "covered"
+evidence = [
+  "starstream-interleaving-krs/replay.test.ts",
+  "wasm-krs/scripts/triage-upstream.test.ts",
+  "starstream-interleaving-krs/kink/transaction-commitment/comparators/observe-native.ts",
+]
+control = "Adjacent wide integers remain distinct. Unsafe JS numbers, invalid centered values and words outside the commitment modulus are rejected on their respective paths."
+limit = "The exact decimal spelling must survive the first parse. Test any new adapter before allowing ordinary JSON numbers."
+
+[[task]]
+id = "terminal"
+level = 1
+after = ["evidence"]
+findings = ["E1","E2","E5","Q4","Q6"]
+completion = "Replace accidental global invariants and duplicate exclusions with named positive terminal claims. Cover handler identity, order, cleanup and refusal."
+status = "partial"
+evidence = [
+  "starstream-krs/interpret/review-controls.test.ts",
+  "starstream-krs/interpret/kink/PATTERNS.toml",
+  "starstream-krs/integration/kink/handoffs/effect-events.test.ts",
+  "starstream-krs/interpret/src/runtime/effect.rs",
+]
+control = "Checks observe handler cleanup, ordered scalar events and refusal before entry. Equal return values alone cannot identify the selected handler."
+limit = "The audit adds a one-field WIT mismatch and checks the returned and resumed values. Reassess the remaining global absence claims separately."
+
+[[task]]
+id = "graph"
+level = 1
+after = ["graph-policy"]
+findings = ["T1","L11","Q8"]
+completion = "Distinguish declarations owned by an artifact from dependencies needed for execution. Test private helper, shared helper, imported script and unrelated entry."
+status = "covered"
+evidence = [
+  "starstream-krs/interpret/kink/cases/graph/checked-function-capability-graph-disjoint.toml",
+  "starstream-krs/typecheck/kink/graph/cases/artifact-boundary-shared.toml",
+  "starstream-krs/typecheck/kink/graph/refused/artifact-boundary-private.toml",
+  "starstream-krs/typecheck/kink/graph/PATTERNS.toml",
+  "starstream-krs/interpret/kink/refused/checked-function-capability-graph-disjoint-selected.toml",
+]
+control = "A private import fails, a shared helper remains local, and changing only the entry list changes both coordinator references."
+limit = "These are checked graphs. Keep selection separate from native component emission."
+
+[[task]]
+id = "capability"
+level = 1
+after = ["guest-policy"]
+findings = ["L3","L7","L12"]
+completion = "Use ABI-qualified methods, enforce runtime lifetime and distinguish privileged probes. Reject enclosing local captures. Migrate positive graph patterns that contradict D12."
+status = "covered"
+evidence = [
+  "starstream-krs/interpret/kink/cases/abi/overlap-first.toml",
+  "starstream-krs/interpret/kink/cases/abi/overlap-second.toml",
+  "starstream-krs/interpret/kink/refused/overlap-host-hidden.toml",
+  "starstream-krs/integration/kink/handoffs/interleave.test.ts",
+]
+control = "Equal member names in different ABIs dispatch separately. An unadvertised host method fails and ambiguous wire selectors cannot be merged."
+limit = "The native component selector is name-only. Preserve the explicit refusal until that encoding can carry ABI identity."
+
+[[task]]
+id = "history"
+level = 1
+after = ["ledger-policy","scope"]
+findings = ["D2","D3","D6","D7","D10","D11","D13"]
+completion = "Recreate a valid genesis and parent-first history once. Preserve coroutine identity, aliases, nonces and digests in both directions. Decline unrepresentable fixtures."
+status = "partial"
+evidence = [
+  "starstream-ledger-krs/oracle/src/common.rs",
+  "starstream-ledger-krs/oracle/src/tests.rs",
+  "starstream-ledger-krs/oracle/src/read.rs",
+]
+control = "Parent spends, skipped indices and symbolic references have controls. Funding does not silently substitute the recipient."
+limit = "Check setup error precedence and scalability for each sparse history. Fixture history construction has a smaller domain than the model."
+
+[[task]]
+id = "getter"
+level = 1
+after = ["evidence"]
+findings = ["Q1","Q6"]
+completion = "Vary stack, pending reads, UTXO count and second token separately. Assert exact successor and preserved state."
+status = "covered"
+evidence = [
+  "starstream-interleaving-krs/kink/token-getter/PATTERNS.toml",
+  "starstream-interleaving-krs/kink/token-getter/cases/checkpoint-stack.toml",
+  "starstream-interleaving-krs/kink/token-getter/cases/checkpoint-second.toml",
+]
+control = "Stack, pending ABI reads, second token and cursor offset are varied separately. A wrong owner cannot finalize the getter."
+limit = "The synthetic checkpoints isolate guards. They do not derive ownership from a complete transfer."
+
+[[task]]
+id = "capture"
+level = 1
+after = ["scope","migration"]
+findings = ["I5","I7","O1"]
+completion = "Retain updated scheduler controls. Version the legacy detach capture or replace its source per team D19. Confirm all five tail cases with correct entry bindings."
+status = "partial"
+evidence = [
+  "starstream-interleaving-krs/kink/token-output-tail/comparators/observe-native.ts",
+  "starstream-interleaving-krs/kink/token-output-tail/kink.lock",
+]
+control = "The historical detach capture has five suffix variants including an absent getter and a duplicate getter. The adapter supplies resource lanes."
+limit = "The source and capture are pinned by digest. After the D19 language change replace this dependency with a current source before claiming current transfer coverage."
+
+[[task]]
+id = "lanes"
+level = 1
+after = ["wire-policy"]
+findings = ["I6","I8","D9"]
+completion = "Split ordinary arguments from typed handle lanes. Recapture both continuation statements. Bind four lanes and distinguish malformed input from disabled replay."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/interleave.test.ts",
+  "starstream-krs/integration/kink/handoffs/counter-statement.ts",
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+]
+control = "Renaming handles preserves ordinary arguments. Ambiguous or oversized lanes fail conversion. Swapping public IDs fails statement binding."
+limit = "The Counter bridge covers UTXO lanes only. Preserve the separate test of mixed token and UTXO lane order."
+
+[[task]]
+id = "wasm-observer"
+level = 1
+after = ["wasm-policy","scope"]
+findings = ["W4","W6"]
+completion = "Distinguish lookup from call traps, observe the latest registration and count unobserved comparisons explicitly."
+status = "covered"
+evidence = [
+  "wasm-krs/compare/src/wasmtime_runner.rs",
+  "wasm-krs/scripts/triage-upstream.test.ts",
+]
+control = "A failed lookup cannot satisfy a trap assertion. Replacing a module registration removes old exports."
+limit = "The optional WABT adapter cannot observe every component case. Count its unavailable views separately."
+
+[[task]]
+id = "qualifiers"
+level = 1
+after = ["wasm-policy","evidence"]
+findings = ["Q7"]
+completion = "Exercise six supplied names and nested declarations with independent reference results and phase-specific claims."
+status = "covered"
+evidence = [
+  "starstream-wasm-extensions-krs/kink/PATTERNS.toml",
+  "starstream-wasm-extensions-krs/kink/exec/uppercase-interface.wast",
+  "starstream-wasm-extensions-krs/kink/refused/malformed-version.wast",
+]
+control = "Uppercase runs, malformed and incomplete versions, nested declarations and overflowing version components have separate expectations."
+limit = "The comparison is tied to the pinned validator. Recheck accepted names and rejection phases on upgrade."
+
+[[task]]
+id = "wat"
+level = 1
+after = ["wasm-policy"]
+findings = ["W10"]
+completion = "Check positive and negative WAT literal boundaries against the pinned grammar."
+status = "covered"
+evidence = [
+  "wasm-krs/kink/exec/literal-boundaries.wast",
+  "wasm-krs/kink/refused/literal-i64-high.wast",
+  "wasm-krs/kink/malformed/repeated-numeric-separator.wat",
+]
+control = "The model rejects misplaced separators and out-of-range constants before wrapping. Boundary literals still execute."
+limit = "The reference can fail earlier during conversion. Matching acceptance does not imply identical diagnostics."
+
+[[task]]
+id = "scalar"
+level = 1
+after = ["scope","migration"]
+findings = ["Q8"]
+completion = "Recover typed Core execution over the existing scalar subset with the old three add cases and four peer relations. Test target trap phase. Keep separate from emitter expansion."
+status = "covered"
+evidence = [
+  "starstream-krs/emit-wasm/kink/core/compare-execution.ts",
+  "starstream-krs/emit-wasm/kink/core/FLOW.toml",
+]
+control = "Checked addition traps on overflow while wrapping addition returns a value. The comparison uses typed Core terms and executable Wasm."
+limit = "Retain the scalar comparison when extending lowering. This does not establish component ABI refinement."
+
+[[task]]
+id = "assumptions"
+level = 1
+after = ["evidence"]
+findings = ["Q5","Q9"]
+completion = "Exercise the constructor guarantees used by TokenSetter and AppendAttachmentAlias. Distinguish impossible injected checkpoints from reachable states and classify unknown or stuck results."
+status = "partial"
+evidence = [
+  "starstream-interleaving-krs/src/coordinator_scheduler.rs",
+  "starstream-interleaving-krs/src/transaction_execution.rs",
+  "starstream-interleaving-krs/src/token_attach.rs",
+]
+control = "TokenSetter assumes LeadingToken already found token storage. AppendAttachmentAlias expects the resolver to return a UTXO after EnterAttach."
+limit = "Trace every caller and test that a wrong leading event or missing alias cannot reach either partial shape. Keep stuck outcomes separate from explicit rejection."
+
+[[task]]
+id = "catalog"
+level = 2
+after = ["source"]
+findings = ["T2","T3","T5","T6","E6"]
+completion = "Retain requested binary entries, align host catalogs and recategorize parser and checker discrepancies using exact AST and phase controls."
+status = "partial"
+evidence = [
+  "starstream-krs/syntax/module-graph.test.ts",
+  "starstream-krs/typecheck/catalog.test.ts",
+  "starstream-krs/typecheck/kink/graph/PATTERNS.toml",
+]
+control = "An explicit binary entry reaches the checker. Missing, invented and declared WIT names are checked across three import forms and both facets."
+limit = "Reclassify the historical parser and local-pattern differences using actual ASTs before asserting parity for all cases."
+
+[[task]]
+id = "wit"
+level = 2
+after = ["source","evidence"]
+findings = ["E3","E4"]
+completion = "Compare WIT use sites, identity, ownership and slot numbers against independently sourced inputs."
+status = "partial"
+evidence = [
+  "starstream-krs/typed-ast/kink/FLOW.toml",
+  "starstream-krs/typed-ast/kink/MUTATIONS.toml",
+  "starstream-krs/typed-ast/kink/cases/wit-formal-and-separators.json",
+]
+control = "Duplicate export groups and slot counting have distinguishing mutations. Source-backed cases compare interface plans."
+limit = "The synthetic formal-slot case lacks independent native confirmation. Add a source-backed ownership and use-site witness before generalizing."
+
+[[task]]
+id = "suspension"
+level = 2
+after = ["layout","capability"]
+findings = ["L2","L3"]
+completion = "Restore resource-owned lexical handler state on resume under the current caller. Test same-image hydration, nested scopes, shadowing and cleanup. Isolate yield during an active handler clause."
+status = "partial"
+evidence = [
+  "starstream-krs/interpret/kink/cases/host/protected-yield-hydrated.toml",
+  "starstream-krs/interpret/kink/refused/handler-clause-single.toml",
+  "starstream-krs/interpret/checked-inputs.test.ts",
+]
+control = "A protected yield restores lexical scopes under a new caller. A yield in a running clause is checked but refused before guest execution."
+limit = "Removing the refusal gave an inconclusive run. The retained opposite mutation catches over-rejection only. Resolve pending raiser semantics before admitting clause suspension."
+
+[[task]]
+id = "cardano"
+level = 2
+after = ["source","guest-observer"]
+findings = ["C1","C2"]
+completion = "Preserve failed replies, actual consumed prefix and remaining queue. Check first failure and same-session retry. Label KRS-only evidence."
+status = "covered"
+evidence = [
+  "cardano-ledger-krs/kink/refused/first-height-denied.toml",
+  "cardano-ledger-krs/kink/observe-native.ts",
+  "starstream-krs/integration/src/bin/starstream-native-oracle/execution.rs",
+  "starstream-krs/interpret/checked-inputs.test.ts",
+]
+control = "The old adapter truncated at Failed. Explicit failure at request zero now skips the slot read and retains the next reply. A fresh Store consumes it after failed re-entry."
+limit = "Wrong-type replies and pending invocation order are KRS-only. Native host names and consumed replies are observed, while process IDs are reconstructed."
+
+[[task]]
+id = "ledger-state"
+level = 2
+after = ["history","evidence"]
+findings = ["D4","Q3"]
+completion = "Compare accepted state, late refusal and retry on the same ledger, including unrelated accounts, tips, live set, publication and block prefix."
+status = "covered"
+evidence = [
+  "starstream-ledger-krs/session.test.ts",
+  "starstream-ledger-krs/oracle/src/tests.rs",
+]
+control = "A late submission refusal preserves both tips, history and nonce. A publication fee refusal consumes the nonce while retaining the block prefix."
+limit = "The two operations have distinct retry rules. Maintain separate native and KRS tests because the session driver does not execute both backends together."
+
+[[task]]
+id = "blocks"
+level = 2
+after = ["exact","evidence","migration"]
+findings = ["I1","Q2"]
+completion = "Port the parent verifier-commitment-agrees path for current statements. Compare individual blocks, the shared fold and native digest. Keep independent framing controls."
+status = "partial"
+evidence = [
+  "starstream-interleaving-krs/kink/transaction-commitment/comparators/observe-native.ts",
+  "starstream-interleaving-krs/kink/transaction-commitment/PATTERNS.toml",
+  "starstream-interleaving-krs/oracle/src/main.rs",
+]
+control = "The comparator now folds actual KRS blocks and compares the native digest. Exact block patterns distinguish ordering errors."
+limit = "The fold and process event encoding are shared. Add independent expected blocks for remaining record families before claiming independent encoding coverage."
+
+[[task]]
+id = "fields"
+level = 2
+after = ["wire-policy","exact"]
+findings = ["I2","I4"]
+completion = "Exercise both boundary ranges, refusal classes and conversion direction. State the precise intersection for cross-phase comparisons."
+status = "partial"
+evidence = [
+  "starstream-interleaving-krs/replay.test.ts",
+  "starstream-interleaving-krs/oracle/src/main.rs",
+  "starstream-interleaving-krs/kink/transaction-commitment/FLOW.toml",
+]
+control = "The replay modulus itself is rejected by centered conversion but can still be a commitment word. Neither conversion accepts unsafe JS numbers."
+limit = "Check refusal category precedence at each domain boundary. A valid encoding can describe an invalid execution."
+
+[[task]]
+id = "replay"
+level = 2
+after = ["lanes","migration"]
+findings = ["I8","I9","I10","Q5"]
+completion = "Recover one chained history. Pass Begin resources to Enter unchanged. Require failure at step 3 for a resource-free entry with a valid nonzero public ID. Check allocation, registration, attachment and method lifecycle."
+status = "covered"
+evidence = [
+  "starstream-interleaving-krs/replay.test.ts",
+  "starstream-interleaving-krs/finalize.test.ts",
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+]
+control = "Removing resource bindings disables the trace at indices 3 and 5. A fresh Counter registers methods and returns a handle before finalization."
+limit = "The full Counter path contains no tokens. Keep token attachment as a separate checkpoint obligation."
+
+[[task]]
+id = "wasm-core"
+level = 2
+after = ["wasm-observer"]
+findings = ["W1","W2","W3","W5","W7","W8","Q8"]
+completion = "Test complete indirect ABI extents, implicit signature indices, strict import types, script name spaces, table limits and resource lifetime."
+status = "partial"
+evidence = [
+  "wasm-krs/src/semantics/core.rs",
+  "wasm-krs/kink/exec/indirect-option-read.wast",
+  "wasm-krs/kink/exec/indirect-option-write.wast",
+  "wasm-krs/kink/exec/body-type-indices.wast",
+  "wasm-krs/kink/exec/resource-handle-reuse.wast",
+]
+control = "An inactive payload still needs space on both load and store. Other cases distinguish type numbering, missing imports, separate registration names and released slots."
+limit = "Check table32 growth at the arithmetic guard without allocating billions of entries. The broad Tier 2 rerun was interrupted. Complete component subtyping is outside this model."
+
+[[task]]
+id = "trace"
+level = 2
+after = ["source","guest-observer","evidence","lanes"]
+findings = ["I11","Q6"]
+completion = "Compare per-instance identities, calls, values, ordered registrations, outputs and required signers. Compare logical state separately from artifact bytes."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/counter-handoff.ts",
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+]
+control = "Altering a receiver or argument with the same event names fails binding. Two signature assertions survive as two steps and one required key."
+limit = "The adapter uses captured artifact-specific coordinator and constructor identities. Recheck mappings before introducing a second constructor."
+
+[[task]]
+id = "precision-check"
+level = 2
+after = ["exact","wasm-observer"]
+findings = ["W9"]
+completion = "Retain exact upstream values and treat inconclusive secondary observations separately."
+status = "covered"
+evidence = [
+  "wasm-krs/scripts/triage-upstream.test.ts",
+]
+control = "A wide integer change cannot silently agree and an absent runner cannot supply evidence."
+limit = "The local test checks adapter behavior. Preserve exact values when adding a runner."
+
+[[task]]
+id = "issue-controls"
+level = 2
+after = ["history","wire-observer"]
+findings = ["D1","D4","D5","D11"]
+completion = "Try a bad field then a valid request on the same state. Compare balance, nonce, height and independently extracted interface inventory."
+status = "partial"
+evidence = [
+  "starstream-ledger-krs/session.test.ts",
+  "starstream-ledger-krs/oracle/src/tests.rs",
+  "starstream-ledger-krs/oracle/src/publication.rs",
+]
+control = "Malformed publication, insufficient funds and funded retry have distinct nonce effects. A native interface absent from the expected list is still observed."
+limit = "Check a single shared sequence for independent balance, height and interface observations in both runtimes. Separate tests do not establish full state equality."
+
+[[task]]
+id = "methodless"
+level = 2
+after = ["assumptions"]
+findings = ["Q5","I10"]
+completion = "Test D23 at the output boundary and prove by trace inspection or refute that Live(0) can arise there. Distinguish malformed checkpoints and consumed slots."
+status = "covered"
+evidence = [
+  "starstream-interleaving-krs/src/utxo_output_action.rs",
+  "starstream-interleaving-krs/kink/utxo-output-action/cases/injected-methodless-live.toml",
+  "starstream-interleaving-krs/src/utxo_scan.rs",
+]
+control = "A supplied live slot with zero methods cannot be published even if the declared list is empty. A consumed slot can be skipped."
+limit = "The injected checkpoint tests the output guard. Return consumes an empty ABI on the modeled path. This is not an inductive reachability proof."
+
+[[task]]
+id = "store"
+level = 2
+after = ["guest-observer","migration"]
+findings = ["L5","O3"]
+completion = "Recheck the historical remaining-effect-frames disagreement on the same Store after an unhandled effect, with fresh Store and callback controls. Keep team D15 open until measured."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/src/bin/starstream-native-oracle/execution.rs",
+  "starstream-krs/integration/src/bin/starstream-native-oracle/runtime_fixture.rs",
+]
+control = "After an unhandled effect, both stacks are clean but a new component instance on the same Store cannot enter. The handled callback succeeds on a fresh Store."
+limit = "This is a pinned Wasmtime observation. Recheck on runtime upgrades before changing the reuse policy."
+
+[[task]]
+id = "emitter"
+level = 3
+after = ["graph","wit"]
+findings = ["Q8"]
+completion = "Keep wide lowering and component packaging parked. When resumed, exercise ABI failures, selected component closure and execution of arithmetic helpers."
+status = "deferred"
+evidence = [
+  "starstream-krs/emit-wasm/README.md",
+  "starstream-krs/emit-wasm/kink/core/compare-execution.ts",
+]
+control = "Scalar overflow controls do not exercise resource ownership or component packaging."
+limit = "Resume only when the broader emitter is in scope. Start with selected closure and ABI refusal before extending positive execution."
+
+[[task]]
+id = "guest-join"
+level = 3
+after = ["trace","graph","capability"]
+findings = ["L7","L11","I11"]
+completion = "Run existing survivor, hydration rejection and trap cases plus two survivors, a fresh output and duplicate signers. Compare trace before scheduling."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+  "starstream-krs/integration/kink/handoffs/observe-krs-transaction.ts",
+]
+control = "Corrupting the second suspension point prevents body entry. Original snapshots then succeed. Fresh output, two survivors and duplicate signer cases run through both guests."
+limit = "Hydration retry creates a new guest execution with the same prepared inputs. It does not resume the failed Wasmtime Store."
+
+[[task]]
+id = "transaction-join"
+level = 3
+after = ["replay","capture","getter","blocks","fields"]
+findings = ["I1","I2","I8","I9","Q5"]
+completion = "Run the same representable statement through scheduler, replay, output scan, finalization and commitment. Refusals must stop at the intended phase."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+  "starstream-interleaving-krs/schedule-commitment.ts",
+  "starstream-interleaving-krs/finalize.ts",
+]
+control = "Removing finalization fails replay. Swapping UTXO process assignments changes the commitment. Tests scan both one and two outputs."
+limit = "The digest comparison shares the event encoder and fold. Token-bearing statements are explicitly outside scheduleCommitment."
+
+[[task]]
+id = "ledger-join"
+level = 3
+after = ["ledger-state","lanes"]
+findings = ["D2","D4","D9","D10","Q3"]
+completion = "Prepare and assemble two inputs, bind the observed statement, submit, read published history and distinguish it from spendability after consumption."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/counter-statement.ts",
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+  "starstream-ledger-krs/session.ts",
+]
+control = "A false continuation and reversed outputs fail binding. Spending one of two outputs preserves the other tip. A spent output remains readable as history."
+limit = "Submission and subsequent reads use KRS. The host supplies digest and nonce. A signer requirement currently causes refusal."
+
+[[task]]
+id = "bridge"
+level = 4
+after = ["guest-join","transaction-join","ledger-join"]
+findings = ["I11","D9","Q5"]
+completion = "Compare guest and ledger outputs with the concrete native statement on the two-counter intersection. Preserve identity renamings and separate native replay, KRS successor checks and proof claims."
+status = "covered"
+evidence = [
+  "starstream-krs/integration/kink/handoffs/counter-handoff.ts",
+  "starstream-krs/integration/kink/handoffs/native-ledger-oracle/src/main.rs",
+  "starstream-krs/integration/kink/handoffs/counter-handoff.test.ts",
+]
+control = "The adapter reconstructs a Counter root from the saved argument and count. Substituting a root with the same count and different saved argument fails."
+limit = "The native flat-value primitive and resume layout are shared. The concrete mapping covers one simple constructor and does not prove arbitrary component refinement."
