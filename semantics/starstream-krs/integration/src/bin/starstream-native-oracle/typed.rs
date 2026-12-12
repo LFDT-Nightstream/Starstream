@@ -96,11 +96,13 @@ pub fn observe(inputs: &Value) -> Observation<Value> {
     for definition in &program.definitions {
         definitions.push(project_definition(definition, &scripts)?);
     }
-    Ok(json!({
-        "end": "final",
-        "cells": {"outcome": "completed", "reason": "", "typed_program": {"Definitions": {"definitions": definitions}}},
-        "readings": [],
-    }))
+    let mut cells = json!({"outcome": "completed", "reason": "", "typed_program": {"Definitions": {"definitions": definitions}}});
+    if inputs["component_exports"].as_bool() == Some(true) {
+        cells["exports"] = Value::Array(scripts.iter().map(|(name, _)| {
+            json!({"name": name, "spelling": starstream_to_wasm::to_kebab_case(name)})
+        }).collect());
+    }
+    Ok(json!({"end": "final", "cells": cells, "readings": []}))
 }
 
 fn project_definition(definition: &TypedDefinition, scripts: &Bindings) -> Observation<Value> {
@@ -108,6 +110,9 @@ fn project_definition(definition: &TypedDefinition, scripts: &Bindings) -> Obser
         TypedDefinition::Contract => Ok(json!("Contract")),
         TypedDefinition::Function(script) if script.export == Some(FunctionExport::Script) => {
             Ok(json!({"Script": function(script, scripts)?}))
+        }
+        TypedDefinition::Function(helper) if helper.export.is_none() => {
+            Ok(json!({"Helper": function(helper, scripts)?}))
         }
         TypedDefinition::Test(test) => {
             let description = match &test.description {

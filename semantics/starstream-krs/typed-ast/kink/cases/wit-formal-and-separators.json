@@ -30,6 +30,64 @@
           ],
           "result": "Unit"
         }
+      },
+      {
+        "Helper": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "hidden",
+          "parameters": [
+            {
+              "WitRecord": {
+                "interface": "starstream:std/ledger",
+                "member": "PublicKey",
+                "name": "signer",
+                "slot": 0,
+                "ty": "I64"
+              }
+            },
+            {
+              "Value": {
+                "name": "amount",
+                "slot": 1,
+                "ty": "I64"
+              }
+            }
+          ],
+          "result": "Unit"
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": "Unit"
+            }
+          },
+          "name": "transfer",
+          "parameters": [
+            {
+              "Value": {
+                "name": "amount",
+                "slot": 0,
+                "ty": "I64"
+              }
+            },
+            {
+              "WitRecord": {
+                "interface": "provider:other/ledger",
+                "member": "PublicKey",
+                "name": "signer",
+                "slot": 1,
+                "ty": "I64"
+              }
+            }
+          ],
+          "result": "Unit"
+        }
       }
     ]
   }

@@ -17,3 +17,13 @@ expect = "kill"
 rule = "starstream_checked--component_interface--next_group"
 find = "=> repeatedExport ( Spelling:String , {Declarations:Map [ Spelling:String ]}:>List ) groupCollisions ( # orderedExportGroups ( Rest:List , Declarations:Map ) )"
 replace = "=> groupCollisions ( # orderedExportGroups ( Rest:List , Declarations:Map ) ) repeatedExport ( Spelling:String , {Declarations:Map [ Spelling:String ]}:>List )"
+
+[[mutation]]
+id = "wit-formal-slot-counts-only-imports"
+misunderstanding = "The first imported formal occupies slot zero even after a scalar parameter."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_checked--component_interface--imported_record_formal"
+find = "=> ListItem(# coordinatorWitFormalUse ( Declaration:DeclarationId , Slot:Int , Name:String , Interface:String , Member:String ))"
+replace = "=> ListItem(# coordinatorWitFormalUse ( Declaration:DeclarationId , 0 , Name:String , Interface:String , Member:String ))"

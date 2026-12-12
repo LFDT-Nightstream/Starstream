@@ -52,9 +52,23 @@ name = "export-plan-outcome"
 kind = "end"
 compare = ["outcome"]
 
+# The separator and record formal case is a synthetic checked term.
+# Only source-backed cases have an independent native compilation.
+[[projection]]
+name = "source-component-plan"
+kind = "end"
+run = false
+compare = ["checked", "plan", "outcome"]
+domain = { exclude = ["cases/wit-formal-and-separators"] }
+
 [[implementation]]
 name = "native-component-interface"
 command = ["bun", "./observe-native.ts"]
 given = "inputs"
-omits = ["k", "source", "module_id", "checked", "plan", "wit_formal_uses", "collision_spellings"]
-views = [{ projection = "export-plan-outcome", required = true }]
+omits = ["k", "source", "module_id", "wit_formal_uses", "collision_spellings"]
+views = [{ projection = "source-component-plan", required = true }]
+
+[[projection]]
+name = "formal-use-sites"
+kind = "end"
+compare = ["wit_formal_uses"]
