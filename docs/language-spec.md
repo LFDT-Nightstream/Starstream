@@ -518,10 +518,12 @@ The `starstream wasm` command is the exception: it always builds a
 single-file mini-graph rooted at the file you point it at, treating that
 file as the contract regardless of whether it declares `contract;`.
 
-**Cross-contract imports are not supported yet.** Any edge in the graph
-whose *target* declares `contract;` is rejected, with an error pointing at
-the import statement that created the edge — whether the importer is itself
-a contract or a helper doesn't matter.
+**Cross-contract calls in the KRS workspace model.**
+The [executable semantics](../semantics/starstream-krs/docs/architecture.html) models calls to an imported `script fn` in another selected contract as coordinator calls to a separate artifact.
+An ordinary `fn` in that artifact is private.
+An imported helper module outside the entry set supplies local definitions to each contract that uses it.
+Single-file checking selects only the requested file as an entry.
+This describes the KRS extension and makes no guarantee that every CLI backend supports cross-contract calls.
 
 **Orphan helpers** (files with no `contract;` that aren't reached by any
 contract's import chain) still participate in the workspace graph as loose

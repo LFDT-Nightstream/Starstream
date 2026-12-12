@@ -801,3 +801,13 @@ expect = "kill"
 rule = "starstream_typecheck--parameters--wit_record_formal"
 find = "# typedWitRecordParameter ( Name:String , Slot:Int , Ty:ValueType , Interface:String , Member:String )"
 replace = "typedParameterOf ( Name:String , Slot:Int , Ty:ValueType )"
+
+[[mutation]]
+id = "expose-private-helper"
+misunderstanding = "An ordinary function in a separate artifact can be linked as a local helper."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--local_helper_export"
+find = "Name:String , Module:String , false"
+replace = "Name:String , Module:String , _:Bool"

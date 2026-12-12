@@ -162,8 +162,10 @@ function assembleGraph(
   }
   if (diagnostics.length > 0) throw new ModuleGraphError(diagnostics);
 
-  const entries = modules.filter(module => module.contents?.kind === "source" &&
-    (singleEntry === undefined ? declaresContract(module.contents.ast) : module.file === singleEntry));
+  // Preserve explicit binary entries so the graph checker can diagnose them.
+  const entries = modules.filter(module => singleEntry === undefined
+    ? module.contents?.kind === "source" && declaresContract(module.contents.ast)
+    : module.file === singleEntry);
   const ordered = topologicalOrder([...entries, ...modules]).map(({ id, contents, imports }): ModuleNode => {
     if (contents?.kind === "wasm") return { Wasm: { id, bytes: { $hex: contents.bytes.toString("hex") } } };
     if (contents?.kind !== "source") throw new Error(`Module ${id} has no contents`);

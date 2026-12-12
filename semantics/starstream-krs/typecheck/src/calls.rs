@@ -267,7 +267,7 @@ pub fn ExportCallable(
 k::equations! {
     for ExportCallable;
     #[k::requires(string::eq(owner, module))]
-    local_helper_export: (name, module, _, binding @ BoundName::Bound(BindingPlace::Function(Callee::Local(DeclId::Declared(owner, DeclKind::Helper(), _)), _), _, _), exports) =>
+    local_helper_export: (name, module, false, binding @ BoundName::Bound(BindingPlace::Function(Callee::Local(DeclId::Declared(owner, DeclKind::Helper(), _)), _), _, _), exports) =>
         map::update(exports, name, binding);
     #[k::requires(string::eq(owner, module))]
     coordinator_export: (name, module, external, BoundName::Bound(BindingPlace::Function(
