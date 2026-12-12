@@ -1099,7 +1099,7 @@ cfg = ["starstream_mode=typed_runtime"]</code></pre>
       <article class="row" id="runtime" data-evidence="source">
         <div><h3>Runtime and WIT</h3><span class="tag source">Source to execution</span></div>
         <p>The checker resolves supplied signatures. The guest issues an identified typed request, and the embedding supplies a value or failure.</p>
-        <div><p>Cardano tests compare ordered host calls and rejection. The binary-import comparison uses the original Wasm library. External Score has a separate exact source-companion link and comparison. General executable binary linking and arbitrary WIT callbacks remain open.</p><p class="refs"><a href="../../cardano-ledger-krs/README.md">Cardano host</a><a href="../interpret/kink/FLOW.toml">Wasm library import</a><a href="../../starstream-ledger-krs/README.md">External Score boundary</a></p></div>
+        <div><p>Cardano tests compare ordered host calls, explicit failures and retained replies. Wrong-type replies and pending invocations are KRS-only. After host failure, a new instance on the same native Store cannot enter. A fresh Store can consume the retained response. The binary-import comparison uses the original Wasm library. External Score has a separate exact source-companion link and comparison. General executable binary linking and arbitrary WIT callbacks remain open.</p><p class="refs"><a href="../../cardano-ledger-krs/README.md">Cardano host</a><a href="../interpret/kink/FLOW.toml">Wasm library import</a><a href="../../starstream-ledger-krs/README.md">External Score boundary</a></p></div>
       </article>
       <article class="row" id="ledger" data-evidence="image">
         <div><h3>Ledger</h3><span class="tag image">Composed and standalone</span></div>

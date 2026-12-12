@@ -23,8 +23,8 @@ domain = { exclude = ["refused/slot-reply-wrong-type.toml"] }
 name = "cardano-host-trace"
 kind = "end"
 run = false
-compare = ["outcome", "reason", "guest_outcome", "guest.trace.instance_events"]
-domain = { include = ["cases/*.toml"] }
+compare = ["outcome", "reason", "guest_outcome", "guest.trace.instance_events", "host_replies"]
+domain = { exclude = ["refused/slot-reply-wrong-type.toml", "refused/admission-refusal-extra-arg.toml"] }
 
 [[projection]]
 name = "typed-host-reply-trap"
@@ -49,7 +49,6 @@ omits = [
   "guest.trace.application_events",
   "hydrated_inputs",
   "invocations",
-  "host_replies",
   "observations",
   "resource_call_results",
   "host_modules",

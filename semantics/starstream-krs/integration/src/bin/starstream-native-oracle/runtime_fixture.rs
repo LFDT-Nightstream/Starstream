@@ -57,29 +57,42 @@ pub struct Ctx {
 /// Ordered context reads used by the component execution oracle.
 #[derive(Debug, Default)]
 pub struct CardanoFixture {
-    pub replies: std::collections::VecDeque<i64>,
+    pub replies: std::collections::VecDeque<CardanoReply>,
+    pub consumed: Vec<CardanoReply>,
     pub calls: Vec<&'static str>,
 }
 
+#[derive(Debug, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub enum CardanoReply {
+    Result { id: usize, value: i64 },
+    Failed { id: usize, reason: String },
+}
+
+#[derive(Debug)]
+struct HostFailure(String);
+
+impl std::fmt::Display for HostFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for HostFailure {}
+
 pub fn cardano_fixture(inputs: &Value) -> wasmtime::Result<Option<CardanoFixture>> {
-    let Some(entries) = inputs["host_replies"]
-        .as_array()
-        .filter(|entries| !entries.is_empty())
-    else {
+    let Some(entries) = inputs["host_replies"].as_array() else {
         return Ok(None);
     };
     let mut fixture = CardanoFixture::default();
     for (index, entry) in entries.iter().enumerate() {
-        let reply = &entry["Result"];
+        let reply: CardanoReply =
+            serde_json::from_value(entry.clone()).context("invalid Cardano response")?;
+        let (CardanoReply::Result { id, .. } | CardanoReply::Failed { id, .. }) = reply;
         ensure!(
-            reply["id"].as_u64() == Some(index as u64),
+            id == index,
             "fixture response IDs must follow request order"
         );
-        fixture.replies.push_back(
-            reply["value"]
-                .as_i64()
-                .context("expected an i64 Cardano response")?,
-        );
+        fixture.replies.push_back(reply);
     }
     Ok(Some(fixture))
 }
@@ -95,9 +108,18 @@ impl CardanoFixture {
 
     fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
         self.calls.push(function);
-        self.replies
+        let reply = self
+            .replies
             .pop_front()
-            .ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))
+            .ok_or_else(|| wasmtime::format_err!("no fixture response for {function}"))?;
+        let result = match &reply {
+            CardanoReply::Result { value, .. } => Ok(*value),
+            CardanoReply::Failed { reason, .. } => {
+                Err(wasmtime::Error::new(HostFailure(reason.clone())))
+            }
+        };
+        self.consumed.push(reply);
+        result
     }
 }
 
@@ -440,6 +462,9 @@ pub fn scalar_argument(value: &Value, ty: types::Type) -> Option<Val> {
 }
 
 pub fn language_trap_kind(error: &wasmtime::Error) -> Option<&'static str> {
+    if error.downcast_ref::<HostFailure>().is_some() {
+        return Some("host-failure");
+    }
     match error.downcast_ref::<Trap>() {
         Some(Trap::UnreachableCodeReached) => Some("wasm-unreachable"),
         Some(Trap::IntegerOverflow | Trap::IntegerDivisionByZero) => Some("integer-trap"),

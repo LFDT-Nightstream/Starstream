@@ -215,3 +215,20 @@ pattern = '''
   ListItem(# guestTrap(Process:Receiver, "host-failure"))
 </instanceEvents>
 '''
+
+[[pattern]]
+id = "explicit-first-failure-skips-slot"
+programs = ["refused/first-height-denied.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<effectScopes> .List </effectScopes>
+<invocations> ListItem(callExport("height_value", ListItem(0))) </invocations>
+<hostReplies> ListItem(hostResult(1, 33)) </hostReplies>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("", # declCoordinator, "context"), .List))
+  ListItem(# guestHostRequested(Process:Receiver,
+    # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(Process:Receiver, hostFailure(0, "height unavailable during rollback")))
+  ListItem(# guestTrap(Process:Receiver, "host-failure"))
+</instanceEvents>
+'''

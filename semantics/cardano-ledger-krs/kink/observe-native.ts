@@ -23,11 +23,6 @@ function exactJsonValue(value: unknown): unknown {
 
 async function runNativeOracle(invocations: Invocation[], replies: HostReply[]) {
   const sourceHex = Buffer.from(await Bun.file(source).arrayBuffer()).toString("hex");
-  const prefixResults: HostReply[] = [];
-  for (const reply of replies) {
-    if ("Failed" in reply) break;
-    prefixResults.push({ Result: { id: reply.Result.id, value: exactJsonValue(reply.Result.value) } });
-  }
   const native = Bun.spawnSync([oracle], {
     stdin: Buffer.from(JSON.stringify({
       protocol,
@@ -36,7 +31,11 @@ async function runNativeOracle(invocations: Invocation[], replies: HostReply[]) 
         actions: invocations.map(({ CallExport: { name, arguments: args } }) => ({
           CallScript: { name, arguments: args.map(exactJsonValue) },
         })),
-        host_replies: prefixResults,
+        host_replies: replies.map(reply => "Result" in reply
+          ? { Result: { id: reply.Result.id, value: exactJsonValue(reply.Result.value) } }
+          : reply),
+        report_cardano: true,
+        report_trap_kind: true,
       },
     })),
     stdout: "pipe",
@@ -46,7 +45,7 @@ async function runNativeOracle(invocations: Invocation[], replies: HostReply[]) 
   return parseExactJson(native.stdout.toString()) as {
     end: string;
     reason?: string;
-    cells?: { outcome: string; observations: string[] };
+    cells?: { outcome: string; observations: string[]; consumed: HostReply[]; remaining: HostReply[]; trap_kind?: string };
   };
 }
 
@@ -58,38 +57,26 @@ if (request.protocol !== protocol) throw new Error("Unsupported KINK implementat
 const { inputs } = request;
 deepStrictEqual(inputs.program, await Bun.file(artifact).json());
 
-const firstFailure = inputs.replies.find((reply): reply is { Failed: { id: number; reason: string } } => "Failed" in reply);
-const hasExtraArg = inputs.invocations.some(({ CallExport: { arguments: args } }) => args.length > 0);
 const native = await runNativeOracle(inputs.invocations, inputs.replies);
 
-if (hasExtraArg) {
-  if (native.end !== "could-not-apply" || !native.reason?.startsWith("wrong arity for script ")) {
-    throw new Error(`Expected native arity refusal, observed ${JSON.stringify(native)}`);
-  }
+if (native.end === "could-not-apply" && native.reason?.startsWith("wrong arity for script ")) {
   console.log(JSON.stringify({
     end: "rejected",
     message: native.reason,
     readings: [],
   }));
-} else if (firstFailure !== undefined) {
-  const errorMessage = firstFailure.Failed.reason;
-  if (native.end !== "could-not-apply" || !native.reason?.startsWith("failed to call function:") || !native.reason.endsWith(`: ${errorMessage}`)) {
-    throw new Error(`Expected native Cardano host error ${errorMessage}, observed ${JSON.stringify(native)}`);
-  }
-  console.log(JSON.stringify({
-    end: "final",
-    cells: {
-      outcome: "trap",
-      reason: "",
-      guest_outcome: { Trapped: { kind: "host-failure" } },
-      guest: { trace: { instance_events: [] } },
-    },
-    readings: [],
-  }));
 } else {
-  if (native.end !== "final" || native.cells?.outcome !== "completed") {
-    throw new Error(`Expected native completion, observed ${JSON.stringify(native)}`);
+  const cells = native.cells;
+  if (native.end !== "final" || !cells || !(cells.outcome === "completed" ||
+      (cells.outcome === "trap" && cells.trap_kind === "host-failure"))) {
+    throw new Error(`Unexpected native result: ${native.reason ?? cells?.outcome}`);
   }
+  const normalize = (reply: HostReply) => {
+    if ("Failed" in reply) return reply;
+    const value = exactJsonValue(reply.Result.value);
+    return { Result: { id: reply.Result.id, value: JSON.stringify(value) } };
+  };
+  deepStrictEqual([...cells.consumed, ...cells.remaining].map(normalize), inputs.replies.map(normalize));
   const instanceEvents: unknown[] = [];
   let invocationIndex = 0;
   let replyIndex = 0;
@@ -107,12 +94,14 @@ if (hasExtraArg) {
     instanceEvents.push({ Enter: { process: openProcess, target: declaration, arguments: [] } });
   };
 
-  for (const item of native.cells.observations) {
+  let failed = false;
+  for (const item of cells.observations) {
+    if (failed) throw new Error("Observed execution after host failure");
     const hostMatch = /^host:starstream:std\/cardano:(.+)$/.exec(item);
     if (hostMatch) {
       ensureEntered();
-      const reply = inputs.replies[replyIndex];
-      if (!reply || !("Result" in reply)) {
+      const reply = cells.consumed[replyIndex];
+      if (!reply) {
         throw new Error(`Missing host reply #${replyIndex} for ${item}`);
       }
       instanceEvents.push({
@@ -138,14 +127,18 @@ if (hasExtraArg) {
       instanceEvents.push({
         HostReplied: {
           process: openProcess,
-          reply: {
+          reply: "Failed" in reply ? reply : {
             Result: {
-              id: replyIndex,
+              id: reply.Result.id,
               value: exactJsonValue(reply.Result.value),
             },
           },
         },
       });
+      if ("Failed" in reply) {
+        failed = true;
+        instanceEvents.push({ Trap: { process: openProcess, kind: "host-failure" } });
+      }
       replyIndex += 1;
       continue;
     }
@@ -174,18 +167,24 @@ if (hasExtraArg) {
     throw new Error(`Unexpected native observation: ${item}`);
   }
 
-  if (invocationIndex !== inputs.invocations.length || lastResult === null) {
+  if (replyIndex !== cells.consumed.length || failed !== (cells.outcome === "trap")) {
+    throw new Error("Native host observations disagree with consumed replies or outcome");
+  }
+  if (!failed && (invocationIndex !== inputs.invocations.length || lastResult === null)) {
     throw new Error(`Expected ${inputs.invocations.length} script readings, observed ${JSON.stringify(native.cells.observations)}`);
   }
 
   console.log(JSON.stringify({
     end: "final",
     cells: {
-      outcome: "completed",
+      outcome: cells.outcome,
       reason: "",
-      guest_outcome: { Returned: { ty: "I64", value: JSON.rawJSON(lastResult), resources: {} } },
+      guest_outcome: failed
+        ? { Trapped: { kind: "host-failure" } }
+        : { Returned: { ty: "I64", value: JSON.rawJSON(lastResult!), resources: {} } },
+      host_replies: cells.remaining,
       guest: { trace: { instance_events: instanceEvents } },
     },
     readings: [],
-  }));
+  }, (_, value) => typeof value === "bigint" ? JSON.rawJSON(String(value)) : value));
 }

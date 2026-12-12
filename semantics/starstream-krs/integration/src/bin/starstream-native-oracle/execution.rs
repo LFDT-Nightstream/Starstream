@@ -204,6 +204,16 @@ async fn execute_component(
     };
     let outcome = driver.run(actions).await?;
     let mut cells = json!({"outcome": outcome, "observations": driver.observations});
+    if inputs["report_cardano"] == true {
+        let fixture = driver
+            .primary_store
+            .data()
+            .cardano_fixture
+            .as_ref()
+            .context("missing Cardano fixture")?;
+        cells["consumed"] = json!(fixture.consumed);
+        cells["remaining"] = json!(fixture.replies);
+    }
     if inputs["report_scalar_events"].as_bool().unwrap_or(false) {
         let mut events = Vec::new();
         for event in &driver.primary_store.data().events {
@@ -894,6 +904,63 @@ script fn control() -> i64 {
             .await?;
         let [result] = results;
         Ok(result)
+    }
+
+    #[tokio::test]
+    async fn store_after_cardano_failure() -> wasmtime::Result<()> {
+        let source = include_str!("../../../../../cardano-ledger-krs/kink/context.star");
+        let wasm = compile(source, CompileOptions::default())
+            .unwrap()
+            .to_component()
+            .map_err(|error| format_err!("{error:#}"))?;
+        let component = Component::from_binary(&ENGINE, &wasm)?;
+        let id = encode_digest(&Sha256::digest(&wasm).into());
+        let contract = Contract::new(&component, &id, &Dependencies::default())?;
+        let fixture = cardano_fixture(&json!({"host_replies":[
+            {"Result":{"id":0,"value":17}},
+            {"Failed":{"id":1,"reason":"slot unavailable"}},
+            {"Result":{"id":2,"value":29}}
+        ]}))?;
+        let mut store = Store::new(
+            &ENGINE,
+            Ctx {
+                cardano_fixture: fixture,
+                ..Ctx::default()
+            },
+        );
+        let failure = invoke(&contract, &mut store, "context").await.unwrap_err();
+        assert_eq!(
+            language_trap_kind(&failure),
+            Some("host-failure"),
+            "{failure:#}"
+        );
+        ensure_runtime_cleanup(store.data())?;
+        let retry = invoke(&contract, &mut store, "height-value")
+            .await
+            .unwrap_err();
+        assert!(
+            matches!(
+                retry.downcast_ref::<wasmtime::Trap>(),
+                Some(wasmtime::Trap::CannotEnterComponent)
+            ),
+            "{retry:#}"
+        );
+        ensure_runtime_cleanup(store.data())?;
+        let fixture = store.data_mut().cardano_fixture.take().unwrap();
+        assert_eq!(fixture.calls, ["block-height", "current-slot"]);
+        assert_eq!(fixture.replies.len(), 1);
+        let mut fresh = Store::new(
+            &ENGINE,
+            Ctx {
+                cardano_fixture: Some(fixture),
+                ..Ctx::default()
+            },
+        );
+        assert!(matches!(
+            invoke(&contract, &mut fresh, "height-value").await?,
+            Val::S64(29)
+        ));
+        ensure_runtime_cleanup(fresh.data())
     }
 
     #[tokio::test]

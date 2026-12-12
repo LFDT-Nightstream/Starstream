@@ -251,10 +251,27 @@ implementation = "native-starstream-wasmtime"
 program = "refused/current-slot-rejected.toml"
 view = "cardano-host-trace"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "d7fdbf24423197b3c96002d8eababd4b5dd67707460dc13142b0a66f846364f8"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/first-height-denied.toml"
+view = "cardano-execution"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96a5f03af796a867e8378d6b27a96f31856796674f8a00e3d782cfb8e2b12664"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/first-height-denied.toml"
+view = "cardano-host-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "96a5f03af796a867e8378d6b27a96f31856796674f8a00e3d782cfb8e2b12664"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
@@ -270,8 +287,7 @@ implementation = "native-starstream-wasmtime"
 program = "refused/later-height-rejected.toml"
 view = "cardano-host-trace"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "dbc576460075b0f9dcfae4a67daf2950bef317546f1e69e58691ab3c0fb00325"
 
@@ -307,8 +323,7 @@ implementation = "native-starstream-wasmtime"
 program = "refused/trap-retains-followup.toml"
 view = "cardano-host-trace"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "5402316cc4c416351d74c365c2578c9a4cd4d26725a07a31bd86bb4424b6140a"
 
@@ -319,15 +334,15 @@ request_sha256 = "5402316cc4c416351d74c365c2578c9a4cd4d26725a07a31bd86bb4424b614
 implementation = "native-starstream-wasmtime"
 view = "cardano-execution"
 required = true
-compared = 11
-agreeing = 11
+compared = 12
+agreeing = 12
 
 [[compare.view]]
 implementation = "native-starstream-wasmtime"
 view = "cardano-host-trace"
 required = true
-compared = 7
-agreeing = 7
+compared = 11
+agreeing = 11
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
@@ -440,4 +455,12 @@ status = "hit"
 witness = "refused/trap-retains-followup.toml"
 claims = [
   { program = "refused/trap-retains-followup.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "explicit-first-failure-skips-slot"
+status = "hit"
+witness = "refused/first-height-denied.toml"
+claims = [
+  { program = "refused/first-height-denied.toml", verdict = "holds" },
 ]
