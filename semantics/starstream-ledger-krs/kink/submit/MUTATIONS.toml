@@ -102,3 +102,23 @@ expect = "kill"
 rule = "starstream_ledger--submit--plan_submission_6"
 find = '"input-duplicate"'
 replace = '"input-not-found"'
+
+[[mutation]]
+id = "forget-history"
+misunderstanding = "The action log only needs its latest transaction."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "commit-submission"
+find = "Blocks:List ListItem(submitTransactionAction ( Digest:Bytes ))"
+replace = "ListItem(submitTransactionAction ( Digest:Bytes ))"
+
+[[mutation]]
+id = "drop-unrelated-nonces"
+misunderstanding = "Only current signers have a nonce."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "commit-submission"
+find = "updateMap(AccountNonces:Map, Nonces:Map)"
+replace = "Nonces:Map"

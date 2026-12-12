@@ -33,6 +33,7 @@ killer = "cases/http-reused-signer-nonce.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/http-reused-signer-nonce.toml" },
   { name = "published-application-event-state", status = "killed", killer = "cases/rejected-application-events.toml" },
+  { name = "submission-state", status = "killed", killer = "cases/rejected-application-events.toml" },
 ]
 
 [[run.mutation]]
@@ -42,6 +43,7 @@ killer = "cases/duplicate-output-continuation.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/duplicate-output-continuation.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/duplicate-output-continuation.toml" },
 ]
 
 [[run.mutation]]
@@ -51,6 +53,7 @@ killer = "cases/duplicate-original-submission.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/duplicate-original-submission.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "survived" },
 ]
 
 [[run.mutation]]
@@ -60,6 +63,7 @@ killer = "cases/continuation-contract-mismatch.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/continuation-contract-mismatch.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/continuation-contract-mismatch.toml" },
 ]
 
 [[run.mutation]]
@@ -69,6 +73,7 @@ killer = "cases/bad-continuation.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/bad-continuation.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/bad-continuation.toml" },
 ]
 
 [[run.mutation]]
@@ -78,6 +83,7 @@ killer = "cases/non-admin-existing-genesis.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/non-admin-existing-genesis.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/non-admin-existing-genesis.toml" },
 ]
 
 [[run.mutation]]
@@ -87,6 +93,7 @@ killer = "cases/http-missing-signer-nonce.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/http-missing-signer-nonce.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "survived" },
 ]
 
 [[run.mutation]]
@@ -96,6 +103,7 @@ killer = "cases/nonce-for-unsigned-key.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/nonce-for-unsigned-key.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "survived" },
 ]
 
 [[run.mutation]]
@@ -105,6 +113,7 @@ killer = "cases/required-signers-unavailable.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/required-signers-unavailable.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "survived" },
 ]
 
 [[run.mutation]]
@@ -114,6 +123,27 @@ killer = "cases/http-duplicate-input.toml"
 projections = [
   { name = "submit-result", status = "killed", killer = "cases/http-duplicate-input.toml" },
   { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "forget-history"
+status = "killed"
+killer = "cases/checkpoint-preserve-prefix.toml"
+projections = [
+  { name = "submit-result", status = "survived" },
+  { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/checkpoint-preserve-prefix.toml" },
+]
+
+[[run.mutation]]
+id = "drop-unrelated-nonces"
+status = "killed"
+killer = "cases/max-signer-nonce-native-peer.toml"
+projections = [
+  { name = "submit-result", status = "survived" },
+  { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/max-signer-nonce-native-peer.toml" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
@@ -121,12 +151,17 @@ projections = [
 [[run.projection]]
 name = "submit-result"
 killed = 10
-survivors = 0
+survivors = 2
 
 [[run.projection]]
 name = "published-application-event-state"
 killed = 1
-survivors = 9
+survivors = 11
+
+[[run.projection]]
+name = "submission-state"
+killed = 7
+survivors = 5
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -139,6 +174,10 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/bad-continuation.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/checkpoint-preserve-prefix.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -695,6 +734,24 @@ verdict = "not-compared"
 reason = "outside-domain"
 outcome = "rejected"
 request_sha256 = "cf9ba416f423b379fe7e41d69cf4e03e881ca117c78bfc463719dee4688e2cb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/checkpoint-preserve-prefix.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/checkpoint-preserve-prefix.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-submit"
@@ -1504,4 +1561,12 @@ status = "hit"
 witness = "cases/continuation-contract-mismatch.toml"
 claims = [
   { program = "cases/continuation-contract-mismatch.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "append-without-overwriting-other-accounts"
+status = "hit"
+witness = "cases/checkpoint-preserve-prefix.toml"
+claims = [
+  { program = "cases/checkpoint-preserve-prefix.toml", verdict = "holds" },
 ]

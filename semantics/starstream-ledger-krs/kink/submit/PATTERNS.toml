@@ -365,3 +365,14 @@ pattern = '''
 </tips>
 <blocks> .List </blocks>
 '''
+
+[[pattern]]
+id = "append-without-overwriting-other-accounts"
+programs = [ "cases/checkpoint-preserve-prefix.toml" ]
+pattern = """
+<outcome> "accepted" </outcome>
+<admin> K:Bytes </admin>
+<accountNonces> K |-> 3 Other:Bytes |-> 7 </accountNonces>
+<tips> genesisOutput(0) |-> transactionOutput(D:Bytes, 0) </tips>
+<blocks> ListItem(fundAccountAction(Other, 2, 17)) ListItem(submitTransactionAction(D)) </blocks>
+"""

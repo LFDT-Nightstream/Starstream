@@ -5,7 +5,12 @@ krs = { package = "starstream-ledger-krs", definition = "submit" }
 cases = "cases/*.toml"
 
 [run]
-projections = ["submit-result", "published-application-event-state"]
+projections = ["submit-result", "published-application-event-state", "submission-state"]
+
+[[projection]]
+name = "submission-state"
+kind = "end"
+compare = ["live", "tips", "published", "account_nonces", "blocks"]
 
 [[projection]]
 name = "submit-result"
@@ -26,7 +31,8 @@ name = "native-submit"
 kind = "end"
 run = false
 compare = ["outcome", "reason"]
-# Excludes 8 cases:
+# Excludes 9 cases:
+#   - cases/checkpoint-preserve-prefix.toml: projected prior block and unrelated account nonce.
 #   - cases/authorized-amount-spend.toml: genuine spec-vs-native boundary divergence —
 #     KRS submit accepts empty SIGNERS with empty nonces on a transaction output spend,
 #     whereas native HTTP COSE_Sign (`read_envelope`, starstream-ledger/src/cose.rs:75)
