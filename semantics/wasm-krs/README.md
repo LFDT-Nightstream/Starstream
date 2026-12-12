@@ -123,13 +123,16 @@ cargo test -p wasm-krs
 cargo test -p wasm-krs-compare && cargo build -p wasm-krs-compare
 
 # Check definition, corpus, mutations, and patterns
-krs kink check --package wasm-krs --definition main --corpus semantics/wasm-krs/kink
+# After the setup in semantics/README.md, use the configured collector directory.
+bun semantics/starstream-krs/emit.ts semantics/wasm-krs/kink
+export CARGO_TARGET_DIR="$PWD/semantics/starstream-krs/target"
+"$KRS" kink check --package wasm-krs --definition main --corpus semantics/wasm-krs/kink
 
 # Verify all locked sections (compare, mutations, queries, Tier-2 coverage)
-krs kink compare --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output text
-krs kink run --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output verdicts
-krs kink query --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --locked
-krs kink coverage --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output summary-json
+"$KRS" kink compare --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output text
+"$KRS" kink run --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output verdicts
+"$KRS" kink query --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --locked
+"$KRS" kink coverage --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output summary-json
 ```
 
 `krs-collector` / `krs-compiler` dev-dependencies remain omitted from `semantics/wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.

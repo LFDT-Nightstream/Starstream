@@ -38,9 +38,12 @@ cargo clippy -p starstream-wasm-extensions-krs -- -D warnings
 cargo build -p wasm-krs-compare
 
 # Check, compare against Wasmtime 51, verify coverage, and run mutations
-krs check --package starstream-wasm-extensions-krs --definition main
-krs kink check --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink
-krs kink compare --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --jobs auto --output text
-krs kink coverage --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --tier 1 --jobs auto --output text
-krs kink run --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --mutations semantics/starstream-wasm-extensions-krs/kink/MUTATIONS.toml --jobs auto --output verdicts
+# After the setup in semantics/README.md, use the configured collector directory.
+bun semantics/starstream-krs/emit.ts semantics/starstream-wasm-extensions-krs/kink
+export CARGO_TARGET_DIR="$PWD/semantics/starstream-krs/target"
+"$KRS" check --package starstream-wasm-extensions-krs --definition main
+"$KRS" kink check --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink
+"$KRS" kink compare --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --jobs auto --output text
+"$KRS" kink coverage --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --tier 1 --jobs auto --output text
+"$KRS" kink run --package starstream-wasm-extensions-krs --definition main --corpus semantics/starstream-wasm-extensions-krs/kink --mutations semantics/starstream-wasm-extensions-krs/kink/MUTATIONS.toml --jobs auto --output verdicts
 ```

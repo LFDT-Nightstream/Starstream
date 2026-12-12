@@ -3,7 +3,8 @@
 // Reads canonical FLOW.toml, PATTERNS.toml, MUTATIONS.toml, definition.k,
 // and kink.lock files and renders Lighthouse-style progress.html.
 
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { findFlows } from "./emit";
 import { dirname, join, relative, resolve } from "node:path";
 import { parse as parseToml } from "smol-toml";
 
@@ -13,7 +14,7 @@ const repoRoot = resolve(semanticsDir, "..");
 const outHtml = join(workspaceDir, "docs", "progress.html");
 
 type BlockerBadge = {
-  kind: "prompt" | "pending" | "decision" | "parked";
+  kind: "prompt" | "pending" | "decision";
   label: string;
   detail: string;
 };
@@ -75,30 +76,6 @@ type CorpusRow = {
   // derived dispositions
   blockers: BlockerBadge[];
 };
-
-// Small table ONLY for non-inferable human/product dispositions (decisions, parked scope).
-// Everything else (shared #[k::desugar] rules, not-yet-run large-corpus locks, [[coverage.pending]])
-// is auto-derived directly from kink.lock + FLOW.toml.
-const STATIC_DISPOSITIONS: Record<string, BlockerBadge[]> = {
-  "starstream-krs/emit-wasm/kink/core": [
-    { kind: "parked", label: "Parked (Phase 4)", detail: "Unpark after language semantics & decisions close" },
-  ],
-  "starstream-krs/emit-wasm/kink/script-abi": [
-    { kind: "parked", label: "Parked (Phase 4)", detail: "Unpark after language semantics & decisions close" },
-  ],
-};
-
-function findFlows(dir: string): string[] {
-  const out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (["target", "node_modules", ".kink-flow", ".git"].includes(entry)) continue;
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) out.push(...findFlows(full));
-    else if (entry === "FLOW.toml") out.push(full);
-  }
-  return out.sort();
-}
 
 function countGlob(baseDir: string, pattern: string): number {
   const glob = new Bun.Glob(pattern);
@@ -180,7 +157,6 @@ function isSharedLibraryRule(corpusRel: string, spec: string, ruleId: string): b
 
 function deriveBlockers(r: Omit<CorpusRow, "blockers">): BlockerBadge[] {
   const out: BlockerBadge[] = [];
-  const isParked = Boolean(STATIC_DISPOSITIONS[r.path]?.some((b) => b.kind === "parked"));
 
   if (r.syntaxDesugarOpen > 0) {
     out.push({
@@ -268,22 +244,18 @@ function deriveBlockers(r: Omit<CorpusRow, "blockers">): BlockerBadge[] {
 
   const missingSections: string[] = [];
   const sharesParentCoverage = r.path === "cardano-ledger-krs/kink";
-  if (!r.hasCoverage && !isParked && !sharesParentCoverage) {
+  if (!r.hasCoverage && !sharesParentCoverage) {
     missingSections.push("coverage");
   }
-  if (r.patterns > r.queryTotal && !isParked) missingSections.push(`${r.patterns - r.queryTotal} patterns`);
-  if (r.mutations > r.mutTotal && !isParked) missingSections.push(`${r.mutations - r.mutTotal} mutations`);
-  if (r.hasRequiredCompare && r.compareTotal === 0 && !isParked) missingSections.push("compare");
+  if (r.patterns > r.queryTotal) missingSections.push(`${r.patterns - r.queryTotal} patterns`);
+  if (r.mutations > r.mutTotal) missingSections.push(`${r.mutations - r.mutTotal} mutations`);
+  if (r.hasRequiredCompare && r.compareTotal === 0) missingSections.push("compare");
   if (missingSections.length > 0) {
     out.push({
       kind: "pending",
       label: "Missing lock results",
       detail: `${missingSections.join(" · ")}`,
     });
-  }
-
-  for (const extra of STATIC_DISPOSITIONS[r.path] ?? []) {
-    out.push(extra);
   }
 
   return out;
@@ -616,6 +588,7 @@ function renderCoverageCell(r: CorpusRow): string {
   if (!r.hasCoverage || r.rulesOpen === null) {
     return miniGauge(null, "unlocked", "Coverage not yet locked in kink.lock");
   }
+  if (r.defKb === null) return miniGauge(null, "not emitted", "Run bun emit.ts to estimate rule coverage");
   const total = Math.max(r.defRules, r.rulesOpen + r.rulesWaived);
   const covered = total - r.rulesOpen - r.rulesWaived;
   const pct = total > 0 ? (covered / total) * 100 : 100;
@@ -710,7 +683,7 @@ function rowTags(r: CorpusRow): string {
   else tags.push("blocked");
 
   if (r.blockers.some((b) => b.kind === "prompt")) tags.push("prompt-blocked");
-  if (r.blockers.some((b) => b.kind === "decision" || b.kind === "parked")) tags.push("decision-parked");
+  if (r.blockers.some((b) => b.kind === "decision")) tags.push("decision");
   return tags.join(" ");
 }
 
@@ -760,7 +733,7 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
 
   const trs = rows
     .map((r) => {
-      const def = r.defKb !== null ? `${r.defKb} KB` : "missing";
+      const def = r.defKb !== null ? `${r.defKb} KB` : "not emitted";
       const assumedSuffix = r.assumedTotals > 0 ? ` · ${r.assumedTotals} assumed` : "";
       return `<tr data-tags="${esc(rowTags(r))}">
         <td><code>${esc(r.path)}</code><div class="sub"><code>${esc(r.spec)}</code> · ${r.cases} cases · ${esc(def)}${esc(assumedSuffix)}</div></td>
@@ -884,7 +857,6 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
   .badge.prompt { background:var(--blue-bg); color:var(--blue); }
   .badge.pending { background:var(--avg-bg); color:var(--avg); }
   .badge.decision { background:var(--fail-bg); color:var(--fail); }
-  .badge.parked { background:var(--purple-bg); color:var(--purple); }
 </style>
 </head>
 <body>
@@ -909,7 +881,7 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
       <button type="button" data-filter="all" aria-pressed="true">All (${rows.length})</button>
       <button type="button" data-filter="clean">No blockers (${cleanCount})</button>
       <button type="button" data-filter="blocked">Blocked / Parked (${blockedCount})</button>
-      <button type="button" data-filter="decision-parked">Decision / Parked</button>
+      <button type="button" data-filter="decision">Decision</button>
       <button type="button" data-filter="interleaving">Interleaving</button>
       <button type="button" data-filter="ledger">Ledger</button>
       <button type="button" data-filter="frontend">Frontend / Runtime</button>
@@ -972,7 +944,7 @@ console.log(
 for (const r of rows) {
   const fmtPct = (num: number, den: number) =>
     num >= den ? "100%" : `${Math.floor((num / den) * 100)}%`;
-  const rPct = r.hasCoverage && r.rulesOpen !== null
+  const rPct = r.defKb !== null && r.hasCoverage && r.rulesOpen !== null
     ? fmtPct(Math.max(0, r.defRules - r.rulesOpen - r.rulesWaived), Math.max(1, r.defRules, r.rulesOpen + r.rulesWaived))
     : "-";
   const fPct = r.flipsTotal > 0

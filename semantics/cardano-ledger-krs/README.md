@@ -17,7 +17,7 @@ Run from `semantics/starstream-krs`:
 ```sh
 cargo build --locked -p starstream-krs --features native-oracle --bin starstream-native-oracle
 bun ../cardano-ledger-krs/kink/interface.ts
-"$KRS" kink emit --corpus ../cardano-ledger-krs/kink --check
+"$KRS" kink emit --corpus ../cardano-ledger-krs/kink
 "$KRS" kink run --corpus ../cardano-ledger-krs/kink --baselines-only
 "$KRS" kink compare --corpus ../cardano-ledger-krs/kink --locked --output text
 "$KRS" kink query --corpus ../cardano-ledger-krs/kink --locked --no-explain

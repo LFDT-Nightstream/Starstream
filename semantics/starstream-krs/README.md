@@ -27,11 +27,15 @@ Each live runnable KRS definition owns **one canonical KINK corpus** following t
 
 ## Common Commands
 
+See [generation and locked verification](../README.md#generate-definitions-and-verify-recorded-results) for the complete checkout setup. Generated `definition.k` files stay local.
+
 Run from `semantics/starstream-krs`:
 
 ```sh
 # Point local Cargo workspaces at a local k-rust checkout matching Cargo.toml's rev:
 bun configure.ts /path/to/k-rust
+export KRS=/path/to/k-rust/target/release/krs
+bun emit.ts
 
 # Build the self-contained native compiler/Wasmtime differential oracle:
 cargo build -p starstream-krs --features native-oracle --bin starstream-native-oracle

@@ -110,7 +110,7 @@ for corpus in \
   kink/statement \
   kink/submit \
   kink/wire; do
-  "$KRS" kink emit --corpus "$corpus" --check
+  "$KRS" kink emit --corpus "$corpus"
   "$KRS" kink run --corpus "$corpus" --baselines-only
   "$KRS" kink coverage --corpus "$corpus" --tier 1 --depth 1
   "$KRS" kink check --corpus "$corpus"

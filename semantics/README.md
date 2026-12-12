@@ -13,16 +13,33 @@ This directory houses the executable [KRS](https://github.com/midnightntwrk/k-ru
 | [`wasm-krs/`](wasm-krs/) | Core WebAssembly and Component Model concrete WAT syntax and operational semantics | [README](wasm-krs/README.md) |
 | [`starstream-wasm-extensions-krs/`](starstream-wasm-extensions-krs/) | Starstream Component Model extern-name qualifiers layered over `wasm-krs` | [README](starstream-wasm-extensions-krs/README.md) |
 
-## Live Status & Tooling
+## Generate definitions and verify recorded results
 
-Generate the live corpus health dashboard (`semantics/starstream-krs/docs/progress.html`) and terminal summary across all canonical manifests:
-
-```sh
-bun semantics/starstream-krs/status.ts
-```
-
-To point all local semantics workspaces at a local `k-rust` checkout matching the pinned revision:
+From the repository root, use a local k-rust checkout at the revision pinned in Cargo.toml.
 
 ```sh
 bun semantics/starstream-krs/configure.ts /path/to/k-rust
+export KRS=/path/to/k-rust/target/release/krs
+bun semantics/starstream-krs/emit.ts
 ```
+
+KRS writes a generated `definition.k` beside each `FLOW.toml`.
+The emitter accepts one or more corpus directories to refresh just those definitions.
+It leaves the tracked `kink.lock` files alone.
+Run emission before locked checks in a fresh checkout and after changing a definition.
+For example, to verify the isolated comment patterns from the repository root, run
+
+```sh
+corpus=semantics/starstream-krs/syntax/kink/isolated-comment
+bun semantics/starstream-krs/emit.ts "$corpus"
+CARGO_TARGET_DIR="$PWD/semantics/starstream-krs/target" "$KRS" kink query \
+  --manifest-path semantics/starstream-krs/Cargo.toml --corpus "$corpus" --locked
+```
+
+The target directory lets generated collectors use the local KRS dependency configured above.
+Keep the corpus inputs, patterns, mutations and verdicts under version control.
+A locked command checks the recorded verdicts for its own section.
+To inspect an emitted definition, open its local file after generation.
+
+Run `bun semantics/starstream-krs/status.ts` to generate the local report in `semantics/starstream-krs/docs/progress.html`.
+The report can read recorded results before emission, but needs the local definitions to estimate rule coverage.

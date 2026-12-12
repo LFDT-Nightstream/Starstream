@@ -114,7 +114,7 @@ for corpus in \
   kink/transaction-scheduler \
   kink/utxo-output-action \
   kink/utxo-scan; do
-  "$KRS" kink emit --corpus "$corpus" --check
+  "$KRS" kink emit --corpus "$corpus"
   "$KRS" kink run --corpus "$corpus" --baselines-only
   "$KRS" kink check --corpus "$corpus"
 done
