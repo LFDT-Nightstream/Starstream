@@ -199,6 +199,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         input: None,
         coroutine: CoroutineId::default(),
     };
+    if max_genesis > crate::common::SETUP_SLOTS {
+        return Ok(could_not_apply(
+            "sparse genesis exceeds observer setup budget",
+        ));
+    }
     let mut seeded_genesis = vec![placeholder_out.clone(); max_genesis];
 
     // If a genesis output is live, put its exact snapshot there.
@@ -242,6 +247,13 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     let mut tx_digest_map: HashMap<[u8; 32], [u8; 32]> = HashMap::new();
     let mut current_nonces: HashMap<[u8; 32], u64> = HashMap::new();
 
+    let spent = match crate::common::order_history(&mut init_published) {
+        Ok(spent) => spent,
+        Err(err) => return Ok(could_not_apply(err.to_string())),
+    };
+    if spent.iter().any(|input| live_refs.contains(input)) {
+        return Ok(could_not_apply("recorded spend conflicts with live output"));
+    }
     for (case_d, orig_tx) in &init_published {
         let mut tx = orig_tx.clone();
         for inp in &mut tx.inputs {
@@ -291,19 +303,28 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         let env = encode_transaction_envelope(&s_keys, tx.clone())?;
         let (st, body) = post_cose(&ledger, env).await?;
         if st != StatusCode::CREATED {
-            bail!("submit oracle setup published tx failed ({st}): {body}");
+            return Ok(could_not_apply(format!(
+                "cannot replay transaction {} ({st}): {body}",
+                hex::encode(case_d)
+            )));
         }
         let real_d = tx.digest()?;
         for (idx, out) in tx.outputs.iter().enumerate() {
             output_coroutines.insert(TransactionInput::new(real_d, idx as u32), out.coroutine);
         }
+        if tx_digest_map.values().any(|d| *d == real_d) {
+            return Ok(could_not_apply("ambiguous published digest alias"));
+        }
         tx_digest_map.insert(*case_d, real_d);
+    }
 
-        // Spend any outputs of `orig_tx` that are NOT in `live_refs`.
+    // Recorded child transactions take precedence over synthetic spends.
+    for (case_d, orig_tx) in &init_published {
+        let real_d = tx_digest_map[case_d];
         let mut to_spend = Vec::new();
         for idx in 0..orig_tx.outputs.len() {
             let r = TransactionInput::new(*case_d, idx as u32);
-            if !live_refs.contains(&r) {
+            if !live_refs.contains(&r) && !spent.contains(&r) {
                 to_spend.push(TransactionInput::new(real_d, idx as u32));
             }
         }
@@ -327,18 +348,10 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     // Spend any genesis slots that were created as padding and are NOT in `live_refs`
     // (and weren't already spent by `init_published`).
-    let mut genesis_spent_by_pub: HashSet<u32> = HashSet::new();
-    for (_, tx) in &init_published {
-        for inp in &tx.inputs {
-            if inp.transaction.is_none() {
-                genesis_spent_by_pub.insert(inp.index);
-            }
-        }
-    }
     let mut genesis_to_spend = Vec::new();
     for idx in 0..max_genesis {
         let r = TransactionInput::genesis(idx as u32);
-        if !live_refs.contains(&r) && !genesis_spent_by_pub.contains(&(idx as u32)) {
+        if !live_refs.contains(&r) && !spent.contains(&r) {
             genesis_to_spend.push(r);
         }
     }
@@ -387,6 +400,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     }
     for (case_d, outs) in extra_live_txs {
         let max_idx = outs.iter().map(|(i, _)| *i).max().unwrap_or(0) as usize;
+        if max_idx >= crate::common::SETUP_SLOTS {
+            return Ok(could_not_apply(
+                "sparse output exceeds observer setup budget",
+            ));
+        }
         let mut outputs = vec![placeholder_out.clone(); max_idx + 1];
         for (i, mut o) in outs {
             o.input = None;
@@ -423,7 +441,12 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             let tx = Transaction {
                 inputs: Vec::new(),
                 outputs: Vec::new(),
-                events: Vec::new(),
+                // Distinguish setup from an empty submission using the same nonce.
+                events: vec![starstream_ledger::TransactionEvent {
+                    abi_name: "oracle".into(),
+                    name: "seed-nonce".into(),
+                    params: Box::new([]),
+                }],
                 proof: Box::new([]),
                 nonces: [(real_k, *target_n)].into_iter().collect(),
                 required_signers: BTreeSet::new(),
@@ -482,7 +505,10 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                 .await?
                 .map_err(|e| anyhow!("get_transaction after commit failed: {e:?}"))?;
             let tx = Transaction::from(stored);
-            published_entries.push((case_d.to_vec(), transaction_json(&tx, &keybook)));
+            published_entries.push((
+                case_d.to_vec(),
+                transaction_json(&tx, &keybook, &tx_digest_map),
+            ));
         }
         published_entries.sort_by(|a, b| a.0.cmp(&b.0));
         let published_json: Vec<Value> = published_entries

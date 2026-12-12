@@ -119,9 +119,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             if *nonce > 0 {
                 let sk = keybook.signing_key(*acct);
                 let base_wasm = minimal_component_wasm();
-                let want_len = usize::try_from(*balance)
-                    .unwrap_or(10_000_000)
-                    .saturating_add(16);
+                let Some(want_len) = refusal_envelope_len(*balance) else {
+                    return Ok(could_not_apply(
+                        "balance precludes insufficient-funds nonce setup",
+                    ));
+                };
                 let padded = pad_component_to_envelope_len(&sk, *nonce, base_wasm, want_len)?;
                 let env = encode_publish_envelope(
                     &sk,
@@ -188,6 +190,9 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                     && cur_bal > target_bal
                 {
                     let want_fee = (cur_bal - target_bal) as usize;
+                    if want_fee > crate::common::SETUP_BYTES {
+                        return Ok(could_not_apply("setup fee exceeds native envelope limit"));
+                    }
                     pad_component_to_envelope_len(&admin_sk, pub_nonce, wasm, want_fee)?
                 } else {
                     wasm
@@ -249,69 +254,46 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             signer_keys.push(keybook.signing_key(k));
         }
 
-        // Native Fund struct requires 32-byte account, u64 nonce, u64 amount.
-        // If any of those fail width bounds, check whether signer count check comes first!
-        // In KRS funding.rs:
-        //   1. list::size(signers) != 1 -> invalid_signer_count
-        //   2. !ValidFunding(account, nonce, amount) -> invalid_input
-        //   3. signer != admin -> not_admin
-        //   4. nonce <= previous -> nonce_too_low
-        // In native Ledger::handle_http (handle_fund_post):
-        //   - CBOR decoding of Fund { nonce: u64, account: [u8; 32], amount: u64 } happens in read_envelope BEFORE handle_fund_post!
-        //   - Inside handle_fund_post: SignerCount -> Key/WeakKey -> NotAdmin -> NonceTooLow!
-        let account_res = parse_bytes32(&fund["account"]);
-        let nonce_res = parse_i128(&fund["nonce"]).and_then(|n| Ok(u64::try_from(n)?));
-        let amount_res = parse_i128(&fund["amount"]).and_then(|a| Ok(u64::try_from(a)?));
-
-        let (account_case, nonce, amount) = match (account_res, nonce_res, amount_res) {
-            (Ok(a), Ok(n), Ok(amt)) => (a, n, amt),
-            _ => {
-                // Out-of-width field (negative, > u64::MAX, or != 32 bytes):
-                // Send malformed CBOR payload or report native envelope decode rejection!
-                let mut enc = minicbor::Encoder::new(Vec::new());
-                enc.array(2)?.str(crate::common::TEST_NETWORK)?;
-                // Encode an invalid Fund payload (map/array with wrong field) through real handle_http
-                enc.array(2)?.u8(0)?;
-                enc.array(3)?;
-                match parse_i128(&fund["nonce"]) {
-                    Ok(n) if n >= 0 && n <= u64::MAX as i128 => {
-                        enc.u64(n as u64)?;
-                    }
-                    Ok(n) => {
-                        enc.i64(n.clamp(i64::MIN as i128, i64::MAX as i128) as i64)?;
-                    }
-                    Err(_) => {
-                        enc.null()?;
-                    }
-                }
-                let raw_acct = crate::common::parse_hex(&fund["account"]).unwrap_or_default();
-                enc.bytes(&raw_acct)?;
-                match parse_i128(&fund["amount"]) {
-                    Ok(a) if a >= 0 && a <= u64::MAX as i128 => {
-                        enc.u64(a as u64)?;
-                    }
-                    Ok(a) => {
-                        enc.i64(a.clamp(i64::MIN as i128, i64::MAX as i128) as i64)?;
-                    }
-                    Err(_) => {
-                        enc.null()?;
-                    }
-                }
-                let payload = enc.into_writer();
-                let env = if let [single] = signer_keys.as_slice() {
-                    crate::common::build_sign1_envelope(single, payload)?
-                } else {
-                    crate::common::build_sign_envelope(&signer_keys, payload)?
-                };
-                let (st, _body) = post_cose(&ledger, env).await?;
-                if st == StatusCode::BAD_REQUEST {
-                    return Ok(rejected_answer(
-                        "crate::funding::invalid_input",
-                        "invalid-input",
-                    ));
-                }
-                bail!("expected 400 Bad Request for malformed Fund, got {st}");
-            }
+        let account = crate::common::parse_hex(&fund["account"])?;
+        let nonce = parse_i128(&fund["nonce"])?;
+        let amount = parse_i128(&fund["amount"])?;
+        let (Ok(account_case), Ok(nonce), Ok(amount)) = (
+            <[u8; 32]>::try_from(account.as_slice()),
+            u64::try_from(nonce),
+            u64::try_from(amount),
+        ) else {
+            let (field, replacement) = if u64::try_from(nonce).is_err() {
+                (0, crate::common::integer_field(nonce)?)
+            } else if account.len() != 32 {
+                (
+                    1,
+                    minicbor::Encoder::new(Vec::new())
+                        .bytes(&account)?
+                        .writer()
+                        .clone(),
+                )
+            } else {
+                (2, crate::common::integer_field(amount)?)
+            };
+            let control = Fund {
+                nonce: nonce.try_into().unwrap_or(1),
+                account: account
+                    .try_into()
+                    .unwrap_or_else(|_| admin_sk.verifying_key().to_bytes()),
+                amount: amount.try_into().unwrap_or(0),
+            };
+            crate::common::check_invalid_field(
+                &ledger,
+                &signer_keys,
+                Message::Fund(control),
+                field,
+                replacement,
+            )
+            .await?;
+            return Ok(rejected_answer(
+                "crate::funding::invalid_input",
+                "invalid-input",
+            ));
         };
 
         let real_account = keybook.verifying_key(account_case).to_bytes();
@@ -490,6 +472,11 @@ fn decode_block_action(raw: &[u8], keybook: &KeyBook) -> anyhow::Result<Value> {
     })
 }
 
+pub fn refusal_envelope_len(balance: u64) -> Option<usize> {
+    let balance = usize::try_from(balance).ok()?;
+    (balance < crate::common::SETUP_BYTES).then(|| (balance + 16).min(crate::common::SETUP_BYTES))
+}
+
 /// Append a Wasm custom section to `wasm` so that `encode_publish_envelope` has
 /// exact byte length `want_len`.
 pub fn pad_component_to_envelope_len(
@@ -498,6 +485,10 @@ pub fn pad_component_to_envelope_len(
     base_wasm: Vec<u8>,
     want_len: usize,
 ) -> anyhow::Result<Vec<u8>> {
+    anyhow::ensure!(
+        want_len <= crate::common::SETUP_BYTES,
+        "setup fee exceeds native envelope limit"
+    );
     let base_len = encode_publish_envelope(
         key,
         Publish {

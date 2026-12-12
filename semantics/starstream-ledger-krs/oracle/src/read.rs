@@ -123,6 +123,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     let mut seeded_genesis = genesis_outputs.clone();
     if allow_synthetic_genesis && seeded_genesis.len() < max_genesis_needed {
+        if max_genesis_needed > crate::common::SETUP_SLOTS {
+            return Ok(could_not_apply(
+                "sparse genesis exceeds observer setup budget",
+            ));
+        }
         seeded_genesis.resize(
             max_genesis_needed,
             TransactionOutput {
@@ -222,15 +227,17 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     // Seed TRANSACTIONS via POST /rpc!
     let mut tx_digest_map: HashMap<[u8; 32], [u8; 32]> = HashMap::new();
-    let mut seeded_tx_originals: HashMap<[u8; 32], Transaction> = HashMap::new();
+    let spent = match crate::common::order_history(&mut init_txs) {
+        Ok(spent) => spent,
+        Err(err) => return Ok(could_not_apply(err.to_string())),
+    };
+    let rpc = unwrap_variant(req, "GetRpcInterface").is_some();
+    if rpc && !spent.is_disjoint(&live_refs) {
+        return Ok(could_not_apply("recorded spend conflicts with live output"));
+    }
 
     for (case_d, orig_tx) in &init_txs {
-        // Build a submittable version of `orig_tx` (with fresh signer nonces and
-        // remapped contract/tx digests so POST /rpc succeeds cleanly).
         let mut tx = orig_tx.clone();
-        // If `tx` has inputs referencing a genesis output or previous tx that isn't
-        // available for GetInput/GetTransaction tests, seed via a clean transaction
-        // if possible; first try with exact inputs (remapping known tx digests).
         for inp in &mut tx.inputs {
             if let Some(d) = inp.transaction
                 && let Some(&real_d) = tx_digest_map.get(&d)
@@ -246,17 +253,22 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
         // Ensure signers cover `tx.nonces` with strictly increasing nonces.
         let signers: Vec<SigningKey> = if tx.nonces.is_empty() {
+            if unwrap_variant(req, "GetTransaction").is_some() {
+                return Ok(could_not_apply("cannot reproduce an unsigned transaction"));
+            }
             tx.nonces.insert(admin_vk.to_bytes(), seed_tx_nonce);
-            seed_tx_nonce += 1;
+            seed_tx_nonce = seed_tx_nonce.saturating_add(1);
             vec![admin_sk.clone()]
         } else {
             let mut s = Vec::new();
-            for (k, n) in tx.nonces.iter_mut() {
+            for (k, n) in &tx.nonces {
                 if *k == admin_vk.to_bytes() {
                     if *n < seed_tx_nonce {
-                        *n = seed_tx_nonce;
+                        return Ok(could_not_apply(
+                            "published nonce conflicts with prior setup",
+                        ));
                     }
-                    seed_tx_nonce = *n + 1;
+                    seed_tx_nonce = n.saturating_add(1);
                     s.push(admin_sk.clone());
                 } else {
                     let case_k = keybook.unmap(k);
@@ -268,49 +280,33 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
         assign_transaction_coroutines(&mut tx, &output_coroutines);
 
-        // If any input references a genesis index beyond `genesis.len()` or a missing tx
-        // (possible in standalone `read` fixtures like `http-published-output.toml` where
-        // `TRANSACTIONS` has a tx referencing Genesis(0) when GENESIS is empty!),
-        // fall back to clearing `tx.inputs` only when the test is NOT reading `tx.inputs` directly.
         let env = encode_transaction_envelope(&signers, tx.clone())?;
         let (st, body) = post_cose(&ledger, env).await?;
-        let (real_d, seeded_outputs) = if st == StatusCode::CREATED {
-            (tx.digest()?, tx.outputs)
-        } else if unwrap_variant(req, "GetTransaction").is_none() {
-            // Standalone read fixture whose prior tx references an unseeded input.
-            let mut clean_tx = tx.clone();
-            clean_tx.inputs.clear();
-            for out in &mut clean_tx.outputs {
-                out.input = None;
-            }
-            clean_tx.nonces.clear();
-            clean_tx.nonces.insert(admin_vk.to_bytes(), seed_tx_nonce);
-            seed_tx_nonce += 1;
-            assign_transaction_coroutines(&mut clean_tx, &output_coroutines);
-            let env2 =
-                encode_transaction_envelope(std::slice::from_ref(&admin_sk), clean_tx.clone())?;
-            let (st2, body2) = post_cose(&ledger, env2).await?;
-            if st2 != StatusCode::CREATED {
-                bail!("read oracle setup Transaction failed ({st2}): {body2} (orig: {st} {body})");
-            }
-            (clean_tx.digest()?, clean_tx.outputs)
-        } else {
-            bail!("read oracle setup Transaction failed ({st}): {body}");
-        };
-
+        if st != StatusCode::CREATED {
+            return Ok(could_not_apply(format!(
+                "cannot replay transaction {} ({st}): {body}",
+                hex::encode(case_d)
+            )));
+        }
+        let real_d = tx.digest()?;
+        let seeded_outputs = tx.outputs;
         for (idx, out) in seeded_outputs.iter().enumerate() {
             output_coroutines.insert(TransactionInput::new(real_d, idx as u32), out.coroutine);
         }
+        if tx_digest_map.values().any(|d| *d == real_d) {
+            return Ok(could_not_apply("ambiguous published digest alias"));
+        }
         tx_digest_map.insert(*case_d, real_d);
-        seeded_tx_originals.insert(real_d, orig_tx.clone());
+    }
 
-        // If this is a GetRpcInterface test and some outputs of `case_d` are NOT in `live_refs`,
-        // spend them via a real follow-up transaction so they are genuinely spent in `Ledger`!
-        if unwrap_variant(req, "GetRpcInterface").is_some() {
+    // Reconcile only outputs not already consumed by a recorded transaction.
+    if rpc {
+        for (case_d, orig_tx) in &init_txs {
+            let real_d = tx_digest_map[case_d];
             let mut to_spend = Vec::new();
             for idx in 0..orig_tx.outputs.len() {
                 let r = TransactionInput::new(*case_d, idx as u32);
-                if !live_refs.contains(&r) {
+                if !live_refs.contains(&r) && !spent.contains(&r) {
                     to_spend.push(TransactionInput::new(real_d, idx as u32));
                 }
             }
@@ -323,7 +319,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                     nonces: [(admin_vk.to_bytes(), seed_tx_nonce)].into_iter().collect(),
                     required_signers: BTreeSet::new(),
                 };
-                seed_tx_nonce += 1;
+                seed_tx_nonce = seed_tx_nonce.saturating_add(1);
                 let spend_env =
                     encode_transaction_envelope(std::slice::from_ref(&admin_sk), spend_tx)?;
                 let (sst, sbody) = post_cose(&ledger, spend_env).await?;
@@ -337,6 +333,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     // Seed any extra LIVE transaction outputs that were not in TRANSACTIONS.
     for (case_d, outs) in extra_live_txs {
         let max_idx = outs.iter().map(|(i, _)| *i).max().unwrap_or(0) as usize;
+        if max_idx >= crate::common::SETUP_SLOTS {
+            return Ok(could_not_apply(
+                "sparse output exceeds observer setup budget",
+            ));
+        }
         let mut outputs = vec![
             TransactionOutput {
                 contract: [0xaa; 32],
@@ -365,7 +366,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             required_signers: BTreeSet::new(),
         };
         assign_transaction_coroutines(&mut tx, &output_coroutines);
-        seed_tx_nonce += 1;
+        seed_tx_nonce = seed_tx_nonce.saturating_add(1);
         let env = encode_transaction_envelope(std::slice::from_ref(&admin_sk), tx.clone())?;
         let (st, body) = post_cose(&ledger, env).await?;
         if st != StatusCode::CREATED {
@@ -484,7 +485,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
                     unmap_contract(o, &contract_map);
                 }
                 return Ok(final_answer(json!({
-                    "result": {"Published": {"transaction": transaction_json(&tx, &keybook)}},
+                    "result": {"Published": {"transaction": transaction_json(&tx, &keybook, &tx_digest_map)}},
                 })));
             }
             Err(GetError::NotFound) => {

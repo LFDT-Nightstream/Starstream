@@ -26,6 +26,11 @@ use wrpc::http::{OutgoingParams, Service};
 
 pub const TEST_NETWORK: &str = "starstream:test";
 
+/// Match the native HTTP envelope budget when materializing synthetic state.
+/// A sparse fixture beyond this limit is outside the observer's setup domain.
+pub const SETUP_BYTES: usize = 1 << 24;
+pub const SETUP_SLOTS: usize = SETUP_BYTES / size_of::<TransactionOutput>();
+
 /// Shared configured Wasmtime engine reused across all in-process `Ledger` instances.
 pub fn shared_engine() -> wasmtime::Engine {
     static ENGINE: LazyLock<wasmtime::Engine> = LazyLock::new(|| {
@@ -211,6 +216,66 @@ pub fn build_sign_envelope(keys: &[SigningKey], payload: Vec<u8>) -> anyhow::Res
         .build()
         .to_tagged_vec()
         .context("failed to serialize COSE_Sign envelope")
+}
+
+/// CBOR integers beyond the native major types use bignum tags 2 and 3.
+pub fn integer_field(value: i128) -> anyhow::Result<Vec<u8>> {
+    let mut enc = minicbor::Encoder::new(Vec::new());
+    if let Ok(n) = minicbor::data::Int::try_from(value) {
+        enc.int(n)?;
+    } else {
+        let magnitude = if value < 0 { !value } else { value };
+        let bytes = magnitude.to_be_bytes();
+        enc.tag(minicbor::data::Tag::new(if value < 0 { 3 } else { 2 }))?
+            .bytes(&bytes[(magnitude.leading_zeros() / 8) as usize..])?;
+    }
+    Ok(enc.into_writer())
+}
+
+/// Start with a valid native envelope and replace exactly one CBOR field.
+/// This keeps framing errors and signature failures out of field-width tests.
+pub async fn check_invalid_field(
+    ledger: &Ledger,
+    keys: &[SigningKey],
+    message: Message,
+    field: usize,
+    replacement: Vec<u8>,
+) -> anyhow::Result<()> {
+    use starstream_ledger::cose::{EnvelopeReadError, read_envelope};
+    let sign = |payload| match keys {
+        [single] => build_sign1_envelope(single, payload),
+        _ => build_sign_envelope(keys, payload),
+    };
+    let control = Envelope {
+        network: TEST_NETWORK.into(),
+        message,
+    };
+    let mut payload = minicbor::to_vec(&control)?;
+    anyhow::ensure!(
+        read_envelope(&sign(payload.clone())?)?.1 == control,
+        "invalid control envelope"
+    );
+    let mut decoder = minicbor::Decoder::new(&payload);
+    anyhow::ensure!(decoder.array()? == Some(3));
+    decoder.str()?;
+    decoder.u8()?;
+    anyhow::ensure!(decoder.array()?.is_some_and(|n| n > field as u64));
+    for _ in 0..field {
+        decoder.skip()?;
+    }
+    let start = decoder.position();
+    decoder.skip()?;
+    payload.splice(start..decoder.position(), replacement);
+    let env = sign(payload)?;
+    let Err(err @ EnvelopeReadError::Decoding(_)) = read_envelope(&env) else {
+        bail!("invalid field {field} did not cause an envelope decode error");
+    };
+    let (status, body) = post_cose(ledger, env).await?;
+    anyhow::ensure!(
+        status == StatusCode::BAD_REQUEST && body == err.to_string(),
+        "expected native field rejection {err}, got {status}: {body}"
+    );
+    Ok(())
 }
 
 pub fn encode_fund_envelope(signers: &[SigningKey], fund: Fund) -> anyhow::Result<Vec<u8>> {
@@ -581,8 +646,62 @@ pub fn event_json(ev: &TransactionEvent) -> Value {
     }})
 }
 
-pub fn transaction_json(tx: &Transaction, keybook: &KeyBook) -> Value {
-    let inputs: Vec<Value> = tx.inputs.iter().map(output_ref_json).collect();
+/// A published map is unordered. Each setup transaction must follow both
+/// its parents and every lower nonce of each of its signers.
+pub fn order_history(
+    history: &mut Vec<([u8; 32], Transaction)>,
+) -> anyhow::Result<BTreeSet<TransactionInput>> {
+    let mut pending = BTreeMap::new();
+    let mut spent = BTreeSet::new();
+    for (digest, tx) in history.drain(..) {
+        for input in &tx.inputs {
+            anyhow::ensure!(spent.insert(input.clone()), "history spends an input twice");
+        }
+        anyhow::ensure!(
+            pending.insert(digest, tx).is_none(),
+            "duplicate published digest"
+        );
+    }
+    while !pending.is_empty() {
+        let ready = pending.iter().find(|(_, tx)| {
+            tx.inputs
+                .iter()
+                .all(|input| input.transaction.is_none_or(|d| !pending.contains_key(&d)))
+                && tx.nonces.iter().all(|(key, nonce)| {
+                    !pending
+                        .values()
+                        .any(|other| other.nonces.get(key).is_some_and(|n| n < nonce))
+                })
+        });
+        let (&digest, _) = ready.context("conflicting history dependencies or signer nonces")?;
+        history.push((
+            digest,
+            pending
+                .remove(&digest)
+                .expect("selected pending transaction"),
+        ));
+    }
+    Ok(spent)
+}
+
+pub fn transaction_json(
+    tx: &Transaction,
+    keybook: &KeyBook,
+    aliases: &HashMap<[u8; 32], [u8; 32]>,
+) -> Value {
+    let inputs: Vec<Value> = tx
+        .inputs
+        .iter()
+        .cloned()
+        .map(|mut input| {
+            if let Some(real) = input.transaction
+                && let Some((case, _)) = aliases.iter().find(|(_, d)| **d == real)
+            {
+                input.transaction = Some(*case);
+            }
+            output_ref_json(&input)
+        })
+        .collect();
     let outputs: Vec<Value> = tx.outputs.iter().map(snapshot_json).collect();
     let events: Vec<Value> = tx.events.iter().map(event_json).collect();
     let nonces: Vec<Value> = tx

@@ -23,6 +23,49 @@ use crate::common::{
     wit_wasm_to_rpc_instance, wrpc_client,
 };
 
+/// Discover all top-level UTXO instance exports in component order independently
+/// of the expected policy result. The server still derives their RPC methods.
+fn instance_names(wasm: &[u8]) -> anyhow::Result<Vec<String>> {
+    use wasmparser::component_types::{ComponentAnyTypeId, ComponentEntityType};
+    use wasmparser::{ComponentExternalKind, Parser, Payload, Validator, WasmFeatures};
+    let types = Validator::new_with_features(WasmFeatures::default() | WasmFeatures::CM_IMPLEMENTS)
+        .validate_all(wasm)?;
+    let mut names = Vec::new();
+    let mut depth = 0_usize;
+    for payload in Parser::new(0).parse_all(wasm) {
+        match payload? {
+            Payload::ModuleSection { .. } | Payload::ComponentSection { .. } => depth += 1,
+            Payload::End(_) => depth = depth.saturating_sub(1),
+            Payload::ComponentExportSection(exports) if depth == 0 => {
+                for export in exports {
+                    let export = export?;
+                    if export.kind != ComponentExternalKind::Instance {
+                        continue;
+                    }
+                    let name = export.name.name;
+                    let item = types
+                        .component_item_for_export(name)
+                        .context("missing instance export")?;
+                    if let ComponentEntityType::Instance(id) = item.ty
+                        && let Some(utxo) = types[id].exports.get("utxo")
+                        && matches!(
+                            utxo.ty,
+                            ComponentEntityType::Type {
+                                created: ComponentAnyTypeId::Resource(_),
+                                ..
+                            }
+                        )
+                    {
+                        names.push(name.to_owned());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(names)
+}
+
 pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     let mut keybook = KeyBook::new();
     let publisher_case = parse_bytes32(&inputs["publisher"])?;
@@ -52,20 +95,22 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         // malformed inputs that cannot be constructed as a native Publish request.
         if nonce_res.is_err() {
             let ledger = new_ledger(publisher_vk, Vec::new());
-            let mut enc = minicbor::Encoder::new(Vec::new());
-            enc.array(2)?.str(crate::common::TEST_NETWORK)?;
-            enc.array(2)?.u8(1)?; // Publish context
-            enc.array(2)?;
-            enc.i64(-1)?; // invalid u64 nonce
-            enc.bytes(&wasm)?;
-            let env = crate::common::build_sign1_envelope(&publisher_sk, enc.into_writer())?;
-            let (st, _) = post_cose(&ledger, env).await?;
-            if st == StatusCode::BAD_REQUEST {
-                return Ok(rejected_answer(
-                    "crate::publication::invalid_input",
-                    "invalid-input",
-                ));
-            }
+            let replacement = crate::common::integer_field(parse_i128(&pub_req["nonce"])?)?;
+            crate::common::check_invalid_field(
+                &ledger,
+                &[publisher_sk],
+                Message::Publish(Publish {
+                    nonce: 1,
+                    wasm: wasm.into_boxed_slice(),
+                }),
+                0,
+                replacement,
+            )
+            .await?;
+            return Ok(rejected_answer(
+                "crate::publication::invalid_input",
+                "invalid-input",
+            ));
         }
         return Ok(could_not_apply(
             "KRS publication input has a synthetic malformed digest, out-of-u64 fee, or Pending policy sentinel not constructible as a native Publish COSE envelope",
@@ -111,14 +156,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         let c = unwrap_variant(&pair[1], "Contract")
             .ok_or_else(|| anyhow!("expected Contract: {}", pair[1]))?;
         let bytes = parse_hex(&c["component"])?;
-        let mut names = Vec::new();
-        for iface in parse_list_entries(&c["interfaces"])? {
-            if let Some(inst) = unwrap_variant(iface, "Instance")
-                && let Some(n) = inst["name"].as_str()
-            {
-                names.push(n.to_string());
-            }
-        }
+        let names = instance_names(&bytes)?;
         init_contracts.push((d, bytes, names));
     }
 
@@ -145,17 +183,8 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             rpc_targets.push((*d, n.clone()));
         }
     }
-    let mut req_instance_names = Vec::new();
-    if let Some(derived) = unwrap_variant(&pub_req["rpc"], "Derived") {
-        for iface in parse_list_entries(&derived["instances"])? {
-            if let Some(inst) = unwrap_variant(iface, "Instance")
-                && let Some(n) = inst["name"].as_str()
-            {
-                req_instance_names.push(n.to_string());
-                rpc_targets.push((req_digest, n.to_string()));
-            }
-        }
-    }
+    let req_instance_names = instance_names(&wasm)?;
+    rpc_targets.extend(req_instance_names.iter().map(|n| (req_digest, n.clone())));
 
     let genesis: Vec<TransactionOutput> = rpc_targets
         .iter()
@@ -309,9 +338,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
             // Advance account.last_nonce without pushing a block or changing balance,
             // using the native ledger's insufficient-balance Publish refusal (402).
             let base_wasm = wasm_encoder::Component::new().finish();
-            let want_len = usize::try_from(*target_bal)
-                .unwrap_or(10_000_000)
-                .saturating_add(16);
+            let Some(want_len) = crate::funding::refusal_envelope_len(*target_bal) else {
+                return Ok(could_not_apply(
+                    "balance precludes insufficient-funds nonce setup",
+                ));
+            };
             let padded = crate::funding::pad_component_to_envelope_len(
                 &sk,
                 *target_nonce,

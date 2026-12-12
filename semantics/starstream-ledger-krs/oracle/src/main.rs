@@ -6,6 +6,8 @@ mod publication;
 mod read;
 mod rpc_interface;
 mod submit;
+#[cfg(test)]
+mod tests;
 
 use std::io::{self, BufRead, Write};
 
