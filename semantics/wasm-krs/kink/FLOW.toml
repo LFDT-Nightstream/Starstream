@@ -49,6 +49,8 @@ omits = [
   "activeinst",
   "nextaddr",
   "status",
+  "allow_stubs",
+  "script_ids",
 ]
 views = [
   { projection = "accepts", required = true },
@@ -81,6 +83,8 @@ omits = [
   "activeinst",
   "nextaddr",
   "status",
+  "allow_stubs",
+  "script_ids",
 ]
 views = [
   { projection = "accepts", required = false },
@@ -115,6 +119,7 @@ reason = "optional secondary Core Wasm cross-check via WABT (wast2json + spectes
 
 [[program]]
 files = "cases/*.wat"
+inputs = { allow_stubs = true }
 
 [[program]]
 files = "exec/*.wast"

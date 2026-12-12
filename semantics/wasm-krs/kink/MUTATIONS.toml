@@ -245,3 +245,63 @@ misunderstanding = "canon lower entry overwrites the lender stack instead of pus
   rule = "WASM.canon-lower-enter"
   find = "# lendFrame ( CallerCid:Int , . IntList , Ls:LendStack )"
   replace = "# lendFrame ( CallerCid:Int , . IntList , . LendStack )"
+
+[[mutation]]
+id = "link-erases-function-type"
+misunderstanding = "An exported function with the right name satisfies any function import."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--import_func"
+find = "=> {Types:Map [ Idx:Int ]}:>NormFuncType ==K funcInstType ( {Fs:Map [ Addr:Int ]}:>FuncInst )"
+replace = "=> true"
+
+[[mutation]]
+id = "link-ignores-maximum"
+misunderstanding = "A memory or table provider need only meet the minimum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--import_limits_match"
+find = "=> (Size:Int >=Int Lo:Int) andThenBool ((Hi:Int <Int 0) orElseBool ((Max:Int >=Int 0) andThenBool (Max:Int <=Int Hi:Int)))"
+replace = "=> Size:Int >=Int Lo:Int"
+
+[[mutation]]
+id = "link-ignores-global-mutability"
+misunderstanding = "A mutable global can satisfy an immutable import of the same value type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--global_type"
+find = "(Actual:Bool ==K Mutable:Bool) andThenBool importValueMatches ( Ty:NormValType , Value:Val )"
+replace = "importValueMatches ( Ty:NormValType , Value:Val )"
+
+[[mutation]]
+id = "allow-wrapped-i32-constant"
+misunderstanding = "An i32 constant can be reduced modulo the word size before validation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--core--const32"
+find = "=> fits32 ( V:Int )"
+replace = "=> true"
+
+[[mutation]]
+id = "never-recycle-resource-handles"
+misunderstanding = "A new handle always receives a fresh slot, even after a drop."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--canon_abi--free_handle"
+find = "# icons ( H:Int , Free:IntList )"
+replace = "Free:IntList"
+
+[[mutation]]
+id = "skip-body-indirect-signature"
+misunderstanding = "Only function declarations introduce type indices."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "wasm--semantics--elaborate--indirect_types"
+find = "=> envEnsureTypeUse ( Tu:TypeUse , Env:ModEnv )"
+replace = "=> Env:ModEnv"

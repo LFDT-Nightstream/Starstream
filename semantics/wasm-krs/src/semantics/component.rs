@@ -48,10 +48,11 @@ use crate::semantics::{
     AppendResultList, CanonOptRec, CanonOptRecCtor, CompExternVal, CompExternValCtor,
     CompFuncInstCtor, CompInst, CompInstCtor, CompTypeList, CompTypeListCtor, CompTypeRec,
     CompTypeRecCtor, CompVal, CompValCtor, CompValList, CompValListCtor, CompValListToResults,
-    ExecControl, ExecControlCtor, ExecStatusCtor, ExternVal, ExternValCtor, FuncInstCtor, ModInst,
-    ModInstCtor, NamedCompTypeCtor, NamedCompTypeList, NamedCompTypeListCtor, NamedOptCompTypeCtor,
-    NamedOptCompTypeList, NamedOptCompTypeListCtor, OptCompTypeRecCtor, RegInst, RegInstCtor,
-    ResInfoCtor, ResultsToCompValList, StrList, StrListCtor, WasmMachine,
+    EmptyPool, ExecControl, ExecControlCtor, ExecStatusCtor, ExternVal, ExternValCtor,
+    FuncInstCtor, ModInst, ModInstCtor, NamedCompTypeCtor, NamedCompTypeList,
+    NamedCompTypeListCtor, NamedOptCompTypeCtor, NamedOptCompTypeList, NamedOptCompTypeListCtor,
+    OptCompTypeRecCtor, RegInst, RegInstCtor, ResInfoCtor, ResultsToCompValList, StrList,
+    StrListCtor, WasmMachine,
 };
 
 // ---------------------------------------------------------------------------
@@ -2023,14 +2024,14 @@ k::rules! {
         k: [InstComp(CompDefRecCtor::Empty(_), name, _, _, save_active), ..],
         compinsts: cis,
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         nextaddr: cid,
         status: Running(),
     } => {
         k: [..],
-        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         activeinst: MaybeSetActiveComp(save_active, cid, prev_active),
-        namedinsts: MaybeBindNamedComp(save_active, name, cid, named),
+        script_ids: MaybeBindNamedComp(save_active, name, cid, named),
         nextaddr: cid + 1,
         status: Running(),
     };
@@ -2046,7 +2047,7 @@ k::rules! {
             InstCompFinish(cid, name, save_active),
             ..
         ],
-        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: cid + 1,
         status: Running(),
     };
@@ -2083,12 +2084,12 @@ k::rules! {
     inst_comp_finish: {
         k: [CompEnvDone(_), InstCompFinish(cid, name, save_active), ..],
         activeinst: prev_active,
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [..],
         activeinst: MaybeSetActiveComp(save_active, cid, prev_active),
-        namedinsts: MaybeBindNamedComp(save_active, name, cid, named),
+        script_ids: MaybeBindNamedComp(save_active, name, cid, named),
         status: Running(),
     };
 
@@ -2664,7 +2665,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(env, "", child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2676,7 +2677,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(env, IdToString(id), child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2688,7 +2689,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(EnvRecordCompInlineExportAliases(exps, env, cis), "", child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -2700,7 +2701,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(EnvAddCompInst(EnvRecordCompInlineExportAliases(exps, env, cis), IdToString(id), child_cid)), ..],
-        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, child_cid, CompInstCtor::CompInst(BuildCompInlineExports(exps, env, cis, map::empty()), map::empty(), EmptyPool(), true, true)),
         nextaddr: child_cid + 1,
         status: Running(),
     };
@@ -3418,7 +3419,7 @@ k::rules! {
     } => {
         k: [CompEnvDone(BindStubCompAlias(target, DecodeWasmString(ename), addr, env)), ..],
         compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeWasmString(ename))),
-        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         nextaddr: addr + 1,
         status: Running(),
     };
@@ -3468,9 +3469,18 @@ k::rules! {
         status: Running(),
     };
 
-    // Unresolved component import: allocate lazy stub so standalone components instantiate cleanly
+    #[k::requires(!LookupCompImport(DecodeCompExternName(name), imports, use_named, named))]
+    missing_component_import: {
+        k: [InstCompField(_, Import(name, _), _, imports, use_named), ..],
+        allow_stubs: false, namedinsts: named, status: Running(),
+    } => {
+        k: [Trap("missing component import"), ..],
+    };
+
+    // Explicit syntax fixtures can instantiate with lazy host stubs.
     #[k::requires(!LookupCompImport(DecodeCompExternName(name), imports, use_named, named) && IsImportSubResource(desc))]
     comp_field_import_stub_resource: {
+        allow_stubs: true,
         k: [InstCompField(_, Import(name, desc), env, imports, use_named), ..],
         compresdtors: dtors,
         namedinsts: named,
@@ -3486,6 +3496,7 @@ k::rules! {
 
     #[k::rule(owise)]
     comp_field_import_stub: {
+        allow_stubs: true,
         k: [InstCompField(_, Import(name, desc), env, _, _), ..],
         compinsts: cis,
         compfuncs: cfs,
@@ -3493,7 +3504,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [CompEnvDone(BindStubImport(desc, DecodeCompExternName(name), addr, env)), ..],
-        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), 1, true, true)),
+        compinsts: map::update(cis, addr, CompInstCtor::CompInst(map::empty(), map::empty(), EmptyPool(), true, true)),
         compfuncs: map::update(cfs, addr, CompFuncInstCtor::UnresolvedCompFunc(DecodeCompExternName(name))),
         nextaddr: addr + 1,
         status: Running(),

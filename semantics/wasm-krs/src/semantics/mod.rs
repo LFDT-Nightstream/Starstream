@@ -90,6 +90,7 @@ k::sorts! {
     HandleEntry: k::KResult;
     ResInfo: k::KResult;
     CompInst: k::KResult;
+    HandlePool: k::KResult;
     CompFuncInst: k::KResult;
 
     // Registered or active instance handle (core module or component).
@@ -451,6 +452,23 @@ pub enum ResInfoCtor {
     ResInfo { owner_comp: Int, dtor_addr: Int },
 }
 
+/// Wasmtime 51 keeps a per-instance stack of vacant slots. Borrowed slots
+/// count separately from outstanding lends on an owned slot.
+#[k::constructors(sort = HandlePool, result = k::KResult, internal)]
+pub enum Pool {
+    #[k::syntax("#handlePool({fresh}, {free}, {borrowed})")]
+    Slots {
+        fresh: Int,
+        free: IntList,
+        borrowed: Int,
+    },
+}
+
+#[k::function(total, internal)]
+pub fn EmptyPool() -> Term<HandlePool> {
+    Pool::Slots(1, IntListCtor::Nil(), 0)
+}
+
 #[k::constructors(sort = CompInst, result = k::KResult, internal)]
 #[rustfmt::skip]
 pub enum CompInstCtor {
@@ -458,7 +476,7 @@ pub enum CompInstCtor {
     CompInst {
         exports: Map<string::String, CompExternVal>,
         handles: Map<Int, HandleEntry>,
-        next_handle: Int,
+        next_handle: HandlePool,
         may_enter: Bool,
         may_leave: Bool,
     },
@@ -672,6 +690,9 @@ pub struct WasmMachine {
     pub lenders: LendStack,
     #[k::cell]
     pub namedinsts: Map<string::String, RegInst>,
+    // WAST $ids are private to the script. Only register publishes an import.
+    #[k::cell(name = "scriptIds")]
+    pub script_ids: Map<string::String, RegInst>,
     #[k::cell]
     pub activeinst: RegInst,
     #[k::cell]
@@ -680,12 +701,18 @@ pub struct WasmMachine {
     pub results: ResultList,
     #[k::cell]
     pub status: ExecStatus,
+    #[k::cell(name = "allowStubs")]
+    pub allow_stubs: Bool,
 }
 
 impl WasmMachine {
     #[k::init]
-    pub fn init(pgm: WasmDocument) -> Self {
+    pub fn init(
+        #[k::config_var(name = "PGM", main)] pgm: WasmDocument,
+        #[k::config_var(name = "ALLOW_STUBS", default = false)] allow_stubs: Bool,
+    ) -> Self {
         Self {
+            allow_stubs,
             k: k::k![pgm, TrapStopCtor::ScriptDone()],
             valstack: ValStackCtor::Empty(),
             locals: map::empty(),
@@ -702,6 +729,7 @@ impl WasmMachine {
             compresdtors: map::empty(),
             lenders: LendStackCtor::Empty(),
             namedinsts: map::empty(),
+            script_ids: map::empty(),
             activeinst: RegInstCtor::RegNone(),
             nextaddr: 0,
             results: ResultListCtor::Nil(),
@@ -1042,6 +1070,40 @@ k::equations! {
 // ---------------------------------------------------------------------------
 
 #[k::function(total, internal)]
+pub fn Fits32(n: Term<Int>) -> Term<Bool> {
+    n >= 0 - POW31 && n < POW32
+}
+
+#[k::function(total, internal)]
+pub fn Fits64(n: Term<Int>) -> Term<Bool> {
+    n >= 0 - POW63 && n < POW64
+}
+
+#[k::function(total, internal)]
+pub fn ScriptLiteralFits(value: Term<ScriptVal>) -> Term<Bool>;
+
+k::equations! {
+    for ScriptLiteralFits;
+    use ScriptValSyntax::*;
+    literal32: I32Const(n) => Fits32(DecodeIntVal(n));
+    literal64: I64Const(n) => Fits64(DecodeIntVal(n));
+    #[k::equation(owise)]
+    other_literal: _ => true;
+}
+
+#[k::function(total, internal)]
+pub fn ScriptLiteralsFit(values: Term<ScriptVals>) -> Term<Bool>;
+
+k::equations! {
+    for ScriptLiteralsFit;
+    literal_list: ScriptValsSeq::Cons(h, t) => ScriptLiteralFits(h) && ScriptLiteralsFit(t);
+    #[k::requires(k::is!(ScriptVal, v))]
+    one_literal: v => ScriptLiteralFits(v);
+    #[k::equation(owise)]
+    other_literals: _ => false;
+}
+
+#[k::function(total, internal)]
 pub fn EvalScriptVal(v: Term<ScriptVal>) -> Term<ResultItem>;
 
 k::equations! {
@@ -1201,11 +1263,11 @@ k::rules! {
     #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_register_named: {
         k: [RegisterNamed(name, id), ..],
-        namedinsts: named,
+        script_ids: named, namedinsts: registered,
         status: Running(),
     } => {
         k: [..],
-        namedinsts: map::update(named, DecodeWasmString(name), map::get(named, IdToString(id))),
+        namedinsts: map::update(registered, DecodeWasmString(name), map::get(named, IdToString(id))),
         status: Running(),
     };
 
@@ -1220,6 +1282,12 @@ k::rules! {
         status: Running(),
     };
 
+    #[k::requires(!ScriptLiteralsFit(values))]
+    script_invoke_args_out_of_range: {
+        k: [InvokeArgs(_, values), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(args))]
     script_invoke_args: {
         k: [InvokeArgs(name, args), ..],
         activeinst: inst,
@@ -1234,22 +1302,27 @@ k::rules! {
     #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_invoke_named: {
         k: [InvokeNamed(id, name), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [InvokeInst(map::get(named, IdToString(id)), DecodeWasmString(name), ResultListCtor::Nil()), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     };
 
-    #[k::requires(map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
+    #[k::requires(!ScriptLiteralsFit(args))]
+    script_invoke_named_args_out_of_range: {
+        k: [InvokeNamedArgs(_, _, args), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(args) && map::in_keys(IdToString(id), named) && k::is!(RegInst, map::get(named, IdToString(id))))]
     script_invoke_named_args: {
         k: [InvokeNamedArgs(id, name, args), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     } => {
         k: [InvokeInst(map::get(named, IdToString(id)), DecodeWasmString(name), EvalScriptVals(args)), ..],
-        namedinsts: named,
+        script_ids: named,
         status: Running(),
     };
 
@@ -1264,6 +1337,12 @@ k::rules! {
         status: Running(),
     };
 
+    #[k::requires(!ScriptLiteralsFit(values))]
+    script_assert_return_out_of_range: {
+        k: [AssertReturn(_, values), ..], status: Running(),
+    } => { k: [..], status: Trapped("integer literal out of range") };
+
+    #[k::requires(ScriptLiteralsFit(expected))]
     script_assert_return: {
         k: [AssertReturn(action, expected), ..],
         results: saved,

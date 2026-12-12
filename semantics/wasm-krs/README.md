@@ -1,10 +1,21 @@
 # `wasm-krs`
 
-A modular [KRS](https://github.com/midnightntwrk/k-rust) (`k`) syntax and **operational execution semantics** definition for **full concrete WebAssembly Text Format (WAT)**, **WAST test scripts**, and the **WebAssembly Component Model + Canonical ABI**. Starstream-specific WebAssembly extensions (such as Component Model extern-name qualifiers `(implements ...)`, `(version-suffix ...)`, and `(external-id ...)`) live separately in [`starstream-wasm-extensions-krs`](../starstream-wasm-extensions-krs/).
+A modular [KRS](https://github.com/midnightntwrk/k-rust) (`k`) syntax and **operational execution semantics** definition for **WebAssembly Text Format (WAT)**, **WAST test scripts**, and the **WebAssembly Component Model + Canonical ABI**. Starstream-specific WebAssembly extensions (such as Component Model extern-name qualifiers `(implements ...)`, `(version-suffix ...)`, and `(external-id ...)`) live separately in [`starstream-wasm-extensions-krs`](../starstream-wasm-extensions-krs/).
 
 The `main` facet defines WAT, WAST, Component Model, and execution with the `WasmMachine` configuration.
 The `core-syntax` facet exposes the same Core Wasm and lexical terms for composition with another package, using the `wasm_mode=core_syntax` cfg.
 KRS applies cfg values to a whole composition, so consumers select `wasm-krs:core-syntax` and declare that cfg alongside their own.
+
+## Linking and execution scope
+
+Executable scripts use strict linking by default. A script identifier such as `$a` selects a module for script actions.
+Only `register` publishes an instance under an import string, even when the string is `"$a"`.
+Before allocating a Core module the machine checks the external kind, the function signature, table element type, table and memory limits, and global mutability and runtime value kind.
+A provider must meet the minimum at link time. A requested maximum requires a bounded provider with an equal or smaller maximum.
+This model represents integer and reference globals. Float execution and complete component import subtyping remain outside this check.
+
+The syntax fixtures under `cases/*.wat` explicitly opt into `ALLOW_STUBS`. They may instantiate without host implementations.
+The execution comparisons exclude those fixtures. Unresolved imports in ordinary scripts fail at linking, even if no action calls the import.
 
 ## Reference Sources
 
@@ -18,6 +29,10 @@ The grammar, elaboration, and execution rules are cross-checked against multiple
   - `WasmCert/WasmCert-Rocq` (`theories/datatypes.v`),
   - `WebAssembly/component-model` (`design/mvp/Text.md`, `Binary.md`, `Explainer.md`, `Linking.md`, and the official Python reference spec `design/mvp/canonical-abi/definitions.py`),
   - `runtimeverification/wasm-semantics` (KWasm) and `k-rust`'s `krs/semantics/kwasm` slice for KRS idioms.
+
+Integer separators must occur between digits. The execution model checks decimal and hexadecimal i32/i64 bounds before wrapping, including nested code in uncalled functions, initializers and script arguments and expectations. The pinned Wasmtime toolchain can reject the same input during text conversion. Matching rejection does not establish identical phases.
+Inline function type uses in bodies contribute to Core type numbering in source order, with the short block forms excluded. This is a check on instantiated modules, not a complete static validator.
+The resource table reuses freed slots after drop and ownership transfer. Borrowed handles and outstanding lends have separate lifetime checks. The examples exercise reuse within an instance and do not establish general alias safety.
 
 ## Scope
 
@@ -80,17 +95,17 @@ Execution assumes valid modules/components (no static type-checking pass) and fo
 
 ## `kink` Syntax & Execution Test Corpus (`kink/`)
 
-- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~10,450 lines from 5,716 KRS host descriptors, 0 `krs check` warnings).
+- `kink/definition.k` — emitted K definition for syntax and execution.
 - `compare/` (`wasm-krs-compare`) & `kink/comparators/` — persistent `--serve` (`kink-adapter-serve/1` / `kink-implementation/6`) comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources, required) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm, optional/advisory).
 - `kink/FLOW.toml` — KRS `kink` manifest (`[spec] krs = { package = "wasm-krs", definition = "main" }`, `[coverage] parser_productions = true`) using native `#[k::end(finished)]` / `#[k::end(refused)]` predicates and covering:
   - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, and Component Model types/resources/canonicals/structure/inline sugar; 728/728 `parser_productions`).
-  - `exec/*.wast` — 27 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, full-signature `call_indirect`, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, per-call-frame resource borrow lends/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/implicit outer lookups/core aliases/ascribed exports, inline sugar, and top-level component `(register ...)`.
-  - `refused/*.wast` — 18 negative runtime trap/error tests verifying `#[k::end(refused)]` (`crate::semantics::trapped`).
-  - `malformed/*.wat` — 13 parse-negative documents with `expect = { rejected = "parse" }` (including invalid `\u{...}` UTF-16 surrogates & `> 0x10FFFF`).
+  - `exec/*.wast` — end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, full-signature `call_indirect`, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, per-call-frame resource borrow lends/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/implicit outer lookups/core aliases/ascribed exports, inline sugar, and top-level component `(register ...)`.
+  - `refused/*.wast` — negative runtime trap/error tests verifying `#[k::end(refused)]` (`crate::semantics::trapped`).
+  - `malformed/*.wat` — parse-negative documents with `expect = { rejected = "parse" }` (including invalid `\u{...}` UTF-16 surrogates & `> 0x10FFFF`).
   - `upstream/{core,component}/*.wast` (`scope = "compare"`) — 46 filtered official Core Wasm 2.0 (33) and Wasmtime Component Model (13) `.wast` parity suites imported via `scripts/import-upstream-wast.ts`.
   - `accepts` and `results` projections with required `wasmtime` and advisory `wabt` `[[implementation]]` legs and `[[check]]`s.
-- `kink/MUTATIONS.toml` — 28 authored semantic mutations (28/28 killed across `status`, `accepts`, and `results`).
-- `kink/PATTERNS.toml` — 14 structural end-state & result invariants (14/14 passing).
+- `kink/MUTATIONS.toml` — authored mutations for linking, resource reuse, numeric bounds and execution.
+- `kink/PATTERNS.toml` — structural end-state and result invariants.
 - `kink/kink.lock` records run, coverage, comparison and query verdicts separately. Each command updates its own section.
 
 The optional WABT adapter searches the system PATH followed by `target/wabt/bin` at the repository root.

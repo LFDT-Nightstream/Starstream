@@ -186,11 +186,11 @@ projections = [
 [[run.mutation]]
 id = "canon-lower-func-type-empty"
 status = "killed"
-killer = "exec/19_component_abi_traps_and_errors.wast"
+killer = "exec/17_component_aliases_and_lifts.wast"
 projections = [
-  { name = "status", status = "killed", killer = "exec/19_component_abi_traps_and_errors.wast" },
-  { name = "accepts", status = "killed", killer = "exec/19_component_abi_traps_and_errors.wast" },
-  { name = "results", status = "killed", killer = "exec/19_component_abi_traps_and_errors.wast" },
+  { name = "status", status = "killed", killer = "exec/17_component_aliases_and_lifts.wast" },
+  { name = "accepts", status = "killed", killer = "exec/17_component_aliases_and_lifts.wast" },
+  { name = "results", status = "killed", killer = "exec/17_component_aliases_and_lifts.wast" },
 ]
 
 [[run.mutation]]
@@ -323,22 +323,82 @@ projections = [
   { name = "results", status = "killed", killer = "exec/12_component_resources_edge_cases.wast" },
 ]
 
+[[run.mutation]]
+id = "link-erases-function-type"
+status = "killed"
+killer = "refused/link-signature.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/link-signature.wast" },
+  { name = "accepts", status = "killed", killer = "refused/link-signature.wast" },
+  { name = "results", status = "unknown" },
+]
+
+[[run.mutation]]
+id = "link-ignores-maximum"
+status = "killed"
+killer = "refused/link-memory-max.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/link-memory-max.wast" },
+  { name = "accepts", status = "killed", killer = "refused/link-memory-max.wast" },
+  { name = "results", status = "unknown" },
+]
+
+[[run.mutation]]
+id = "link-ignores-global-mutability"
+status = "killed"
+killer = "refused/link-global-mutability.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/link-global-mutability.wast" },
+  { name = "accepts", status = "killed", killer = "refused/link-global-mutability.wast" },
+  { name = "results", status = "unknown" },
+]
+
+[[run.mutation]]
+id = "allow-wrapped-i32-constant"
+status = "killed"
+killer = "refused/literal-i32-high.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/literal-i32-high.wast" },
+  { name = "accepts", status = "killed", killer = "refused/literal-i32-high.wast" },
+  { name = "results", status = "survived" },
+]
+
+[[run.mutation]]
+id = "never-recycle-resource-handles"
+status = "killed"
+killer = "exec/resource-handle-reuse.wast"
+projections = [
+  { name = "status", status = "killed", killer = "exec/resource-handle-reuse.wast" },
+  { name = "accepts", status = "killed", killer = "exec/resource-handle-reuse.wast" },
+  { name = "results", status = "killed", killer = "exec/resource-handle-reuse.wast" },
+]
+
+[[run.mutation]]
+id = "skip-body-indirect-signature"
+status = "killed"
+killer = "exec/body-type-indices.wast"
+projections = [
+  { name = "status", status = "killed", killer = "exec/body-type-indices.wast" },
+  { name = "accepts", status = "killed", killer = "exec/body-type-indices.wast" },
+  { name = "results", status = "killed", killer = "exec/body-type-indices.wast" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "status"
-killed = 28
+killed = 34
 survivors = 0
 
 [[run.projection]]
 name = "accepts"
-killed = 28
+killed = 34
 survivors = 0
 
 [[run.projection]]
 name = "results"
-killed = 28
-survivors = 0
+killed = 30
+survivors = 4
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -395,6 +455,18 @@ expectation = "holds"
 
 [[run.program]]
 id = "malformed/12_unicode_escape_out_of_range.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/hex-prefix-separator.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/repeated-numeric-separator.wat"
+expectation = "holds"
+
+[[run.program]]
+id = "malformed/trailing-numeric-separator.wat"
 expectation = "holds"
 
 [coverage]
@@ -7972,6 +8044,24 @@ request_sha256 = "53d116ed790b8d545ec9cad7a0f71c2732f83f9eecff4d9c20e944ef5c80f8
 
 [[compare.verdict]]
 implementation = "wasmtime"
+program = "exec/body-type-indices.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/body-type-indices.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+
+[[compare.verdict]]
+implementation = "wasmtime"
 program = "exec/indirect-option-bounds.wast"
 view = "accepts"
 required = true
@@ -7987,6 +8077,78 @@ required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "0f413f974d6d6c53aafeb51fec5a7e85efb8ce35fc55dd8e53e8a7f421ec324c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/link-script-namespace.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e7d29308623f4f2896fa629fe440c90a8e8762f7f56156c41ac5f0b72a611f2f"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/link-script-namespace.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e7d29308623f4f2896fa629fe440c90a8e8762f7f56156c41ac5f0b72a611f2f"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/link-subtyping.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7ffd215ad07abb5544aa9fa49ae6501870f63c8f781fc6f534746e2460e31c1"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/link-subtyping.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7ffd215ad07abb5544aa9fa49ae6501870f63c8f781fc6f534746e2460e31c1"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/literal-boundaries.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34233ec1e69bb509e2998c495420580e0eef956f0a4cd32e65ff832cc40b9ff4"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/literal-boundaries.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34233ec1e69bb509e2998c495420580e0eef956f0a4cd32e65ff832cc40b9ff4"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/resource-handle-reuse.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e0190963affc59c57b68c49637034c4a1720cefafc3f62c8f63d2823a36fdaa"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/resource-handle-reuse.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "5e0190963affc59c57b68c49637034c4a1720cefafc3f62c8f63d2823a36fdaa"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -8350,6 +8512,444 @@ request_sha256 = "2802a361079a3c57fe9c301cf3c7b28de8b177e7799f8ccc5353acbeaacaf9
 
 [[compare.verdict]]
 implementation = "wasmtime"
+program = "refused/link-component.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "13918070ac5552721aff8686790b0399d604120a9c4f8937e85cf54c67f6dc1e"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-component.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "13918070ac5552721aff8686790b0399d604120a9c4f8937e85cf54c67f6dc1e"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-global-mutability.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1e5dbc9bbd8217f677e4ae92d74262e12ad25a459e35b02c1ddcf5da44241005"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-global-mutability.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1e5dbc9bbd8217f677e4ae92d74262e12ad25a459e35b02c1ddcf5da44241005"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-global-type.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1c5daff51930d35f7bea732d53349cac5d113836de9cd1b0391a08f4cde72fe5"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-global-type.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1c5daff51930d35f7bea732d53349cac5d113836de9cd1b0391a08f4cde72fe5"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-kind.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "4919c87cb18658e7b291f699c29bbbac955a89bf6511c4323330359f571c007a"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-kind.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "4919c87cb18658e7b291f699c29bbbac955a89bf6511c4323330359f571c007a"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-memory-max.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "2246e299af8ba4627141407d3188b89bd1fd7a5b1badf0f53c48b005189f2e55"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-memory-max.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "2246e299af8ba4627141407d3188b89bd1fd7a5b1badf0f53c48b005189f2e55"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-memory-min.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7854dac5aab701832aaeed5e54ca3624118856a2f02a54475ef40db5daecc398"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-memory-min.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7854dac5aab701832aaeed5e54ca3624118856a2f02a54475ef40db5daecc398"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-missing.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7cd9ef39fb001dcd0043a73610ae101b521c1e52a80ea669a3d2fd79b283f12a"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-missing.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7cd9ef39fb001dcd0043a73610ae101b521c1e52a80ea669a3d2fd79b283f12a"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-signature.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "3eaf97a4aa937a1548c1de88c451420efc5f250cadd8d4fc2aa389ee5b23c4e5"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-signature.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "3eaf97a4aa937a1548c1de88c451420efc5f250cadd8d4fc2aa389ee5b23c4e5"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-table-element.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "013481bf2d39fdd78d102b05073cf073aba3dab9e547d7ad6b8497b32935eed2"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-table-element.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "013481bf2d39fdd78d102b05073cf073aba3dab9e547d7ad6b8497b32935eed2"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-table-limits.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "68cbe85960f635a5f532f9fd797eb7f4b4532c1bf9983fa4e356323bc02363c8"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-table-limits.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "68cbe85960f635a5f532f9fd797eb7f4b4532c1bf9983fa4e356323bc02363c8"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-unregistered-id.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "593c5c43aebdc35c7dad642c522a6fe46f1dbba2b1aad0ed6013a801ac3ee7b3"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/link-unregistered-id.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "593c5c43aebdc35c7dad642c522a6fe46f1dbba2b1aad0ed6013a801ac3ee7b3"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-argument.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8749c04df7b3b0864b1193b8e6275735f0b61c017a2f1d15b4a5e1db1e517111"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-argument.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8749c04df7b3b0864b1193b8e6275735f0b61c017a2f1d15b4a5e1db1e517111"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-expected.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5e2dff8b6d9513dfaa58ed0416dfc3218357b61d62a4b3494e91e81bcaeefe69"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-expected.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5e2dff8b6d9513dfaa58ed0416dfc3218357b61d62a4b3494e91e81bcaeefe69"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-high-hex.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0ed9150bcde1458c392fa38d996d1ed07d986b060eb571241828284ae63b532c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-high-hex.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0ed9150bcde1458c392fa38d996d1ed07d986b060eb571241828284ae63b532c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-high.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e93bae18ba8eda3432563f8bbef313f7c68f16f3873d553a932ed6b90bfc02cb"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-high.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e93bae18ba8eda3432563f8bbef313f7c68f16f3873d553a932ed6b90bfc02cb"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-low-hex.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "adb0498f9db7a563015bde0403cdbc10a2e7e3e23720024c6b115ba9dcb5ace2"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-low-hex.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "adb0498f9db7a563015bde0403cdbc10a2e7e3e23720024c6b115ba9dcb5ace2"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-low.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7955eacf41172def34e8833cd532a56072487029f264b8a5fd79664b7e27c99"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i32-low.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7955eacf41172def34e8833cd532a56072487029f264b8a5fd79664b7e27c99"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-high-hex.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "13d4be04dbb0bb6e2183a5d5f59a2cab37deca0971d4b82886fcc1e13daa3619"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-high-hex.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "13d4be04dbb0bb6e2183a5d5f59a2cab37deca0971d4b82886fcc1e13daa3619"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-high.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2430d8804c98c55e8f350c4ba758cd98857e2641356b917ea3a3f653f5486eb1"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-high.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2430d8804c98c55e8f350c4ba758cd98857e2641356b917ea3a3f653f5486eb1"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-low-hex.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dbc0cb77e5cc7f0240222943bb3f6d713464616cd6c83abbc71243928ab3cd37"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-low-hex.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dbc0cb77e5cc7f0240222943bb3f6d713464616cd6c83abbc71243928ab3cd37"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-low.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eae35334b14a5ed6b117512b72e77c2f5e8594ae04b3fcbd8ced8434864ace94"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-i64-low.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eae35334b14a5ed6b117512b72e77c2f5e8594ae04b3fcbd8ced8434864ace94"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-initializer.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "611c0dfc45abd7cd29f35f77dc119f7546b91cb2ed4437b6f8c871dc07134756"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/literal-initializer.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "611c0dfc45abd7cd29f35f77dc119f7546b91cb2ed4437b6f8c871dc07134756"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/unknown-function-type.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "fafe6b8a6ab938232899df449812704aaf35302493c36c5e19149a6336aab903"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/unknown-function-type.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "fafe6b8a6ab938232899df449812704aaf35302493c36c5e19149a6336aab903"
+
+[[compare.verdict]]
+implementation = "wasmtime"
 program = "malformed/00_unclosed_module.wat"
 view = "accepts"
 required = true
@@ -8581,6 +9181,60 @@ required = true
 verdict = "equal"
 outcome = "rejected"
 request_sha256 = "86d4058cb923df9136b552ae81a7a4a5a2a1a3d782e16c94420814ccc1e9b88e"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/hex-prefix-separator.wat"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "865a8ea028e5b946d707245ed59b52c062b6bf8664ea3b20f94efb4319e9c4be"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/hex-prefix-separator.wat"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "865a8ea028e5b946d707245ed59b52c062b6bf8664ea3b20f94efb4319e9c4be"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/repeated-numeric-separator.wat"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50965d5c6b85aa2b10c5e485910341a8b49c875c685db51a63f0753a209b43c6"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/repeated-numeric-separator.wat"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50965d5c6b85aa2b10c5e485910341a8b49c875c685db51a63f0753a209b43c6"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/trailing-numeric-separator.wat"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b7aa5727570d891fff3099b4cba2acd8422401b472fb202d8ed3e34d1da1065"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "malformed/trailing-numeric-separator.wat"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b7aa5727570d891fff3099b4cba2acd8422401b472fb202d8ed3e34d1da1065"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -10362,6 +11016,24 @@ request_sha256 = "53d116ed790b8d545ec9cad7a0f71c2732f83f9eecff4d9c20e944ef5c80f8
 
 [[compare.verdict]]
 implementation = "wabt"
+program = "exec/body-type-indices.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/body-type-indices.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+
+[[compare.verdict]]
+implementation = "wabt"
 program = "exec/indirect-option-bounds.wast"
 view = "accepts"
 required = false
@@ -10379,6 +11051,80 @@ verdict = "could-not-apply"
 outcome = "could-not-apply"
 class = "core-only"
 request_sha256 = "0f413f974d6d6c53aafeb51fec5a7e85efb8ce35fc55dd8e53e8a7f421ec324c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/link-script-namespace.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e7d29308623f4f2896fa629fe440c90a8e8762f7f56156c41ac5f0b72a611f2f"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/link-script-namespace.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e7d29308623f4f2896fa629fe440c90a8e8762f7f56156c41ac5f0b72a611f2f"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/link-subtyping.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7ffd215ad07abb5544aa9fa49ae6501870f63c8f781fc6f534746e2460e31c1"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/link-subtyping.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d7ffd215ad07abb5544aa9fa49ae6501870f63c8f781fc6f534746e2460e31c1"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/literal-boundaries.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34233ec1e69bb509e2998c495420580e0eef956f0a4cd32e65ff832cc40b9ff4"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/literal-boundaries.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34233ec1e69bb509e2998c495420580e0eef956f0a4cd32e65ff832cc40b9ff4"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/resource-handle-reuse.wast"
+view = "accepts"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "5e0190963affc59c57b68c49637034c4a1720cefafc3f62c8f63d2823a36fdaa"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/resource-handle-reuse.wast"
+view = "results"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "5e0190963affc59c57b68c49637034c4a1720cefafc3f62c8f63d2823a36fdaa"
 
 [[compare.verdict]]
 implementation = "wabt"
@@ -10738,6 +11484,444 @@ request_sha256 = "2802a361079a3c57fe9c301cf3c7b28de8b177e7799f8ccc5353acbeaacaf9
 
 [[compare.verdict]]
 implementation = "wabt"
+program = "refused/link-component.wast"
+view = "accepts"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "13918070ac5552721aff8686790b0399d604120a9c4f8937e85cf54c67f6dc1e"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-component.wast"
+view = "results"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "13918070ac5552721aff8686790b0399d604120a9c4f8937e85cf54c67f6dc1e"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-global-mutability.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1e5dbc9bbd8217f677e4ae92d74262e12ad25a459e35b02c1ddcf5da44241005"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-global-mutability.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1e5dbc9bbd8217f677e4ae92d74262e12ad25a459e35b02c1ddcf5da44241005"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-global-type.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1c5daff51930d35f7bea732d53349cac5d113836de9cd1b0391a08f4cde72fe5"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-global-type.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "1c5daff51930d35f7bea732d53349cac5d113836de9cd1b0391a08f4cde72fe5"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-kind.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "4919c87cb18658e7b291f699c29bbbac955a89bf6511c4323330359f571c007a"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-kind.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "4919c87cb18658e7b291f699c29bbbac955a89bf6511c4323330359f571c007a"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-memory-max.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "2246e299af8ba4627141407d3188b89bd1fd7a5b1badf0f53c48b005189f2e55"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-memory-max.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "2246e299af8ba4627141407d3188b89bd1fd7a5b1badf0f53c48b005189f2e55"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-memory-min.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7854dac5aab701832aaeed5e54ca3624118856a2f02a54475ef40db5daecc398"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-memory-min.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7854dac5aab701832aaeed5e54ca3624118856a2f02a54475ef40db5daecc398"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-missing.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7cd9ef39fb001dcd0043a73610ae101b521c1e52a80ea669a3d2fd79b283f12a"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-missing.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7cd9ef39fb001dcd0043a73610ae101b521c1e52a80ea669a3d2fd79b283f12a"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-signature.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "3eaf97a4aa937a1548c1de88c451420efc5f250cadd8d4fc2aa389ee5b23c4e5"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-signature.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "3eaf97a4aa937a1548c1de88c451420efc5f250cadd8d4fc2aa389ee5b23c4e5"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-table-element.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "013481bf2d39fdd78d102b05073cf073aba3dab9e547d7ad6b8497b32935eed2"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-table-element.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "013481bf2d39fdd78d102b05073cf073aba3dab9e547d7ad6b8497b32935eed2"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-table-limits.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "68cbe85960f635a5f532f9fd797eb7f4b4532c1bf9983fa4e356323bc02363c8"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-table-limits.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "68cbe85960f635a5f532f9fd797eb7f4b4532c1bf9983fa4e356323bc02363c8"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-unregistered-id.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "593c5c43aebdc35c7dad642c522a6fe46f1dbba2b1aad0ed6013a801ac3ee7b3"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/link-unregistered-id.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "593c5c43aebdc35c7dad642c522a6fe46f1dbba2b1aad0ed6013a801ac3ee7b3"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-argument.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8749c04df7b3b0864b1193b8e6275735f0b61c017a2f1d15b4a5e1db1e517111"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-argument.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "8749c04df7b3b0864b1193b8e6275735f0b61c017a2f1d15b4a5e1db1e517111"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-expected.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5e2dff8b6d9513dfaa58ed0416dfc3218357b61d62a4b3494e91e81bcaeefe69"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-expected.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "5e2dff8b6d9513dfaa58ed0416dfc3218357b61d62a4b3494e91e81bcaeefe69"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-high-hex.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0ed9150bcde1458c392fa38d996d1ed07d986b060eb571241828284ae63b532c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-high-hex.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "0ed9150bcde1458c392fa38d996d1ed07d986b060eb571241828284ae63b532c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-high.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e93bae18ba8eda3432563f8bbef313f7c68f16f3873d553a932ed6b90bfc02cb"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-high.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "e93bae18ba8eda3432563f8bbef313f7c68f16f3873d553a932ed6b90bfc02cb"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-low-hex.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "adb0498f9db7a563015bde0403cdbc10a2e7e3e23720024c6b115ba9dcb5ace2"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-low-hex.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "adb0498f9db7a563015bde0403cdbc10a2e7e3e23720024c6b115ba9dcb5ace2"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-low.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7955eacf41172def34e8833cd532a56072487029f264b8a5fd79664b7e27c99"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i32-low.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "c7955eacf41172def34e8833cd532a56072487029f264b8a5fd79664b7e27c99"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-high-hex.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "13d4be04dbb0bb6e2183a5d5f59a2cab37deca0971d4b82886fcc1e13daa3619"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-high-hex.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "13d4be04dbb0bb6e2183a5d5f59a2cab37deca0971d4b82886fcc1e13daa3619"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-high.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2430d8804c98c55e8f350c4ba758cd98857e2641356b917ea3a3f653f5486eb1"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-high.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "2430d8804c98c55e8f350c4ba758cd98857e2641356b917ea3a3f653f5486eb1"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-low-hex.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dbc0cb77e5cc7f0240222943bb3f6d713464616cd6c83abbc71243928ab3cd37"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-low-hex.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "dbc0cb77e5cc7f0240222943bb3f6d713464616cd6c83abbc71243928ab3cd37"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-low.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eae35334b14a5ed6b117512b72e77c2f5e8594ae04b3fcbd8ced8434864ace94"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-i64-low.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "eae35334b14a5ed6b117512b72e77c2f5e8594ae04b3fcbd8ced8434864ace94"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-initializer.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "611c0dfc45abd7cd29f35f77dc119f7546b91cb2ed4437b6f8c871dc07134756"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/literal-initializer.wast"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "611c0dfc45abd7cd29f35f77dc119f7546b91cb2ed4437b6f8c871dc07134756"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/unknown-function-type.wast"
+view = "accepts"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "fafe6b8a6ab938232899df449812704aaf35302493c36c5e19149a6336aab903"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "refused/unknown-function-type.wast"
+view = "results"
+required = false
+verdict = "equal"
+refused = '{"end":"crate::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "fafe6b8a6ab938232899df449812704aaf35302493c36c5e19149a6336aab903"
+
+[[compare.verdict]]
+implementation = "wabt"
 program = "malformed/00_unclosed_module.wat"
 view = "accepts"
 required = false
@@ -10975,6 +12159,60 @@ required = false
 verdict = "equal"
 outcome = "rejected"
 request_sha256 = "86d4058cb923df9136b552ae81a7a4a5a2a1a3d782e16c94420814ccc1e9b88e"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/hex-prefix-separator.wat"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "865a8ea028e5b946d707245ed59b52c062b6bf8664ea3b20f94efb4319e9c4be"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/hex-prefix-separator.wat"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "865a8ea028e5b946d707245ed59b52c062b6bf8664ea3b20f94efb4319e9c4be"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/repeated-numeric-separator.wat"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50965d5c6b85aa2b10c5e485910341a8b49c875c685db51a63f0753a209b43c6"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/repeated-numeric-separator.wat"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "50965d5c6b85aa2b10c5e485910341a8b49c875c685db51a63f0753a209b43c6"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/trailing-numeric-separator.wat"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b7aa5727570d891fff3099b4cba2acd8422401b472fb202d8ed3e34d1da1065"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "malformed/trailing-numeric-separator.wat"
+view = "results"
+required = false
+verdict = "equal"
+outcome = "rejected"
+request_sha256 = "6b7aa5727570d891fff3099b4cba2acd8422401b472fb202d8ed3e34d1da1065"
 
 [[compare.verdict]]
 implementation = "wabt"
@@ -12599,6 +13837,34 @@ reason = "too-few-answers"
 
 [[compare.check]]
 check = "wasmtime-accepts"
+program = "exec/body-type-indices.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/body-type-indices.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/body-type-indices.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/body-type-indices.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
 program = "exec/indirect-option-bounds.wast"
 required = true
 verdict = "holds"
@@ -12622,6 +13888,120 @@ reason = "too-few-answers"
 [[compare.check]]
 check = "wabt-results"
 program = "exec/indirect-option-bounds.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/link-script-namespace.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/link-script-namespace.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/link-script-namespace.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/link-script-namespace.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/link-subtyping.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/link-subtyping.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/link-subtyping.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/link-subtyping.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/literal-boundaries.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/literal-boundaries.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/literal-boundaries.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/literal-boundaries.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/resource-handle-reuse.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/resource-handle-reuse.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/resource-handle-reuse.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/resource-handle-reuse.wast"
 required = false
 verdict = "inconclusive"
 classes = [["specification"]]
@@ -13149,6 +14529,652 @@ classes = [["specification", "wabt"]]
 
 [[compare.check]]
 check = "wasmtime-accepts"
+program = "refused/link-component.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-component.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-component.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-component.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-global-mutability.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-global-mutability.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-global-mutability.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-global-mutability.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-global-type.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-global-type.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-global-type.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-global-type.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-kind.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-kind.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-kind.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-kind.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-memory-max.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-memory-max.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-memory-max.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-memory-max.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-memory-min.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-memory-min.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-memory-min.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-memory-min.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-missing.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-missing.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-missing.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-missing.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-signature.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-signature.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-signature.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-signature.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-table-element.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-table-element.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-table-element.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-table-element.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-table-limits.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-table-limits.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-table-limits.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-table-limits.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/link-unregistered-id.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/link-unregistered-id.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/link-unregistered-id.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/link-unregistered-id.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-argument.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-argument.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-argument.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-argument.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-expected.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-expected.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-expected.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-expected.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i32-high-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i32-high-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i32-high-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i32-high-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i32-high.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i32-high.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i32-high.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i32-high.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i32-low-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i32-low-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i32-low-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i32-low-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i32-low.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i32-low.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i32-low.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i32-low.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i64-high-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i64-high-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i64-high-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i64-high-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i64-high.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i64-high.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i64-high.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i64-high.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i64-low-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i64-low-hex.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i64-low-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i64-low-hex.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-i64-low.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-i64-low.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-i64-low.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-i64-low.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/literal-initializer.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/literal-initializer.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/literal-initializer.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/literal-initializer.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "refused/unknown-function-type.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "refused/unknown-function-type.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "refused/unknown-function-type.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "refused/unknown-function-type.wast"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
 program = "malformed/00_unclosed_module.wat"
 required = true
 verdict = "holds"
@@ -13513,6 +15539,90 @@ classes = [["specification", "wabt"]]
 [[compare.check]]
 check = "wabt-results"
 program = "malformed/12_unicode_escape_out_of_range.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "malformed/hex-prefix-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "malformed/hex-prefix-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "malformed/hex-prefix-separator.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "malformed/hex-prefix-separator.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "malformed/repeated-numeric-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "malformed/repeated-numeric-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "malformed/repeated-numeric-separator.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "malformed/repeated-numeric-separator.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "malformed/trailing-numeric-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "malformed/trailing-numeric-separator.wat"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "malformed/trailing-numeric-separator.wat"
+required = false
+verdict = "holds"
+classes = [["specification", "wabt"]]
+
+[[compare.check]]
+check = "wabt-results"
+program = "malformed/trailing-numeric-separator.wat"
 required = false
 verdict = "holds"
 classes = [["specification", "wabt"]]
@@ -14838,29 +16948,29 @@ reason = "too-few-answers"
 implementation = "wasmtime"
 view = "accepts"
 required = true
-compared = 104
-agreeing = 104
+compared = 135
+agreeing = 135
 
 [[compare.view]]
 implementation = "wasmtime"
 view = "results"
 required = true
-compared = 104
-agreeing = 104
+compared = 135
+agreeing = 135
 
 [[compare.view]]
 implementation = "wabt"
 view = "accepts"
 required = false
-compared = 104
-agreeing = 63
+compared = 135
+agreeing = 92
 
 [[compare.view]]
 implementation = "wabt"
 view = "results"
 required = false
-compared = 104
-agreeing = 63
+compared = 135
+agreeing = 92
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
@@ -15015,4 +17125,105 @@ status = "hit"
 witness = "exec/25_tier1_coverage_edge_cases.wast"
 claims = [
   { program = "exec/25_tier1_coverage_edge_cases.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "link-fails-before-unused-or-invoked-import"
+status = "hit"
+witness = "refused/07_unresolved_import_call.wast"
+claims = [
+  { program = "refused/07_unresolved_import_call.wast", verdict = "holds" },
+  { program = "refused/08_unresolved_import_tail_call.wast", verdict = "holds" },
+  { program = "refused/16_call_indirect_unresolved_import.wast", verdict = "holds" },
+  { program = "refused/link-global-mutability.wast", verdict = "holds" },
+  { program = "refused/link-global-type.wast", verdict = "holds" },
+  { program = "refused/link-kind.wast", verdict = "holds" },
+  { program = "refused/link-memory-max.wast", verdict = "holds" },
+  { program = "refused/link-memory-min.wast", verdict = "holds" },
+  { program = "refused/link-missing.wast", verdict = "holds" },
+  { program = "refused/link-signature.wast", verdict = "holds" },
+  { program = "refused/link-table-element.wast", verdict = "holds" },
+  { program = "refused/link-table-limits.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "component-import-needs-provider"
+status = "hit"
+witness = "refused/link-component.wast"
+claims = [
+  { program = "refused/link-component.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "bounded-provider-can-meet-wider-import-limits"
+status = "hit"
+witness = "exec/link-subtyping.wast"
+claims = [
+  { program = "exec/link-subtyping.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "registration-preserves-script-identity"
+status = "hit"
+witness = "exec/link-script-namespace.wast"
+claims = [
+  { program = "exec/link-script-namespace.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "identifier-alone-is-not-registration"
+status = "hit"
+witness = "refused/link-unregistered-id.wast"
+claims = [
+  { program = "refused/link-unregistered-id.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "reject-out-of-range-before-wrapping"
+status = "hit"
+witness = "refused/literal-argument.wast"
+claims = [
+  { program = "refused/literal-argument.wast", verdict = "holds" },
+  { program = "refused/literal-expected.wast", verdict = "holds" },
+  { program = "refused/literal-i32-high-hex.wast", verdict = "holds" },
+  { program = "refused/literal-i32-high.wast", verdict = "holds" },
+  { program = "refused/literal-i32-low-hex.wast", verdict = "holds" },
+  { program = "refused/literal-i32-low.wast", verdict = "holds" },
+  { program = "refused/literal-i64-high-hex.wast", verdict = "holds" },
+  { program = "refused/literal-i64-high.wast", verdict = "holds" },
+  { program = "refused/literal-i64-low-hex.wast", verdict = "holds" },
+  { program = "refused/literal-i64-low.wast", verdict = "holds" },
+  { program = "refused/literal-initializer.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "literal-boundaries-are-representable"
+status = "hit"
+witness = "exec/literal-boundaries.wast"
+claims = [
+  { program = "exec/literal-boundaries.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "reuse-freed-slots-with-new-representations"
+status = "hit"
+witness = "exec/resource-handle-reuse.wast"
+claims = [
+  { program = "exec/resource-handle-reuse.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "body-type-indices-preserve-later-return-values"
+status = "hit"
+witness = "exec/body-type-indices.wast"
+claims = [
+  { program = "exec/body-type-indices.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "missing-function-type-is-not-an-empty-signature"
+status = "hit"
+witness = "refused/unknown-function-type.wast"
+claims = [
+  { program = "refused/unknown-function-type.wast", verdict = "holds" },
 ]

@@ -17,12 +17,12 @@ use crate::semantics::{
     CompFieldValList, CompFieldValListCtor, CompFuncInst, CompFuncInstCtor, CompInst, CompInstCtor,
     CompTypeList, CompTypeListCtor, CompTypeRec, CompTypeRecCtor, CompVal, CompValCtor,
     CompValList, CompValListCtor, DropStackVals, ExecControl, ExecControlCtor, ExecStatusCtor,
-    FuncInstCtor, HandleEntry, HandleEntryCtor, IntList, IntListCtor, LendStack, LendStackCtor,
-    MemInst, NamedCompTypeCtor, NamedCompTypeList, NamedCompTypeListCtor, NamedOptCompTypeCtor,
-    NamedOptCompTypeList, NamedOptCompTypeListCtor, OptCompTypeRec, OptCompTypeRecCtor,
-    OptCompValCtor, PushValList, ResInfo, ResInfoCtor, Signed32, Signed64, StrList, StrListCtor,
-    TakeStackVals, TrapStopCtor, ValCtor, ValList, ValListCtor, ValStack, ValStackCtor,
-    WasmMachine,
+    FuncInstCtor, HandleEntry, HandleEntryCtor, HandlePool, IntList, IntListCtor, LendStack,
+    LendStackCtor, MemInst, NamedCompTypeCtor, NamedCompTypeList, NamedCompTypeListCtor,
+    NamedOptCompTypeCtor, NamedOptCompTypeList, NamedOptCompTypeListCtor, OptCompTypeRec,
+    OptCompTypeRecCtor, OptCompValCtor, Pool, PushValList, ResInfo, ResInfoCtor, Signed32,
+    Signed64, StrList, StrListCtor, TakeStackVals, TrapStopCtor, ValCtor, ValList, ValListCtor,
+    ValStack, ValStackCtor, WasmMachine,
 };
 
 // ---------------------------------------------------------------------------
@@ -923,17 +923,28 @@ pub fn AllocHandle(
 
 k::equations! {
     for AllocHandle;
-    ah: (CompInstCtor::CompInst(ex, hs, nh, me, ml), rep, is_own, res_id) =>
-        HandleAllocResCtor::Alloc(
-            CompInstCtor::CompInst(
-                ex,
-                map::update(hs, nh, HandleEntryCtor::HandleEntry(rep, is_own, 0, res_id)),
-                nh + 1,
-                me,
-                ml,
-            ),
-            nh,
-        );
+    fresh_handle: (CompInstCtor::CompInst(ex, hs, Pool::Slots(n, IntListCtor::Nil(), b), me, ml), rep, own, rid) =>
+        HandleAllocResCtor::Alloc(CompInstCtor::CompInst(ex,
+            map::update(hs, n, HandleEntryCtor::HandleEntry(rep, own, 0, rid)),
+            Pool::Slots(n + 1, IntListCtor::Nil(), b + BorrowDelta(own)), me, ml), n);
+    reuse_handle: (CompInstCtor::CompInst(ex, hs, Pool::Slots(n, IntListCtor::Cons(h, rest), b), me, ml), rep, own, rid) =>
+        HandleAllocResCtor::Alloc(CompInstCtor::CompInst(ex,
+            map::update(hs, h, HandleEntryCtor::HandleEntry(rep, own, 0, rid)),
+            Pool::Slots(n, rest, b + BorrowDelta(own)), me, ml), h);
+}
+
+#[k::function(total, internal)]
+pub fn BorrowDelta(own: Term<Bool>) -> Term<Int> {
+    if own { 0 } else { 1 }
+}
+
+#[k::function(total, internal)]
+pub fn ReleaseSlot(pool: Term<HandlePool>, h: Term<Int>, own: Term<Bool>) -> Term<HandlePool>;
+
+k::equations! {
+    for ReleaseSlot;
+    free_handle: (Pool::Slots(n, free, b), h, own) =>
+        Pool::Slots(n, IntListCtor::Cons(h, free), b - BorrowDelta(own));
 }
 
 #[k::function(total, internal)]
@@ -969,7 +980,7 @@ k::equations! {
 pub fn LiftOwnHandleLookup(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -989,7 +1000,7 @@ k::equations! {
 pub fn LiftOwnHandleEntry(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1007,7 +1018,7 @@ k::equations! {
 pub fn LiftOwnHandleCheck(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1025,7 +1036,7 @@ pub fn LiftOwnHandleCheck(
         HandleLiftResCtor::Err("cannot lift own while handle is lent")
     } else {
         HandleLiftResCtor::Ok(
-            CompInstCtor::CompInst(ex, map::remove(hs, h), nh, me, ml),
+            CompInstCtor::CompInst(ex, map::remove(hs, h), ReleaseSlot(nh, h, true), me, ml),
             rep,
             h,
         )
@@ -1049,7 +1060,7 @@ k::equations! {
 pub fn LiftBorrowHandleLookup(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1069,7 +1080,7 @@ k::equations! {
 pub fn LiftBorrowHandleEntry(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1087,7 +1098,7 @@ k::equations! {
 pub fn LiftBorrowHandleCheck(
     ex: Term<Map<string::String, crate::semantics::CompExternVal>>,
     hs: Term<Map<Int, HandleEntry>>,
-    nh: Term<Int>,
+    nh: Term<HandlePool>,
     me: Term<Bool>,
     ml: Term<Bool>,
     h: Term<Int>,
@@ -1151,34 +1162,11 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn HasBorrowedHandlesLoop(
-    hs: Term<Map<Int, HandleEntry>>,
-    h: Term<Int>,
-    nh: Term<Int>,
-) -> Term<Bool> {
-    if h >= nh {
-        false
-    } else if map::in_keys(h, hs) {
-        if k::is!(HandleEntry, map::get(hs, h)) {
-            if !HandleEntryIsOwn(map::get(hs, h)) {
-                true
-            } else {
-                HasBorrowedHandlesLoop(hs, h + 1, nh)
-            }
-        } else {
-            HasBorrowedHandlesLoop(hs, h + 1, nh)
-        }
-    } else {
-        HasBorrowedHandlesLoop(hs, h + 1, nh)
-    }
-}
-
-#[k::function(total, internal)]
 pub fn CompInstHasBorrowedHandles(ci: Term<CompInst>) -> Term<Bool>;
 
 k::equations! {
     for CompInstHasBorrowedHandles;
-    cihbh: CompInstCtor::CompInst(_, hs, nh, _, _) => HasBorrowedHandlesLoop(hs, 1, nh);
+    cihbh: CompInstCtor::CompInst(_, _, Pool::Slots(_, _, borrowed), _, _) => borrowed > 0;
 }
 
 #[k::function(total, internal)]
@@ -1260,8 +1248,11 @@ pub fn CompInstRemoveHandle(ci: Term<CompInst>, h: Term<Int>) -> Term<CompInst>;
 
 k::equations! {
     for CompInstRemoveHandle;
+    #[k::requires(map::in_keys(h, hs) && k::is!(HandleEntry, map::get(hs, h)))]
     cirh: (CompInstCtor::CompInst(ex, hs, nh, me, ml), h) =>
-        CompInstCtor::CompInst(ex, map::remove(hs, h), nh, me, ml);
+        CompInstCtor::CompInst(ex, map::remove(hs, h), ReleaseSlot(nh, h, HandleEntryIsOwn(map::get(hs, h))), me, ml);
+    #[k::equation(owise)]
+    no_slot_to_release: (ci, _) => ci;
 }
 
 #[k::function(total, internal)]

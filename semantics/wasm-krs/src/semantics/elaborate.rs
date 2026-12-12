@@ -36,7 +36,7 @@ use crate::core::{
 use crate::lexical::{Index, Indices, IndicesSeq, NatLit, WasmId, WasmString};
 use crate::semantics::tokens::{DecodeIntVal, DecodeNat, DecodeWasmString, IdToString};
 use crate::semantics::{
-    Chop32, Chop64, DecodeWasmStringsBytes, IntList, IntListCtor, PAGE_SIZE, StrList, StrListCtor,
+    DecodeWasmStringsBytes, IntList, IntListCtor, PAGE_SIZE, StrList, StrListCtor,
 };
 
 // ---------------------------------------------------------------------------
@@ -1332,8 +1332,8 @@ k::equations! {
     epi_mfill_m:   (MemoryFillMem(_), _, _, _) => NMemFill();
 
     // Constants
-    epi_i32c: (I32Const(v), _, _, _) => NI32Const(Chop32(DecodeIntVal(v)));
-    epi_i64c: (I64Const(v), _, _, _) => NI64Const(Chop64(DecodeIntVal(v)));
+    epi_i32c: (I32Const(v), _, _, _) => NI32Const(DecodeIntVal(v));
+    epi_i64c: (I64Const(v), _, _, _) => NI64Const(DecodeIntVal(v));
 
     // i32 ops
     epi_i32_eqz:    (I32Eqz(), _, _, _) => NI32Un(Eqz());
@@ -2250,11 +2250,217 @@ pub fn EnsureFuncSpecDefType(spec: Term<FuncSpec>, env: Term<ModEnv>) -> Term<Mo
 k::equations! {
     for EnsureFuncSpecDefType;
 
-    efsdt_tb: (FuncContentSyntax::TypedBody(tu, _), env) => EnvEnsureTypeUse(tu, env);
+    efsdt_tb: (FuncContentSyntax::TypedBody(tu, body), env) =>
+        FunctionBodyTypes(body, EnvEnsureTypeUse(tu, env));
+    #[k::requires(k::is!(FuncBody, body))]
+    untyped_function_body: (body, env) => FunctionBodyTypes(body, EnvEnsureEmptyFuncType(env));
     #[k::requires(k::is!(TypeUse, tu))]
     efsdt_tu: (tu, env) => EnvEnsureTypeUse(tu, env);
     #[k::equation(owise)]
     efsdt_other: (_, env) => EnvEnsureEmptyFuncType(env);
+}
+
+// Expand signatures in WAT instruction order. Folded operands precede their
+// operator, and a block signature precedes its arms. Explicit type references
+// never allocate a slot. Empty and single-result blocks use the short encoding.
+#[k::function(total, internal)]
+pub fn EnsureBlockSignature(tu: Term<TypeUse>, env: Term<ModEnv>) -> Term<ModEnv> {
+    if TypeUseParamArity(DecodeTypeUse(tu, env)) > 0
+        || TypeUseResultArity(DecodeTypeUse(tu, env)) > 1
+    {
+        EnvEnsureTypeUse(tu, env)
+    } else {
+        env
+    }
+}
+
+#[k::function(total, internal)]
+pub fn FunctionBodyTypes(body: Term<FuncBody>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for FunctionBodyTypes;
+    locals_body_types: (FuncBodySyntax::LocalsBody(_, ins), env) => InstructionTypes(ins, env);
+    #[k::requires(k::is!(Instrs, ins))]
+    function_body_types: (ins, env) => InstructionTypes(ins, env);
+    #[k::equation(owise)]
+    function_body_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn InstructionTypes(body: Term<Instrs>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for InstructionTypes;
+    instruction_types: (InstrsSeq::Cons(i, rest), env) => InstructionTypes(rest, SingleInstructionTypes(i, env));
+    #[k::requires(k::is!(Instr, i))]
+    last_instruction_types: (i, env) => SingleInstructionTypes(i, env);
+    #[k::equation(owise)]
+    instruction_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn SingleInstructionTypes(body: Term<Instr>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for SingleInstructionTypes;
+    use MvpBlockInstr::*;
+    block_types: (Block(t), env) => BlockTailTypes(t, env);
+    named_block_types: (BlockNamed(_, t), env) => BlockTailTypes(t, env);
+    loop_types: (Loop(t), env) => BlockTailTypes(t, env);
+    named_loop_types: (LoopNamed(_, t), env) => BlockTailTypes(t, env);
+    if_types: (If(t), env) => IfTailTypes(t, env);
+    named_if_types: (IfNamed(_, t), env) => IfTailTypes(t, env);
+    #[k::requires(k::is!(FoldedInstr, f))]
+    folded_types: (f, env) => FoldedTypes(f, env);
+    #[k::requires(k::is!(PlainInstr, i))]
+    plain_types: (i, env) => PlainTypes(i, env);
+    #[k::equation(owise)]
+    single_instruction_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn PlainTypes(body: Term<PlainInstr>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for PlainTypes;
+    use MvpInstr::*;
+    use ReferenceTypesInstr::*;
+    use TailCallInstr::*;
+    indirect_types: (CallIndirect(tu), env) => EnvEnsureTypeUse(tu, env);
+    table_indirect_types: (CallIndirectTable(_, tu), env) => EnvEnsureTypeUse(tu, env);
+    tail_indirect_types: (ReturnCallIndirect(tu), env) => EnvEnsureTypeUse(tu, env);
+    tail_table_indirect_types: (ReturnCallIndirectTable(_, tu), env) => EnvEnsureTypeUse(tu, env);
+    empty_indirect_types: (CallIndirectEmpty(), env) => EnvEnsureEmptyFuncType(env);
+    empty_table_indirect_types: (CallIndirectTableEmpty(_), env) => EnvEnsureEmptyFuncType(env);
+    empty_tail_indirect_types: (ReturnCallIndirectEmpty(), env) => EnvEnsureEmptyFuncType(env);
+    empty_tail_table_indirect_types: (ReturnCallIndirectTableEmpty(_), env) => EnvEnsureEmptyFuncType(env);
+    #[k::equation(owise)]
+    plain_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn BlockTailTypes(body: Term<BlockTail>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for BlockTailTypes;
+    linear_body_types: (BlockTailSyntax::Body(b, _), env) => BlockBodyTypes(b, env);
+    #[k::equation(owise)]
+    block_tail_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn BlockBodyTypes(body: Term<BlockBody>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for BlockBodyTypes;
+    typed_body_types: (BlockBodySyntax::Typed(tu, ins), env) => InstructionTypes(ins, EnsureBlockSignature(tu, env));
+    #[k::requires(k::is!(TypeUse, tu))]
+    empty_block_types: (tu, env) => EnsureBlockSignature(tu, env);
+    #[k::requires(k::is!(Instrs, ins))]
+    body_instruction_types: (ins, env) => InstructionTypes(ins, env);
+    #[k::equation(owise)]
+    block_body_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn IfTailTypes(body: Term<IfTail>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for IfTailTypes;
+    linear_if_types: (IfTailSyntax::Body(b, end), env) => ElseTypes(end, BlockBodyTypes(b, env));
+    #[k::requires(k::is!(IfEnd, end))]
+    only_else_types: (end, env) => ElseTypes(end, env);
+    #[k::equation(owise)]
+    if_tail_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn ElseTypes(body: Term<IfEnd>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for ElseTypes;
+    else_types: (ElsePartSyntax::Body(ins, _), env) => InstructionTypes(ins, env);
+    named_else_types: (ElsePartSyntax::NamedBody(_, ins, _), env) => InstructionTypes(ins, env);
+    #[k::equation(owise)]
+    else_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn OperandTypes(body: Term<FoldedInstrs>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for OperandTypes;
+    operand_types: (FoldedInstrsSeq::Cons(h, t), env) => OperandTypes(t, FoldedTypes(h, env));
+    #[k::requires(k::is!(FoldedInstr, f))]
+    last_operand_types: (f, env) => FoldedTypes(f, env);
+    #[k::equation(owise)]
+    operand_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn FoldedTypes(body: Term<FoldedInstr>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for FoldedTypes;
+    use FoldedSyntax::*;
+    folded_plain_types: (Plain(i), env) => PlainTypes(i, env);
+    folded_args_types: (PlainArgs(i, args), env) => PlainTypes(i, OperandTypes(args, env));
+    folded_block_types: (Block(b), env) => BlockBodyTypes(b, env);
+    folded_named_block_types: (BlockNamed(_, b), env) => BlockBodyTypes(b, env);
+    folded_loop_types: (Loop(b), env) => BlockBodyTypes(b, env);
+    folded_named_loop_types: (LoopNamed(_, b), env) => BlockBodyTypes(b, env);
+    folded_if_types: (If(t), env) => ArmTypes(t, env);
+    folded_named_if_types: (IfNamed(_, t), env) => ArmTypes(t, env);
+    folded_prefix_types: (IfPrefix(p, t), env) => ArmTypes(t, PrefixTypes(p, env));
+    folded_named_prefix_types: (IfNamedPrefix(_, p, t), env) => ArmTypes(t, PrefixTypes(p, env));
+    #[k::equation(owise)]
+    folded_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn PrefixTypes(body: Term<FoldedIfPrefix>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for PrefixTypes;
+    typed_condition_types: (FoldedIfPrefixSyntax::TypedCond(tu, cond), env) => EnsureBlockSignature(tu, OperandTypes(cond, env));
+    #[k::requires(k::is!(TypeUse, tu))]
+    only_signature_types: (tu, env) => EnsureBlockSignature(tu, env);
+    #[k::requires(k::is!(FoldedInstrs, cond))]
+    only_condition_types: (cond, env) => OperandTypes(cond, env);
+    #[k::equation(owise)]
+    prefix_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn ArmTypes(body: Term<FoldedIfTail>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for ArmTypes;
+    both_arm_types: (FoldedIfTailSyntax::ThenElse(th, el), env) => FoldedElseTypes(el, ThenTypes(th, env));
+    #[k::requires(k::is!(FoldedThen, th))]
+    single_arm_types: (th, env) => ThenTypes(th, env);
+    #[k::equation(owise)]
+    arm_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn ThenTypes(body: Term<FoldedThen>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for ThenTypes;
+    then_types: (FoldedThenSyntax::Body(ins), env) => InstructionTypes(ins, env);
+    #[k::equation(owise)]
+    then_no_types: (_, env) => env;
+}
+
+#[k::function(total, internal)]
+pub fn FoldedElseTypes(body: Term<FoldedElse>, env: Term<ModEnv>) -> Term<ModEnv>;
+
+k::equations! {
+    for FoldedElseTypes;
+    folded_else_types: (FoldedElseSyntax::Body(ins), env) => InstructionTypes(ins, env);
+    #[k::equation(owise)]
+    folded_else_no_types: (_, env) => env;
 }
 
 /// Pass 1.2: collect all defined funcs, tables, mems, globals, elems, datas + their implicit types.

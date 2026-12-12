@@ -49,6 +49,8 @@ omits = [
   "activeinst",
   "nextaddr",
   "status",
+  "allow_stubs",
+  "script_ids",
 ]
 views = [
   { projection = "accepts", required = true },
@@ -69,6 +71,7 @@ required = true
 
 [[program]]
 files = "cases/*.wat"
+inputs = { allow_stubs = true }
 
 [[program]]
 files = "exec/*.wast"
