@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { packageDirectory, parseExactJson, runDefinition } from "../../../krs-run";
+import { loadModuleGraph } from "../../../syntax/module-graph";
+import { elaborateGraph } from "../../../typecheck/run";
 import { lowerCoreModule } from "../../core";
 import { renderCoreWat, type CoreWasmModule } from "../../core-wat";
 
@@ -198,9 +200,13 @@ for (const id of ids) {
   const fixture = Bun.TOML.parse(await Bun.file(join(cases, id + ".toml")).text()) as Fixture;
   const { PGM, ENTRY, CHECK_OVERFLOWS } = fixture.inputs;
   assert.equal(typeof CHECK_OVERFLOWS, "boolean");
-  const graph = parseExactJson(await Bun.file(join(cases, PGM["$data-file"])).text());
   const path = join(packageDirectory, "../..", fixture.provenance.found_by);
   const source = Buffer.from(await Bun.file(path).bytes()).toString("hex");
+  const modules = loadModuleGraph(path);
+  assert.deepEqual(modules.Modules.entries, [ENTRY], id + ": unexpected entry module");
+  const graph = elaborateGraph(modules);
+  const saved = parseExactJson(await Bun.file(join(cases, PGM["$data-file"])).text());
+  assert.deepEqual(graph, saved, id + ": KINK fixture differs from the current checker output");
   const artifact = lowerCoreModule(graph, ENTRY, CHECK_OVERFLOWS);
   for (const [args, value] of vectors) {
     const expected = typeof value === "bigint" ? `i64:${value}` : value;

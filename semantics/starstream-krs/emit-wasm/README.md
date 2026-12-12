@@ -41,11 +41,14 @@ bun emit-wasm/kink/core/compare-execution.ts
 Append case names such as `add-checked add-wrapping` for a focused run.
 The full run checks all successful Core cases and fails if a case lacks vectors.
 Each invocation has an explicit expected i64 result, Unit result, or trap.
-The Starstream interpreter and Core emitter consume the same checked JSON.
-The typed module goes directly to `wasm-krs` and separately through WAT to Bun's
-WebAssembly engine. The native oracle compiles the original source independently.
-Checked arithmetic traps in these fixtures use Wasm `unreachable`, which the native
-component driver reports as `explicit-error`. These fixtures contain no explicit errors.
+Each case loads the Starstream source, runs the KRS checker and compares its output with the checked graph saved in the KINK corpus.
+The interpreter and Core emitter both consume the freshly checked graph.
+The typed module goes directly to `wasm-krs` and separately through WAT to Bun's WebAssembly engine.
+The native oracle compiles the same Starstream source independently and runs it in Wasmtime.
+
+For example, all four paths must return 42 for `add(-23, 65)`.
+Adding one to the maximum signed i64 must trap with overflow checks enabled and return the minimum signed i64 with checks disabled.
+The native oracle reports `wasm-unreachable`. These fixtures isolate arithmetic as the cause of that trap.
 The wrapping-add control substitutes `i64.and` for `i64.add` and checks that a
 successful call returning the wrong value fails comparison.
 

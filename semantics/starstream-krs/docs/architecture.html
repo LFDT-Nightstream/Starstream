@@ -533,7 +533,8 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
 
   <section class="lower" id="test-flows" aria-labelledby="test-flows-heading">
     <h2 id="test-flows-heading">Test flows and comparison boundaries</h2>
-    <p class="proposal-intro">Each KINK corpus selects its own combination of expectations, peer comparisons, coverage, condition flips, patterns and mutations. The latest recorded lock results appear in <a href="progress.html">progress.html</a>.</p>
+    <p class="proposal-intro">To review one rule, start with <a href="#flow-rule-checks">rule coverage</a>. To see how the specifications work together, follow a program through <a href="#flow-interpreter-emitter">compilation and interpretation</a> or a transaction through <a href="#flow-ledger-comparison">the guest and ledger</a>. Each diagram describes a comparison. Several comparisons can run in the same test.</p>
+    <p>Run <code>bun status.ts</code> from <code>semantics/starstream-krs</code> to generate <a href="progress.html">the local coverage report</a> from the recorded results.</p>
     <div class="flow-gallery">
       <nav class="flow-controls" aria-label="Comparison graphs">
         <a data-flow-select href="#flow-source-checking">Source and checking</a>
@@ -815,7 +816,9 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
             <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="interpret wasm bun wasmtime" style="grid-area:1 / 5 / span 4"><strong>Scalar execution checks</strong><small>Each path against the expected result or trap</small></div>
           </div>
         </div>
-        <p>The <a href="../emit-wasm/kink/core/compare-execution.ts">scalar comparison</a> runs separately from KINK over checked fixture graphs and their native source companions. The core FLOW checks typed emission. Wider component emission remains parked for Phase 4.</p>
+        <p>The <a href="../emit-wasm/kink/core/compare-execution.ts">scalar comparison</a> runs the KRS checker on the same source that the Rust compiler receives. It checks that the new graph matches the saved KINK input, then passes the new graph to both the interpreter and the Core emitter.</p>
+        <p>For <code>add(-23, 65)</code> all four routes must return 42. Adding one to the largest signed 64-bit integer distinguishes checked addition from wrapping addition. The former must trap and the latter must return the smallest signed 64-bit integer.</p>
+        <p>The Core corpus separately checks the emitted instructions with <a href="../emit-wasm/kink/core/PATTERNS.toml">patterns</a> and tests whether replacing the overflow check with wrapping addition is detected by a <a href="../emit-wasm/kink/core/MUTATIONS.toml">mutation</a>. The execution comparison covers scalar programs. Full component emission remains open.</p>
         <p class="flow-links"><a href="../emit-wasm/kink/core/FLOW.toml">Core emitter corpus</a><a href="../emit-wasm/kink/script-abi/FLOW.toml">Script ABI corpus</a></p>
       </article>
     </div>
@@ -855,7 +858,7 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
       <article>
         <h3>Starstream execution observations per instance</h3>
         <p>Use these when comparing coordination, resources, or effects across backends. A projection can preserve calls and returns, UTXO construction and suspension, effect dispatch, and method registrations under the identity of the executing instance. Repeated calls to the same export still belong to separate instances. The native proving runtime decodes these events from its Wasm capture. The KRS guest can derive the corresponding observations directly from language rules. Full interleaving coverage remains open.</p>
-        <p class="refs"><a href="../../../starstream-proving-runtime/src/execution.rs#L28">Native event decoding</a><a href="../../../starstream-proving-runtime/tests/coordinator_calls.rs">Nested call fixtures</a></p>
+        <p class="refs"><a href="../../../starstream-proving-runtime/src/prover/execution.rs#L28">Native event decoding</a><a href="../../../starstream-proving-runtime/tests/coordinator_calls.rs">Nested call fixtures</a></p>
       </article>
       <article>
         <h3>Interleaved transaction trace and statement</h3>
@@ -865,7 +868,7 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
       <article>
         <h3>Wasm machine trace for native proving</h3>
         <p>Neo-Wasm captures each core Wasm instance through Wasmtime’s single-step debugger. The native prover uses this capture to prove the emitted artifact’s execution. Native transaction construction can succeed alongside a failed best-effort trace check. When a prover is supplied, trace and proof failures fail construction. KRS language execution can expose Starstream events without capturing Wasm instructions. Instruction-level reasoning belongs to claims about an emitted artifact under Wasm semantics.</p>
-        <p class="refs"><a href="../../../starstream-proving-runtime/src/runtime.rs#L22">Wasm capture</a><a href="../../../starstream-proving-runtime/src/prove.rs#L388">Native proof generation</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L365">Trace and proof outcomes</a></p>
+        <p class="refs"><a href="../../../starstream-proving-runtime/src/prover/runtime.rs#L22">Wasm capture</a><a href="../../../starstream-proving-runtime/src/prover/prove.rs#L388">Native proof generation</a><a href="../../../starstream-ledger/src/client/runtime/mod.rs#L365">Trace and proof outcomes</a></p>
       </article>
     </div>
     <article class="panel configuration-note">
