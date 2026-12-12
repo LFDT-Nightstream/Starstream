@@ -204,6 +204,23 @@ async fn execute_component(
     };
     let outcome = driver.run(actions).await?;
     let mut cells = json!({"outcome": outcome, "observations": driver.observations});
+    if inputs["report_scalar_events"].as_bool().unwrap_or(false) {
+        let mut events = Vec::new();
+        for event in &driver.primary_store.data().events {
+            let params = event
+                .params
+                .iter()
+                .map(scalar_result_reading)
+                .collect::<Option<Vec<_>>>()
+                .context("non-scalar event parameter in scalar observation")?;
+            events.push(json!({
+                "abi": event.abi_name.as_ref(),
+                "name": event.name.as_ref(),
+                "params": params,
+            }));
+        }
+        cells["events"] = Value::Array(events);
+    }
     if inputs["report_trap_kind"].as_bool().unwrap_or(false)
         && let Some(kind) = driver.trap_kind
     {
