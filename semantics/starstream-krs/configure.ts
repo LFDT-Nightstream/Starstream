@@ -80,9 +80,6 @@ const buildArgs = [
   ...(values.debug ? [] : ["--release"]),
   "-p",
   "krs-cli",
-  "--no-default-features",
-  "--features",
-  "kink",
 ];
 const build = Bun.spawnSync(buildArgs, { cwd: checkout, stdin: "inherit", stdout: "inherit", stderr: "inherit" });
 if (build.exitCode === 0) {

@@ -16,6 +16,8 @@ This directory houses the executable [KRS](https://github.com/midnightntwrk/k-ru
 ## Generate definitions and verify recorded results
 
 From the repository root, use a local k-rust checkout at the revision pinned in Cargo.toml.
+Keep the pinned CLI’s default features enabled.
+Its Z3 build must match the solver profile in the lockfiles.
 
 ```sh
 bun semantics/starstream-krs/configure.ts /path/to/k-rust
@@ -32,7 +34,7 @@ For example, to verify the isolated comment patterns from the repository root, r
 ```sh
 corpus=semantics/starstream-krs/syntax/kink/isolated-comment
 bun semantics/starstream-krs/emit.ts "$corpus"
-CARGO_TARGET_DIR="$PWD/semantics/starstream-krs/target" "$KRS" kink query \
+CARGO_TARGET_DIR="$(pwd -P)/semantics/starstream-krs/target" "$KRS" kink query \
   --manifest-path semantics/starstream-krs/Cargo.toml --corpus "$corpus" --locked
 ```
 
