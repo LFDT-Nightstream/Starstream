@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { LedgerSession } from "./session";
+import { LedgerSession, runLedgerDefinition } from "./session";
+import admin from "./kink/submit/cases/admin-key.json";
+import score from "./kink/publication/cases/score-nonce-1.json";
 
 const digest = (byte: string) => ({ $hex: byte.repeat(32) });
 const output = (instance = "meter", input: unknown = "New") => ({ Snapshot: {
@@ -38,4 +40,53 @@ test("late refusal preserves both tips, history and nonce for the next attempt",
   expect(ledger.read({ GetInput: { reference: tx("bb", 0) } }).class).toBe("finished");
   expect(ledger.read({ GetRpcInterface: { reference: tx("bb", 0) } }).cells.result)
     .toEqual({ Rejected: { reason: "utxo-not-found" } });
+}, 120_000);
+
+// Mirrors malformed_publication_preserves_nonce_but_insufficient_funds_consumes_it
+// in the native oracle, passing model outputs across both facet boundaries.
+test("publication consumes a nonce on a fee refusal, then requires a fresh nonce after funding", () => {
+  let accounts: unknown = [];
+  let blocks: unknown = [];
+  let contracts: unknown = [];
+  let adminNonce: unknown = 0;
+  const fund = (nonce: number, amount: number) => {
+    const end = runLedgerDefinition("funding", {
+      PGM: { Fund: { account: admin, nonce, amount } },
+      ADMIN: admin, SIGNERS: [admin], ADMIN_NONCE: adminNonce, ACCOUNTS: accounts, BLOCKS: blocks,
+    });
+    expect(end.class).toBe("finished");
+    ({ accounts, blocks, admin_nonce: adminNonce } = end.cells);
+    expect(adminNonce).toEqual(nonce);
+  };
+  const publish = (nonce: number, reason?: string) => {
+    const end = runLedgerDefinition("publication", {
+      PGM: { Publish: { ...score.Publish, nonce } },
+      PUBLISHER: admin, CONTRACTS: contracts, ACCOUNTS: accounts, BLOCKS: blocks,
+    });
+    expect(end.class).toBe(reason ? "refused" : "finished");
+    if (reason) {
+      expect(end.reason).toBe(reason);
+      expect(end.cells.blocks).toEqual(blocks);
+      expect(end.cells.contracts).toEqual({});
+    }
+    ({ accounts, blocks, contracts } = end.cells);
+  };
+  const account = (nonce: number, balance: number) => [[admin, { Balance: { nonce, balance } }]];
+  fund(1, 9021);
+  publish(-1, "invalid-input");
+  expect(accounts).toEqual(account(0, 9021));
+  publish(1, "insufficient-balance");
+  expect(accounts).toEqual(account(1, 9021));
+  fund(2, 1000);
+  publish(1, "nonce-too-low");
+  expect(accounts).toEqual(account(1, 10021));
+  publish(2);
+  expect(accounts).toEqual(account(2, 0));
+  const { digest, component, rpc } = score.Publish;
+  expect(contracts).toEqual([[digest, { Contract: { component, interfaces: rpc.Derived.instances } }]]);
+  expect(blocks).toEqual([
+    { Funded: { account: admin, nonce: 1, amount: 9021 } },
+    { Funded: { account: admin, nonce: 2, amount: 1000 } },
+    { Published: { digest } },
+  ]);
 }, 120_000);

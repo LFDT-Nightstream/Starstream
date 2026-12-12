@@ -241,3 +241,119 @@ async fn funding_recipient_is_literal_even_when_no_signing_key_is_known() -> any
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn malformed_publication_preserves_nonce_but_insufficient_funds_consumes_it()
+-> anyhow::Result<()> {
+    use ed25519_dalek::SigningKey;
+    use http::StatusCode;
+    use starstream_ledger::wrpc::bindings::starstream::ledger::{
+        account, block, contract, types::GetError,
+    };
+    use starstream_ledger::{Fund, Message, Publish};
+
+    let key = SigningKey::from_bytes(&[0x42; 32]);
+    let publisher = key.verifying_key().to_bytes();
+    let ledger = new_ledger(key.verifying_key(), vec![]);
+    let mut client = wrpc_client(&ledger);
+    let fixture: Value = serde_json::from_str(include_str!(
+        "../../kink/publication/cases/score-nonce-1.json"
+    ))?;
+    let digest = parse_bytes32(&fixture["Publish"]["digest"])?;
+    let wasm = parse_hex(&fixture["Publish"]["component"])?;
+    let publish = |nonce| Publish {
+        nonce,
+        wasm: wasm.clone().into_boxed_slice(),
+    };
+    let fund = |nonce, amount| {
+        encode_fund_envelope(
+            std::slice::from_ref(&key),
+            Fund {
+                nonce,
+                account: publisher,
+                amount,
+            },
+        )
+    };
+    let signed = encode_publish_envelope(&key, publish(1))?;
+    assert_eq!(signed.len(), 10021);
+
+    assert_eq!(post_cose(&ledger, fund(1, 9021)?).await?.0, StatusCode::OK);
+    let prefix = block::get_block(&mut client, 1).await?.unwrap();
+    check_invalid_field(
+        &ledger,
+        std::slice::from_ref(&key),
+        Message::Publish(publish(1)),
+        0,
+        integer_field(-1)?,
+    )
+    .await?;
+    assert_eq!(
+        account::get_nonce(&mut client, &publisher).await?.unwrap(),
+        0
+    );
+    assert_eq!(
+        account::get_balance(&mut client, &publisher)
+            .await?
+            .unwrap(),
+        9021
+    );
+    assert_eq!(block::get_height(&mut client).await?, 1);
+    assert!(matches!(
+        contract::get_wasm(&mut client, &digest).await?,
+        Err(GetError::NotFound)
+    ));
+
+    assert_eq!(
+        post_cose(&ledger, signed.clone()).await?.0,
+        StatusCode::PAYMENT_REQUIRED
+    );
+    assert_eq!(
+        account::get_nonce(&mut client, &publisher).await?.unwrap(),
+        1
+    );
+    assert_eq!(
+        account::get_balance(&mut client, &publisher)
+            .await?
+            .unwrap(),
+        9021
+    );
+    assert_eq!(block::get_height(&mut client).await?, 1);
+    assert!(matches!(
+        contract::get_wasm(&mut client, &digest).await?,
+        Err(GetError::NotFound)
+    ));
+
+    assert_eq!(post_cose(&ledger, fund(2, 1000)?).await?.0, StatusCode::OK);
+    assert_eq!(post_cose(&ledger, signed).await?.0, StatusCode::CONFLICT);
+    assert_eq!(
+        account::get_balance(&mut client, &publisher)
+            .await?
+            .unwrap(),
+        10021
+    );
+    assert_eq!(block::get_height(&mut client).await?, 2);
+    assert_eq!(
+        post_cose(&ledger, encode_publish_envelope(&key, publish(2))?)
+            .await?
+            .0,
+        StatusCode::CREATED
+    );
+    assert_eq!(
+        account::get_nonce(&mut client, &publisher).await?.unwrap(),
+        2
+    );
+    assert_eq!(
+        account::get_balance(&mut client, &publisher)
+            .await?
+            .unwrap(),
+        0
+    );
+    assert_eq!(block::get_height(&mut client).await?, 3);
+    assert_eq!(block::get_block(&mut client, 1).await?.unwrap(), prefix);
+    assert_eq!(
+        contract::get_wasm(&mut client, &digest).await?.unwrap(),
+        wasm
+    );
+    Ok(())
+}

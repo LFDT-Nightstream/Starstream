@@ -19,7 +19,7 @@ type LedgerState = {
   tips: [unknown, unknown][];
 };
 
-function run(facet: "submit" | "read", inputs: Record<string, unknown>) {
+export function runLedgerDefinition(facet: "submit" | "read" | "funding" | "publication", inputs: Record<string, unknown>) {
   const args = Object.entries(inputs).flatMap(([key, value]) => ["--input", key + "=" + JSON.stringify(value)]);
   return runDefinition("starstream-ledger-krs", facet, "--manifest-path", join(import.meta.dir, "Cargo.toml"), ...args);
 }
@@ -44,7 +44,7 @@ export class LedgerSession {
     if (typeof nonce === "number" && !Number.isSafeInteger(nonce)) throw new Error("Expected exact nonce");
     const { inputs, outputs, events, required_signers = [] } = assembled;
     const { live, tips, account_nonces, published, blocks } = this.state;
-    const end = run("submit", {
+    const end = runLedgerDefinition("submit", {
       PGM: { Submit: {
         digest, inputs, outputs, events, required_signers,
         nonces: [[this.admin, { $int: String(nonce) }]],
@@ -71,6 +71,6 @@ export class LedgerSession {
   }
 
   read(request: unknown) {
-    return run("read", { PGM: request, GENESIS: this.genesis, TRANSACTIONS: this.state.published, LIVE: this.state.live });
+    return runLedgerDefinition("read", { PGM: request, GENESIS: this.genesis, TRANSACTIONS: this.state.published, LIVE: this.state.live });
   }
 }
