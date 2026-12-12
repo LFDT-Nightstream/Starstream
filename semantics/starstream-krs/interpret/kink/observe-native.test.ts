@@ -22,3 +22,24 @@ test("native trap comparisons require a cause and preserve non-arithmetic failur
   expect(await trap("wasm-unreachable", true)).toBe("integer-trap");
   expect(await trap("unhandled-effect", true)).toBe("unhandled-effect");
 });
+
+test("one persistent observer handles an overflow, a malformed row and two clean requests", () => {
+  const module = "effect-handler-boundaries.star";
+  const request = (index: number) => JSON.stringify({
+    protocol: "kink-implementation/6",
+    inputs: { entry: module, invocations: [{ RunTest: { module, index } }] },
+  });
+  const result = Bun.spawnSync(["bun", import.meta.dir + "/observe-native.ts", "--serve", "test"], {
+    stdin: Buffer.from([request(3), "{", request(0), request(1), ""].join("\n")),
+    timeout: 30_000,
+  });
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
+  const [hello, overflow, invalid, first, second] = result.stdout.toString().trim().split("\n").map(line => JSON.parse(line));
+  expect(hello).toEqual({ serve: "kink-adapter-serve/1", leg: "test" });
+  expect(JSON.parse(overflow.row.stdout).cells.guest_outcome.Trapped.kind).toBe("integer-trap");
+  expect(invalid.row.status).toBe(1);
+  for (const { row } of [first, second]) {
+    expect(row.status).toBe(0);
+    expect(JSON.parse(row.stdout).cells.outcome).toBe("completed");
+  }
+}, 35_000);

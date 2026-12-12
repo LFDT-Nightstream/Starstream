@@ -200,14 +200,21 @@ class OracleServer {
     const proc = Bun.spawn([oracle, "--serve", "interpret-wasmtime"], {
       stdin: "pipe",
       stdout: "pipe",
-      stderr: "pipe",
+      stderr: "inherit",
     });
     const server = new OracleServer(proc);
-    const handshake = await server.readLine();
-    if (!handshake || !handshake.includes("kink-adapter-serve/1")) {
-      throw new Error(`Unexpected oracle serve handshake: ${handshake}`);
+    try {
+      const line = await server.readLine();
+      const handshake = line && JSON.parse(line);
+      if (handshake?.serve !== "kink-adapter-serve/1" || handshake.leg !== "interpret-wasmtime") {
+        throw new Error(`Unexpected oracle serve handshake: ${line}`);
+      }
+      return server;
+    } catch (error) {
+      proc.kill();
+      await proc.exited;
+      throw error;
     }
-    return server;
   }
 
   private async readLine(): Promise<string | null> {
@@ -224,10 +231,16 @@ class OracleServer {
     }
   }
 
+  async close() {
+    await (this.proc.stdin as Bun.FileSink).end();
+    const status = await this.proc.exited;
+    if (status !== 0) throw new Error(`Native observer exited with status ${status}`);
+  }
+
   async ask(payload: unknown): Promise<OracleResponse> {
-    const stdin = this.proc.stdin as { write(data: string): void; flush(): void };
+    const stdin = this.proc.stdin as Bun.FileSink;
     stdin.write(`${JSON.stringify(payload)}\n`);
-    stdin.flush();
+    await stdin.flush();
     const line = await this.readLine();
     if (!line) throw new Error("Oracle server closed stdout unexpectedly");
     const wrapped = parseExactJson(line) as { row: { status: number; stdout: string; stderr: string } };
@@ -403,6 +416,17 @@ if (import.meta.main && Bun.argv[2] === "--serve") {
   const leg = Bun.argv[3];
   if (!leg) throw new Error("missing leg after --serve");
   const server = await OracleServer.start();
+  try {
+    await serveRequests(server, leg);
+  } finally {
+    await server.close();
+  }
+} else if (import.meta.main) {
+  const stdout = await handleRequest(await Bun.stdin.text(), invokeOracleOneShot);
+  console.log(stdout);
+}
+
+async function serveRequests(server: OracleServer, leg: string) {
   process.stdout.write(`${JSON.stringify({ serve: "kink-adapter-serve/1", leg })}\n`);
   const reader = Bun.stdin.stream().getReader();
   const decoder = new TextDecoder();
@@ -426,7 +450,4 @@ if (import.meta.main && Bun.argv[2] === "--serve") {
       }
     }
   }
-} else if (import.meta.main) {
-  const stdout = await handleRequest(await Bun.stdin.text(), invokeOracleOneShot);
-  console.log(stdout);
 }
