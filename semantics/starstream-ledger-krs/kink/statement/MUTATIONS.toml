@@ -97,3 +97,30 @@ expect = "kill"
 rule = "starstream_ledger--statement--continued"
 find = "(Id:Int ==Int Index:Int) andThenBool "
 replace = ""
+
+[[mutation]]
+id = "ignore-observed-argument-order"
+misunderstanding = "A public entry can permute two valid loaded UTXO resource arguments."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--validate_shape"
+find = "(Observed:List ==K Ids:List)"
+replace = "true"
+
+[[mutation]]
+id = "accept-token-without-token-input"
+misunderstanding = "Token lanes inherit the number of available UTXOs."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--valid_lane"
+find = "((Id:Int %Int 4) ==Int 1)"
+replace = "(((Id:Int %Int 4) ==Int 1) orElseBool ((Id:Int %Int 4) ==Int 2))"
+
+[[mutation]]
+id = "allow-unloaded-public-id"
+misunderstanding = "The first unallocated slot can be an entry resource."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--statement--valid_lane"
+find = "<Int Count:Int"
+replace = "<=Int Count:Int"

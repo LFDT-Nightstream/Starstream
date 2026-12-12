@@ -47,7 +47,12 @@ The existing `read` facet consumes the resulting output vector.
 
 ## Binding a declared transaction statement
 
-The [statement definition](src/statement.rs) binds assembled transactions to backend-observed declarations. It checks ordered input references and statement outputs against the loaded inputs and stored outputs. It relates lineage, storage commitments, capabilities, and signer IDs while retaining the transaction's application event list. The original two-UTXO handoff cases use commitments observed from the native ledger before proving. [Statement corpus](kink/statement/FLOW.toml)
+The [statement definition](src/statement.rs) binds assembled transactions to backend-observed declarations. It checks ordered input references and statement outputs against the loaded inputs and stored outputs. It relates lineage, storage commitments, capabilities, and signer IDs while retaining the transaction's application event list. The original two-UTXO handoff cases use commitments observed from the native ledger before proving.
+The `Bind.entry_resources` witness records the invocation’s four public resource IDs independently of `Declared.resource_ids`.
+The declaration must preserve their order. Each lane must be zero or encode a loaded UTXO as `(input_index << 2) | 1`.
+The ledger statement has no token inputs.
+The frozen pre-proof fixtures predate this field, so their paired `[1, 5, 0, 0]` vectors are synthetic.
+A separate permutation control reverses both vectors, then reverses only one to test the comparison. [Statement corpus](kink/statement/FLOW.toml)
 
 ## Token ownership boundary
 

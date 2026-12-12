@@ -106,11 +106,35 @@ projections = [
   { name = "statement-result", status = "killed", killer = "cases/swapped-lineage.toml" },
 ]
 
+[[run.mutation]]
+id = "ignore-observed-argument-order"
+status = "killed"
+killer = "cases/resource-swapped.toml"
+projections = [
+  { name = "statement-result", status = "killed", killer = "cases/resource-swapped.toml" },
+]
+
+[[run.mutation]]
+id = "accept-token-without-token-input"
+status = "killed"
+killer = "cases/resource-token.toml"
+projections = [
+  { name = "statement-result", status = "killed", killer = "cases/resource-token.toml" },
+]
+
+[[run.mutation]]
+id = "allow-unloaded-public-id"
+status = "killed"
+killer = "cases/resource-unloaded.toml"
+projections = [
+  { name = "statement-result", status = "killed", killer = "cases/resource-unloaded.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "statement-result"
-killed = 10
+killed = 13
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -164,6 +188,38 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/reordered-input-methods.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-bad-tag.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-negative.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-permutation.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-short.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-swapped.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-token.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/resource-unloaded.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -241,7 +297,7 @@ killer = "cases/changed-output-storage.toml"
 
 [[coverage.flip]]
 id = "flip--bind_decoded_statement+refuse_header--HeaderError"
-negates = 'string::eq(HeaderError(transaction, statement, loaded, stored), "")'
+negates = 'string::eq(HeaderError(observed, transaction, statement, loaded, stored), "")'
 rules = [
   "rule:crate::statement::bind_decoded_statement",
   "rule:crate::statement::refuse_header",
@@ -530,4 +586,26 @@ status = "hit"
 witness = "cases/continuation-after-loaded-inputs.toml"
 claims = [
   { program = "cases/continuation-after-loaded-inputs.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "reversed-resources-keep-the-observed-order"
+status = "hit"
+witness = "cases/resource-permutation.toml"
+claims = [
+  { program = "cases/resource-permutation.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "mismatched-or-malformed-resources-refuse-before-binding"
+status = "hit"
+witness = "cases/resource-bad-tag.toml"
+claims = [
+  { program = "cases/resource-bad-tag.toml", verdict = "holds" },
+  { program = "cases/resource-negative.toml", verdict = "holds" },
+  { program = "cases/resource-overflow.toml", verdict = "holds" },
+  { program = "cases/resource-short.toml", verdict = "holds" },
+  { program = "cases/resource-swapped.toml", verdict = "holds" },
+  { program = "cases/resource-token.toml", verdict = "holds" },
+  { program = "cases/resource-unloaded.toml", verdict = "holds" },
 ]

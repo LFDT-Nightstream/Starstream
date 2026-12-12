@@ -1,0 +1,18 @@
+[inputs.PGM.Bind]
+entry_resources = [5,1,0,0]
+transaction = { "$data-file" = "resource-tx.json" }
+loaded = { "$data-file" = "resource-loaded.json" }
+stored = []
+
+[inputs.PGM.Bind.statement.Declared]
+resource_ids = [5,1,0,0]
+script = { "$hex" = "3333333333333333333333333333333333333333333333333333333333333333" }
+arguments = { "$hex" = "4444444444444444444444444444444444444444444444444444444444444444" }
+inputs = { "$data-file" = "resource-inputs.json" }
+outputs = []
+signers = []
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"

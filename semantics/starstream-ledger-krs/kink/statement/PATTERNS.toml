@@ -7,7 +7,7 @@ pattern = '''
     ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
     ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", _:List, continuedInput(0))),
     ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
-  declaredStatement(_:Bytes, _:Bytes,
+  declaredStatement(ListItem(1) ListItem(5) ListItem(0) ListItem(0), _:Bytes, _:Bytes,
     ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
     ListItem(statementOutput(0, _:Bytes, _:List)), .Set))
 </result>
@@ -22,7 +22,7 @@ pattern = '''
     ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
     ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", _:List, continuedInput(1))),
     ListItem(transactionEvent("counter-api", "updated", b"\x0b")), .Map, .Set),
-  declaredStatement(_:Bytes, _:Bytes,
+  declaredStatement(ListItem(1) ListItem(5) ListItem(0) ListItem(0), _:Bytes, _:Bytes,
     ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
     ListItem(statementOutput(1, _:Bytes, _:List)), .Set))
 </result>
@@ -87,7 +87,7 @@ pattern = '''
     ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
     ListItem(snapshot(_:Bytes, "counter", _:Set, _:Bytes, _:List, newCoroutine)),
     ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
-  declaredStatement(_:Bytes, _:Bytes,
+  declaredStatement(ListItem(1) ListItem(5) ListItem(0) ListItem(0), _:Bytes, _:Bytes,
     ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
     ListItem(statementOutput(2, _:Bytes, _:List)), .Set))
 </result>
@@ -120,3 +120,13 @@ pattern = '<result> # statementRejected("statement-input-mismatch") </result>'
 id = "continuation-at-loaded-count-refuses-lineage"
 programs = ["cases/continuation-after-loaded-inputs.toml"]
 pattern = '<result> # statementRejected("statement-output-lineage-mismatch") </result>'
+
+[[pattern]]
+id = "reversed-resources-keep-the-observed-order"
+programs = ["cases/resource-permutation.toml"]
+pattern = '<result> # boundStatement(_:PublishedTransaction, declaredStatement(ListItem(5) ListItem(1) ListItem(0) ListItem(0), _:Bytes, _:Bytes, _:List, _:List, _:Set)) </result>'
+
+[[pattern]]
+id = "mismatched-or-malformed-resources-refuse-before-binding"
+programs = ["cases/resource-swapped.toml","cases/resource-bad-tag.toml","cases/resource-token.toml","cases/resource-unloaded.toml","cases/resource-short.toml","cases/resource-negative.toml","cases/resource-overflow.toml"]
+pattern = '<result> # statementRejected("invalid-statement-entry") </result>'

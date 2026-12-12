@@ -95,7 +95,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/statement.rs: EndRefusedReason
   syntax String ::= "endRefusedReason" "(" GeneratedTopCell ")" [symbol(endRefusedReason), function]
   // KRS starstream-ledger-krs/src/statement.rs: HeaderError
-  syntax String ::= "headerError" "(" PublishedTransaction "," DeclaredStatement "," List "," List ")" [symbol(headerError), private, function, total]
+  syntax String ::= "headerError" "(" List "," PublishedTransaction "," DeclaredStatement "," List "," List ")" [symbol(headerError), private, function, total]
   // KRS starstream-ledger-krs/src/statement.rs: Input::Input { root, methods }
   syntax DeclaredInput ::= "statementInput" "(" Bytes "," List ")" [symbol(inputInput), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/statement.rs: InputMatches
@@ -116,10 +116,10 @@ module STARSTREAM-LEDGER
   syntax OutputSnapshot ::= "snapshot" "(" Bytes "," String "," Set "," Bytes "," List "," PreviousInput ")" [symbol(outputSnapshot), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14)]
   // KRS starstream-ledger-krs/src/transaction.rs: Published::Contents { inputs, outputs, events, nonces, required_signers }
   syntax PublishedTransaction ::= "transactionContents" "(" List "," List "," List "," Map "," Set ")" [symbol(publishedContents), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
-  // KRS starstream-ledger-krs/src/statement.rs: Request::Bind { transaction, statement, loaded, stored }
-  syntax StatementRequest ::= "bindStatement" "(" PublishedTransaction "," DeclaredStatement "," List "," List ")" [symbol(requestBind), format(%1%2%3%4 %5%6 %7%8 %9%10)]
-  // KRS starstream-ledger-krs/src/statement.rs: Statement::Declared { script, arguments, inputs, outputs, signers }
-  syntax DeclaredStatement ::= "declaredStatement" "(" Bytes "," Bytes "," List "," List "," Set ")" [symbol(statementDeclared), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
+  // KRS starstream-ledger-krs/src/statement.rs: Request::Bind { entry_resources, transaction, statement, loaded, stored }
+  syntax StatementRequest ::= "bindStatement" "(" List "," PublishedTransaction "," DeclaredStatement "," List "," List ")" [symbol(requestBind), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
+  // KRS starstream-ledger-krs/src/statement.rs: Statement::Declared { resource_ids, script, arguments, inputs, outputs, signers }
+  syntax DeclaredStatement ::= "declaredStatement" "(" List "," Bytes "," Bytes "," List "," List "," Set ")" [symbol(statementDeclared), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14)]
   // KRS starstream-ledger-krs/src/statement.rs: Step::Finish { transaction, statement }
   syntax StatementStep ::= "#" "publishStatementBinding" "(" PublishedTransaction "," DeclaredStatement ")" [symbol(stepFinish), private, format(%1%2%3%4%5 %6%7)]
   // KRS starstream-ledger-krs/src/statement.rs: Step::Inputs { references, loaded, inputs }
@@ -132,6 +132,10 @@ module STARSTREAM-LEDGER
   syntax Bool ::= "validDigest" "(" Bytes ")" [symbol(validDigest), function, total]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
   syntax Bool ::= "validIndex" "(" Int ")" [symbol(validIndex), function, total]
+  // KRS starstream-ledger-krs/src/statement.rs: ValidLane
+  syntax Bool ::= "validLane" "(" Int "," Int ")" [symbol(validLane), private, function, total]
+  // KRS starstream-ledger-krs/src/statement.rs: ValidResources
+  syntax Bool ::= "validResources" "(" List "," Int ")" [symbol(validResources), private, function, total]
 
   syntax KItem ::= StatementStep
   syntax KItem ::= StatementRequest
@@ -144,8 +148,8 @@ module STARSTREAM-LEDGER
 
   // KRS starstream-ledger-krs/src/statement.rs: bind_decoded_statement
   rule [bind-decoded-statement]:
-    <k> bindStatement ( ( transactionContents ( References:List , Snapshots:List , _:List , _:Map , _:Set ) #as Transaction:PublishedTransaction ) , ( declaredStatement ( _:Bytes , _:Bytes , Inputs:List , Outputs:List , _:Set ) #as Statement:DeclaredStatement ) , Loaded:List , Stored:List ) => # validateStatementInputs ( References:List , Loaded:List , Inputs:List ) ~> # validateStatementOutputs ( Snapshots:List , Stored:List , Outputs:List , Loaded:List , -1 ) ~> # publishStatementBinding ( Transaction:PublishedTransaction , Statement:DeclaredStatement ) </k>
-    requires headerError ( Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) ==String ""
+    <k> bindStatement ( Observed:List , ( transactionContents ( References:List , Snapshots:List , _:List , _:Map , _:Set ) #as Transaction:PublishedTransaction ) , ( declaredStatement ( _:List , _:Bytes , _:Bytes , Inputs:List , Outputs:List , _:Set ) #as Statement:DeclaredStatement ) , Loaded:List , Stored:List ) => # validateStatementInputs ( References:List , Loaded:List , Inputs:List ) ~> # validateStatementOutputs ( Snapshots:List , Stored:List , Outputs:List , Loaded:List , -1 ) ~> # publishStatementBinding ( Transaction:PublishedTransaction , Statement:DeclaredStatement ) </k>
+    requires headerError ( Observed:List , Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) ==String ""
   // KRS starstream-ledger-krs/src/statement.rs: finish_binding
   rule [finish-binding]:
     <k> # publishStatementBinding ( Transaction:PublishedTransaction , Statement:DeclaredStatement ) => .K </k>
@@ -158,9 +162,9 @@ module STARSTREAM-LEDGER
     <k> # validateStatementOutputs ( .List , .List , .List , _:List , _:Int ) => .K ... </k>
   // KRS starstream-ledger-krs/src/statement.rs: refuse_header
   rule [refuse-header]:
-    <k> bindStatement ( Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) => .K </k>
-    <result> _:StatementResult => # statementRejected ( headerError ( Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) ) </result>
-    requires headerError ( Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) =/=String ""
+    <k> bindStatement ( Observed:List , Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) => .K </k>
+    <result> _:StatementResult => # statementRejected ( headerError ( Observed:List , Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) ) </result>
+    requires headerError ( Observed:List , Transaction:PublishedTransaction , Statement:DeclaredStatement , Loaded:List , Stored:List ) =/=String ""
   // KRS starstream-ledger-krs/src/statement.rs: refuse_input
   rule [refuse-input]:
     <k> # validateStatementInputs ( ListItem(Reference:OutputRef) _:List , ListItem(Loaded:InputWitness) _:List , ListItem(Declared:DeclaredInput) _:List ) ~> # validateStatementOutputs ( _:List , _:List , _:List , _:List , _:Int ) ~> # publishStatementBinding ( _:PublishedTransaction , _:DeclaredStatement ) => .K </k>
@@ -217,6 +221,8 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/statement.rs: continued
   rule matchesLineage ( Id:Int , continuedInput ( Index:Int ) , Contract:Bytes , Instance:String , Loaded:List ) => originalIdentity ( {Loaded:List [ Index:Int ]}:>InputWitness , Contract:Bytes , Instance:String )
     requires (Id:Int ==Int Index:Int) andThenBool (Index:Int <Int size(Loaded:List)) [label(starstream_ledger--statement--continued)]
+  // KRS starstream-ledger-krs/src/statement.rs: four_lanes
+  rule validResources ( ListItem(A:Int) ListItem(B:Int) ListItem(C:Int) ListItem(D:Int) , Count:Int ) => ((validLane ( A:Int , Count:Int ) andThenBool validLane ( B:Int , Count:Int )) andThenBool validLane ( C:Int , Count:Int )) andThenBool validLane ( D:Int , Count:Int ) [label(starstream_ledger--statement--four_lanes)]
   // KRS starstream-ledger-krs/src/statement.rs: loaded_input
   rule inputMatches ( Reference:OutputRef , statementLoadedInput ( Loaded:OutputRef , snapshot ( _:Bytes , _:String , Active:Set , _:Bytes , _:List , _:PreviousInput ) , Observed:Bytes ) , statementInput ( Root:Bytes , Methods:List ) ) => (((((Reference:OutputRef ==K Loaded:OutputRef) andThenBool validDigest ( Root:Bytes )) andThenBool (Observed:Bytes ==K Root:Bytes)) andThenBool (Active:Set ==K List2Set(Methods:List))) andThenBool (size(Methods:List) ==Int size(Active:Set))) andThenBool orderedMethods ( Methods:List , -1 ) [label(starstream_ledger--statement--loaded_input)]
   // KRS starstream-ledger-krs/src/statement.rs: method_out_of_order
@@ -230,6 +236,8 @@ module STARSTREAM-LEDGER
     requires Previous:Int <Int methodOrderKey ( Method:MethodHash ) [label(starstream_ledger--statement--next_method)]
   // KRS starstream-ledger-krs/src/statement.rs: original_export
   rule originalIdentity ( statementLoadedInput ( _:OutputRef , snapshot ( Artifact:Bytes , Export:String , _:Set , _:Bytes , _:List , _:PreviousInput ) , _:Bytes ) , Contract:Bytes , Instance:String ) => (Artifact:Bytes ==K Contract:Bytes) andThenBool (Export:String ==String Instance:String) [label(starstream_ledger--statement--original_export)]
+  // KRS starstream-ledger-krs/src/statement.rs: other_width
+  rule validResources ( _:List , _:Int ) => false [owise, label(starstream_ledger--statement--other_width)]
   // KRS starstream-ledger-krs/src/statement.rs: refused
   rule endRefused ( <generatedTop>
     <k> .K </k>
@@ -242,8 +250,10 @@ module STARSTREAM-LEDGER
     <k> .K </k>
     <result> # statementRejected ( Reason:String ) </result>
     ... </generatedTop> ) => Reason:String [label(starstream_ledger--statement--refused_reason)]
+  // KRS starstream-ledger-krs/src/statement.rs: ValidLane
+  rule validLane ( Id:Int , Count:Int ) => (Id:Int ==Int 0) orElseBool ((validIndex ( Id:Int ) andThenBool ((Id:Int %Int 4) ==Int 1)) andThenBool ((Id:Int /Int 4) <Int Count:Int)) [label(starstream_ledger--statement--valid_lane)]
   // KRS starstream-ledger-krs/src/statement.rs: validate_shape
-  rule headerError ( transactionContents ( References:List , Snapshots:List , _:List , _:Map , ExpectedSigners:Set ) , declaredStatement ( Script:Bytes , Arguments:Bytes , Inputs:List , Outputs:List , Signers:Set ) , Loaded:List , Stored:List ) => checkHeader ( validDigest ( Script:Bytes ) andThenBool validDigest ( Arguments:Bytes ) , ExpectedSigners:Set ==K Signers:Set , (size(References:List) ==Int size(Inputs:List)) andThenBool (size(References:List) ==Int size(Loaded:List)) , (size(Snapshots:List) ==Int size(Outputs:List)) andThenBool (size(Snapshots:List) ==Int size(Stored:List)) ) [label(starstream_ledger--statement--validate_shape)]
+  rule headerError ( Observed:List , transactionContents ( References:List , Snapshots:List , _:List , _:Map , ExpectedSigners:Set ) , declaredStatement ( Ids:List , Script:Bytes , Arguments:Bytes , Inputs:List , Outputs:List , Signers:Set ) , Loaded:List , Stored:List ) => checkHeader ( ((validDigest ( Script:Bytes ) andThenBool validDigest ( Arguments:Bytes )) andThenBool (Observed:List ==K Ids:List)) andThenBool validResources ( Ids:List , size(References:List) ) , ExpectedSigners:Set ==K Signers:Set , (size(References:List) ==Int size(Inputs:List)) andThenBool (size(References:List) ==Int size(Loaded:List)) , (size(Snapshots:List) ==Int size(Outputs:List)) andThenBool (size(Snapshots:List) ==Int size(Stored:List)) ) [label(starstream_ledger--statement--validate_shape)]
   // KRS starstream-ledger-krs/src/statement.rs: validate_survivor
   rule outputError ( snapshot ( Contract:Bytes , Instance:String , Active:Set , Storage:Bytes , _:List , Origin:PreviousInput ) , statementStoredValue ( Artifact:Bytes , Export:String , Encoded:Bytes , Observed:Bytes ) , statementOutput ( Id:Int , Root:Bytes , Registrations:List ) , Loaded:List , Previous:Int ) => checkOutput ( validIndex ( Id:Int ) andThenBool (Id:Int >Int Previous:Int) , matchesLineage ( Id:Int , Origin:PreviousInput , Contract:Bytes , Instance:String , Loaded:List ) , Active:Set ==K List2Set(Registrations:List) , (((validDigest ( Root:Bytes ) andThenBool (Root:Bytes ==K Observed:Bytes)) andThenBool (Contract:Bytes ==K Artifact:Bytes)) andThenBool (Instance:String ==String Export:String)) andThenBool (Storage:Bytes ==K Encoded:Bytes) ) [label(starstream_ledger--statement--validate_survivor)]
   // KRS starstream-ledger-krs/src/statement.rs: wrong_previous_input

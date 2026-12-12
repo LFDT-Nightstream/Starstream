@@ -1,5 +1,6 @@
 {
   "Bind": {
+    "entry_resources": [1, 5, 0, 0],
     "transaction": {
       "Contents": {
         "inputs": [
@@ -75,6 +76,7 @@
     },
     "statement": {
       "Declared": {
+        "resource_ids": [1, 5, 0, 0],
         "script": {
           "$hex": "a735f111e9d80f77987d68f9df3054ee47b1efc1a66e63bc07056989a5d78352"
         },

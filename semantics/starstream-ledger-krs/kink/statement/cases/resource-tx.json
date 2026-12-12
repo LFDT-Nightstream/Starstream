@@ -1,0 +1,22 @@
+{
+  "Contents": {
+    "inputs": [
+      {
+        "Genesis": {
+          "index": 0
+        }
+      },
+      {
+        "Genesis": {
+          "index": 1
+        }
+      }
+    ],
+    "outputs": [],
+    "events": [],
+    "nonces": {
+      "$map": []
+    },
+    "required_signers": []
+  }
+}
