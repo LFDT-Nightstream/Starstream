@@ -302,6 +302,12 @@ k::rules! {
         k: [Step::Collect([], events)], references, outputs, required_signers, result: _,
     } => { k: [], result: Client::Assembled(references, outputs, events, set::from_list(required_signers)) };
 
+    #[k::requires(list::size(params) != list::size(args))]
+    reject_call_arity: {
+        k: [Operation::ValidateCallArguments(params, args)], result: _,
+    } => { k: [], result: Client::Rejected("argument-length-mismatch") };
+
+    #[k::requires(list::size(params) == list::size(args))]
     begin_validate_call_arguments: {
         k: [Operation::ValidateCallArguments(params, args)],
     } => { k: [Step::CheckCallArgs(params, args, set::empty())] };
@@ -309,14 +315,6 @@ k::rules! {
     accept_call_arguments: {
         k: [Step::CheckCallArgs([], [], _)], result: _,
     } => { k: [], result: Client::CallArgumentsValid() };
-
-    reject_extra_call_argument: {
-        k: [Step::CheckCallArgs([], [_, ..], _)], result: _,
-    } => { k: [], result: Client::Rejected("argument-length-mismatch") };
-
-    reject_missing_call_argument: {
-        k: [Step::CheckCallArgs([_, ..], [], _)], result: _,
-    } => { k: [], result: Client::Rejected("argument-length-mismatch") };
 
     accept_value_call_argument: {
         k: [Step::CheckCallArgs([Param::Value(), p_rest @ ..], [Arg::Value(), a_rest @ ..], seen)],

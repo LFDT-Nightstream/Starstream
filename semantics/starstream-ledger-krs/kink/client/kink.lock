@@ -175,6 +175,14 @@ id = "cases/call-args-value-for-utxo.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/call-arity-before-duplicate.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-arity-before-kind.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/continuation-contract-mismatch.toml"
 expectation = "holds"
 
@@ -387,6 +395,16 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/call-args-valid.toml"
+
+[[coverage.flip]]
+id = "flip--begin_validate_call_arguments+reject_call_arity--IntEqual"
+negates = "list::size(params) == list::size(args)"
+rules = [
+  "rule:crate::client::begin_validate_call_arguments",
+  "rule:crate::client::reject_call_arity",
+]
+status = "distinguished"
+killer = "cases/call-args-extra-argument.toml"
 
 [[coverage.flip]]
 id = "flip--bind_input_position+reject_duplicate_input_handle--atom"
@@ -862,4 +880,6 @@ witness = "cases/call-args-extra-argument.toml"
 claims = [
   { program = "cases/call-args-extra-argument.toml", verdict = "holds" },
   { program = "cases/call-args-missing-argument.toml", verdict = "holds" },
+  { program = "cases/call-arity-before-duplicate.toml", verdict = "holds" },
+  { program = "cases/call-arity-before-kind.toml", verdict = "holds" },
 ]

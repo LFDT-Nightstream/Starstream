@@ -234,6 +234,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/client.rs: begin_validate_call_arguments
   rule [begin-validate-call-arguments]:
     <k> validateCallArguments ( Params:List , Args:List ) => # checkCallArguments ( Params:List , Args:List , .Set ) </k>
+    requires size(Params:List) ==Int size(Args:List)
   // KRS starstream-ledger-krs/src/client.rs: bind_input_position
   rule [bind-input-position]:
     <k> # bindHydratedInputs ( ListItem(hydratedInput ( Reference:OutputRef , Handle:Int , Snapshot:OutputSnapshot )) Rest:List ) => # bindHydratedInputs ( Rest:List ) ... </k>
@@ -280,6 +281,11 @@ module STARSTREAM-LEDGER
     <survivors> Survivors:Set => Survivors:Set |Set SetItem(Handle:Int) </survivors>
     <outputs> Outputs:List => Outputs:List ListItem(snapshot ( Artifact:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , newCoroutine )) </outputs>
     requires (notBool Handle:Int in Survivors:Set) andThenBool (notBool Handle:Int in_keys(Bindings:Map))
+  // KRS starstream-ledger-krs/src/client.rs: reject_call_arity
+  rule [reject-call-arity]:
+    <k> validateCallArguments ( Params:List , Args:List ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "argument-length-mismatch" ) </result>
+    requires size(Params:List) =/=Int size(Args:List)
   // KRS starstream-ledger-krs/src/client.rs: reject_continuation_identity
   rule [reject-continuation-identity]:
     <k> # continueInput ( _:Int , # inputBinding ( _:Int , Original:OutputSnapshot ) , snapshot ( Artifact:Bytes , Instance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) ~> # collectSurvivors ( _:List , _:List ) => .K </k>
@@ -307,19 +313,11 @@ module STARSTREAM-LEDGER
     <k> # planHydration ( ListItem(expectInput ( _:OutputRef , Contract:Bytes , _:String )) _:List , _:List ) => .K </k>
     <result> _:ClientResult => # clientRejected ( "invalid-contract-digest" ) </result>
     requires notBool validDigest ( Contract:Bytes )
-  // KRS starstream-ledger-krs/src/client.rs: reject_extra_call_argument
-  rule [reject-extra-call-argument]:
-    <k> # checkCallArguments ( .List , ListItem(_:CallArg) _:List , _:Set ) => .K </k>
-    <result> _:ClientResult => # clientRejected ( "argument-length-mismatch" ) </result>
   // KRS starstream-ledger-krs/src/client.rs: reject_invalid_required_signer
   rule [reject-invalid-required-signer]:
     <k> # checkRequiredSignerIds ( ListItem(Signer:Int) _:List ) ~> # bindHydratedInputs ( _:List ) ~> # collectSurvivors ( _:List , _:List ) => .K </k>
     <result> _:ClientResult => # clientRejected ( "invalid-required-signer" ) </result>
     requires notBool validSignerId ( Signer:Int )
-  // KRS starstream-ledger-krs/src/client.rs: reject_missing_call_argument
-  rule [reject-missing-call-argument]:
-    <k> # checkCallArguments ( ListItem(_:CallParam) _:List , .List , _:Set ) => .K </k>
-    <result> _:ClientResult => # clientRejected ( "argument-length-mismatch" ) </result>
   // KRS starstream-ledger-krs/src/client.rs: reject_missing_input
   rule [reject-missing-input]:
     <k> # verifyHydration ( _:InputRequest , # ledgerReadRejected ( Reason:String ) ) ~> # planHydration ( _:List , _:List ) => .K </k>

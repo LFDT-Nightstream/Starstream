@@ -355,7 +355,7 @@ pattern = '''
 
 [[pattern]]
 id = "call-arguments-reject-length-mismatch"
-programs = ["cases/call-args-extra-argument.toml", "cases/call-args-missing-argument.toml"]
+programs = ["cases/call-args-extra-argument.toml", "cases/call-args-missing-argument.toml", "cases/call-arity-before-kind.toml", "cases/call-arity-before-duplicate.toml"]
 pattern = '''
 <result> clientRejected("argument-length-mismatch") </result>
 '''
