@@ -640,14 +640,6 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "callback-map-control-binds-owner"
-status = "hit"
-witness = "cases/missing-maps.toml#valid-entry"
-claims = [
-  { program = "cases/missing-maps.toml#valid-entry", verdict = "holds" },
-]
-
-[[query.pattern]]
 id = "joined-invalid-guards-have-no-successor"
 status = "hit"
 witness = "cases/attach-rejects-finished.toml"

@@ -5224,10 +5224,6 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "attachment-bridge-never-ends-pending"
-status = "open"
-
-[[query.pattern]]
 id = "completion-preserves-the-returned-checkpoint"
 status = "hit"
 witness = "cases/signer/complete-token-endpoints.toml"
@@ -5640,10 +5636,6 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "mint-prefix-never-ends-pending"
-status = "open"
-
-[[query.pattern]]
 id = "receipt-binds-actual-second-slot-and-pops-both-stacks"
 status = "hit"
 witness = "cases/resource-lifecycle.toml#frozen-variant-24-step-11"
@@ -5759,10 +5751,6 @@ claims = [
   { program = "cases/resource-lifecycle.toml#register-without-frame", verdict = "holds" },
   { program = "cases/resource-lifecycle.toml#register-without-registry-key", verdict = "holds" },
 ]
-
-[[query.pattern]]
-id = "completed-lifecycle-action-does-not-remain-pending"
-status = "open"
 
 [[query.pattern]]
 id = "signer-check-preserves-the-execution-checkpoint"

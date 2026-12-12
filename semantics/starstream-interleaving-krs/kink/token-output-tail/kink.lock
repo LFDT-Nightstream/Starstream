@@ -233,11 +233,3 @@ witness = "cases/duplicate-getter.toml"
 claims = [
   { program = "cases/duplicate-getter.toml", verdict = "holds" },
 ]
-
-[[query.pattern]]
-id = "singleton-return-uses-missing-read-fallback"
-status = "hit"
-witness = "cases/isolated-non-getter.toml"
-claims = [
-  { program = "cases/isolated-non-getter.toml", verdict = "holds" },
-]

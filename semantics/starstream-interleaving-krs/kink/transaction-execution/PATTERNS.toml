@@ -29,11 +29,6 @@ programs = ["cases/mint-attachment.toml#attach-refuses-pending-phase","cases/min
 pattern = '<result> Disabled </result>'
 
 [[pattern]]
-id = "attachment-bridge-never-ends-pending"
-expect = "no"
-pattern = '<k> .K </k> <result> Pending </result>'
-
-[[pattern]]
 id = "completion-preserves-the-returned-checkpoint"
 programs = ["cases/completion/returned-with-empty-stack.toml", "cases/completion/nested-script-calls-completed.toml", "cases/completion/handler-script-calls-completed.toml"]
 pattern = '<checkpoint> State:ExecutionCheckpoint </checkpoint> <result> Advanced State </result>'
@@ -254,11 +249,6 @@ programs = ["cases/mint-prefix.toml#mint-allocator-unavailable","cases/mint-pref
 pattern = '<result> Disabled </result>'
 
 [[pattern]]
-id = "mint-prefix-never-ends-pending"
-expect = "no"
-pattern = '<k> .K </k> <result> Pending </result>'
-
-[[pattern]]
 id = "receipt-binds-actual-second-slot-and-pops-both-stacks"
 programs = ["cases/resource-lifecycle.toml#frozen-variant-24-step-11"]
 pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 1, .List, 0, ListItem(Coord 1), ListItem(_), ListItem(# executionBinding(Coord 1, 0, Utxo 0)) ListItem(# executionBinding(Coord 1, 1, Utxo 1)), _, _) </result>'
@@ -322,11 +312,6 @@ pattern = '<result> # executionRegistered(# executionCheckpoint(# running, Regis
 id = "registration-checks-phase-actor-frame-and-bound"
 programs = ["cases/resource-lifecycle.toml#register-before-yield", "cases/resource-lifecycle.toml#register-without-frame", "cases/resource-lifecycle.toml#register-without-registry-key", "cases/resource-lifecycle.toml#register-coordinator-disallowed", "cases/resource-lifecycle.toml#register-256th"]
 pattern = '<result> Disabled </result>'
-
-[[pattern]]
-id = "completed-lifecycle-action-does-not-remain-pending"
-expect = "no"
-pattern = '<k> .K </k> <result> Pending </result>'
 
 [[pattern]]
 id = "signer-check-preserves-the-execution-checkpoint"

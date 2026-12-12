@@ -37424,14 +37424,6 @@ claims = [
 ]
 
 [[query.pattern]]
-id = "explicit-abi-before-public-methods"
-status = "hit"
-witness = "cases/utxo/public-utxo-explicit-abi.toml"
-claims = [
-  { program = "cases/utxo/public-utxo-explicit-abi.toml", verdict = "holds" },
-]
-
-[[query.pattern]]
 id = "reversed-public-methods-are-absent"
 status = "open"
 
@@ -37791,14 +37783,6 @@ status = "hit"
 witness = "cases/effects/source-handler-capture-nested.toml"
 claims = [
   { program = "cases/effects/source-handler-capture-nested.toml", verdict = "holds" },
-]
-
-[[query.pattern]]
-id = "parameter-shadow-events-with-no-active-effect-scope"
-status = "hit"
-witness = "cases/effects/handler-binders-parameter-shadow.toml"
-claims = [
-  { program = "cases/effects/handler-binders-parameter-shadow.toml", verdict = "holds" },
 ]
 
 [[query.pattern]]

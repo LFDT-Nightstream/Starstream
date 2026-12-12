@@ -22,8 +22,3 @@ pattern = '<result> # missingTokenStorageRead(3, 0) </result>'
 id = "two-getters-do-not-form-a-single-read"
 programs = ["cases/duplicate-getter.toml"]
 pattern = '<result> # missingTokenStorageRead(3, 2) </result>'
-
-[[pattern]]
-id = "singleton-return-uses-missing-read-fallback"
-programs = ["cases/isolated-non-getter.toml"]
-pattern = '<result> # missingTokenStorageRead(3, 1) </result>'

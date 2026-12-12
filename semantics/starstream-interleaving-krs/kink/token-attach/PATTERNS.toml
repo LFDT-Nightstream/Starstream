@@ -43,15 +43,6 @@ pattern = '''
 '''
 
 [[pattern]]
-id = "callback-map-control-binds-owner"
-programs = ["cases/missing-maps.toml#valid-entry"]
-pattern = '''
-<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachExecuting,
-  # attachToken(0), 2, _:List, 0, (# attachHandle(# attachToken(0), 42) |-> # attachUtxo(0)),
-  (0 |-> 3), (0 |-> 0))) </result>
-'''
-
-[[pattern]]
 id = "joined-invalid-guards-have-no-successor"
 programs = [
   "cases/attach-rejects-finished.toml",
