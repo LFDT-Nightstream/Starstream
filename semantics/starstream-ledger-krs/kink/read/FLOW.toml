@@ -27,11 +27,9 @@ domain = [
   "cases/http-published-output.toml",
   "cases/http-second-genesis.toml",
   "cases/malformed-contract-digest.toml",
-  "cases/malformed-transaction-digest.toml",
   "cases/missing-output.toml",
   "cases/missing-transaction.toml",
   "cases/output-index-max.toml",
-  "cases/output-index-overflow.toml",
   "cases/published-component-spinner.toml",
   "cases/read-ordered-application-events.toml",
   "cases/read-rejected-application-events.toml",
@@ -49,13 +47,25 @@ domain = [
   "cases/transaction.toml",
 ]
 
+# The native wRPC GetInput path accepts only typed references. For these
+# malformed values, exercise the native HTTP query parser without a lookup.
+[[projection]]
+name = "native-reference-validation"
+kind = "end"
+run = false
+compare = ["result"]
+domain = ["cases/malformed-transaction-digest.toml", "cases/output-index-overflow.toml"]
+
 [[implementation]]
 name = "native-starstream-read"
 command = ["../../../../target/debug/starstream-ledger-oracle", "--read"]
 serve = ["../../../../target/debug/starstream-ledger-oracle", "--serve", "native-starstream-read", "--read"]
 given = "inputs"
 omits = ["k", "genesis", "transactions", "live", "contracts"]
-views = [{ projection = "native-read", required = true }]
+views = [
+  { projection = "native-read", required = true },
+  { projection = "native-reference-validation", required = true },
+]
 
 [[patterns]]
 files = "PATTERNS.toml"

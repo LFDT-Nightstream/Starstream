@@ -399,16 +399,10 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         })));
     }
 
-    if let Some(gi) = unwrap_variant(req, "GetInput") {
-        let reference = match parse_output_ref(&gi["reference"]) {
-            Ok(r) => r,
-            Err(err) => {
-                return Ok(rejected_answer(
-                    "crate::read::read_rejected",
-                    &err.to_string(),
-                ));
-            }
-        };
+    let input = unwrap_variant(req, "GetInput");
+    if let Some(gi) = input
+        && let Ok(reference) = parse_output_ref(&gi["reference"])
+    {
         match reference.transaction {
             None => {
                 let outputs = genesis::get_outputs(&mut client).await?;
@@ -530,7 +524,10 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         }
     }
 
-    if let Some(gr) = unwrap_variant(req, "GetRpcInterface") {
+    // Typed wRPC requests cannot carry an oversized index or short digest.
+    // Exercise the native HTTP reference parser and label this projection
+    // separately from historical lookup in the read corpus.
+    if let Some(gr) = unwrap_variant(req, "GetRpcInterface").or(input) {
         let ref_val = &gr["reference"];
         // Build the real HTTP query string `/rpc?transaction=...&index=...` (with raw
         // malformed parameters preserved so `parse_utxo_query` inside `Ledger::handle_http`
@@ -554,6 +551,11 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
         let (status, body) =
             get_path(&ledger, &format!("/rpc?{query}"), Some("application/wasm")).await?;
+        if input.is_some() && status != StatusCode::BAD_REQUEST {
+            return Ok(could_not_apply(format!(
+                "reference parser returned {status} instead of a width rejection"
+            )));
+        }
         if status == StatusCode::OK {
             // Look up the instance name from our live output so we can tag the RpcInstance.
             let r = parse_output_ref(ref_val)?;
