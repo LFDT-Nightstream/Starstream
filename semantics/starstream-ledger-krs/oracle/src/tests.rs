@@ -108,7 +108,7 @@ async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::R
         account, block, coroutine, transaction, types,
     };
     use starstream_ledger::{
-        CoroutineId, Transaction, TransactionInput, TransactionOutput, coroutine_seed,
+        CoroutineId, Fund, Transaction, TransactionInput, TransactionOutput, coroutine_seed,
     };
 
     let key = SigningKey::from_bytes(&[0x42; 32]);
@@ -143,6 +143,19 @@ async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::R
         StatusCode::CREATED
     );
     let prefix = block::get_block(&mut client, 1).await?.unwrap();
+    let unrelated = SigningKey::from_bytes(&[0x43; 32])
+        .verifying_key()
+        .to_bytes();
+    let funding = encode_fund_envelope(
+        std::slice::from_ref(&key),
+        Fund {
+            nonce: 1,
+            account: unrelated,
+            amount: 137,
+        },
+    )?;
+    assert_eq!(post_cose(&ledger, funding).await?.0, StatusCode::OK);
+    let funded = block::get_block(&mut client, 2).await?.unwrap();
     let reference = TransactionInput::new(first.digest()?, 0);
     let mut next = Transaction {
         inputs: vec![reference.clone()],
@@ -169,8 +182,19 @@ async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::R
             body,
             "output continues input 0 with a different contract, instance or coroutine"
         );
-        assert_eq!(block::get_height(&mut client).await?, 1);
+        assert_eq!(block::get_height(&mut client).await?, 2);
         assert_eq!(block::get_block(&mut client, 1).await?.unwrap(), prefix);
+        assert_eq!(block::get_block(&mut client, 2).await?.unwrap(), funded);
+        assert_eq!(
+            account::get_balance(&mut client, &unrelated)
+                .await?
+                .unwrap(),
+            137
+        );
+        assert_eq!(
+            account::get_nonce(&mut client, &unrelated).await?.unwrap(),
+            0
+        );
         assert_eq!(account::get_nonce(&mut client, &signer).await?.unwrap(), 1);
         assert_eq!(
             account::get_balance(&mut client, &signer).await?.unwrap(),
@@ -190,8 +214,19 @@ async fn skipped_creation_index_survives_late_rejection_and_retry() -> anyhow::R
         post_cose(&ledger, envelope(next.clone())?).await?.0,
         StatusCode::CREATED
     );
-    assert_eq!(block::get_height(&mut client).await?, 2);
+    assert_eq!(block::get_height(&mut client).await?, 3);
     assert_eq!(block::get_block(&mut client, 1).await?.unwrap(), prefix);
+    assert_eq!(block::get_block(&mut client, 2).await?.unwrap(), funded);
+    assert_eq!(
+        account::get_balance(&mut client, &unrelated)
+            .await?
+            .unwrap(),
+        137
+    );
+    assert_eq!(
+        account::get_nonce(&mut client, &unrelated).await?.unwrap(),
+        0
+    );
     assert_eq!(account::get_nonce(&mut client, &signer).await?.unwrap(), 2);
     assert_eq!(
         TransactionInput::from(coroutine::get_tip(&mut client, &tip).await?.unwrap()),
