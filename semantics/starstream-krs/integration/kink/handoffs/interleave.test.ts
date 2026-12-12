@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { logicalReplayEncoding } from "./guest-transaction";
-import { projectInstanceObservations } from "./interleave";
+import { logicalReplayEncoding, observeSnapshot } from "./guest-transaction";
+import { methods, projectInstanceObservations } from "./interleave";
 
 const target = { Declared: { module: "callee.star", kind: "Script", name: "work" } };
 const caller = { Coordinator: { id: 0, declaration: target } };
@@ -45,4 +45,13 @@ test("malformed handles cannot alias lane zero", () => {
   }
   expect(() => project([{ ...utxo(0), ...token(1) }], [])).toThrow("Ambiguous");
   expect(project([token(0)], []).call.resources).toEqual({ kinds: 2, handles: [0, 0, 0, 0] });
+});
+
+test("overlapping ABI names cannot be represented by a name-only component selector", () => {
+  const resource = { Declared: { module: "overlap.star", kind: "Utxo", name: "Counter" } };
+  const overlap = { Method: { name: "read", rest: { Method: { name: "read", rest: "End" as const } } } };
+  expect(() => methods(resource, overlap, logicalReplayEncoding())).toThrow("Ambiguous component method selector read");
+  expect(() => observeSnapshot({
+    resource, point: 1, storage: {}, arguments: [], locals: {}, methods: overlap,
+  }, { $hex: "00" }, "Counter")).toThrow("Ambiguous component method selector read");
 });

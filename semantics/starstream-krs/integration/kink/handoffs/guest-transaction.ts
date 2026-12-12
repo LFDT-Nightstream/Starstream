@@ -1,10 +1,9 @@
 import { parseExactJson } from "../../../krs-run";
 import type { invokeExport } from "../../../interpret/run";
 import type { EventDeclaration } from "../../../typed-ast/event";
-import { utxoMethodTarget, type Declaration, type InstanceEvent, type Receiver, type ReplayEncoding } from "./interleave";
+import { utxoMethodTarget, wireMethodNames, type Capabilities, type Declaration, type InstanceEvent, type Receiver, type ReplayEncoding } from "./interleave";
 
 export type ByteString = { $hex: string };
-type Capabilities = "End" | { Method: { name: string; rest: Capabilities } };
 export type Checkpoint = {
   resource: Declaration;
   point: number;
@@ -66,11 +65,10 @@ export function logicalReplayEncoding(): ReplayEncoding {
 
 function checkedMethods(available: Capabilities): MethodHash[] {
   const result: MethodHash[] = [];
-  while (available !== "End") {
-    const [first, second, third, fourth] = methodWords(available.Method.name)
+  for (const name of wireMethodNames(available)) {
+    const [first, second, third, fourth] = methodWords(name)
       .map((word) => JSON.rawJSON(word.toString()));
     result.push({ Hash: { first, second, third, fourth } });
-    available = available.Method.rest;
   }
   return result;
 }

@@ -92,14 +92,21 @@ type Resource = {
   hasMethods: boolean;
 };
 
-export function methods(resource: Declaration, available: Capabilities, encoding: ReplayEncoding): Identity[] {
-  const selectors: Identity[] = [];
+// Current component method selectors encode a name without the ABI.
+// Refuse collisions before the ledger set can silently merge two methods.
+export function* wireMethodNames(available: Capabilities) {
+  const seen = new Set<string>();
   while (available !== "End") {
     const { name, rest } = available.Method;
-    selectors.push(encoding.capability(resource, name));
+    if (seen.has(name)) throw new Error("Ambiguous component method selector " + name);
+    seen.add(name);
+    yield name;
     available = rest;
   }
-  return selectors;
+}
+
+export function methods(resource: Declaration, available: Capabilities, encoding: ReplayEncoding): Identity[] {
+  return Array.from(wireMethodNames(available), name => encoding.capability(resource, name));
 }
 
 export function inputCapabilities(selectors: Identity[]): Identity[] {
