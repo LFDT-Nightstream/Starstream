@@ -523,7 +523,10 @@ Guest execution          ├─ callee.work(next(seed))       instance 1, return
 Client outputs         inputs [A, B], output [continues input 0], ordered events
 Trace projection       root + both callee instances + UTXO lifecycle events</code></pre>
       <p>The committed cases cover A surviving, B surviving, the second call trapping after a tentative update of A, and a rejected input export. The native compiler supplies source graphs, typed expressions and component interface evidence. Each backend runs the setup script to produce its own resource snapshots. KINK compares logical storage, capabilities and lineage, guest outcomes, and the order and values of imported calls.</p>
-      <p>The ledger observer supplies pinned transaction and trace snapshots for the selected cases. Native replay uses the captured commitments, including a negative check with one finalization step removed. The <a href="../integration/kink/handoffs/counter-handoff.test.ts">two-counter tests</a> also bind the observed statement, submit through the KRS ledger, spend the survivor and check historical reads. The tests also cover two survivors, a fresh output after retiring both inputs, and a successful retry with the original snapshots after a bad suspension point. They derive the Counter storage root from its count and constructor argument using the shared native flat-value primitive. Two assertions for one key yield two replay steps and one signer requirement. The ledger currently rejects that requirement without changing state. These are scoped tests, with no execution proof.</p>
+      <p>The ledger observer supplies transaction and trace snapshots for the selected cases. Native replay must reject a trace with a missing finalization step.</p>
+      <p>The <a href="../integration/kink/handoffs/counter-handoff.test.ts">two-counter tests</a> follow each output from the guest to the KRS ledger. When only A survives, the ledger must record a continuation of A. Other cases keep B, keep both counters or create a fresh counter. Changing the suspension point to an invalid value must stop execution before the guest body runs.</p>
+      <p>Two requests for the same signer produce two replay steps and one required key. The ledger rejects that requirement without changing state.</p>
+      <p>The tests use a shared native function to derive the storage root from the count and constructor argument. They check the trace commitment separately. The test supplies the digest and nonce used for ledger submission.</p>
       <p class="refs"><a href="../integration/kink/handoffs/FLOW.toml">Handoff cases and projections</a><a href="../integration/kink/handoffs/fixtures/root.star">Root contract</a><a href="../integration/kink/handoffs/native-ledger-oracle/src/transaction_handoff.rs">Pinned ledger observer</a></p>
     </article>
   </section>
@@ -663,12 +666,12 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
             <div class="flow-step" data-flow-step="native-actions" data-flow-kind="native" data-flow-from="native" style="grid-area:1 / 3"><strong>Native actions</strong><small>Statement and physical roots</small></div>
             <div class="flow-step" data-flow-step="native-quint" data-flow-kind="model" data-flow-from="native-actions" style="grid-area:1 / 4"><strong>Quint replay</strong><small>Native history</small></div>
             <div class="flow-step" data-flow-step="krs" data-flow-kind="krs" data-flow-from="fixture" style="grid-area:3 / 2"><strong>KRS guest</strong><small>Interpreter execution</small></div>
-            <div class="flow-step" data-flow-step="krs-actions" data-flow-kind="krs" data-flow-from="krs" style="grid-area:3 / 3"><strong>Projected KRS actions</strong><small>Checked counts and native roots</small></div>
+            <div class="flow-step" data-flow-step="krs-actions" data-flow-kind="krs" data-flow-from="krs native" style="grid-area:3 / 3"><strong>Projected KRS actions</strong><small>Guest values and native script IDs</small></div>
             <div class="flow-step" data-flow-step="krs-quint" data-flow-kind="model" data-flow-from="krs-actions" style="grid-area:3 / 4"><strong>Quint replay</strong><small>KRS history</small></div>
             <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="native-quint krs-quint" style="grid-area:2 / 5"><strong>Compare observations</strong><small>Calls, owners, output order and storage</small></div>
           </div>
         </div>
-        <p>The locked KINK checks cover allocation, event kinds and scalar call pairs. The separate <a href="../integration/kink/handoffs/counter-handoff.ts">counter comparison</a> checks the complete projected instance histories and scheduled statements for both survivors. It takes script identities and storage roots from the native artifact after checking declaration and lineage. The interpreter supplies logical field values, handles, arguments and results.</p>
+        <p>The locked KINK checks cover allocation, event kinds and scalar call pairs. The separate <a href="../integration/kink/handoffs/counter-handoff.ts">Counter comparison</a> checks the projected histories and scheduled statements. It takes script identities from the native capture. It recomputes each storage root from the guest's count and saved constructor argument using the native hashing function, then checks it against the captured root.</p>
         <p class="flow-links"><a href="../integration/kink/handoffs/FLOW.toml">Composed handoffs</a><a href="../../starstream-interleaving-krs/README.md">Interleaving KRS workspace</a></p>
       </article>
       <article class="flow-view" id="flow-replay-checkpoint" data-flow-view aria-labelledby="flow-replay-checkpoint-title">
@@ -752,15 +755,16 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
         <div class="flow-scroll" role="region" aria-label="Two commitment paths from the same statement and roots" tabindex="0">
           <div class="flow-board" style="--flow-columns:5; --flow-rows:2">
             <canvas aria-hidden="true"></canvas>
-            <div class="flow-step" data-flow-step="origin" data-flow-kind="input" style="grid-area:1 / 1 / span 2"><strong>Transaction fixture</strong><small>Statement and captured process-local traces</small></div>
+            <div class="flow-step" data-flow-step="origin" data-flow-kind="input" style="grid-area:1 / 1 / span 2"><strong>Transaction inputs</strong><small>Fixture or scheduled Counter trace</small></div>
             <div class="flow-step" data-flow-step="statement" data-flow-kind="input" data-flow-from="origin" style="grid-area:1 / 2 / span 2"><strong>Same verifier input</strong><small>Statement and packed instance roots</small></div>
             <div class="flow-step" data-flow-step="native" data-flow-kind="native" data-flow-from="statement" style="grid-area:1 / 3 / 2 / span 2"><strong>Native commitment</strong><small>Encodes and folds transaction records</small></div>
             <div class="flow-step" data-flow-step="blocks" data-flow-kind="krs" data-flow-from="statement" style="grid-area:2 / 3"><strong>KRS commitment</strong><small>Emits padded blocks or a refusal</small></div>
             <div class="flow-step" data-flow-step="fold" data-flow-kind="model" data-flow-from="blocks" style="grid-area:2 / 4"><strong>Poseidon2 block fold</strong><small>Hashes the KRS blocks</small></div>
-            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="native fold" style="grid-area:1 / 5 / span 2"><strong>KINK comparison</strong><small>Digest or exact refusal</small></div>
+            <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="native fold" style="grid-area:1 / 5 / span 2"><strong>Compare digests</strong><small>For accepted inputs</small></div>
           </div>
         </div>
-        <p>Compares verifier-side transaction commitment encoding between <code>starstream-interleaving-krs:transaction-commitment</code> and the native commitment encoder over shared Poseidon2 folding.</p>
+        <p>The KINK corpus supplies the statement and trace roots and compares acceptance. For accepted inputs the <a href="../../starstream-interleaving-krs/kink/transaction-commitment/comparators/observe-native.ts">adapter</a> also checks that hashing the KRS blocks gives the native verifier's digest. Both use the native Poseidon2 fold.</p>
+        <p>The <a href="../../starstream-interleaving-krs/schedule-commitment.ts">Counter test</a> starts one step earlier. It derives the roots from each scheduled process's events. Swapping the two UTXO process IDs must change the digest.</p>
         <p class="flow-links"><a href="../../starstream-interleaving-krs/kink/transaction-commitment/FLOW.toml">Transaction commitment corpus</a></p>
       </article>
       <article class="flow-view" id="flow-rule-checks" data-flow-view aria-labelledby="flow-rule-checks-title">

@@ -140,8 +140,12 @@ This tests the transcript and the bindings without generating a Wasm proof.
 The ledger statement facet checks entry IDs derived from the guest handles against the public statement.
 It must refuse the same transaction with swapped public IDs.
 The submit facet receives the successfully bound transaction and host-supplied digest and nonce.
-The tests read the published transaction, spend its survivor, then check both the historical snapshot and the empty live set.
-With two survivors the first spend must preserve the other tip. With a fresh counter, declaring it as a continuation must fail binding. Two successful signer requests leave two replay steps and one required key. Removing that key fails statement binding. The current ledger refuses nonempty requirements with <code>input-unauthorized</code> and preserves the entire state.
+The tests read back the published transaction and compare the output snapshot with the guest result.
+With two survivors, each ledger tip must point to the corresponding output.
+With a fresh counter, declaring it as a continuation must fail binding.
+Two successful signer requests leave two replay steps and one required key.
+Removing that key fails statement binding.
+The ledger refuses nonempty requirements with `input-unauthorized` and preserves the entire state.
 The native ledger observer stops at assembly. Submission and subsequent reads here use the KRS ledger.
 
 After building the observers above, run from the Starstream KRS workspace with the configured KRS and Quint executables.
