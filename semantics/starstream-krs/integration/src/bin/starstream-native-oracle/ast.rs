@@ -14,7 +14,9 @@ pub fn parse(inputs: &Value) -> Projection<Value> {
     let source = inputs["ast"]["$text"]
         .as_str()
         .ok_or("expected source text in inputs.ast")?;
-    let (program, errors) = starstream_compiler::parse_program(source).into_output_errors();
+    let parsed = starstream_compiler::parse_program(source);
+    let comments = parsed.comment_map();
+    let (program, errors) = parsed.into_output_errors();
     if !errors.is_empty() {
         return Ok(json!({
             "end": "rejected",
@@ -24,6 +26,14 @@ pub fn parse(inputs: &Value) -> Projection<Value> {
     }
 
     let program = program.ok_or("native parser returned neither a program nor an error")?;
+    // Delimiter recovery uses byte offsets from the native AST. Mask
+    // exactly the parser's trivia spans so punctuation in a comment cannot
+    // affect a trailing comma, semicolon or nested delimiter.
+    let mut bytes = source.as_bytes().to_vec();
+    for comment in comments.all() {
+        bytes[comment.0.start..comment.0.end].fill(b' ');
+    }
+    let source = std::str::from_utf8(&bytes)?;
     let mut definitions = program.definitions.iter().rev();
     let mut ast = json!("Empty");
     if let Some(last) = definitions.next() {
@@ -1515,4 +1525,39 @@ fn conditional(
         rest = Some(json!({constructor: fields}));
     }
     rest.ok_or_else(|| "conditional had no branches".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn observed(source: &str) -> Value {
+        let answer = parse(&json!({"ast": {"$text": source}})).unwrap();
+        assert_eq!(answer["end"], "final", "{answer}");
+        answer["cells"]["ast"].clone()
+    }
+
+    #[test]
+    fn native_comments_preserve_delimiters() {
+        for (plain, commented, different) in [
+            (
+                "fn f(){ g(1,); }",
+                "fn f(){ g(1 /* ), λ */ // ;\n,); }",
+                "fn f(){ g(1); }",
+            ),
+            (
+                "fn f(){ if (true) { } ; }",
+                "fn f(){ if (true) { } /* ; */ ; }",
+                "fn f(){ if (true) { } }",
+            ),
+            (
+                "fn f(){ g(1); }",
+                "fn f(){ g(1 /* , */); }",
+                "fn f(){ g(1,); }",
+            ),
+        ] {
+            assert_eq!(observed(plain), observed(commented));
+            assert_ne!(observed(plain), observed(different));
+        }
+    }
 }
