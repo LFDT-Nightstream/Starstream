@@ -187,32 +187,35 @@ export function observeSignerAssertions(events: readonly InstanceEvent[]) {
   return { answered, required_signers };
 }
 
-function coordinatorResources(values: Values): ResourceArguments {
+// Native call_arguments commits ordinary parameters separately from the
+// caller-local resource handles. Preserve parameter order in both subsequences.
+function coordinatorArguments(values: Values) {
+  const ordinary: Values = [];
   let kinds = 0;
   const handles: [number, number, number, number] = [0, 0, 0, 0];
   let lane = 0;
   for (const value of values) {
-    if (!value || typeof value !== "object") continue;
-    let kind = 0;
-    let id = 0;
-    if ("Handle" in value && value.Handle && typeof value.Handle === "object" && "id" in value.Handle) {
-      kind = 1;
-      id = Number((value.Handle as { id: number }).id);
-    } else if (
-      "TokenHandle" in value && value.TokenHandle && typeof value.TokenHandle === "object" &&
-      "id" in value.TokenHandle
-    ) {
-      kind = 2;
-      id = Number((value.TokenHandle as { id: number }).id);
-    } else {
+    if (!value || typeof value !== "object" || !("Handle" in value || "TokenHandle" in value)) {
+      ordinary.push(value);
       continue;
+    }
+    if ("Handle" in value && "TokenHandle" in value) throw new Error("Ambiguous coordinator resource");
+    const kind = "Handle" in value ? 1 : 2;
+    const resource = "Handle" in value ? value.Handle : value.TokenHandle;
+    if (!resource || typeof resource !== "object" || !("id" in resource)) {
+      throw new Error("Invalid coordinator resource argument");
+    }
+    const raw = resource.id;
+    const id = typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (typeof id !== "number" || !Number.isInteger(id) || id < 0 || id > 0xffffffff) {
+      throw new Error("Expected a u32 resource handle");
     }
     if (lane >= 4) throw new Error("More than four resource arguments in coordinator call");
     kinds |= kind << (lane * 2);
     handles[lane] = id;
     lane += 1;
   }
-  return { kinds, handles };
+  return { ordinary, resources: { kinds, handles } };
 }
 
 export function projectInstanceObservations(
@@ -258,27 +261,30 @@ export function projectInstanceObservations(
     } else if ("Call" in event) {
       const { caller, callee, target, arguments: values } = event.Call;
       const method = encoding.target(target);
-      const args = encoding.arguments(target, values);
       if ("Coordinator" in callee) {
+        const { ordinary, resources } = coordinatorArguments(values);
         const { id } = callee.Coordinator;
         if (coordinators.has(id)) throw new Error(`Reused coordinator instance ${id}`);
         const steps: Step[] = [];
         coordinators.set(id, steps);
         newInstances.push(steps);
         trace(caller).push({
-          event: "call_coordinator", resources: coordinatorResources(values), script: method, arguments: args,
+          event: "call_coordinator", resources, script: method, arguments: encoding.arguments(target, ordinary),
         });
       } else {
         resource(callee.Utxo.id);
-        trace(caller).push({ event: "call_method", resource: callee.Utxo.id, method, arguments: args });
+        trace(caller).push({ event: "call_method", resource: callee.Utxo.id, method, arguments: encoding.arguments(target, values) });
       }
     } else if ("Enter" in event) {
       const { process, target, arguments: values } = event.Enter;
+      const { ordinary, resources } = "Coordinator" in process
+        ? coordinatorArguments(values)
+        : { ordinary: values, resources: EMPTY_RESOURCES };
       trace(process).push({
         event: "enter_call",
-        resources: "Coordinator" in process ? coordinatorResources(values) : EMPTY_RESOURCES,
+        resources,
         method: encoding.target(target),
-        arguments: encoding.arguments(target, values),
+        arguments: encoding.arguments(target, ordinary),
       });
     } else if ("Return" in event) {
       const { process, ty, value } = event.Return;

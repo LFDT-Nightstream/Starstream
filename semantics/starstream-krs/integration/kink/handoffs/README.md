@@ -68,7 +68,10 @@ The hydration negative reuses the same ordered inputs with the first input's res
 
 `integration/` owns the adapter to [the existing interleaver](../../../../../starstream-interleaving-spec/src/interleaver.rs#L98). Its input is the root trace, loaded resource traces in loading order, then new instance traces in instantiation order, plus input method lists and any input token owner indices. Root-local input handles are explicit on the projected load. The interleaver produces process attribution, synthesized lifecycle steps and the transaction statement. Keep actual artifact-bound identities and committed values for replay tied to a published component.
 
-For the survivor cases, the cross-backend comparison relates instance and handle IDs and compares ordered operation kinds, resolved targets, arguments and results, resource attribution, storage observations and ordered registrations. The replay comparison uses the existing statement fields for entry, inputs, outputs, tokens and signers, together with the interleaved steps and process attribution. Compare capture availability separately from guest completion.
+The survivor trace comparison checks ordered event kinds by instance, coordinator and UTXO allocation, and scalar coordinator arguments and results.
+The logical adapter encodes ordinary arguments separately from the four direct resource lanes.
+The native replay comparison uses the captured statement, steps and process attribution.
+The trace projection does not compare every storage word or registration payload between backends.
 For a replay negative, the integration owner can remove the final `FinalizeCoordinator` from a captured survivor trace while retaining its statement, then exercise the [transaction replay verifier](../../../../../starstream-interleaving-spec/src/quint.rs#L172). This is a trace mutation applied to captured evidence.
 The `native-replay` view re-interleaves the native capture, checks it against the captured statement and process attribution, exercises Quint on the unmodified trace, and repeats replay after removing the finalization step.
 
@@ -112,6 +115,7 @@ cargo build --locked -p starstream-krs --features native-oracle --bin starstream
 cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml
 export KRS
 "$KRS" kink compare --corpus integration/kink/handoffs --locked --output text
+bun test integration/kink/handoffs/interleave.test.ts integration/kink/handoffs/effect-events.test.ts
 ```
 
 The locked run records seven agreeing native snapshots and six required peer checks.
