@@ -569,6 +569,8 @@ pub enum Failure {
     TooManyUtxos(),
     #[k::syntax("#schedulerTooManyTokens")]
     TooManyTokens(),
+    #[k::syntax("#schedulerMalformedResourceArguments")]
+    MalformedResourceArguments(),
     #[k::syntax("#schedulerInvalidCallResources")]
     InvalidCallResources(),
 }
@@ -698,6 +700,55 @@ impl CoordinatorScheduler {
             signers: [],
         }
     }
+}
+
+// Validate the native u8 + [u32; 4] layout even in histories scheduling never reaches.
+// Kind 3 is representable and remains a scheduling error at its original cursor.
+#[k::function(total)]
+fn WireHistories(processes: k::Term<List<CoordinatorProcess>>) -> k::Term<Bool>;
+
+k::equations! {
+    for WireHistories;
+    histories_empty: ([]) => true;
+    histories_next: ([Process::History(events), rest @ ..]) => WireEvents(events) && WireHistories(rest);
+}
+
+#[k::function(total)]
+fn WireEvents(events: k::Term<List<CoordinatorEvent>>) -> k::Term<Bool>;
+
+k::equations! {
+    for WireEvents;
+    events_empty: ([]) => true;
+    events_next: ([event, rest @ ..]) => WireEvent(event) && WireEvents(rest);
+}
+
+#[k::function(total)]
+fn WireEvent(event: k::Term<CoordinatorEvent>) -> k::Term<Bool>;
+
+k::equations! {
+    for WireEvent;
+    wire_enter: (Event::EnterCall(resources, _, _)) => WireArguments(resources);
+    wire_call: (Event::CallCoordinator(resources, _, _)) => WireArguments(resources);
+    #[k::equation(owise)]
+    wire_other: (_) => true;
+}
+
+#[k::function(total)]
+fn WireArguments(resources: k::Term<SchedulerResources>) -> k::Term<Bool>;
+
+k::equations! {
+    for WireArguments;
+    wire_arguments: (Resources::Args(kinds, handles)) =>
+        kinds >= 0 && kinds <= 255 && list::size(handles) == 4 && WireHandles(handles);
+}
+
+#[k::function(total)]
+fn WireHandles(handles: k::Term<List<Int>>) -> k::Term<Bool>;
+
+k::equations! {
+    for WireHandles;
+    handles_empty: ([]) => true;
+    handles_next: ([handle, rest @ ..]) => handle >= 0 && handle <= 4294967295 && WireHandles(rest);
 }
 
 #[k::function(total)]
@@ -914,7 +965,11 @@ k::rules! {
     transaction_no_entrypoint: { result: Outcome::Waiting(), k: [Request::ScheduleTransaction(processes, _, _)] }
         => { k: [], result: Outcome::Rejected(Failure::MissingEntrypoint()) };
 
-    #[k::requires(list::size(processes) > 0)]
+    #[k::requires(list::size(processes) > 0 && !WireHistories(processes))]
+    transaction_malformed_resources: { result: Outcome::Waiting(), k: [Request::ScheduleTransaction(processes, _, _)] }
+        => { k: [], result: Outcome::Rejected(Failure::MalformedResourceArguments()) };
+
+    #[k::requires(list::size(processes) > 0 && WireHistories(processes))]
     transaction_load: { result: Outcome::Waiting(), k: [Request::ScheduleTransaction(processes, methods, owners)] }
         => { k: [Task::LoadInputs(methods)], processes: processes, input_owners: owners };
 
@@ -992,7 +1047,11 @@ k::rules! {
     execution_no_entrypoint: { result: Outcome::Waiting(), k: [Request::ScheduleExecution(processes)] }
         => { k: [], result: Outcome::Rejected(Failure::MissingEntrypoint()) };
 
-    #[k::requires(list::size(processes) > 0)]
+    #[k::requires(list::size(processes) > 0 && !WireHistories(processes))]
+    execution_malformed_resources: { result: Outcome::Waiting(), k: [Request::ScheduleExecution(processes)] }
+        => { k: [], result: Outcome::Rejected(Failure::MalformedResourceArguments()) };
+
+    #[k::requires(list::size(processes) > 0 && WireHistories(processes))]
     execution_load: { result: Outcome::Waiting(), k: [Request::ScheduleExecution(processes)] }
         => { k: [Task::LoadInputs([])], processes: processes, execution_only: true };
 

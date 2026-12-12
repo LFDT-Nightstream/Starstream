@@ -149,6 +149,8 @@ module STARSTREAM-INTERLEAVING
   syntax CoordinatorSchedulerError ::= "#" "schedulerInvalidCallResources" [symbol(failureInvalidCallResources), format(%1%2)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: Failure::InvalidEffectDispatch
   syntax CoordinatorSchedulerError ::= "#" "schedulerInvalidEffectDispatch" [symbol(failureInvalidEffectDispatch), format(%1%2)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: Failure::MalformedResourceArguments
+  syntax CoordinatorSchedulerError ::= "#" "schedulerMalformedResourceArguments" [symbol(failureMalformedResourceArguments), format(%1%2)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: Failure::MissingConstructorTrace { caller, step_index }
   syntax CoordinatorSchedulerError ::= "#" "schedulerMissingConstructorTrace" "(" Int "," Int ")" [symbol(failureMissingConstructorTrace), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: Failure::MissingCoordinatorTrace { caller, step_index }
@@ -345,6 +347,16 @@ module STARSTREAM-INTERLEAVING
   syntax CoordinatorSchedulerTask ::= "#" "schedulerWithHead" "(" CoordinatorEvent ")" [symbol(taskWithHead), format(%1%2%3%4%5)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: TokenSetter
   syntax CoordinatorSchedulerTask ::= "tokenSetter" "(" CoordinatorProcess "," Int "," Int "," Int "," Int ")" [symbol(tokenSetter), private, function, total]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: WireArguments
+  syntax Bool ::= "wireArguments" "(" SchedulerResources ")" [symbol(wireArguments), private, function, total]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: WireEvent
+  syntax Bool ::= "wireEvent" "(" CoordinatorEvent ")" [symbol(wireEvent), private, function, total]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: WireEvents
+  syntax Bool ::= "wireEvents" "(" List ")" [symbol(wireEvents), private, function, total]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: WireHandles
+  syntax Bool ::= "wireHandles" "(" List ")" [symbol(wireHandles), private, function, total]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: WireHistories
+  syntax Bool ::= "wireHistories" "(" List ")" [symbol(wireHistories), private, function, total]
 
   syntax KItem ::= CoordinatorSchedulerTask
   syntax KItem ::= CoordinatorSchedulerInput
@@ -726,7 +738,12 @@ module STARSTREAM-INTERLEAVING
     <result> # schedulerPending </result>
     <processes> _:List => Processes:List </processes>
     <executionOnly> _:Bool => true </executionOnly>
-    requires size(Processes:List) >Int 0
+    requires (size(Processes:List) >Int 0) andThenBool wireHistories ( Processes:List )
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: execution_malformed_resources
+  rule [execution-malformed-resources]:
+    <k> # scheduleExecution ( Processes:List ) => .K </k>
+    <result> # schedulerPending => # schedulerRejected ( # schedulerMalformedResourceArguments ) </result>
+    requires (size(Processes:List) >Int 0) andThenBool (notBool wireHistories ( Processes:List ))
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: execution_no_entrypoint
   rule [execution-no-entrypoint]:
     <k> # scheduleExecution ( Processes:List ) => .K </k>
@@ -1099,12 +1116,24 @@ module STARSTREAM-INTERLEAVING
   rule gateConstructor ( _:Bool , _:Int , # schedulerCaller ( Target:Int , _:CoordinatorCallers ) , # schedulerNoPendingEffect ) => # schedulerPendingConstructor ( Target:Int ) [label(starstream_interleaving--coordinator_scheduler--constructor_already_pending)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: constructor_ready
   rule gateConstructor ( Mint:Bool , Index:Int , _:CoordinatorCallers , _:CoordinatorPendingEffect ) => # schedulerAllocate ( Mint:Bool , Index:Int ) [owise, label(starstream_interleaving--coordinator_scheduler--constructor_ready)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: events_empty
+  rule wireEvents ( .List ) => true [label(starstream_interleaving--coordinator_scheduler--events_empty)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: events_next
+  rule wireEvents ( ListItem(Event:CoordinatorEvent) Rest:List ) => wireEvent ( Event:CoordinatorEvent ) andThenBool wireEvents ( Rest:List ) [label(starstream_interleaving--coordinator_scheduler--events_next)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: execution_accepted
   rule endExecutionAccepted ( <generatedTop>
     <result> # schedulerExecutionAccepted ( _:List ) </result>
     ... </generatedTop> ) => true [label(starstream_interleaving--coordinator_scheduler--execution_accepted)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: execution_accepted_otherwise
   rule endExecutionAccepted ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--coordinator_scheduler--execution_accepted_otherwise)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: handles_empty
+  rule wireHandles ( .List ) => true [label(starstream_interleaving--coordinator_scheduler--handles_empty)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: handles_next
+  rule wireHandles ( ListItem(Handle:Int) Rest:List ) => ((Handle:Int >=Int 0) andThenBool (Handle:Int <=Int 4294967295)) andThenBool wireHandles ( Rest:List ) [label(starstream_interleaving--coordinator_scheduler--handles_next)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: histories_empty
+  rule wireHistories ( .List ) => true [label(starstream_interleaving--coordinator_scheduler--histories_empty)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: histories_next
+  rule wireHistories ( ListItem(# schedulerProcess ( Events:List )) Rest:List ) => wireEvents ( Events:List ) andThenBool wireHistories ( Rest:List ) [label(starstream_interleaving--coordinator_scheduler--histories_next)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: InsertSignerAt, branch 1
   rule insertSignerAt ( Key:Int , First:Int , Rest:List ) => ListItem(First:Int) Rest:List
     requires Key:Int ==Int First:Int [label(starstream_interleaving--coordinator_scheduler--insert_signer_at_1)]
@@ -1184,6 +1213,14 @@ module STARSTREAM-INTERLEAVING
     ... </generatedTop> ) => true [label(starstream_interleaving--coordinator_scheduler--transaction_accepted)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: transaction_accepted_otherwise
   rule endTransactionAccepted ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--coordinator_scheduler--transaction_accepted_otherwise)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: wire_arguments
+  rule wireArguments ( # schedulerResources ( Kinds:Int , Handles:List ) ) => (((Kinds:Int >=Int 0) andThenBool (Kinds:Int <=Int 255)) andThenBool (size(Handles:List) ==Int 4)) andThenBool wireHandles ( Handles:List ) [label(starstream_interleaving--coordinator_scheduler--wire_arguments)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: wire_call
+  rule wireEvent ( # schedulerCallCoordinator ( Resources:SchedulerResources , _:List , _:List ) ) => wireArguments ( Resources:SchedulerResources ) [label(starstream_interleaving--coordinator_scheduler--wire_call)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: wire_enter
+  rule wireEvent ( # schedulerEnterCall ( Resources:SchedulerResources , _:List , _:List ) ) => wireArguments ( Resources:SchedulerResources ) [label(starstream_interleaving--coordinator_scheduler--wire_enter)]
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: wire_other
+  rule wireEvent ( _:CoordinatorEvent ) => true [owise, label(starstream_interleaving--coordinator_scheduler--wire_other)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: with_head_add
   rule dispatchLocal ( ( # schedulerAddEffect ( _:String ) #as Event:CoordinatorEvent ) , _:Int ) => # schedulerWithHead ( Event:CoordinatorEvent ) [label(starstream_interleaving--coordinator_scheduler--with_head_add)]
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: with_head_enter
@@ -1256,7 +1293,12 @@ module STARSTREAM-INTERLEAVING
     <result> # schedulerPending </result>
     <processes> _:List => Processes:List </processes>
     <inputOwners> _:List => Owners:List </inputOwners>
-    requires size(Processes:List) >Int 0
+    requires (size(Processes:List) >Int 0) andThenBool wireHistories ( Processes:List )
+  // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: transaction_malformed_resources
+  rule [transaction-malformed-resources]:
+    <k> # scheduleTransaction ( Processes:List , _:List , _:List ) => .K </k>
+    <result> # schedulerPending => # schedulerRejected ( # schedulerMalformedResourceArguments ) </result>
+    requires (size(Processes:List) >Int 0) andThenBool (notBool wireHistories ( Processes:List ))
   // KRS starstream-interleaving-krs/src/coordinator_scheduler.rs: transaction_no_entrypoint
   rule [transaction-no-entrypoint]:
     <k> # scheduleTransaction ( Processes:List , _:List , _:List ) => .K </k>

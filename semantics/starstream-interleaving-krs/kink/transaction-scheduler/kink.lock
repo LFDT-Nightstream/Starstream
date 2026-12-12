@@ -274,11 +274,35 @@ projections = [
   { name = "transaction-scheduler-result", status = "killed", killer = "cases/receive-resource-without-constructor.toml" },
 ]
 
+[[run.mutation]]
+id = "accept-variable-lane-count"
+status = "killed"
+killer = "probes/malformed-resources.toml#missing-lanes"
+projections = [
+  { name = "transaction-scheduler-result", status = "killed", killer = "probes/malformed-resources.toml#missing-lanes" },
+]
+
+[[run.mutation]]
+id = "ignore-high-resource-kinds"
+status = "killed"
+killer = "probes/malformed-resources.toml#kind-overflow"
+projections = [
+  { name = "transaction-scheduler-result", status = "killed", killer = "probes/malformed-resources.toml#kind-overflow" },
+]
+
+[[run.mutation]]
+id = "allow-unbounded-resource-handle"
+status = "killed"
+killer = "probes/malformed-resources.toml#handle-overflow"
+projections = [
+  { name = "transaction-scheduler-result", status = "killed", killer = "probes/malformed-resources.toml#handle-overflow" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "transaction-scheduler-result"
-killed = 31
+killed = 34
 survivors = 0
 
 [coverage]
@@ -691,7 +715,7 @@ outcome = "admitted"
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-before-callback-clears-pending.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -700,7 +724,7 @@ request_sha256 = "dccbbbb4d7c65c2bb838c137e3a978b11cbae0b771b6990a702aab96b44163
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-destination-is-token.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -709,7 +733,7 @@ request_sha256 = "60392f1d0687be43d809874a4701a241be97cb727aa1055ff27bb3990bbba9
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-entry-without-pending.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -718,7 +742,7 @@ request_sha256 = "78095f8987c98f43f4433925d615d506dd7dab02b38238a1c787429c83e0c4
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-source-is-utxo.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -727,7 +751,7 @@ request_sha256 = "1cff19117ec3292822e17b4db06fe5ce993752f26d3ced89d68142f0c58869
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-source-unbound.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -736,7 +760,7 @@ request_sha256 = "cf81b67479eff116881f03dde2c855c9feaa27e75ba0967e471fa19659655f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/attach-unknown-destination.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -745,7 +769,7 @@ request_sha256 = "92bffea6c439512a4326c5c08bbb3f0931cd6098265145fd509047d78b11cd
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/binds-each-constructor-handle-to-its-own-process-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -754,7 +778,7 @@ request_sha256 = "d0793b9a0e1b7a29c64c721857e6b9f6f01665fc74a96d412fd91eb614c53f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/call-method-on-loaded-token.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -763,7 +787,7 @@ request_sha256 = "127fd14ed0534f58056e5fd1d63f8082e1fcee808d148e10de2215e1160970
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/call.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -772,7 +796,7 @@ request_sha256 = "9e337046ff01944fbf31b0e98bfa3cef3a0239ca223e1faf2ee70cab637821
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/constructor-pending-before-missing-trace.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -781,7 +805,7 @@ request_sha256 = "4e8957da4e14883b7d10b89ffd3dd5ff10d30a10b2275ae3d4759f22bee2c1
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/declined-handler-continues-from-the-selected-scope-parent-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -790,7 +814,7 @@ request_sha256 = "1d8ecb06471819c4cd82731a08351537c02622b9d62b53d0a5c99f0080b195
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/detached-minted-output.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -799,7 +823,7 @@ request_sha256 = "34e0d32bf9e32fca0f57ed861f9d5d936c5a67812f0faebd8df4245850903f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/duplicate-minted-getter.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -808,7 +832,7 @@ request_sha256 = "fecda84a8953b1f26de155fea4db4cba79a47a8f172b4076383c3f2ae39b45
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/effect-call.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -817,7 +841,7 @@ request_sha256 = "dc4b3d6b57b5d3e250fba3e72dcc1fd37d9b5e0d6fee86b68a8c086b74ac1c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/effect-search-skips-scopes-without-the-effect-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -826,7 +850,7 @@ request_sha256 = "3239637825db8600273d795e3c656d2d5735e2cc83dbb77b21c693fb39ff5a
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/effect-skip-control.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -835,7 +859,7 @@ request_sha256 = "88f68612ab643245085fbb1ee00f067a652d9e57644498bd5dbb7e4d55a0ea
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/empty-entry.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -844,7 +868,7 @@ request_sha256 = "e958897636041a89687e680dd9bf2602978387a7aeceac13e577528d70c7cc
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/entry-call-is-synthesized-from-the-entry-event-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -853,7 +877,7 @@ request_sha256 = "e12171aaf7ee7d42eabd7224cd7ccaf5e6df997680d6c470a1ab608a96a1d2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/entry-call-is-synthesized-from-the-entry-event-2.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -862,7 +886,7 @@ request_sha256 = "599b1c5e3b781ba8afb7e7396a2a2736d77b6d88353ffd9e40357f36309d4c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/entrypoint-exhausted.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -871,7 +895,7 @@ request_sha256 = "c2e29f4277798b96c06f3bb16e3a0c45dc6398ca9926ebb9cb2c7e0dc7f7f2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/execution-empty-process-list.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -880,7 +904,7 @@ request_sha256 = "339cc2057ffc82e0690d25c8ee4a7a31db887201fd18f8f3c0e0051f42251a
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/execution-rejects-transaction-boundary-steps-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -889,7 +913,7 @@ request_sha256 = "bceecdf7e07fd92a9caa900b43e5415f7248f59790c548de3bf929835a8239
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/exhausted-callee.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -898,7 +922,7 @@ request_sha256 = "9d06826056510ed5230357d567dac85d04ba2878c87768411ce66bae8d9031
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/exit-without-raise.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -907,7 +931,7 @@ request_sha256 = "45a736f613da9382119c6fcbd827da53630b40b15cbd2ce5ee35c53c713211
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/first-allocated-tail.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -916,7 +940,7 @@ request_sha256 = "d711753bf7f465c2cc6be5d385d67c88f4c6b9849b1499573897920c4e7358
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/interleaves-constructor-and-reentered-method-turns-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -925,7 +949,7 @@ request_sha256 = "082975bd55750df5cea1fd029c20348669dcaef90982d364126388214ce111
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/invalid-loaded-owner-before-getter.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -934,7 +958,7 @@ request_sha256 = "8fa62b969122d941a793aa529003d995e92c25a30405e4b5e2f3aa3dc2ee40
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/linked-coordination-continuation.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -943,7 +967,7 @@ request_sha256 = "56746b9b765a99e2db1c8fdc9f30578f95b2d090ff89d1e1c0b9fa393e45b2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/loaded-input-preload.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -952,7 +976,7 @@ request_sha256 = "c8f092f243142fd9b5d99e3ab54bb2383ca9e77e62077db322bba3aed03f4c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/loaded-method-without-process.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -961,7 +985,7 @@ request_sha256 = "c0053566b6daa6c791ef8d4315daf1adaec2d8dc26df31bcbccf93b5c64a53
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-get-storage.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -970,7 +994,7 @@ request_sha256 = "136ced339d440eca1cd4cc6ee8dd5008368e6632531336550b3641873847b5
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-get-token-storage.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -979,7 +1003,7 @@ request_sha256 = "e6e10bbdc30092a971b5ec4e64d760902bb37e3bb15fa7fc05bf1422d998e9
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-preload-method.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -988,7 +1012,7 @@ request_sha256 = "b59c52cf7d92a6787a20b8fea5d63b144473cba328c6f5f6f1c1666045c986
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-read-abi.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -997,7 +1021,7 @@ request_sha256 = "6f3ebe6c43af6057052806bfd44a6efac6e6cf7d4a1210e46d109010c43bf2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-set-storage.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1006,7 +1030,7 @@ request_sha256 = "be3fc2fb315f828740982e457fdd75ae16fda49bc1f9cbae27ff1e365f6cb5
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-signer-forwarding.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1015,7 +1039,7 @@ request_sha256 = "fb8b242a7e73d7b2497ba271efe854e1e6b3d646ee99b5cf8b2591d5369d3b
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-skip-consumed.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1024,7 +1048,7 @@ request_sha256 = "bc88c5e6bb65f2a8b54ca43554a59f111c618dced0c716febf50ebeb48118a
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-synthetic-begin.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1033,7 +1057,7 @@ request_sha256 = "52fe258607f4b72c6d5311bb1b1ecccea2993d3c83ac4bdefe8e3de3c24350
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-synthetic-finalize.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1042,7 +1066,7 @@ request_sha256 = "19368a24e3a39811942f91099d7cdd4a90c54c2625439bbae9c7d666fffe9f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-synthetic-finish.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1051,7 +1075,7 @@ request_sha256 = "44307fb4e23910c512ff80fe96b6a9b40bad6ad37abc032f4657f061e0593c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/local-synthetic-skip.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1060,7 +1084,7 @@ request_sha256 = "fe30ceb3b2479e76947d8c5e9175b7d6b0c0ed2dd4a9e6e9293b14cc097a5c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/minimal-method-call.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1069,7 +1093,7 @@ request_sha256 = "368322892523061f9e9784a579765529ea46d209327ed51be7ebab7a90f96b
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/minted-payment.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1078,7 +1102,7 @@ request_sha256 = "15cb924f08d9dbc6a26c5613a7cb1e010228c113799ed7fa4c3ce7b7e5718f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/missing-callee.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1087,7 +1111,7 @@ request_sha256 = "bfd67ebd729b358f596e984153e03f5a6ff0ab5552ad84e12be29ba5851b8b
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/missing-constructor-trace.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1096,7 +1120,7 @@ request_sha256 = "dd23db36bd9f62fbfd7cd42c7521abbefdf45562f8af10ab641eb99c8ffec1
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/missing-entry-after-valid-preload.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1105,7 +1129,7 @@ request_sha256 = "6d1e843f6f483a6b8410b6cc602a1cd567b156c614cf9ba1da7b7e18e52e09
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/missing-minted-getter.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1114,7 +1138,7 @@ request_sha256 = "0b6c1eabb4fab2a7c8597976f38e719c0a91c92537ac8303f52436b6c5d2d0
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/missing-preload-before-missing-entry.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1123,7 +1147,7 @@ request_sha256 = "0d76d00701bac2e90c8eae5b1e4fc62038cdabb67d155d0a86463aaf3f6d10
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/mixed-token-allocation.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1132,7 +1156,7 @@ request_sha256 = "1017b05a9050fdbcccca593847609bf17cd13f5838e9dfca31e2e2d0b4c343
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/multiple-utxos.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1141,7 +1165,7 @@ request_sha256 = "bf24d0a50aabbe01a81ac5d868d7fe6130fa563292643fafdce39619c04a9b
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/no-processes.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1150,7 +1174,7 @@ request_sha256 = "c3cd1418b640dc81a43adf85edb9ebcb4080050eb3ff3e5a6551ce2b133c4c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/owner-count-before-unconsumed-coordinator.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1159,7 +1183,7 @@ request_sha256 = "d4b07d989351382d05acefcb3b45f5b73fa4227d746d6236dcfa9db333935d
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/pop-without-scope.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1168,7 +1192,7 @@ request_sha256 = "50e494dad7e22d728c670ffaf0fce6664210bcf41b4f4ab95ca30834b5c0bc
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/receive-resource-without-constructor.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1177,7 +1201,7 @@ request_sha256 = "2a48c119a2065116fe30717c1134b00e03fb1d9f200d6227f3e40b870dee04
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/resume-from-handler-owner.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1186,7 +1210,7 @@ request_sha256 = "2a5089962e956dfe3777e0d43bdbcbc319469344655cb580b724cfce8bba7d
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/resume-from-other-process-terminal.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1195,7 +1219,7 @@ request_sha256 = "a5f932b9c2b592c6684aa5750b44f17e93176c4b8f7cbe47432bf9c5d8838e
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/resume-without-raise.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1204,7 +1228,7 @@ request_sha256 = "4684097d54b448ba5ec8245cc60b4d2157cc2cc1e9f30a2c3639dd2a65f6f1
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/retained-loaded-token.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1213,7 +1237,7 @@ request_sha256 = "a916182295a13a5ca1da0764d988d67134c20ede603fc196e1e66209da7950
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/return-without-caller.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1222,7 +1246,7 @@ request_sha256 = "306f387b9c882c1e7687e067375bf8592b6812846131dab5dd7af268e404a9
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/transaction-finalizes-live-and-consumed-utxos-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1231,7 +1255,7 @@ request_sha256 = "2a5e41b0289a981853d7a9b5c3eb1a6a36900e7b9c3e427e812159bcba1245
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/transaction-requires-exactly-one-storage-read-per-live-utxo-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1240,7 +1264,7 @@ request_sha256 = "5b857d1523253e0ad6956c2d2ca8606b2d2aa144ab8cbdc075036c258627a1
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/transaction-requires-exactly-one-storage-read-per-live-utxo-2.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1249,7 +1273,7 @@ request_sha256 = "b72f9bfb01a0bea7647de9515e4ddb27907b9d43818f6e9f9806c79e1e3bad
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unassigned-before-tail.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1258,7 +1282,7 @@ request_sha256 = "1a37c31f0eef478d302a2d2de045ffae94bbb6abb6ef6377d8c6949fb40a0a
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unassigned-process-before-owner-count.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1267,7 +1291,7 @@ request_sha256 = "f66bdcbf9d974d55c7dba2b69cb847d81c9f2739de9694ff7a48eade600f9e
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unassigned-process-trace.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1276,7 +1300,7 @@ request_sha256 = "bd1a32f6bb259370152c57e30ad24fbeb2e7eb26adc063f30ee216d4083250
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unbound-resource.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1285,7 +1309,7 @@ request_sha256 = "73886194942895f272ec24eae67d66e86dfc43cb3f0be855099b6224cd9b1c
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unconsumed-callee-tail.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1294,7 +1318,7 @@ request_sha256 = "efa915e3fdb310b70d3ea8685af00dc04138f205d9a80e7dab1f70e520a1c7
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unconsumed-utxo-return.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1303,7 +1327,7 @@ request_sha256 = "44756ee6f23b76505625ca38a9fb29fe5263ffcbb17cf36d7f7088be135253
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unhandled-effect-is-rejected-1.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1312,7 +1336,7 @@ request_sha256 = "7468e2dda85a565daeb3102bcbcf3487059e0a7692df29df76f0499266e9b4
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/unhandled-effect.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1321,7 +1345,7 @@ request_sha256 = "37fcc33d460cf8dfc438c04ef5553b40298f790b585692f2c6b28fa19c1886
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/upcast-alias-already-bound.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1330,7 +1354,7 @@ request_sha256 = "f4f301611b7675ac5b700f07328dae444c8d05c80d3cf50271b8a208aa86cb
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/upcast-source-unbound.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1339,7 +1363,7 @@ request_sha256 = "c076e36be290b5b5b2c1dcb1620c45d3dfed789bf3152d82d4ca0f9d09fdb2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "cases/wrong-entry-event.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1348,7 +1372,7 @@ request_sha256 = "3151bbe4c09fa61e28d4bc56e6b13e8956a0919e6ea8e146067afc3acbfd6e
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/execution-unassigned-process-trace.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1356,8 +1380,71 @@ request_sha256 = "d807c782c368a0163a01407e86053ecd7a513673e8c54349ba7d4c70c34e5d
 
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#missing-lanes"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#extra-lane"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#negative-kind"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#kind-overflow"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#negative-handle"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#handle-overflow"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
+program = "probes/malformed-resources.toml#short-caller-lanes"
+view = "native-scheduler-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-transaction-scheduler"
 program = "probes/negative-token-input-owner.toml"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1366,7 +1453,7 @@ request_sha256 = "20192d645579388f7923a05fa85f04c0e91457d448185e623366673ec16c08
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#cross-coordinator-resource-passing-and-has-method"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1375,7 +1462,7 @@ request_sha256 = "26044544b2c89d7be4cb3f3a4e5d22462b5aa127e5cb0f35fce8ff1acb0cd0
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#duplicate-input-entry-handle"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1384,7 +1471,7 @@ request_sha256 = "d5b018a86d327921855d19325c2c622db749b83e664cae582fb37280ae56b2
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#entry-invalid-resource-kind"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1393,7 +1480,7 @@ request_sha256 = "453892e4958a0b8217eb582bb5c0ea931f81c63c25b10e23d3dec0b36449c0
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#entry-unknown-input-handle"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1402,7 +1489,7 @@ request_sha256 = "ac474af77c4c2471d61b711d067765750435413026003bb3540ad9a4d0ba4f
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#entry-resource-kind-mismatch-utxo-as-token"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1411,7 +1498,7 @@ request_sha256 = "4376a4290af1c9b87366a64b25f5f56066c9dc8caa7533e251c96459707bd3
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#entry-resource-kind-mismatch-token-as-utxo"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1420,7 +1507,7 @@ request_sha256 = "5a214a9393f6c91c1ce3ccc83f07e1c6c7687f15835011c9900f3d9456f2f1
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#callee-missing-enter-call"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1429,7 +1516,7 @@ request_sha256 = "cea28f8bd3c99af8ca8bf61d75621db967b3918584acf615d3ce8ad0b0fb2a
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#call-coordinator-kinds-mismatch"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1438,7 +1525,7 @@ request_sha256 = "df3bd3f3f5b752d4d35448ffb019f14fb8588c3f0c850709a4ebdb4a776a33
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#call-coordinator-unknown-handle"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1447,7 +1534,7 @@ request_sha256 = "e2ec956d6d5f164ed5390d35a3767ea19361239f3488785918378bd053618d
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#call-coordinator-wrong-resource-kind"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1456,7 +1543,7 @@ request_sha256 = "0a01d2df2b74460e94e25356816e02890df528d6e71ef70da5e6f154facae6
 [[compare.verdict]]
 implementation = "native-transaction-scheduler"
 program = "probes/resource-passing.toml#call-coordinator-token-as-utxo"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 verdict = "equal"
 outcome = "final"
@@ -1467,7 +1554,7 @@ request_sha256 = "c12412e1147a02f2e1aaf2d82d78bac526aced3fde606d0d83d988815d148f
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
 implementation = "native-transaction-scheduler"
-view = "transaction-scheduler-result"
+view = "native-scheduler-result"
 required = true
 compared = 86
 agreeing = 86
@@ -1912,4 +1999,18 @@ witness = "cases/attach-source-unbound.toml"
 claims = [
   { program = "cases/attach-source-unbound.toml", verdict = "holds" },
   { program = "cases/upcast-source-unbound.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-resource-wire-is-rejected-before-scheduling"
+status = "hit"
+witness = "probes/malformed-resources.toml#missing-lanes"
+claims = [
+  { program = "probes/malformed-resources.toml#extra-lane", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#handle-overflow", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#kind-overflow", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#missing-lanes", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#negative-handle", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#negative-kind", verdict = "holds" },
+  { program = "probes/malformed-resources.toml#short-caller-lanes", verdict = "holds" },
 ]

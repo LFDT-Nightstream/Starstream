@@ -252,3 +252,16 @@ pattern = '<result> # schedulerRejected(# schedulerInvalidAttachment) </result>'
 id = "attachment-and-upcast-require-a-bound-source"
 programs = ["cases/attach-source-unbound.toml", "cases/upcast-source-unbound.toml"]
 pattern = '<result> # schedulerRejected(# schedulerUnknownResource(0, 99)) </result>'
+
+[[pattern]]
+id = "malformed-resource-wire-is-rejected-before-scheduling"
+programs = [
+  "probes/malformed-resources.toml#missing-lanes",
+  "probes/malformed-resources.toml#extra-lane",
+  "probes/malformed-resources.toml#negative-kind",
+  "probes/malformed-resources.toml#kind-overflow",
+  "probes/malformed-resources.toml#negative-handle",
+  "probes/malformed-resources.toml#handle-overflow",
+  "probes/malformed-resources.toml#short-caller-lanes",
+]
+pattern = '<result> # schedulerRejected(# schedulerMalformedResourceArguments) </result>'

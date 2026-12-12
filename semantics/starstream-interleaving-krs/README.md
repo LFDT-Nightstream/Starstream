@@ -11,7 +11,7 @@ The `transaction-scheduler` definition keeps pending constructors and handle bin
 Loaded methods and token owners come from the ledger input. A preload precedes root-entry validation, and the execution prefix includes it. A pending constructor error takes precedence over a missing next process when the native effect condition applies.
 After root return, the scheduler checks for an unassigned process, counts declared token owners, and validates coordinator tails in allocation order. It then checks and emits UTXO and token output actions before appending coordinator finalizers and the finish action.
 The statement keeps output slots in allocation order, including gaps for consumed UTXO slots. [Native scheduler](../../starstream-interleaving-spec/src/interleaver.rs) · [Canonical scheduler corpus](kink/transaction-scheduler/FLOW.toml) · [Effect trace corpus](kink/effect-trace/FLOW.toml)
-Execution-only requests check the remaining local cursors after root return and publish the merged execution. Full transaction requests also run the output phases. Locked comparisons cover all 86 scheduler cases against the native scheduler. [Lock](kink/transaction-scheduler/kink.lock)
+Execution-only requests check the remaining local cursors after root return and publish the merged execution. Full transaction requests also run the output phases. Locked comparisons cover 86 native scheduler cases. Seven additional KRS probes inject malformed resource arguments outside the native `u8` and `[u32; 4]` types. Both entrypoints validate those widths before scheduling. A representable reserved kind still fails when its lane is processed. [Lock](kink/transaction-scheduler/kink.lock)
 
 ## Transaction commitment
 

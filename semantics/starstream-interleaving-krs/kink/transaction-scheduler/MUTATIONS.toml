@@ -314,3 +314,33 @@ expect = "kill"
 rule = "read-pending-constructor"
 find = "orDefault # schedulerNoCaller"
 replace = "orDefault # schedulerCaller ( 0 , # schedulerNoCaller )"
+
+[[mutation]]
+id = "accept-variable-lane-count"
+misunderstanding = "The kind bits alone determine how many handles to consume."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--wire_arguments"
+find = "(size(Handles:List) ==Int 4)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-high-resource-kinds"
+misunderstanding = "High bits can be discarded after processing four lanes."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--wire_arguments"
+find = "(Kinds:Int <=Int 255)"
+replace = "true"
+
+[[mutation]]
+id = "allow-unbounded-resource-handle"
+misunderstanding = "An unused handle may exceed the wire width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--coordinator_scheduler--handles_next"
+find = "(Handle:Int <=Int 4294967295)"
+replace = "true"

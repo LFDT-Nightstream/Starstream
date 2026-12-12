@@ -133,10 +133,12 @@ function fromStorageKind(kind: unknown): StorageKind {
 function fromResources(resources: unknown): ResourceArguments {
   assert.ok(resources && typeof resources === "object" && "Args" in resources);
   const args = (resources as { Args: { kinds: unknown; handles: unknown } }).Args;
-  return {
-    kinds: Number(toWireInt(args.kinds)),
-    handles: toWireInts(args.handles).map(Number),
-  };
+  const kinds = Number(toWireInt(args.kinds));
+  const handles = toWireInts(args.handles).map(Number);
+  assert.ok(Number.isInteger(kinds) && kinds >= 0 && kinds <= 255);
+  assert.equal(handles.length, 4);
+  assert.ok(handles.every(handle => Number.isInteger(handle) && handle >= 0 && handle <= 0xffff_ffff));
+  return { kinds, handles };
 }
 
 function fromEventTerm(term: unknown): NativeEvent {

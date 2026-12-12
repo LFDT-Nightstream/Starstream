@@ -18,6 +18,13 @@ name = "transaction-scheduler-result"
 kind = "end"
 compare = ["result"]
 
+[[projection]]
+name = "native-scheduler-result"
+# The native scheduler takes a u8 and [u32; 4] directly.
+domain = { exclude = ["probes/malformed-resources.toml*"] }
+kind = "end"
+compare = ["result"]
+
 [[implementation]]
 name = "native-transaction-scheduler"
 command = ["bun", "comparators/observe-native.ts"]
@@ -54,7 +61,7 @@ omits = [
   "signers",
   "execution_only",
 ]
-views = [{ projection = "transaction-scheduler-result", required = true }]
+views = [{ projection = "native-scheduler-result", required = true }]
 
 [[waiver]]
 check = "obligation"
