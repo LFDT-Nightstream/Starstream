@@ -596,7 +596,9 @@ Trace projection       root + both callee instances + UTXO lifecycle events</cod
             <div class="flow-step" data-flow-step="compare" data-flow-kind="check" data-flow-from="guest walker wasmtime" style="grid-area:1 / 4 / span 3"><strong>KINK guest views</strong><small>Return or trap, host calls, events, resources</small></div>
           </div>
         </div>
-        <p>The interpreter FLOW compares selected outcomes, guest results and script readings with compiled Wasmtime execution. The <a href="../integration/kink/handoffs/effect-events.test.ts">effect event tests</a> compare ordered scalar events on two shared sources. KRS patterns also inspect internal scopes, resource state and host replies.</p>
+        <p>The interpreter FLOW compares selected outcomes, guest results and script readings with compiled Wasmtime execution.
+        <a href="../interpret/kink/native-sources.json">Recorded pairs</a> bind 144 checked graphs to exact source bytes by digest. The observer checks the entry and every test module. This detects drift but does not establish that the recorded graph was derived from the source.
+        The separate paired token result compares a linked burn provider with a standalone native program. It establishes no agreement about provider resolution. The <a href="../integration/kink/handoffs/effect-events.test.ts">effect event tests</a> compare ordered scalar events on two shared sources. KRS patterns also inspect internal scopes, resource state and host replies.</p>
         <p class="flow-links"><a href="../interpret/kink/FLOW.toml">Interpreter corpus</a><a href="../../cardano-ledger-krs/kink/FLOW.toml">Cardano host corpus</a><a href="../integration/kink/handoffs/FLOW.toml">Composed handoffs corpus</a></p>
       </article>
       <article class="flow-view" id="flow-ledger-comparison" data-flow-view aria-labelledby="flow-ledger-comparison-title">

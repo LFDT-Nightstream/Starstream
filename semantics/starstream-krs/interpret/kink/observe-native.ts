@@ -1,5 +1,5 @@
-import { Glob } from "bun";
-import { basename, join } from "node:path";
+import { nativeSource, type Program } from "./native-source";
+import { join } from "node:path";
 import { packageDirectory, parseExactJson } from "../../krs-run";
 
 const protocol = "kink-implementation/6";
@@ -91,49 +91,6 @@ function decodeReading(reading: string): DecodedValue | null {
   const ty = TYPE_MAP[rawTy];
   const value = rawTy === "bool" ? rawVal === "true" : JSON.rawJSON(rawVal);
   return { ty, value };
-}
-
-let cachedFixtures: string[] | null = null;
-const fixtureTextCache = new Map<string, string>();
-
-async function allFixtures(): Promise<string[]> {
-  if (cachedFixtures !== null) return cachedFixtures;
-  const list: string[] = [];
-  for await (const rel of new Glob("fixtures/**/*.star").scan(import.meta.dir)) {
-    list.push(join(import.meta.dir, rel));
-  }
-  const upstreamInputs = join(import.meta.dir, "../../../../starstream-to-wasm/tests/inputs");
-  for await (const rel of new Glob("*.star").scan(upstreamInputs)) {
-    list.push(join(upstreamInputs, rel));
-  }
-  list.sort();
-  cachedFixtures = list;
-  return list;
-}
-
-async function readFixtureText(path: string): Promise<string> {
-  const cached = fixtureTextCache.get(path);
-  if (cached !== undefined) return cached;
-  const text = await Bun.file(path).text();
-  fixtureTextCache.set(path, text);
-  return text;
-}
-
-async function resolveFixture(entry: string, exportNames: string[], minTests: number): Promise<string | null> {
-  const target = basename(entry);
-  const fixtures = await allFixtures();
-  const exact = fixtures.filter((full) => basename(full) === target);
-  const suffixed = fixtures.filter((full) => basename(full) !== target && basename(full).endsWith(`-${target}`));
-  const candidates = [...exact, ...suffixed];
-  for (const candidate of candidates) {
-    const text = await readFixtureText(candidate);
-    const matchesExports = exportNames.every((name) => new RegExp(`\\bfn\\s+${name}\\b`).test(text));
-    const testCount = (text.match(/\btest\b/g) ?? []).length;
-    if (matchesExports && testCount >= minTests) {
-      return candidate;
-    }
-  }
-  return exact[0] ?? null;
 }
 
 function oracleInputs(sourceHex: string, invocations: Invocation[], checkOverflows: boolean) {
@@ -269,6 +226,7 @@ export async function handleRequest(raw: string, askOracle: (payload: unknown) =
   const request = parseExactJson(raw) as {
     protocol: string;
     inputs: {
+      program?: Program;
       entry?: string;
       invocations?: Invocation[];
       check_overflows?: boolean;
@@ -311,23 +269,10 @@ export async function handleRequest(raw: string, askOracle: (payload: unknown) =
     });
   }
 
-  const exportNames = invocations.flatMap((a) =>
-    "CallExport" in a ? [a.CallExport.name] : "CallScript" in a ? [a.CallScript.name] : [],
-  );
-  const minTests = invocations.reduce(
-    (max, a) => ("RunTest" in a ? Math.max(max, a.RunTest.index + 1) : max),
-    0,
-  );
-  const fixturePath = await resolveFixture(targetEntry, exportNames, minTests);
-  if (!fixturePath) {
-    return JSON.stringify({
-      end: "could-not-apply",
-      reason: `no source fixture found for ${targetEntry}`,
-      readings: [],
-    });
+  if (invocations.some(action => "RunTest" in action && action.RunTest.module !== targetEntry)) {
+    throw new Error("RunTest module differs from native entry");
   }
-
-  const sourceHex = Buffer.from(await Bun.file(fixturePath).arrayBuffer()).toString("hex");
+  const sourceHex = await nativeSource(request.inputs.program, targetEntry);
   const observed = await askOracle(oracleInputs(sourceHex, invocations, check_overflows ?? true));
 
   if (observed.end !== "final" || !observed.cells) {

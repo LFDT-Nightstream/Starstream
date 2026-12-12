@@ -1,11 +1,13 @@
 import { expect, test } from "bun:test";
 import { handleRequest } from "./observe-native";
 
+import program from "./cases/artifacts/empty-handler-pgm.json";
+
 function trap(kind?: string, wrappingSucceeds = false) {
   const module = "effect-handler-boundaries.star";
   const request = {
     protocol: "kink-implementation/6",
-    inputs: { entry: module, invocations: [{ RunTest: { module, index: 3 } }] },
+    inputs: { program, entry: module, invocations: [{ RunTest: { module, index: 3 } }] },
   };
   return handleRequest(JSON.stringify(request), async payload => {
     const { inputs } = payload as { inputs: { check_overflows: boolean } };
@@ -27,7 +29,7 @@ test("one persistent observer handles an overflow, a malformed row and two clean
   const module = "effect-handler-boundaries.star";
   const request = (index: number) => JSON.stringify({
     protocol: "kink-implementation/6",
-    inputs: { entry: module, invocations: [{ RunTest: { module, index } }] },
+    inputs: { program, entry: module, invocations: [{ RunTest: { module, index } }] },
   });
   const result = Bun.spawnSync(["bun", import.meta.dir + "/observe-native.ts", "--serve", "test"], {
     stdin: Buffer.from([request(3), "{", request(0), request(1), ""].join("\n")),
@@ -43,3 +45,17 @@ test("one persistent observer handles an overflow, a malformed row and two clean
     expect(JSON.parse(row.stdout).cells.outcome).toBe("completed");
   }
 }, 35_000);
+
+test("module, entry and checked body substitutions fail before native execution", async () => {
+  const entry = "effect-handler-boundaries.star";
+  const inputs = { program, entry, invocations: [{ RunTest: { module: entry, index: 0 } }] };
+  const run = (changes: object) => handleRequest(
+    JSON.stringify({ protocol: "kink-implementation/6", inputs: { ...inputs, ...changes } }),
+    async () => { throw new Error("unexpected native call"); },
+  );
+  await expect(run({ invocations: [{ RunTest: { module: "other.star", index: 0 } }] })).rejects.toThrow("RunTest module");
+  await expect(run({ entry: "other.star", invocations: [{ RunTest: { module: "other.star", index: 0 } }] })).rejects.toThrow("entry differs");
+  const changed = structuredClone(program);
+  changed.Modules.modules[0].Module.program.Definitions.definitions.pop();
+  await expect(run({ program: changed })).rejects.toThrow("No native source binding");
+});

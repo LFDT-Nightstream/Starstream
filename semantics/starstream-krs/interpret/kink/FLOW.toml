@@ -76,10 +76,16 @@ domain = { include = [
   "cases/graph/unresolved-export-parameter-concrete.toml",
   "cases/tokens/burn-write-mint-unwind-burn_writes.toml",
   "cases/tokens/callback-trap-detach-underflow.toml",
-  "cases/tokens/guest-call-targets-linked-burn-provider-control.toml",
   "cases/tokens/token-burn-args-scalar.toml",
   "cases/tokens/token-runtime-coverage-declared-token-burn.toml",
 ] }
+
+[[projection]]
+name = "paired-standalone-token-result"
+kind = "end"
+run = false
+compare = ["outcome", "guest_outcome"]
+domain = ["cases/tokens/guest-call-targets-linked-burn-provider-control.toml"]
 
 [[projection]]
 name = "native-scripts"
@@ -136,6 +142,7 @@ omits = [
   "host_terminal_readings",
 ]
 views = [
+  { projection = "paired-standalone-token-result", required = true },
   { projection = "native-execution", required = true },
   { projection = "native-scripts", required = true },
   { projection = "native-outcome", required = true },
