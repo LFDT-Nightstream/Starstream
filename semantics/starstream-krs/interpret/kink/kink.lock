@@ -899,7 +899,7 @@ projections = [
 ]
 
 [[run.mutation]]
-id = "skip-retirement-on-host-constructor-return"
+id = "constructor-return-falls-through-try"
 status = "killed"
 killer = "cases/effects/source-handler-capture-constructor-without-yield-host-checkpoint-direct-guest-retirement-early-return.toml"
 projections = [
@@ -907,7 +907,7 @@ projections = [
 ]
 
 [[run.mutation]]
-id = "omit-retirement-after-protected-constructor-return"
+id = "protected-retirement-omits-scope-close"
 status = "killed"
 killer = "cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-before-suspension.toml"
 projections = [
@@ -915,7 +915,7 @@ projections = [
 ]
 
 [[run.mutation]]
-id = "omit-retirement-after-protected-continuation-return"
+id = "protected-retirement-leaves-handler-installed"
 status = "killed"
 killer = "cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-after-resumption.toml"
 projections = [
@@ -1122,11 +1122,43 @@ projections = [
   { name = "execution", status = "killed", killer = "cases/effects/cross-component-structural-effect-match.toml" },
 ]
 
+[[run.mutation]]
+id = "suspension-forgets-handlers"
+status = "killed"
+killer = "cases/effects/protected-yield.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "cases/effects/protected-yield.toml" },
+]
+
+[[run.mutation]]
+id = "hydration-forgets-handlers"
+status = "killed"
+killer = "cases/host/protected-yield-hydrated.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "cases/host/protected-yield-hydrated.toml" },
+]
+
+[[run.mutation]]
+id = "accept-untyped-activation-slot"
+status = "killed"
+killer = "refused/activation-out-of-range-temporary.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "refused/activation-out-of-range-temporary.toml" },
+]
+
+[[run.mutation]]
+id = "host-only-checks-live-resource-type"
+status = "killed"
+killer = "refused/host-before-advertisement.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "refused/host-before-advertisement.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "execution"
-killed = 137
+killed = 141
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -2587,6 +2619,10 @@ id = "cases/graph/checked-function-capability-graph-called.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/graph/checked-function-capability-graph-disjoint.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/graph/coordinator-calls-completion-target-shared-helper-shared-helper.toml"
 expectation = "holds"
 
@@ -2747,11 +2783,43 @@ id = "cases/tokens/transfer-handle-liveness-spent-token-detach.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "refused/activation-missing-argument.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/activation-missing-local.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/activation-missing-temporary.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/activation-mistyped-argument.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/activation-mistyped-temporary.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/activation-out-of-range-temporary.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "refused/checked-function-capability-enum-constructor-ingress-bare-inferred-local.toml"
 expectation = "holds"
 
 [[run.program]]
 id = "refused/checked-function-capability-graph-bare.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/checked-function-capability-graph-disjoint-selected.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/checked-function-capability-graph-imported.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -29090,4 +29158,49 @@ status = "hit"
 witness = "cases/tokens/token-runtime-coverage-burn_with_handle.toml"
 claims = [
   { program = "cases/tokens/token-runtime-coverage-burn_with_handle.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "protected-yield-restores-shadowing-and-releases-caller"
+status = "hit"
+witness = "cases/effects/protected-yield.toml"
+claims = [
+  { program = "cases/effects/protected-yield.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "hydrated-yield-restores-both-handler-scopes"
+status = "hit"
+witness = "cases/host/protected-yield-hydrated.toml"
+claims = [
+  { program = "cases/host/protected-yield-hydrated.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "refuse-invalid-activation-before-publishing-the-instance"
+status = "hit"
+witness = "refused/activation-missing-argument.toml"
+claims = [
+  { program = "refused/activation-missing-argument.toml", verdict = "holds" },
+  { program = "refused/activation-missing-local.toml", verdict = "holds" },
+  { program = "refused/activation-missing-temporary.toml", verdict = "holds" },
+  { program = "refused/activation-mistyped-argument.toml", verdict = "holds" },
+  { program = "refused/activation-mistyped-temporary.toml", verdict = "holds" },
+  { program = "refused/activation-out-of-range-temporary.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "host-cannot-invoke-unadvertised-method"
+status = "hit"
+witness = "refused/host-before-advertisement.toml"
+claims = [
+  { program = "refused/host-before-advertisement.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "host-may-invoke-after-advertisement"
+status = "hit"
+witness = "cases/host/after-advertisement.toml"
+claims = [
+  { program = "cases/host/after-advertisement.toml", verdict = "holds" },
 ]

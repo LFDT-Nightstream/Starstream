@@ -339,14 +339,6 @@ k::rules! {
     retire_instruction: {
         k: [Execute(Utxo(id), Retire(), _), ..],
     } => { k: [Step::RetiringConstructor(id), ..] };
-    retire_returned_constructor: {
-        k: [Step::Returned(Utxo(id), AggregateType::Unit(), ValueData::Unit()),
-            completion @ Step::CollectResource(_, id, _, _, _), ..],
-    } => { k: [Step::RetiringConstructor(id), completion, ..] };
-    retire_returned_continuation: {
-        k: [Step::Returned(Utxo(id), AggregateType::Unit(), ValueData::Unit()),
-            Invoke::FinishResume(id), ..],
-    } => { k: [Step::RetiringConstructor(id), Invoke::FinishResume(id), ..] };
     retire_through_while: {
         k: [Step::RetiringConstructor(id), Step::NextWhile(_, _, _), ..],
     } => { k: [Step::RetiringConstructor(id), ..] };

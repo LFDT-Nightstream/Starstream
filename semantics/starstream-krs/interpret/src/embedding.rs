@@ -229,10 +229,6 @@ k::rules! {
         k: [], outcome: "refused", reason: "invalid-host-constructor",
         guest_outcome: Outcome::Refused("invalid-host-constructor"),
     };
-    retire_returned_host_constructor: {
-        k: [Step::Returned(Target::Utxo(id), AggregateType::Unit(), ValueData::Unit()),
-            ResourceCall::Constructed(id, resource), ..],
-    } => { k: [Step::RetiringConstructor(id), ResourceCall::Constructed(id, resource), ..] };
     host_constructor_returned: {
         k: [ResourceCall::Constructed(id, resource), Control::Next()], instances, next_identity,
     } => {

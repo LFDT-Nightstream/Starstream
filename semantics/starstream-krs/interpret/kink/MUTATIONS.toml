@@ -482,7 +482,7 @@ expect = "kill"
 
 [[mutation.edit]]
 rule = "starstream_interpret--runtime--snapshot--search_default_variant"
-find = "=> searchNextVariant ( searchPoint ( Body:Code , Point:Int ) , Rest:List , Point:Int )"
+find = "=> mergePoints ( searchPoint ( Body:Code , Point:Int ) , searchVariantPoints ( Rest:List , Point:Int ) )"
 replace = "=> searchVariantPoints ( Rest:List , Point:Int )"
 
 [[mutation]]
@@ -491,8 +491,8 @@ misunderstanding = "An already evaluated local assignment terminates suspension-
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_interpret--runtime--snapshot--skip_local_assignment"
-find = "=> searchPoint ( Body:Code , Selected:Int )"
+rule = "starstream_interpret--runtime--snapshot--require_local_assignment"
+find = "=> requireSlots ( searchPoint ( Body:Code , Selected:Int ) , ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) )"
 replace = "=> # pointMissing"
 
 [[mutation]]
@@ -501,8 +501,8 @@ misunderstanding = "A completed try scope terminates suspension-point search."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_interpret--runtime--snapshot--skip_completed_try"
-find = "=> searchPoint ( Next:Code , Selected:Int )"
+rule = "starstream_interpret--runtime--snapshot--try_after_scope"
+find = "=> searchPoint ( Next:Code , Point:Int )"
 replace = "=> # pointMissing"
 
 [[mutation]]
@@ -1083,31 +1083,34 @@ find = "{Arguments:List [ Slot:Int ]}:>RuntimeValue"
 replace = "{Arguments:List [ 0 ]}:>RuntimeValue"
 
 [[mutation]]
-id = "skip-retirement-on-host-constructor-return"
-misunderstanding = "A host constructor can complete after returning before its first yield without retiring the new handle."
+id = "constructor-return-falls-through-try"
+misunderstanding = "A protected constructor return starts the code after the handler in a fresh activation."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "retire-returned-host-constructor"
-delete = true
+rule = "retire-through-try"
+find = "_:Code , Owned:List ) => # retiringConstructor ( Id:Int )"
+replace = "Next:Code , Owned:List ) => # execute ( # utxo ( Id:Int ) , Next:Code , # activation ( .List , .Map ) )"
 
 [[mutation]]
-id = "omit-retirement-after-protected-constructor-return"
-misunderstanding = "A protected constructor return can reach its collection frame without retiring the new handle."
+id = "protected-retirement-omits-scope-close"
+misunderstanding = "Early retirement can silently close the innermost effect scope."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "retire-returned-constructor"
-delete = true
+rule = "retire-through-try"
+find = "=> InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) ))"
+replace = "=> InstanceEvents:List"
 
 [[mutation]]
-id = "omit-retirement-after-protected-continuation-return"
-misunderstanding = "A protected continuation return can reach resume completion without retiring its handle."
+id = "protected-retirement-leaves-handler-installed"
+misunderstanding = "A retiring constructor can leave its handler installed for the caller."
 expect = "kill"
 
 [[mutation.edit]]
-rule = "retire-returned-continuation"
-delete = true
+rule = "retire-through-try"
+find = "=> Parents:List"
+replace = "=> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , .List )) Parents:List"
 
 [[mutation]]
 id = "run-handler-on-the-raiser"

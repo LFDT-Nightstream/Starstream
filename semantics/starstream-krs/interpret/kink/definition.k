@@ -2523,15 +2523,6 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_instruction
   rule [retire-instruction]:
     <k> # execute ( # utxo ( Id:Int ) , retire , _:Activation ) => # retiringConstructor ( Id:Int ) ... </k>
-  // KRS starstream-interpret/src/runtime/utxo.rs: retire_returned_constructor
-  rule [retire-returned-constructor]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> ( # collectResource ( _:Receiver , Id:Int , _:DeclarationId , _:Destination , _:Activation ) #as Completion:Execution ) => # retiringConstructor ( Id:Int ) ~> Completion:Execution ... </k>
-  // KRS starstream-interpret/src/runtime/utxo.rs: retire_returned_continuation
-  rule [retire-returned-continuation]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> # finishUtxoResume ( Id:Int ) => # retiringConstructor ( Id:Int ) ~> # finishUtxoResume ( Id:Int ) ... </k>
-  // KRS starstream-interpret/src/embedding.rs: retire_returned_host_constructor
-  rule [retire-returned-host-constructor]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) => # retiringConstructor ( Id:Int ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) ... </k>
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_through_prepared_while
   rule [retire-through-prepared-while]:
     <k> # retiringConstructor ( Id:Int ) ~> # nextPreparedWhile ( _:Code , _:Int , _:Code , _:Code ) => # retiringConstructor ( Id:Int ) ... </k>
