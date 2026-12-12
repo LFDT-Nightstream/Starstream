@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = "overlap.star"
+PGM = { "$data-file" = "../artifacts/overlap.json" }
+ACTIONS = [
+  {CallExport = {name = "first", arguments = []}},
+]

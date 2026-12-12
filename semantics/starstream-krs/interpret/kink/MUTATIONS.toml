@@ -1399,3 +1399,33 @@ expect = "kill"
 rule = "active_receiver"
 find = "methodAvailable ( Member:LinkedDeclaration , Owner:DeclarationId , Instance:Instance )"
 replace = "matchesLiveResource ( Instance:Instance , Owner:DeclarationId )"
+
+[[mutation]]
+id = "probe-uses-only-method-order"
+misunderstanding = "An unadvertised ABI can be borrowed when its ordered method names match an advertised ABI."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--utxo--probe_implementation"
+find = "Candidate:DeclarationId ==K Abi:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "authorization-uses-only-method-name"
+misunderstanding = "An advertised read method allows a call to every implementation of read on this resource."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--image--qualified_membership"
+find = "Candidate:DeclarationId ==K Abi:DeclarationId"
+replace = "true"
+
+[[mutation]]
+id = "skip-nested-activation-handles"
+misunderstanding = "An extra local is portable if its outermost value is a tuple."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--tuple"
+find = "=> portableLocals ( Values:List )"
+replace = "=> true"

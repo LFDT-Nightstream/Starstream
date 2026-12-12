@@ -475,8 +475,8 @@ k::equations! {
     method_invocation: (Pending::Method(receiver, callee, args, actual, _), types, locals) =>
         TypedExpr::MethodCall(TypedValueOf(MethodReceiver(receiver), types, locals), callee, TypedArguments(args, 0, types, locals),
             Resolved(actual, types), Origin::Unlocated());
-    abi_probe: (Pending::AbiProbe(receiver, _, methods), types, locals) =>
-        TypedExpr::HasAbi(TypedValueOf(receiver, types, locals), methods);
+    abi_probe: (Pending::AbiProbe(receiver, _, abi, methods), types, locals) =>
+        TypedExpr::HasAbi(TypedValueOf(receiver, types, locals), abi, methods);
     narrowed_abi: (Pending::NarrowedReceiver(place, source_type, Expected::Fixed(AggregateType::Abi(declaration)), _, _), types, locals) =>
         TypedExpr::NarrowedAbi(TypedValueOf(Pending::Reference(place, source_type, source_type), types, locals), declaration);
     emit_event: (Pending::Emit(event, args, _), types, locals) =>

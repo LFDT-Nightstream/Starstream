@@ -3159,3 +3159,61 @@ programs = ["cases/host/after-advertisement.toml"]
 pattern = '''
 <outcome> "completed" </outcome>
 <guestOutcome> # guestReturned(unitType, unitValue, 0 |-> # retiredResource(# declared("advertised.star", # declUtxo, "Meter"))) </guestOutcome>'''
+
+[[pattern]]
+id = "overlap-first"
+programs = ["cases/abi/overlap-first.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 11, _:Map) </guestOutcome>'''
+
+[[pattern]]
+id = "overlap-second"
+programs = ["cases/abi/overlap-second.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 22, _:Map) </guestOutcome>'''
+
+[[pattern]]
+id = "overlap-hidden"
+programs = ["cases/abi/overlap-hidden.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 0, _:Map) </guestOutcome>'''
+
+[[pattern]]
+id = "overlap-host-qualified"
+programs = ["cases/abi/overlap-host-qualified.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 22, _:Map) </guestOutcome>'''
+
+[[pattern]]
+id = "overlap-host-hidden"
+programs = ["refused/overlap-host-hidden.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-host-method" </reason>'''
+
+[[pattern]]
+id = "overlap-host-ambiguous"
+programs = ["refused/overlap-host-ambiguous.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "unknown-host-method" </reason>'''
+
+[[pattern]]
+id = "no-handle-in-extra-activation-slots"
+programs = ["cases/abi/missing-handle-abi-and-method.toml", "refused/activation-nested-handle.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-suspension-activation" </reason>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "no-resource-handle-in-hydrated-storage"
+programs = ["refused/storage-handle.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-resource-storage" </reason>
+<instanceEvents> .List </instanceEvents>'''

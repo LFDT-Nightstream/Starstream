@@ -7,6 +7,7 @@ use crate::image::{
     Entries, ExportDeclaration, HasDeclaration, HasExport, HasHostMember, Image, LinkedDeclaration,
     LinkedEntry, LookupDeclaration, RuntimeValue, Script, ValueType,
 };
+use crate::lower_utxo::MethodNames;
 use crate::prepare::{ExecutionArtifact, Preparation, Prepare, PreparedImage};
 use crate::reading::{ScriptReading, ValueReading};
 use crate::runtime::invocation::ValidInvocation;
@@ -232,7 +233,7 @@ k::rules! {
         instances: map::update(instances, id, Resource::LinkedInstance(resource, storage,
             Lifecycle::Suspended(Frame::Continuation(point, methods, body, activation)))),
         next_identity: NextIdentity(current, id),
-        instance_events: list::concat(instance_events, list::item(Event::Load(id, resource, storage, methods))),
+        instance_events: list::concat(instance_events, list::item(Event::Load(id, resource, storage, MethodNames(methods)))),
     };
     #[k::requires(!AvailableHandle(id, instances))]
     refuse_duplicate_snapshot_handle: {

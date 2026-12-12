@@ -132,8 +132,8 @@ module STARSTREAM-CHECKED
   syntax TypedBody ::= "#" "typedWhile" "(" TypedExpression "," TypedBody "," TypedBody ")" [symbol(bodyWhile), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Yield { abis, next }
   syntax TypedBody ::= "#" "typedYield" "(" List "," TypedBody ")" [symbol(bodyYield), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { name }
-  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5)]
+  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { abi, name }
+  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" DeclarationId "," String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Constructor { declaration }
   syntax CallTarget ::= "#" "callConstructorTarget" "(" DeclarationId ")" [symbol(calleeConstructor), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Coordinator { declaration }
@@ -273,8 +273,8 @@ module STARSTREAM-CHECKED
   // KRS starstream-typed-ast/src/lib.rs: Expr::FunctionReference { target, signature, origin }
   // A resolved function name with its checked signature.
   syntax TypedExpression ::= "#" "typedFunctionReference" "(" CallTarget "," ValueType "," SourceOrigin ")" [symbol(exprFunctionReference), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, methods }
-  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, abi, methods }
+  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," DeclarationId "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::If { condition, yes, no, result }
   syntax TypedExpression ::= "#" "typedIfExpr" "(" TypedExpression "," TypedExpression "," TypedExpression "," ValueType ")" [symbol(exprIf), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::Integer { value, ty }

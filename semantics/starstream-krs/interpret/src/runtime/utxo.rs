@@ -4,10 +4,11 @@ use super::observation::Event;
 use super::{Activation, Destination, DestinationKind, Environment, Receiver, Step, Target};
 use crate::guest::Guest;
 use crate::image::{
-    AggregateType, Application, Arguments, Capabilities, Code, EvaluatedValue, HasDeclaration,
-    HasMethod, Instruction, LinkedDeclaration, LinkedEntry, LookupDeclaration, RuntimeValue,
-    ValueData, ZeroStorage,
+    AggregateType, Application, Arguments, Capabilities, Capability, Code, EvaluatedValue,
+    HasDeclaration, HasMethod, Instruction, LinkedDeclaration, LinkedEntry, LookupDeclaration,
+    Program, RuntimeValue, ValueData, ZeroStorage,
 };
+use crate::lower_utxo::MethodNames;
 use k::builtin::{Bool, Int, List, Map, kequal, list, map, string};
 use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
 
@@ -153,75 +154,119 @@ pub fn AvailableResourceMethod(
     }
 }
 
+// Prefer a nominal implementation even if it is not currently advertised.
+// A separately compiled caller can borrow a provider's interface only when
+// one implementation has both the requested name and the checked signature.
+#[k::function(partial)]
+fn ProviderAbi(
+    image: k::Term<Program>,
+    owner: k::Term<DeclarationId>,
+    requested: k::Term<DeclarationId>,
+) -> k::Term<DeclarationId> {
+    if HasDeclaration(image, owner) && HasDeclaration(image, requested) {
+        SelectImplementation(image, LookupDeclaration(image, owner), requested)
+    } else {
+        requested
+    }
+}
+
+#[k::function(partial)]
+fn SelectImplementation(
+    image: k::Term<Program>,
+    resource: k::Term<LinkedDeclaration>,
+    requested: k::Term<DeclarationId>,
+) -> k::Term<DeclarationId>;
+
+k::equations! {
+    for SelectImplementation;
+    #[k::requires(list::contains(requested, abis))]
+    local_interface: (_, LinkedEntry::Resource(_, _, abis), requested) => requested;
+    #[k::requires(!list::contains(requested, abis))]
+    borrowed_interface: (image, LinkedEntry::Resource(_, _, abis), requested) =>
+        FindInterface(image, abis, requested, requested);
+}
+
+#[k::function(partial)]
+fn FindInterface(
+    image: k::Term<Program>,
+    abis: k::Term<List<DeclarationId>>,
+    requested: k::Term<DeclarationId>,
+    found: k::Term<DeclarationId>,
+) -> k::Term<DeclarationId>;
+
+#[k::function(partial)]
+fn SameInterface(
+    image: k::Term<Program>,
+    left: k::Term<DeclarationId>,
+    right: k::Term<DeclarationId>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for SameInterface;
+    #[k::requires(string::eq(a, b) && HasDeclaration(image, left))]
+    compare_signatures: (image, left @ DeclId::Declared(_, DeclKind::Abi(), a), right @ DeclId::Declared(_, DeclKind::Abi(), b)) =>
+        kequal::eq(LookupDeclaration(image, left), LookupDeclaration(image, right));
+    #[k::equation(owise)]
+    unrelated_interfaces: (_, _, _) => false;
+}
+
+k::equations! {
+    for FindInterface;
+    done: (_, [], _, found) => found;
+    #[k::requires(!SameInterface(image, candidate, requested))]
+    skip_interface: (image, [candidate, rest @ ..], requested, found) =>
+        FindInterface(image, rest, requested, found);
+    #[k::requires(SameInterface(image, candidate, requested) && kequal::eq(found, requested))]
+    first_match: (image, [candidate, rest @ ..], requested, found) =>
+        FindInterface(image, rest, requested, candidate);
+    #[k::requires(SameInterface(image, candidate, requested) && !kequal::eq(found, requested))]
+    ambiguous_interface: (image, [candidate, ..], requested, found) => requested;
+}
+
 #[k::function(partial, internal)]
 pub fn AdvertisesAbi(
     instances: k::Term<Map<Int, Instance>>,
     id: k::Term<Int>,
     resource: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
     required: k::Term<List<string::String>>,
 ) -> k::Term<Bool> {
     if map::in_keys(id, instances) {
-        SuspendedAdvertisesAbi(map::get(instances, id), resource, required)
+        SuspendedAdvertisesAbi(map::get(instances, id), resource, abi, required)
     } else {
         false
     }
 }
 
-#[k::function(partial, internal)]
-pub fn SuspendedAdvertisesAbi(
+#[k::function(partial)]
+fn SuspendedAdvertisesAbi(
     instance: k::Term<Instance>,
     resource: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
     required: k::Term<List<string::String>>,
 ) -> k::Term<Bool>;
 
-#[k::function(partial, internal)]
-pub fn HasAbiMethods(
+#[k::function(partial)]
+fn HasAbiMethods(
     methods: k::Term<Capabilities>,
+    abi: k::Term<DeclarationId>,
     required: k::Term<List<string::String>>,
-    index: k::Term<Int>,
 ) -> k::Term<Bool>;
-
-#[k::function(partial, internal)]
-pub fn CheckAdvertisedMethods(
-    member_matches: k::Term<Bool>,
-    methods: k::Term<Capabilities>,
-    required: k::Term<List<string::String>>,
-    next: k::Term<Int>,
-) -> k::Term<Bool> {
-    if member_matches {
-        HasAbiMethods(methods, required, next)
-    } else {
-        false
-    }
-}
 
 k::equations! {
     for SuspendedAdvertisesAbi;
     suspended_abi_probe: (Resource::LinkedInstance(declared, _, Lifecycle::Suspended(Frame::Continuation(_, methods, _, _))),
-        resource, required) => CheckAdvertisedMethods(kequal::eq(declared, resource), methods, required, 0);
+        resource, abi, required) => kequal::eq(declared, resource) && HasAbiMethods(methods, abi, required);
     #[k::equation(owise)]
-    unavailable_abi_probe: (_, _, _) => false;
+    unavailable_abi_probe: (_, _, _, _) => false;
 }
 
 k::equations! {
     for HasAbiMethods;
-    #[k::requires(index < list::size(required))]
-    next_required_method: (methods, required, index) =>
-        CheckAdvertisedMethods(HasMethod(methods, list::get(required, index)), methods, required, index + 1);
-    #[k::requires(index == list::size(required))]
-    all_required_methods: (_, required, index) => true;
-}
-
-#[k::function(partial, internal)]
-pub fn AbiMethodTarget(
-    resource: k::Term<DeclarationId>,
-    name: k::Term<string::String>,
-) -> k::Term<DeclarationId>;
-
-k::equations! {
-    for AbiMethodTarget;
-    concrete_method_for_handle: (DeclId::Declared(module, DeclKind::Utxo(), owner), name) =>
-        DeclId::Declared(module, DeclKind::Method(), string::concat(owner, string::concat("::", name)));
+    no_abi: (Capability::End(), _, _) => false;
+    skip_public: (Capability::Method(_, rest), abi, required) => HasAbiMethods(rest, abi, required);
+    probe_implementation: (Capability::Abi(candidate, names, rest), abi, required) =>
+        (kequal::eq(candidate, abi) && kequal::eq(names, required)) || HasAbiMethods(rest, abi, required);
 }
 
 #[k::function(partial, internal)]
@@ -264,7 +309,7 @@ k::equations! {
 
 k::equations! {
     for FreshResource;
-    initialize: (resource, LinkedEntry::Resource(fields, _)) =>
+    initialize: (resource, LinkedEntry::Resource(fields, _, _)) =>
         Resource::LinkedInstance(resource, ZeroStorage(fields), Lifecycle::Running());
 }
 
@@ -320,7 +365,7 @@ k::rules! {
     } => {
         k: [..], instances: map::update(instances, id,
             SetStatus(map::get(instances, id), Suspended(Continuation(point, methods, next, activation)))),
-        instance_events: list::concat(instance_events, list::item(Event::Suspend(id, point, methods))),
+        instance_events: list::concat(instance_events, list::item(Event::Suspend(id, point, MethodNames(methods)))),
     };
     #[k::requires(!IsRetiredResource(map::get(instances, id)))]
     resume_instance: {
@@ -384,16 +429,16 @@ k::rules! {
     };
 
     probe_resource_abi: {
-        k: [Step::Apply(caller, Application::HasAbi(methods), Arguments::End(),
-            [ValueData::Handle(id, resource)], destination, activation), ..], instances,
+        k: [Step::Apply(caller, Application::HasAbi(abi, methods), Arguments::End(),
+            [ValueData::Handle(id, resource)], destination, activation), ..], instances, image,
     } => {
-        k: [Evaluate(caller, Value(AdvertisesAbi(instances, id, resource, methods)), destination, activation), ..],
+        k: [Evaluate(caller, Value(AdvertisesAbi(instances, id, resource, ProviderAbi(image, resource, abi), methods)), destination, activation), ..],
     };
     resolve_abi_method: {
-        k: [Step::Apply(caller, Application::Call(Callee::AbiMethod(name), result), Arguments::End(),
-            [ValueData::Handle(id, resource), arguments @ ..], destination, activation), ..],
+        k: [Step::Apply(caller, Application::Call(Callee::AbiMethod(abi, name), result), Arguments::End(),
+            [ValueData::Handle(id, resource), arguments @ ..], destination, activation), ..], image,
     } => {
-        k: [Step::Apply(caller, Application::Call(Callee::Method(AbiMethodTarget(resource, name)), result),
+        k: [Step::Apply(caller, Application::Call(Callee::Method(DeclId::UtxoAbiMethod(resource, ProviderAbi(image, resource, abi), name)), result),
             Arguments::End(), [ValueData::Handle(id, resource), ..arguments], destination, activation), ..],
     };
 

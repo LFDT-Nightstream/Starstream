@@ -534,10 +534,11 @@ pub enum Pending {
         arguments: List<MethodArgument>,
         expected: TypeRef,
     },
-    #[k::syntax("#plannedAbiProbe({receiver}, {receiver_type}, {methods})")]
+    #[k::syntax("#plannedAbiProbe({receiver}, {receiver_type}, {abi}, {methods})")]
     AbiProbe {
         receiver: Plan,
         receiver_type: TypeRef,
+        abi: DeclarationId,
         methods: List<string::String>,
     },
     #[k::syntax("#plannedUnresolvedAbiProbe({receiver}, {receiver_type})")]
@@ -3102,7 +3103,7 @@ k::equations! {
         CheckMethod(plan, Collect(receiver, solution));
     deferred_method_type: (plan @ DeferredMethod(receiver, _, _, _, _, _), solution) =>
         CheckDeferredMethod(plan, Collect(receiver, solution));
-    abi_probe_receiver: (AbiProbe(receiver, ty, _), solution) =>
+    abi_probe_receiver: (AbiProbe(receiver, ty, _, _), solution) =>
         crate::abi::CheckAbiReceiver(ty, Collect(receiver, solution));
     missing_abi_probe: (UnresolvedAbiProbe(receiver, ty), solution) =>
         WithError(crate::abi::CheckAbiReceiver(ty, Collect(receiver, solution)), "unknown-abi");

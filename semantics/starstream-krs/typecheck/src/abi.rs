@@ -90,8 +90,8 @@ k::equations! {
     unknown_probe_receiver: (BoundName::Missing(), _, _) => Pending::Error("unbound-name");
     unknown_probed_abi: (receiver @ BoundName::Bound(_, _, _), BoundName::Missing(), ty) =>
         Pending::UnresolvedAbiProbe(Read(receiver, ty), ty);
-    known_abi_probe: (receiver @ BoundName::Bound(_, _, _), BoundName::Bound(BindingPlace::AbiDeclaration(methods), _, _), ty) =>
-        Pending::AbiProbe(Read(receiver, ty), ty, AbiMethodNames(methods, 0));
+    known_abi_probe: (receiver @ BoundName::Bound(_, _, _), BoundName::Bound(BindingPlace::AbiDeclaration(methods), Expected::Fixed(AggregateType::Abi(abi)), _), ty) =>
+        Pending::AbiProbe(Read(receiver, ty), ty, abi, AbiMethodNames(methods, 0));
 }
 
 #[k::function(partial, internal)]

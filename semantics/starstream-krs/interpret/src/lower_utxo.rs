@@ -149,8 +149,8 @@ k::equations! {
     private_method_is_lexical: (UtxoPart::PrivateMethod(_, _), _, _, rest) => rest;
     public_method: (UtxoPart::PublicMethod(method), _, _, ResourceEntries::Entries(ctors, methods)) =>
         ResourceEntries::Entries(ctors, LowerMethod(method, methods));
-    implemented_methods: (UtxoPart::AbiImplementation(_, functions, _), _, _, ResourceEntries::Entries(ctors, methods)) =>
-        ResourceEntries::Entries(ctors, LowerMethods(functions, 0, methods));
+    // IndexAbiMethod links implementations separately by declaration.
+    implemented_methods: (UtxoPart::AbiImplementation(_, _, _), _, _, rest) => rest;
 }
 
 #[k::function(partial, internal)]
@@ -159,26 +159,10 @@ pub fn LowerMethod(
     next: k::Term<Entrypoints>,
 ) -> k::Term<Entrypoints>;
 
-#[k::function(partial, internal)]
-pub fn LowerMethods(
-    methods: k::Term<List<TypedResourceMethod>>,
-    index: k::Term<Int>,
-    next: k::Term<Entrypoints>,
-) -> k::Term<Entrypoints>;
-
 k::equations! {
     for LowerMethod;
     method_entry: (ResourceMethod::Method(name, parameters, result, body), next) =>
         Entries::Member(name, parameters, RuntimeResult(result), LowerTypedBody(body, result), next);
-}
-
-k::equations! {
-    for LowerMethods;
-    #[k::requires(index < list::size(methods))]
-    next_method: (methods, index, next) =>
-        LowerMethod(list::get(methods, index), LowerMethods(methods, index + 1, next));
-    #[k::requires(index == list::size(methods))]
-    all_methods: (methods, index, next) => next;
 }
 
 #[k::function(partial, internal)]
@@ -244,10 +228,22 @@ k::equations! {
     for AdvertisePart;
     #[k::requires(kequal::eq(abi, selected))]
     exact_implemented_abi: (UtxoPart::AbiImplementation(abi, _, method_order), _, _, selected, next) =>
-        AdvertiseMethodOrder(method_order, 0, next);
+        Capability::Abi(abi, method_order, next);
     #[k::equation(owise)]
     find_selected_abi: (_, parts, index, selected, next) =>
         AdvertiseImplementation(parts, index, selected, next);
+}
+
+// The existing storage and trace projections publish the ordered method
+// spellings. Runtime authorization always uses the qualified capabilities.
+#[k::function(partial, internal)]
+pub fn MethodNames(methods: k::Term<Capabilities>) -> k::Term<Capabilities>;
+
+k::equations! {
+    for MethodNames;
+    no_capabilities: Capability::End() => Capability::End();
+    public_name: Capability::Method(name, rest) => Capability::Method(name, MethodNames(rest));
+    abi_names: Capability::Abi(_, names, rest) => AdvertiseMethodOrder(names, 0, MethodNames(rest));
 }
 
 k::equations! {

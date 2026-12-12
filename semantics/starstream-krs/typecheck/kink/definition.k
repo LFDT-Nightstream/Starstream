@@ -139,8 +139,8 @@ module STARSTREAM-CHECKED
   syntax TypedBody ::= "#" "typedWhile" "(" TypedExpression "," TypedBody "," TypedBody ")" [symbol(bodyWhile), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Yield { abis, next }
   syntax TypedBody ::= "#" "typedYield" "(" List "," TypedBody ")" [symbol(bodyYield), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { name }
-  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5)]
+  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { abi, name }
+  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" DeclarationId "," String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Constructor { declaration }
   syntax CallTarget ::= "#" "callConstructorTarget" "(" DeclarationId ")" [symbol(calleeConstructor), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Coordinator { declaration }
@@ -289,8 +289,8 @@ module STARSTREAM-CHECKED
   // KRS starstream-typed-ast/src/lib.rs: Expr::FunctionReference { target, signature, origin }
   // A resolved function name with its checked signature.
   syntax TypedExpression ::= "#" "typedFunctionReference" "(" CallTarget "," ValueType "," SourceOrigin ")" [symbol(exprFunctionReference), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, methods }
-  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, abi, methods }
+  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," DeclarationId "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::If { condition, yes, no, result }
   syntax TypedExpression ::= "#" "typedIfExpr" "(" TypedExpression "," TypedExpression "," TypedExpression "," ValueType ")" [symbol(exprIf), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::Integer { value, ty }
@@ -2567,7 +2567,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/effects.rs: FinalTry
   syntax Plan ::= "finalTry" "(" Plan "," BodyDestination ")" [symbol(finalTry), function]
   // KRS starstream-typecheck/src/invoke.rs: FindAbiMethod
-  syntax Binding ::= "findAbiMethod" "(" List "," String ")" [symbol(findAbiMethod), function]
+  syntax Binding ::= "findAbiMethod" "(" List "," DeclarationId "," String ")" [symbol(findAbiMethod), function]
   // KRS starstream-typecheck/src/invoke.rs: FindBinding
   syntax Binding ::= "findBinding" "(" Map "," BindingName ")" [symbol(findBinding), function]
   // KRS starstream-typecheck/src/invoke.rs: FindCallName
@@ -3027,8 +3027,8 @@ module STARSTREAM-TYPECHECK
   syntax Bool ::= "patternPublic" "(" ProductPatternContext ")" [symbol(patternPublic), function, total]
   // KRS starstream-typecheck/src/variants.rs: PayloadForm
   syntax VariantConstructorForm ::= "payloadForm" "(" VariantPayload ")" [symbol(payloadForm), private, function]
-  // KRS starstream-typecheck/src/plan.rs: Pending::AbiProbe { receiver, receiver_type, methods }
-  syntax Plan ::= "#" "plannedAbiProbe" "(" Plan "," TypeRef "," List ")" [symbol(pendingAbiProbe), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-typecheck/src/plan.rs: Pending::AbiProbe { receiver, receiver_type, abi, methods }
+  syntax Plan ::= "#" "plannedAbiProbe" "(" Plan "," TypeRef "," DeclarationId "," List ")" [symbol(pendingAbiProbe), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typecheck/src/plan.rs: Pending::AnnotatedInitializer { value }
   syntax Plan ::= "#" "planAnnotatedInitializer" "(" Plan ")" [symbol(pendingAnnotatedInitializer), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/plan.rs: Pending::Arithmetic { operator, left_type, right_type, expected, left, right }
@@ -4487,7 +4487,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/abi.rs: keep_successful_abi_prefix
   rule joinAbiSignatures ( # checkedAbiSignatures ( _:List , Constants:List ) , # rejectedAbiSignature ( Reason:String , RestConstants:List ) ) => # rejectedAbiSignature ( Reason:String , Constants:List RestConstants:List ) [label(starstream_typecheck--abi--keep_successful_abi_prefix)]
   // KRS starstream-typecheck/src/abi.rs: known_abi_probe
-  rule planAbiProbe ( ( # bound ( _:Place , _:TypeRef , _:Bool ) #as Receiver:Binding ) , # bound ( # abiDeclarationPlace ( Methods:List ) , _:TypeRef , _:Bool ) , Ty:TypeRef ) => # plannedAbiProbe ( read ( Receiver:Binding , Ty:TypeRef ) , Ty:TypeRef , abiMethodNames ( Methods:List , #token("0","Int")::Int ) ) [label(starstream_typecheck--abi--known_abi_probe)]
+  rule planAbiProbe ( ( # bound ( _:Place , _:TypeRef , _:Bool ) #as Receiver:Binding ) , # bound ( # abiDeclarationPlace ( Methods:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , Ty:TypeRef ) => # plannedAbiProbe ( read ( Receiver:Binding , Ty:TypeRef ) , Ty:TypeRef , Abi:DeclarationId , abiMethodNames ( Methods:List , #token("0","Int")::Int ) ) [label(starstream_typecheck--abi--known_abi_probe)]
   // KRS starstream-typecheck/src/abi.rs: last_checked_signature
   rule checkAbiSignatures ( Signature:AbiSignature , Abi:String , Scope:Map ) => checkAbiSignature ( Signature:AbiSignature , Abi:String , Scope:Map ) [label(starstream_typecheck--abi--last_checked_signature)]
   // KRS starstream-typecheck/src/abi.rs: NarrowAbiScope
@@ -4986,7 +4986,7 @@ module STARSTREAM-TYPECHECK
   rule applyGenericAnnotation ( # boundPreludeResult , # genericArguments ( Values:List ) , _:Bool , _:Bool ) => # unresolvedAnnotation ( #token("\"generic-arity\"","String")::String )
     requires size(Values:List) =/=Int #token("2","Int")::Int [label(starstream_typecheck--annotations--wrong_result_arity)]
   // KRS starstream-typecheck/src/artifact.rs: abi_probe
-  rule typedValueOf ( # plannedAbiProbe ( Receiver:Plan , _:TypeRef , Methods:List ) , Types:Substitution , Locals:BodySlots ) => # typedAbiProbe ( typedValueOf ( Receiver:Plan , Types:Substitution , Locals:BodySlots ) , Methods:List ) [label(starstream_typecheck--artifact--abi_probe)]
+  rule typedValueOf ( # plannedAbiProbe ( Receiver:Plan , _:TypeRef , Abi:DeclarationId , Methods:List ) , Types:Substitution , Locals:BodySlots ) => # typedAbiProbe ( typedValueOf ( Receiver:Plan , Types:Substitution , Locals:BodySlots ) , Abi:DeclarationId , Methods:List ) [label(starstream_typecheck--artifact--abi_probe)]
   // KRS starstream-typecheck/src/artifact.rs: annotated_call_result_slot
   rule numberCallValue ( # planAnnotatedInitializer ( Value:Plan ) , Locals:Map ) => numberCallValue ( Value:Plan , Locals:Map ) [label(starstream_typecheck--artifact--annotated_call_result_slot)]
   // KRS starstream-typecheck/src/artifact.rs: any_variant_payload_test
@@ -7033,7 +7033,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: event_fallback
   rule resolveCallName ( Name:String , # missingBinding , Scope:Map ) => findBinding ( Scope:Map , # eventName ( Name:String ) ) [label(starstream_typecheck--invoke--event_fallback)]
   // KRS starstream-typecheck/src/invoke.rs: exhausted_abi_methods
-  rule findAbiMethod ( .List , _:String ) => # missingAbiMethod [label(starstream_typecheck--invoke--exhausted_abi_methods)]
+  rule findAbiMethod ( .List , _:DeclarationId , _:String ) => # missingAbiMethod [label(starstream_typecheck--invoke--exhausted_abi_methods)]
   // KRS starstream-typecheck/src/invoke.rs: failed_grouped_receiver
   rule bindReceiver ( # planGroup ( Receiver:Plan ) , ( # planError ( _:CheckProblem ) #as Failure:Plan ) ) => bindReceiver ( Receiver:Plan , Failure:Plan ) [label(starstream_typecheck--invoke--failed_grouped_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: final_method_argument
@@ -7075,7 +7075,7 @@ module STARSTREAM-TYPECHECK
   rule findTokenOperation ( Name:String ) => # missingAbiMethod
     requires (notBool (Name:String ==String #token("\"attach\"","String")::String)) andThenBool (notBool (Name:String ==String #token("\"detach\"","String")::String)) [label(starstream_typecheck--invoke--find_token_operation_3)]
   // KRS starstream-typecheck/src/invoke.rs: found_abi_method
-  rule findAbiMethod ( ListItem(# typedAbiMethod ( Candidate:String , Parameters:List , Result:CheckedResult )) _:List , Name:String ) => # bound ( # functionPlace ( # callAbiMethodTarget ( Name:String ) , parameterTypes ( Parameters:List , #token("0","Int")::Int ) ) , # fixed ( abiMethodResult ( Result:CheckedResult ) ) , false )
+  rule findAbiMethod ( ListItem(# typedAbiMethod ( Candidate:String , Parameters:List , Result:CheckedResult )) _:List , Abi:DeclarationId , Name:String ) => # bound ( # functionPlace ( # callAbiMethodTarget ( Abi:DeclarationId , Name:String ) , parameterTypes ( Parameters:List , #token("0","Int")::Int ) ) , # fixed ( abiMethodResult ( Result:CheckedResult ) ) , false )
     requires Candidate:String ==String Name:String [label(starstream_typecheck--invoke--found_abi_method)]
   // KRS starstream-typecheck/src/invoke.rs: grouped_method_receiver
   rule methodReceiver ( # planGroup ( Receiver:Plan ) ) => methodReceiver ( Receiver:Plan ) [label(starstream_typecheck--invoke--grouped_method_receiver)]
@@ -7094,7 +7094,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: invoked_receiver
   rule findMethod ( # plannedInvoke ( _:CallTarget , _:List , # fixed ( Ty:ValueType ) , _:TypeRef ) , Name:SourceIdentifier , Scope:Map ) => findMethodOnType ( Ty:ValueType , identifierText ( Name:SourceIdentifier ) , Scope:Map ) [label(starstream_typecheck--invoke--invoked_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: known_abi
-  rule resolveAbiMethod ( # bound ( # abiDeclarationPlace ( Methods:List ) , _:TypeRef , _:Bool ) , Name:String ) => findAbiMethod ( Methods:List , Name:String ) [label(starstream_typecheck--invoke--known_abi)]
+  rule resolveAbiMethod ( # bound ( # abiDeclarationPlace ( Methods:List ) , # fixed ( # abiValueType ( Abi:DeclarationId ) ) , _:Bool ) , Name:String ) => findAbiMethod ( Methods:List , Abi:DeclarationId , Name:String ) [label(starstream_typecheck--invoke--known_abi)]
   // KRS starstream-typecheck/src/invoke.rs: known_constructor
   rule planConstructorWithoutValues ( # bound ( # functionPlace ( Callee:CallTarget , Parameters:List ) , Actual:TypeRef , _:Bool ) , Expected:TypeRef ) => planNoArguments ( Callee:CallTarget , Parameters:List , Actual:TypeRef , Expected:TypeRef ) [label(starstream_typecheck--invoke--known_constructor)]
   // KRS starstream-typecheck/src/invoke.rs: known_method
@@ -7156,7 +7156,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/invoke.rs: original_method_receiver
   rule methodReceiver ( Receiver:Plan ) => Receiver:Plan [owise, label(starstream_typecheck--invoke--original_method_receiver)]
   // KRS starstream-typecheck/src/invoke.rs: other_abi_method
-  rule findAbiMethod ( ListItem(# typedAbiMethod ( Candidate:String , _:List , _:CheckedResult )) Rest:List , Name:String ) => findAbiMethod ( Rest:List , Name:String )
+  rule findAbiMethod ( ListItem(# typedAbiMethod ( Candidate:String , _:List , _:CheckedResult )) Rest:List , Abi:DeclarationId , Name:String ) => findAbiMethod ( Rest:List , Abi:DeclarationId , Name:String )
     requires Candidate:String =/=String Name:String [label(starstream_typecheck--invoke--other_abi_method)]
   // KRS starstream-typecheck/src/invoke.rs: other_constructor_type
   rule hasConstructorNamespace ( _:Binding , _:Map ) => true [owise, label(starstream_typecheck--invoke--other_constructor_type)]
@@ -7463,7 +7463,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/plan.rs: abi_final_yield
   rule planBody ( # abiYield ( Names:YieldAbis ) , Destination:BodyDestination , # scope ( Visible:Map , _:Set ) , _:Int ) => abiYieldIn ( modeOf ( Destination:BodyDestination ) , Names:YieldAbis , Visible:Map , emptyTail ( Destination:BodyDestination ) ) [label(starstream_typecheck--plan--abi_final_yield)]
   // KRS starstream-typecheck/src/plan.rs: abi_probe_receiver
-  rule collect ( # plannedAbiProbe ( Receiver:Plan , Ty:TypeRef , _:List ) , Solution:Solution ) => checkAbiReceiver ( Ty:TypeRef , collect ( Receiver:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--abi_probe_receiver)]
+  rule collect ( # plannedAbiProbe ( Receiver:Plan , Ty:TypeRef , _:DeclarationId , _:List ) , Solution:Solution ) => checkAbiReceiver ( Ty:TypeRef , collect ( Receiver:Plan , Solution:Solution ) ) [label(starstream_typecheck--plan--abi_probe_receiver)]
   // KRS starstream-typecheck/src/plan.rs: abi_yield_outside_constructor
   rule abiYieldIn ( _:BodyMode , _:YieldAbis , _:Map , _:Plan ) => # planError ( #token("\"yield-outside-constructor\"","String")::String ) [owise, label(starstream_typecheck--plan--abi_yield_outside_constructor)]
   // KRS starstream-typecheck/src/plan.rs: abi_yield_then
@@ -11175,7 +11175,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/validate.rs: unsupported_variant
   rule validateVariantBinding ( # unsupportedMatchArm , _:Substitution ) => # unsupportedCheckedPlan [label(starstream_typecheck--validate--unsupported_variant)]
   // KRS starstream-typecheck/src/validate.rs: valid_abi_probe
-  rule validate ( # plannedAbiProbe ( Receiver:Plan , _:TypeRef , _:List ) , Types:Substitution ) => validate ( Receiver:Plan , Types:Substitution ) [label(starstream_typecheck--validate--valid_abi_probe)]
+  rule validate ( # plannedAbiProbe ( Receiver:Plan , _:TypeRef , _:DeclarationId , _:List ) , Types:Substitution ) => validate ( Receiver:Plan , Types:Substitution ) [label(starstream_typecheck--validate--valid_abi_probe)]
   // KRS starstream-typecheck/src/validate.rs: validate_argument
   rule validateArguments ( Arguments:List , Index:Int , Types:Substitution ) => follow ( validate ( {Arguments:List [ Index:Int ]}:>Plan , Types:Substitution ) , validateArguments ( Arguments:List , Index:Int +Int #token("1","Int")::Int , Types:Substitution ) )
     requires Index:Int <Int size(Arguments:List) [label(starstream_typecheck--validate--validate_argument)]

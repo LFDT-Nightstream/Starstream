@@ -2,8 +2,9 @@
 
 use crate::integer::IntegerOperator;
 use crate::value::ZeroValue;
-use k::builtin::{Bool, Int, List, Map, Set, kequal, map, set, string};
+use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 pub use starstream_syntax::{Integer, IntegerType, PrimitiveType, Type};
+use starstream_typed_ast::abi::TypedAbiMethod;
 use starstream_typed_ast::aggregate::TypedVariantBinding;
 use starstream_typed_ast::call::{CallTarget, DeclId, DeclKind, DeclarationId, DeclarationKind};
 use starstream_typed_ast::effect::{CaptureSource, EffectIdentity};
@@ -17,6 +18,7 @@ k::sorts! {
     StorageFields;
     Entrypoints;
     LinkedDeclaration;
+    MethodKey;
     Capabilities;
     Code;
     Operand;
@@ -55,6 +57,17 @@ pub enum Image {
     End(),
 }
 
+#[k::constructors(sort = MethodKey, result = k::KResult, internal)]
+pub enum Key {
+    #[k::syntax("#publicMember({name})")]
+    Public { name: string::String },
+    #[k::syntax("#abiMember({abi}, {name})")]
+    Qualified {
+        abi: DeclarationId,
+        name: string::String,
+    },
+}
+
 #[k::constructors(sort = LinkedDeclaration, result = k::KResult, internal)]
 pub enum LinkedEntry {
     #[k::syntax("#linkedCode({parameters}, {body})")]
@@ -62,19 +75,24 @@ pub enum LinkedEntry {
         parameters: List<TypedParameter>,
         body: Code,
     },
-    #[k::syntax("#linkedResource({fields}, {constructors})")]
+    #[k::syntax("#linkedResource({fields}, {constructors}, {abis})")]
     Resource {
         fields: StorageFields,
         constructors: Entrypoints,
+        abis: List<DeclarationId>,
     },
+    #[k::syntax("#linkedInterface({methods})")]
+    Interface { methods: List<TypedAbiMethod> },
     #[k::syntax("#linkedMember({resource}, {name}, {parameters}, {result}, {body})")]
     Member {
         resource: DeclarationId,
-        name: string::String,
+        name: MethodKey,
         parameters: List<TypedParameter>,
         result: ValueType,
         body: Code,
     },
+    #[k::syntax("#ambiguousAbiMember")]
+    Ambiguous(),
     #[k::syntax("#linkedToken({fields}, {callbacks})")]
     Token {
         fields: StorageFields,
@@ -127,6 +145,12 @@ pub enum Entries {
 
 #[k::constructors(sort = Capabilities, result = k::KResult)]
 pub enum Capability {
+    #[k::syntax("#advertisedAbi({abi}, {names}, {rest})")]
+    Abi {
+        abi: DeclarationId,
+        names: List<string::String>,
+        rest: Capabilities,
+    },
     #[k::syntax("method({name}, {rest})")]
     Method {
         name: string::String,
@@ -341,8 +365,11 @@ pub enum Application {
         target: CallTarget,
         result: ValueType,
     },
-    #[k::syntax("#applyAbiProbe({methods})")]
-    HasAbi { methods: List<string::String> },
+    #[k::syntax("#applyAbiProbe({abi}, {methods})")]
+    HasAbi {
+        abi: DeclarationId,
+        methods: List<string::String>,
+    },
     #[k::syntax("#applyEmit({event})")]
     Emit { event: DeclarationId },
     #[k::syntax("#applyRaise({effect}, {result})")]
@@ -417,10 +444,7 @@ pub fn ZeroStorage(fields: k::Term<StorageFields>) -> k::Term<Map<string::String
 pub fn Entry(entries: k::Term<Entrypoints>, name: k::Term<string::String>) -> k::Term<Code>;
 
 #[k::function(total, internal)]
-pub fn HasMethod(
-    capabilities: k::Term<Capabilities>,
-    name: k::Term<string::String>,
-) -> k::Term<Bool>;
+pub fn HasMethod(capabilities: k::Term<Capabilities>, name: k::Term<MethodKey>) -> k::Term<Bool>;
 
 k::equations! {
     for Function;
@@ -464,6 +488,11 @@ k::equations! {
     #[k::requires(k::is!(LinkedDeclaration, map::get(callables, target)))]
     owned_member: (Image::Linked(callables, _, _), owned, target @ DeclId::Declared(module, kind, _), required) =>
         IsHostMember(map::get(callables, target), required);
+    #[k::requires(set::contains(module, owned) && map::in_keys(target, callables))]
+    #[k::requires(k::is!(LinkedDeclaration, map::get(callables, target)))]
+    owned_abi_member: (Image::Linked(callables, _, _), owned,
+        target @ DeclId::UtxoAbiMethod(DeclId::Declared(module, DeclKind::Utxo(), _), _, _), DeclKind::Method()) =>
+        IsHostMember(map::get(callables, target), DeclKind::Method());
     #[k::equation(owise)]
     no_host_member: (_, _, _, _) => false;
 }
@@ -472,6 +501,7 @@ k::equations! {
     for IsHostMember;
     host_resource_constructor: (LinkedEntry::Member(_, _, _, _, _), DeclKind::Constructor()) => true;
     host_resource_method: (LinkedEntry::Member(_, _, _, _, _), DeclKind::Method()) => true;
+    ambiguous_member: (LinkedEntry::Ambiguous(), _) => false;
     host_token_mint: (LinkedEntry::TokenMember(_, _, _), DeclKind::TokenMint()) => true;
 }
 
@@ -516,8 +546,12 @@ k::equations! {
     for HasMethod;
     use Capability::*;
     no_methods: (End(), _) => false;
-    method_membership: (Method(candidate, rest), name) =>
-        string::eq(candidate, name) || HasMethod(rest, name);
+    method_membership: (Method(candidate, rest), key @ Key::Public(name)) =>
+        string::eq(candidate, name) || HasMethod(rest, key);
+    skip_public: (Method(_, rest), key @ Key::Qualified(_, _)) => HasMethod(rest, key);
+    skip_abi: (Abi(_, _, rest), key @ Key::Public(_)) => HasMethod(rest, key);
+    qualified_membership: (Abi(candidate, names, rest), key @ Key::Qualified(abi, name)) =>
+        (kequal::eq(candidate, abi) && list::contains(name, names)) || HasMethod(rest, key);
 }
 
 #[k::function(total, internal)]

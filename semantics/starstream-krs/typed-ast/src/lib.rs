@@ -340,9 +340,10 @@ pub enum Expr {
         result: ValueType,
         origin: SourceOrigin,
     },
-    #[k::syntax("#typedAbiProbe({receiver}, {methods})")]
+    #[k::syntax("#typedAbiProbe({receiver}, {abi}, {methods})")]
     HasAbi {
         receiver: TypedExpression,
+        abi: DeclarationId,
         methods: List<string::String>,
     },
     #[k::syntax("#typedNarrowedAbi({source}, {declaration})")]

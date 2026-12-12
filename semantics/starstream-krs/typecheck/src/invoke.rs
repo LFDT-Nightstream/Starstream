@@ -727,8 +727,8 @@ pub fn ResolveAbiMethod(
 
 k::equations! {
     for ResolveAbiMethod;
-    known_abi: (BoundName::Bound(BindingPlace::AbiDeclaration(methods), _, _), name) =>
-        FindAbiMethod(methods, name);
+    known_abi: (BoundName::Bound(BindingPlace::AbiDeclaration(methods), Expected::Fixed(AggregateType::Abi(abi)), _), name) =>
+        FindAbiMethod(methods, abi, name);
     #[k::equation(owise)]
     unavailable_abi: (_, _) => BoundName::MissingAbiMethod();
 }
@@ -736,19 +736,20 @@ k::equations! {
 #[k::function(partial, internal)]
 pub fn FindAbiMethod(
     methods: k::Term<List<TypedAbiMethod>>,
+    abi: k::Term<starstream_typed_ast::call::DeclarationId>,
     name: k::Term<string::String>,
 ) -> k::Term<Binding>;
 
 k::equations! {
     for FindAbiMethod;
     #[k::requires(string::eq(candidate, name))]
-    found_abi_method: ([AbiMethod::Method(candidate, parameters, result), ..], name) =>
-        BoundName::Bound(BindingPlace::Function(Callee::AbiMethod(name), ParameterTypes(parameters, 0)),
+    found_abi_method: ([AbiMethod::Method(candidate, parameters, result), ..], abi, name) =>
+        BoundName::Bound(BindingPlace::Function(Callee::AbiMethod(abi, name), ParameterTypes(parameters, 0)),
             Expected::Fixed(AbiMethodResult(result)), false);
     #[k::requires(string::ne(candidate, name))]
-    other_abi_method: ([AbiMethod::Method(candidate, _, _), rest @ ..], name) =>
-        FindAbiMethod(rest, name);
-    exhausted_abi_methods: ([], _) => BoundName::MissingAbiMethod();
+    other_abi_method: ([AbiMethod::Method(candidate, _, _), rest @ ..], abi, name) =>
+        FindAbiMethod(rest, abi, name);
+    exhausted_abi_methods: ([], _, _) => BoundName::MissingAbiMethod();
 }
 
 #[k::function(total, internal)]

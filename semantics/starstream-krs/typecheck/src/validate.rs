@@ -232,7 +232,7 @@ k::equations! {
         Validate(ResolveDeferredMethod(plan, types), types);
     resolved_method: (Method(receiver, _, arguments, _, _), types) =>
         Follow(Validate(MethodReceiver(receiver), types), ValidateArguments(arguments, 0, types));
-    valid_abi_probe: (AbiProbe(receiver, _, _), types) => Validate(receiver, types);
+    valid_abi_probe: (AbiProbe(receiver, _, _, _), types) => Validate(receiver, types);
     narrowed_abi_reference: (NarrowedReceiver(place, source_type, _, _, _), types) =>
         Validate(Reference(place, source_type, source_type), types);
     resolved_event: (Emit(_, arguments, _), types) => ValidateArguments(arguments, 0, types);

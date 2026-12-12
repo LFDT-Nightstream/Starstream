@@ -168,7 +168,7 @@ k::equations! {
     call: (Expr::Call(_, arguments, _, _)) => ExpressionsNeedFunctionValues(arguments);
     method_call: (Expr::MethodCall(receiver, _, arguments, _, _)) =>
         ExpressionNeedsFunctionValues(receiver) || ExpressionsNeedFunctionValues(arguments);
-    abi_probe: (Expr::HasAbi(receiver, _)) => ExpressionNeedsFunctionValues(receiver);
+    abi_probe: (Expr::HasAbi(receiver, _, _)) => ExpressionNeedsFunctionValues(receiver);
     abi_narrowing: (Expr::NarrowedAbi(source, _)) => ExpressionNeedsFunctionValues(source);
     conditional: (Expr::If(condition, yes, no, _)) =>
         ExpressionNeedsFunctionValues(condition) || ExpressionNeedsFunctionValues(yes) || ExpressionNeedsFunctionValues(no);

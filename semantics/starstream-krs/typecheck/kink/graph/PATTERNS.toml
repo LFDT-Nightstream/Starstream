@@ -129,15 +129,15 @@ pattern = """
   # typedModuleGraph(
     ListItem(# typedModule("distinct-receivers-in-arguments.star",
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
-        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
-          # typedIf(# typedAbiProbe(# typedValueArgument(1, # anyUtxoType), _:List),
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read"), _:List),
+          # typedIf(# typedAbiProbe(# typedValueArgument(1, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read"), _:List),
             # checkedDiscard(# typedCallExpr(# callLocalTarget(# declared("distinct-receivers-in-arguments.star", # declHelper, "take_two")),
               ListItem(# typedMethodCallExpr(
                 # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read")),
-                # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin))
+                # callAbiMethodTarget(# declared("distinct-receivers-in-arguments.star", # declAbi, "Read"), "read"), .List, i64, _:SourceOrigin))
               ListItem(# typedMethodCallExpr(
                 # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read")),
-                # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin)),
+                # callAbiMethodTarget(# declared("distinct-receivers-in-arguments.star", # declAbi, "Read"), "read"), .List, i64, _:SourceOrigin)),
               unitType, _:SourceOrigin), _:TypedBody),
             _:TypedBody),
           _:TypedBody))) _:List), .Map)),
@@ -154,17 +154,17 @@ pattern = """
   # typedModuleGraph(
     ListItem(# typedModule("recheck-after-argument.star",
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
-        # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+        # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read"), _:List),
           # checkedDiscard(# typedCallExpr(# callLocalTarget(# declared("recheck-after-argument.star", # declHelper, "take")),
             ListItem(# typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read")),
-              # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin)),
+              # callAbiMethodTarget(# declared("recheck-after-argument.star", # declAbi, "Read"), "read"), .List, i64, _:SourceOrigin)),
             unitType, _:SourceOrigin), _:TypedBody),
           _:TypedBody,
-          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read"), _:List),
             # checkedDiscard(# typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read")),
-              # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin), _:TypedBody),
+              # callAbiMethodTarget(# declared("recheck-after-argument.star", # declAbi, "Read"), "read"), .List, i64, _:SourceOrigin), _:TypedBody),
             _:TypedBody)))) _:List), .Map)),
     ListItem("recheck-after-argument.star"))
 </typedModuleGraph>
@@ -188,13 +188,13 @@ pattern = """
   # typedModuleGraph(
     ListItem(# typedModule("aliased-transition.star",
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
-        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A"), _:List),
           # typedLetValue("before", 0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
             # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
             # typedLetValue("after", 1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
-              # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("advance"), .List, unitType, _:SourceOrigin),
-                # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("peek"), .List, i64, _:SourceOrigin), _:TypedBody)))), _:TypedBody))) _:List), .Map)),
+              # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget(# declared("aliased-transition.star", # declAbi, "A"), "advance"), .List, unitType, _:SourceOrigin),
+                # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget(# declared("aliased-transition.star", # declAbi, "A"), "peek"), .List, i64, _:SourceOrigin), _:TypedBody)))), _:TypedBody))) _:List), .Map)),
     ListItem("aliased-transition.star"))
 </typedModuleGraph>
 """
@@ -208,10 +208,10 @@ pattern = """
   # typedModuleGraph(
     ListItem(# typedModule("alias-after.star",
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
-        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
-          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("view", Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A")), false,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A"), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")), # callAbiMethodTarget(# declared("alias-after.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), # typedLetValue("view", Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A")), false,
             # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")),
-            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A"))), # callAbiMethodTarget(# declared("alias-after.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
     ListItem("alias-after.star"))
 </typedModuleGraph>
 """
@@ -225,10 +225,10 @@ pattern = """
   # typedModuleGraph(
     ListItem(# typedModule("alias-same-spelling.star",
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
-        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
-          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("x", Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A")), false,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A"), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")), # callAbiMethodTarget(# declared("alias-same-spelling.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), # typedLetValue("x", Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A")), false,
             # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")),
-            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A"))), # callAbiMethodTarget(# declared("alias-same-spelling.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
     ListItem("alias-same-spelling.star"))
 </typedModuleGraph>
 """
@@ -243,8 +243,8 @@ pattern = """
     ListItem(# typedModule("loop-one-site.star",
       # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
         # checkedLet("i", _:Int, i64, true, _:TypedExpression,
-          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
-            # typedWhile(_:TypedExpression, # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-one-site.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody),
+          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("loop-one-site.star", # declAbi, "A"), _:List),
+            # typedWhile(_:TypedExpression, # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-one-site.star", # declAbi, "A")), # callAbiMethodTarget(# declared("loop-one-site.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody),
             _:TypedBody)))) _:List), .Map)),
     ListItem("loop-one-site.star"))
 </typedModuleGraph>
@@ -261,7 +261,7 @@ pattern = """
       # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
         # checkedLet("i", _:Int, i64, true, _:TypedExpression,
           # typedWhile(_:TypedExpression,
-            # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List), # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-rechecked.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody, _:TypedBody),
+            # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), # declared("loop-rechecked.star", # declAbi, "A"), _:List), # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-rechecked.star", # declAbi, "A")), # callAbiMethodTarget(# declared("loop-rechecked.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody, _:TypedBody),
             _:TypedBody)))) _:List), .Map)),
     ListItem("loop-rechecked.star"))
 </typedModuleGraph>
@@ -281,7 +281,7 @@ pattern = """
             # typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
                 # declared("same-spelling-alias.star", # declAbi, "A")),
-              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+              # callAbiMethodTarget(# declared("same-spelling-alias.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin),
             # typedIf(_:TypedExpression,
               # typedIf(_:TypedExpression,
                 # typedLetValue("x", Alias:Int,
@@ -290,7 +290,7 @@ pattern = """
                     # declared("same-spelling-alias.star", # declAbi, "A")),
                   # checkedDiscard(# typedMethodCallExpr(
                     # typedValueLocal(Alias:Int, # abiValueType(# declared("same-spelling-alias.star", # declAbi, "A"))),
-                    # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
+                    # callAbiMethodTarget(# declared("same-spelling-alias.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
                 _:TypedBody), _:TypedBody)),
           _:TypedBody))) _:List), .Map)),
     ListItem("same-spelling-alias.star"))
@@ -311,7 +311,7 @@ pattern = """
             # typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
                 # declared("different-abi-shadow-debits-outer.star", # declAbi, "A")),
-              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+              # callAbiMethodTarget(# declared("different-abi-shadow-debits-outer.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin),
             # typedIf(_:TypedExpression,
               # typedLetValue("x", Alias:Int,
                 # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B")), false,
@@ -319,7 +319,7 @@ pattern = """
                   # declared("different-abi-shadow-debits-outer.star", # declAbi, "B")),
                 # checkedDiscard(# typedMethodCallExpr(
                   # typedValueLocal(Alias:Int, # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B"))),
-                  # callAbiMethodTarget("baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
+                  # callAbiMethodTarget(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B"), "baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
               _:TypedBody)), _:TypedBody))) _:List), .Map)),
     ListItem("different-abi-shadow-debits-outer.star"))
 </typedModuleGraph>
@@ -339,7 +339,7 @@ pattern = """
             # typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
                 # declared("same-spelling-alias-renamed.star", # declAbi, "A")),
-              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+              # callAbiMethodTarget(# declared("same-spelling-alias-renamed.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin),
             # typedIf(_:TypedExpression,
               # typedIf(_:TypedExpression,
                 # typedLetValue("view", Alias:Int,
@@ -348,7 +348,7 @@ pattern = """
                     # declared("same-spelling-alias-renamed.star", # declAbi, "A")),
                   # checkedDiscard(# typedMethodCallExpr(
                     # typedValueLocal(Alias:Int, # abiValueType(# declared("same-spelling-alias-renamed.star", # declAbi, "A"))),
-                    # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
+                    # callAbiMethodTarget(# declared("same-spelling-alias-renamed.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
                 _:TypedBody), _:TypedBody)),
           _:TypedBody))) _:List), .Map)),
     ListItem("same-spelling-alias-renamed.star"))
@@ -369,7 +369,7 @@ pattern = """
             # typedMethodCallExpr(
               # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
                 # declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "A")),
-              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+              # callAbiMethodTarget(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "A"), "foo"), .List, i64, _:SourceOrigin),
             # typedIf(_:TypedExpression,
               # typedLetValue("view", Alias:Int,
                 # abiValueType(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B")), false,
@@ -377,7 +377,7 @@ pattern = """
                   # declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B")),
                 # checkedDiscard(# typedMethodCallExpr(
                   # typedValueLocal(Alias:Int, # abiValueType(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B"))),
-                  # callAbiMethodTarget("baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
+                  # callAbiMethodTarget(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B"), "baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
               _:TypedBody)), _:TypedBody))) _:List), .Map)),
     ListItem("different-abi-shadow-debits-outer-renamed.star"))
 </typedModuleGraph>

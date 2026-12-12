@@ -6,8 +6,9 @@ use super::utxo::{Frame, Instance, Lifecycle, Resource};
 use crate::image::{
     Capabilities, Code, CompiledVariant, Entries, Entrypoints, HandlerCode, HasDeclaration,
     Instruction, Integer, LinkedDeclaration, LinkedEntry, LookupDeclaration, Operand, Program,
-    RuntimeValue, Storage, StorageFields, ValueType, VariantBranch,
+    RuntimeValue, Storage, StorageFields, ValueData, ValueType, VariantBranch,
 };
+use crate::lower_utxo::MethodNames;
 use crate::value::ValueMatchesType;
 use k::builtin::{Bool, Int, List, Map, bool, list, map, string};
 use starstream_typed_ast::TypedParameter;
@@ -139,7 +140,7 @@ k::equations! {
 k::equations! {
     for Restore;
     #[k::requires(ValidStorage(storage, fields))]
-    validated: (LinkedEntry::Resource(fields, constructors), Input::Snapshot(id, resource, point, storage, args, locals)) =>
+    validated: (LinkedEntry::Resource(fields, constructors, _), Input::Snapshot(id, resource, point, storage, args, locals)) =>
         BuildSuspension(FindPoint(constructors, point), Input::Snapshot(id, resource, point, storage, args, locals));
     #[k::equation(owise)]
     invalid_storage: (_, _) => Loaded::Invalid("invalid-resource-storage");
@@ -343,24 +344,70 @@ k::equations! {
     all_slots: ([], _) => true;
 }
 
+// Conditional tails can share a point while leaving different dead slots.
+// No slot, including one outside the shared set, may import a live identity.
+#[k::function(partial)]
+fn PortableLocals(values: k::Term<List<RuntimeValue>>) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn PortableValue(value: k::Term<RuntimeValue>) -> k::Term<Bool>;
+
+k::equations! {
+    for PortableLocals;
+    empty: [] => true;
+    next: [head, tail @ ..] => PortableValue(head) && PortableLocals(tail);
+}
+
+k::equations! {
+    for PortableValue;
+    resource_pointer: ValueData::Handle(_, _) => false;
+    token_pointer: ValueData::TokenHandle(_) => false;
+    activation_pointer: ValueData::PlaceReference(_) => false;
+    tuple: ValueData::Tuple(values) => PortableLocals(values);
+    record: ValueData::Record(values) => PortableLocals(values);
+    variant: ValueData::Variant(_, values) => PortableLocals(values);
+    #[k::equation(owise)]
+    scalar: _ => true;
+}
+
+#[k::function(partial)]
+fn PortableSlots(locals: k::Term<Map<Int, RuntimeValue>>) -> k::Term<Bool>;
+
+k::equations! {
+    for PortableSlots;
+    #[k::requires(!PortableValue(value))]
+    contains_pointer: (map![_ -> value, ..]) => false;
+    #[k::equation(owise)]
+    all_portable: (_) => true;
+}
+
+#[k::function(partial)]
+fn ValidActivation(
+    parameters: k::Term<List<TypedParameter>>,
+    args: k::Term<List<RuntimeValue>>,
+    slots: k::Term<List<SavedSlot>>,
+    locals: k::Term<Map<Int, RuntimeValue>>,
+) -> k::Term<Bool> {
+    ValidArguments(parameters, args, map::empty(), map::empty())
+        && ValidSlots(slots, locals)
+        && PortableSlots(locals)
+}
+
 k::equations! {
     for BuildSuspension;
     // Snapshot data cannot depend on handles from another activation.
-    #[k::requires(ValidArguments(parameters, args, map::empty(), map::empty()) && ValidSlots(slots, locals))]
+    #[k::requires(ValidActivation(parameters, args, slots, locals))]
     saved_yield: (Point::Selected(parameters, Point::Found(methods, body, slots)), Input::Snapshot(_, resource, point, storage, args, locals)) =>
         Loaded::Valid(Resource::LinkedInstance(resource, storage,
             Lifecycle::Suspended(Frame::Continuation(point, methods, body, Environment::Activation(args, locals)))));
-    #[k::requires(!ValidArguments(parameters, args, map::empty(), map::empty()) || !ValidSlots(slots, locals))]
+    #[k::requires(!ValidActivation(parameters, args, slots, locals))]
     invalid_frame: (Point::Selected(parameters, Point::Found(_, _, slots)), Input::Snapshot(_, _, _, _, args, locals)) =>
         Loaded::Invalid("invalid-suspension-activation");
     missing_yield: (Point::Missing(), _) => Loaded::Invalid("unknown-suspension-point");
 }
 
-#[k::function(
-    total,
-    underspecified = "ResourceViews only observes instances after execution returns, when none remains Running",
-    internal
-)]
+// Called after execution returns, when no constructor remains running.
+#[k::function(partial, internal)]
 pub fn ResourceView(instance: k::Term<Instance>) -> k::Term<ResourceOutcome>;
 
 #[k::function(partial, internal)]
@@ -382,7 +429,7 @@ k::equations! {
     for ResourceView;
     saved_view: (Resource::LinkedInstance(resource, storage,
         Lifecycle::Suspended(Frame::Continuation(point, methods, _, Environment::Activation(args, locals))))) =>
-        View::Live(resource, point, storage, methods, args, locals);
+        View::Live(resource, point, storage, MethodNames(methods), args, locals);
     retired_view: (Resource::LinkedInstance(resource, _, Lifecycle::Retired())) => View::Retired(resource);
 }
 

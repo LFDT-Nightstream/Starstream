@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "overlap.star"
+PGM = { "$data-file" = "../cases/artifacts/overlap.json" }
+ACTIONS = [
+  {ConstructResource = {arguments = [], target = {Declared = {module = "overlap.star", kind = "Constructor", name = "Counter::open"}}}},
+  {CallResourceMethod = {handle = 0, arguments = [], target = {UtxoAbiMethod = {owner = {Declared = {module = "overlap.star", kind = "Utxo", name = "Counter"}}, abi = {Declared = {module = "overlap.star", kind = "Abi", name = "Hidden"}}, name = "read"}}}},
+]

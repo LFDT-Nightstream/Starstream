@@ -102,8 +102,11 @@ pub enum Callee {
     Constructor { declaration: DeclarationId },
     #[k::syntax("#callMethodTarget({declaration})")]
     Method { declaration: DeclarationId },
-    #[k::syntax("#callAbiMethodTarget({name})")]
-    AbiMethod { name: string::String },
+    #[k::syntax("#callAbiMethodTarget({abi}, {name})")]
+    AbiMethod {
+        abi: DeclarationId,
+        name: string::String,
+    },
     #[k::syntax("#callTokenOperation({operation})")]
     TokenOperation { operation: TokenOperation },
     #[k::syntax("#callTokenMint({declaration})")]

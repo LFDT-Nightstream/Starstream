@@ -264,8 +264,8 @@ k::equations! {
     method: (Expr::MethodCall(receiver, callee, arguments, result, _), site) =>
         ApplicationValue(Application::Call(callee, result),
             Prepend(SavedType(receiver), PlanValue(receiver, Child(site, 1)), PlanValues(arguments, Child(site, 2)), Child(site, 1)));
-    abi_probe: (Expr::HasAbi(receiver, methods), site) =>
-        ApplicationValue(Application::HasAbi(methods), PlanValues([receiver], Child(site, 1)));
+    abi_probe: (Expr::HasAbi(receiver, abi, methods), site) =>
+        ApplicationValue(Application::HasAbi(abi, methods), PlanValues([receiver], Child(site, 1)));
     conditional: (Expr::If(condition, yes, no, ty), site) =>
         Choose(ty, PlanValue(condition, Child(site, 1)), PlanValue(yes, Child(site, 2)), PlanValue(no, Child(site, 3)), site);
     emit: (Expr::Emit(event, arguments), site) =>
@@ -384,7 +384,7 @@ k::equations! {
     saved_variant: Expr::Variant(_, _, ty) => ty;
     saved_call: Expr::Call(_, _, ty, _) => ty;
     saved_method: Expr::MethodCall(_, _, _, ty, _) => ty;
-    saved_probe: Expr::HasAbi(_, _) => Type::Bool();
+    saved_probe: Expr::HasAbi(_, _, _) => Type::Bool();
     saved_conditional: Expr::If(_, _, _, ty) => ty;
     saved_emit: Expr::Emit(_, _) => AggregateType::Unit();
     saved_raise: Expr::Raise(_, _, ty) => ty;

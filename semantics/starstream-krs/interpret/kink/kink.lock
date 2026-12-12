@@ -1154,11 +1154,35 @@ projections = [
   { name = "execution", status = "killed", killer = "refused/host-before-advertisement.toml" },
 ]
 
+[[run.mutation]]
+id = "probe-uses-only-method-order"
+status = "killed"
+killer = "cases/abi/overlap-hidden.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "cases/abi/overlap-hidden.toml" },
+]
+
+[[run.mutation]]
+id = "authorization-uses-only-method-name"
+status = "killed"
+killer = "refused/overlap-host-hidden.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "refused/overlap-host-hidden.toml" },
+]
+
+[[run.mutation]]
+id = "skip-nested-activation-handles"
+status = "killed"
+killer = "refused/activation-nested-handle.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "refused/activation-nested-handle.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "execution"
-killed = 141
+killed = 144
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -2803,6 +2827,10 @@ id = "refused/activation-mistyped-temporary.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "refused/activation-nested-handle.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "refused/activation-out-of-range-temporary.toml"
 expectation = "holds"
 
@@ -2871,6 +2899,23 @@ work_factor = 5
 # cannot decide.
 [coverage.rules]
 open = [
+  "rule:crate::lower_value::saved_emit",
+  "rule:crate::lower_value::saved_greater",
+  "rule:crate::lower_value::saved_greater_equal",
+  "rule:crate::lower_value::saved_less_equal",
+  "rule:crate::lower_value::saved_negate",
+  "rule:crate::lower_value::saved_probe",
+  "rule:crate::lower_value::saved_unreachable_error",
+  "rule:crate::prepare::skip_unsupported_linked",
+  "rule:crate::runtime::snapshot::activation_pointer",
+  "rule:crate::runtime::snapshot::both_paths",
+  "rule:crate::runtime::snapshot::token_pointer",
+  "rule:crate::runtime::utxo::advertises_abi_2",
+  "rule:crate::runtime::utxo::ambiguous_interface",
+  "rule:crate::runtime::utxo::available_resource_method_2",
+  "rule:crate::runtime::utxo::provider_abi_2",
+  "rule:crate::runtime::utxo::skip_interface",
+  "rule:crate::runtime::utxo::unrelated_interfaces",
 ]
 waived = [
 ]
@@ -2884,12 +2929,37 @@ open = [
   "requirement:crate::runtime::expression::read_record_field:index >= 0:false",
   "requirement:crate::host::resume_guest:id == reply_id:false",
   "requirement:crate::embedding::resolve_terminal_owner:HasDeclaration(image, resource):false",
+  "requirement:crate::image::owned_abi_member:refuted",
+  "requirement:crate::image::owned_abi_member:set::contains(module, owned):false",
+  "requirement:crate::image::owned_abi_member:map::in_keys(target, callables):false",
+  "requirement:crate::image::owned_abi_member:k::is!(LinkedDeclaration, map::get(callables, target)):false",
   "requirement:crate::image::owned_member:k::is!(LinkedDeclaration, map::get(callables, target)):false",
   "requirement:crate::integer::wrapping_result:refuted",
-  "requirement:crate::lower::constructor_try_statement:refuted",
   "requirement:crate::lower_utxo::candidate_implementation:refuted",
+  "requirement:crate::prepare::skip_unsupported_linked:held",
+  "requirement:crate::runtime::snapshot::both_paths:held",
+  "requirement:crate::runtime::snapshot::one_path:refuted",
   "requirement:crate::runtime::token::body::available_burn_1:HasDeclaration(image, target):false",
   "requirement:crate::runtime::token::body::available_burn_2:HasDeclaration(image, target):false",
+  "requirement:crate::runtime::utxo::advertises_abi_1:refuted",
+  "requirement:crate::runtime::utxo::advertises_abi_2:held",
+  "requirement:crate::runtime::utxo::ambiguous_interface:held",
+  "requirement:crate::runtime::utxo::ambiguous_interface:SameInterface(image, candidate, requested):false",
+  "requirement:crate::runtime::utxo::available_resource_method_1:refuted",
+  "requirement:crate::runtime::utxo::available_resource_method_2:held",
+  "requirement:crate::runtime::utxo::compare_signatures:refuted",
+  "requirement:crate::runtime::utxo::compare_signatures:string::eq(a, b):false",
+  "requirement:crate::runtime::utxo::compare_signatures:HasDeclaration(image, left):false",
+  "requirement:crate::runtime::utxo::first_match:refuted",
+  "requirement:crate::runtime::utxo::first_match:SameInterface(image, candidate, requested):false",
+  "requirement:crate::runtime::utxo::first_match:kequal::eq(found, requested):false",
+  "requirement:crate::runtime::utxo::provider_abi_1:refuted",
+  "requirement:crate::runtime::utxo::provider_abi_1:HasDeclaration(image, owner):false",
+  "requirement:crate::runtime::utxo::provider_abi_1:HasDeclaration(image, requested):false",
+  "requirement:crate::runtime::utxo::provider_abi_2:held",
+  "requirement:crate::runtime::utxo::provider_abi_2:HasDeclaration(image, owner):false",
+  "requirement:crate::runtime::utxo::provider_abi_2:HasDeclaration(image, requested):false",
+  "requirement:crate::runtime::utxo::skip_interface:held",
   "requirement:crate::value::all_record_fields:index == list::size(values):false",
   "requirement:crate::value::record_field:index < list::size(values):false",
   "requirement:crate::value::zero_enum:refuted",
@@ -2901,7 +2971,6 @@ waived = [
 open = [
   "syntax:starstream_typed_ast::abi::AbiMethod::Method",
   "syntax:starstream_typed_ast::call::Callee::EnumVariantConstructor",
-  "syntax:starstream_typed_ast::call::DeclKind::Abi",
   "syntax:starstream_typed_ast::call::DeclKind::Enum",
   "syntax:starstream_typed_ast::test::Description::Anonymous",
   "syntax:starstream_typed_ast::test::Description::Named",
@@ -3187,6 +3256,24 @@ status = "distinguished"
 killer = "cases/graph/source-execution-scalar-match-unit.toml"
 
 [[coverage.flip]]
+id = "flip--owned_abi_member--atom"
+negates = "set::contains(module, owned)"
+rules = [
+  "rule:crate::image::owned_abi_member",
+]
+status = "distinguished"
+killer = "refused/overlap-host-hidden.toml"
+
+[[coverage.flip]]
+id = "flip--owned_abi_member--atom-2"
+negates = "k::is!(LinkedDeclaration, map::get(callables, target))"
+rules = [
+  "rule:crate::image::owned_abi_member",
+]
+status = "distinguished"
+killer = "refused/overlap-host-hidden.toml"
+
+[[coverage.flip]]
 id = "flip--owned_member--atom"
 negates = "set::contains(module, owned)"
 rules = [
@@ -3295,6 +3382,16 @@ status = "distinguished"
 killer = "cases/arithmetic/overflow-checked-division-i16-floor-rem-minimum.toml"
 
 [[coverage.flip]]
+id = "flip--link_short_name_1+link_short_name_2--atom"
+negates = "map::in_keys(alias, table)"
+rules = [
+  "rule:crate::link::link_short_name_1",
+  "rule:crate::link::link_short_name_2",
+]
+status = "distinguished"
+killer = "refused/host-before-advertisement.toml"
+
+[[coverage.flip]]
 id = "flip--add_script+duplicate_export--HasEntry"
 negates = "HasEntry(scripts, name)"
 rules = [
@@ -3366,6 +3463,16 @@ status = "distinguished"
 killer = "refused/entry-selection-dependency-is-not-an-entry.toml"
 
 [[coverage.flip]]
+id = "flip--link_available_modules_1+link_available_modules_2--ModulesNeedFunctionValues"
+negates = "ModulesNeedFunctionValues(available)"
+rules = [
+  "rule:crate::prepare::link_available_modules_1",
+  "rule:crate::prepare::link_available_modules_2",
+]
+status = "distinguished"
+killer = "refused/unit-host-argument-missing.toml"
+
+[[coverage.flip]]
 id = "flip--named_entry_needs_graph+single_program+standalone_function_values--StringNotEqual"
 negates = 'string::ne(entry, "")'
 rules = [
@@ -3385,6 +3492,41 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_linked--atom"
+negates = "set::contains(id, required)"
+rules = [
+  "rule:crate::prepare::skip_unsupported_linked",
+]
+status = "distinguished"
+killer = "refused/checked-function-capability-enum-constructor-ingress-bare-inferred-local.toml"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_linked--DefinitionsNeedFunctionValues"
+negates = "DefinitionsNeedFunctionValues(definitions)"
+rules = [
+  "rule:crate::prepare::skip_unsupported_linked",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_source--atom"
+negates = "set::contains(id, required)"
+rules = [
+  "rule:crate::prepare::skip_unsupported_source",
+]
+status = "distinguished"
+killer = "cases/graph/checked-function-capability-graph-disjoint.toml"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_source--DefinitionsNeedFunctionValues"
+negates = "DefinitionsNeedFunctionValues(definitions)"
+rules = [
+  "rule:crate::prepare::skip_unsupported_source",
+]
+status = "distinguished"
+killer = "cases/graph/checked-function-capability-graph-disjoint.toml"
 
 [[coverage.flip]]
 id = "flip--assign_local+assign_promoted_local--IsPlaceReference"
@@ -3485,6 +3627,35 @@ status = "distinguished"
 killer = "cases/effects/source-handler-capture-live-places-read-after-subject-mutation.toml"
 
 [[coverage.flip]]
+id = "flip--missing_slot+typed_slot--atom"
+negates = "map::in_keys(slot, locals)"
+rules = [
+  "rule:crate::runtime::snapshot::missing_slot",
+  "rule:crate::runtime::snapshot::typed_slot",
+]
+status = "distinguished"
+killer = "cases/host/members-point-search-wit-statement-restore-statement-fresh.toml"
+
+[[coverage.flip]]
+id = "flip--both_paths+one_path--atom"
+negates = "list::contains(slot, right)"
+rules = [
+  "rule:crate::runtime::snapshot::both_paths",
+  "rule:crate::runtime::snapshot::one_path",
+]
+status = "distinguished"
+killer = "cases/graph/source-execution-constructor-resource-local-fresh-without-child.toml"
+
+[[coverage.flip]]
+id = "flip--contains_pointer--PortableValue"
+negates = "PortableValue(value)"
+rules = [
+  "rule:crate::runtime::snapshot::contains_pointer",
+]
+status = "distinguished"
+killer = "cases/abi/missing-handle-abi-and-method.toml"
+
+[[coverage.flip]]
 id = "flip--found+unknown_resource--HasDeclaration"
 negates = "HasDeclaration(image, resource)"
 rules = [
@@ -3493,6 +3664,16 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/abi/borrowed-abi-absent.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_frame+saved_yield--ValidActivation"
+negates = "ValidActivation(parameters, args, slots, locals)"
+rules = [
+  "rule:crate::runtime::snapshot::invalid_frame",
+  "rule:crate::runtime::snapshot::saved_yield",
+]
+status = "distinguished"
+killer = "cases/tokens/missing-detach-callback.toml"
 
 [[coverage.flip]]
 id = "flip--matched_yield+other_yield--IntEqual"
@@ -3760,6 +3941,27 @@ status = "distinguished"
 killer = "cases/abi/borrowed-abi-present.toml"
 
 [[coverage.flip]]
+id = "flip--ambiguous_interface+first_match+skip_interface--SameInterface"
+negates = "SameInterface(image, candidate, requested)"
+rules = [
+  "rule:crate::runtime::utxo::ambiguous_interface",
+  "rule:crate::runtime::utxo::first_match",
+  "rule:crate::runtime::utxo::skip_interface",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
+
+[[coverage.flip]]
+id = "flip--ambiguous_interface+first_match--KEqualEq"
+negates = "kequal::eq(found, requested)"
+rules = [
+  "rule:crate::runtime::utxo::ambiguous_interface",
+  "rule:crate::runtime::utxo::first_match",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
+
+[[coverage.flip]]
 id = "flip--available_resource_method_1+available_resource_method_2--atom"
 negates = "map::in_keys(id, instances)"
 rules = [
@@ -3770,11 +3972,29 @@ status = "distinguished"
 killer = "cases/utxo/graph-qualified-utxo-named.toml"
 
 [[coverage.flip]]
-id = "flip--check_advertised_methods_1+check_advertised_methods_2--member_matches"
-negates = "member_matches"
+id = "flip--borrowed_interface+local_interface--atom"
+negates = "list::contains(requested, abis)"
 rules = [
-  "rule:crate::runtime::utxo::check_advertised_methods_1",
-  "rule:crate::runtime::utxo::check_advertised_methods_2",
+  "rule:crate::runtime::utxo::borrowed_interface",
+  "rule:crate::runtime::utxo::local_interface",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
+
+[[coverage.flip]]
+id = "flip--compare_signatures--StringEqual"
+negates = "string::eq(a, b)"
+rules = [
+  "rule:crate::runtime::utxo::compare_signatures",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
+
+[[coverage.flip]]
+id = "flip--compare_signatures--HasDeclaration"
+negates = "HasDeclaration(image, left)"
+rules = [
+  "rule:crate::runtime::utxo::compare_signatures",
 ]
 status = "distinguished"
 killer = "cases/abi/borrowed-abi-present.toml"
@@ -3818,6 +4038,26 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/utxo/graph-qualified-utxo-named.toml"
+
+[[coverage.flip]]
+id = "flip--provider_abi_1+provider_abi_2--HasDeclaration"
+negates = "HasDeclaration(image, owner)"
+rules = [
+  "rule:crate::runtime::utxo::provider_abi_1",
+  "rule:crate::runtime::utxo::provider_abi_2",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
+
+[[coverage.flip]]
+id = "flip--provider_abi_1+provider_abi_2--HasDeclaration-2"
+negates = "HasDeclaration(image, requested)"
+rules = [
+  "rule:crate::runtime::utxo::provider_abi_1",
+  "rule:crate::runtime::utxo::provider_abi_2",
+]
+status = "distinguished"
+killer = "cases/abi/borrowed-abi-present.toml"
 
 [[coverage.flip]]
 id = "flip--refuse_resume_without_suspension+resume_instance--IsRetiredResource"
@@ -3995,6 +4235,114 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-first.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-first.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-first.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-hidden.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-hidden.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-hidden.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-host-qualified.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-host-qualified.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-host-qualified.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-second.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-second.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/abi/overlap-second.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "cases/aggregates/aggregate-artifact-boundary-invalid-field-index.toml"
 view = "native-execution"
 required = true
@@ -16221,6 +16569,33 @@ request_sha256 = "df3162b60c94e91c0d4a3efc4446d5e76dc507f2139d6ac62001333906caf6
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "cases/effects/protected-yield.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/effects/protected-yield.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/effects/protected-yield.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "cases/effects/raise-event-order.toml"
 view = "native-execution"
 required = true
@@ -17392,6 +17767,33 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
 program = "cases/graph/checked-function-capability-graph-called.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/graph/checked-function-capability-graph-disjoint.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/graph/checked-function-capability-graph-disjoint.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/graph/checked-function-capability-graph-disjoint.toml"
 view = "native-outcome"
 required = true
 verdict = "not-compared"
@@ -20548,6 +20950,33 @@ request_sha256 = "4baaf2e219194d5a21c10e02f7d0228a0473175db428351c10fb3778333684
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "cases/host/after-advertisement.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/host/after-advertisement.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/host/after-advertisement.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "cases/host/compiled-wasm-await-reply.toml"
 view = "native-execution"
 required = true
@@ -21620,6 +22049,33 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
 program = "cases/host/persisted-callback-run.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/host/protected-yield-hydrated.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/host/protected-yield-hydrated.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/host/protected-yield-hydrated.toml"
 view = "native-outcome"
 required = true
 verdict = "not-compared"
@@ -24768,6 +25224,195 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-argument.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-argument.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-argument.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-local.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-local.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-local.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-temporary.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-temporary.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-missing-temporary.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-argument.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-argument.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-argument.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-temporary.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-temporary.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-mistyped-temporary.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-nested-handle.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-nested-handle.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-nested-handle.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-out-of-range-temporary.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-out-of-range-temporary.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/activation-out-of-range-temporary.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "refused/aggregate-host-values-option-extra-unit-payload.toml"
 view = "native-execution"
 required = true
@@ -25030,6 +25675,60 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
 program = "refused/checked-function-capability-graph-bare.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-disjoint-selected.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-disjoint-selected.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-disjoint-selected.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-imported.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-imported.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/checked-function-capability-graph-imported.toml"
 view = "native-outcome"
 required = true
 verdict = "not-compared"
@@ -25659,6 +26358,33 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "refused/host-before-advertisement.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/host-before-advertisement.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/host-before-advertisement.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "refused/host-load-domain-declared-negative-handle.toml"
 view = "native-execution"
 required = true
@@ -26280,6 +27006,60 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-ambiguous.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-ambiguous.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-ambiguous.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-hidden.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-hidden.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/overlap-host-hidden.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "refused/records-invalid-argument.toml"
 view = "native-execution"
 required = true
@@ -26353,6 +27133,33 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
 program = "refused/stale-failure.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/storage-handle.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/storage-handle.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/storage-handle.toml"
 view = "native-outcome"
 required = true
 verdict = "not-compared"
@@ -29203,4 +30010,69 @@ status = "hit"
 witness = "cases/host/after-advertisement.toml"
 claims = [
   { program = "cases/host/after-advertisement.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-first"
+status = "hit"
+witness = "cases/abi/overlap-first.toml"
+claims = [
+  { program = "cases/abi/overlap-first.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-second"
+status = "hit"
+witness = "cases/abi/overlap-second.toml"
+claims = [
+  { program = "cases/abi/overlap-second.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-hidden"
+status = "hit"
+witness = "cases/abi/overlap-hidden.toml"
+claims = [
+  { program = "cases/abi/overlap-hidden.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-host-qualified"
+status = "hit"
+witness = "cases/abi/overlap-host-qualified.toml"
+claims = [
+  { program = "cases/abi/overlap-host-qualified.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-host-hidden"
+status = "hit"
+witness = "refused/overlap-host-hidden.toml"
+claims = [
+  { program = "refused/overlap-host-hidden.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "overlap-host-ambiguous"
+status = "hit"
+witness = "refused/overlap-host-ambiguous.toml"
+claims = [
+  { program = "refused/overlap-host-ambiguous.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "no-handle-in-extra-activation-slots"
+status = "hit"
+witness = "cases/abi/missing-handle-abi-and-method.toml"
+claims = [
+  { program = "cases/abi/missing-handle-abi-and-method.toml", verdict = "holds" },
+  { program = "refused/activation-nested-handle.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "no-resource-handle-in-hydrated-storage"
+status = "hit"
+witness = "refused/storage-handle.toml"
+claims = [
+  { program = "refused/storage-handle.toml", verdict = "holds" },
 ]

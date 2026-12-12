@@ -141,8 +141,8 @@ module STARSTREAM-CHECKED
   syntax TypedBody ::= "#" "typedWhile" "(" TypedExpression "," TypedBody "," TypedBody ")" [symbol(bodyWhile), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Body::Yield { abis, next }
   syntax TypedBody ::= "#" "typedYield" "(" List "," TypedBody ")" [symbol(bodyYield), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { name }
-  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5)]
+  // KRS starstream-typed-ast/src/call.rs: Callee::AbiMethod { abi, name }
+  syntax CallTarget ::= "#" "callAbiMethodTarget" "(" DeclarationId "," String ")" [symbol(calleeAbiMethod), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Constructor { declaration }
   syntax CallTarget ::= "#" "callConstructorTarget" "(" DeclarationId ")" [symbol(calleeConstructor), format(%1%2%3%4%5)]
   // KRS starstream-typed-ast/src/call.rs: Callee::Coordinator { declaration }
@@ -282,8 +282,8 @@ module STARSTREAM-CHECKED
   // KRS starstream-typed-ast/src/lib.rs: Expr::FunctionReference { target, signature, origin }
   // A resolved function name with its checked signature.
   syntax TypedExpression ::= "#" "typedFunctionReference" "(" CallTarget "," ValueType "," SourceOrigin ")" [symbol(exprFunctionReference), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, methods }
-  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-typed-ast/src/lib.rs: Expr::HasAbi { receiver, abi, methods }
+  syntax TypedExpression ::= "#" "typedAbiProbe" "(" TypedExpression "," DeclarationId "," List ")" [symbol(exprHasAbi), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::If { condition, yes, no, result }
   syntax TypedExpression ::= "#" "typedIfExpr" "(" TypedExpression "," TypedExpression "," TypedExpression "," ValueType ")" [symbol(exprIf), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-typed-ast/src/lib.rs: Expr::Integer { value, ty }
@@ -620,6 +620,7 @@ module STARSTREAM-INTERPRET-SYNTAX
   syntax LowerContext
   syntax LoweredEntries
   syntax MemberInvocation
+  syntax MethodKey
   syntax MintContext
   syntax Operand
   syntax OperandApplication
@@ -633,6 +634,7 @@ module STARSTREAM-INTERPRET-SYNTAX
   syntax Receiver
   syntax ResourceOutcome
   syntax RuntimeValue
+  syntax SavedSlot
   syntax Status
   syntax StorageFields
   syntax Suspension
@@ -725,8 +727,8 @@ module STARSTREAM-INTERPRET-SYNTAX
   syntax Code ::= "returnValue" "(" ValueType "," Operand ")" [symbol(instructionReturn), format(%1%2%3%4 %5%6)]
   // KRS starstream-interpret/src/image.rs: Instruction::SetCapture { slot, value, next }
   syntax Code ::= "#" "setCapturedPlace" "(" Int "," Operand "," Code ")" [symbol(instructionSetCapture), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interpret/src/image.rs: Instruction::SetLocal { slot, value, next }
-  syntax Code ::= "setLocal" "(" Int "," Operand "," Code ")" [symbol(instructionSetLocal), format(%1%2%3%4 %5%6 %7%8)]
+  // KRS starstream-interpret/src/image.rs: Instruction::SetLocal { slot, ty, value, next }
+  syntax Code ::= "setLocal" "(" Int "," ValueType "," Operand "," Code ")" [symbol(instructionSetLocal), format(%1%2%3%4 %5%6 %7%8 %9%10)]
   // KRS starstream-interpret/src/image.rs: Instruction::Store { field, value, next }
   syntax Code ::= "storeI64" "(" String "," Operand "," Code ")" [symbol(instructionStore), format(%1%2%3%4 %5%6 %7%8)]
   // KRS starstream-interpret/src/image.rs: Instruction::Suspend { point, methods, next }
@@ -811,8 +813,6 @@ module STARSTREAM-INTERPRET
   imports STARSTREAM-SYNTAX-TERMS
   imports STRING
 
-  // KRS starstream-interpret/src/runtime/utxo.rs: AbiMethodTarget
-  syntax DeclarationId ::= "abiMethodTarget" "(" DeclarationId "," String ")" [symbol(abiMethodTarget), function]
   // KRS starstream-interpret/src/runtime/invocation.rs: AcceptsArgument
   syntax Bool ::= "acceptsArgument" "(" TypedParameter "," RuntimeValue "," Map "," Map ")" [symbol(acceptsArgument), function]
   // KRS starstream-interpret/src/lower_token.rs: AddCallback
@@ -830,7 +830,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: AdvertisePublicPart
   syntax Capabilities ::= "advertisePublicPart" "(" TypedUtxoPart "," Capabilities ")" [symbol(advertisePublicPart), private, function, total]
   // KRS starstream-interpret/src/runtime/utxo.rs: AdvertisesAbi
-  syntax Bool ::= "advertisesAbi" "(" Map "," Int "," DeclarationId "," List ")" [symbol(advertisesAbi), function]
+  syntax Bool ::= "advertisesAbi" "(" Map "," Int "," DeclarationId "," DeclarationId "," List ")" [symbol(advertisesAbi), function]
   // KRS starstream-interpret/src/lower.rs: AfterArguments
   syntax LowerContext ::= "afterArguments" "(" LowerContext "," List ")" [symbol(afterArguments), private, function]
   // KRS starstream-interpret/src/lower.rs: AfterBody
@@ -845,8 +845,8 @@ module STARSTREAM-INTERPRET
   syntax OperandApplication ::= "#" "applyCall" "(" CallTarget "," ValueType ")" [symbol(applicationCall), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: Application::Emit { event }
   syntax OperandApplication ::= "#" "applyEmit" "(" DeclarationId ")" [symbol(applicationEmit), format(%1%2%3%4%5)]
-  // KRS starstream-interpret/src/image.rs: Application::HasAbi { methods }
-  syntax OperandApplication ::= "#" "applyAbiProbe" "(" List ")" [symbol(applicationHasAbi), format(%1%2%3%4%5)]
+  // KRS starstream-interpret/src/image.rs: Application::HasAbi { abi, methods }
+  syntax OperandApplication ::= "#" "applyAbiProbe" "(" DeclarationId "," List ")" [symbol(applicationHasAbi), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: Application::Raise { effect, result }
   syntax OperandApplication ::= "#" "applyRaise" "(" EffectIdentity "," ValueType ")" [symbol(applicationRaise), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: Application::Record
@@ -898,7 +898,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/reading.rs: BoolReading
   syntax String ::= "boolReading" "(" Bool ")" [symbol(boolReading), function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: BuildSuspension
-  syntax Hydration ::= "buildSuspension" "(" SuspensionPoint "," HydratedInput ")" [symbol(buildSuspension), function, total]
+  syntax Hydration ::= "buildSuspension" "(" SuspensionPoint "," HydratedInput ")" [symbol(buildSuspension), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: BurnEntryEvents
   syntax List ::= "burnEntryEvents" "(" BurnContext "," Int "," Int "," DeclarationId "," List ")" [symbol(burnEntryEvents), function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: BurnFrom::Guest { caller, destination, activation }
@@ -911,10 +911,10 @@ module STARSTREAM-INTERPRET
   syntax LinkedDeclaration ::= "callbackEntry" "(" LinkedDeclaration "," TokenOperation ")" [symbol(callbackEntry), function]
   // KRS starstream-interpret/src/embedding.rs: CanRestoreTerminal
   syntax Bool ::= "canRestoreTerminal" "(" Program "," Set "," Map "," Int "," HostTerminalCheckpoint ")" [symbol(canRestoreTerminal), private, function]
+  // KRS starstream-interpret/src/image.rs: Capability::Abi { abi, names, rest }
+  syntax Capabilities ::= "#" "advertisedAbi" "(" DeclarationId "," List "," Capabilities ")" [symbol(capabilityAbi), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/runtime/effect.rs: CapturedArguments
   syntax List ::= "capturedArguments" "(" List "," Activation "," Int ")" [symbol(capturedArguments), private, function]
-  // KRS starstream-interpret/src/runtime/utxo.rs: CheckAdvertisedMethods
-  syntax Bool ::= "checkAdvertisedMethods" "(" Bool "," Capabilities "," List "," Int ")" [symbol(checkAdvertisedMethods), function]
   // KRS starstream-interpret/src/runtime/effect.rs: CheckHandler
   syntax HandlerSelection ::= "checkHandler" "(" ClosedHandler "," List "," EffectIdentity "," Int ")" [symbol(checkHandler), function]
   // KRS starstream-interpret/src/runtime/token.rs: CheckTransfer
@@ -922,7 +922,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/variant.rs: Choice::Decide { receiver, operand, body, rest, binding, activation }
   syntax VariantStep ::= "#" "decideVariantArm" "(" Receiver "," RuntimeValue "," Code "," List "," VariantBindingMatch "," Activation ")" [symbol(choiceDecide), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15)]
   // KRS starstream-interpret/src/lower_value.rs: Choose
-  syntax ValuePlan ::= "choose" "(" ValuePlan "," ValuePlan "," ValuePlan "," Int ")" [symbol(choose), private, function]
+  syntax ValuePlan ::= "choose" "(" ValueType "," ValuePlan "," ValuePlan "," ValuePlan "," Int ")" [symbol(choose), private, function]
   // KRS starstream-interpret/src/runtime/effect.rs: CloseHandler
   syntax ClosedHandler ::= "closeHandler" "(" HandlerCode "," Activation ")" [symbol(closeHandler), private, function]
   // KRS starstream-interpret/src/runtime/effect.rs: CloseHandlers
@@ -959,8 +959,8 @@ module STARSTREAM-INTERPRET
   syntax EffectStep ::= "#" "installEffectScope" "(" Receiver "," Code "," List "," Code "," Promotion ")" [symbol(controlInstallScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-interpret/src/configuration.rs: Control::Invoke { declaration, entry, arguments }
   syntax InterpreterControl ::= "#" "invokeCheckedExport" "(" DeclarationId "," LinkedDeclaration "," List ")" [symbol(controlInvoke), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interpret/src/runtime/effect.rs: Control::LeaveScope { owner, next, owned }
-  syntax EffectStep ::= "#" "leaveTryScope" "(" Receiver "," Code "," List ")" [symbol(controlLeaveScope), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-interpret/src/runtime/effect.rs: Control::LeaveScope { owner, handlers, next, owned }
+  syntax EffectStep ::= "#" "leaveTryScope" "(" Receiver "," List "," Code "," List ")" [symbol(controlLeaveScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-interpret/src/configuration.rs: Control::Load { image }
   syntax InterpreterControl ::= "#" "loadPreparedImage" "(" PreparedImage ")" [symbol(controlLoad), format(%1%2%3%4%5)]
   // KRS starstream-interpret/src/configuration.rs: Control::LoadTokens { inputs }
@@ -1116,10 +1116,12 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "fieldsHoldHandle" "(" List ")" [symbol(fieldsHoldHandle), function, total]
   // KRS starstream-interpret/src/runtime/effect.rs: FindHandler
   syntax HandlerSelection ::= "findHandler" "(" List "," EffectIdentity "," Int ")" [symbol(findHandler), function]
+  // KRS starstream-interpret/src/runtime/utxo.rs: FindInterface
+  syntax DeclarationId ::= "findInterface" "(" Program "," List "," DeclarationId "," DeclarationId ")" [symbol(findInterface), private, function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: FindPoint
   syntax SuspensionPoint ::= "findPoint" "(" Entrypoints "," Int ")" [symbol(findPoint), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: FirstPoint
-  syntax SuspensionPoint ::= "firstPoint" "(" SuspensionPoint "," Entrypoints "," Int ")" [symbol(firstPoint), function]
+  syntax SuspensionPoint ::= "firstPoint" "(" List "," SuspensionPoint "," Entrypoints "," Int ")" [symbol(firstPoint), function]
   // KRS starstream-interpret/src/integer.rs: FloorQuotient
   syntax Int ::= "floorQuotient" "(" Int "," Int ")" [symbol(floorQuotient), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: Frame::Burn { context, target, entry, id, state, arguments, valid }
@@ -1142,12 +1144,14 @@ module STARSTREAM-INTERPRET
   syntax Int ::= "freshTokenHandle" "(" Map "," Int ")" [symbol(freshTokenHandle), function]
   // KRS starstream-interpret/src/image.rs: Function
   syntax Code ::= "function" "(" Program "," String ")" [symbol(function), function]
+  // KRS starstream-interpret/src/prepare.rs: GuestModules
+  syntax List ::= "guestModules" "(" List "," Set ")" [symbol(guestModules), private, function, total]
   // KRS starstream-interpret/src/runtime/effect.rs: HandlerIdentity
   syntax EffectIdentity ::= "handlerIdentity" "(" HandlerCode ")" [symbol(handlerIdentity), function, total]
   // KRS starstream-interpret/src/capability.rs: HandlersNeedFunctionValues
   syntax Bool ::= "handlersNeedFunctionValues" "(" List ")" [symbol(handlersNeedFunctionValues), private, function, total]
   // KRS starstream-interpret/src/runtime/utxo.rs: HasAbiMethods
-  syntax Bool ::= "hasAbiMethods" "(" Capabilities "," List "," Int ")" [symbol(hasAbiMethods), function]
+  syntax Bool ::= "hasAbiMethods" "(" Capabilities "," DeclarationId "," List ")" [symbol(hasAbiMethods), private, function]
   // KRS starstream-interpret/src/runtime/token/body.rs: HasCallback
   syntax Bool ::= "hasCallback" "(" LinkedDeclaration "," TokenOperation ")" [symbol(hasCallback), function, total]
   // KRS starstream-interpret/src/image.rs: HasDeclaration
@@ -1159,17 +1163,19 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/image.rs: HasHostMember
   syntax Bool ::= "hasHostMember" "(" Program "," Set "," DeclarationId "," DeclarationKind ")" [symbol(hasHostMember), function, total]
   // KRS starstream-interpret/src/image.rs: HasMethod
-  syntax Bool ::= "hasMethod" "(" Capabilities "," String ")" [symbol(hasMethod), function, total]
+  syntax Bool ::= "hasMethod" "(" Capabilities "," MethodKey ")" [symbol(hasMethod), function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: HoldsHandle
   syntax Bool ::= "holdsHandle" "(" ValueType ")" [symbol(holdsHandle), function, total]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver
-  syntax Bool ::= "hostReceiver" "(" Int "," DeclarationId "," Map "," Set ")" [symbol(hostReceiver), private, function]
+  syntax Bool ::= "hostReceiver" "(" LinkedDeclaration "," Int "," DeclarationId "," Map "," Set ")" [symbol(hostReceiver), private, function]
   // KRS starstream-interpret/src/embedding.rs: HostReceiverState
-  syntax Bool ::= "hostReceiverState" "(" Instance "," DeclarationId "," Bool ")" [symbol(hostReceiverState), private, function, total]
+  syntax Bool ::= "hostReceiverState" "(" LinkedDeclaration "," Instance "," DeclarationId "," Bool ")" [symbol(hostReceiverState), private, function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: Hydrate
   syntax Hydration ::= "hydrate" "(" Program "," HydratedInput ")" [symbol(hydrate), function]
   // KRS starstream-interpret/src/image.rs: Image::Linked { callables, exports, selected }
   syntax Program ::= "#" "linkedImage" "(" Map "," Map "," Program ")" [symbol(imageLinked), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-interpret/src/link.rs: Implementations
+  syntax List ::= "implementations" "(" List ")" [symbol(implementations), private, function]
   // KRS starstream-interpret/src/link.rs: IndexAbiMethod
   syntax Map ::= "indexAbiMethod" "(" TypedResourceMethod "," DeclarationId "," DeclarationId "," Map ")" [symbol(indexAbiMethod), private, function]
   // KRS starstream-interpret/src/link.rs: IndexAbiMethods
@@ -1187,7 +1193,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/link.rs: IndexNextDefinition
   syntax Map ::= "indexNextDefinition" "(" String "," TypedDefinition "," List "," Int "," Int "," Map ")" [symbol(indexNextDefinition), function]
   // KRS starstream-interpret/src/link.rs: IndexResource
-  syntax Map ::= "indexResource" "(" String "," Program "," Map ")" [symbol(indexResource), function]
+  syntax Map ::= "indexResource" "(" String "," List "," Program "," Map ")" [symbol(indexResource), function]
   // KRS starstream-interpret/src/lower_token.rs: IndexToken
   syntax Map ::= "indexToken" "(" String "," String "," List "," List "," Map ")" [symbol(indexToken), function]
   // KRS starstream-interpret/src/lower_token.rs: IndexTokenEntry
@@ -1232,6 +1238,10 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "isPlaceReference" "(" RuntimeValue ")" [symbol(isPlaceReference), function, total]
   // KRS starstream-interpret/src/runtime/utxo.rs: IsRetiredResource
   syntax Bool ::= "isRetiredResource" "(" Instance ")" [symbol(isRetiredResource), private, function, total]
+  // KRS starstream-interpret/src/image.rs: Key::Public { name }
+  syntax MethodKey ::= "#" "publicMember" "(" String ")" [symbol(keyPublic), format(%1%2%3%4%5)]
+  // KRS starstream-interpret/src/image.rs: Key::Qualified { abi, name }
+  syntax MethodKey ::= "#" "abiMember" "(" DeclarationId "," String ")" [symbol(keyQualified), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/runtime/token.rs: KnownDeclaredToken
   syntax Bool ::= "knownDeclaredToken" "(" Map "," Int "," DeclarationId ")" [symbol(knownDeclaredToken), function]
   // KRS starstream-interpret/src/runtime/utxo.rs: KnownLiveResource
@@ -1246,20 +1256,30 @@ module STARSTREAM-INTERPRET
   syntax Status ::= "#" "running" [symbol(lifecycleRunning), format(%1%2)]
   // KRS starstream-interpret/src/runtime/utxo.rs: Lifecycle::Suspended { frame }
   syntax Status ::= "#" "suspended" "(" Suspension ")" [symbol(lifecycleSuspended), format(%1%2%3%4%5)]
+  // KRS starstream-interpret/src/link.rs: LinkAbiMember
+  syntax Map ::= "linkAbiMember" "(" DeclarationId "," DeclarationId "," String "," LinkedDeclaration "," Map ")" [symbol(linkAbiMember), private, function]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules
+  syntax PreparedImage ::= "linkAvailableModules" "(" List "," List "," String ")" [symbol(linkAvailableModules), private, function]
   // KRS starstream-interpret/src/lower_graph.rs: LinkModule
   syntax PreparedImage ::= "linkModule" "(" TypedModule "," List "," Int "," String "," Set "," PreparedImage "," Bool ")" [symbol(linkModule), function]
   // KRS starstream-interpret/src/lower_graph.rs: LinkModules
   syntax PreparedImage ::= "linkModules" "(" List "," Int "," String "," Set "," PreparedImage "," Bool ")" [symbol(linkModules), function]
   // KRS starstream-interpret/src/lower_graph.rs: LinkSelectedGraph
   syntax PreparedImage ::= "linkSelectedGraph" "(" List "," String "," Set ")" [symbol(linkSelectedGraph), private, function]
+  // KRS starstream-interpret/src/link.rs: LinkShortName
+  syntax Map ::= "linkShortName" "(" DeclarationId "," LinkedDeclaration "," Map ")" [symbol(linkShortName), private, function]
   // KRS starstream-interpret/src/image.rs: LinkedCallable
   syntax Code ::= "linkedCallable" "(" Program "," DeclarationId ")" [symbol(linkedCallable), function]
+  // KRS starstream-interpret/src/image.rs: LinkedEntry::Ambiguous
+  syntax LinkedDeclaration ::= "#" "ambiguousAbiMember" [symbol(linkedEntryAmbiguous), format(%1%2)]
   // KRS starstream-interpret/src/image.rs: LinkedEntry::Code { parameters, body }
   syntax LinkedDeclaration ::= "#" "linkedCode" "(" List "," Code ")" [symbol(linkedEntryCode), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interpret/src/image.rs: LinkedEntry::Interface { methods }
+  syntax LinkedDeclaration ::= "#" "linkedInterface" "(" List ")" [symbol(linkedEntryInterface), format(%1%2%3%4%5)]
   // KRS starstream-interpret/src/image.rs: LinkedEntry::Member { resource, name, parameters, result, body }
-  syntax LinkedDeclaration ::= "#" "linkedMember" "(" DeclarationId "," String "," List "," ValueType "," Code ")" [symbol(linkedEntryMember), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
-  // KRS starstream-interpret/src/image.rs: LinkedEntry::Resource { fields, constructors }
-  syntax LinkedDeclaration ::= "#" "linkedResource" "(" StorageFields "," Entrypoints ")" [symbol(linkedEntryResource), format(%1%2%3%4%5 %6%7)]
+  syntax LinkedDeclaration ::= "#" "linkedMember" "(" DeclarationId "," MethodKey "," List "," ValueType "," Code ")" [symbol(linkedEntryMember), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  // KRS starstream-interpret/src/image.rs: LinkedEntry::Resource { fields, constructors, abis }
+  syntax LinkedDeclaration ::= "#" "linkedResource" "(" StorageFields "," Entrypoints "," List ")" [symbol(linkedEntryResource), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/image.rs: LinkedEntry::Token { fields, callbacks }
   syntax LinkedDeclaration ::= "#" "linkedToken" "(" StorageFields "," Map ")" [symbol(linkedEntryToken), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: LinkedEntry::TokenMember { token, parameters, body }
@@ -1288,8 +1308,6 @@ module STARSTREAM-INTERPRET
   syntax List ::= "lowerHandlers" "(" List "," Int ")" [symbol(lowerHandlers), function]
   // KRS starstream-interpret/src/lower_utxo.rs: LowerMethod
   syntax Entrypoints ::= "lowerMethod" "(" TypedResourceMethod "," Entrypoints ")" [symbol(lowerMethod), function]
-  // KRS starstream-interpret/src/lower_utxo.rs: LowerMethods
-  syntax Entrypoints ::= "lowerMethods" "(" List "," Int "," Entrypoints ")" [symbol(lowerMethods), function]
   // KRS starstream-interpret/src/lower_utxo.rs: LowerPart
   syntax LoweredEntries ::= "lowerPart" "(" TypedUtxoPart "," Int "," List "," LoweredEntries ")" [symbol(lowerPart), function]
   // KRS starstream-interpret/src/lower_utxo.rs: LowerParts
@@ -1330,8 +1348,12 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "matchesLiveResource" "(" Instance "," DeclarationId ")" [symbol(matchesLiveResource), function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: MembersHoldHandle
   syntax Bool ::= "membersHoldHandle" "(" ValueTypes ")" [symbol(membersHoldHandle), function, total]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: MergePoints
+  syntax SuspensionPoint ::= "mergePoints" "(" SuspensionPoint "," SuspensionPoint ")" [symbol(mergePoints), private, function]
   // KRS starstream-interpret/src/runtime/utxo.rs: MethodAvailable
   syntax Bool ::= "methodAvailable" "(" LinkedDeclaration "," DeclarationId "," Instance ")" [symbol(methodAvailable), function, total]
+  // KRS starstream-interpret/src/lower_utxo.rs: MethodNames
+  syntax Capabilities ::= "methodNames" "(" Capabilities ")" [symbol(methodNames), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: MintEntryEvents
   syntax List ::= "mintEntryEvents" "(" MintContext "," Int "," Int "," DeclarationId "," List ")" [symbol(mintEntryEvents), function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: MintFrom::Guest { caller, destination, activation }
@@ -1372,10 +1394,18 @@ module STARSTREAM-INTERPRET
   syntax TokenTransition ::= "planTransfer" "(" Receiver "," TokenOperation "," List "," Map "," Map ")" [symbol(planTransfer), function]
   // KRS starstream-interpret/src/lower_value.rs: PlanValues
   syntax OperandPlan ::= "planValues" "(" List "," Int ")" [symbol(planValues), function]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: Point::Found { methods, body }
-  syntax SuspensionPoint ::= "#" "pointFound" "(" Capabilities "," Code ")" [symbol(pointFound), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: Point::Found { methods, body, slots }
+  syntax SuspensionPoint ::= "#" "pointFound" "(" Capabilities "," Code "," List ")" [symbol(pointFound), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: Point::Missing
   syntax SuspensionPoint ::= "#" "pointMissing" [symbol(pointMissing), format(%1%2)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: Point::Selected { parameters, resolved }
+  syntax SuspensionPoint ::= "#" "constructorPoint" "(" List "," SuspensionPoint ")" [symbol(pointSelected), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: PortableLocals
+  syntax Bool ::= "portableLocals" "(" List ")" [symbol(portableLocals), private, function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: PortableSlots
+  syntax Bool ::= "portableSlots" "(" Map ")" [symbol(portableSlots), private, function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: PortableValue
+  syntax Bool ::= "portableValue" "(" RuntimeValue ")" [symbol(portableValue), private, function]
   // KRS starstream-interpret/src/prepare.rs: Preparation::Ready { image, owned_modules }
   syntax PreparedImage ::= "#" "readyGuest" "(" Program "," Set ")" [symbol(preparationReady), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/prepare.rs: Preparation::Refused { reason }
@@ -1389,15 +1419,15 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Choice { condition, yes, no }
   syntax Preparation ::= "#" "prepareChoice" "(" Operand "," Preparation "," Preparation ")" [symbol(prepareChoice), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/prepare.rs: PrepareGraph
-  syntax PreparedImage ::= "prepareGraph" "(" List "," List "," String "," Bool ")" [symbol(prepareGraph), private, function]
+  syntax PreparedImage ::= "prepareGraph" "(" List "," List "," String ")" [symbol(prepareGraph), private, function]
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Ready
   syntax Preparation ::= "#" "valueReady" [symbol(prepareReady), format(%1%2)]
-  // KRS starstream-interpret/src/lower_value.rs: Prepare::Save { slot, operand }
-  syntax Preparation ::= "#" "saveOperand" "(" Int "," Operand ")" [symbol(prepareSave), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interpret/src/lower_value.rs: Prepare::Save { slot, ty, operand }
+  syntax Preparation ::= "#" "saveOperand" "(" Int "," ValueType "," Operand ")" [symbol(prepareSave), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Sequence { first, second }
   syntax Preparation ::= "#" "prepareSequence" "(" Preparation "," Preparation ")" [symbol(prepareSequence), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/lower_value.rs: Prepend
-  syntax OperandPlan ::= "prepend" "(" ValuePlan "," OperandPlan "," Int ")" [symbol(prepend), function]
+  syntax OperandPlan ::= "prepend" "(" ValueType "," ValuePlan "," OperandPlan "," Int ")" [symbol(prepend), function]
   // KRS starstream-interpret/src/runtime/place.rs: PromoteCaptures
   syntax Promotion ::= "promoteCaptures" "(" List "," Promotion ")" [symbol(promoteCaptures), private, function]
   // KRS starstream-interpret/src/runtime/place.rs: PromoteHandler
@@ -1408,6 +1438,8 @@ module STARSTREAM-INTERPRET
   syntax Promotion ::= "promoteLocal" "(" Int "," Promotion ")" [symbol(promoteLocal), private, function]
   // KRS starstream-interpret/src/runtime/place.rs: Promoted::Scope { activation, places, next, owned }
   syntax Promotion ::= "#" "promotedPlaces" "(" Activation "," Map "," Int "," List ")" [symbol(promotedScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: ProviderAbi
+  syntax DeclarationId ::= "providerAbi" "(" Program "," DeclarationId "," DeclarationId ")" [symbol(providerAbi), private, function]
   // KRS starstream-interpret/src/lower_utxo.rs: PublicCapabilities
   syntax Capabilities ::= "publicCapabilities" "(" List "," Int ")" [symbol(publicCapabilities), private, function]
   // KRS starstream-interpret/src/runtime/effect.rs: ReadCapture
@@ -1440,6 +1472,8 @@ module STARSTREAM-INTERPRET
   syntax Invocation ::= "constructResource" "(" DeclarationId "," List ")" [symbol(requestConstructResource), format(%1%2%3%4 %5%6)]
   // KRS starstream-interpret/src/configuration.rs: Request::MintToken { target, arguments }
   syntax Invocation ::= "mintToken" "(" DeclarationId "," List ")" [symbol(requestMintToken), format(%1%2%3%4 %5%6)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: RequireSlots
+  syntax SuspensionPoint ::= "requireSlots" "(" SuspensionPoint "," List ")" [symbol(requireSlots), private, function]
   // KRS starstream-interpret/src/embedding.rs: ResourceCall::Construct { member, target, arguments }
   syntax InterpreterControl ::= "#" "constructFromHost" "(" LinkedDeclaration "," DeclarationId "," List ")" [symbol(resourceCallConstruct), private, format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/embedding.rs: ResourceCall::Constructed { handle, resource }
@@ -1459,7 +1493,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/capability.rs: ResourceMethodsNeedFunctionValues
   syntax Bool ::= "resourceMethodsNeedFunctionValues" "(" List ")" [symbol(resourceMethodsNeedFunctionValues), private, function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ResourceView
-  syntax ResourceOutcome ::= "resourceView" "(" Instance ")" [symbol(resourceView), function, total]
+  syntax ResourceOutcome ::= "resourceView" "(" Instance ")" [symbol(resourceView), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ResourceViews
   syntax Map ::= "resourceViews" "(" Map "," Int ")" [symbol(resourceViews), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: Restore
@@ -1470,6 +1504,10 @@ module STARSTREAM-INTERPRET
   syntax Map ::= "restoreSlots" "(" List "," Map "," Map ")" [symbol(restoreSlots), private, function]
   // KRS starstream-interpret/src/lower.rs: RuntimeResult
   syntax ValueType ::= "runtimeResult" "(" CheckedResult ")" [symbol(runtimeResult), function, total]
+  // KRS starstream-interpret/src/runtime/utxo.rs: SameInterface
+  syntax Bool ::= "sameInterface" "(" Program "," DeclarationId "," DeclarationId ")" [symbol(sameInterface), private, function]
+  // KRS starstream-interpret/src/lower_value.rs: SavedType
+  syntax ValueType ::= "savedType" "(" TypedExpression ")" [symbol(savedType), function]
   // KRS starstream-interpret/src/runtime/effect.rs: Scope::Active { owner, handlers }
   syntax EffectScope ::= "#" "activeEffectScope" "(" Receiver "," List ")" [symbol(scopeActive), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: Script
@@ -1478,18 +1516,18 @@ module STARSTREAM-INTERPRET
   syntax String ::= "scriptReading" "(" String "," String ")" [symbol(scriptReading), function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterPreparedWhile
   syntax SuspensionPoint ::= "searchAfterPreparedWhile" "(" SuspensionPoint "," Code "," Int "," Code "," Code "," Int ")" [symbol(searchAfterPreparedWhile), private, function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterTry
+  syntax SuspensionPoint ::= "searchAfterTry" "(" SuspensionPoint "," List "," Code "," Int ")" [symbol(searchAfterTry), private, function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterWhile
   syntax SuspensionPoint ::= "searchAfterWhile" "(" SuspensionPoint "," Operand "," Code "," Code "," Int ")" [symbol(searchAfterWhile), private, function]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: SearchNextVariant
-  syntax SuspensionPoint ::= "searchNextVariant" "(" SuspensionPoint "," List "," Int ")" [symbol(searchNextVariant), private, function]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: SearchOtherBranch
-  syntax SuspensionPoint ::= "searchOtherBranch" "(" SuspensionPoint "," Code "," Int ")" [symbol(searchOtherBranch), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchPoint
   syntax SuspensionPoint ::= "searchPoint" "(" Code "," Int ")" [symbol(searchPoint), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchVariantPoints
   syntax SuspensionPoint ::= "searchVariantPoints" "(" List "," Int ")" [symbol(searchVariantPoints), private, function]
   // KRS starstream-interpret/src/prepare.rs: SelectEntry
   syntax PreparedImage ::= "selectEntry" "(" List "," List "," String ")" [symbol(selectEntry), function]
+  // KRS starstream-interpret/src/runtime/utxo.rs: SelectImplementation
+  syntax DeclarationId ::= "selectImplementation" "(" Program "," LinkedDeclaration "," DeclarationId ")" [symbol(selectImplementation), private, function]
   // KRS starstream-interpret/src/runtime/effect.rs: Selection::Absent
   syntax HandlerSelection ::= "#" "noEffectHandler" [symbol(selectionAbsent), format(%1%2)]
   // KRS starstream-interpret/src/runtime/effect.rs: Selection::Found { handler }
@@ -1500,6 +1538,10 @@ module STARSTREAM-INTERPRET
   syntax Instance ::= "setStatus" "(" Instance "," Status ")" [symbol(setStatus), function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: SetTokenOwner
   syntax TokenState ::= "setTokenOwner" "(" TokenState "," TokenOwner ")" [symbol(setTokenOwner), function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: SharedSlots
+  syntax List ::= "sharedSlots" "(" List "," List ")" [symbol(sharedSlots), private, function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: Slot::Required { index, ty }
+  syntax SavedSlot ::= "#" "savedSlot" "(" Int "," ValueType ")" [symbol(slotRequired), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/runtime/token.rs: State::Burned { index, declaration }
   // Keep the consumed identity reserved even though the handle is unavailable.
   syntax TokenState ::= "#" "burnedTokenState" "(" Int "," DeclarationId ")" [symbol(stateBurned), format(%1%2%3%4%5 %6%7)]
@@ -1546,7 +1588,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/place.rs: StorePlace
   syntax Map ::= "storePlace" "(" RuntimeValue "," RuntimeValue "," Map ")" [symbol(storePlace), function]
   // KRS starstream-interpret/src/runtime/utxo.rs: SuspendedAdvertisesAbi
-  syntax Bool ::= "suspendedAdvertisesAbi" "(" Instance "," DeclarationId "," List ")" [symbol(suspendedAdvertisesAbi), function]
+  syntax Bool ::= "suspendedAdvertisesAbi" "(" Instance "," DeclarationId "," DeclarationId "," List ")" [symbol(suspendedAdvertisesAbi), private, function]
   // KRS starstream-interpret/src/runtime/utxo.rs: SuspendedFrame
   syntax Suspension ::= "suspendedFrame" "(" Instance ")" [symbol(suspendedFrame), function]
   // KRS starstream-interpret/src/host.rs: Target::ComponentExport { artifact, export }
@@ -1591,8 +1633,8 @@ module STARSTREAM-INTERPRET
   syntax ValueUse ::= "#" "useCapturedPlace" "(" Int "," Code ")" [symbol(useCapture), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/lower_value.rs: Use::Ignore { next }
   syntax ValueUse ::= "#" "discardValueThen" "(" Code ")" [symbol(useIgnore), format(%1%2%3%4%5)]
-  // KRS starstream-interpret/src/lower_value.rs: Use::Local { slot, next }
-  syntax ValueUse ::= "#" "useLocal" "(" Int "," Code ")" [symbol(useLocal), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interpret/src/lower_value.rs: Use::Local { slot, ty, next }
+  syntax ValueUse ::= "#" "useLocal" "(" Int "," ValueType "," Code ")" [symbol(useLocal), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/lower_value.rs: Use::Match { arms }
   syntax ValueUse ::= "#" "choosePreparedVariant" "(" List ")" [symbol(useMatch), format(%1%2%3%4%5)]
   // KRS starstream-interpret/src/lower_value.rs: UseOperand
@@ -1609,6 +1651,8 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "utxoPartNeedsFunctionValues" "(" TypedUtxoPart ")" [symbol(utxoPartNeedsFunctionValues), private, function, total]
   // KRS starstream-interpret/src/capability.rs: UtxoPartsNeedFunctionValues
   syntax Bool ::= "utxoPartsNeedFunctionValues" "(" List ")" [symbol(utxoPartsNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: ValidActivation
+  syntax Bool ::= "validActivation" "(" List "," List "," List "," Map ")" [symbol(validActivation), private, function]
   // KRS starstream-interpret/src/runtime/invocation.rs: ValidArguments
   syntax Bool ::= "validArguments" "(" List "," List "," Map "," Map ")" [symbol(validArguments), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: ValidBurn
@@ -1627,6 +1671,8 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "validMethod" "(" LinkedDeclaration "," Int "," List "," Map "," Map "," Set ")" [symbol(validMethod), private, function]
   // KRS starstream-interpret/src/runtime/token.rs: ValidOwner
   syntax Bool ::= "validOwner" "(" TokenOwner "," Map ")" [symbol(validOwner), function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: ValidSlots
+  syntax Bool ::= "validSlots" "(" List "," Map ")" [symbol(validSlots), private, function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ValidStorage
   syntax Bool ::= "validStorage" "(" Map "," StorageFields ")" [symbol(validStorage), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ValidStorageField
@@ -1657,6 +1703,8 @@ module STARSTREAM-INTERPRET
   syntax OperandPlan ::= "#" "preparedOperands" "(" Operands "," Preparation ")" [symbol(valuesPlan), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/value.rs: VariantMatchesType
   syntax Bool ::= "variantMatchesType" "(" EnumVariant "," List ")" [symbol(variantMatchesType), function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: VariantSlots
+  syntax List ::= "variantSlots" "(" List ")" [symbol(variantSlots), private, function]
   // KRS starstream-interpret/src/runtime/token/body.rs: VariantsHoldHandle
   syntax Bool ::= "variantsHoldHandle" "(" List ")" [symbol(variantsHoldHandle), function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: View::Live { resource, point, storage, methods, arguments, locals }
@@ -1804,29 +1852,29 @@ module STARSTREAM-INTERPRET
     <applicationEvents> ApplicationEvents:List => ApplicationEvents:List ListItem(# guestEmit ( Receiver:Receiver , Event:DeclarationId , Values:List )) </applicationEvents>
   // KRS starstream-interpret/src/runtime/utxo.rs: enter_constructor
   rule [enter-constructor]:
-    <k> # invokeConstructor ( Caller:Receiver , # linkedMember ( Resource:DeclarationId , _:String , _:List , _:ValueType , Body:Code ) , Target:DeclarationId , Values:List , Destination:Destination , Activation:Activation ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Values:List , .Map ) ) ~> # collectResource ( Caller:Receiver , Id:Int , Resource:DeclarationId , Destination:Destination , Activation:Activation ) ... </k>
+    <k> # invokeConstructor ( Caller:Receiver , # linkedMember ( Resource:DeclarationId , _:MethodKey , _:List , _:ValueType , Body:Code ) , Target:DeclarationId , Values:List , Destination:Destination , Activation:Activation ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Values:List , .Map ) ) ~> # collectResource ( Caller:Receiver , Id:Int , Resource:DeclarationId , Destination:Destination , Activation:Activation ) ... </k>
     <image> Image:Program </image>
     <nextIdentity> Id:Int => Id:Int +Int 1 </nextIdentity>
     <instances> Instances:Map => Instances:Map [ Id:Int <- freshResource ( Resource:DeclarationId , lookupDeclaration ( Image:Program , Resource:DeclarationId ) ) ] </instances>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCreate ( Caller:Receiver , Id:Int , Target:DeclarationId , Values:List )) ListItem(# guestEnter ( # utxo ( Id:Int ) , Target:DeclarationId , Values:List )) </instanceEvents>
   // KRS starstream-interpret/src/embedding.rs: enter_host_constructor
   rule [enter-host-constructor]:
-    <k> # constructFromHost ( # linkedMember ( Resource:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , Arguments:List ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Arguments:List , .Map ) ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) ... </k>
+    <k> # constructFromHost ( # linkedMember ( Resource:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , Arguments:List ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Arguments:List , .Map ) ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) ... </k>
     <image> Image:Program </image>
     <instances> Instances:Map => Instances:Map [ Id:Int <- freshResource ( Resource:DeclarationId , lookupDeclaration ( Image:Program , Resource:DeclarationId ) ) ] </instances>
     <tokens> Tokens:Map </tokens>
     <nextIdentity> Id:Int => Id:Int +Int 1 </nextIdentity>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestEnter ( # utxo ( Id:Int ) , Target:DeclarationId , Arguments:List )) </instanceEvents>
     <retainedHostHandles> RetainedHostHandles:Set => RetainedHostHandles:Set |Set SetItem(Id:Int) </retainedHostHandles>
-    requires validConstructor ( # linkedMember ( Resource:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Arguments:List , Instances:Map , Tokens:Map )
+    requires validConstructor ( # linkedMember ( Resource:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Arguments:List , Instances:Map , Tokens:Map )
   // KRS starstream-interpret/src/embedding.rs: enter_host_method
   rule [enter-host-method]:
-    <k> # callFromHost ( # linkedMember ( Owner:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , Handle:Int , Arguments:List ) => # execute ( # utxo ( Handle:Int ) , Body:Code , # activation ( Arguments:List , .Map ) ) ~> # hostMethodComplete ( Handle:Int , Result:ValueType ) ... </k>
+    <k> # callFromHost ( # linkedMember ( Owner:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , Handle:Int , Arguments:List ) => # execute ( # utxo ( Handle:Int ) , Body:Code , # activation ( Arguments:List , .Map ) ) ~> # hostMethodComplete ( Handle:Int , Result:ValueType ) ... </k>
     <instances> Instances:Map </instances>
     <tokens> Tokens:Map </tokens>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestEnter ( # utxo ( Handle:Int ) , Target:DeclarationId , Arguments:List )) </instanceEvents>
     <retainedHostHandles> RetainedHostHandles:Set => RetainedHostHandles:Set |Set SetItem(Handle:Int) </retainedHostHandles>
-    requires validMethod ( # linkedMember ( Owner:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , RetainedHostHandles:Set )
+    requires validMethod ( # linkedMember ( Owner:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , RetainedHostHandles:Set )
   // KRS starstream-interpret/src/runtime/call.rs: enter_imported_coordinator
   rule [enter-imported-coordinator]:
     <k> # prepareApplication ( Receiver:Receiver , # applyCall ( # callCoordinatorTarget ( Target:DeclarationId ) , _:ValueType ) , noArgs , Values:List , Destination:Destination , Activation:Activation ) => # execute ( # coordinator ( Id:Int , Target:DeclarationId ) , linkedCallable ( Image:Program , Target:DeclarationId ) , # activation ( Values:List , .Map ) ) ~> # continueExternal ( Receiver:Receiver , # coordinator ( Id:Int , Target:DeclarationId ) , Destination:Destination , Activation:Activation ) ... </k>
@@ -1845,10 +1893,10 @@ module STARSTREAM-INTERPRET
     requires hasDeclaration ( Image:Program , Target:DeclarationId )
   // KRS starstream-interpret/src/runtime/utxo.rs: enter_resource_method
   rule [enter-resource-method]:
-    <k> # invokeMember ( Caller:Receiver , # linkedMember ( Owner:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , resourceHandle ( Id:Int , Resource:DeclarationId ) , Values:List , Destination:Destination , Activation:Activation ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Values:List , .Map ) ) ~> # continueExternal ( Caller:Receiver , # utxo ( Id:Int ) , Destination:Destination , Activation:Activation ) ... </k>
+    <k> # invokeMember ( Caller:Receiver , # linkedMember ( Owner:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Target:DeclarationId , resourceHandle ( Id:Int , Resource:DeclarationId ) , Values:List , Destination:Destination , Activation:Activation ) => # execute ( # utxo ( Id:Int ) , Body:Code , # activation ( Values:List , .Map ) ) ~> # continueExternal ( Caller:Receiver , # utxo ( Id:Int ) , Destination:Destination , Activation:Activation ) ... </k>
     <instances> Instances:Map </instances>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCall ( Caller:Receiver , # utxo ( Id:Int ) , Target:DeclarationId , Values:List )) ListItem(# guestEnter ( # utxo ( Id:Int ) , Target:DeclarationId , Values:List )) </instanceEvents>
-    requires availableResourceMethod ( # linkedMember ( Owner:DeclarationId , Name:String , Parameters:List , Result:ValueType , Body:Code ) , Resource:DeclarationId , Instances:Map , Id:Int )
+    requires availableResourceMethod ( # linkedMember ( Owner:DeclarationId , Name:MethodKey , Parameters:List , Result:ValueType , Body:Code ) , Resource:DeclarationId , Instances:Map , Id:Int )
   // KRS starstream-interpret/src/runtime/token/body.rs: enter_token_burn
   rule [enter-token-burn]:
     <k> # resolveTokenBurn ( Context:BurnContext , Target:DeclarationId , # linkedTokenMember ( Token:DeclarationId , Parameters:List , Body:Code ) , Id:Int , # declaredTokenState ( Index:Int , Token:DeclarationId , Storage:Map , _:TokenOwner ) , Args:List , true ) => # execute ( # token ( Id:Int ) , Body:Code , # activation ( Args:List , .Map ) ) ~> # completeTokenBurn ( Context:BurnContext , Id:Int , Index:Int , Token:DeclarationId ) ... </k>
@@ -1882,7 +1930,7 @@ module STARSTREAM-INTERPRET
     <k> # execute ( Receiver:Receiver , discard ( Operand:Operand , Next:Code ) , Activation:Activation ) => # resolveOperand ( Receiver:Receiver , Operand:Operand , # discardThen ( Next:Code ) , Activation:Activation ) ... </k>
   // KRS starstream-interpret/src/runtime.rs: evaluate_local_value
   rule [evaluate-local-value]:
-    <k> # execute ( Receiver:Receiver , setLocal ( Slot:Int , Operand:Operand , Next:Code ) , Activation:Activation ) => # resolveOperand ( Receiver:Receiver , Operand:Operand , # assignTo ( Slot:Int , Next:Code ) , Activation:Activation ) ... </k>
+    <k> # execute ( Receiver:Receiver , setLocal ( Slot:Int , _:ValueType , Operand:Operand , Next:Code ) , Activation:Activation ) => # resolveOperand ( Receiver:Receiver , Operand:Operand , # assignTo ( Slot:Int , Next:Code ) , Activation:Activation ) ... </k>
   // KRS starstream-interpret/src/runtime/variant.rs: evaluate_match_subject
   rule [evaluate-match-subject]:
     <k> # execute ( Receiver:Receiver , # matchVariant ( Subject:Operand , Arms:List ) , Activation:Activation ) => # resolveOperand ( Receiver:Receiver , Subject:Operand , # selectVariant ( Arms:List ) , Activation:Activation ) ... </k>
@@ -1957,7 +2005,7 @@ module STARSTREAM-INTERPRET
     <instanceEvents> InstanceEvents:List </instanceEvents>
   // KRS starstream-interpret/src/runtime/effect.rs: finish_try_subject
   rule [finish-try-subject]:
-    <k> # execute ( Owner:Receiver , # finishTryInstruction , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Next:Code , Owned:List ) => # execute ( Owner:Receiver , Next:Code , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
+    <k> # execute ( Owner:Receiver , # finishTryInstruction , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , _:List , Next:Code , Owned:List ) => # execute ( Owner:Receiver , Next:Code , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( Owner:Receiver )) </instanceEvents>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
@@ -1999,7 +2047,7 @@ module STARSTREAM-INTERPRET
     requires (Id:Int ==Int Handle:Int) andThenBool (notBool (structuralType ( Ty:ValueType ) ==K structuralType ( Declared:ValueType )))
   // KRS starstream-interpret/src/runtime/effect.rs: install_effect_scope
   rule [install-effect-scope]:
-    <k> # installEffectScope ( Owner:Receiver , Subject:Code , Handlers:List , Next:Code , # promotedPlaces ( Activation:Activation , Places:Map , Following:Int , Owned:List ) ) => # execute ( Owner:Receiver , Subject:Code , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Next:Code , Owned:List ) ... </k>
+    <k> # installEffectScope ( Owner:Receiver , Subject:Code , Handlers:List , Next:Code , # promotedPlaces ( Activation:Activation , Places:Map , Following:Int , Owned:List ) ) => # execute ( Owner:Receiver , Subject:Code , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Handlers:List , Next:Code , Owned:List ) ... </k>
     <effectScopes> EffectScopes:List => ListItem(# activeEffectScope ( Owner:Receiver , closeHandlers ( Handlers:List , Activation:Activation , 0 ) )) EffectScopes:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestOpenEffectScope ( Owner:Receiver , registeredEffects ( Handlers:List , 0 ) )) </instanceEvents>
     <livePlaces> _:Map => Places:Map </livePlaces>
@@ -2009,7 +2057,7 @@ module STARSTREAM-INTERPRET
     <k> # acceptHydratedInput ( Id:Int , # hydrated ( # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Body:Code , Activation:Activation ) ) ) ) ) => .K ... </k>
     <instances> Instances:Map => Instances:Map [ Id:Int <- # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Body:Code , Activation:Activation ) ) ) ] </instances>
     <nextIdentity> Current:Int => nextIdentity ( Current:Int , Id:Int ) </nextIdentity>
-    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestLoad ( Id:Int , Resource:DeclarationId , Storage:Map , Methods:Capabilities )) </instanceEvents>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestLoad ( Id:Int , Resource:DeclarationId , Storage:Map , methodNames ( Methods:Capabilities ) )) </instanceEvents>
     requires availableHandle ( Id:Int , Instances:Map )
   // KRS starstream-interpret/src/runtime/effect.rs: invalid_effect_arguments
   rule [invalid-effect-arguments]:
@@ -2204,8 +2252,9 @@ module STARSTREAM-INTERPRET
     <instances> Instances:Map </instances>
   // KRS starstream-interpret/src/runtime/utxo.rs: probe_resource_abi
   rule [probe-resource-abi]:
-    <k> # prepareApplication ( Caller:Receiver , # applyAbiProbe ( Methods:List ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) , Destination:Destination , Activation:Activation ) => # evaluate ( Caller:Receiver , # value ( advertisesAbi ( Instances:Map , Id:Int , Resource:DeclarationId , Methods:List ) ) , Destination:Destination , Activation:Activation ) ... </k>
+    <k> # prepareApplication ( Caller:Receiver , # applyAbiProbe ( Abi:DeclarationId , Methods:List ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) , Destination:Destination , Activation:Activation ) => # evaluate ( Caller:Receiver , # value ( advertisesAbi ( Instances:Map , Id:Int , Resource:DeclarationId , providerAbi ( Image:Program , Resource:DeclarationId , Abi:DeclarationId ) , Methods:List ) ) , Destination:Destination , Activation:Activation ) ... </k>
     <instances> Instances:Map </instances>
+    <image> Image:Program </image>
   // KRS starstream-interpret/src/runtime/effect.rs: raise_effect
   rule [raise-effect]:
     <k> # prepareApplication ( Raiser:Receiver , # applyRaise ( Effect:EffectIdentity , Result:ValueType ) , noArgs , Args:List , Destination:Destination , Activation:Activation ) => # searchEffect ( # pendingEffect ( Raiser:Receiver , Effect:EffectIdentity , Args:List , Result:ValueType , Destination:Destination , Activation:Activation ) , EffectScopes:List ) ... </k>
@@ -2366,7 +2415,8 @@ module STARSTREAM-INTERPRET
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestHostRequested ( Receiver:Receiver , # hostRequest ( Id:Int , Function:HostTarget , Values:List , Result:ValueType ) )) </instanceEvents>
   // KRS starstream-interpret/src/runtime/utxo.rs: resolve_abi_method
   rule [resolve-abi-method]:
-    <k> # prepareApplication ( Caller:Receiver , # applyCall ( # callAbiMethodTarget ( Name:String ) , Result:ValueType ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) Arguments:List , Destination:Destination , Activation:Activation ) => # prepareApplication ( Caller:Receiver , # applyCall ( # callMethodTarget ( abiMethodTarget ( Resource:DeclarationId , Name:String ) ) , Result:ValueType ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) Arguments:List , Destination:Destination , Activation:Activation ) ... </k>
+    <k> # prepareApplication ( Caller:Receiver , # applyCall ( # callAbiMethodTarget ( Abi:DeclarationId , Name:String ) , Result:ValueType ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) Arguments:List , Destination:Destination , Activation:Activation ) => # prepareApplication ( Caller:Receiver , # applyCall ( # callMethodTarget ( # utxoAbiMethodDeclaration ( Resource:DeclarationId , providerAbi ( Image:Program , Resource:DeclarationId , Abi:DeclarationId ) , Name:String ) ) , Result:ValueType ) , noArgs , ListItem(resourceHandle ( Id:Int , Resource:DeclarationId )) Arguments:List , Destination:Destination , Activation:Activation ) ... </k>
+    <image> Image:Program </image>
   // KRS starstream-interpret/src/runtime/expression.rs: resolve_application
   rule [resolve-application]:
     <k> # resolveOperand ( Receiver:Receiver , # applyOperand ( Operation:OperandApplication , Operands:Operands ) , Destination:Destination , Activation:Activation ) => # prepareApplication ( Receiver:Receiver , Operation:OperandApplication , Operands:Operands , .List , Destination:Destination , Activation:Activation ) ... </k>
@@ -2504,18 +2554,15 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_instruction
   rule [retire-instruction]:
     <k> # execute ( # utxo ( Id:Int ) , retire , _:Activation ) => # retiringConstructor ( Id:Int ) ... </k>
-  // KRS starstream-interpret/src/runtime/utxo.rs: retire_returned_constructor
-  rule [retire-returned-constructor]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> ( # collectResource ( _:Receiver , Id:Int , _:DeclarationId , _:Destination , _:Activation ) #as Completion:Execution ) => # retiringConstructor ( Id:Int ) ~> Completion:Execution ... </k>
-  // KRS starstream-interpret/src/runtime/utxo.rs: retire_returned_continuation
-  rule [retire-returned-continuation]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> # finishUtxoResume ( Id:Int ) => # retiringConstructor ( Id:Int ) ~> # finishUtxoResume ( Id:Int ) ... </k>
-  // KRS starstream-interpret/src/embedding.rs: retire_returned_host_constructor
-  rule [retire-returned-host-constructor]:
-    <k> # returned ( # utxo ( Id:Int ) , unitType , unitValue ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) => # retiringConstructor ( Id:Int ) ~> # hostConstructionComplete ( Id:Int , Resource:DeclarationId ) ... </k>
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_through_prepared_while
   rule [retire-through-prepared-while]:
     <k> # retiringConstructor ( Id:Int ) ~> # nextPreparedWhile ( _:Code , _:Int , _:Code , _:Code ) => # retiringConstructor ( Id:Int ) ... </k>
+  // KRS starstream-interpret/src/runtime/effect.rs: retire_through_try
+  rule [retire-through-try]:
+    <k> # retiringConstructor ( Id:Int ) ~> # leaveTryScope ( # utxo ( Id:Int ) , _:List , _:Code , Owned:List ) => # retiringConstructor ( Id:Int ) ... </k>
+    <effectScopes> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , _:List )) Parents:List => Parents:List </effectScopes>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) )) </instanceEvents>
+    <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_through_while
   rule [retire-through-while]:
     <k> # retiringConstructor ( Id:Int ) ~> # nextWhile ( _:Operand , _:Code , _:Code ) => # retiringConstructor ( Id:Int ) ... </k>
@@ -2534,7 +2581,7 @@ module STARSTREAM-INTERPRET
     <k> # returnTokenBurn ( # hostBurnContext , Id:Int , _:Int , Ty:ValueType , Value:RuntimeValue ) => # returned ( # token ( Id:Int ) , Ty:ValueType , Value:RuntimeValue ) ... </k>
   // KRS starstream-interpret/src/runtime/effect.rs: return_through_try
   rule [return-through-try]:
-    <k> # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ~> # leaveTryScope ( Owner:Receiver , _:Code , Owned:List ) => # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ... </k>
+    <k> # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ~> # leaveTryScope ( Owner:Receiver , _:List , _:Code , Owned:List ) => # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( Owner:Receiver )) </instanceEvents>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
@@ -2570,7 +2617,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/capability.rs: abi_narrowing
   rule expressionNeedsFunctionValues ( # typedNarrowedAbi ( Source:TypedExpression , _:DeclarationId ) ) => expressionNeedsFunctionValues ( Source:TypedExpression ) [label(starstream_interpret--capability--abi_narrowing)]
   // KRS starstream-interpret/src/capability.rs: abi_probe
-  rule expressionNeedsFunctionValues ( # typedAbiProbe ( Receiver:TypedExpression , _:List ) ) => expressionNeedsFunctionValues ( Receiver:TypedExpression ) [label(starstream_interpret--capability--abi_probe)]
+  rule expressionNeedsFunctionValues ( # typedAbiProbe ( Receiver:TypedExpression , _:DeclarationId , _:List ) ) => expressionNeedsFunctionValues ( Receiver:TypedExpression ) [label(starstream_interpret--capability--abi_probe)]
   // KRS starstream-interpret/src/capability.rs: assign_capture
   rule bodyNeedsFunctionValues ( # checkedAssignCapture ( _:Int , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--assign_capture)]
   // KRS starstream-interpret/src/capability.rs: assign_local
@@ -2727,18 +2774,18 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/configuration.rs: trap_kind
   rule trapKind ( # guestTrap ( _:Receiver , Kind:String ) ) => Kind:String [label(starstream_interpret--configuration--trap_kind)]
   // KRS starstream-interpret/src/embedding.rs: active_receiver
-  rule hostReceiverState ( Instance:Instance , Owner:DeclarationId , _:Bool ) => matchesLiveResource ( Instance:Instance , Owner:DeclarationId ) [owise, label(starstream_interpret--embedding--active_receiver)]
+  rule hostReceiverState ( Member:LinkedDeclaration , Instance:Instance , Owner:DeclarationId , _:Bool ) => methodAvailable ( Member:LinkedDeclaration , Owner:DeclarationId , Instance:Instance ) [owise, label(starstream_interpret--embedding--active_receiver)]
   // KRS starstream-interpret/src/embedding.rs: CanRestoreTerminal
   rule canRestoreTerminal ( Image:Program , Modules:Set , Instances:Map , Handle:Int , Checkpoint:HostTerminalCheckpoint ) => availableHandle ( Handle:Int , Instances:Map ) andBool validTerminalRestore ( Image:Program , Modules:Set , Checkpoint:HostTerminalCheckpoint ) [label(starstream_interpret--embedding--can_restore_terminal)]
   // KRS starstream-interpret/src/embedding.rs: checked_constructor_arguments
-  rule validConstructor ( # linkedMember ( _:DeclarationId , _:String , Parameters:List , _:ValueType , _:Code ) , Arguments:List , Instances:Map , Tokens:Map ) => validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_constructor_arguments)]
+  rule validConstructor ( # linkedMember ( _:DeclarationId , _:MethodKey , Parameters:List , _:ValueType , _:Code ) , Arguments:List , Instances:Map , Tokens:Map ) => validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_constructor_arguments)]
   // KRS starstream-interpret/src/embedding.rs: checked_method_arguments
-  rule validMethod ( # linkedMember ( Owner:DeclarationId , _:String , Parameters:List , _:ValueType , _:Code ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , Retained:Set ) => hostReceiver ( Handle:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) andBool validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_method_arguments)]
+  rule validMethod ( ( # linkedMember ( Owner:DeclarationId , _:MethodKey , Parameters:List , _:ValueType , _:Code ) #as Member:LinkedDeclaration ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , Retained:Set ) => hostReceiver ( Member:LinkedDeclaration , Handle:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) andBool validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_method_arguments)]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver, branch 1
-  rule hostReceiver ( Id:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) => hostReceiverState ( {Instances:Map [ Id:Int ]}:>Instance , Owner:DeclarationId , Id:Int in Retained:Set )
+  rule hostReceiver ( Member:LinkedDeclaration , Id:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) => hostReceiverState ( Member:LinkedDeclaration , {Instances:Map [ Id:Int ]}:>Instance , Owner:DeclarationId , Id:Int in Retained:Set )
     requires Id:Int in_keys(Instances:Map) [label(starstream_interpret--embedding--host_receiver_1)]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver, branch 2
-  rule hostReceiver ( Id:Int , _:DeclarationId , Instances:Map , _:Set ) => false
+  rule hostReceiver ( _:LinkedDeclaration , Id:Int , _:DeclarationId , Instances:Map , _:Set ) => false
     requires notBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--embedding--host_receiver_2)]
   // KRS starstream-interpret/src/embedding.rs: inaccessible_terminal_owner
   rule validTerminalRestore ( _:Program , _:Set , _:HostTerminalCheckpoint ) => false [owise, label(starstream_interpret--embedding--inaccessible_terminal_owner)]
@@ -2748,15 +2795,17 @@ module STARSTREAM-INTERPRET
   rule validTerminalRestore ( Image:Program , Modules:Set , # terminalCheckpoint ( ( # declared ( Module:String , # declUtxo , _:String ) #as Resource:DeclarationId ) , Storage:Map ) ) => validTerminalStorage ( lookupDeclaration ( Image:Program , Resource:DeclarationId ) , Storage:Map )
     requires Module:String in Modules:Set andThenBool hasDeclaration ( Image:Program , Resource:DeclarationId ) [label(starstream_interpret--embedding--resolve_terminal_owner)]
   // KRS starstream-interpret/src/embedding.rs: resource_storage
-  rule validTerminalStorage ( # linkedResource ( Fields:StorageFields , _:Entrypoints ) , Storage:Map ) => validStorage ( Storage:Map , Fields:StorageFields ) [label(starstream_interpret--embedding--resource_storage)]
+  rule validTerminalStorage ( # linkedResource ( Fields:StorageFields , _:Entrypoints , _:List ) , Storage:Map ) => validStorage ( Storage:Map , Fields:StorageFields ) [label(starstream_interpret--embedding--resource_storage)]
   // KRS starstream-interpret/src/embedding.rs: retained_terminal_type
-  rule hostReceiverState ( # linkedInstance ( Resource:DeclarationId , _:Map , # retired ) , Owner:DeclarationId , Retained:Bool ) => (Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool [label(starstream_interpret--embedding--retained_terminal_type)]
+  rule hostReceiverState ( _:LinkedDeclaration , # linkedInstance ( Resource:DeclarationId , _:Map , # retired ) , Owner:DeclarationId , Retained:Bool ) => (Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool [label(starstream_interpret--embedding--retained_terminal_type)]
   // KRS starstream-interpret/src/embedding.rs: skip_active_checkpoint
   rule observeTerminal ( _:Instance , _:Int , _:Int , Previous:List ) => Previous:List [owise, label(starstream_interpret--embedding--skip_active_checkpoint)]
   // KRS starstream-interpret/src/host.rs: failure_id
   rule replyId ( hostFailure ( Id:Int , _:String ) ) => Id:Int [label(starstream_interpret--host--failure_id)]
   // KRS starstream-interpret/src/host.rs: return_id
   rule replyId ( hostResult ( Id:Int , _:RuntimeValue ) ) => Id:Int [label(starstream_interpret--host--return_id)]
+  // KRS starstream-interpret/src/image.rs: ambiguous_member
+  rule isHostMember ( # ambiguousAbiMember , _:DeclarationKind ) => false [label(starstream_interpret--image--ambiguous_member)]
   // KRS starstream-interpret/src/image.rs: callable_code
   rule entryCode ( # linkedCode ( _:List , Code:Code ) ) => Code:Code [label(starstream_interpret--image--callable_code)]
   // KRS starstream-interpret/src/image.rs: callable_script
@@ -2766,9 +2815,9 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/image.rs: has_named_entry
   rule hasEntry ( entry ( Candidate:String , _:Code , Rest:Entrypoints ) , Name:String ) => (Candidate:String ==String Name:String) orElseBool hasEntry ( Rest:Entrypoints , Name:String ) [label(starstream_interpret--image--has_named_entry)]
   // KRS starstream-interpret/src/image.rs: host_resource_constructor
-  rule isHostMember ( # linkedMember ( _:DeclarationId , _:String , _:List , _:ValueType , _:Code ) , # declConstructor ) => true [label(starstream_interpret--image--host_resource_constructor)]
+  rule isHostMember ( # linkedMember ( _:DeclarationId , _:MethodKey , _:List , _:ValueType , _:Code ) , # declConstructor ) => true [label(starstream_interpret--image--host_resource_constructor)]
   // KRS starstream-interpret/src/image.rs: host_resource_method
-  rule isHostMember ( # linkedMember ( _:DeclarationId , _:String , _:List , _:ValueType , _:Code ) , # declMethod ) => true [label(starstream_interpret--image--host_resource_method)]
+  rule isHostMember ( # linkedMember ( _:DeclarationId , _:MethodKey , _:List , _:ValueType , _:Code ) , # declMethod ) => true [label(starstream_interpret--image--host_resource_method)]
   // KRS starstream-interpret/src/image.rs: host_token_mint
   rule isHostMember ( # linkedTokenMember ( _:DeclarationId , _:List , _:Code ) , # declTokenMint ) => true [label(starstream_interpret--image--host_token_mint)]
   // KRS starstream-interpret/src/image.rs: linked_export_membership
@@ -2778,7 +2827,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/image.rs: lookup_declaration
   rule lookupDeclaration ( # linkedImage ( Callables:Map , _:Map , _:Program ) , Id:DeclarationId ) => {Callables:Map [ Id:DeclarationId ]}:>LinkedDeclaration [label(starstream_interpret--image--lookup_declaration)]
   // KRS starstream-interpret/src/image.rs: method_membership
-  rule hasMethod ( method ( Candidate:String , Rest:Capabilities ) , Name:String ) => (Candidate:String ==String Name:String) orElseBool hasMethod ( Rest:Capabilities , Name:String ) [label(starstream_interpret--image--method_membership)]
+  rule hasMethod ( method ( Candidate:String , Rest:Capabilities ) , ( # publicMember ( Name:String ) #as Key:MethodKey ) ) => (Candidate:String ==String Name:String) orElseBool hasMethod ( Rest:Capabilities , Key:MethodKey ) [label(starstream_interpret--image--method_membership)]
   // KRS starstream-interpret/src/image.rs: named_entry
   rule entry ( entry ( Candidate:String , Body:Code , _:Entrypoints ) , Name:String ) => Body:Code
     requires Candidate:String ==String Name:String [label(starstream_interpret--image--named_entry)]
@@ -2789,13 +2838,18 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/image.rs: no_host_member
   rule hasHostMember ( _:Program , _:Set , _:DeclarationId , _:DeclarationKind ) => false [owise, label(starstream_interpret--image--no_host_member)]
   // KRS starstream-interpret/src/image.rs: no_methods
-  rule hasMethod ( noMethods , _:String ) => false [label(starstream_interpret--image--no_methods)]
+  rule hasMethod ( noMethods , _:MethodKey ) => false [label(starstream_interpret--image--no_methods)]
   // KRS starstream-interpret/src/image.rs: other_entry
   rule entry ( entry ( Candidate:String , _:Code , Rest:Entrypoints ) , Name:String ) => entry ( Rest:Entrypoints , Name:String )
     requires Candidate:String =/=String Name:String [label(starstream_interpret--image--other_entry)]
+  // KRS starstream-interpret/src/image.rs: owned_abi_member
+  rule hasHostMember ( # linkedImage ( Callables:Map , _:Map , _:Program ) , Owned:Set , ( # utxoAbiMethodDeclaration ( # declared ( Module:String , # declUtxo , _:String ) , _:DeclarationId , _:String ) #as Target:DeclarationId ) , # declMethod ) => isHostMember ( {Callables:Map [ Target:DeclarationId ]}:>LinkedDeclaration , # declMethod )
+    requires (Module:String in Owned:Set andThenBool Target:DeclarationId in_keys(Callables:Map)) andThenBool isLinkedDeclaration(Callables:Map [ Target:DeclarationId ]) [label(starstream_interpret--image--owned_abi_member)]
   // KRS starstream-interpret/src/image.rs: owned_member
   rule hasHostMember ( # linkedImage ( Callables:Map , _:Map , _:Program ) , Owned:Set , ( # declared ( Module:String , Kind:DeclarationKind , _:String ) #as Target:DeclarationId ) , Required:DeclarationKind ) => isHostMember ( {Callables:Map [ Target:DeclarationId ]}:>LinkedDeclaration , Required:DeclarationKind )
     requires ((Module:String in Owned:Set andThenBool (Kind:DeclarationKind ==K Required:DeclarationKind)) andThenBool Target:DeclarationId in_keys(Callables:Map)) andThenBool isLinkedDeclaration(Callables:Map [ Target:DeclarationId ]) [label(starstream_interpret--image--owned_member)]
+  // KRS starstream-interpret/src/image.rs: qualified_membership
+  rule hasMethod ( # advertisedAbi ( Candidate:DeclarationId , Names:List , Rest:Capabilities ) , ( # abiMember ( Abi:DeclarationId , Name:String ) #as Key:MethodKey ) ) => ((Candidate:DeclarationId ==K Abi:DeclarationId) andThenBool Name:String in Names:List) orElseBool hasMethod ( Rest:Capabilities , Key:MethodKey ) [label(starstream_interpret--image--qualified_membership)]
   // KRS starstream-interpret/src/image.rs: read_callable
   rule linkedCallable ( Image:Program , Id:DeclarationId ) => entryCode ( lookupDeclaration ( Image:Program , Id:DeclarationId ) ) [label(starstream_interpret--image--read_callable)]
   // KRS starstream-interpret/src/image.rs: resolve_export_name
@@ -2804,6 +2858,10 @@ module STARSTREAM-INTERPRET
   rule function ( # linkedImage ( _:Map , _:Map , Selected:Program ) , Name:String ) => function ( Selected:Program , Name:String ) [label(starstream_interpret--image--selected_function)]
   // KRS starstream-interpret/src/image.rs: selected_script
   rule script ( # linkedImage ( _:Map , _:Map , Selected:Program ) , Name:String ) => script ( Selected:Program , Name:String ) [label(starstream_interpret--image--selected_script)]
+  // KRS starstream-interpret/src/image.rs: skip_abi
+  rule hasMethod ( # advertisedAbi ( _:DeclarationId , _:List , Rest:Capabilities ) , ( # publicMember ( _:String ) #as Key:MethodKey ) ) => hasMethod ( Rest:Capabilities , Key:MethodKey ) [label(starstream_interpret--image--skip_abi)]
+  // KRS starstream-interpret/src/image.rs: skip_public
+  rule hasMethod ( method ( _:String , Rest:Capabilities ) , ( # abiMember ( _:DeclarationId , _:String ) #as Key:MethodKey ) ) => hasMethod ( Rest:Capabilities , Key:MethodKey ) [label(starstream_interpret--image--skip_public)]
   // KRS starstream-interpret/src/image.rs: zero_field
   rule zeroStorage ( fieldI64 ( Name:String , Rest:StorageFields ) ) => zeroStorage ( Rest:StorageFields ) [ Name:String <- 0 ] [label(starstream_interpret--image--zero_field)]
   // KRS starstream-interpret/src/image.rs: zero_typed_field
@@ -2882,7 +2940,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/integer.rs: wrapping_shift_right
   rule applyInteger ( # integerShiftRight , Width:IntegerType , false , Lhs:Int , Rhs:Int ) => # value ( Lhs:Int >>Int (Rhs:Int modInt bitWidth ( Width:IntegerType )) ) [label(starstream_interpret--integer--wrapping_shift_right)]
   // KRS starstream-interpret/src/link.rs: add_member
-  rule indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , Kind:DeclarationKind , # memberEntry ( Member:String , Parameters:List , Result:ValueType , Body:Code , Rest:Entrypoints ) , Table:Map ) => indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , Kind:DeclarationKind , Rest:Entrypoints , Table:Map [ # declared ( Module:String , Kind:DeclarationKind , Name:String +String ("::" +String Member:String) ) <- # linkedMember ( # declared ( Module:String , # declUtxo , Name:String ) , Member:String , Parameters:List , Result:ValueType , Body:Code ) ] ) [label(starstream_interpret--link--add_member)]
+  rule indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , Kind:DeclarationKind , # memberEntry ( Member:String , Parameters:List , Result:ValueType , Body:Code , Rest:Entrypoints ) , Table:Map ) => indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , Kind:DeclarationKind , Rest:Entrypoints , Table:Map [ # declared ( Module:String , Kind:DeclarationKind , Name:String +String ("::" +String Member:String) ) <- # linkedMember ( # declared ( Module:String , # declUtxo , Name:String ) , # publicMember ( Member:String ) , Parameters:List , Result:ValueType , Body:Code ) ] ) [label(starstream_interpret--link--add_member)]
   // KRS starstream-interpret/src/link.rs: all_abi_methods
   rule indexAbiMethods ( Methods:List , Index:Int , _:DeclarationId , _:DeclarationId , Table:Map ) => Table:Map
     requires Index:Int ==Int size(Methods:List) [label(starstream_interpret--link--all_abi_methods)]
@@ -2897,6 +2955,8 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/link.rs: done_indexing
   rule indexModules ( Modules:List , Index:Int , Table:Map ) => Table:Map
     requires Index:Int ==Int size(Modules:List) [label(starstream_interpret--link--done_indexing)]
+  // KRS starstream-interpret/src/link.rs: include_abi
+  rule implementations ( ListItem(# typedAbiImplementation ( Abi:DeclarationId , _:List , _:List )) Rest:List ) => ListItem(Abi:DeclarationId) implementations ( Rest:List ) [label(starstream_interpret--link--include_abi)]
   // KRS starstream-interpret/src/link.rs: index_abi_implementation
   rule indexUtxoPart ( # typedAbiImplementation ( Abi:DeclarationId , Methods:List , _:List ) , Owner:DeclarationId , Table:Map ) => indexAbiMethods ( Methods:List , 0 , Owner:DeclarationId , Abi:DeclarationId , Table:Map ) [label(starstream_interpret--link--index_abi_implementation)]
   // KRS starstream-interpret/src/link.rs: index_coordinator
@@ -2905,18 +2965,26 @@ module STARSTREAM-INTERPRET
   rule indexNextDefinition ( Module:String , Definition:TypedDefinition , Definitions:List , Next:Int , TestIndex:Int , Table:Map ) => indexDefinitions ( Module:String , Definitions:List , Next:Int , TestIndex:Int , indexDefinition ( Module:String , Definition:TypedDefinition , Table:Map ) ) [owise, label(starstream_interpret--link--index_definition)]
   // KRS starstream-interpret/src/link.rs: index_helper
   rule indexDefinition ( Module:String , # typedHelper ( Name:String , Parameters:List , Result:CheckedResult , Body:TypedBody ) , Table:Map ) => Table:Map [ # declared ( Module:String , # declHelper , Name:String ) <- # linkedCode ( Parameters:List , lowerTypedBody ( Body:TypedBody , Result:CheckedResult ) ) ] [label(starstream_interpret--link--index_helper)]
+  // KRS starstream-interpret/src/link.rs: index_interface
+  rule indexDefinition ( Module:String , # typedAbi ( Name:String , Methods:List ) , Table:Map ) => Table:Map [ # declared ( Module:String , # declAbi , Name:String ) <- # linkedInterface ( Methods:List ) ] [label(starstream_interpret--link--index_interface)]
   // KRS starstream-interpret/src/link.rs: index_nominal_abi_method
-  rule indexAbiMethod ( # typedResourceMethod ( Name:String , Parameters:List , Result:CheckedResult , Body:TypedBody ) , Owner:DeclarationId , Abi:DeclarationId , Table:Map ) => Table:Map [ # utxoAbiMethodDeclaration ( Owner:DeclarationId , Abi:DeclarationId , Name:String ) <- # linkedMember ( Owner:DeclarationId , Name:String , Parameters:List , runtimeResult ( Result:CheckedResult ) , lowerTypedBody ( Body:TypedBody , Result:CheckedResult ) ) ] [label(starstream_interpret--link--index_nominal_abi_method)]
+  rule indexAbiMethod ( # typedResourceMethod ( Name:String , Parameters:List , Result:CheckedResult , Body:TypedBody ) , Owner:DeclarationId , Abi:DeclarationId , Table:Map ) => linkAbiMember ( Owner:DeclarationId , Abi:DeclarationId , Name:String , # linkedMember ( Owner:DeclarationId , # abiMember ( Abi:DeclarationId , Name:String ) , Parameters:List , runtimeResult ( Result:CheckedResult ) , lowerTypedBody ( Body:TypedBody , Result:CheckedResult ) ) , Table:Map ) [label(starstream_interpret--link--index_nominal_abi_method)]
   // KRS starstream-interpret/src/link.rs: index_private_method_body
   rule indexUtxoPart ( # typedPrivateMethod ( Declaration:DeclarationId , # typedResourceMethod ( _:String , Parameters:List , Result:CheckedResult , Body:TypedBody ) ) , _:DeclarationId , Table:Map ) => Table:Map [ Declaration:DeclarationId <- # linkedCode ( Parameters:List , lowerTypedBody ( Body:TypedBody , Result:CheckedResult ) ) ] [label(starstream_interpret--link--index_private_method_body)]
   // KRS starstream-interpret/src/link.rs: index_resource
-  rule indexDefinition ( Module:String , # typedUtxo ( Name:String , Fields:List , Parts:List ) , Table:Map ) => indexResource ( Module:String , lowerResource ( # typedUtxo ( Name:String , Fields:List , Parts:List ) , endImage ) , indexUtxoParts ( Parts:List , 0 , # declared ( Module:String , # declUtxo , Name:String ) , Table:Map ) ) [label(starstream_interpret--link--index_resource)]
+  rule indexDefinition ( Module:String , # typedUtxo ( Name:String , Fields:List , Parts:List ) , Table:Map ) => indexResource ( Module:String , implementations ( Parts:List ) , lowerResource ( # typedUtxo ( Name:String , Fields:List , Parts:List ) , endImage ) , indexUtxoParts ( Parts:List , 0 , # declared ( Module:String , # declUtxo , Name:String ) , Table:Map ) ) [label(starstream_interpret--link--index_resource)]
   // KRS starstream-interpret/src/link.rs: index_resource_members
-  rule indexResource ( Module:String , resourceType ( Name:String , Fields:StorageFields , Constructors:Entrypoints , Methods:Entrypoints , _:Program ) , Table:Map ) => indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , # declMethod , Methods:Entrypoints , indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , # declConstructor , Constructors:Entrypoints , Table:Map [ # declared ( Module:String , # declUtxo , Name:String ) <- # linkedResource ( Fields:StorageFields , Constructors:Entrypoints ) ] ) ) [label(starstream_interpret--link--index_resource_members)]
+  rule indexResource ( Module:String , Abis:List , resourceType ( Name:String , Fields:StorageFields , Constructors:Entrypoints , Methods:Entrypoints , _:Program ) , Table:Map ) => indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , # declMethod , Methods:Entrypoints , indexMembers ( # declared ( Module:String , # declUtxo , Name:String ) , # declConstructor , Constructors:Entrypoints , Table:Map [ # declared ( Module:String , # declUtxo , Name:String ) <- # linkedResource ( Fields:StorageFields , Constructors:Entrypoints , Abis:List ) ] ) ) [label(starstream_interpret--link--index_resource_members)]
   // KRS starstream-interpret/src/link.rs: index_test
   rule indexNextDefinition ( Module:String , # typedTest ( _:TestDescription , Body:TypedBody ) , Definitions:List , Next:Int , TestIndex:Int , Table:Map ) => indexDefinitions ( Module:String , Definitions:List , Next:Int , TestIndex:Int +Int 1 , Table:Map [ # embeddedTest ( Module:String , TestIndex:Int ) <- # linkedCode ( .List , lowerTypedBody ( Body:TypedBody , # checkedUnitType ) ) ] ) [label(starstream_interpret--link--index_test)]
   // KRS starstream-interpret/src/link.rs: index_token
   rule indexDefinition ( Module:String , # typedToken ( Name:String , Fields:List , Members:List ) , Table:Map ) => indexToken ( Module:String , Name:String , Fields:List , Members:List , Table:Map ) [label(starstream_interpret--link--index_token)]
+  // KRS starstream-interpret/src/link.rs: LinkShortName, branch 1
+  rule linkShortName ( Alias:DeclarationId , _:LinkedDeclaration , Table:Map ) => Table:Map [ Alias:DeclarationId <- # ambiguousAbiMember ]
+    requires Alias:DeclarationId in_keys(Table:Map) [label(starstream_interpret--link--link_short_name_1)]
+  // KRS starstream-interpret/src/link.rs: LinkShortName, branch 2
+  rule linkShortName ( Alias:DeclarationId , Member:LinkedDeclaration , Table:Map ) => Table:Map [ Alias:DeclarationId <- Member:LinkedDeclaration ]
+    requires notBool Alias:DeclarationId in_keys(Table:Map) [label(starstream_interpret--link--link_short_name_2)]
   // KRS starstream-interpret/src/link.rs: next_abi_method
   rule indexAbiMethods ( Methods:List , Index:Int , Owner:DeclarationId , Abi:DeclarationId , Table:Map ) => indexAbiMethods ( Methods:List , Index:Int +Int 1 , Owner:DeclarationId , Abi:DeclarationId , indexAbiMethod ( {Methods:List [ Index:Int ]}:>TypedResourceMethod , Owner:DeclarationId , Abi:DeclarationId , Table:Map ) )
     requires Index:Int <Int size(Methods:List) [label(starstream_interpret--link--next_abi_method)]
@@ -2929,10 +2997,16 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/link.rs: next_resource_part
   rule indexUtxoParts ( Parts:List , Index:Int , Owner:DeclarationId , Table:Map ) => indexUtxoParts ( Parts:List , Index:Int +Int 1 , Owner:DeclarationId , indexUtxoPart ( {Parts:List [ Index:Int ]}:>TypedUtxoPart , Owner:DeclarationId , Table:Map ) )
     requires Index:Int <Int size(Parts:List) [label(starstream_interpret--link--next_resource_part)]
+  // KRS starstream-interpret/src/link.rs: no_parts
+  rule implementations ( .List ) => .List [label(starstream_interpret--link--no_parts)]
   // KRS starstream-interpret/src/link.rs: non_executable
   rule indexDefinition ( _:String , _:TypedDefinition , Table:Map ) => Table:Map [owise, label(starstream_interpret--link--non_executable)]
+  // KRS starstream-interpret/src/link.rs: omit_non_abi
+  rule implementations ( ListItem(_:TypedUtxoPart) Rest:List ) => implementations ( Rest:List ) [owise, label(starstream_interpret--link--omit_non_abi)]
   // KRS starstream-interpret/src/link.rs: other_utxo_member
   rule indexUtxoPart ( _:TypedUtxoPart , _:DeclarationId , Table:Map ) => Table:Map [owise, label(starstream_interpret--link--other_utxo_member)]
+  // KRS starstream-interpret/src/link.rs: qualified_and_short
+  rule linkAbiMember ( ( # declared ( Module:String , # declUtxo , Resource:String ) #as Owner:DeclarationId ) , Abi:DeclarationId , Name:String , Member:LinkedDeclaration , Table:Map ) => linkShortName ( # declared ( Module:String , # declMethod , Resource:String +String ("::" +String Name:String) ) , Member:LinkedDeclaration , Table:Map ) [ # utxoAbiMethodDeclaration ( Owner:DeclarationId , Abi:DeclarationId , Name:String ) <- Member:LinkedDeclaration ] [label(starstream_interpret--link--qualified_and_short)]
   // KRS starstream-interpret/src/link.rs: resolved_module
   rule indexModule ( # linkedTypedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map , _:List ) , Table:Map ) => indexDefinitions ( Id:String , Definitions:List , 0 , 0 , Table:Map ) [label(starstream_interpret--link--resolved_module)]
   // KRS starstream-interpret/src/link.rs: simple_module
@@ -2956,7 +3030,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower.rs: assign_captured_place
   rule lowerAt ( # checkedAssignCapture ( Slot:Int , Value:TypedExpression , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useCapturedPlace ( Slot:Int , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , Context:LowerContext ) ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--assign_captured_place)]
   // KRS starstream-interpret/src/lower.rs: assign_local
-  rule lowerAt ( # checkedAssign ( Slot:Int , Value:TypedExpression , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useLocal ( Slot:Int , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterExpression ( Context:LowerContext , Value:TypedExpression ) ) ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--assign_local)]
+  rule lowerAt ( # checkedAssign ( Slot:Int , Value:TypedExpression , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useLocal ( Slot:Int , savedType ( Value:TypedExpression ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterExpression ( Context:LowerContext , Value:TypedExpression ) ) ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--assign_local)]
   // KRS starstream-interpret/src/lower.rs: assign_storage
   rule lowerAt ( # typedStorageWrite ( Field:String , Value:TypedExpression , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useStorage ( Field:String , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterExpression ( Context:LowerContext , Value:TypedExpression ) ) ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--assign_storage)]
   // KRS starstream-interpret/src/lower.rs: at_yield
@@ -2999,9 +3073,6 @@ module STARSTREAM-INTERPRET
   rule afterExpression ( # lowerConstructorAt ( Parts:List , Point:Int ) , Expression:TypedExpression ) => # lowerConstructorAt ( Parts:List , Point:Int +Int expressionYields ( Expression:TypedExpression ) ) [label(starstream_interpret--lower--constructor_expression)]
   // KRS starstream-interpret/src/lower.rs: constructor_prelude
   rule afterPrelude ( # lowerConstructorAt ( Parts:List , Point:Int ) , Preparation:Preparation ) => # lowerConstructorAt ( Parts:List , Point:Int +Int preparationYields ( Preparation:Preparation ) ) [label(starstream_interpret--lower--constructor_prelude)]
-  // KRS starstream-interpret/src/lower.rs: constructor_try_statement
-  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , ( # lowerConstructorAt ( _:List , _:Int ) #as Context:LowerContext ) ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , # lowerFunction ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , Context:LowerContext ) )
-    requires bodyYields ( Subject:TypedBody ) ==Int 0 [label(starstream_interpret--lower--constructor_try_statement)]
   // KRS starstream-interpret/src/lower.rs: continue_after_tail
   rule lowerAt ( # typedTail ( Value:TypedExpression ) , Result:ValueType , # continueBlock ( Next:Code ) , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # discardValueThen ( Next:Code ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--continue_after_tail)]
   // KRS starstream-interpret/src/lower.rs: contract_declaration
@@ -3111,13 +3182,13 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower.rs: path_dependency
   rule lowerScript ( # typedPathDependency ( _:String , _:String ) , Rest:Entrypoints ) => Rest:Entrypoints [label(starstream_interpret--lower--path_dependency)]
   // KRS starstream-interpret/src/lower.rs: prepared_test
-  rule lowerWhile ( Condition:ValuePlan , Slot:Int , Body:Code , Next:Code , Result:ValueType , Context:LowerContext ) => # whileWithPreparedTest ( useValue ( Condition:ValuePlan , # useLocal ( Slot:Int , # checkPreparedWhile ) , Result:ValueType , Context:LowerContext ) , Slot:Int , Body:Code , Next:Code ) [owise, label(starstream_interpret--lower--prepared_test)]
+  rule lowerWhile ( Condition:ValuePlan , Slot:Int , Body:Code , Next:Code , Result:ValueType , Context:LowerContext ) => # whileWithPreparedTest ( useValue ( Condition:ValuePlan , # useLocal ( Slot:Int , bool , # checkPreparedWhile ) , Result:ValueType , Context:LowerContext ) , Slot:Int , Body:Code , Next:Code ) [owise, label(starstream_interpret--lower--prepared_test)]
   // KRS starstream-interpret/src/lower.rs: record_result
   rule runtimeResult ( # checkedRecordResult ( Fields:List ) ) => # recordShape ( Fields:List ) [label(starstream_interpret--lower--record_result)]
   // KRS starstream-interpret/src/lower.rs: remainder
   rule lowerTypedOperation ( # typedRemainder ) => remainder [label(starstream_interpret--lower--remainder)]
   // KRS starstream-interpret/src/lower.rs: result_after_tail
-  rule lowerAt ( # typedTail ( Value:TypedExpression ) , Result:ValueType , # storeBlockValue ( Slot:Int , Next:Code ) , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useLocal ( Slot:Int , Next:Code ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--result_after_tail)]
+  rule lowerAt ( # typedTail ( Value:TypedExpression ) , Result:ValueType , # storeBlockValue ( Slot:Int , Next:Code ) , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # useLocal ( Slot:Int , savedType ( Value:TypedExpression ) , Next:Code ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--result_after_tail)]
   // KRS starstream-interpret/src/lower.rs: resume
   rule lowerAt ( # typedResume , _:ValueType , _:BlockExit , _:Int , _:LowerContext ) => resume [label(starstream_interpret--lower--resume)]
   // KRS starstream-interpret/src/lower.rs: retire_instance
@@ -3143,7 +3214,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower.rs: token_declaration
   rule lowerScript ( # typedToken ( _:String , _:List , _:List ) , Rest:Entrypoints ) => Rest:Entrypoints [label(starstream_interpret--lower--token_declaration)]
   // KRS starstream-interpret/src/lower.rs: try_statement
-  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , # lowerFunction ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , # lowerFunction ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , # lowerFunction ) ) [label(starstream_interpret--lower--try_statement)]
+  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , Context:LowerContext ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterBody ( Context:LowerContext , Subject:TypedBody ) ) ) [label(starstream_interpret--lower--try_statement)]
   // KRS starstream-interpret/src/lower.rs: tuple_result
   rule runtimeResult ( # checkedTupleResult ( Members:ValueTypes ) ) => tupleType ( Members:ValueTypes ) [label(starstream_interpret--lower--tuple_result)]
   // KRS starstream-interpret/src/lower.rs: unit_result
@@ -3245,6 +3316,8 @@ module STARSTREAM-INTERPRET
   rule indexTokenLocalMember ( Owner:DeclarationId , Index:Int , # checkedTokenMember ( _:TokenMemberKind , _:String , Parameters:List , Result:CheckedResult , Body:TypedBody ) , Table:Map ) => Table:Map [ # tokenMemberDeclaration ( Owner:DeclarationId , Index:Int ) <- # linkedCode ( Parameters:List , lowerTypedBody ( Body:TypedBody , Result:CheckedResult ) ) ] [label(starstream_interpret--lower_token--token_local_body)]
   // KRS starstream-interpret/src/lower_utxo.rs: abi_definition
   rule lowerResource ( # typedAbi ( _:String , _:List ) , Next:Program ) => Next:Program [label(starstream_interpret--lower_utxo--abi_definition)]
+  // KRS starstream-interpret/src/lower_utxo.rs: abi_names
+  rule methodNames ( # advertisedAbi ( _:DeclarationId , Names:List , Rest:Capabilities ) ) => advertiseMethodOrder ( Names:List , 0 , methodNames ( Rest:Capabilities ) ) [label(starstream_interpret--lower_utxo--abi_names)]
   // KRS starstream-interpret/src/lower_utxo.rs: advertise_method
   rule advertiseMethodOrder ( Names:List , Index:Int , Next:Capabilities ) => method ( {Names:List [ Index:Int ]}:>String , advertiseMethodOrder ( Names:List , Index:Int +Int 1 , Next:Capabilities ) )
     requires Index:Int <Int size(Names:List) [label(starstream_interpret--lower_utxo--advertise_method)]
@@ -3261,9 +3334,6 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: all_fields
   rule lowerFields ( Fields:List , Index:Int ) => noFields
     requires Index:Int ==Int size(Fields:List) [label(starstream_interpret--lower_utxo--all_fields)]
-  // KRS starstream-interpret/src/lower_utxo.rs: all_methods
-  rule lowerMethods ( Methods:List , Index:Int , Next:Entrypoints ) => Next:Entrypoints
-    requires Index:Int ==Int size(Methods:List) [label(starstream_interpret--lower_utxo--all_methods)]
   // KRS starstream-interpret/src/lower_utxo.rs: all_public_parts
   rule publicCapabilities ( Parts:List , Index:Int ) => noMethods
     requires Index:Int ==Int size(Parts:List) [label(starstream_interpret--lower_utxo--all_public_parts)]
@@ -3284,7 +3354,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: event_definition
   rule lowerResource ( # typedEvent ( _:DeclarationId , _:List ) , Next:Program ) => Next:Program [label(starstream_interpret--lower_utxo--event_definition)]
   // KRS starstream-interpret/src/lower_utxo.rs: exact_implemented_abi
-  rule advertisePart ( # typedAbiImplementation ( Abi:DeclarationId , _:List , MethodOrder:List ) , _:List , _:Int , Selected:DeclarationId , Next:Capabilities ) => advertiseMethodOrder ( MethodOrder:List , 0 , Next:Capabilities )
+  rule advertisePart ( # typedAbiImplementation ( Abi:DeclarationId , _:List , MethodOrder:List ) , _:List , _:Int , Selected:DeclarationId , Next:Capabilities ) => # advertisedAbi ( Abi:DeclarationId , MethodOrder:List , Next:Capabilities )
     requires Abi:DeclarationId ==K Selected:DeclarationId [label(starstream_interpret--lower_utxo--exact_implemented_abi)]
   // KRS starstream-interpret/src/lower_utxo.rs: find_selected_abi
   rule advertisePart ( _:TypedUtxoPart , Parts:List , Index:Int , Selected:DeclarationId , Next:Capabilities ) => advertiseImplementation ( Parts:List , Index:Int , Selected:DeclarationId , Next:Capabilities ) [owise, label(starstream_interpret--lower_utxo--find_selected_abi)]
@@ -3293,7 +3363,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: host_imports
   rule lowerResource ( # typedHostImports ( _:List ) , Next:Program ) => Next:Program [label(starstream_interpret--lower_utxo--host_imports)]
   // KRS starstream-interpret/src/lower_utxo.rs: implemented_methods
-  rule lowerPart ( # typedAbiImplementation ( _:DeclarationId , Functions:List , _:List ) , _:Int , _:List , # loweredResourceEntries ( Ctors:Entrypoints , Methods:Entrypoints ) ) => # loweredResourceEntries ( Ctors:Entrypoints , lowerMethods ( Functions:List , 0 , Methods:Entrypoints ) ) [label(starstream_interpret--lower_utxo--implemented_methods)]
+  rule lowerPart ( # typedAbiImplementation ( _:DeclarationId , _:List , _:List ) , _:Int , _:List , Rest:LoweredEntries ) => Rest:LoweredEntries [label(starstream_interpret--lower_utxo--implemented_methods)]
   // KRS starstream-interpret/src/lower_utxo.rs: integer_storage
   rule lowerField ( # typedStorageField ( Name:String , i64 ) , Next:StorageFields ) => fieldI64 ( Name:String , Next:StorageFields ) [label(starstream_interpret--lower_utxo--integer_storage)]
   // KRS starstream-interpret/src/lower_utxo.rs: lowered_resource
@@ -3309,15 +3379,14 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: next_field
   rule lowerFields ( Fields:List , Index:Int ) => lowerField ( {Fields:List [ Index:Int ]}:>TypedStorageField , lowerFields ( Fields:List , Index:Int +Int 1 ) )
     requires Index:Int <Int size(Fields:List) [label(starstream_interpret--lower_utxo--next_field)]
-  // KRS starstream-interpret/src/lower_utxo.rs: next_method
-  rule lowerMethods ( Methods:List , Index:Int , Next:Entrypoints ) => lowerMethod ( {Methods:List [ Index:Int ]}:>TypedResourceMethod , lowerMethods ( Methods:List , Index:Int +Int 1 , Next:Entrypoints ) )
-    requires Index:Int <Int size(Methods:List) [label(starstream_interpret--lower_utxo--next_method)]
   // KRS starstream-interpret/src/lower_utxo.rs: next_part
   rule lowerParts ( Parts:List , Index:Int , Point:Int , Scope:List ) => lowerPart ( {Parts:List [ Index:Int ]}:>TypedUtxoPart , Point:Int , Scope:List , lowerParts ( Parts:List , Index:Int +Int 1 , Point:Int +Int partYields ( {Parts:List [ Index:Int ]}:>TypedUtxoPart ) , Scope:List ) )
     requires Index:Int <Int size(Parts:List) [label(starstream_interpret--lower_utxo--next_part)]
   // KRS starstream-interpret/src/lower_utxo.rs: next_public_part
   rule publicCapabilities ( Parts:List , Index:Int ) => advertisePublicPart ( {Parts:List [ Index:Int ]}:>TypedUtxoPart , publicCapabilities ( Parts:List , Index:Int +Int 1 ) )
     requires Index:Int <Int size(Parts:List) [label(starstream_interpret--lower_utxo--next_public_part)]
+  // KRS starstream-interpret/src/lower_utxo.rs: no_capabilities
+  rule methodNames ( noMethods ) => noMethods [label(starstream_interpret--lower_utxo--no_capabilities)]
   // KRS starstream-interpret/src/lower_utxo.rs: no_more_parts
   rule lowerParts ( Parts:List , Index:Int , _:Int , _:List ) => # loweredResourceEntries ( endEntries , endEntries )
     requires Index:Int ==Int size(Parts:List) [label(starstream_interpret--lower_utxo--no_more_parts)]
@@ -3333,6 +3402,8 @@ module STARSTREAM-INTERPRET
   rule lowerPart ( # typedPrivateMethod ( _:DeclarationId , _:TypedResourceMethod ) , _:Int , _:List , Rest:LoweredEntries ) => Rest:LoweredEntries [label(starstream_interpret--lower_utxo--private_method_is_lexical)]
   // KRS starstream-interpret/src/lower_utxo.rs: public_method
   rule lowerPart ( # typedPublicMethod ( Method:TypedResourceMethod ) , _:Int , _:List , # loweredResourceEntries ( Ctors:Entrypoints , Methods:Entrypoints ) ) => # loweredResourceEntries ( Ctors:Entrypoints , lowerMethod ( Method:TypedResourceMethod , Methods:Entrypoints ) ) [label(starstream_interpret--lower_utxo--public_method)]
+  // KRS starstream-interpret/src/lower_utxo.rs: public_name
+  rule methodNames ( method ( Name:String , Rest:Capabilities ) ) => method ( Name:String , methodNames ( Rest:Capabilities ) ) [label(starstream_interpret--lower_utxo--public_name)]
   // KRS starstream-interpret/src/lower_utxo.rs: script_definition
   rule lowerResource ( # typedScript ( _:String , _:List , _:CheckedResult , _:TypedBody ) , Next:Program ) => Next:Program [label(starstream_interpret--lower_utxo--script_definition)]
   // KRS starstream-interpret/src/lower_utxo.rs: skip_nonpublic_member
@@ -3346,13 +3417,13 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_utxo.rs: utxo_definition
   rule lowerResource ( # typedUtxo ( Name:String , Fields:List , Parts:List ) , Next:Program ) => resourceImage ( Name:String , lowerFields ( Fields:List , 0 ) , lowerParts ( Parts:List , 0 , 1 , Parts:List ) , Next:Program ) [label(starstream_interpret--lower_utxo--utxo_definition)]
   // KRS starstream-interpret/src/lower_value.rs: abi_probe
-  rule loweringPlanValue ( # typedAbiProbe ( Receiver:TypedExpression , Methods:List ) , Site:Int ) => applicationValue ( # applyAbiProbe ( Methods:List ) , planValues ( ListItem(Receiver:TypedExpression) , loweringChild ( Site:Int , 1 ) ) ) [label(starstream_interpret--lower_value--abi_probe)]
+  rule loweringPlanValue ( # typedAbiProbe ( Receiver:TypedExpression , Abi:DeclarationId , Methods:List ) , Site:Int ) => applicationValue ( # applyAbiProbe ( Abi:DeclarationId , Methods:List ) , planValues ( ListItem(Receiver:TypedExpression) , loweringChild ( Site:Int , 1 ) ) ) [label(starstream_interpret--lower_value--abi_probe)]
   // KRS starstream-interpret/src/lower_value.rs: apply_values
   rule applicationValue ( Operation:OperandApplication , # preparedOperands ( Operands:Operands , Preparation:Preparation ) ) => # preparedValue ( # applyOperand ( Operation:OperandApplication , Operands:Operands ) , Preparation:Preparation ) [label(starstream_interpret--lower_value--apply_values)]
   // KRS starstream-interpret/src/lower_value.rs: argument
   rule loweringPlanValue ( # typedArgument ( Slot:Int , _:PrimitiveType ) , _:Int ) => # preparedValue ( argument ( Slot:Int ) , # valueReady ) [label(starstream_interpret--lower_value--argument)]
   // KRS starstream-interpret/src/lower_value.rs: assign
-  rule useOperand ( Value:Operand , # useLocal ( Slot:Int , Next:Code ) ) => setLocal ( Slot:Int , Value:Operand , Next:Code ) [label(starstream_interpret--lower_value--assign)]
+  rule useOperand ( Value:Operand , # useLocal ( Slot:Int , Ty:ValueType , Next:Code ) ) => setLocal ( Slot:Int , Ty:ValueType , Value:Operand , Next:Code ) [label(starstream_interpret--lower_value--assign)]
   // KRS starstream-interpret/src/lower_value.rs: binary
   rule loweringPlanValue ( # typedBinary ( Op:TypedOperator , Ty:PrimitiveType , Left:TypedExpression , Right:TypedExpression ) , Site:Int ) => binaryValue ( Op:TypedOperator , Ty:PrimitiveType , planValues ( ListItem(Left:TypedExpression) ListItem(Right:TypedExpression) , loweringChild ( Site:Int , 1 ) ) ) [label(starstream_interpret--lower_value--binary)]
   // KRS starstream-interpret/src/lower_value.rs: block_yields
@@ -3374,9 +3445,9 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: choose_variant
   rule useOperand ( Value:Operand , # choosePreparedVariant ( Arms:List ) ) => # matchVariant ( Value:Operand , Arms:List ) [label(starstream_interpret--lower_value--choose_variant)]
   // KRS starstream-interpret/src/lower_value.rs: conditional
-  rule loweringPlanValue ( # typedIfExpr ( Condition:TypedExpression , Yes:TypedExpression , No:TypedExpression , _:ValueType ) , Site:Int ) => choose ( loweringPlanValue ( Condition:TypedExpression , loweringChild ( Site:Int , 1 ) ) , loweringPlanValue ( Yes:TypedExpression , loweringChild ( Site:Int , 2 ) ) , loweringPlanValue ( No:TypedExpression , loweringChild ( Site:Int , 3 ) ) , Site:Int ) [label(starstream_interpret--lower_value--conditional)]
+  rule loweringPlanValue ( # typedIfExpr ( Condition:TypedExpression , Yes:TypedExpression , No:TypedExpression , Ty:ValueType ) , Site:Int ) => choose ( Ty:ValueType , loweringPlanValue ( Condition:TypedExpression , loweringChild ( Site:Int , 1 ) ) , loweringPlanValue ( Yes:TypedExpression , loweringChild ( Site:Int , 2 ) ) , loweringPlanValue ( No:TypedExpression , loweringChild ( Site:Int , 3 ) ) , Site:Int ) [label(starstream_interpret--lower_value--conditional)]
   // KRS starstream-interpret/src/lower_value.rs: direct_choice
-  rule choose ( # preparedValue ( Condition:Operand , Before:Preparation ) , # preparedValue ( Yes:Operand , # valueReady ) , # preparedValue ( No:Operand , # valueReady ) , _:Int ) => # preparedValue ( # chooseOperand ( Condition:Operand , Yes:Operand , No:Operand ) , Before:Preparation ) [label(starstream_interpret--lower_value--direct_choice)]
+  rule choose ( _:ValueType , # preparedValue ( Condition:Operand , Before:Preparation ) , # preparedValue ( Yes:Operand , # valueReady ) , # preparedValue ( No:Operand , # valueReady ) , _:Int ) => # preparedValue ( # chooseOperand ( Condition:Operand , Yes:Operand , No:Operand ) , Before:Preparation ) [label(starstream_interpret--lower_value--direct_choice)]
   // KRS starstream-interpret/src/lower_value.rs: discard
   rule useOperand ( Value:Operand , # discardValueThen ( Next:Code ) ) => discard ( Value:Operand , Next:Code ) [label(starstream_interpret--lower_value--discard)]
   // KRS starstream-interpret/src/lower_value.rs: disclosed
@@ -3398,9 +3469,9 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: LoweringChild
   rule loweringChild ( Site:Int , Child:Int ) => (8 *Int Site:Int) +Int Child:Int [label(starstream_interpret--lower_value--lowering_child)]
   // KRS starstream-interpret/src/lower_value.rs: method
-  rule loweringPlanValue ( # typedMethodCallExpr ( Receiver:TypedExpression , Callee:CallTarget , Arguments:List , Result:ValueType , _:SourceOrigin ) , Site:Int ) => applicationValue ( # applyCall ( Callee:CallTarget , Result:ValueType ) , prepend ( loweringPlanValue ( Receiver:TypedExpression , loweringChild ( Site:Int , 1 ) ) , planValues ( Arguments:List , loweringChild ( Site:Int , 2 ) ) , loweringChild ( Site:Int , 1 ) ) ) [label(starstream_interpret--lower_value--method)]
+  rule loweringPlanValue ( # typedMethodCallExpr ( Receiver:TypedExpression , Callee:CallTarget , Arguments:List , Result:ValueType , _:SourceOrigin ) , Site:Int ) => applicationValue ( # applyCall ( Callee:CallTarget , Result:ValueType ) , prepend ( savedType ( Receiver:TypedExpression ) , loweringPlanValue ( Receiver:TypedExpression , loweringChild ( Site:Int , 1 ) ) , planValues ( Arguments:List , loweringChild ( Site:Int , 2 ) ) , loweringChild ( Site:Int , 1 ) ) ) [label(starstream_interpret--lower_value--method)]
   // KRS starstream-interpret/src/lower_value.rs: more_values
-  rule planValues ( ListItem(Value:TypedExpression) Rest:List , Site:Int ) => prepend ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , planValues ( Rest:List , loweringChild ( Site:Int , 2 ) ) , loweringChild ( Site:Int , 1 ) ) [label(starstream_interpret--lower_value--more_values)]
+  rule planValues ( ListItem(Value:TypedExpression) Rest:List , Site:Int ) => prepend ( savedType ( Value:TypedExpression ) , loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , planValues ( Rest:List , loweringChild ( Site:Int , 2 ) ) , loweringChild ( Site:Int , 1 ) ) [label(starstream_interpret--lower_value--more_values)]
   // KRS starstream-interpret/src/lower_value.rs: narrowed_abi
   rule loweringPlanValue ( # typedNarrowedAbi ( Value:TypedExpression , _:DeclarationId ) , Site:Int ) => loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) [label(starstream_interpret--lower_value--narrowed_abi)]
   // KRS starstream-interpret/src/lower_value.rs: negate
@@ -3410,11 +3481,11 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: no_first
   rule sequence ( # valueReady , Second:Preparation ) => Second:Preparation [label(starstream_interpret--lower_value--no_first)]
   // KRS starstream-interpret/src/lower_value.rs: no_later_preparation
-  rule prepend ( # preparedValue ( Value:Operand , Before:Preparation ) , # preparedOperands ( Rest:Operands , # valueReady ) , _:Int ) => # preparedOperands ( arg ( Value:Operand , Rest:Operands ) , Before:Preparation ) [label(starstream_interpret--lower_value--no_later_preparation)]
+  rule prepend ( _:ValueType , # preparedValue ( Value:Operand , Before:Preparation ) , # preparedOperands ( Rest:Operands , # valueReady ) , _:Int ) => # preparedOperands ( arg ( Value:Operand , Rest:Operands ) , Before:Preparation ) [label(starstream_interpret--lower_value--no_later_preparation)]
   // KRS starstream-interpret/src/lower_value.rs: no_values
   rule planValues ( .List , _:Int ) => # preparedOperands ( noArgs , # valueReady ) [label(starstream_interpret--lower_value--no_values)]
   // KRS starstream-interpret/src/lower_value.rs: prepared_choice
-  rule choose ( # preparedValue ( Condition:Operand , Before:Preparation ) , # preparedValue ( Yes:Operand , YesPreparation:Preparation ) , # preparedValue ( No:Operand , NoPreparation:Preparation ) , Site:Int ) => # preparedValue ( local ( temporary ( Site:Int ) ) , sequence ( Before:Preparation , # prepareChoice ( Condition:Operand , sequence ( YesPreparation:Preparation , # saveOperand ( temporary ( Site:Int ) , Yes:Operand ) ) , sequence ( NoPreparation:Preparation , # saveOperand ( temporary ( Site:Int ) , No:Operand ) ) ) ) ) [owise, label(starstream_interpret--lower_value--prepared_choice)]
+  rule choose ( Ty:ValueType , # preparedValue ( Condition:Operand , Before:Preparation ) , # preparedValue ( Yes:Operand , YesPreparation:Preparation ) , # preparedValue ( No:Operand , NoPreparation:Preparation ) , Site:Int ) => # preparedValue ( local ( temporary ( Site:Int ) ) , sequence ( Before:Preparation , # prepareChoice ( Condition:Operand , sequence ( YesPreparation:Preparation , # saveOperand ( temporary ( Site:Int ) , Ty:ValueType , Yes:Operand ) ) , sequence ( NoPreparation:Preparation , # saveOperand ( temporary ( Site:Int ) , Ty:ValueType , No:Operand ) ) ) ) ) [owise, label(starstream_interpret--lower_value--prepared_choice)]
   // KRS starstream-interpret/src/lower_value.rs: prepared_operands_yield
   rule operandsYield ( # preparedOperands ( _:Operands , Preparation:Preparation ) ) => preparationYields ( Preparation:Preparation ) [label(starstream_interpret--lower_value--prepared_operands_yield)]
   // KRS starstream-interpret/src/lower_value.rs: prepared_value_yields
@@ -3438,11 +3509,79 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: return_value
   rule useOperand ( Value:Operand , # returnPreparedValue ( Ty:ValueType ) ) => returnValue ( Ty:ValueType , Value:Operand ) [label(starstream_interpret--lower_value--return_value)]
   // KRS starstream-interpret/src/lower_value.rs: save
-  rule emitPreparation ( # saveOperand ( Slot:Int , Value:Operand ) , Next:Code , _:ValueType , _:LowerContext ) => setLocal ( Slot:Int , Value:Operand , Next:Code ) [label(starstream_interpret--lower_value--save)]
+  rule emitPreparation ( # saveOperand ( Slot:Int , Ty:ValueType , Value:Operand ) , Next:Code , _:ValueType , _:LowerContext ) => setLocal ( Slot:Int , Ty:ValueType , Value:Operand , Next:Code ) [label(starstream_interpret--lower_value--save)]
   // KRS starstream-interpret/src/lower_value.rs: save_before_later_preparation
-  rule prepend ( # preparedValue ( Value:Operand , Before:Preparation ) , # preparedOperands ( Rest:Operands , After:Preparation ) , Site:Int ) => # preparedOperands ( arg ( local ( temporary ( Site:Int ) ) , Rest:Operands ) , sequence ( Before:Preparation , sequence ( # saveOperand ( temporary ( Site:Int ) , Value:Operand ) , After:Preparation ) ) ) [owise, label(starstream_interpret--lower_value--save_before_later_preparation)]
+  rule prepend ( Ty:ValueType , # preparedValue ( Value:Operand , Before:Preparation ) , # preparedOperands ( Rest:Operands , After:Preparation ) , Site:Int ) => # preparedOperands ( arg ( local ( temporary ( Site:Int ) ) , Rest:Operands ) , sequence ( Before:Preparation , sequence ( # saveOperand ( temporary ( Site:Int ) , Ty:ValueType , Value:Operand ) , After:Preparation ) ) ) [owise, label(starstream_interpret--lower_value--save_before_later_preparation)]
   // KRS starstream-interpret/src/lower_value.rs: save_yields
-  rule preparationYields ( # saveOperand ( _:Int , _:Operand ) ) => 0 [label(starstream_interpret--lower_value--save_yields)]
+  rule preparationYields ( # saveOperand ( _:Int , _:ValueType , _:Operand ) ) => 0 [label(starstream_interpret--lower_value--save_yields)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_argument
+  rule savedType ( # typedArgument ( _:Int , Ty:PrimitiveType ) ) => Ty:PrimitiveType [label(starstream_interpret--lower_value--saved_argument)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_arithmetic
+  rule savedType ( # typedBinary ( _:TypedOperator , Ty:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => Ty:PrimitiveType [owise, label(starstream_interpret--lower_value--saved_arithmetic)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_block
+  rule savedType ( # typedBlockValue ( _:TypedBody , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_block)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_boolean
+  rule savedType ( # typedBoolean ( _:Bool ) ) => bool [label(starstream_interpret--lower_value--saved_boolean)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_call
+  rule savedType ( # typedCallExpr ( _:CallTarget , _:List , Ty:ValueType , _:SourceOrigin ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_call)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_capture
+  rule savedType ( # typedCaptureRead ( _:Int , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_capture)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_conditional
+  rule savedType ( # typedIfExpr ( _:TypedExpression , _:TypedExpression , _:TypedExpression , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_conditional)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_disclosed
+  rule savedType ( # typedDisclose ( Value:TypedExpression ) ) => savedType ( Value:TypedExpression ) [label(starstream_interpret--lower_value--saved_disclosed)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_element
+  rule savedType ( # typedTupleElement ( _:TypedExpression , _:Int , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_element)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_emit
+  rule savedType ( # typedEmitExpr ( _:DeclarationId , _:List ) ) => unitType [label(starstream_interpret--lower_value--saved_emit)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_equal
+  rule savedType ( # typedBinary ( # typedEqual , _:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => bool [label(starstream_interpret--lower_value--saved_equal)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_field
+  rule savedType ( # typedRecordField ( _:TypedExpression , _:Int , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_field)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_greater
+  rule savedType ( # typedBinary ( # typedGreater , _:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => bool [label(starstream_interpret--lower_value--saved_greater)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_greater_equal
+  rule savedType ( # typedBinary ( # typedGreaterEqual , _:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => bool [label(starstream_interpret--lower_value--saved_greater_equal)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_less
+  rule savedType ( # typedBinary ( # typedLess , _:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => bool [label(starstream_interpret--lower_value--saved_less)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_less_equal
+  rule savedType ( # typedBinary ( # typedLessEqual , _:PrimitiveType , _:TypedExpression , _:TypedExpression ) ) => bool [label(starstream_interpret--lower_value--saved_less_equal)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_literal
+  rule savedType ( # typedInteger ( _:Int , Ty:PrimitiveType ) ) => Ty:PrimitiveType [label(starstream_interpret--lower_value--saved_literal)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_local
+  rule savedType ( # checkedLocal ( _:Int , Ty:PrimitiveType ) ) => Ty:PrimitiveType [label(starstream_interpret--lower_value--saved_local)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_method
+  rule savedType ( # typedMethodCallExpr ( _:TypedExpression , _:CallTarget , _:List , Ty:ValueType , _:SourceOrigin ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_method)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_narrowed
+  rule savedType ( # typedNarrowedAbi ( _:TypedExpression , Declaration:DeclarationId ) ) => # abiValueType ( Declaration:DeclarationId ) [label(starstream_interpret--lower_value--saved_narrowed)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_negate
+  rule savedType ( # typedNegate ( Ty:PrimitiveType , _:TypedExpression ) ) => Ty:PrimitiveType [label(starstream_interpret--lower_value--saved_negate)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_probe
+  rule savedType ( # typedAbiProbe ( _:TypedExpression , _:DeclarationId , _:List ) ) => bool [label(starstream_interpret--lower_value--saved_probe)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_raise
+  rule savedType ( # typedRaiseExpr ( _:EffectIdentity , _:List , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_raise)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_record
+  rule savedType ( # typedRecord ( _:List , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_record)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_resource_argument
+  rule savedType ( # typedResourceArgument ( _:Int , Declaration:DeclarationId ) ) => # resourceType ( Declaration:DeclarationId ) [label(starstream_interpret--lower_value--saved_resource_argument)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_resource_local
+  rule savedType ( # typedResourceLocal ( _:Int , Declaration:DeclarationId ) ) => # resourceType ( Declaration:DeclarationId ) [label(starstream_interpret--lower_value--saved_resource_local)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_storage
+  rule savedType ( # typedStorageRead ( _:String , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_storage)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_tuple
+  rule savedType ( # typedTuple ( _:List , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_tuple)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_unit
+  rule savedType ( # checkedUnit ) => unitType [label(starstream_interpret--lower_value--saved_unit)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_unreachable_error
+  rule savedType ( # typedErrorExpr ) => unitType [label(starstream_interpret--lower_value--saved_unreachable_error)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_upcast
+  rule savedType ( # typedResourceUpcast ( _:TypedExpression , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_upcast)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_value_argument
+  rule savedType ( # typedValueArgument ( _:Int , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_value_argument)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_value_local
+  rule savedType ( # typedValueLocal ( _:Int , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_value_local)]
+  // KRS starstream-interpret/src/lower_value.rs: saved_variant
+  rule savedType ( # typedVariant ( _:Int , _:List , Ty:ValueType ) ) => Ty:ValueType [label(starstream_interpret--lower_value--saved_variant)]
   // KRS starstream-interpret/src/lower_value.rs: scope_block
   rule emitPreparation ( # compileValueBody ( Body:TypedBody , Slot:Int , Site:Int ) , Next:Code , Result:ValueType , Scope:LowerContext ) => lowerAt ( Body:TypedBody , Result:ValueType , # storeBlockValue ( Slot:Int , Next:Code ) , Site:Int , Scope:LowerContext ) [label(starstream_interpret--lower_value--scope_block)]
   // KRS starstream-interpret/src/lower_value.rs: sequence
@@ -3478,10 +3617,12 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/prepare.rs: entry_not_exported
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "unknown-module-entry" )
     requires (Entry:String =/=String "") andThenBool (notBool Entry:String in Entries:List) [label(starstream_interpret--prepare--entry_not_exported)]
-  // KRS starstream-interpret/src/prepare.rs: graph_function_values
-  rule prepareGraph ( _:List , _:List , _:String , true ) => # refusedGuest ( "unsupported-function-value" ) [label(starstream_interpret--prepare--graph_function_values)]
-  // KRS starstream-interpret/src/prepare.rs: link_guest
-  rule prepareGraph ( Modules:List , Entries:List , Entry:String , false ) => lowerGraph ( Modules:List , Entries:List , Entry:String ) [label(starstream_interpret--prepare--link_guest)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 1
+  rule linkAvailableModules ( Available:List , _:List , _:String ) => # refusedGuest ( "unsupported-function-value" )
+    requires modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_1)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 2
+  rule linkAvailableModules ( Available:List , Entries:List , Entry:String ) => lowerGraph ( Available:List , Entries:List , Entry:String )
+    requires notBool modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_2)]
   // KRS starstream-interpret/src/prepare.rs: multiple_entries
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "ambiguous-module-entry" )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) >Int 1) [label(starstream_interpret--prepare--multiple_entries)]
@@ -3491,17 +3632,29 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/prepare.rs: no_entry
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "missing-module-entry" )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) ==Int 0) [label(starstream_interpret--prepare--no_entry)]
+  // KRS starstream-interpret/src/prepare.rs: no_modules
+  rule guestModules ( .List , _:Set ) => .List [label(starstream_interpret--prepare--no_modules)]
   // KRS starstream-interpret/src/prepare.rs: only_entry
-  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , {Entries:List [ 0 ]}:>String , modulesNeedFunctionValues ( Modules:List ) )
+  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , {Entries:List [ 0 ]}:>String )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) ==Int 1) [label(starstream_interpret--prepare--only_entry)]
+  // KRS starstream-interpret/src/prepare.rs: PrepareGraph
+  rule prepareGraph ( Modules:List , Entries:List , Entry:String ) => linkAvailableModules ( guestModules ( Modules:List , reachableFrom ( Modules:List , .List , Entry:String ) ) , Entries:List , Entry:String ) [label(starstream_interpret--prepare--prepare_graph)]
+  // KRS starstream-interpret/src/prepare.rs: retain_module
+  rule guestModules ( ListItem(Module:TypedModule) Rest:List , Required:Set ) => ListItem(Module:TypedModule) guestModules ( Rest:List , Required:Set ) [owise, label(starstream_interpret--prepare--retain_module)]
   // KRS starstream-interpret/src/prepare.rs: select_graph_entry
   rule prepare ( # typedModuleGraph ( Modules:List , Entries:List ) , Entry:String ) => selectEntry ( Modules:List , Entries:List , Entry:String ) [label(starstream_interpret--prepare--select_graph_entry)]
   // KRS starstream-interpret/src/prepare.rs: selected_entry
-  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , Entry:String , modulesNeedFunctionValues ( Modules:List ) )
+  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , Entry:String )
     requires (Entry:String =/=String "") andThenBool Entry:String in Entries:List [label(starstream_interpret--prepare--selected_entry)]
   // KRS starstream-interpret/src/prepare.rs: single_program
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => lowerStandalone ( Definitions:List )
     requires (Entry:String ==String "") andThenBool (notBool definitionsNeedFunctionValues ( Definitions:List )) [label(starstream_interpret--prepare--single_program)]
+  // KRS starstream-interpret/src/prepare.rs: skip_unsupported_linked
+  rule guestModules ( ListItem(# linkedTypedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map , _:List )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
+    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_linked)]
+  // KRS starstream-interpret/src/prepare.rs: skip_unsupported_source
+  rule guestModules ( ListItem(# typedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
+    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_source)]
   // KRS starstream-interpret/src/prepare.rs: standalone_function_values
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => # refusedGuest ( "unsupported-function-value" )
     requires (Entry:String ==String "") andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--standalone_function_values)]
@@ -3690,27 +3843,57 @@ module STARSTREAM-INTERPRET
   rule restoreLocals ( # activation ( Arguments:List , Locals:Map ) , Owned:List , Places:Map ) => # activation ( Arguments:List , restoreSlots ( Owned:List , Locals:Map , Places:Map ) ) [label(starstream_interpret--runtime--place--restore_values)]
   // KRS starstream-interpret/src/runtime/place.rs: update_live_place
   rule storePlace ( # livePlaceReference ( Id:Int ) , Value:RuntimeValue , Places:Map ) => Places:Map [ Id:Int <- Value:RuntimeValue ] [label(starstream_interpret--runtime--place--update_live_place)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: activation_pointer
+  rule portableValue ( # livePlaceReference ( _:Int ) ) => false [label(starstream_interpret--runtime--snapshot--activation_pointer)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: all_fields
   rule validStorage ( Storage:Map , noFields ) => size(Storage:Map) ==Int 0 [label(starstream_interpret--runtime--snapshot--all_fields)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: all_portable
+  rule portableSlots ( _:Map ) => true [owise, label(starstream_interpret--runtime--snapshot--all_portable)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: all_slots
+  rule validSlots ( .List , _:Map ) => true [label(starstream_interpret--runtime--snapshot--all_slots)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: both_paths
+  rule sharedSlots ( ListItem(Slot:SavedSlot) Rest:List , Right:List ) => ListItem(Slot:SavedSlot) sharedSlots ( Rest:List , Right:List )
+    requires Slot:SavedSlot in Right:List [label(starstream_interpret--runtime--snapshot--both_paths)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: common_continuation
+  rule mergePoints ( # pointFound ( Methods:Capabilities , Code:Code , Left:List ) , # pointFound ( _:Capabilities , _:Code , Right:List ) ) => # pointFound ( Methods:Capabilities , Code:Code , sharedSlots ( Left:List , Right:List ) ) [label(starstream_interpret--runtime--snapshot--common_continuation)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: contains_pointer
+  rule portableSlots ( _:Int |-> Value:RuntimeValue _:Map ) => false
+    requires notBool portableValue ( Value:RuntimeValue ) [label(starstream_interpret--runtime--snapshot--contains_pointer)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: empty
+  rule portableLocals ( .List ) => true [label(starstream_interpret--runtime--snapshot--empty)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: field_slot
+  rule variantSlots ( ListItem(# typedVariantFieldBinding ( _:Int , Slot:Int , Ty:ValueType )) Rest:List ) => ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) variantSlots ( Rest:List ) [label(starstream_interpret--runtime--snapshot--field_slot)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: found
   rule hydrate ( Image:Program , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Fields:Map , Args:List , Locals:Map ) ) => restore ( lookupDeclaration ( Image:Program , Resource:DeclarationId ) , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Fields:Map , Args:List , Locals:Map ) )
     requires hasDeclaration ( Image:Program , Resource:DeclarationId ) [label(starstream_interpret--runtime--snapshot--found)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: found_only_on_left
+  rule mergePoints ( ( # pointFound ( _:Capabilities , _:Code , _:List ) #as Found:SuspensionPoint ) , # pointMissing ) => Found:SuspensionPoint [label(starstream_interpret--runtime--snapshot--found_only_on_left)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: found_point
-  rule firstPoint ( # pointFound ( Methods:Capabilities , Body:Code ) , _:Entrypoints , _:Int ) => # pointFound ( Methods:Capabilities , Body:Code ) [label(starstream_interpret--runtime--snapshot--found_point)]
+  rule firstPoint ( Parameters:List , ( # pointFound ( _:Capabilities , _:Code , _:List ) #as Found:SuspensionPoint ) , _:Entrypoints , _:Int ) => # constructorPoint ( Parameters:List , Found:SuspensionPoint ) [label(starstream_interpret--runtime--snapshot--found_point)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: invalid_frame
+  rule buildSuspension ( # constructorPoint ( Parameters:List , # pointFound ( _:Capabilities , _:Code , Slots:List ) ) , guestSnapshot ( _:Int , _:DeclarationId , _:Int , _:Map , Args:List , Locals:Map ) ) => # invalidSnapshot ( "invalid-suspension-activation" )
+    requires notBool validActivation ( Parameters:List , Args:List , Slots:List , Locals:Map ) [label(starstream_interpret--runtime--snapshot--invalid_frame)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: invalid_storage
   rule restore ( _:LinkedDeclaration , _:HydratedInput ) => # invalidSnapshot ( "invalid-resource-storage" ) [owise, label(starstream_interpret--runtime--snapshot--invalid_storage)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: legacy_integer_field
   rule validStorage ( Storage:Map , fieldI64 ( Name:String , Rest:StorageFields ) ) => validStorageField ( Storage:Map , Name:String , i64 , Rest:StorageFields ) [label(starstream_interpret--runtime--snapshot--legacy_integer_field)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: matched_yield
-  rule searchPoint ( suspend ( Point:Int , Methods:Capabilities , Body:Code ) , Selected:Int ) => # pointFound ( Methods:Capabilities , Body:Code )
+  rule searchPoint ( suspend ( Point:Int , Methods:Capabilities , Body:Code ) , Selected:Int ) => # pointFound ( Methods:Capabilities , Body:Code , .List )
     requires Point:Int ==Int Selected:Int [label(starstream_interpret--runtime--snapshot--matched_yield)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: missing_field
   rule validStorageField ( Storage:Map , Name:String , _:ValueType , _:StorageFields ) => false
     requires notBool Name:String in_keys(Storage:Map) [label(starstream_interpret--runtime--snapshot--missing_field)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: missing_slot
+  rule validSlots ( ListItem(# savedSlot ( Slot:Int , _:ValueType )) _:List , Locals:Map ) => false
+    requires notBool Slot:Int in_keys(Locals:Map) [label(starstream_interpret--runtime--snapshot--missing_slot)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: missing_yield
   rule buildSuspension ( # pointMissing , _:HydratedInput ) => # invalidSnapshot ( "unknown-suspension-point" ) [label(starstream_interpret--runtime--snapshot--missing_yield)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: nested_slots
+  rule variantSlots ( ListItem(# typedNestedVariant ( _:Int , _:ValueType , _:Int , Nested:List )) Rest:List ) => variantSlots ( Nested:List ) variantSlots ( Rest:List ) [label(starstream_interpret--runtime--snapshot--nested_slots)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: next
+  rule portableLocals ( ListItem(Head:RuntimeValue) Tail:List ) => portableValue ( Head:RuntimeValue ) andThenBool portableLocals ( Tail:List ) [label(starstream_interpret--runtime--snapshot--next)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: next_constructor
-  rule firstPoint ( # pointMissing , Entries:Entrypoints , Point:Int ) => findPoint ( Entries:Entrypoints , Point:Int ) [label(starstream_interpret--runtime--snapshot--next_constructor)]
+  rule firstPoint ( _:List , # pointMissing , Entries:Entrypoints , Point:Int ) => findPoint ( Entries:Entrypoints , Point:Int ) [label(starstream_interpret--runtime--snapshot--next_constructor)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: next_handle
   rule collectResourceViews ( Instances:Map , Id:Int , Limit:Int ) => collectResourceViews ( Instances:Map , Id:Int +Int 1 , Limit:Int ) [ Id:Int <- resourceView ( {Instances:Map [ Id:Int ]}:>Instance ) ]
     requires (Id:Int <Int Limit:Int) andThenBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--snapshot--next_handle)]
@@ -3727,49 +3910,61 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/snapshot.rs: no_more_handles
   rule collectResourceViews ( _:Map , Id:Int , Limit:Int ) => .Map
     requires Id:Int >=Int Limit:Int [label(starstream_interpret--runtime--snapshot--no_more_handles)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: no_more_slots
+  rule sharedSlots ( .List , _:List ) => .List [label(starstream_interpret--runtime--snapshot--no_more_slots)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: no_slots
+  rule variantSlots ( .List ) => .List [label(starstream_interpret--runtime--snapshot--no_slots)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: no_suspension
   rule searchPoint ( _:Code , _:Int ) => # pointMissing [owise, label(starstream_interpret--runtime--snapshot--no_suspension)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: one_path
+  rule sharedSlots ( ListItem(Slot:SavedSlot) Rest:List , Right:List ) => sharedSlots ( Rest:List , Right:List )
+    requires notBool Slot:SavedSlot in Right:List [label(starstream_interpret--runtime--snapshot--one_path)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: other_yield
   rule searchPoint ( suspend ( Point:Int , _:Capabilities , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int )
     requires Point:Int =/=Int Selected:Int [label(starstream_interpret--runtime--snapshot--other_yield)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: preserve_found_point
-  rule searchOtherBranch ( ( # pointFound ( _:Capabilities , _:Code ) #as Found:SuspensionPoint ) , _:Code , _:Int ) => Found:SuspensionPoint [label(starstream_interpret--runtime--snapshot--preserve_found_point)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: preserve_variant_point
-  rule searchNextVariant ( ( # pointFound ( _:Capabilities , _:Code ) #as Found:SuspensionPoint ) , _:List , _:Int ) => Found:SuspensionPoint [label(starstream_interpret--runtime--snapshot--preserve_variant_point)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: record
+  rule portableValue ( recordValue ( Values:List ) ) => portableLocals ( Values:List ) [label(starstream_interpret--runtime--snapshot--record)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: require_at_point
+  rule requireSlots ( # pointFound ( Methods:Capabilities , Code:Code , Slots:List ) , Required:List ) => # pointFound ( Methods:Capabilities , Code:Code , Required:List Slots:List ) [label(starstream_interpret--runtime--snapshot--require_at_point)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: require_host_result
+  rule searchPoint ( callHost ( _:HostFunction , _:Operands , Ty:ValueType , Slot:Int , Body:Code ) , Selected:Int ) => requireSlots ( searchPoint ( Body:Code , Selected:Int ) , ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) ) [label(starstream_interpret--runtime--snapshot--require_host_result)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: require_local_assignment
+  rule searchPoint ( setLocal ( Slot:Int , Ty:ValueType , _:Operand , Body:Code ) , Selected:Int ) => requireSlots ( searchPoint ( Body:Code , Selected:Int ) , ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) ) [label(starstream_interpret--runtime--snapshot--require_local_assignment)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: resource_pointer
+  rule portableValue ( resourceHandle ( _:Int , _:DeclarationId ) ) => false [label(starstream_interpret--runtime--snapshot--resource_pointer)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ResourceViews
   rule resourceViews ( Instances:Map , NextIdentity:Int ) => collectResourceViews ( Instances:Map , 0 , NextIdentity:Int ) [label(starstream_interpret--runtime--snapshot--resource_views)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: restore_prepared_while_point
-  rule searchAfterPreparedWhile ( # pointFound ( Methods:Capabilities , Suffix:Code ) , Test:Code , Slot:Int , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restorePreparedWhile ( Suffix:Code , Test:Code , Slot:Int , Body:Code , Next:Code ) ) [label(starstream_interpret--runtime--snapshot--restore_prepared_while_point)]
+  rule searchAfterPreparedWhile ( # pointFound ( Methods:Capabilities , Suffix:Code , Slots:List ) , Test:Code , Slot:Int , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restorePreparedWhile ( Suffix:Code , Test:Code , Slot:Int , Body:Code , Next:Code ) , Slots:List ) [label(starstream_interpret--runtime--snapshot--restore_prepared_while_point)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: restore_try_point
+  rule searchAfterTry ( # pointFound ( Methods:Capabilities , Suffix:Code , Slots:List ) , Handlers:List , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # tryInstruction ( Suffix:Code , Handlers:List , Next:Code ) , Slots:List ) [label(starstream_interpret--runtime--snapshot--restore_try_point)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: restore_while_point
-  rule searchAfterWhile ( # pointFound ( Methods:Capabilities , Suffix:Code ) , Condition:Operand , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restoreWhile ( Suffix:Code , Condition:Operand , Body:Code , Next:Code ) ) [label(starstream_interpret--runtime--snapshot--restore_while_point)]
+  rule searchAfterWhile ( # pointFound ( Methods:Capabilities , Suffix:Code , Slots:List ) , Condition:Operand , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restoreWhile ( Suffix:Code , Condition:Operand , Body:Code , Next:Code ) , Slots:List ) [label(starstream_interpret--runtime--snapshot--restore_while_point)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: retired_view
   rule resourceView ( # linkedInstance ( Resource:DeclarationId , _:Map , # retired ) ) => # retiredResource ( Resource:DeclarationId ) [label(starstream_interpret--runtime--snapshot--retired_view)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: saved_view
-  rule resourceView ( # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , _:Code , # activation ( Args:List , Locals:Map ) ) ) ) ) => # liveResource ( Resource:DeclarationId , Point:Int , Storage:Map , Methods:Capabilities , Args:List , Locals:Map ) [label(starstream_interpret--runtime--snapshot--saved_view)]
+  rule resourceView ( # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , _:Code , # activation ( Args:List , Locals:Map ) ) ) ) ) => # liveResource ( Resource:DeclarationId , Point:Int , Storage:Map , methodNames ( Methods:Capabilities ) , Args:List , Locals:Map ) [label(starstream_interpret--runtime--snapshot--saved_view)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: saved_yield
-  rule buildSuspension ( # pointFound ( Methods:Capabilities , Body:Code ) , guestSnapshot ( _:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) ) => # hydrated ( # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Body:Code , # activation ( Args:List , Locals:Map ) ) ) ) ) [label(starstream_interpret--runtime--snapshot--saved_yield)]
+  rule buildSuspension ( # constructorPoint ( Parameters:List , # pointFound ( Methods:Capabilities , Body:Code , Slots:List ) ) , guestSnapshot ( _:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) ) => # hydrated ( # linkedInstance ( Resource:DeclarationId , Storage:Map , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Body:Code , # activation ( Args:List , Locals:Map ) ) ) ) )
+    requires validActivation ( Parameters:List , Args:List , Slots:List , Locals:Map ) [label(starstream_interpret--runtime--snapshot--saved_yield)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: scalar
+  rule portableValue ( _:RuntimeValue ) => true [owise, label(starstream_interpret--runtime--snapshot--scalar)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_branch
-  rule searchPoint ( branch ( _:Operand , Yes:Code , No:Code ) , Selected:Int ) => searchOtherBranch ( searchPoint ( Yes:Code , Selected:Int ) , No:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_branch)]
+  rule searchPoint ( branch ( _:Operand , Yes:Code , No:Code ) , Selected:Int ) => mergePoints ( searchPoint ( Yes:Code , Selected:Int ) , searchPoint ( No:Code , Selected:Int ) ) [label(starstream_interpret--runtime--snapshot--search_branch)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_current_variant
-  rule searchVariantPoints ( ListItem(# variantBranch ( _:Int , _:List , Body:Code )) Rest:List , Point:Int ) => searchNextVariant ( searchPoint ( Body:Code , Point:Int ) , Rest:List , Point:Int ) [label(starstream_interpret--runtime--snapshot--search_current_variant)]
+  rule searchVariantPoints ( ListItem(# variantBranch ( _:Int , Bindings:List , Body:Code )) Rest:List , Point:Int ) => mergePoints ( requireSlots ( searchPoint ( Body:Code , Point:Int ) , variantSlots ( Bindings:List ) ) , searchVariantPoints ( Rest:List , Point:Int ) ) [label(starstream_interpret--runtime--snapshot--search_current_variant)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_default_variant
-  rule searchVariantPoints ( ListItem(# variantDefaultBranch ( Body:Code )) Rest:List , Point:Int ) => searchNextVariant ( searchPoint ( Body:Code , Point:Int ) , Rest:List , Point:Int ) [label(starstream_interpret--runtime--snapshot--search_default_variant)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: search_next_variant
-  rule searchNextVariant ( # pointMissing , Rest:List , Point:Int ) => searchVariantPoints ( Rest:List , Point:Int ) [label(starstream_interpret--runtime--snapshot--search_next_variant)]
+  rule searchVariantPoints ( ListItem(# variantDefaultBranch ( Body:Code )) Rest:List , Point:Int ) => mergePoints ( searchPoint ( Body:Code , Point:Int ) , searchVariantPoints ( Rest:List , Point:Int ) ) [label(starstream_interpret--runtime--snapshot--search_default_variant)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_prepared_while
-  rule searchPoint ( # whileWithPreparedTest ( Test:Code , Slot:Int , Body:Code , Next:Code ) , Selected:Int ) => searchAfterPreparedWhile ( searchOtherBranch ( searchPoint ( Test:Code , Selected:Int ) , Body:Code , Selected:Int ) , Test:Code , Slot:Int , Body:Code , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_prepared_while)]
+  rule searchPoint ( # whileWithPreparedTest ( Test:Code , Slot:Int , Body:Code , Next:Code ) , Selected:Int ) => searchAfterPreparedWhile ( mergePoints ( searchPoint ( Test:Code , Selected:Int ) , searchPoint ( Body:Code , Selected:Int ) ) , Test:Code , Slot:Int , Body:Code , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_prepared_while)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: search_try
+  rule searchPoint ( # tryInstruction ( Subject:Code , Handlers:List , Next:Code ) , Selected:Int ) => searchAfterTry ( searchPoint ( Subject:Code , Selected:Int ) , Handlers:List , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_try)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_variant_arms
   rule searchPoint ( # matchVariant ( _:Operand , Arms:List ) , Selected:Int ) => searchVariantPoints ( Arms:List , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_variant_arms)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_while
   rule searchPoint ( # whileInstruction ( Condition:Operand , Body:Code , Next:Code ) , Selected:Int ) => searchAfterWhile ( searchPoint ( Body:Code , Selected:Int ) , Condition:Operand , Body:Code , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_while)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: skip_completed_try
-  rule searchPoint ( # tryInstruction ( _:Code , _:List , Next:Code ) , Selected:Int ) => searchPoint ( Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_completed_try)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: skip_discard
   rule searchPoint ( discard ( _:Operand , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_discard)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: skip_host_call
-  rule searchPoint ( callHost ( _:HostFunction , _:Operands , _:ValueType , _:Int , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_host_call)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: skip_local_assignment
-  rule searchPoint ( setLocal ( _:Int , _:Operand , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_local_assignment)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: skip_missing_handle
   rule collectResourceViews ( Instances:Map , Id:Int , Limit:Int ) => collectResourceViews ( Instances:Map , Id:Int +Int 1 , Limit:Int )
     requires (Id:Int <Int Limit:Int) andThenBool (notBool Id:Int in_keys(Instances:Map)) [label(starstream_interpret--runtime--snapshot--skip_missing_handle)]
@@ -3777,25 +3972,40 @@ module STARSTREAM-INTERPRET
   rule searchPoint ( callFunction ( _:String , _:Operands , _:Int , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_script_call)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: skip_store
   rule searchPoint ( storeI64 ( _:String , _:Operand , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_store)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: token_pointer
+  rule portableValue ( tokenHandle ( _:Int ) ) => false [label(starstream_interpret--runtime--snapshot--token_pointer)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_prepared_while
   rule searchAfterPreparedWhile ( # pointMissing , _:Code , _:Int , _:Code , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_prepared_while)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_scope
+  rule searchAfterTry ( # pointMissing , _:List , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_scope)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_while
   rule searchAfterWhile ( # pointMissing , _:Operand , _:Code , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_while)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: try_other_branch
-  rule searchOtherBranch ( # pointMissing , Other:Code , Point:Int ) => searchPoint ( Other:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_other_branch)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_typed_constructor
-  rule findPoint ( # memberEntry ( _:String , _:List , _:ValueType , Body:Code , Rest:Entrypoints ) , Point:Int ) => firstPoint ( searchPoint ( Body:Code , Point:Int ) , Rest:Entrypoints , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_typed_constructor)]
+  rule findPoint ( # memberEntry ( _:String , Parameters:List , _:ValueType , Body:Code , Rest:Entrypoints ) , Point:Int ) => firstPoint ( Parameters:List , searchPoint ( Body:Code , Point:Int ) , Rest:Entrypoints , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_typed_constructor)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: tuple
+  rule portableValue ( tupleValue ( Values:List ) ) => portableLocals ( Values:List ) [label(starstream_interpret--runtime--snapshot--tuple)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: typed_slot
+  rule validSlots ( ListItem(# savedSlot ( Slot:Int , Ty:ValueType )) Rest:List , Locals:Map ) => valueMatchesType ( Ty:ValueType , {Locals:Map [ Slot:Int ]}:>RuntimeValue ) andBool validSlots ( Rest:List , Locals:Map )
+    requires Slot:Int in_keys(Locals:Map) [label(starstream_interpret--runtime--snapshot--typed_slot)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: typed_storage_field
   rule validStorage ( Storage:Map , typedField ( Name:String , Ty:ValueType , Rest:StorageFields ) ) => validStorageField ( Storage:Map , Name:String , Ty:ValueType , Rest:StorageFields ) [label(starstream_interpret--runtime--snapshot--typed_storage_field)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: unknown_resource
   rule hydrate ( Image:Program , guestSnapshot ( _:Int , Resource:DeclarationId , _:Int , _:Map , _:List , _:Map ) ) => # invalidSnapshot ( "unknown-resource-export" )
     requires notBool hasDeclaration ( Image:Program , Resource:DeclarationId ) [label(starstream_interpret--runtime--snapshot--unknown_resource)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: unrelated_path
+  rule requireSlots ( # pointMissing , _:List ) => # pointMissing [label(starstream_interpret--runtime--snapshot--unrelated_path)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: use_other_path
+  rule mergePoints ( # pointMissing , Other:SuspensionPoint ) => Other:SuspensionPoint [label(starstream_interpret--runtime--snapshot--use_other_path)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: ValidActivation
+  rule validActivation ( Parameters:List , Args:List , Slots:List , Locals:Map ) => (validArguments ( Parameters:List , Args:List , .Map , .Map ) andThenBool validSlots ( Slots:List , Locals:Map )) andThenBool portableSlots ( Locals:Map ) [label(starstream_interpret--runtime--snapshot--valid_activation)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: valid_field
   rule validStorageField ( Storage:Map , Name:String , Ty:ValueType , Rest:StorageFields ) => valueMatchesType ( Ty:ValueType , {Storage:Map [ Name:String ]}:>RuntimeValue ) andBool validStorage ( Storage:Map [ Name:String <- undef ] , Rest:StorageFields )
     requires Name:String in_keys(Storage:Map) [label(starstream_interpret--runtime--snapshot--valid_field)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: validated
-  rule restore ( # linkedResource ( Fields:StorageFields , Constructors:Entrypoints ) , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) ) => buildSuspension ( findPoint ( Constructors:Entrypoints , Point:Int ) , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) )
+  rule restore ( # linkedResource ( Fields:StorageFields , Constructors:Entrypoints , _:List ) , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) ) => buildSuspension ( findPoint ( Constructors:Entrypoints , Point:Int ) , guestSnapshot ( Id:Int , Resource:DeclarationId , Point:Int , Storage:Map , Args:List , Locals:Map ) )
     requires validStorage ( Storage:Map , Fields:StorageFields ) [label(starstream_interpret--runtime--snapshot--validated)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: variant
+  rule portableValue ( variantValue ( _:Int , Values:List ) ) => portableLocals ( Values:List ) [label(starstream_interpret--runtime--snapshot--variant)]
   // KRS starstream-interpret/src/runtime/token.rs: already_attached
   rule checkTransfer ( _:Receiver , # tokenAttach , _:Int , _:Int , _:DeclarationId , # guestToken ( _:Int , _:Int , _:RuntimeValue , attachedTo ( _:Int ) , _:TokenCallbacks ) ) => # invalidTokenTransfer ( "token-already-attached" ) [label(starstream_interpret--runtime--token--already_attached)]
   // KRS starstream-interpret/src/runtime/token.rs: already_attached_declared
@@ -3971,36 +4181,39 @@ module STARSTREAM-INTERPRET
   rule validTokenInput ( _:Int , Interface:Int , _:TokenOwner , _:Map , _:Map ) => false
     requires notBool ((Interface:Int >=Int 0) andThenBool (Interface:Int <=Int 4294967295)) [label(starstream_interpret--runtime--token--valid_token_input_2)]
   // KRS starstream-interpret/src/runtime/utxo.rs: AdvertisesAbi, branch 1
-  rule advertisesAbi ( Instances:Map , Id:Int , Resource:DeclarationId , Required:List ) => suspendedAdvertisesAbi ( {Instances:Map [ Id:Int ]}:>Instance , Resource:DeclarationId , Required:List )
+  rule advertisesAbi ( Instances:Map , Id:Int , Resource:DeclarationId , Abi:DeclarationId , Required:List ) => suspendedAdvertisesAbi ( {Instances:Map [ Id:Int ]}:>Instance , Resource:DeclarationId , Abi:DeclarationId , Required:List )
     requires Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--advertises_abi_1)]
   // KRS starstream-interpret/src/runtime/utxo.rs: AdvertisesAbi, branch 2
-  rule advertisesAbi ( Instances:Map , Id:Int , _:DeclarationId , _:List ) => false
+  rule advertisesAbi ( Instances:Map , Id:Int , _:DeclarationId , _:DeclarationId , _:List ) => false
     requires notBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--advertises_abi_2)]
-  // KRS starstream-interpret/src/runtime/utxo.rs: all_required_methods
-  rule hasAbiMethods ( _:Capabilities , Required:List , Index:Int ) => true
-    requires Index:Int ==Int size(Required:List) [label(starstream_interpret--runtime--utxo--all_required_methods)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: ambiguous_interface
+  rule findInterface ( Image:Program , ListItem(Candidate:DeclarationId) _:List , Requested:DeclarationId , Found:DeclarationId ) => Requested:DeclarationId
+    requires sameInterface ( Image:Program , Candidate:DeclarationId , Requested:DeclarationId ) andThenBool (notBool (Found:DeclarationId ==K Requested:DeclarationId)) [label(starstream_interpret--runtime--utxo--ambiguous_interface)]
   // KRS starstream-interpret/src/runtime/utxo.rs: available
-  rule methodAvailable ( # linkedMember ( Owner:DeclarationId , Name:String , _:List , _:ValueType , _:Code ) , HandleType:DeclarationId , # linkedInstance ( Resource:DeclarationId , _:Map , # suspended ( # continuation ( _:Int , Methods:Capabilities , _:Code , _:Activation ) ) ) ) => ((Owner:DeclarationId ==K Resource:DeclarationId) andThenBool (HandleType:DeclarationId ==K Resource:DeclarationId)) andThenBool hasMethod ( Methods:Capabilities , Name:String ) [label(starstream_interpret--runtime--utxo--available)]
+  rule methodAvailable ( # linkedMember ( Owner:DeclarationId , Name:MethodKey , _:List , _:ValueType , _:Code ) , HandleType:DeclarationId , # linkedInstance ( Resource:DeclarationId , _:Map , # suspended ( # continuation ( _:Int , Methods:Capabilities , _:Code , _:Activation ) ) ) ) => ((Owner:DeclarationId ==K Resource:DeclarationId) andThenBool (HandleType:DeclarationId ==K Resource:DeclarationId)) andThenBool hasMethod ( Methods:Capabilities , Name:MethodKey ) [label(starstream_interpret--runtime--utxo--available)]
   // KRS starstream-interpret/src/runtime/utxo.rs: AvailableResourceMethod, branch 1
   rule availableResourceMethod ( Member:LinkedDeclaration , Resource:DeclarationId , Instances:Map , Id:Int ) => methodAvailable ( Member:LinkedDeclaration , Resource:DeclarationId , {Instances:Map [ Id:Int ]}:>Instance )
     requires Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--available_resource_method_1)]
   // KRS starstream-interpret/src/runtime/utxo.rs: AvailableResourceMethod, branch 2
   rule availableResourceMethod ( _:LinkedDeclaration , _:DeclarationId , Instances:Map , Id:Int ) => false
     requires notBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--available_resource_method_2)]
-  // KRS starstream-interpret/src/runtime/utxo.rs: CheckAdvertisedMethods, branch 1
-  rule checkAdvertisedMethods ( MemberMatches:Bool , Methods:Capabilities , Required:List , Next:Int ) => hasAbiMethods ( Methods:Capabilities , Required:List , Next:Int )
-    requires MemberMatches:Bool [label(starstream_interpret--runtime--utxo--check_advertised_methods_1)]
-  // KRS starstream-interpret/src/runtime/utxo.rs: CheckAdvertisedMethods, branch 2
-  rule checkAdvertisedMethods ( MemberMatches:Bool , _:Capabilities , _:List , _:Int ) => false
-    requires notBool MemberMatches:Bool [label(starstream_interpret--runtime--utxo--check_advertised_methods_2)]
-  // KRS starstream-interpret/src/runtime/utxo.rs: concrete_method_for_handle
-  rule abiMethodTarget ( # declared ( Module:String , # declUtxo , Owner:String ) , Name:String ) => # declared ( Module:String , # declMethod , Owner:String +String ("::" +String Name:String) ) [label(starstream_interpret--runtime--utxo--concrete_method_for_handle)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: borrowed_interface
+  rule selectImplementation ( Image:Program , # linkedResource ( _:StorageFields , _:Entrypoints , Abis:List ) , Requested:DeclarationId ) => findInterface ( Image:Program , Abis:List , Requested:DeclarationId , Requested:DeclarationId )
+    requires notBool Requested:DeclarationId in Abis:List [label(starstream_interpret--runtime--utxo--borrowed_interface)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: compare_signatures
+  rule sameInterface ( Image:Program , ( # declared ( _:String , # declAbi , A:String ) #as Left:DeclarationId ) , ( # declared ( _:String , # declAbi , B:String ) #as Right:DeclarationId ) ) => lookupDeclaration ( Image:Program , Left:DeclarationId ) ==K lookupDeclaration ( Image:Program , Right:DeclarationId )
+    requires (A:String ==String B:String) andThenBool hasDeclaration ( Image:Program , Left:DeclarationId ) [label(starstream_interpret--runtime--utxo--compare_signatures)]
   // KRS starstream-interpret/src/runtime/utxo.rs: DeclaredMethod
   rule declaredMethod ( Image:Program , Target:DeclarationId , Values:List ) => hasDeclaration ( Image:Program , Target:DeclarationId ) andThenBool (size(Values:List) >Int 0) [label(starstream_interpret--runtime--utxo--declared_method)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: done
+  rule findInterface ( _:Program , .List , _:DeclarationId , Found:DeclarationId ) => Found:DeclarationId [label(starstream_interpret--runtime--utxo--done)]
   // KRS starstream-interpret/src/runtime/utxo.rs: exact_live_resource
   rule matchesLiveResource ( # linkedInstance ( Resource:DeclarationId , _:Map , # suspended ( _:Suspension ) ) , Declared:DeclarationId ) => Resource:DeclarationId ==K Declared:DeclarationId [label(starstream_interpret--runtime--utxo--exact_live_resource)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: first_match
+  rule findInterface ( Image:Program , ListItem(Candidate:DeclarationId) Rest:List , Requested:DeclarationId , Found:DeclarationId ) => findInterface ( Image:Program , Rest:List , Requested:DeclarationId , Candidate:DeclarationId )
+    requires sameInterface ( Image:Program , Candidate:DeclarationId , Requested:DeclarationId ) andThenBool (Found:DeclarationId ==K Requested:DeclarationId) [label(starstream_interpret--runtime--utxo--first_match)]
   // KRS starstream-interpret/src/runtime/utxo.rs: initialize
-  rule freshResource ( Resource:DeclarationId , # linkedResource ( Fields:StorageFields , _:Entrypoints ) ) => # linkedInstance ( Resource:DeclarationId , zeroStorage ( Fields:StorageFields ) , # running ) [label(starstream_interpret--runtime--utxo--initialize)]
+  rule freshResource ( Resource:DeclarationId , # linkedResource ( Fields:StorageFields , _:Entrypoints , _:List ) ) => # linkedInstance ( Resource:DeclarationId , zeroStorage ( Fields:StorageFields ) , # running ) [label(starstream_interpret--runtime--utxo--initialize)]
   // KRS starstream-interpret/src/runtime/utxo.rs: KnownLiveResource, branch 1
   rule knownLiveResource ( Instances:Map , Id:Int , Declared:DeclarationId ) => matchesLiveResource ( {Instances:Map [ Id:Int ]}:>Instance , Declared:DeclarationId )
     requires Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--known_live_resource_1)]
@@ -4009,23 +4222,40 @@ module STARSTREAM-INTERPRET
     requires notBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--runtime--utxo--known_live_resource_2)]
   // KRS starstream-interpret/src/runtime/utxo.rs: linked_retirement
   rule isRetiredResource ( # linkedInstance ( _:DeclarationId , _:Map , # retired ) ) => true [label(starstream_interpret--runtime--utxo--linked_retirement)]
-  // KRS starstream-interpret/src/runtime/utxo.rs: next_required_method
-  rule hasAbiMethods ( Methods:Capabilities , Required:List , Index:Int ) => checkAdvertisedMethods ( hasMethod ( Methods:Capabilities , {Required:List [ Index:Int ]}:>String ) , Methods:Capabilities , Required:List , Index:Int +Int 1 )
-    requires Index:Int <Int size(Required:List) [label(starstream_interpret--runtime--utxo--next_required_method)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: local_interface
+  rule selectImplementation ( _:Program , # linkedResource ( _:StorageFields , _:Entrypoints , Abis:List ) , Requested:DeclarationId ) => Requested:DeclarationId
+    requires Requested:DeclarationId in Abis:List [label(starstream_interpret--runtime--utxo--local_interface)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: no_abi
+  rule hasAbiMethods ( noMethods , _:DeclarationId , _:List ) => false [label(starstream_interpret--runtime--utxo--no_abi)]
   // KRS starstream-interpret/src/runtime/utxo.rs: no_live_resource
   rule matchesLiveResource ( _:Instance , _:DeclarationId ) => false [owise, label(starstream_interpret--runtime--utxo--no_live_resource)]
   // KRS starstream-interpret/src/runtime/utxo.rs: other_lifecycle
   rule isRetiredResource ( _:Instance ) => false [owise, label(starstream_interpret--runtime--utxo--other_lifecycle)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: probe_implementation
+  rule hasAbiMethods ( # advertisedAbi ( Candidate:DeclarationId , Names:List , Rest:Capabilities ) , Abi:DeclarationId , Required:List ) => ((Candidate:DeclarationId ==K Abi:DeclarationId) andThenBool (Names:List ==K Required:List)) orElseBool hasAbiMethods ( Rest:Capabilities , Abi:DeclarationId , Required:List ) [label(starstream_interpret--runtime--utxo--probe_implementation)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: ProviderAbi, branch 1
+  rule providerAbi ( Image:Program , Owner:DeclarationId , Requested:DeclarationId ) => selectImplementation ( Image:Program , lookupDeclaration ( Image:Program , Owner:DeclarationId ) , Requested:DeclarationId )
+    requires hasDeclaration ( Image:Program , Owner:DeclarationId ) andThenBool hasDeclaration ( Image:Program , Requested:DeclarationId ) [label(starstream_interpret--runtime--utxo--provider_abi_1)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: ProviderAbi, branch 2
+  rule providerAbi ( Image:Program , Owner:DeclarationId , Requested:DeclarationId ) => Requested:DeclarationId
+    requires notBool (hasDeclaration ( Image:Program , Owner:DeclarationId ) andThenBool hasDeclaration ( Image:Program , Requested:DeclarationId )) [label(starstream_interpret--runtime--utxo--provider_abi_2)]
   // KRS starstream-interpret/src/runtime/utxo.rs: read_linked_field
   rule readField ( # linkedInstance ( _:DeclarationId , Storage:Map , _:Status ) , Field:String ) => {Storage:Map [ Field:String ]}:>RuntimeValue [label(starstream_interpret--runtime--utxo--read_linked_field)]
   // KRS starstream-interpret/src/runtime/utxo.rs: saved_linked_frame
   rule suspendedFrame ( # linkedInstance ( _:DeclarationId , _:Map , # suspended ( Frame:Suspension ) ) ) => Frame:Suspension [label(starstream_interpret--runtime--utxo--saved_linked_frame)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: skip_interface
+  rule findInterface ( Image:Program , ListItem(Candidate:DeclarationId) Rest:List , Requested:DeclarationId , Found:DeclarationId ) => findInterface ( Image:Program , Rest:List , Requested:DeclarationId , Found:DeclarationId )
+    requires notBool sameInterface ( Image:Program , Candidate:DeclarationId , Requested:DeclarationId ) [label(starstream_interpret--runtime--utxo--skip_interface)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: skip_public
+  rule hasAbiMethods ( method ( _:String , Rest:Capabilities ) , Abi:DeclarationId , Required:List ) => hasAbiMethods ( Rest:Capabilities , Abi:DeclarationId , Required:List ) [label(starstream_interpret--runtime--utxo--skip_public)]
   // KRS starstream-interpret/src/runtime/utxo.rs: suspended_abi_probe
-  rule suspendedAdvertisesAbi ( # linkedInstance ( Declared:DeclarationId , _:Map , # suspended ( # continuation ( _:Int , Methods:Capabilities , _:Code , _:Activation ) ) ) , Resource:DeclarationId , Required:List ) => checkAdvertisedMethods ( Declared:DeclarationId ==K Resource:DeclarationId , Methods:Capabilities , Required:List , 0 ) [label(starstream_interpret--runtime--utxo--suspended_abi_probe)]
+  rule suspendedAdvertisesAbi ( # linkedInstance ( Declared:DeclarationId , _:Map , # suspended ( # continuation ( _:Int , Methods:Capabilities , _:Code , _:Activation ) ) ) , Resource:DeclarationId , Abi:DeclarationId , Required:List ) => (Declared:DeclarationId ==K Resource:DeclarationId) andThenBool hasAbiMethods ( Methods:Capabilities , Abi:DeclarationId , Required:List ) [label(starstream_interpret--runtime--utxo--suspended_abi_probe)]
   // KRS starstream-interpret/src/runtime/utxo.rs: unavailable
   rule methodAvailable ( _:LinkedDeclaration , _:DeclarationId , _:Instance ) => false [owise, label(starstream_interpret--runtime--utxo--unavailable)]
   // KRS starstream-interpret/src/runtime/utxo.rs: unavailable_abi_probe
-  rule suspendedAdvertisesAbi ( _:Instance , _:DeclarationId , _:List ) => false [owise, label(starstream_interpret--runtime--utxo--unavailable_abi_probe)]
+  rule suspendedAdvertisesAbi ( _:Instance , _:DeclarationId , _:DeclarationId , _:List ) => false [owise, label(starstream_interpret--runtime--utxo--unavailable_abi_probe)]
+  // KRS starstream-interpret/src/runtime/utxo.rs: unrelated_interfaces
+  rule sameInterface ( _:Program , _:DeclarationId , _:DeclarationId ) => false [owise, label(starstream_interpret--runtime--utxo--unrelated_interfaces)]
   // KRS starstream-interpret/src/runtime/utxo.rs: update_linked_status
   rule setStatus ( # linkedInstance ( Resource:DeclarationId , Storage:Map , _:Status ) , Status:Status ) => # linkedInstance ( Resource:DeclarationId , Storage:Map , Status:Status ) [label(starstream_interpret--runtime--utxo--update_linked_status)]
   // KRS starstream-interpret/src/runtime/utxo.rs: write_linked_field
@@ -4131,8 +4361,14 @@ module STARSTREAM-INTERPRET
   rule [suspend-instance]:
     <k> # execute ( # utxo ( Id:Int ) , suspend ( Point:Int , Methods:Capabilities , Next:Code ) , Activation:Activation ) => .K ... </k>
     <instances> Instances:Map => Instances:Map [ Id:Int <- setStatus ( {Instances:Map [ Id:Int ]}:>Instance , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Next:Code , Activation:Activation ) ) ) ] </instances>
-    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestSuspend ( Id:Int , Point:Int , Methods:Capabilities )) </instanceEvents>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestSuspend ( Id:Int , Point:Int , methodNames ( Methods:Capabilities ) )) </instanceEvents>
     [owise]
+  // KRS starstream-interpret/src/runtime/effect.rs: suspend_through_try
+  rule [suspend-through-try]:
+    <k> # execute ( # utxo ( Id:Int ) , suspend ( Point:Int , Methods:Capabilities , Suffix:Code ) , Activation:Activation ) ~> # leaveTryScope ( # utxo ( Id:Int ) , Handlers:List , Next:Code , Owned:List ) => # execute ( # utxo ( Id:Int ) , suspend ( Point:Int , Methods:Capabilities , # tryInstruction ( Suffix:Code , Handlers:List , Next:Code ) ) , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
+    <effectScopes> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , _:List )) Parents:List => Parents:List </effectScopes>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) )) </instanceEvents>
+    <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/variant.rs: take_default_arm
   rule [take-default-arm]:
     <k> # evaluate ( Receiver:Receiver , # value ( variantValue ( _:Int , _:List ) ) , # selectVariant ( ListItem(# variantDefaultBranch ( Body:Code )) _Rest:List ) , Activation:Activation ) => # execute ( Receiver:Receiver , Body:Code , Activation:Activation ) ... </k>
@@ -4145,7 +4381,7 @@ module STARSTREAM-INTERPRET
     <effectScopes> _:List => Saved:List </effectScopes>
   // KRS starstream-interpret/src/runtime/effect.rs: trap_through_try
   rule [trap-through-try]:
-    <k> # trapped ~> # leaveTryScope ( Owner:Receiver , _:Code , Owned:List ) => # trapped ... </k>
+    <k> # trapped ~> # leaveTryScope ( Owner:Receiver , _:List , _:Code , Owned:List ) => # trapped ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/variant.rs: try_next_variant_arm

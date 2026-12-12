@@ -179,7 +179,7 @@ k::equations! {
 
 k::equations! {
     for ValidTerminalStorage;
-    resource_storage: (LinkedEntry::Resource(fields, _), storage) => ValidStorage(storage, fields);
+    resource_storage: (LinkedEntry::Resource(fields, _, _), storage) => ValidStorage(storage, fields);
 }
 
 k::equations! {
