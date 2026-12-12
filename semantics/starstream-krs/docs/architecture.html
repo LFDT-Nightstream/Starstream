@@ -115,6 +115,7 @@ body{padding:0 0 44px}
   .map-node[aria-pressed="true"] { box-shadow: 0 0 0 2px #33856a; }
   .map-node.is-muted { opacity: .56; }
   .map-node.is-muted:focus-visible, .map-node.is-muted:hover { opacity: 1; }
+  .map-inspector[hidden] { display: none; }
   .map-inspector { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; gap: 10px 19px; align-items: start; padding: 15px 24px 19px; }
   .map-inspector h3 { color: var(--dark); font-size: .95rem; margin-bottom: 3px; }
   .map-inspector .refs { margin-top: 7px; }
@@ -132,14 +133,12 @@ body{padding:0 0 44px}
   .refs { color: var(--muted); font-size: .78rem !important; }
   .refs a { margin-right: 8px; }
 header a{color:white}
-#map h2,#package-order h2{font-size:1.25rem;margin:0}
+#map h2{font-size:1.25rem;margin:0}
 #map p{font-size:.91rem;margin:5px 0}
-#package-order{margin-top:30px}
-#package-order li{margin-bottom:8px}
 </style></head><body>
 <header>
 <div class="wrap"><strong>✳ &nbsp; Starstream &nbsp; / &nbsp; Semantics</strong>
-<nav><a href="#test-flows">Comparisons</a> · <a href="#map">Transaction map</a> · <a href="#package-order">Build order</a></nav>
+<nav><a href="#test-flows">Comparisons</a> · <a href="#map">Transaction map</a></nav>
 </div></header>
 <main class="wrap">
 <h1 id="test-flows">Test flows and comparison boundaries</h1>
@@ -465,7 +464,7 @@ header a{color:white}
     <div class="map-heading">
       <div>
         <h2 id="native-title">Native transaction path and KRS configurations</h2>
-        <p>Select a concept to follow its inputs, outputs, and current KRS counterpart. <a href="#package-order">See the package build order</a>.</p>
+        <p>Select a concept to follow its inputs, outputs, and current KRS counterpart.</p>
       </div>
       <div class="map-controls" role="group" aria-label="Visible graph connections">
         <button type="button" data-layer="all" aria-pressed="true">Both</button>
@@ -507,27 +506,19 @@ header a{color:white}
       </div>
     </div>
     <noscript><p class="map-noscript">The interactive graph requires JavaScript. </p></noscript>
-    <div class="map-inspector" id="map-inspector" aria-live="polite">
+    <div class="map-inspector" id="map-inspector" aria-live="polite" hidden>
       <div>
-        <h3 id="map-detail-title">The transaction crosses several boundaries</h3>
-        <p id="map-detail">The client loads inputs, invokes a coordination script, and submits the transaction it constructs. The runtime dispatches resource and host calls. The interleaving model observes the execution trace and transaction statement. In KRS, the guest and ledger run in separate configurations, with fixtures covering selected boundaries.</p>
-        <p class="refs" id="map-detail-refs"><a href="#flow-ledger-comparison">Transaction comparison</a></p>
+        <h3 id="map-detail-title"></h3>
+        <p id="map-detail"></p>
+        <p class="refs" id="map-detail-refs"></p>
       </div>
       <div class="map-connections" id="map-connections" hidden>
         <h3>Connections in this view</h3>
         <ul id="map-connection-list"></ul>
       </div>
-      <button type="button" id="map-reset" hidden>Clear selection</button>
+      <button type="button" id="map-reset">Clear selection</button>
     </div>
   </section>
-<section id="package-order">
-  <h2>Package dependencies and build order</h2>
-  <ol>
-    <li>Build the pinned <a href="../README.md">KRS CLI</a>. Cargo resolves the KRS packages each command needs.</li>
-    <li><a href="../syntax/">syntax</a> defines the source tree. The checker produces a <a href="../typed-ast/">typed graph</a> that feeds the <a href="../interpret/">interpreter</a> and <a href="../emit-wasm/">Core emitter</a>. The emitter uses <a href="../../wasm-krs/">wasm-krs</a> for Core terms. The <a href="../../starstream-wasm-extensions-krs/">Starstream extensions</a> also depend on wasm-krs.</li>
-    <li>For native comparisons, build the <a href="../README.md">compiler and guest observer</a>. The <a href="../integration/kink/handoffs/README.md">Counter tests</a> also need the ledger handoff observer, the <a href="../../starstream-interleaving-krs/README.md">interleaving observer and Quint</a>. Bun passes results between the guest, <a href="../../starstream-ledger-krs/">ledger</a> and replay definitions.</li>
-  </ol>
-</section>
 </main>
 <script>
 (() => {
@@ -646,8 +637,7 @@ window.addEventListener('afterprint',()=>document.querySelector('[aria-current]'
   const connections = document.querySelector('#map-connections');
   const layerButtons = [...document.querySelectorAll('[data-layer]')];
   const reset = document.querySelector('#map-reset');
-  const overview = { title: detailTitle.textContent, text: detail.textContent, links: [...detailRefs.querySelectorAll('a')]
-    .map(link => [link.textContent, link.getAttribute('href')]) };
+  const inspector = document.querySelector('#map-inspector');
   const concepts = {
     syntax: ['The KRS grammar parses one source file. The Bun loader gathers imported source modules and records their identities and path edges before checking.',
       [['Parser corpus', '../syntax/kink/FLOW.toml'], ['Module loader', '../syntax/module-graph.ts']]],
@@ -816,16 +806,20 @@ window.addEventListener('afterprint',()=>document.querySelector('[aria-current]'
       node.setAttribute('aria-pressed', String(id === selected));
       node.classList.toggle('is-muted', id !== selected && !activeNodes.has(id));
     }
+    inspector.hidden = selected === null;
+    draw();
+    if (inspector.hidden) return;
+
     const info = concepts[selected];
-    detailTitle.textContent = info ? nodes.get(selected).querySelector('strong').textContent : overview.title;
-    detail.textContent = info ? info[0] : overview.text;
-    detailRefs.replaceChildren(...(info ? info[1] : overview.links).map(([label, href]) => {
+    detailTitle.textContent = nodes.get(selected).querySelector('strong').textContent;
+    detail.textContent = info[0];
+    detailRefs.replaceChildren(...info[1].map(([label, href]) => {
       const link = document.createElement('a');
       link.href = href;
       link.textContent = label;
       return link;
     }));
-    connectionList.replaceChildren(...(selected ? related : []).map(edge => {
+    connectionList.replaceChildren(...related.map(edge => {
       const item = document.createElement('li');
       const other = nodes.get(edge.from === selected ? edge.to : edge.from)?.querySelector('strong')?.textContent;
       const direction = edge.from === selected ? 'To' : 'From';
@@ -834,9 +828,7 @@ window.addEventListener('afterprint',()=>document.querySelector('[aria-current]'
       item.append(label, edge.description);
       return item;
     }));
-    connections.hidden = !selected || !related.length;
-    reset.hidden = selected === null;
-    draw();
+    connections.hidden = !related.length;
   }
 
   for (const [id, node] of nodes) {
