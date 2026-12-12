@@ -42,9 +42,11 @@ export function bindStatement(guest: Guest, scheduled: ReturnType<typeof schedul
     assert.equal(step.event, "set_storage");
     return { Input: { reference, snapshot, root: bytes(step.storage) } };
   });
+  let nextCreated = loaded.length;
   const stored = guest.transaction.outputs.map(({ Snapshot: { input, instance, storage, contract } }) => {
-    assert.ok(input !== "New");
-    const step = scheduled.instances[scheduled.utxos[input.Continued.index]].at(-1);
+    // This fixture creates at most one fresh Counter and never consumes it.
+    const id = input === "New" ? nextCreated++ : input.Continued.index;
+    const step = scheduled.instances[scheduled.utxos[id]].at(-1);
     assert.equal(step.event, "get_storage");
     return { Value: { contract, instance, storage, root: bytes(step.storage) } };
   });

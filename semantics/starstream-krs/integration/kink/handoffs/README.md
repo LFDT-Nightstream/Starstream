@@ -124,13 +124,14 @@ The peer checks cover four transaction outcomes and two survivor trace projectio
 
 ## Two-counter transaction through submission
 
-The standalone [counter tests](counter-handoff.test.ts) use the two survivor inputs from FLOW.toml.
+The standalone [counter tests](counter-handoff.test.ts) use the two survivor inputs from FLOW.toml and vary the source identically for both runtimes. One variation keeps both counters, one retires both and creates a new counter, and one requests the same signer twice. They exercise a simple constructor with an initial yield. Mixed fresh and continuing outputs, constructor callbacks and multiple fresh outputs are outside this adapter.
+The hydration control corrupts the second point, checks that no guest body ran, then executes with the original snapshots on the same prepared inputs. This retries the input in a new guest execution.
 They retain the assembled transaction, hydrated input bindings and complete instance history before KINK projection.
 The tests compare the per-process events and scheduler outputs, run Quint, then carry KRS successors from loading through execution, output scanning and finalization.
 A changed call receiver or argument must alter the observed history even when its event names are unchanged.
 
-The native capture supplies the two artifact-specific script identities and storage roots.
-The adapter checks decoded counts and input lineage before associating those roots with the interpreter snapshots.
+The capture supplies the artifact-specific script and constructor identities. The native host checks that setup returned snapshots for the compiled component. The adapter compares contract identity within each backend, method sets across backends and input references before replay.
+For this Counter layout the adapter derives each storage root from the guest count and saved constructor argument using the native flat-value primitive. It assumes two present i64 fields and resume tag 2 at guest point 1. A control substitutes a different root with the same count and a different constructor argument. This checks the field association while sharing the commitment primitive. The guest artifact digest and native component digest use different encodings.
 The native event encoder and fold derive process commitments, with coordinator numbering starting at one and UTXO numbering starting at zero.
 The native verifier and KRS encoder share the fold primitive.
 Swapping two UTXO process assignments must change the transaction commitment.
@@ -140,6 +141,7 @@ The ledger statement facet checks entry IDs derived from the guest handles again
 It must refuse the same transaction with swapped public IDs.
 The submit facet receives the successfully bound transaction and host-supplied digest and nonce.
 The tests read the published transaction, spend its survivor, then check both the historical snapshot and the empty live set.
+With two survivors the first spend must preserve the other tip. With a fresh counter, declaring it as a continuation must fail binding. Two successful signer requests leave two replay steps and one required key. Removing that key fails statement binding. The current ledger refuses nonempty requirements with <code>input-unauthorized</code> and preserves the entire state.
 The native ledger observer stops at assembly. Submission and subsequent reads here use the KRS ledger.
 
 After building the observers above, run from the Starstream KRS workspace with the configured KRS and Quint executables.

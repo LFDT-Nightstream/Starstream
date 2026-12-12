@@ -218,6 +218,13 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
         client.inputs.insert(reference.clone(), output);
     }
 
+    ensure!(
+        client
+            .inputs
+            .values()
+            .all(|output| output.contract == digest),
+        "setup snapshot belongs to a different component"
+    );
     let mut arguments = vec![Val::S64(seed).into()];
     arguments.extend(references.iter().cloned().map(CoordinationScriptArg::Utxo));
     let loaded_inputs = references
@@ -227,6 +234,7 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
             Ok(json!({
                 "reference": reference,
                 "snapshot": output,
+                "contract": output.contract,
                 "count": counter_storage(&storage_ty, output)?,
             }))
         })

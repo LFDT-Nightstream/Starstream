@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { packageDirectory } from "../../../krs-run";
 import { loadFixtureGraph, type WorkspaceFixture } from "../../../syntax/kink/workspace-fixture";
 import { invokeExport } from "../../../interpret/run";
+import catalog from "../../../typecheck/kink/catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.catalog.json";
 import { elaborateGraph } from "../../../typecheck/run";
 import { componentEventName } from "../../../typed-ast/event";
 import { decodeEventAmount, encodeEventAmount } from "./application-event";
@@ -27,7 +28,7 @@ function exactInteger(value: unknown): bigint {
   return BigInt(typeof value === "string" ? value : JSON.stringify(value));
 }
 
-function ledgerMethodWords(methods: Snapshot["Snapshot"]["methods"]) {
+export function ledgerMethodWords(methods: Snapshot["Snapshot"]["methods"]) {
   const hashes = Array.isArray(methods) ? methods : methods.$set;
   const words = hashes.map(({ Hash }) => [Hash.first, Hash.second, Hash.third, Hash.fourth].map(exactInteger));
   words.sort((left, right) => {
@@ -86,9 +87,14 @@ function traceProjection(trace: RuntimeTrace, projected: ReturnType<typeof proje
   } };
 }
 
-export async function captureGuest(inputs: Input) {
+export async function captureGuest(inputs: Input, replies: readonly unknown[] = []) {
+  const prepared = await prepareGuest(inputs);
+  return prepared.kind === "ready" ? prepared.execute(replies) : prepared;
+}
+
+export async function prepareGuest(inputs: Input) {
   const [seed, ...initial] = inputs.fixture_arguments;
-  const artifact = elaborateGraph(await loadFixtureGraph(inputs));
+  const artifact = elaborateGraph(await loadFixtureGraph(inputs), catalog);
   // The interpreter owns this checkpoint encoding and its artifact identity.
   const contract = { $hex: new Bun.CryptoHasher("sha256").update(JSON.stringify(artifact)).digest("hex") };
   const instance = "counter";
@@ -116,56 +122,62 @@ export async function captureGuest(inputs: Input) {
   const snapshots = hydrated.map(({ handle, checkpoint: { methods: _, ...state } }) => ({
     Snapshot: { id: handle, ...state },
   }));
-  const end = runGuest(artifact, inputs.entry_path, "run", args, snapshots);
-  const outcome = guestOutcome(end);
-  const bindings = hydrated.map(({ reference, handle, snapshot }) => ({ Hydrated: { reference, handle, snapshot } }));
-  if ("Trapped" in outcome) {
-    const stopped = runLedger({ Assemble: { inputs: bindings, outcome } });
-    if (!(stopped.cells.result as { Trapped?: object })?.Trapped) throw new Error("A trapped guest must stop transaction assembly");
-    const trace = guestTrace(end);
-    const previous = new Map(hydrated.map(({ handle, checkpoint }) => [handle, countOf(checkpoint)]));
-    if (!trace.instance_events.some((event) => "Write" in event && event.Write.field === "count" &&
-        previous.has(event.Write.handle) && event.Write.value !== previous.get(event.Write.handle))) {
-      throw new Error("Expected a changed loaded Counter.count before the trap");
-    }
-    const reload = runLedger({ Prepare: { inputs: choices } }, { genesis: stock });
-    const reloaded = (reload.cells.result as Prepared)?.Prepared;
-    if (!reloaded) throw new Error("Failed to resolve the inputs after a trapped invocation");
-    const reloaded_inputs = reloaded.inputs.map(({ Loaded: { reference, snapshot } }) => ({
-      Loaded: { index: reference.Genesis.index, count: countOf(checkpointOf(snapshot)) },
-    }));
-    return { kind: "trapped" as const, trace, stock, cells: { loaded_inputs: loadedInputs, guest: { Trapped: {
-      buffered_events: applicationEvents(fixtureEvents(trace)),
-      reloaded_inputs,
-    } }, trace: { Unavailable: { reason: "guest trapped" } } } };
-  }
-  if (!("Returned" in outcome)) throw new Error(`Execution did not return or trap (${end.reason ?? end.class})`);
+  const invoke = (images = snapshots, replies: readonly unknown[] = []) =>
+    invokeExport(artifact, { contract: inputs.entry_path, name: "run", arguments: args, hydrated: images, replies });
 
-  const trace = guestTrace(end);
-  const projected = projectInstanceObservations(trace.instance_events, logicalReplayEncoding());
-  const outputs = Object.entries(outcome.Returned.resources).flatMap(([handle, state]) =>
-    "Live" in state ? [{ Observed: { handle: Number(handle), snapshot: observeSnapshot(state.Live, contract, instance) } }] : []);
-  const assembled = runLedger({ Assemble: { inputs: bindings, outcome: {
-    Returned: { outputs, events: fixtureEvents(trace) },
-  } } }, { requiredSigners: projected.required_signers });
-  const transaction = (assembled.cells.result as { Assembled?: {
-    inputs: Reference[]; outputs: Snapshot[]; events: Event[]; required_signers: unknown[];
-  } })?.Assembled;
-  if (!transaction) throw new Error(`Ledger assembly failed (${assembled.reason ?? assembled.class})`);
-  const returned = {
-    inputs: transaction.inputs.map(({ Genesis }) => Genesis.index),
-    outputs: transaction.outputs.map((snapshot) => {
-      const { input, methods } = snapshot.Snapshot;
-      if (input === "New") throw new Error("The fixture survivor has no input lineage");
-      return { Continued: { input: input.Continued.index, count: countOf(checkpointOf(snapshot)),
-        methods: ledgerMethodWords(methods) } };
-    }),
-    events: applicationEvents(transaction.events),
-  };
-  return {
-    kind: "returned" as const, stock, bindings, trace, transaction,
-    cells: { loaded_inputs: loadedInputs, trace: traceProjection(trace, projected), guest: { Returned: returned } },
-  };
+  function execute(replies: readonly unknown[] = []) {
+    const end = invoke(snapshots, replies);
+    const outcome = guestOutcome(end);
+    const bindings = hydrated.map(({ reference, handle, snapshot }) => ({ Hydrated: { reference, handle, snapshot } }));
+    if ("Trapped" in outcome) {
+      const stopped = runLedger({ Assemble: { inputs: bindings, outcome } });
+      if (!(stopped.cells.result as { Trapped?: object })?.Trapped) throw new Error("A trapped guest must stop transaction assembly");
+      const trace = guestTrace(end);
+      const previous = new Map(hydrated.map(({ handle, checkpoint }) => [handle, countOf(checkpoint)]));
+      if (!trace.instance_events.some((event) => "Write" in event && event.Write.field === "count" &&
+          previous.has(event.Write.handle) && event.Write.value !== previous.get(event.Write.handle))) {
+        throw new Error("Expected a changed loaded Counter.count before the trap");
+      }
+      const reload = runLedger({ Prepare: { inputs: choices } }, { genesis: stock });
+      const reloaded = (reload.cells.result as Prepared)?.Prepared;
+      if (!reloaded) throw new Error("Failed to resolve the inputs after a trapped invocation");
+      const reloaded_inputs = reloaded.inputs.map(({ Loaded: { reference, snapshot } }) => ({
+        Loaded: { index: reference.Genesis.index, count: countOf(checkpointOf(snapshot)) },
+      }));
+      return { kind: "trapped" as const, trace, stock, cells: { loaded_inputs: loadedInputs, guest: { Trapped: {
+        buffered_events: applicationEvents(fixtureEvents(trace)),
+        reloaded_inputs,
+      } }, trace: { Unavailable: { reason: "guest trapped" } } } };
+    }
+    if (!("Returned" in outcome)) throw new Error(`Execution did not return or trap (${end.reason ?? end.class})`);
+
+    const trace = guestTrace(end);
+    const projected = projectInstanceObservations(trace.instance_events, logicalReplayEncoding());
+    const outputs = Object.entries(outcome.Returned.resources).flatMap(([handle, state]) =>
+      "Live" in state ? [{ Observed: { handle: Number(handle), snapshot: observeSnapshot(state.Live, contract, instance) } }] : []);
+    const assembled = runLedger({ Assemble: { inputs: bindings, outcome: {
+      Returned: { outputs, events: fixtureEvents(trace) },
+    } } }, { requiredSigners: projected.required_signers });
+    const transaction = (assembled.cells.result as { Assembled?: {
+      inputs: Reference[]; outputs: Snapshot[]; events: Event[]; required_signers: unknown[];
+    } })?.Assembled;
+    if (!transaction) throw new Error(`Ledger assembly failed (${assembled.reason ?? assembled.class})`);
+    const returned = {
+      inputs: transaction.inputs.map(({ Genesis }) => Genesis.index),
+      outputs: transaction.outputs.map((snapshot) => {
+        const { input, methods } = snapshot.Snapshot;
+        if (input === "New") return { New: { count: countOf(checkpointOf(snapshot)), methods: ledgerMethodWords(methods) } };
+        return { Continued: { input: input.Continued.index, count: countOf(checkpointOf(snapshot)),
+          methods: ledgerMethodWords(methods) } };
+      }),
+      events: applicationEvents(transaction.events),
+    };
+    return {
+      kind: "returned" as const, stock, bindings, trace, transaction,
+      cells: { loaded_inputs: loadedInputs, trace: traceProjection(trace, projected), guest: { Returned: returned } },
+    };
+  }
+  return { kind: "ready" as const, snapshots, stock, invoke, execute };
 }
 
 if (import.meta.main) {
