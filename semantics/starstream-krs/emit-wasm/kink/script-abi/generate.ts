@@ -36,9 +36,9 @@ const fixtures: Fixture[] = [
     id: "wide-variant",
     source: "semantics/starstream-krs/emit-wasm/kink/script-abi/fixtures/wide-variant.star",
     entry_path: "wide-variant.star",
-    workspace: false,
-    fixture_paths: [],
-    fixture_sources: [],
+    workspace: true,
+    fixture_paths: ["one.star"],
+    fixture_sources: ["semantics/starstream-krs/emit-wasm/kink/script-abi/fixtures/one.star"],
   },
 ];
 

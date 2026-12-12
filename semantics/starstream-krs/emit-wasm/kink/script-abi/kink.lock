@@ -298,7 +298,8 @@ negates = "set::contains(id, reachable)"
 rules = [
   "rule:crate::script_abi::linked_module",
 ]
-status = "undistinguished"
+status = "distinguished"
+killer = "cases/wide-variant.toml"
 
 [[coverage.flip]]
 id = "flip--source_module--atom"
