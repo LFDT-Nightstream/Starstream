@@ -125,8 +125,11 @@ cargo test -p wasm-krs-compare && cargo build -p wasm-krs-compare
 # Check definition, corpus, mutations, and patterns
 # After the setup in semantics/README.md, use the configured collector directory.
 bun semantics/starstream-krs/emit.ts semantics/wasm-krs/kink
-export CARGO_TARGET_DIR="$PWD/semantics/starstream-krs/target"
+export CARGO_TARGET_DIR="$(pwd -P)/semantics/starstream-krs/target"
 "$KRS" kink check --package wasm-krs --definition main --corpus semantics/wasm-krs/kink
+
+# Exercise the table32 size limit only in the sparse KRS model.
+"$KRS" cases --manifest-path semantics/wasm-krs/Cargo.toml --package wasm-krs --definition main semantics/wasm-krs/scripts/table-growth.toml
 
 # Verify all locked sections (compare, mutations, queries, Tier-2 coverage)
 "$KRS" kink compare --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output text
