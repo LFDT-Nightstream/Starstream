@@ -64,6 +64,12 @@ type CorpusRow = {
   hasRequiredCompare: boolean;
   compareEqual: number;
   compareTotal: number;
+  comparePrograms: number;
+  comparedPrograms: number;
+  optionalDifferences: number;
+  optionalInconclusive: number;
+  optionalInapplicable: number;
+  skippedRows: number;
   // trust boundaries (Prompt 36)
   assumedTotals: number;
   lockParseError: string | null;
@@ -214,6 +220,7 @@ function deriveBlockers(r: Omit<CorpusRow, "blockers">): BlockerBadge[] {
   if (r.flipsRefused > r.pendingFlips) unwaivedFlipGaps.push(`${r.flipsRefused - r.pendingFlips} refused`);
   if (r.flipsUndistinguished > 0) unwaivedFlipGaps.push(`${r.flipsUndistinguished} undist`);
   if (r.flipsUnknown > 0) unwaivedFlipGaps.push(`${r.flipsUnknown} unknown`);
+  if (r.flipsUnreached > 0) unwaivedFlipGaps.push(`${r.flipsUnreached} unreached`);
   if (unwaivedFlipGaps.length > 0) {
     out.push({
       kind: "pending",
@@ -265,13 +272,13 @@ function deriveBlockers(r: Omit<CorpusRow, "blockers">): BlockerBadge[] {
   if (!r.hasCoverage && !isParked && !sharesParentCoverage) {
     missingSections.push("coverage");
   }
-  if (r.patterns > 0 && r.queryTotal === 0 && !isParked) missingSections.push("queries");
-  if (r.mutations > 0 && r.mutTotal === 0 && !isParked) missingSections.push(`${r.mutations} mutations`);
+  if (r.patterns > r.queryTotal && !isParked) missingSections.push(`${r.patterns - r.queryTotal} patterns`);
+  if (r.mutations > r.mutTotal && !isParked) missingSections.push(`${r.mutations - r.mutTotal} mutations`);
   if (r.hasRequiredCompare && r.compareTotal === 0 && !isParked) missingSections.push("compare");
   if (missingSections.length > 0) {
     out.push({
       kind: "pending",
-      label: "Not run yet",
+      label: "Missing lock results",
       detail: `${missingSections.join(" · ")}`,
     });
   }
@@ -371,6 +378,12 @@ function parseCorpus(flowPath: string): CorpusRow {
     ((flow.check ?? []) as Record<string, any>[]).some((c) => c.required !== false);
   let compareEqual = 0;
   let compareTotal = 0;
+  const comparePrograms = new Set<string>();
+  const comparedPrograms = new Set<string>();
+  let optionalDifferences = 0;
+  let optionalInconclusive = 0;
+  let optionalInapplicable = 0;
+  let skippedRows = 0;
   let assumedTotals = 0;
   let lockParseError: string | null = null;
 
@@ -435,15 +448,21 @@ function parseCorpus(flowPath: string): CorpusRow {
           .filter((c) => c.required === false && typeof c.name === "string")
           .map((c) => c.name),
       );
-      for (const v of (lock.compare?.verdict ?? []) as Record<string, any>[]) {
-        if (v.required === false || v.verdict === "not-compared") continue;
+      for (const row of [...(lock.compare?.verdict ?? []), ...(lock.compare?.check ?? [])]) {
+        comparePrograms.add(row.program);
+        if (row.verdict === "not-compared") {
+          skippedRows++;
+          continue;
+        }
+        if (row.required === false || optionalChecks.has(row.check)) {
+          if (row.verdict === "different" || row.verdict === "does-not-hold") optionalDifferences++;
+          if (row.verdict === "inconclusive") optionalInconclusive++;
+          if (row.verdict === "could-not-apply") optionalInapplicable++;
+          continue;
+        }
+        comparedPrograms.add(row.program);
         compareTotal++;
-        if (v.verdict === "equal") compareEqual++;
-      }
-      for (const c of (lock.compare?.check ?? []) as Record<string, any>[]) {
-        if (c.required === false || optionalChecks.has(c.check) || c.verdict === "not-compared") continue;
-        compareTotal++;
-        if (c.verdict === "holds" || c.verdict === "equal" || c.verdict === "agree") compareEqual++;
+        if (["holds", "equal", "agree"].includes(row.verdict)) compareEqual++;
       }
 
       for (const q of (lock.query?.pattern ?? []) as Record<string, any>[]) {
@@ -460,9 +479,9 @@ function parseCorpus(flowPath: string): CorpusRow {
 
       for (const m of (lock.run?.mutation ?? []) as Record<string, any>[]) {
         mutTotal++;
-        if (m.status === "killed" || m.status === "waived" || m.status === "equivalent" || m.status === "unkillable") mutKilled++;
+        if (m.status === "killed") mutKilled++;
         else if (m.status === "survived") mutSurvived++;
-        else mutOther++;
+        else if (!["waived", "equivalent", "unkillable"].includes(m.status)) mutOther++;
       }
 
       const assumedTable =
@@ -521,6 +540,12 @@ function parseCorpus(flowPath: string): CorpusRow {
     hasRequiredCompare,
     compareEqual,
     compareTotal,
+    comparePrograms: comparePrograms.size,
+    comparedPrograms: comparedPrograms.size,
+    optionalDifferences,
+    optionalInconclusive,
+    optionalInapplicable,
+    skippedRows,
     assumedTotals,
     lockParseError,
   };
@@ -596,8 +621,8 @@ function renderCoverageCell(r: CorpusRow): string {
   if (!r.hasCoverage || r.rulesOpen === null) {
     return miniGauge(null, "unlocked", "Coverage not yet locked in kink.lock");
   }
-  const total = Math.max(r.defRules, r.rulesOpen);
-  const covered = Math.max(0, total - r.rulesOpen);
+  const total = Math.max(r.defRules, r.rulesOpen + r.rulesWaived);
+  const covered = total - r.rulesOpen - r.rulesWaived;
   const pct = total > 0 ? (covered / total) * 100 : 100;
   const sub =
     r.rulesOpen === 0
@@ -606,7 +631,7 @@ function renderCoverageCell(r: CorpusRow): string {
         ? `0 own · ${r.sharedRulesOpen} shared`
         : `${r.ownRulesOpen} own · ${r.sharedRulesOpen} shared`;
   const title = `Rules covered: ${covered}/${total} (${r.rulesOpen} open: ${r.ownRulesOpen} own, ${r.sharedRulesOpen} shared; reqs open: ${r.reqsOpen ?? 0}; syntax open: ${r.syntaxOpen ?? 0}; parser prods open: ${r.parserProdOpen ?? 0})`;
-  return miniGauge(pct, sub, title);
+  return miniGauge(pct, sub, title + ` · ${r.rulesWaived} waived · estimated from emitted rules`);
 }
 
 function renderFlipsCell(r: CorpusRow): string {
@@ -616,13 +641,15 @@ function renderFlipsCell(r: CorpusRow): string {
   if (r.flipsTotal === 0) {
     return miniGauge(100, "0 flips", "0 condition flips in scope");
   }
-  const killed = r.flipsDistinguished + r.flipsWaived + r.flipsEquivalent;
+  const killed = r.flipsDistinguished;
   const pct = (killed / r.flipsTotal) * 100;
   const parts: string[] = [];
   if (r.flipsUnreached > 0) parts.push(`${r.flipsUnreached} unr`);
   if (r.flipsUndistinguished > 0) parts.push(`${r.flipsUndistinguished} surv`);
   if (r.flipsRefused > 0) parts.push(r.pendingFlips > 0 ? `${r.flipsRefused} pend` : `${r.flipsRefused} ref`);
   if (r.flipsUnknown > 0) parts.push(`${r.flipsUnknown} unk`);
+  if (r.flipsWaived > 0) parts.push(`${r.flipsWaived} waived`);
+  if (r.flipsEquivalent > 0) parts.push(`${r.flipsEquivalent} equiv`);
   const sub = parts.length > 0 ? parts.join(" · ") : `${r.flipsTotal} flips`;
   const title = `Tier-2 flips: ${killed}/${r.flipsTotal} distinguished (unreached: ${r.flipsUnreached}, undistinguished: ${r.flipsUndistinguished}, refused/pending: ${r.flipsRefused}, unknown: ${r.flipsUnknown})`;
   return miniGauge(pct, sub, title);
@@ -659,14 +686,16 @@ function renderMutCell(r: CorpusRow): string {
 }
 
 function renderCompareCell(r: CorpusRow): string {
-  if (r.compareTotal === 0) return miniGauge(null, "—", "No required external comparisons");
-  const pct = (r.compareEqual / r.compareTotal) * 100;
-  return miniGauge(pct, `${r.compareTotal} cmp`, `Required comparisons equal: ${r.compareEqual}/${r.compareTotal}`);
+  if (!r.comparePrograms) return miniGauge(null, "—", "No comparison rows recorded");
+  const pct = r.compareTotal ? (r.compareEqual / r.compareTotal) * 100 : null;
+  const scope = `${r.comparedPrograms}/${r.comparePrograms} programs`;
+  const title = `${scope} with a required verdict or check · ${r.compareEqual}/${r.compareTotal} required rows agree · ${r.optionalDifferences} optional differences · ${r.optionalInconclusive} optional inconclusive · ${r.optionalInapplicable} optional inapplicable · ${r.skippedRows} rows marked not-compared`;
+  return miniGauge(pct, scope, title);
 }
 
 function renderBlockersCell(r: CorpusRow): string {
   if (r.blockers.length === 0) {
-    return `<span class="badge clean">Clean</span>`;
+    return `<span class="badge clean">No blockers</span>`;
   }
   return r.blockers
     .map(
@@ -697,7 +726,7 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
   const ownZeroOpenCount = covRows.filter((r) => r.ownRulesOpen === 0).length;
   const ownCovPct = covRows.length > 0 ? (ownZeroOpenCount / covRows.length) * 100 : 0;
 
-  const totalFlipsDist = sum((r) => r.flipsDistinguished + r.flipsWaived + r.flipsEquivalent);
+  const totalFlipsDist = sum((r) => r.flipsDistinguished);
   const totalFlipsReached = sum(
     (r) =>
       r.flipsDistinguished +
@@ -883,7 +912,7 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
   <div class="legend">
     <div class="controls" role="group" aria-label="Filter corpora">
       <button type="button" data-filter="all" aria-pressed="true">All (${rows.length})</button>
-      <button type="button" data-filter="clean">Clean (${cleanCount})</button>
+      <button type="button" data-filter="clean">No blockers (${cleanCount})</button>
       <button type="button" data-filter="blocked">Blocked / Parked (${blockedCount})</button>
       <button type="button" data-filter="decision-parked">Decision / Parked</button>
       <button type="button" data-filter="interleaving">Interleaving</button>
@@ -981,10 +1010,10 @@ for (const r of rows) {
   const fmtPct = (num: number, den: number) =>
     num >= den ? "100%" : `${Math.floor((num / den) * 100)}%`;
   const rPct = r.hasCoverage && r.rulesOpen !== null
-    ? fmtPct(Math.max(0, Math.max(r.defRules, r.rulesOpen) - r.rulesOpen), Math.max(1, Math.max(r.defRules, r.rulesOpen)))
+    ? fmtPct(Math.max(0, r.defRules - r.rulesOpen - r.rulesWaived), Math.max(1, r.defRules, r.rulesOpen + r.rulesWaived))
     : "-";
   const fPct = r.flipsTotal > 0
-    ? fmtPct(r.flipsDistinguished + r.flipsWaived + r.flipsEquivalent, r.flipsTotal)
+    ? fmtPct(r.flipsDistinguished, r.flipsTotal)
     : "-";
   const qPct = r.queryTotal > 0
     ? r.claimsTotal > 0
@@ -993,7 +1022,7 @@ for (const r of rows) {
     : "-";
   const mPct = r.mutTotal > 0 ? fmtPct(r.mutKilled, r.mutTotal) : "-";
   const cPct = r.compareTotal > 0 ? fmtPct(r.compareEqual, r.compareTotal) : "-";
-  const blk = r.blockers.length > 0 ? r.blockers.map((b) => b.label).join(", ") : "Clean";
+  const blk = r.blockers.length > 0 ? r.blockers.map((b) => b.label).join(", ") : "No blockers";
   console.log(
     `${r.path.padEnd(54)} ${rPct.padStart(6)}  ${fPct.padStart(5)}  ${qPct.padStart(5)}  ${mPct.padStart(5)}  ${cPct.padStart(5)}  ${blk}`,
   );
