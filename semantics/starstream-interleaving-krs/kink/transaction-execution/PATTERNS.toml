@@ -161,7 +161,7 @@ pattern = '<result> # executionAllocated(# executionCheckpoint(# running, CallEn
 [[pattern]]
 id = "constructor-allocation-initializes-live-slot-before-entry"
 programs = ["cases/execution.toml#constructor-variant-08-step-2"]
-pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), Executing, .List, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1) </result>'
+pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, .List, 0, ListItem(Coord 1) ListItem(Utxo 0), ListItem(_) ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), Executing, .List, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1, (Utxo 0 |-> .List)) </result>'
 
 [[pattern]]
 id = "constructor-entry-keeps-the-pending-frame-and-live-slot"
@@ -201,7 +201,7 @@ pattern = '<result> Disabled </result>'
 [[pattern]]
 id = "constructor-allocation-preserves-handler-caller-phase"
 programs = ["cases/execution.toml#constructor-allocation-from-handler"]
-pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, Head:List, 0, _, _:List ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), EffectHandlerExecuting, Head, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1) </result>'
+pattern = '<result> # executionUtxoAllocated(# executionCheckpoint(# running, CtorEnterPending, Utxo 0, Head:List, 0, _, _:List ListItem(# executionFrame(ConstructorCall, Coord 1, _, _, ListItem(_), EffectHandlerExecuting, Head, 0)), .List, ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> true)), 1, (Utxo 0 |-> .List)) </result>'
 
 [[pattern]]
 id = "original-mint-exact-result"
@@ -367,3 +367,23 @@ pattern = '<result> # executionAllocated(_, _, ListItem(1) ListItem(2) ListItem(
 id = "enter-binds-pending-utxo-and-token-into-callee-resolver"
 programs = ["cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"]
 pattern = '<result> Advanced # executionCheckpoint(# running, Executing, Coord 2, _, _, _, _, _:List ListItem(# executionBinding(Coord 2, 11, Utxo 0)) ListItem(# executionBinding(Coord 2, 12, Token 0)), _, _) </result>'
+
+[[pattern]]
+id = "fresh-allocation-registers-twice-with-one-enabled-method"
+programs = ["cases/controls/chain-allocation.toml"]
+pattern = '<result> # executionReplayed(# executionCheckpoint(# running, Executing, Coord 0, .List, 0, _, .List, ListItem(# executionBinding(Coord 1, 7, Utxo 0)) ListItem(# executionBinding(Coord 1, 8, Token 0)) ListItem(# executionBinding(Token 0, 9, Utxo 0)), ListItem(# executionAbi(Utxo 0, ListItem(Method:List))), (Utxo 0 |-> true)), 2, 1, (Utxo 0 |-> (ListItem(Method) ListItem(Method))), 1, (0 |-> 13), (0 |-> 0), ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "forward-entry-through-child-and-consume"
+programs = ["cases/controls/chain-forward.toml"]
+pattern = '<result> # executionReplayed(# executionCheckpoint(# running, Executing, Coord 0, .List, 0, _, .List, ListItem(# executionBinding(Coord 1, 7, Utxo 0)) ListItem(# executionBinding(Coord 2, 11, Utxo 0)), ListItem(# executionAbi(Utxo 0, .List)), (Utxo 0 |-> false)), 3, 1, (Utxo 0 |-> .List), 0, .Map, .Map, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "stop-at-missing-child-binding"
+programs = ["cases/controls/chain-unbound.toml"]
+pattern = '<result> # executionStopped(3) </result>'
+
+[[pattern]]
+id = "malformed-pending-word-retains-correct-tag"
+programs = ["cases/controls/overflow-pending-utxo.toml", "cases/controls/overflow-pending-token.toml"]
+pattern = '<result> Disabled </result>'

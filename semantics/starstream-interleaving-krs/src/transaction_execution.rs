@@ -10,7 +10,8 @@ use k::builtin::{Bool, Int, KSequence, List, Map, Set, kequal, list, map, set};
 
 k::sorts! {
     ExecutionCheckpoint;
-    ExecutionStep: k::KItem;
+    ExecutionProgram: k::KItem;
+    ExecutionStep: ExecutionProgram;
     ExecutionOutcome;
     InvocationPhase;
     InvocationKind;
@@ -148,6 +149,12 @@ pub enum Readiness {
     },
 }
 
+#[k::constructors(sort = ExecutionProgram, result = k::KResult, internal)]
+pub enum Program {
+    #[k::syntax("#replayExecution({steps})")]
+    Replay { steps: List<ExecutionStep> },
+}
+
 #[k::constructors(sort = ExecutionStep, result = k::KResult, internal)]
 pub enum Step {
     #[k::syntax("#callExecutionCoordinator({resources}, {script}, {arguments})")]
@@ -237,10 +244,11 @@ pub enum Outcome {
         next_coordinator_id: Int,
         pending_resources: List<Int>,
     },
-    #[k::syntax("#executionUtxoAllocated({state}, {next_utxo_id})")]
+    #[k::syntax("#executionUtxoAllocated({state}, {next_utxo_id}, {registry})")]
     UtxoAllocated {
         state: ExecutionCheckpoint,
         next_utxo_id: Int,
+        registry: Map<ExecutionInstance, List<List<Int>>>,
     },
     #[k::syntax("#executionTokenAllocated({state}, {next_token_id})")]
     TokenAllocated {
@@ -264,6 +272,23 @@ pub enum Outcome {
         registry: Map<ExecutionInstance, List<List<Int>>>,
     },
     Disabled(),
+    #[k::syntax(
+        "#executionReplayed({state}, {next_coordinator_id}, {next_utxo_id}, {registry}, {next_token_id}, {interfaces}, {owners}, {pending_resources})"
+    )]
+    Replayed {
+        state: ExecutionCheckpoint,
+        next_coordinator_id: Int,
+        next_utxo_id: Int,
+        registry: Map<ExecutionInstance, List<List<Int>>>,
+        next_token_id: Int,
+        interfaces: Map<Int, Int>,
+        owners: Map<Int, Int>,
+        pending_resources: List<Int>,
+    },
+    #[k::syntax("#executionStopped({index})")]
+    Stopped {
+        index: Int,
+    },
 }
 
 #[k::configuration]
@@ -295,7 +320,7 @@ pub struct TransactionExecution {
 impl TransactionExecution {
     #[k::init]
     pub fn init(
-        #[k::config_var(name = "PGM", main)] step: ExecutionStep,
+        #[k::config_var(name = "PGM", main)] step: ExecutionProgram,
         #[k::config_var(name = "CHECKPOINT")] checkpoint: ExecutionCheckpoint,
         #[k::config_var(name = "SIGNERS", default = set::empty())] signers: Set<Int>,
         #[k::config_var(name = "NEXT_COORDINATOR_ID", default = 0)] next_coordinator_id: Int,
@@ -331,6 +356,11 @@ impl TransactionExecution {
 
 k::rules! {
     for TransactionExecution;
+    replay_execution: { k: [Program::Replay(steps)], checkpoint: state, signers, next_coordinator_id, next_utxo_id,
+        abi_registry, next_token_id, token_interfaces, token_owners, pending_resources, result: Outcome::Pending() }
+        => { k: [], result: Replay(steps, 0, state, signers, next_coordinator_id, next_utxo_id,
+            abi_registry, next_token_id, token_interfaces, token_owners, pending_resources) };
+
     apply_execution_step: { k: [step], checkpoint: state, signers, next_coordinator_id, next_utxo_id,
         abi_registry, next_token_id, token_interfaces, token_owners, pending_resources, result: Outcome::Pending() }
         => { k: [], checkpoint: state, signers, next_coordinator_id, next_utxo_id, abi_registry, next_token_id,
@@ -354,7 +384,7 @@ pub fn allocated(
 
 #[k::end(finished)]
 pub fn utxo_allocated(
-    k::cells! { result: k::configuration::Cell(Outcome::UtxoAllocated(_, _)), .. }: TransactionExecution,
+    k::cells! { result: k::configuration::Cell(Outcome::UtxoAllocated(_, _, _)), .. }: TransactionExecution,
 ) {
 }
 
@@ -386,6 +416,91 @@ pub fn registered(
 pub fn disabled(
     k::cells! { result: k::configuration::Cell(Outcome::Disabled()), .. }: TransactionExecution,
 ) {
+}
+
+#[k::end(finished)]
+pub fn replayed(
+    k::cells! { result: k::configuration::Cell(Outcome::Replayed(_, _, _, _, _, _, _, _)), .. }: TransactionExecution,
+) {
+}
+
+#[k::end(finished)]
+pub fn stopped(
+    k::cells! { result: k::configuration::Cell(Outcome::Stopped(_)), .. }: TransactionExecution,
+) {
+}
+
+// The single-step API returns a delta. Only the changed fields replace their
+// predecessors. In particular, each Enter consumes its pending resources.
+#[k::function(partial)]
+fn Replay(
+    steps: k::Term<List<ExecutionStep>>,
+    index: k::Term<Int>,
+    state: k::Term<ExecutionCheckpoint>,
+    signers: k::Term<Set<Int>>,
+    coord: k::Term<Int>,
+    utxo: k::Term<Int>,
+    registry: k::Term<Map<ExecutionInstance, List<List<Int>>>>,
+    token: k::Term<Int>,
+    interfaces: k::Term<Map<Int, Int>>,
+    owners: k::Term<Map<Int, Int>>,
+    pending: k::Term<List<Int>>,
+) -> k::Term<ExecutionOutcome>;
+
+k::equations! {
+    for Replay;
+    replay_finished: ([], _, state, _, coord, utxo, registry, token, interfaces, owners, pending) =>
+        Outcome::Replayed(state, coord, utxo, registry, token, interfaces, owners, pending);
+    replay_next: ([step, rest @ ..], index, state, signers, coord, utxo, registry, token, interfaces, owners, pending) =>
+        Resume(Apply(state, step, signers, coord, utxo, registry, token, interfaces, owners, pending),
+            rest, index, signers, coord, utxo, registry, token, interfaces, owners, AfterStepPending(step, pending));
+}
+
+#[k::function(total)]
+fn AfterStepPending(
+    step: k::Term<ExecutionStep>,
+    pending: k::Term<List<Int>>,
+) -> k::Term<List<Int>>;
+
+k::equations! {
+    for AfterStepPending;
+    clear_on_enter: (Step::Enter(_, _, _), _) => [0, 0, 0, 0];
+    #[k::equation(owise)]
+    retain_pending: (_, pending) => pending;
+}
+
+#[k::function(partial)]
+fn Resume(
+    result: k::Term<ExecutionOutcome>,
+    rest: k::Term<List<ExecutionStep>>,
+    index: k::Term<Int>,
+    signers: k::Term<Set<Int>>,
+    coord: k::Term<Int>,
+    utxo: k::Term<Int>,
+    registry: k::Term<Map<ExecutionInstance, List<List<Int>>>>,
+    token: k::Term<Int>,
+    interfaces: k::Term<Map<Int, Int>>,
+    owners: k::Term<Map<Int, Int>>,
+    pending: k::Term<List<Int>>,
+) -> k::Term<ExecutionOutcome>;
+
+k::equations! {
+    for Resume;
+    stop_on_disabled: (Outcome::Disabled(), _, index, _, _, _, _, _, _, _, _) => Outcome::Stopped(index);
+    advanced_step: (Outcome::Advanced(state), rest, index, signers, coord, utxo, registry, token, interfaces, owners, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
+    allocated_coord: (Outcome::Allocated(state, coord, pending), rest, index, signers, _, utxo, registry, token, interfaces, owners, _) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
+    allocated_utxo: (Outcome::UtxoAllocated(state, utxo, registry), rest, index, signers, coord, _, _, token, interfaces, owners, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
+    allocated_token: (Outcome::TokenAllocated(state, token), rest, index, signers, coord, utxo, registry, _, interfaces, owners, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
+    entered_token: (Outcome::TokenEntered(state, id, interface), rest, index, signers, coord, utxo, registry, token, interfaces, owners, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, map::update(interfaces, id, interface), owners, pending);
+    attached_token: (Outcome::TokenAttached(state, owners), rest, index, signers, coord, utxo, registry, token, interfaces, _, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
+    registered_method: (Outcome::Registered(state, registry), rest, index, signers, coord, utxo, _, token, interfaces, owners, pending) =>
+        Replay(rest, index + 1, state, signers, coord, utxo, registry, token, interfaces, owners, pending);
 }
 
 #[k::function(partial)]
@@ -424,13 +539,14 @@ k::equations! {
         && (kequal::eq(invocation, Invocation::Executing()) || kequal::eq(invocation, Invocation::EffectHandlerExecuting())))]
     new_utxo: (Checkpoint::State(Phase::Running(), invocation, caller @ Instance::Coord(_),
         head, depth, instances, frames, resolver, enabled, live),
-        Step::NewUtxo(constructor, arguments), _, _, next_utxo_id, _, _, _, _, _) =>
+        Step::NewUtxo(constructor, arguments), _, _, next_utxo_id, registry, _, _, _, _) =>
         Outcome::UtxoAllocated(Checkpoint::State(Phase::Running(), Invocation::CtorEnterPending(),
             Instance::Utxo(next_utxo_id), head, 0, list::concat(instances, list::item(Instance::Utxo(next_utxo_id))),
             list::concat(frames, list::item(Frame::Call(Kind::ConstructorCall(), caller, arguments,
                 [0, 0, 0, 0], list::item(constructor), invocation, head, depth))), resolver,
             list::concat(enabled, list::item(Abi::Enabled(Instance::Utxo(next_utxo_id), []))),
-            map::update(live, Instance::Utxo(next_utxo_id), true)), next_utxo_id + 1);
+            map::update(live, Instance::Utxo(next_utxo_id), true)), next_utxo_id + 1,
+            map::update(registry, Instance::Utxo(next_utxo_id), list::empty()));
 
     #[k::requires(ValidStorage(arguments) && kequal::eq(arguments, expected_arguments)
         && kequal::eq(constructor, expected_constructor))]
@@ -1146,13 +1262,13 @@ k::equations! {
     for BindEnterLane;
     enter_lane_empty: (state, 0, _, 0, next_kinds, rest, id_rest) =>
         BindEnterLanes(state, next_kinds, rest, id_rest);
-    #[k::requires(id > 0 && id % 4 == 1 && kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound()))]
+    #[k::requires(id > 0 && id <= 4_294_967_295 && id % 4 == 1 && kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound()))]
     enter_lane_utxo: (Checkpoint::State(phase, invocation, current, head, depth, instances, frames, resolver, enabled, live),
         1, handle, id, next_kinds, rest, id_rest) =>
         BindEnterLanes(Checkpoint::State(phase, invocation, current, head, depth, instances, frames,
             list::concat(resolver, list::item(Binding::Bound(current, handle, Instance::Utxo(id / 4)))),
             enabled, live), next_kinds, rest, id_rest);
-    #[k::requires(id > 0 && id % 4 == 2 && kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound()))]
+    #[k::requires(id > 0 && id <= 4_294_967_295 && id % 4 == 2 && kequal::eq(ResolveHandle(resolver, current, handle), Resolution::Unbound()))]
     enter_lane_token: (Checkpoint::State(phase, invocation, current, head, depth, instances, frames, resolver, enabled, live),
         2, handle, id, next_kinds, rest, id_rest) =>
         BindEnterLanes(Checkpoint::State(phase, invocation, current, head, depth, instances, frames,

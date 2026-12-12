@@ -1,0 +1,34 @@
+[inputs]
+NEXT_COORDINATOR_ID = 1
+NEXT_UTXO_ID = 1
+NEXT_TOKEN_ID = 0
+ABI_REGISTRY = { "$map" = [[{ Utxo = { id = 0 } }, { "$list" = [{ "$list" = [3,0,0,0,0,0,0,0] }] }]] }
+
+[inputs.CHECKPOINT.State]
+phase = "Loading"
+invocation = "Executing"
+current = { Coord = { id = 0 } }
+effect_head = []
+effect_depth = 0
+instances = []
+frames = []
+resolver = []
+enabled = [{ Enabled = { instance = { Utxo = { id = 0 } }, methods = [[3,0,0,0,0,0,0,0]] } }]
+live = { "$map" = [[{ Utxo = { id = 0 } }, true]] }
+
+[inputs.PGM.Replay]
+steps = [
+  { Begin = { resource_ids = [1,0,0,0], script = [1,0,0,0,0,0,0,0], arguments = [0,0,0,0], entry = "Absent", loaded = { Loaded = { next_utxo_id = 1, declared_utxos = 1, last_input_has_abi = true, next_token_id = 0, declared_tokens = 0 } } } },
+  { Enter = { resources = { Args = { kinds = 1, handles = [7,0,0,0] } }, identity = [1,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { CallCoordinator = { resources = { Args = { kinds = 1, handles = [7,0,0,0] } }, script = [2,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { Enter = { resources = { Args = { kinds = 0, handles = [0,0,0,0] } }, identity = [2,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { CallMethod = { handle = 11, method = [3,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  { Enter = { resources = { Args = { kinds = 0, handles = [0,0,0,0] } }, identity = [3,0,0,0,0,0,0,0], arguments = [0,0,0,0] } },
+  "YieldBegin",
+  { Return = { result = [0,0,0,0] } },
+  { ReceiveResult = { result = [0,0,0,0] } },
+  { Return = { result = [0,0,0,0] } },
+  { ReceiveResult = { result = [0,0,0,0] } },
+  { Return = { result = [0,0,0,0] } },
+  "Complete"
+]

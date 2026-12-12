@@ -466,11 +466,27 @@ projections = [
   { name = "execution-result", status = "killed", killer = "cases/resources-and-has-method.toml#enter-rejects-occupied-handle" },
 ]
 
+[[run.mutation]]
+id = "allocation-omits-ordered-registry"
+status = "killed"
+killer = "cases/execution.toml#constructor-variant-08-step-2"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/execution.toml#constructor-variant-08-step-2" },
+]
+
+[[run.mutation]]
+id = "enter-preserves-pending-resources"
+status = "killed"
+killer = "cases/controls/chain-forward.toml"
+projections = [
+  { name = "execution-result", status = "killed", killer = "cases/controls/chain-forward.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "execution-result"
-killed = 55
+killed = 57
 survivors = 0
 
 [coverage]
@@ -1269,6 +1285,15 @@ status = "distinguished"
 killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
 
 [[coverage.flip]]
+id = "flip--enter_lane_token--IntLessEqual"
+negates = "id <= 4_294_967_295"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_token",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
 id = "flip--enter_lane_token--IntEqual"
 negates = "id % 4 == 2"
 rules = [
@@ -1289,6 +1314,15 @@ killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles
 [[coverage.flip]]
 id = "flip--enter_lane_utxo--IntGreater"
 negates = "id > 0"
+rules = [
+  "rule:crate::transaction_execution::enter_lane_utxo",
+]
+status = "distinguished"
+killer = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
+
+[[coverage.flip]]
+id = "flip--enter_lane_utxo--IntLessEqual"
+negates = "id <= 4_294_967_295"
 rules = [
   "rule:crate::transaction_execution::enter_lane_utxo",
 ]
@@ -1608,6 +1642,33 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-allocation.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-forward.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/chain-unbound.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
 program = "cases/controls/dispatch-from-handler.toml"
 view = "frozen-execution-completion"
 required = true
@@ -1708,6 +1769,24 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "frozen-quint-execution-completion"
 program = "cases/controls/enter-wrong-arguments.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/overflow-pending-token.toml"
+view = "frozen-execution-completion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-execution-completion"
+program = "cases/controls/overflow-pending-utxo.toml"
 view = "frozen-execution-completion"
 required = true
 verdict = "not-compared"
@@ -3381,6 +3460,33 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-allocation.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-forward.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/chain-unbound.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
 program = "cases/controls/dispatch-from-handler.toml"
 view = "frozen-signer-assertion"
 required = true
@@ -3481,6 +3587,24 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "frozen-quint-signer-assertion"
 program = "cases/controls/enter-wrong-arguments.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/overflow-pending-token.toml"
+view = "frozen-signer-assertion"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-signer-assertion"
+program = "cases/controls/overflow-pending-utxo.toml"
 view = "frozen-signer-assertion"
 required = true
 verdict = "not-compared"
@@ -5716,4 +5840,37 @@ status = "hit"
 witness = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles"
 claims = [
   { program = "cases/resources-and-has-method.toml#enter-binds-utxo-and-token-handles", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "fresh-allocation-registers-twice-with-one-enabled-method"
+status = "hit"
+witness = "cases/controls/chain-allocation.toml"
+claims = [
+  { program = "cases/controls/chain-allocation.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "forward-entry-through-child-and-consume"
+status = "hit"
+witness = "cases/controls/chain-forward.toml"
+claims = [
+  { program = "cases/controls/chain-forward.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "stop-at-missing-child-binding"
+status = "hit"
+witness = "cases/controls/chain-unbound.toml"
+claims = [
+  { program = "cases/controls/chain-unbound.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-pending-word-retains-correct-tag"
+status = "hit"
+witness = "cases/controls/overflow-pending-token.toml"
+claims = [
+  { program = "cases/controls/overflow-pending-token.toml", verdict = "holds" },
+  { program = "cases/controls/overflow-pending-utxo.toml", verdict = "holds" },
 ]

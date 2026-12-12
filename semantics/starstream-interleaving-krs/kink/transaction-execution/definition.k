@@ -26,6 +26,7 @@ module STARSTREAM-INTERLEAVING-SYNTAX
   syntax ExecutionInputReadiness
   syntax ExecutionInstance
   syntax ExecutionOutcome
+  syntax ExecutionProgram
   syntax ExecutionResolution
   syntax ExecutionResources
   syntax ExecutionStep
@@ -76,6 +77,8 @@ module STARSTREAM-INTERLEAVING-SYNTAX
   syntax ExecutionResolution ::= "Found" ExecutionInstance [symbol(resolutionFound)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: Resolution::Unbound
   syntax ExecutionResolution ::= "Unbound" [symbol(resolutionUnbound)]
+
+  syntax ExecutionProgram ::= ExecutionStep
 endmodule
 
 module STARSTREAM-INTERLEAVING
@@ -98,6 +101,8 @@ module STARSTREAM-INTERLEAVING
   syntax Map ::= "afterReturnLive" "(" ExecutionInstance "," List "," Map ")" [symbol(afterReturnLive), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: AfterReturnPhase
   syntax InvocationPhase ::= "afterReturnPhase" "(" InvocationKind "," ExecutionInstance ")" [symbol(afterReturnPhase), private, function, total]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: AfterStepPending
+  syntax List ::= "afterStepPending" "(" ExecutionStep "," List ")" [symbol(afterStepPending), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: AllocateCoordinator
   syntax ExecutionOutcome ::= "allocateCoordinator" "(" ExecutionCheckpoint "," Int "," List "," List "," List ")" [symbol(allocateCoordinator), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: AppendAttachmentAlias
@@ -144,6 +149,10 @@ module STARSTREAM-INTERLEAVING
   syntax Bool ::= "endDisabled" "(" GeneratedTopCell ")" [symbol(endDisabled), function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: EndRegistered
   syntax Bool ::= "endRegistered" "(" GeneratedTopCell ")" [symbol(endRegistered), function, total]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: EndReplayed
+  syntax Bool ::= "endReplayed" "(" GeneratedTopCell ")" [symbol(endReplayed), function, total]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: EndStopped
+  syntax Bool ::= "endStopped" "(" GeneratedTopCell ")" [symbol(endStopped), function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: EndTokenAllocated
   syntax Bool ::= "endTokenAllocated" "(" GeneratedTopCell ")" [symbol(endTokenAllocated), function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: EndTokenAttached
@@ -188,20 +197,26 @@ module STARSTREAM-INTERLEAVING
   syntax ExecutionOutcome ::= "#" "executionAllocated" "(" ExecutionCheckpoint "," Int "," List ")" [symbol(outcomeAllocated), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::Registered { state, registry }
   syntax ExecutionOutcome ::= "#" "executionRegistered" "(" ExecutionCheckpoint "," Map ")" [symbol(outcomeRegistered), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::Replayed { state, next_coordinator_id, next_utxo_id, registry, next_token_id, interfaces, owners, pending_resources }
+  syntax ExecutionOutcome ::= "#" "executionReplayed" "(" ExecutionCheckpoint "," Int "," Int "," Map "," Int "," Map "," Map "," List ")" [symbol(outcomeReplayed), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15 %16%17 %18%19)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::Stopped { index }
+  syntax ExecutionOutcome ::= "#" "executionStopped" "(" Int ")" [symbol(outcomeStopped), format(%1%2%3%4%5)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::TokenAllocated { state, next_token_id }
   syntax ExecutionOutcome ::= "#" "executionTokenAllocated" "(" ExecutionCheckpoint "," Int ")" [symbol(outcomeTokenAllocated), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::TokenAttached { state, owners }
   syntax ExecutionOutcome ::= "#" "executionTokenAttached" "(" ExecutionCheckpoint "," Map ")" [symbol(outcomeTokenAttached), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::TokenEntered { state, token, interface }
   syntax ExecutionOutcome ::= "#" "executionTokenEntered" "(" ExecutionCheckpoint "," Int "," Int ")" [symbol(outcomeTokenEntered), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::UtxoAllocated { state, next_utxo_id }
-  syntax ExecutionOutcome ::= "#" "executionUtxoAllocated" "(" ExecutionCheckpoint "," Int ")" [symbol(outcomeUtxoAllocated), format(%1%2%3%4%5 %6%7)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Outcome::UtxoAllocated { state, next_utxo_id, registry }
+  syntax ExecutionOutcome ::= "#" "executionUtxoAllocated" "(" ExecutionCheckpoint "," Int "," Map ")" [symbol(outcomeUtxoAllocated), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interleaving-krs/src/lib.rs: Phase::Finished
   syntax TransactionPhase ::= "#" "finished" [symbol(phaseFinished), format(%1%2)]
   // KRS starstream-interleaving-krs/src/lib.rs: Phase::Loading
   syntax TransactionPhase ::= "#" "loading" [symbol(phaseLoading), format(%1%2)]
   // KRS starstream-interleaving-krs/src/lib.rs: Phase::Running
   syntax TransactionPhase ::= "#" "running" [symbol(phaseRunning), format(%1%2)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Program::Replay { steps }
+  syntax ExecutionProgram ::= "#" "replayExecution" "(" List ")" [symbol(programReplay), format(%1%2%3%4%5)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ProgramReturnValueAllowed
   syntax Bool ::= "programReturnValueAllowed" "(" ExecutionInstance "," ExecutionInstance "," List "," List ")" [symbol(programReturnValueAllowed), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ProjectAttachment
@@ -210,6 +225,8 @@ module STARSTREAM-INTERLEAVING
   syntax ExecutionInputReadiness ::= "#" "executionInputReadiness" "(" Int "," Int "," Bool "," Int "," Int ")" [symbol(readinessLoaded), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ReceivesCallResult
   syntax Bool ::= "receivesCallResult" "(" ExecutionInstance ")" [symbol(receivesCallResult), private, function, total]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Replay
+  syntax ExecutionOutcome ::= "replay" "(" List "," Int "," ExecutionCheckpoint "," Set "," Int "," Int "," Map "," Int "," Map "," Map "," List ")" [symbol(replay), private, function]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ResolveCallLane
   syntax ExecutionOutcome ::= "resolveCallLane" "(" ExecutionCheckpoint "," ExecutionInstance "," List "," Int "," ExecutionResolution "," Int "," List "," List "," Int "," List "," List ")" [symbol(resolveCallLane), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ResolveCallLanes
@@ -224,6 +241,8 @@ module STARSTREAM-INTERLEAVING
   syntax AttachmentResult ::= "#" "attachmentAdvanced" "(" AttachmentCheckpoint ")" [symbol(resultAdvanced), format(%1%2%3%4%5)]
   // KRS starstream-interleaving-krs/src/token_attach.rs: Result::Disabled
   syntax AttachmentResult ::= "#" "attachmentDisabled" [symbol(resultDisabled), format(%1%2)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: Resume
+  syntax ExecutionOutcome ::= "resume" "(" ExecutionOutcome "," List "," Int "," Set "," Int "," Int "," Map "," Int "," Map "," Map "," List ")" [symbol(resume), private, function]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ReturnValueAllowed
   syntax Bool ::= "returnValueAllowed" "(" InvocationKind "," ExecutionInstance "," ExecutionInstance "," List "," List ")" [symbol(returnValueAllowed), private, function, total]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: ScheduleAttachment
@@ -281,11 +300,11 @@ module STARSTREAM-INTERLEAVING
   // KRS starstream-interleaving-krs/src/lib.rs: ValidStorage
   syntax Bool ::= "validStorage" "(" List ")" [symbol(validStorage), private, function, total]
 
-  syntax KItem ::= ExecutionStep
+  syntax KItem ::= ExecutionProgram
 
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: TransactionExecution
   configuration
-    <k> $PGM:ExecutionStep </k>
+    <k> $PGM:ExecutionProgram </k>
     <checkpoint> $CHECKPOINT:ExecutionCheckpoint </checkpoint>
     <signers> $SIGNERS:Set </signers>
     <nextCoordinatorId unobservable=""> $NEXT_COORDINATOR_ID:Int </nextCoordinatorId>
@@ -311,6 +330,19 @@ module STARSTREAM-INTERLEAVING
     <tokenOwners> TokenOwners:Map </tokenOwners>
     <pendingResources> PendingResources:List </pendingResources>
     <result> Pending => apply ( State:ExecutionCheckpoint , Step:ExecutionStep , Signers:Set , NextCoordinatorId:Int , NextUtxoId:Int , AbiRegistry:Map , NextTokenId:Int , TokenInterfaces:Map , TokenOwners:Map , PendingResources:List ) </result>
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: replay_execution
+  rule [replay-execution]:
+    <k> # replayExecution ( Steps:List ) => .K </k>
+    <checkpoint> State:ExecutionCheckpoint </checkpoint>
+    <signers> Signers:Set </signers>
+    <nextCoordinatorId> NextCoordinatorId:Int </nextCoordinatorId>
+    <nextUtxoId> NextUtxoId:Int </nextUtxoId>
+    <abiRegistry> AbiRegistry:Map </abiRegistry>
+    <nextTokenId> NextTokenId:Int </nextTokenId>
+    <tokenInterfaces> TokenInterfaces:Map </tokenInterfaces>
+    <tokenOwners> TokenOwners:Map </tokenOwners>
+    <pendingResources> PendingResources:List </pendingResources>
+    <result> Pending => replay ( Steps:List , 0 , State:ExecutionCheckpoint , Signers:Set , NextCoordinatorId:Int , NextUtxoId:Int , AbiRegistry:Map , NextTokenId:Int , TokenInterfaces:Map , TokenOwners:Map , PendingResources:List ) </result>
   // KRS starstream-interleaving-krs/src/lib.rs: FieldWord
   rule fieldWord ( Word:Int ) => (Word:Int >=Int -9223372034707292160) andThenBool (Word:Int <=Int 9223372034707292160) [label(starstream_interleaving--field_word)]
   // KRS starstream-interleaving-krs/src/lib.rs: four_words
@@ -350,6 +382,8 @@ module STARSTREAM-INTERLEAVING
     ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--advanced)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: advanced_otherwise
   rule endAdvanced ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--advanced_otherwise)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: advanced_step
+  rule resume ( Advanced State:ExecutionCheckpoint , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--advanced_step)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: AfterReturnFrames, branch 1
   rule afterReturnFrames ( Caller:ExecutionInstance , Prior:List , _:ExecutionFrame ) => Prior:List
     requires Caller:ExecutionInstance ==K Coord 0 [label(starstream_interleaving--transaction_execution--after_return_frames_1)]
@@ -369,8 +403,14 @@ module STARSTREAM-INTERLEAVING
   rule endAllocated ( <generatedTop>
     <result> # executionAllocated ( _:ExecutionCheckpoint , _:Int , _:List ) </result>
     ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--allocated)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: allocated_coord
+  rule resume ( # executionAllocated ( State:ExecutionCheckpoint , Coord_2:Int , Pending_2:List ) , Rest:List , Index:Int , Signers:Set , _:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , _:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--allocated_coord)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: allocated_otherwise
   rule endAllocated ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--allocated_otherwise)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: allocated_token
+  rule resume ( # executionTokenAllocated ( State:ExecutionCheckpoint , Token_2:Int ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , _:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--allocated_token)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: allocated_utxo
+  rule resume ( # executionUtxoAllocated ( State:ExecutionCheckpoint , Utxo_2:Int , Registry:Map ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , _:Int , _:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--allocated_utxo)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: append_enabled
   rule setEnabled ( .List , Target:ExecutionInstance , Methods:List ) => ListItem(# executionAbi ( Target:ExecutionInstance , Methods:List )) [label(starstream_interleaving--transaction_execution--append_enabled)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: assert_signed_by
@@ -378,6 +418,8 @@ module STARSTREAM-INTERLEAVING
     requires ((size(Frames:List) >Int 0) andThenBool guestExecuting ( Invocation:InvocationPhase )) andThenBool Key:Int in Signers:Set [label(starstream_interleaving--transaction_execution--assert_signed_by)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: attach
   rule apply ( State:ExecutionCheckpoint , # attachExecutionToken ( Token_2:Int , Destination:Int ) , _:Set , _:Int , _:Int , _:Map , _:Int , Interfaces:Map , Owners:Map , _:List ) => scheduleAttachment ( State:ExecutionCheckpoint , attach ( projectAttachment ( State:ExecutionCheckpoint , Interfaces:Map , Owners:Map ) , Token_2:Int , Destination:Int ) ) [label(starstream_interleaving--transaction_execution--attach)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: attached_token
+  rule resume ( # executionTokenAttached ( State:ExecutionCheckpoint , Owners:Map ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , _:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--attached_token)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: attachment_executing
   rule attachmentPhaseFor ( Executing ) => # attachExecuting [label(starstream_interleaving--transaction_execution--attachment_executing)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: attachment_handler_executing
@@ -424,6 +466,8 @@ module STARSTREAM-INTERLEAVING
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: CheckResourceLane, branch 3
   rule checkResourceLane ( Kind:Int , Handle:Int , _:Int , _:List , SeenZero:Bool ) => false
     requires (notBool (Kind:Int ==Int 0)) andThenBool (notBool (((((Kind:Int ==Int 1) orElseBool (Kind:Int ==Int 2)) andThenBool (notBool SeenZero:Bool)) andThenBool (Handle:Int >=Int 0)) andThenBool (Handle:Int <=Int 4294967295))) [label(starstream_interleaving--transaction_execution--check_resource_lane_3)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: clear_on_enter
+  rule afterStepPending ( # enterExecution ( _:ExecutionResources , _:List , _:List ) , _:List ) => ListItem(0) ListItem(0) ListItem(0) ListItem(0) [label(starstream_interleaving--transaction_execution--clear_on_enter)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: constructor_executing
   rule guestExecuting ( ConstructorExecuting ) => true [label(starstream_interleaving--transaction_execution--constructor_executing)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: disabled
@@ -448,10 +492,10 @@ module STARSTREAM-INTERLEAVING
   rule bindEnterLane ( _:ExecutionCheckpoint , _:Int , _:Int , _:Int , _:Int , _:List , _:List ) => Disabled [owise, label(starstream_interleaving--transaction_execution--enter_lane_invalid)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: enter_lane_token
   rule bindEnterLane ( # executionCheckpoint ( Phase:TransactionPhase , Invocation:InvocationPhase , Current:ExecutionInstance , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List , Enabled:List , Live:Map ) , 2 , Handle:Int , Id:Int , NextKinds:Int , Rest:List , IdRest:List ) => bindEnterLanes ( # executionCheckpoint ( Phase:TransactionPhase , Invocation:InvocationPhase , Current:ExecutionInstance , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List ListItem(# executionBinding ( Current:ExecutionInstance , Handle:Int , Token Id:Int /Int 4 )) , Enabled:List , Live:Map ) , NextKinds:Int , Rest:List , IdRest:List )
-    requires ((Id:Int >Int 0) andThenBool ((Id:Int %Int 4) ==Int 2)) andThenBool (resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound) [label(starstream_interleaving--transaction_execution--enter_lane_token)]
+    requires (((Id:Int >Int 0) andThenBool (Id:Int <=Int 4294967295)) andThenBool ((Id:Int %Int 4) ==Int 2)) andThenBool (resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound) [label(starstream_interleaving--transaction_execution--enter_lane_token)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: enter_lane_utxo
   rule bindEnterLane ( # executionCheckpoint ( Phase:TransactionPhase , Invocation:InvocationPhase , Current:ExecutionInstance , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List , Enabled:List , Live:Map ) , 1 , Handle:Int , Id:Int , NextKinds:Int , Rest:List , IdRest:List ) => bindEnterLanes ( # executionCheckpoint ( Phase:TransactionPhase , Invocation:InvocationPhase , Current:ExecutionInstance , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List ListItem(# executionBinding ( Current:ExecutionInstance , Handle:Int , Utxo Id:Int /Int 4 )) , Enabled:List , Live:Map ) , NextKinds:Int , Rest:List , IdRest:List )
-    requires ((Id:Int >Int 0) andThenBool ((Id:Int %Int 4) ==Int 1)) andThenBool (resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound) [label(starstream_interleaving--transaction_execution--enter_lane_utxo)]
+    requires (((Id:Int >Int 0) andThenBool (Id:Int <=Int 4294967295)) andThenBool ((Id:Int %Int 4) ==Int 1)) andThenBool (resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound) [label(starstream_interleaving--transaction_execution--enter_lane_utxo)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: enter_lanes_done
   rule bindEnterLanes ( State:ExecutionCheckpoint , _:Int , .List , .List ) => Advanced State:ExecutionCheckpoint [label(starstream_interleaving--transaction_execution--enter_lanes_done)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: enter_lanes_mismatched
@@ -465,6 +509,8 @@ module STARSTREAM-INTERLEAVING
   rule enterWithResources ( State:ExecutionCheckpoint , # executionResources ( Kinds:Int , Handles:List ) , Pending_2:List ) => bindEnterLanes ( State:ExecutionCheckpoint , Kinds:Int , Handles:List , Pending_2:List ) [label(starstream_interleaving--transaction_execution--enter_resource_args)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: entered
   rule openAttachment ( State:ExecutionCheckpoint , Destination:Int , # attachmentAdvanced ( # attachmentCheckpoint ( _:TransactionPhase , # attachExecuting , Current:ExecutionInstance , _:Int , _:List , _:Int , Resolver:Map , _:Map , _:Map ) ) ) => appendAttachmentAlias ( State:ExecutionCheckpoint , Destination:Int , {Resolver:Map [ # attachHandle ( Current:ExecutionInstance , Destination:Int ) ]}:>ExecutionInstance ) [label(starstream_interleaving--transaction_execution--entered)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: entered_token
+  rule resume ( # executionTokenEntered ( State:ExecutionCheckpoint , Id:Int , Interface:Int ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map [ Id:Int <- Interface:Int ] , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--entered_token)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: entry_slot_bound
   rule checkEntrySlots ( ListItem(Word:Int) Rest:List , NextUtxo:Int , NextToken:Int , SeenZero:Bool ) => checkEntrySlots ( Rest:List , NextUtxo:Int , NextToken:Int , false )
     requires ((Word:Int =/=Int 0) andThenBool (notBool SeenZero:Bool)) andThenBool validEntrySlot ( Word:Int , NextUtxo:Int , NextToken:Int ) [label(starstream_interleaving--transaction_execution--entry_slot_bound)]
@@ -513,7 +559,7 @@ module STARSTREAM-INTERLEAVING
   rule apply ( # executionCheckpoint ( # running , Invocation:InvocationPhase , ( ( Coord _:Int ) #as Caller:ExecutionInstance ) , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List , Enabled:List , Live:Map ) , # mintExecutionToken ( Constructor:List , Arguments:List ) , _:Set , _:Int , _:Int , _:Map , NextTokenId:Int , _:Map , _:Map , _:List ) => # executionTokenAllocated ( # executionCheckpoint ( # running , CtorEnterPending , Token NextTokenId:Int , Head:List , 0 , Instances:List ListItem(Token NextTokenId:Int) , Frames:List ListItem(# executionFrame ( ConstructorCall , Caller:ExecutionInstance , Arguments:List , ListItem(0) ListItem(0) ListItem(0) ListItem(0) , ListItem(Constructor:List) , Invocation:InvocationPhase , Head:List , Depth:Int )) , Resolver:List , Enabled:List , Live:Map ) , NextTokenId:Int +Int 1 )
     requires (((NextTokenId:Int >=Int 0) andThenBool (size(Frames:List) >Int 0)) andThenBool validStorage ( Arguments:List )) andThenBool ((Invocation:InvocationPhase ==K Executing) orElseBool (Invocation:InvocationPhase ==K EffectHandlerExecuting)) [label(starstream_interleaving--transaction_execution--mint)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: new_utxo
-  rule apply ( # executionCheckpoint ( # running , Invocation:InvocationPhase , ( ( Coord _:Int ) #as Caller:ExecutionInstance ) , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List , Enabled:List , Live:Map ) , # newExecutionUtxo ( Constructor:List , Arguments:List ) , _:Set , _:Int , NextUtxoId:Int , _:Map , _:Int , _:Map , _:Map , _:List ) => # executionUtxoAllocated ( # executionCheckpoint ( # running , CtorEnterPending , Utxo NextUtxoId:Int , Head:List , 0 , Instances:List ListItem(Utxo NextUtxoId:Int) , Frames:List ListItem(# executionFrame ( ConstructorCall , Caller:ExecutionInstance , Arguments:List , ListItem(0) ListItem(0) ListItem(0) ListItem(0) , ListItem(Constructor:List) , Invocation:InvocationPhase , Head:List , Depth:Int )) , Resolver:List , Enabled:List ListItem(# executionAbi ( Utxo NextUtxoId:Int , .List )) , Live:Map [ Utxo NextUtxoId:Int <- true ] ) , NextUtxoId:Int +Int 1 )
+  rule apply ( # executionCheckpoint ( # running , Invocation:InvocationPhase , ( ( Coord _:Int ) #as Caller:ExecutionInstance ) , Head:List , Depth:Int , Instances:List , Frames:List , Resolver:List , Enabled:List , Live:Map ) , # newExecutionUtxo ( Constructor:List , Arguments:List ) , _:Set , _:Int , NextUtxoId:Int , Registry:Map , _:Int , _:Map , _:Map , _:List ) => # executionUtxoAllocated ( # executionCheckpoint ( # running , CtorEnterPending , Utxo NextUtxoId:Int , Head:List , 0 , Instances:List ListItem(Utxo NextUtxoId:Int) , Frames:List ListItem(# executionFrame ( ConstructorCall , Caller:ExecutionInstance , Arguments:List , ListItem(0) ListItem(0) ListItem(0) ListItem(0) , ListItem(Constructor:List) , Invocation:InvocationPhase , Head:List , Depth:Int )) , Resolver:List , Enabled:List ListItem(# executionAbi ( Utxo NextUtxoId:Int , .List )) , Live:Map [ Utxo NextUtxoId:Int <- true ] ) , NextUtxoId:Int +Int 1 , Registry:Map [ Utxo NextUtxoId:Int <- .List ] )
     requires (((NextUtxoId:Int >=Int 0) andThenBool (size(Frames:List) >Int 0)) andThenBool validStorage ( Arguments:List )) andThenBool ((Invocation:InvocationPhase ==K Executing) orElseBool (Invocation:InvocationPhase ==K EffectHandlerExecuting)) [label(starstream_interleaving--transaction_execution--new_utxo)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: no_abi
   rule enabledMethods ( .List , _:ExecutionInstance ) => .List [label(starstream_interleaving--transaction_execution--no_abi)]
@@ -542,16 +588,30 @@ module STARSTREAM-INTERLEAVING
   rule endRegistered ( <generatedTop>
     <result> # executionRegistered ( _:ExecutionCheckpoint , _:Map ) </result>
     ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--registered)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: registered_method
+  rule resume ( # executionRegistered ( State:ExecutionCheckpoint , Registry:Map ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , _:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => replay ( Rest:List , Index:Int +Int 1 , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--registered_method)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: registered_otherwise
   rule endRegistered ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--registered_otherwise)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: registering
   rule guestExecuting ( Registering ) => true [label(starstream_interleaving--transaction_execution--registering)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: replay_finished
+  rule replay ( .List , _:Int , State:ExecutionCheckpoint , _:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => # executionReplayed ( State:ExecutionCheckpoint , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) [label(starstream_interleaving--transaction_execution--replay_finished)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: replay_next
+  rule replay ( ListItem(Step:ExecutionStep) Rest:List , Index:Int , State:ExecutionCheckpoint , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) => resume ( apply ( State:ExecutionCheckpoint , Step:ExecutionStep , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , Pending_2:List ) , Rest:List , Index:Int , Signers:Set , Coord_2:Int , Utxo_2:Int , Registry:Map , Token_2:Int , Interfaces:Map , Owners:Map , afterStepPending ( Step:ExecutionStep , Pending_2:List ) ) [label(starstream_interleaving--transaction_execution--replay_next)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: replayed
+  rule endReplayed ( <generatedTop>
+    <result> # executionReplayed ( _:ExecutionCheckpoint , _:Int , _:Int , _:Map , _:Int , _:Map , _:Map , _:List ) </result>
+    ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--replayed)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: replayed_otherwise
+  rule endReplayed ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--replayed_otherwise)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: resolve_call_args
   rule resolveCallResources ( State:ExecutionCheckpoint , Caller:ExecutionInstance , Resolver:List , # executionResources ( Kinds:Int , Handles:List ) , NextCoordinatorId:Int , Script:List , Arguments:List ) => resolveCallLanes ( State:ExecutionCheckpoint , Caller:ExecutionInstance , Resolver:List , Kinds:Int , Handles:List , .List , NextCoordinatorId:Int , Script:List , Arguments:List ) [label(starstream_interleaving--transaction_execution--resolve_call_args)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: resource_lanes_done
   rule checkResourceLanes ( _:Int , .List , _:Bool ) => true [label(starstream_interleaving--transaction_execution--resource_lanes_done)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: resource_lanes_step
   rule checkResourceLanes ( Kinds:Int , ListItem(Handle:Int) Rest:List , SeenZero:Bool ) => checkResourceLane ( Kinds:Int %Int 4 , Handle:Int , Kinds:Int /Int 4 , Rest:List , SeenZero:Bool ) [label(starstream_interleaving--transaction_execution--resource_lanes_step)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: retain_pending
+  rule afterStepPending ( _:ExecutionStep , Pending_2:List ) => Pending_2:List [owise, label(starstream_interleaving--transaction_execution--retain_pending)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: return_value
   rule apply ( # executionCheckpoint ( # running , Invocation:InvocationPhase , Current:ExecutionInstance , Head:List , 0 , Instances:List , Prior:List ListItem(# executionFrame ( Kind:InvocationKind , Caller:ExecutionInstance , Arguments:List , ExpectedResult:List , Identity:List , SavedPhase:InvocationPhase , SavedHead:List , SavedDepth:Int )) , Resolver:List , Enabled:List , Live:Map ) , # returnExecution ( Result:List ) , _:Set , _:Int , _:Int , _:Map , _:Int , _:Map , _:Map , _:List ) => Advanced # executionCheckpoint ( # running , afterReturnPhase ( Kind:InvocationKind , Caller:ExecutionInstance ) , Caller:ExecutionInstance , Head:List , SavedDepth:Int , Instances:List , afterReturnFrames ( Caller:ExecutionInstance , Prior:List , # executionFrame ( Kind:InvocationKind , Caller:ExecutionInstance , Arguments:List , Result:List , Identity:List , SavedPhase:InvocationPhase , SavedHead:List , SavedDepth:Int ) ) , Resolver:List , Enabled:List , afterReturnLive ( Current:ExecutionInstance , Enabled:List , Live:Map ) )
     requires ((((Invocation:InvocationPhase ==K Executing) orElseBool (Invocation:InvocationPhase ==K ConstructorExecuting)) orElseBool (Invocation:InvocationPhase ==K Registering)) andThenBool validStorage ( Result:List )) andThenBool returnValueAllowed ( Kind:InvocationKind , Caller:ExecutionInstance , Current:ExecutionInstance , ExpectedResult:List , Result:List ) [label(starstream_interleaving--transaction_execution--return_value)]
@@ -567,6 +627,14 @@ module STARSTREAM-INTERLEAVING
   rule entryMatches ( # declaredExecutionEntry ( ExpectedIds:List , ExpectedScript:List , ExpectedArguments:List ) , ResourceIds:List , Script:List , Arguments:List , Loaded:Int , Declared:Int ) => (((Loaded:Int ==Int Declared:Int) andThenBool (ExpectedIds:List ==K ResourceIds:List)) andThenBool (ExpectedScript:List ==K Script:List)) andThenBool (ExpectedArguments:List ==K Arguments:List) [label(starstream_interleaving--transaction_execution--statement_entry)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: statement_free
   rule entryMatches ( # noDeclaredExecutionEntry , _:List , _:List , _:List , _:Int , _:Int ) => true [label(starstream_interleaving--transaction_execution--statement_free)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: stop_on_disabled
+  rule resume ( Disabled , _:List , Index:Int , _:Set , _:Int , _:Int , _:Map , _:Int , _:Map , _:Map , _:List ) => # executionStopped ( Index:Int ) [label(starstream_interleaving--transaction_execution--stop_on_disabled)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: stopped
+  rule endStopped ( <generatedTop>
+    <result> # executionStopped ( _:Int ) </result>
+    ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--stopped)]
+  // KRS starstream-interleaving-krs/src/transaction_execution.rs: stopped_otherwise
+  rule endStopped ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--stopped_otherwise)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: token_allocated
   rule endTokenAllocated ( <generatedTop>
     <result> # executionTokenAllocated ( _:ExecutionCheckpoint , _:Int ) </result>
@@ -610,7 +678,7 @@ module STARSTREAM-INTERLEAVING
   rule afterReturnLive ( Utxo Slot:Int , Enabled:List , Live:Map ) => Live:Map [ Utxo Slot:Int <- size(enabledMethods ( Enabled:List , Utxo Slot:Int )) >Int 0 ] [label(starstream_interleaving--transaction_execution--update_utxo)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: utxo_allocated
   rule endUtxoAllocated ( <generatedTop>
-    <result> # executionUtxoAllocated ( _:ExecutionCheckpoint , _:Int ) </result>
+    <result> # executionUtxoAllocated ( _:ExecutionCheckpoint , _:Int , _:Map ) </result>
     ... </generatedTop> ) => true [label(starstream_interleaving--transaction_execution--utxo_allocated)]
   // KRS starstream-interleaving-krs/src/transaction_execution.rs: utxo_allocated_otherwise
   rule endUtxoAllocated ( _:GeneratedTopCell ) => false [owise, label(starstream_interleaving--transaction_execution--utxo_allocated_otherwise)]

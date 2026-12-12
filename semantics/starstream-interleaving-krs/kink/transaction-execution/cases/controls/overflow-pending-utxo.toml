@@ -1,0 +1,8 @@
+[inputs]
+PGM = { Enter = { resources = { Args = { kinds = 1, handles = [11,0,0,0] } }, identity = [9,0,10,0,11,0,12,0], arguments = [0,0,0,0] } }
+CHECKPOINT = { "$data-file" = "overflow-pending.checkpoint.json" }
+PENDING_RESOURCES = [4294967297,0,0,0]
+
+[provenance]
+found_by = "Injected checkpoint"
+reason = "A pending utxo ID retains the expected tag but exceeds u32. A valid Begin cannot supply this value."

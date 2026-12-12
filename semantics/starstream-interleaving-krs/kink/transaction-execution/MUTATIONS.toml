@@ -542,3 +542,21 @@ expect = "kill"
 rule = "starstream_interleaving--transaction_execution--enter_lane_utxo"
 find = "(resolveHandle ( Resolver:List , Current:ExecutionInstance , Handle:Int ) ==K Unbound)"
 replace = "true"
+
+[[mutation]]
+id = "allocation-omits-ordered-registry"
+misunderstanding = "Creating a fresh enabled-method set is enough to permit registration."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--new_utxo"
+find = "Registry:Map [ Utxo NextUtxoId:Int <- .List ]"
+replace = "Registry:Map"
+
+[[mutation]]
+id = "enter-preserves-pending-resources"
+misunderstanding = "A method entry may inherit the caller's already bound resources."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interleaving--transaction_execution--clear_on_enter"
+find = "# enterExecution ( _:ExecutionResources , _:List , _:List ) , _:List ) => ListItem(0) ListItem(0) ListItem(0) ListItem(0)"
+replace = "# enterExecution ( _:ExecutionResources , _:List , _:List ) , Ids:List ) => Ids:List"
