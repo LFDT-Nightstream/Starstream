@@ -43,3 +43,6 @@ To inspect an emitted definition, open its local file after generation.
 
 Run `bun semantics/starstream-krs/status.ts` to generate the local report in `semantics/starstream-krs/docs/progress.html`.
 The report can read recorded results before emission, but needs the local definitions to estimate rule coverage.
+
+The report’s comparison percentage counts required checks. Hover over it for optional differences, inconclusive results and skipped rows.
+A mutation counts as killed when at least one observation distinguishes it. See `run.mutation` in the corpus lockfile for the result under each observation.

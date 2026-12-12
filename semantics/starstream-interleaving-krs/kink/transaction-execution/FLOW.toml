@@ -82,4 +82,3 @@ check = "obligation"
 item = "syntax:crate::Phase::Finished"
 cites = "cases/signer/finished-with-frame.toml"
 reason = "The signer assertion refuses an otherwise valid input after transaction completion."
-

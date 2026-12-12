@@ -9,7 +9,7 @@ Formal executable semantics for Starstream written in [k-rust (KRS)](https://git
 
 ## Canonical Packages & KINK Corpora
 
-Each live runnable KRS definition owns **one canonical KINK corpus** following the [`wasm-krs`](../wasm-krs/kink/FLOW.toml) layout (`FLOW.toml`, `cases/`, `refused/`, `malformed/`, `PATTERNS.toml`, `MUTATIONS.toml`, `definition.k`, `kink.lock`):
+Each corpus has a `FLOW.toml` manifest and a tracked `kink.lock`. The guest interpreter and the Cardano corpus exercise the same definition with different inputs.
 
 | Stage / Crate | Canonical Corpus | KRS Definition |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ bun emit.ts
 cargo build -p starstream-krs --features native-oracle --bin starstream-native-oracle
 
 # Generate docs/progress.html from recorded corpus results:
+bun install --frozen-lockfile
 bun status.ts
 
 # Run the standalone pipeline on a .star file:
