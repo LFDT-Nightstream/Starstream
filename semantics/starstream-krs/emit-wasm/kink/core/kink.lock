@@ -99,6 +99,10 @@ id = "cases/parameter-offset.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "refused/unknown-entry.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "refused/unsupported-loop-body.toml"
 expectation = "holds"
 
@@ -149,7 +153,6 @@ open = [
   "rule:crate::core::shift_in_return",
   "rule:crate::core::unit_return",
   "rule:crate::core::unit_signature",
-  "rule:crate::core::unknown_contract",
   "rule:crate::core::unsupported_condition",
   "rule:crate::core::unsupported_definitions",
   "rule:crate::core::unsupported_else",
@@ -210,7 +213,6 @@ open = [
   "requirement:crate::core::scalar_export:SupportedResult(result):false",
   "requirement:crate::core::scalar_export:ScalarParameters(parameters, 0):false",
   "requirement:crate::core::scalar_export:IsSimpleExport(name, 0):false",
-  "requirement:crate::core::selected_contract:refuted",
   "requirement:crate::core::source_contract:refuted",
   "requirement:crate::core::source_contract:id == entry:false",
   "requirement:crate::core::source_contract:map::size(imports) == 0:false",
@@ -1008,4 +1010,12 @@ status = "hit"
 witness = "cases/parameter-offset.toml"
 claims = [
   { program = "cases/parameter-offset.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "missing-entry-does-not-select-the-first-module"
+status = "hit"
+witness = "refused/unknown-entry.toml"
+claims = [
+  { program = "refused/unknown-entry.toml", verdict = "holds" },
 ]

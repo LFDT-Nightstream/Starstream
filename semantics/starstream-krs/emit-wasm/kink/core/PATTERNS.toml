@@ -73,3 +73,11 @@ pattern = '''
     local.set #token("3", "NatLit") local.get #token("3", "NatLit"))))
 </artifact>
 '''
+
+[[pattern]]
+id = "missing-entry-does-not-select-the-first-module"
+programs = ["refused/unknown-entry.toml"]
+pattern = '''
+<k> .K </k>
+<artifact> # coreRefused ( "unknown-contract-entry" ) </artifact>
+'''
