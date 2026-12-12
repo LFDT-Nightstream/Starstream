@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-nested-record-selection-frontier__unknown-record.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unknown-record-constructor"

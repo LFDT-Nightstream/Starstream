@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "loading-with-frame.step.json" }
+CHECKPOINT = { "$data-file" = "loading-with-frame.checkpoint.json" }
+SIGNERS = { "$data-file" = "loading-with-frame.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "Isolated frozen Quint signer assertion: loading-with-frame"

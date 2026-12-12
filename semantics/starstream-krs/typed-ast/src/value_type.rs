@@ -9,6 +9,7 @@ k::sorts! {
     ValueType;
     ValueTypes;
     EnumRepresentation;
+    FunctionKind;
     impl ValueType for PrimitiveType;
 }
 
@@ -23,7 +24,10 @@ pub enum AggregateType {
     #[k::syntax("#recordShape({fields})")]
     Record { fields: List<RecordField> },
     #[k::syntax("#enumShape({representation}, {variants})")]
-    Enum { representation: EnumRepresentation, variants: List<EnumVariant> },
+    Enum {
+        representation: EnumRepresentation,
+        variants: List<EnumVariant>,
+    },
     #[k::syntax("#resourceType({declaration})")]
     Resource { declaration: DeclarationId },
     #[k::syntax("#abiValueType({declaration})")]
@@ -34,6 +38,25 @@ pub enum AggregateType {
     AnyToken(),
     #[k::syntax("#concreteTokenType({declaration})")]
     ConcreteToken { declaration: DeclarationId },
+}
+
+#[k::constructors(sort = FunctionKind, result = k::KResult, internal)]
+pub enum Kind {
+    #[k::syntax("#checkedNormalFunctionKind")]
+    NormalFunction(),
+    #[k::syntax("#checkedRuntimeFunctionKind")]
+    RuntimeFunction(),
+}
+
+/// Structural function type used by the checker.
+#[k::constructors(sort = ValueType, result = k::KResult, internal)]
+pub enum Signature {
+    #[k::syntax("#checkedFunctionSignature({kind}, {parameters}, {result})")]
+    CallableSignature {
+        kind: FunctionKind,
+        parameters: List<ValueType>,
+        result: ValueType,
+    },
 }
 
 /// The component representation carried by an otherwise structural sum.

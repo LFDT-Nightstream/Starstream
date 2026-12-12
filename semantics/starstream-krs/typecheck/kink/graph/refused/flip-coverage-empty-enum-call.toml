@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "flip-coverage-empty-enum-call.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "not-callable"

@@ -1,0 +1,13 @@
+[provenance]
+found_by = "starstream-to-wasm/wit/cardano.wit"
+reason = "Check Cardano request/reply ordering and exact i64 results across three sequential export invocations."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }, { CallExport = { name = "context", arguments = [] } }, { CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 31 } },
+  { Result = { id = 1, value = -7 } },
+  { Result = { id = 2, value = 47 } },
+  { Result = { id = 3, value = 9007199254740995 } },
+]

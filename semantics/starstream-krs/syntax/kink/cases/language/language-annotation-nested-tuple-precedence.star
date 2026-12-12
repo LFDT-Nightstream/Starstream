@@ -1,0 +1,1 @@
+fn inspect(value: ((pkg::A<i64>, bool), pkg::B<(u64, bool)>)) -> (pkg::C<i64>, (bool, u64)) {}

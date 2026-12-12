@@ -2,7 +2,6 @@
 
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::path::{Component as PathPart, Path};
 use std::sync::{Arc, Mutex};
 
 use super::common::{
@@ -11,13 +10,15 @@ use super::common::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
-use starstream_compiler::typecheck::TypeErrorKind;
-use starstream_compiler::{ModuleGraph, parse_program, typecheck_modules, typecheck_program};
-use starstream_runtime::{Contract, ContractInstance, ContractLookup, Utxo, UtxoExport, get_coordination_script_instance_import};
+use sha2::{Digest as _, Sha256};
+use starstream_compiler::{parse_program, typecheck_program};
+use starstream_runtime::{
+    Contract, ContractInstance, ContractLookup, Utxo, UtxoContext, UtxoExport,
+    get_coordination_script_instance_import,
+};
 use starstream_to_wasm::{CompileOptions, CompileResult, to_kebab_case};
-use starstream_types::{FileSystem, MemoryFs, Type as StarType, TypedProgram, UnaryOp, encode_digest};
-use wasmtime::component::{Component, Resource, ResourceAny, Val, types::Type};
+use starstream_types::{TypedProgram, encode_digest};
+use wasmtime::component::{Component, Val, types::Type};
 use wasmtime::error::Context as _;
 use wasmtime::{Store, bail, ensure, format_err};
 
@@ -28,6 +29,9 @@ enum Action {
     CallScript {
         name: String,
         arguments: Vec<Value>,
+    },
+    RunTest {
+        index: usize,
     },
     RunTests,
     Construct {
@@ -84,73 +88,6 @@ pub(super) async fn run(inputs: &Value) -> wasmtime::Result<Value> {
     run_component(compiled, inputs).await
 }
 
-#[derive(Deserialize)]
-struct SourceBundle {
-    entry: String,
-    files: Vec<(String, String)>,
-}
-
-pub(super) async fn run_graph(inputs: &Value) -> wasmtime::Result<Value> {
-    let source = inputs["source"]["$hex"].as_str().context("expected a paired source bundle")?;
-    let bundle: SourceBundle = serde_json::from_slice(&hex::decode(source)?)?;
-    let root = Path::new("/fixture");
-    let mut files = MemoryFs::new();
-    for (id, source) in bundle.files {
-        files.insert(fixture_path(root, &id)?, source.into_bytes());
-    }
-    let entry_path = fixture_path(root, &bundle.entry)?;
-    let mut fs = FileSystem::with_vfs(files);
-    if inputs["workspace"].as_bool().unwrap_or(false) {
-        return run_workspace(inputs, root, &entry_path, &mut fs).await;
-    }
-    let (graph, entry) = match ModuleGraph::from_entry(&mut fs, &entry_path) {
-        Ok(graph) => graph,
-        Err(errors) => return Ok(rejection(format!("{errors:?}"))),
-    };
-    let typed = match typecheck_modules(&graph, Default::default()) {
-        Ok(typed) => typed,
-        Err(failure) => return Ok(rejection(format!("{:?}", failure.errors))),
-    };
-    let compiled = match compile_result(|| options(inputs).compile_contract(&typed, entry)) {
-        Ok(compiled) => compiled,
-        Err(answer) => return Ok(answer),
-    };
-    run_component(compiled, inputs).await
-}
-
-async fn run_workspace(inputs: &Value, root: &Path, entry_path: &Path, fs: &mut FileSystem) -> wasmtime::Result<Value> {
-    let graph = match ModuleGraph::from_workspace(fs, root) {
-        Ok(graph) => graph,
-        Err(errors) => return Ok(rejection(format!("{errors:?}"))),
-    };
-    let typed = match typecheck_modules(&graph, Default::default()) {
-        Ok(typed) => typed,
-        Err(failure) => return Ok(rejection(format!("{:?}", failure.errors))),
-    };
-    let mut dependencies = Dependencies::default();
-    for entry in typed.contract_entries() {
-        let compiled = match compile_result(|| options(inputs).compile_contract(&typed, entry)) {
-            Ok(compiled) => compiled,
-            Err(answer) => return Ok(answer),
-        };
-        let wasm = compiled.to_component().map_err(|error| format_err!("failed to build a Wasm component: {error:#}"))?;
-        if typed.module(entry).abs_path == entry_path {
-            return execute_component(&wasm, inputs, &dependencies).await;
-        }
-        dependencies.insert(&wasm)?;
-    }
-    bail!("no contract entry at {}", entry_path.display());
-}
-
-fn fixture_path(root: &Path, id: &str) -> wasmtime::Result<std::path::PathBuf> {
-    let path = Path::new(id);
-    ensure!(
-        !id.is_empty() && path.components().all(|component| matches!(component, PathPart::Normal(_))),
-        "invalid source bundle path {id}"
-    );
-    Ok(root.join(path))
-}
-
 fn options(inputs: &Value) -> CompileOptions {
     CompileOptions {
         check_overflows: inputs["check_overflows"].as_bool().unwrap_or(true),
@@ -165,30 +102,8 @@ async fn run_component(compiled: CompileResult, inputs: &Value) -> wasmtime::Res
     execute_component(&wasm, inputs, &Dependencies::default()).await
 }
 
-pub(super) async fn run_emitted_component(inputs: &Value) -> wasmtime::Result<Value> {
-    let encoded = inputs["component"]["$hex"].as_str().context("expected a Wasm component")?;
-    let mut dependencies = Dependencies::default();
-    if let Some(components) = inputs["dependencies"].as_array() {
-        for component in components {
-            let encoded = component["$hex"].as_str().context("expected a Wasm dependency")?;
-            dependencies.insert(&hex::decode(encoded)?)?;
-        }
-    }
-    execute_component(&hex::decode(encoded)?, inputs, &dependencies).await
-}
-
 #[derive(Default)]
 struct Dependencies(HashMap<String, Contract<Ctx>>);
-
-impl Dependencies {
-    fn insert(&mut self, wasm: &[u8]) -> wasmtime::Result<()> {
-        let digest = encode_digest(&Sha256::digest(wasm).into());
-        let component = Component::from_binary(&ENGINE, wasm)?;
-        let contract = Contract::new(&component, &digest, &*self)?;
-        self.0.insert(digest, contract);
-        Ok(())
-    }
-}
 
 #[derive(Debug)]
 struct MissingDependency(String);
@@ -210,7 +125,11 @@ impl ContractLookup<Ctx> for &Dependencies {
     }
 }
 
-async fn execute_component(wasm: &[u8], inputs: &Value, dependencies: &Dependencies) -> wasmtime::Result<Value> {
+async fn execute_component(
+    wasm: &[u8],
+    inputs: &Value,
+    dependencies: &Dependencies,
+) -> wasmtime::Result<Value> {
     let actions: Vec<Action> = inputs
         .get("actions")
         .map(|actions| serde_json::from_value(actions.clone()))
@@ -226,40 +145,73 @@ async fn execute_component(wasm: &[u8], inputs: &Value, dependencies: &Dependenc
     if observe && let Some(imports) = get_coordination_script_instance_import(&ENGINE, &ty) {
         for import in imports.coordination_scripts() {
             let import = import?;
-            let parameters: Vec<_> = import.ty.params().map(|(name, ty)| format!("{name}:{ty:?}")).collect();
+            let parameters: Vec<_> = import
+                .ty
+                .params()
+                .map(|(name, ty)| format!("{name}:{ty:?}"))
+                .collect();
             let results: Vec<_> = import.ty.results().map(|ty| format!("{ty:?}")).collect();
             let bound = dependencies.0.contains_key(import.external_id);
-            observations.push(format!("link:{}:({})->({}):{bound}", import.name, parameters.join(","), results.join(",")));
+            observations.push(format!(
+                "link:{}:({})->({}):{bound}",
+                import.name,
+                parameters.join(","),
+                results.join(",")
+            ));
         }
         observations.sort();
     }
-    let test_exports = ty.exports(&ENGINE).filter_map(|(name, export)| export.external_id
-        .and_then(|id| id.strip_prefix("starstream:test:"))
-        .map(|description| (name.to_owned(), description.to_owned()))).collect();
+    let mut test_exports: Vec<(String, String)> = ty
+        .exports(&ENGINE)
+        .filter_map(|(name, export)| {
+            export
+                .external_id
+                .and_then(|id| id.strip_prefix("starstream:test:"))
+                .map(|description| (name.to_owned(), description.to_owned()))
+        })
+        .collect();
+    test_exports.sort_by_key(|(name, _)| {
+        name.strip_prefix("test")
+            .and_then(|n| n.parse::<usize>().ok())
+            .unwrap_or(usize::MAX)
+    });
     let external_id = encode_digest(&Sha256::digest(wasm).into());
     let contract = match Contract::new(&component, &external_id, dependencies) {
         Ok(contract) => contract,
-        Err(error) if observe && error.downcast_ref::<MissingDependency>().is_some() => return Ok(json!({
-            "end": "final", "cells": { "outcome": "unlinked", "observations": observations }, "readings": [],
-        })),
+        Err(error) if observe && error.downcast_ref::<MissingDependency>().is_some() => {
+            return Ok(json!({
+                "end": "final", "cells": { "outcome": "unlinked", "observations": observations }, "readings": [],
+            }));
+        }
         Err(error) => return Err(error),
     };
     let mut driver = Driver {
         contract,
-        primary_store: Store::new(&ENGINE, Ctx {
-            cardano_fixture: cardano_fixture(inputs)?,
-            ..Ctx::default()
-        }),
+        primary_store: Store::new(
+            &ENGINE,
+            Ctx {
+                cardano_fixture: cardano_fixture(inputs)?,
+                ..Ctx::default()
+            },
+        ),
         next_identity: 0,
         live: HashMap::new(),
         snapshots: HashMap::new(),
         observations,
         test_exports,
+        trap_kind: None,
+        allow_retained_outputs: false,
     };
     let outcome = driver.run(actions).await?;
+    let mut cells = json!({"outcome": outcome, "observations": driver.observations});
+    if inputs["report_trap_kind"].as_bool().unwrap_or(false)
+        && let Some(kind) = driver.trap_kind
+    {
+        cells["trap_kind"] = json!(kind);
+    }
     Ok(json!({
         "end": "final",
-        "cells": {"outcome": outcome, "observations": driver.observations},
+        "cells": cells,
         "readings": [],
     }))
 }
@@ -272,6 +224,8 @@ struct Driver {
     snapshots: HashMap<String, Snapshot>,
     observations: Vec<String>,
     test_exports: Vec<(String, String)>,
+    trap_kind: Option<&'static str>,
+    allow_retained_outputs: bool,
 }
 
 struct Live {
@@ -279,7 +233,6 @@ struct Live {
     export: UtxoExport,
     fresh_store: Option<Store<Ctx>>,
     utxo: NativeUtxo,
-    context_rep: u32,
 }
 
 struct Snapshot {
@@ -293,27 +246,58 @@ impl Driver {
         for action in actions {
             if let Err(error) = self.step(action).await {
                 if is_language_trap(&error) {
+                    self.trap_kind = Some(match error.downcast_ref::<wasmtime::Trap>() {
+                        Some(wasmtime::Trap::UnreachableCodeReached) => "explicit-error",
+                        _ => "integer-trap",
+                    });
                     return Ok("trap");
                 }
                 return Err(error);
             }
         }
+        let mut released_suspended_in_primary = false;
         for (_, instance) in self.live.drain() {
-            instance.release(&mut self.primary_store).await?;
+            let ended = instance.release(&mut self.primary_store).await?;
+            if !ended {
+                released_suspended_in_primary = true;
+            }
         }
-        ensure_runtime_cleanup(self.primary_store.data())?;
+        if self.allow_retained_outputs || released_suspended_in_primary {
+            ensure_runtime_stacks_empty(self.primary_store.data())?;
+        } else {
+            ensure_runtime_cleanup(self.primary_store.data())?;
+        }
         Ok("completed")
     }
 
     async fn step(&mut self, action: Action) -> wasmtime::Result<()> {
         match action {
+            Action::RunTest { index } => {
+                self.allow_retained_outputs = true;
+                let (name, description) = self
+                    .test_exports
+                    .get(index)
+                    .with_context(|| format!("missing test export at index {index}"))?
+                    .clone();
+                let script = self.contract.get_coordination_script(&name)?;
+                let store = &mut self.primary_store;
+                let instance = self.contract.instantiate(&mut *store).await?;
+                instance
+                    .call_coordination_script(&mut *store, &script, &[], &mut [])
+                    .await?;
+                self.observations
+                    .push(format!("test:starstream:test:{description}:unit"));
+            }
             Action::RunTests => {
                 for (name, description) in &self.test_exports {
                     let script = self.contract.get_coordination_script(name)?;
                     let store = &mut self.primary_store;
                     let instance = self.contract.instantiate(&mut *store).await?;
-                    instance.call_coordination_script(&mut *store, &script, &[], &mut []).await?;
-                    self.observations.push(format!("test:starstream:test:{description}:unit"));
+                    instance
+                        .call_coordination_script(&mut *store, &script, &[], &mut [])
+                        .await?;
+                    self.observations
+                        .push(format!("test:starstream:test:{description}:unit"));
                 }
             }
             Action::CallScript { name, arguments } => {
@@ -357,7 +341,7 @@ impl Driver {
                 let entry = format!("[static]utxo.{}", to_kebab_case(&constructor));
                 let constructor = self.contract.get_utxo_main(&export, &entry)?;
                 let store = &mut self.primary_store;
-                let (instance, context, input, rep) =
+                let (instance, context) =
                     instantiate(&self.contract, store, UtxoCtx::default()).await?;
                 let parameters = constructor.ty().params().skip(1);
                 ensure!(
@@ -368,13 +352,10 @@ impl Driver {
                     .zip(&arguments)
                     .map(|((name, ty), value)| argument(value, name, ty))
                     .collect::<wasmtime::Result<Vec<_>>>()?;
-                let params = std::iter::once(Val::Resource(input))
-                    .chain(args)
-                    .collect::<Vec<_>>();
                 let utxo = instance
-                    .call_utxo_main(store, &export, &constructor, context, params)
+                    .call_utxo_main(store, &export, &constructor, context, args)
                     .await?;
-                self.record_new(handle, export, None, utxo, rep)?;
+                self.record_new(handle, export, None, utxo)?;
             }
             Action::Call {
                 handle,
@@ -422,7 +403,7 @@ impl Driver {
                 // The host owns advertised methods. The ledger restores them
                 // from the snapshot before calling the component's storage setter.
                 let mut store = Store::new(&ENGINE, Ctx::default());
-                let (instance, context, resource, rep) = instantiate(
+                let (instance, context) = instantiate(
                     &self.contract,
                     &mut store,
                     UtxoCtx {
@@ -437,17 +418,21 @@ impl Driver {
                         &saved.export,
                         storage,
                         context,
-                        [Val::Resource(resource), Val::Record(saved.storage.clone())],
+                        Val::Record(saved.storage.clone()),
                     )
                     .await?;
-                self.record_new(handle, saved.export.clone(), Some(store), utxo, rep)?;
+                self.record_new(handle, saved.export.clone(), Some(store), utxo)?;
             }
             Action::Release { handle } => {
-                self.live
+                let ended = self
+                    .live
                     .remove(&handle)
                     .context("unknown handle")?
                     .release(&mut self.primary_store)
                     .await?;
+                if !ended {
+                    self.allow_retained_outputs = true;
+                }
             }
         }
         Ok(())
@@ -464,7 +449,6 @@ impl Driver {
         export: UtxoExport,
         fresh_store: Option<Store<Ctx>>,
         utxo: NativeUtxo,
-        context_rep: u32,
     ) -> wasmtime::Result<()> {
         if fresh_store.is_none() {
             ensure!(
@@ -484,7 +468,6 @@ impl Driver {
                 export,
                 fresh_store,
                 utxo,
-                context_rep,
             },
         );
         Ok(())
@@ -577,29 +560,25 @@ impl Live {
         })
     }
 
-    async fn release(self, primary: &mut Store<Ctx>) -> wasmtime::Result<()> {
+    async fn release(self, primary: &mut Store<Ctx>) -> wasmtime::Result<bool> {
         let Self {
             utxo,
             mut fresh_store,
-            context_rep,
             ..
         } = self;
         let is_fresh_store = fresh_store.is_some();
         let store = fresh_store.as_mut().unwrap_or(primary);
-        let context = Arc::clone(utxo.context());
+        let ended = utxo.has_ended();
         utxo.drop(&mut *store).await?;
-        // The coroutine normally disposes of its context on retirement. An
-        // explicit driver release of a suspension disposes of it here.
-        if !context.lock().unwrap().dropped {
-            store
-                .data_mut()
-                .table
-                .delete(Resource::<Arc<Mutex<UtxoCtx>>>::new_own(context_rep))?;
-        }
         if is_fresh_store {
-            ensure_runtime_cleanup(store.data())?;
+            if ended {
+                ensure_runtime_cleanup(store.data())?;
+            } else {
+                ensure_runtime_stacks_empty(store.data())?;
+            }
+            return Ok(true);
         }
-        Ok(())
+        Ok(ended)
     }
 }
 
@@ -607,29 +586,37 @@ async fn instantiate(
     contract: &Contract<Ctx>,
     store: &mut Store<Ctx>,
     context: UtxoCtx,
-) -> wasmtime::Result<(ContractInstance, Arc<Mutex<UtxoCtx>>, ResourceAny, u32)> {
+) -> wasmtime::Result<(ContractInstance, UtxoContext<Arc<Mutex<UtxoCtx>>>)> {
     // Each component instance keeps its UTXO storage and continuation in globals.
-    let context = Arc::new(Mutex::new(context));
-    let resource = store.data_mut().table.push(Arc::clone(&context))?;
-    let rep = resource.rep();
-    let resource = resource.try_into_resource_any(&mut *store)?;
+    let coroutine = store.data().coroutines;
+    store.data_mut().coroutines = coroutine.checked_add(1).context("too many coroutines")?;
+    let context = UtxoContext::new([0; 32], coroutine, Arc::new(Mutex::new(context)));
     let instance = contract.instantiate(store).await?;
-    Ok((instance, context, resource, rep))
+    Ok((instance, context))
 }
 
 pub(super) fn check(inputs: &Value) -> wasmtime::Result<Value> {
-    let source = inputs["pgm"]["$text"]
-        .as_str()
-        .context("expected Starstream source in inputs.pgm")?;
+    if inputs
+        .get("catalog")
+        .is_some_and(|catalog| !catalog.is_null())
+    {
+        return Ok(json!({
+            "end": "could-not-apply",
+            "reason": "custom host WIT catalog is outside standalone native typecheck",
+            "readings": [],
+        }));
+    }
+    let Some(source) = inputs["pgm"]["$text"].as_str() else {
+        return Ok(json!({
+            "end": "could-not-apply",
+            "reason": "pre-parsed JSON AST input is outside standalone native typecheck",
+            "readings": [],
+        }));
+    };
     Ok(match typecheck(source) {
         Ok(_) => json!({"end": "final", "cells": {}, "readings": []}),
         Err(answer) => answer,
     })
-}
-
-pub(super) fn check_acceptance(inputs: &Value) -> wasmtime::Result<Value> {
-    let answer = check(inputs)?;
-    Ok(json!({"end": answer["end"], "readings": []}))
 }
 
 pub(super) fn typecheck(source: &str) -> Result<TypedProgram, Value> {
@@ -641,37 +628,7 @@ pub(super) fn typecheck(source: &str) -> Result<TypedProgram, Value> {
         .program()
         .ok_or_else(|| rejection("parser produced no program".into()))?;
     typecheck_program(program, Default::default())
-        .map_err(|failure| {
-            let mut answer = rejection(format!("{:?}", failure.errors));
-            if let [error] = failure.errors.as_slice() {
-                let reason = match &**error {
-                    TypeErrorKind::UnknownName { .. } => Some("unbound-name"),
-                    TypeErrorKind::GeneralMismatch { .. }
-                    | TypeErrorKind::AssignmentMismatch { .. }
-                    | TypeErrorKind::BinaryOperandMismatch { .. }
-                    | TypeErrorKind::PatternTupleMismatch { .. } => Some("type-mismatch"),
-                    TypeErrorKind::ConditionNotBool { .. } => Some("condition-not-bool"),
-                    TypeErrorKind::LiteralOutOfRange { .. } => Some("literal-out-of-range"),
-                    TypeErrorKind::AssignmentToImmutable { .. } => Some("immutable-assignment"),
-                    TypeErrorKind::ExplicitDisclosureRequiredForPublicBinding { .. } => {
-                        Some("explicit-disclosure-required")
-                    }
-                    TypeErrorKind::Redeclaration { .. } => Some("duplicate-local"),
-                    TypeErrorKind::NonExhaustiveMatch { .. } => Some("non-exhaustive-match"),
-                    TypeErrorKind::UnreachablePattern => Some("unreachable-pattern"),
-                    TypeErrorKind::LetElseDoesNotDiverge => Some("let-else-fallthrough"),
-                    TypeErrorKind::UnaryMismatch {
-                        op: UnaryOp::Negate,
-                        found: StarType::Int(width),
-                    } if !width.is_signed() => Some("unsigned-negation"),
-                    _ => None,
-                };
-                if let Some(reason) = reason {
-                    answer["refused"] = json!({"end": "crate::source_rejected", "reason": reason});
-                }
-            }
-            answer
-        })
+        .map_err(|failure| rejection(format!("{:?}", failure.errors)))
         .map(|typed| typed.program)
 }
 
@@ -731,9 +688,9 @@ fn argument(value: &Value, parameter: &str, ty: Type) -> wasmtime::Result<Val> {
             .map(Val::Tuple);
     }
     if let Type::Record(record) = &ty {
-        let values = value["Record"]["fields"]
-            .as_array()
-            .with_context(|| format!("invalid record argument {value} for parameter {parameter}"))?;
+        let values = value["Record"]["fields"].as_array().with_context(|| {
+            format!("invalid record argument {value} for parameter {parameter}")
+        })?;
         let fields = record.fields();
         ensure!(
             values.len() == fields.len(),
@@ -743,13 +700,119 @@ fn argument(value: &Value, parameter: &str, ty: Type) -> wasmtime::Result<Val> {
             .iter()
             .zip(fields)
             .map(|(value, field)| {
-                Ok((field.name.to_owned(), argument(value, field.name, field.ty)?))
+                Ok((
+                    field.name.to_owned(),
+                    argument(value, field.name, field.ty)?,
+                ))
             })
             .collect::<wasmtime::Result<_>>()
             .map(Val::Record);
     }
-    scalar_argument(value, ty.clone())
-        .with_context(|| format!("invalid argument {value} for parameter {parameter} of type {ty:?}"))
+    if let Type::Option(option) = &ty {
+        let (index, fields) = variant_argument(value, parameter)?;
+        return match (index, fields) {
+            (0, []) => Ok(Val::Option(None)),
+            (1, [inner]) => Ok(Val::Option(Some(Box::new(argument(
+                inner,
+                parameter,
+                option.ty(),
+            )?)))),
+            _ => bail!("invalid option argument {value} for parameter {parameter}"),
+        };
+    }
+    if let Type::Result(result) = &ty {
+        let (index, fields) = variant_argument(value, parameter)?;
+        return match index {
+            0 => {
+                let payload = match (result.ok(), fields) {
+                    (None, []) => None,
+                    (Some(ok_ty), [inner]) => Some(Box::new(argument(inner, parameter, ok_ty)?)),
+                    _ => bail!("invalid result::ok argument {value} for parameter {parameter}"),
+                };
+                Ok(Val::Result(Ok(payload)))
+            }
+            1 => {
+                let payload = match (result.err(), fields) {
+                    (None, []) => None,
+                    (Some(err_ty), [inner]) => Some(Box::new(argument(inner, parameter, err_ty)?)),
+                    _ => bail!("invalid result::err argument {value} for parameter {parameter}"),
+                };
+                Ok(Val::Result(Err(payload)))
+            }
+            _ => bail!("invalid result discriminant {index} for parameter {parameter}"),
+        };
+    }
+    if let Type::Variant(variant) = &ty {
+        let (index, fields) = variant_argument(value, parameter)?;
+        let case = variant
+            .cases()
+            .nth(index)
+            .with_context(|| format!("invalid variant index {index} for parameter {parameter}"))?;
+        let payload = match (case.ty, fields) {
+            (None, []) => None,
+            (Some(Type::Record(record)), fields) => {
+                let record_fields = record.fields();
+                ensure!(
+                    fields.len() == record_fields.len(),
+                    "wrong variant record arity for parameter {parameter}"
+                );
+                let vals = fields
+                    .iter()
+                    .zip(record_fields)
+                    .map(|(v, f)| Ok((f.name.to_owned(), argument(v, f.name, f.ty)?)))
+                    .collect::<wasmtime::Result<Vec<_>>>()?;
+                Some(Box::new(Val::Record(vals)))
+            }
+            (Some(Type::Tuple(tuple)), fields) => {
+                let tuple_types = tuple.types();
+                ensure!(
+                    fields.len() == tuple_types.len(),
+                    "wrong variant tuple arity for parameter {parameter}"
+                );
+                let vals = fields
+                    .iter()
+                    .zip(tuple_types)
+                    .map(|(v, t)| argument(v, parameter, t))
+                    .collect::<wasmtime::Result<Vec<_>>>()?;
+                Some(Box::new(Val::Tuple(vals)))
+            }
+            (Some(payload_ty), [inner]) => Some(Box::new(argument(inner, parameter, payload_ty)?)),
+            _ => bail!("invalid variant payload {value} for parameter {parameter}"),
+        };
+        return Ok(Val::Variant(case.name.to_owned(), payload));
+    }
+    if let Type::Enum(enum_ty) = &ty {
+        let (index, fields) = variant_argument(value, parameter)?;
+        ensure!(
+            fields.is_empty(),
+            "enum case cannot have fields for parameter {parameter}"
+        );
+        let name = enum_ty
+            .names()
+            .nth(index)
+            .with_context(|| format!("invalid enum index {index} for parameter {parameter}"))?;
+        return Ok(Val::Enum(name.to_owned()));
+    }
+    scalar_argument(value, ty.clone()).with_context(|| {
+        format!("invalid argument {value} for parameter {parameter} of type {ty:?}")
+    })
+}
+
+fn variant_argument<'a>(
+    value: &'a Value,
+    parameter: &str,
+) -> wasmtime::Result<(usize, &'a [Value])> {
+    let variant = value
+        .get("Variant")
+        .with_context(|| format!("invalid variant argument {value} for parameter {parameter}"))?;
+    let index = variant["index"]
+        .as_u64()
+        .with_context(|| format!("missing variant index in {value} for parameter {parameter}"))?
+        as usize;
+    let fields = variant["fields"]
+        .as_array()
+        .with_context(|| format!("missing variant fields in {value} for parameter {parameter}"))?;
+    Ok((index, fields))
 }
 
 fn ensure_runtime_cleanup(context: &Ctx) -> wasmtime::Result<()> {

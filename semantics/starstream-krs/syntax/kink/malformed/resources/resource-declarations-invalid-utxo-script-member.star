@@ -1,0 +1,1 @@
+utxo Probe { script fn outside() { yield(); } }

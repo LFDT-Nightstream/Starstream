@@ -17,3 +17,53 @@ expect = "kill"
 rule = "append-method"
 find = "# rpcFreestanding ( Method:String , Parameters:List , Result:OptionalType )"
 replace = "# rpcFreestanding ( Method:String , .List , Result:OptionalType )"
+
+[[mutation]]
+id = "silently-accept-an-interface-with-an-async-method"
+misunderstanding = "The registry may publish an empty interface when it encounters an asynchronous method."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-async"
+find = "# rpcAsynchronous ( Instance:String , Method:String )"
+replace = "# rpcInterfaceDerived ( .List )"
+
+[[mutation]]
+id = "stop-after-the-first-supported-parameter"
+misunderstanding = "Once the first parameter is supported, its remaining siblings need no policy check."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--rpc_interface--next_parameter"
+find = "firstUnsupported ( Remaining:List )"
+replace = "# noRpcParameterError"
+
+[[mutation]]
+id = "keep-derived-methods-on-invalid-result"
+misunderstanding = "An unsupported result may leave methods already derived for the instance in the accumulator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "reject-result"
+find = "<functions> _:List => .List </functions>"
+replace = "<functions> _:List </functions>"
+
+[[mutation]]
+id = "reject-boolean-rpc-type"
+misunderstanding = "Booleans are rejected as unsupported component types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--rpc_interface--boolean"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "accept-other-component-type"
+misunderstanding = "Arbitrary non-integer/non-composite component types (such as floats) are accepted in RPC signatures."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--rpc_interface--other"
+find = "=> false"
+replace = "=> true"

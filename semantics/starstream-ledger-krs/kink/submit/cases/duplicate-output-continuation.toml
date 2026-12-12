@@ -26,5 +26,5 @@ outcome = "rejected"
 reason = "output-input-duplicate"
 
 [provenance]
-found_by = "kink/submit/native-admission.rs::ordered_input_lineage_and_duplicate_continuation"
+found_by = "starstream-ledger admission test::ordered_input_lineage_and_duplicate_continuation"
 reason = "The inputs are distinct and live. The first and third outputs use the same prior input index with different storage. Rejection preserves both genesis outputs, both tips, and the account nonce."

@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-nested-record-selection-frontier__wrong-record-shape-befor.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "type-mismatch"

@@ -1,0 +1,12 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/generated-scalar-locals-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/generated-scalar-locals-actions.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+
+[expect.cells]
+outcome = "completed"
+observations = ["script:shadow:i16:10", "script:shadow:i16:21", "script:parameter_shadow:i8:2", "script:later_assignment:bool:false"]

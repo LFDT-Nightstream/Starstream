@@ -1,0 +1,1 @@
+fn test(value: i64) { match (-value) {} }

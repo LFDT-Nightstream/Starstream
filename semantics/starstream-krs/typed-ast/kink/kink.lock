@@ -1,0 +1,496 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-typed-ast:component-interface"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "ignore-later-export-declaration"
+status = "killed"
+killer = "refused/duplicate-export-name"
+projections = [
+  { name = "component-export-rejection", status = "killed", killer = "refused/duplicate-export-name" },
+  { name = "checked-export-plan-identities", status = "killed", killer = "refused/duplicate-export-name" },
+  { name = "export-plan-outcome", status = "killed", killer = "refused/duplicate-export-name" },
+]
+
+[[run.mutation]]
+id = "reverse-the-collision-group-order"
+status = "killed"
+killer = "refused/export-collision-groups"
+projections = [
+  { name = "component-export-rejection", status = "killed", killer = "refused/export-collision-groups" },
+  { name = "checked-export-plan-identities", status = "killed", killer = "refused/export-collision-groups" },
+  { name = "export-plan-outcome", status = "survived" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "component-export-rejection"
+killed = 2
+survivors = 0
+
+[[run.projection]]
+name = "checked-export-plan-identities"
+killed = 2
+survivors = 0
+
+[[run.projection]]
+name = "export-plan-outcome"
+killed = 1
+survivors = 1
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::host::Function::Wit",
+  "syntax:crate::abi::AbiMethod::Method",
+  "syntax:crate::value_type::AggregateType::Abi",
+  "syntax:crate::value_type::AggregateType::AnyToken",
+  "syntax:crate::value_type::AggregateType::AnyUtxo",
+  "syntax:crate::value_type::AggregateType::ConcreteToken",
+  "syntax:crate::value_type::AggregateType::Enum",
+  "syntax:crate::value_type::AggregateType::Record",
+  "syntax:crate::value_type::AggregateType::Resource",
+  "syntax:crate::value_type::AggregateType::Tuple",
+  "syntax:crate::value_type::AggregateType::Unit",
+  "syntax:crate::value_type::AggregateType::Variable",
+  "syntax:crate::aggregate::Arm::Case",
+  "syntax:crate::aggregate::Arm::Default",
+  "syntax:crate::aggregate::Binding::Field",
+  "syntax:crate::aggregate::Binding::NestedVariant",
+  "syntax:crate::Body::Assign",
+  "syntax:crate::Body::AssignCapture",
+  "syntax:crate::Body::Call",
+  "syntax:crate::Body::Discard",
+  "syntax:crate::Body::If",
+  "syntax:crate::Body::IfThen",
+  "syntax:crate::Body::Let",
+  "syntax:crate::Body::LetResource",
+  "syntax:crate::Body::LetValue",
+  "syntax:crate::Body::MatchVariants",
+  "syntax:crate::Body::Resume",
+  "syntax:crate::Body::Return",
+  "syntax:crate::Body::StorageWrite",
+  "syntax:crate::Body::Tail",
+  "syntax:crate::Body::TryWith",
+  "syntax:crate::Body::UnreachableSuffix",
+  "syntax:crate::Body::While",
+  "syntax:crate::Body::Yield",
+  "syntax:crate::call::Callee::AbiMethod",
+  "syntax:crate::call::Callee::Constructor",
+  "syntax:crate::call::Callee::Coordinator",
+  "syntax:crate::call::Callee::EnumVariantConstructor",
+  "syntax:crate::call::Callee::Host",
+  "syntax:crate::call::Callee::Local",
+  "syntax:crate::call::Callee::Method",
+  "syntax:crate::call::Callee::Script",
+  "syntax:crate::call::Callee::TokenBurn",
+  "syntax:crate::call::Callee::TokenMint",
+  "syntax:crate::call::Callee::TokenOperation",
+  "syntax:crate::call::Callee::Wasm",
+  "syntax:crate::effect::Capture::Argument",
+  "syntax:crate::effect::Capture::Inherited",
+  "syntax:crate::effect::Capture::InheritedPlace",
+  "syntax:crate::effect::Capture::Local",
+  "syntax:crate::effect::Capture::LocalPlace",
+  "syntax:crate::call::DeclId::AbiEvent",
+  "syntax:crate::effect::EffectName::Abi",
+  "syntax:crate::Expr::Call",
+  "syntax:crate::Expr::Disclose",
+  "syntax:crate::Expr::Emit",
+  "syntax:crate::Expr::Error",
+  "syntax:crate::Expr::MethodCall",
+  "syntax:crate::Expr::Negate",
+  "syntax:crate::Expr::Raise",
+  "syntax:crate::Expr::Unit",
+  "syntax:crate::module_graph::Graph::Modules",
+  "syntax:crate::module_graph::Module::Module",
+  "syntax:crate::module_graph::Module::Wasm",
+  "syntax:crate::call::DeclId::AbiEffect",
+  "syntax:crate::call::DeclId::EmbeddedTest",
+  "syntax:crate::call::DeclId::TokenMember",
+  "syntax:crate::call::DeclId::UtxoAbiMethod",
+  "syntax:crate::call::DeclId::UtxoHelper",
+  "syntax:crate::call::DeclKind::Abi",
+  "syntax:crate::call::DeclKind::Constructor",
+  "syntax:crate::call::DeclKind::Enum",
+  "syntax:crate::call::DeclKind::Helper",
+  "syntax:crate::call::DeclKind::Method",
+  "syntax:crate::call::DeclKind::Token",
+  "syntax:crate::call::DeclKind::TokenBurn",
+  "syntax:crate::call::DeclKind::TokenMint",
+  "syntax:crate::call::DeclKind::Utxo",
+  "syntax:crate::Definition::Abi",
+  "syntax:crate::Definition::Aggregate",
+  "syntax:crate::Definition::Effect",
+  "syntax:crate::Definition::Event",
+  "syntax:crate::Definition::HostImports",
+  "syntax:crate::Definition::PathDependency",
+  "syntax:crate::Definition::Test",
+  "syntax:crate::Definition::Token",
+  "syntax:crate::Definition::Utxo",
+  "syntax:crate::test::Description::Anonymous",
+  "syntax:crate::test::Description::Named",
+  "syntax:crate::effect::EffectName::Wit",
+  "syntax:crate::Expr::Argument",
+  "syntax:crate::Expr::Binary",
+  "syntax:crate::Expr::Block",
+  "syntax:crate::Expr::Boolean",
+  "syntax:crate::Expr::CaptureRead",
+  "syntax:crate::Expr::FunctionReference",
+  "syntax:crate::Expr::HasAbi",
+  "syntax:crate::Expr::If",
+  "syntax:crate::Expr::Integer",
+  "syntax:crate::Expr::Local",
+  "syntax:crate::Expr::NarrowedAbi",
+  "syntax:crate::Expr::Record",
+  "syntax:crate::Expr::RecordField",
+  "syntax:crate::Expr::ResourceArgument",
+  "syntax:crate::Expr::ResourceLocal",
+  "syntax:crate::Expr::ResourceUpcast",
+  "syntax:crate::Expr::StorageRead",
+  "syntax:crate::Expr::Tuple",
+  "syntax:crate::Expr::TupleElement",
+  "syntax:crate::Expr::ValueArgument",
+  "syntax:crate::Expr::ValueLocal",
+  "syntax:crate::Expr::Variant",
+  "syntax:crate::token::Field::Field",
+  "syntax:crate::aggregate::Field::Named",
+  "syntax:crate::effect::Handler::CapturingClause",
+  "syntax:crate::effect::Handler::Clause",
+  "syntax:crate::module_graph::Import::Binding",
+  "syntax:crate::host::Import::Import",
+  "syntax:crate::token::Kind::Attach",
+  "syntax:crate::token::Kind::Burn",
+  "syntax:crate::token::Kind::Detach",
+  "syntax:crate::token::Kind::Helper",
+  "syntax:crate::token::Kind::Mint",
+  "syntax:crate::value_type::Kind::NormalFunction",
+  "syntax:crate::value_type::Kind::RuntimeFunction",
+  "syntax:crate::token::Member::Member",
+  "syntax:crate::value_type::Members::End",
+  "syntax:crate::value_type::Members::More",
+  "syntax:crate::module_graph::Module::Linked",
+  "syntax:crate::Operation::Add",
+  "syntax:crate::Operation::BitAnd",
+  "syntax:crate::Operation::BitOr",
+  "syntax:crate::Operation::BitXor",
+  "syntax:crate::Operation::Divide",
+  "syntax:crate::Operation::Equal",
+  "syntax:crate::Operation::Greater",
+  "syntax:crate::Operation::GreaterEqual",
+  "syntax:crate::Operation::Less",
+  "syntax:crate::Operation::LessEqual",
+  "syntax:crate::Operation::Multiply",
+  "syntax:crate::Operation::Remainder",
+  "syntax:crate::Operation::ShiftLeft",
+  "syntax:crate::Operation::ShiftRight",
+  "syntax:crate::Operation::Subtract",
+  "syntax:crate::call::Origin::Span",
+  "syntax:crate::Parameter::Parameter",
+  "syntax:crate::Parameter::Resource",
+  "syntax:crate::Parameter::Value",
+  "syntax:crate::aggregate::Payload::Record",
+  "syntax:crate::aggregate::Payload::Tuple",
+  "syntax:crate::aggregate::Payload::Unit",
+  "syntax:crate::value_type::Representation::Option",
+  "syntax:crate::value_type::Representation::Result",
+  "syntax:crate::value_type::Representation::Variant",
+  "syntax:crate::utxo::ResourceMethod::Method",
+  "syntax:crate::ResultType::Abi",
+  "syntax:crate::ResultType::AnyUtxo",
+  "syntax:crate::ResultType::ConcreteToken",
+  "syntax:crate::ResultType::Enum",
+  "syntax:crate::ResultType::Record",
+  "syntax:crate::ResultType::Resource",
+  "syntax:crate::ResultType::Tuple",
+  "syntax:crate::ResultType::Unit",
+  "syntax:crate::value_type::Signature::CallableSignature",
+  "syntax:crate::host::Signature::Effect",
+  "syntax:crate::host::Signature::Runtime",
+  "syntax:crate::host::Signature::Type",
+  "syntax:crate::utxo::StorageField::Field",
+  "syntax:crate::token::TokenAction::Attach",
+  "syntax:crate::token::TokenAction::Detach",
+  "syntax:crate::utxo::UtxoPart::AbiImplementation",
+  "syntax:crate::utxo::UtxoPart::Constructor",
+  "syntax:crate::utxo::UtxoPart::PrivateMethod",
+  "syntax:crate::utxo::UtxoPart::PublicMethod",
+  "syntax:crate::aggregate::Variant::Case",
+  "syntax:crate::module_graph::WasmFunction::Export",
+  "syntax:starstream_syntax::Integer::I16",
+  "syntax:starstream_syntax::Integer::I32",
+  "syntax:starstream_syntax::Integer::I64",
+  "syntax:starstream_syntax::Integer::I8",
+  "syntax:starstream_syntax::Integer::U16",
+  "syntax:starstream_syntax::Integer::U32",
+  "syntax:starstream_syntax::Integer::U64",
+  "syntax:starstream_syntax::Integer::U8",
+  "syntax:starstream_syntax::Type::Bool",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--first_spelling+later_spelling--atom"
+negates = "map::in_keys(spelling, declarations)"
+rules = [
+  "rule:crate::component_interface::first_spelling",
+  "rule:crate::component_interface::later_spelling",
+]
+status = "distinguished"
+killer = "refused/duplicate-export-name"
+
+[[coverage.flip]]
+id = "flip--repeated_export_1+repeated_export_2--IntGreater"
+negates = "list::size(declarations) > 1"
+rules = [
+  "rule:crate::component_interface::repeated_export_1",
+  "rule:crate::component_interface::repeated_export_2",
+]
+status = "distinguished"
+killer = "refused/duplicate-export-name"
+
+[[coverage.flip]]
+id = "flip--digit_prefix_1+digit_prefix_2--StringEqual"
+negates = 'string::eq(output, "")'
+rules = [
+  "rule:crate::effect::digit_prefix_1",
+  "rule:crate::effect::digit_prefix_2",
+]
+status = "distinguished"
+killer = "cases/source-name-digits"
+
+[[coverage.flip]]
+id = "flip--with_separator_1+with_separator_2--separator"
+negates = "separator"
+rules = [
+  "rule:crate::effect::with_separator_1",
+  "rule:crate::effect::with_separator_2",
+]
+status = "distinguished"
+killer = "refused/duplicate-export-name"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "cases/unique-coordinator-exports"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8f187cfd611876b449e6146f70efe4e6158a93f7c8ef769ff530ad123d39e110"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "cases/source-name-digits"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "269649d1709883b3c51608babef50f2b7e84b1a6c511f54231863ffdd62f92a2"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "cases/source-name-characters"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "579e31b711cea6c9263b4da4525e75b84798c5d140ad986c4874e9d664193c5d"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "cases/wit-formal-and-separators"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9dfc1a235c1ac7da0b0999e6b313592546cb1fd380e7d2fd8f663d6282ca1898"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "refused/duplicate-export-name"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "34703a0e31b0c7c2e2d683ea6cbf8f33c73041fd56a7ad6d0f5567c5b07878ea"
+
+[[compare.verdict]]
+implementation = "native-component-interface"
+program = "refused/export-collision-groups"
+view = "export-plan-outcome"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b922f0b63da4cb905a34c6fd673dbdcc2eb01326d0d09ba2337a2d1e013c5d39"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-component-interface"
+view = "export-plan-outcome"
+required = true
+compared = 6
+agreeing = 6
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "unique-spellings-produce-a-coordinator-interface"
+status = "hit"
+witness = "cases/unique-coordinator-exports"
+claims = [
+  { program = "cases/unique-coordinator-exports", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "digit-prefix-and-ordinary-digit"
+status = "hit"
+witness = "cases/source-name-digits"
+claims = [
+  { program = "cases/source-name-digits", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "prefix-leading-digit-preserve-internal-digit-and-drop-non-ascii"
+status = "hit"
+witness = "cases/source-name-characters"
+claims = [
+  { program = "cases/source-name-characters", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "reject-duplicate-spelling-with-both-declaration-identities"
+status = "hit"
+witness = "refused/duplicate-export-name"
+claims = [
+  { program = "refused/duplicate-export-name", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "retain-every-declaration-in-each-collision"
+status = "hit"
+witness = "refused/export-collision-groups"
+claims = [
+  { program = "refused/export-collision-groups", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "record-wit-formals-skip-nonscripts-and-normalize-separators"
+status = "hit"
+witness = "cases/wit-formal-and-separators"
+claims = [
+  { program = "cases/wit-formal-and-separators", verdict = "holds" },
+]

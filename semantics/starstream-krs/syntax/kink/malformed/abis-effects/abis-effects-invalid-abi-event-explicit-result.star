@@ -1,0 +1,1 @@
+abi Interface { event Plain(value: bool,) -> (); }

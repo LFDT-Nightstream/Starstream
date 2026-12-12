@@ -1,0 +1,10 @@
+[provenance]
+found_by = "Cardano context.star fresh-guest recovery boundary"
+reason = "A fresh invocation after a trapped instance reads block-height and returns 29."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 29 } },
+]

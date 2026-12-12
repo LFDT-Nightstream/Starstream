@@ -1,26 +1,37 @@
 //! Select the modules that contribute to one component.
 
 use crate::component::{EmitExports, RenderWorld};
-use crate::coordinator::{CollectCoordinatorImports, FindExport, RenderCoordinatorCore, RenderCoordinatorWit};
+use crate::coordinator::{
+    CollectCoordinatorImports, FindExport, RenderCoordinatorCore, RenderCoordinatorWit,
+};
 use crate::imports::{CollectHostPackages, HostPackages};
 use crate::lower::{EmitFunctions, Join, RenderModule};
 use k::builtin::{Bool, Int, List, Map, Set, list, map, set, string};
-use starstream_typed_ast::{Program, TypedDefinition};
 use starstream_typed_ast::call::{DeclId, DeclarationId};
 use starstream_typed_ast::module_graph::{CheckedImport, Module, TypedModule};
+use starstream_typed_ast::{Program, TypedDefinition};
 
 #[k::function(partial, internal)]
 pub fn EmitGraphModule(
-    modules: k::Term<List<TypedModule>>, reachable: k::Term<Set<string::String>>,
-    imports: k::Term<HostPackages>, coordinators: k::Term<List<DeclarationId>>, checked: k::Term<Bool>,
+    modules: k::Term<List<TypedModule>>,
+    reachable: k::Term<Set<string::String>>,
+    imports: k::Term<HostPackages>,
+    coordinators: k::Term<List<DeclarationId>>,
+    checked: k::Term<Bool>,
 ) -> k::Term<string::String> {
-    RenderModule(imports, CoordinatorCoreImports(coordinators, 0, modules), GraphFunctions(modules, 0, reachable, checked))
+    RenderModule(
+        imports,
+        CoordinatorCoreImports(coordinators, 0, modules),
+        GraphFunctions(modules, 0, reachable, checked),
+    )
 }
 
 #[k::function(partial, internal)]
 pub fn EmitGraphWorld(
-    modules: k::Term<List<TypedModule>>, reachable: k::Term<Set<string::String>>,
-    imports: k::Term<HostPackages>, coordinators: k::Term<List<DeclarationId>>,
+    modules: k::Term<List<TypedModule>>,
+    reachable: k::Term<Set<string::String>>,
+    imports: k::Term<HostPackages>,
+    coordinators: k::Term<List<DeclarationId>>,
     digests: k::Term<Map<string::String, string::String>>,
 ) -> k::Term<string::String>;
 
@@ -47,7 +58,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn GraphCoordinatorImports(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, reachable: k::Term<Set<string::String>>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    reachable: k::Term<Set<string::String>>,
     coordinators: k::Term<List<DeclarationId>>,
 ) -> k::Term<List<DeclarationId>>;
 
@@ -73,7 +86,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn CoordinatorCoreImports(
-    imports: k::Term<List<DeclarationId>>, index: k::Term<Int>, modules: k::Term<List<TypedModule>>,
+    imports: k::Term<List<DeclarationId>>,
+    index: k::Term<Int>,
+    modules: k::Term<List<TypedModule>>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -88,7 +103,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn CoordinatorWitImports(
-    imports: k::Term<List<DeclarationId>>, index: k::Term<Int>, modules: k::Term<List<TypedModule>>,
+    imports: k::Term<List<DeclarationId>>,
+    index: k::Term<Int>,
+    modules: k::Term<List<TypedModule>>,
     digests: k::Term<Map<string::String, string::String>>,
 ) -> k::Term<string::String>;
 
@@ -103,7 +120,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn RenderLinkedWit(
-    target: k::Term<DeclarationId>, modules: k::Term<List<TypedModule>>,
+    target: k::Term<DeclarationId>,
+    modules: k::Term<List<TypedModule>>,
     digests: k::Term<Map<string::String, string::String>>,
 ) -> k::Term<string::String>;
 
@@ -115,7 +133,8 @@ k::equations! {
 
 #[k::function(partial)]
 fn CoordinatorDefinition(
-    target: k::Term<DeclarationId>, modules: k::Term<List<TypedModule>>,
+    target: k::Term<DeclarationId>,
+    modules: k::Term<List<TypedModule>>,
 ) -> k::Term<TypedDefinition>;
 
 k::equations! {
@@ -125,7 +144,11 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn FindModule(modules: k::Term<List<TypedModule>>, index: k::Term<Int>, id: k::Term<string::String>) -> k::Term<TypedModule>;
+fn FindModule(
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    id: k::Term<string::String>,
+) -> k::Term<TypedModule>;
 
 k::equations! {
     for FindModule;
@@ -146,8 +169,10 @@ k::equations! {
 
 #[k::function(partial)]
 fn GraphFunctions(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>,
-    reachable: k::Term<Set<string::String>>, checked: k::Term<Bool>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    reachable: k::Term<Set<string::String>>,
+    checked: k::Term<Bool>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -165,7 +190,9 @@ k::equations! {
 
 #[k::function(partial)]
 fn GraphExports(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, reachable: k::Term<Set<string::String>>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    reachable: k::Term<Set<string::String>>,
 ) -> k::Term<string::String>;
 
 k::equations! {
@@ -182,7 +209,9 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn GraphHostPackages(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, reachable: k::Term<Set<string::String>>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    reachable: k::Term<Set<string::String>>,
     packages: k::Term<HostPackages>,
 ) -> k::Term<HostPackages>;
 

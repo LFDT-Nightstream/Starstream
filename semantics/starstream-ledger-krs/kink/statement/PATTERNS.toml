@@ -1,0 +1,122 @@
+[[pattern]]
+id = "first-survivor-binds-statement-output-zero-and-keeps-the-native-event"
+programs = ["cases/continue-a.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x28\x01\x14\x02", _:List, continuedInput(0))),
+    ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
+  declaredStatement(_:Bytes, _:Bytes,
+    ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
+    ListItem(statementOutput(0, _:Bytes, _:List)), .Set))
+</result>
+'''
+
+[[pattern]]
+id = "second-survivor-binds-statement-output-one-and-keeps-the-native-event"
+programs = ["cases/continue-b.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, b"\x01\x3e\x01\x28\x02", _:List, continuedInput(1))),
+    ListItem(transactionEvent("counter-api", "updated", b"\x0b")), .Map, .Set),
+  declaredStatement(_:Bytes, _:Bytes,
+    ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
+    ListItem(statementOutput(1, _:Bytes, _:List)), .Set))
+</result>
+'''
+
+[[pattern]]
+id = "swapped-lineage-refuses-the-statement-without-a-bound-transaction"
+programs = ["cases/swapped-lineage.toml"]
+pattern = '<result> # statementRejected("statement-output-lineage-mismatch") </result>'
+
+[[pattern]]
+id = "changed-output-storage-refuses-the-original-commitment"
+programs = ["cases/changed-output-storage.toml"]
+pattern = '<result> # statementRejected("statement-output-storage-mismatch") </result>'
+
+[[pattern]]
+id = "invalid-entry-digest-refuses-statement-binding"
+programs = ["cases/invalid-entry-digest.toml"]
+pattern = '<result> # statementRejected("invalid-statement-entry") </result>'
+
+[[pattern]]
+id = "different-signers-refuses-statement-binding"
+programs = ["cases/different-signers.toml"]
+pattern = '<result> # statementRejected("statement-signer-mismatch") </result>'
+
+[[pattern]]
+id = "missing-input-refuses-statement-binding"
+programs = ["cases/missing-input.toml"]
+pattern = '<result> # statementRejected("statement-input-count-mismatch") </result>'
+
+[[pattern]]
+id = "missing-output-refuses-statement-binding"
+programs = ["cases/missing-output.toml"]
+pattern = '<result> # statementRejected("statement-output-count-mismatch") </result>'
+
+[[pattern]]
+id = "different-input-root-refuses-statement-binding"
+programs = ["cases/different-input-root.toml"]
+pattern = '<result> # statementRejected("statement-input-mismatch") </result>'
+
+[[pattern]]
+id = "negative-output-id-refuses-statement-binding"
+programs = ["cases/negative-output-id.toml"]
+pattern = '<result> # statementRejected("invalid-statement-output-id") </result>'
+
+[[pattern]]
+id = "missing-output-methods-refuses-statement-binding"
+programs = ["cases/missing-output-methods.toml"]
+pattern = '<result> # statementRejected("statement-output-method-mismatch") </result>'
+
+[[pattern]]
+id = "reordered-input-methods-refuse-statement-binding"
+programs = ["cases/reordered-input-methods.toml"]
+pattern = '<result> # statementRejected("statement-input-mismatch") </result>'
+
+[[pattern]]
+id = "new-output-binds-at-the-first-unloaded-slot"
+programs = ["cases/new-output-after-loaded-inputs.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(genesisOutput(0)) ListItem(genesisOutput(1)),
+    ListItem(snapshot(_:Bytes, "counter", _:Set, _:Bytes, _:List, newCoroutine)),
+    ListItem(transactionEvent("counter-api", "updated", b"\x0a")), .Map, .Set),
+  declaredStatement(_:Bytes, _:Bytes,
+    ListItem(statementInput(_:Bytes, _:List)) ListItem(statementInput(_:Bytes, _:List)),
+    ListItem(statementOutput(2, _:Bytes, _:List)), .Set))
+</result>
+'''
+
+[[pattern]]
+id = "new-output-in-a-loaded-slot-refuses-lineage"
+programs = ["cases/new-output-overlaps-loaded-input.toml"]
+pattern = '<result> # statementRejected("statement-output-lineage-mismatch") </result>'
+
+[[pattern]]
+id = "published-input-reference-is-preserved"
+programs = ["cases/published-input-reference.toml"]
+pattern = '''
+<result> # boundStatement(
+  transactionContents(
+    ListItem(transactionOutput(
+      b"\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a\x1a", 0))
+    ListItem(genesisOutput(1)), _:List, _:List, .Map, .Set),
+  _:DeclaredStatement)
+</result>
+'''
+
+[[pattern]]
+id = "wrong-published-input-digest-refuses"
+programs = ["cases/different-published-input-reference.toml"]
+pattern = '<result> # statementRejected("statement-input-mismatch") </result>'
+
+[[pattern]]
+id = "continuation-at-loaded-count-refuses-lineage"
+programs = ["cases/continuation-after-loaded-inputs.toml"]
+pattern = '<result> # statementRejected("statement-output-lineage-mismatch") </result>'

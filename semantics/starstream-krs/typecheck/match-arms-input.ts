@@ -13,7 +13,7 @@ function nextArm(value: unknown): ArmLink | undefined {
 
 export function stringifyGraphInput(input: unknown, writeFragment: (document: string) => string): string {
   function include(value: unknown) {
-    return { "$data-file": writeFragment(JSON.stringify(value, matchArms)) };
+    return { "$data-file": writeFragment(JSON.stringify(value, encode)) };
   }
 
   function splitArms(arms: unknown): unknown {
@@ -34,13 +34,27 @@ export function stringifyGraphInput(input: unknown, writeFragment: (document: st
     return rest;
   }
 
-  function matchArms(key: string, value: unknown): unknown {
-    if (key !== "Match" || typeof value !== "object" || value === null || !("arms" in value) || !("value" in value)) {
+  function encode(key: string, value: unknown): unknown {
+    if (typeof value !== "object" || value === null) return value;
+    if ("At" in value && typeof value.At === "object" && value.At !== null &&
+      "module" in value.At && "start" in value.At && "end" in value.At) {
+      const { At: origin } = value;
+      const range = [origin.module, origin.start, origin.end];
+      // A singleton call argument can be decoded through either source sort at this position.
+      // Preserve the parser's constructor identity when passing the annotation back to KRS.
+      if ("expression" in origin) {
+        return { $ctor: { "starstream_syntax::origin::LocatedSourceExpression::At": [origin.expression, ...range] } };
+      }
+      if ("name" in origin) {
+        return { $ctor: { "starstream_syntax::origin::LocatedSourceIdentifier::At": [origin.name, ...range] } };
+      }
+    }
+    if (key !== "Match" || !("arms" in value) || !("value" in value)) {
       return value;
     }
     const arms = splitArms(value.arms);
     return arms === value.arms ? value : { ...value, arms: include(arms) };
   }
 
-  return JSON.stringify(input, matchArms);
+  return JSON.stringify(input, encode);
 }

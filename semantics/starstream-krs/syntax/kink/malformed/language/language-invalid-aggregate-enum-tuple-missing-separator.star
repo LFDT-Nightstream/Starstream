@@ -1,0 +1,1 @@
+enum Choice { Pair(i64 bool) }

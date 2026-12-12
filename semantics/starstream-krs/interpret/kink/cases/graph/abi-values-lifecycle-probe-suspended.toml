@@ -1,0 +1,6 @@
+expect = { halt = "stuck", class = "finished", compare = ["outcome"], cells = { outcome = "completed" } }
+
+[inputs]
+ENTRY = "suspended-before-probe.star"
+PGM = { "$data-file" = "../artifacts/abi-values-lifecycle-probe-suspended-pgm.json" }
+ACTIONS = [{ CallExport = { name = "probe", arguments = [] } }]

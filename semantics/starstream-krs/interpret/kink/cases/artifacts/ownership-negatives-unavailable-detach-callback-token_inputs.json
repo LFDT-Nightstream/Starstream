@@ -1,0 +1,1 @@
+[{"Token":{"id":12,"interface":3,"storage":{"Record":{"fields":[42]}},"owner":{"Attached":{"utxo":7}},"callbacks":{"Callbacks":{"attach":"Noop","detach":"Unmodeled"}}}}]

@@ -1,0 +1,1 @@
+utxo Counter { impl Tag { main fn start() {} } }

@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"missing-raise-target.star"}],"modules":[{"Module":{"id":"missing-raise-target.star","source":{"UnitFunctionWithoutParameters":{"body":{"DiscardLast":{"value":{"RaiseNoArguments":{"name":{"$token":{"sort":"Id","text":"Missing"}}}}}},"name":{"$token":{"sort":"Id","text":"check"}}}},"imports":{"$map":[]}}}]}}

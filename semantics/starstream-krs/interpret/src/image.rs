@@ -3,14 +3,14 @@
 use crate::integer::IntegerOperator;
 use crate::value::ZeroValue;
 use k::builtin::{Bool, Int, List, Map, Set, kequal, map, set, string};
+pub use starstream_syntax::{Integer, IntegerType, PrimitiveType, Type};
 use starstream_typed_ast::aggregate::TypedVariantBinding;
 use starstream_typed_ast::call::{CallTarget, DeclId, DeclKind, DeclarationId, DeclarationKind};
 use starstream_typed_ast::effect::{CaptureSource, EffectIdentity};
 use starstream_typed_ast::host::HostFunction;
 use starstream_typed_ast::token::TokenOperation;
-use starstream_typed_ast::{TypedOperator, TypedParameter};
-pub use starstream_syntax::{Integer, IntegerType, PrimitiveType, Type};
 pub use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
+use starstream_typed_ast::{TypedOperator, TypedParameter};
 
 k::sorts! {
     Program;
@@ -58,9 +58,15 @@ pub enum Image {
 #[k::constructors(sort = LinkedDeclaration, result = k::KResult, internal)]
 pub enum LinkedEntry {
     #[k::syntax("#linkedCode({parameters}, {body})")]
-    Code { parameters: List<TypedParameter>, body: Code },
+    Code {
+        parameters: List<TypedParameter>,
+        body: Code,
+    },
     #[k::syntax("#linkedResource({fields}, {constructors})")]
-    Resource { fields: StorageFields, constructors: Entrypoints },
+    Resource {
+        fields: StorageFields,
+        constructors: Entrypoints,
+    },
     #[k::syntax("#linkedMember({resource}, {name}, {parameters}, {result}, {body})")]
     Member {
         resource: DeclarationId,
@@ -70,9 +76,16 @@ pub enum LinkedEntry {
         body: Code,
     },
     #[k::syntax("#linkedToken({fields}, {callbacks})")]
-    Token { fields: StorageFields, callbacks: Map<TokenOperation, LinkedDeclaration> },
+    Token {
+        fields: StorageFields,
+        callbacks: Map<TokenOperation, LinkedDeclaration>,
+    },
     #[k::syntax("#linkedTokenMember({token}, {parameters}, {body})")]
-    TokenMember { token: DeclarationId, parameters: List<TypedParameter>, body: Code },
+    TokenMember {
+        token: DeclarationId,
+        parameters: List<TypedParameter>,
+        body: Code,
+    },
 }
 
 #[k::constructors(sort = StorageFields, result = k::KResult)]
@@ -83,7 +96,11 @@ pub enum Storage {
         rest: StorageFields,
     },
     #[k::syntax("typedField({name}, {ty}, {rest})")]
-    TypedField { name: string::String, ty: ValueType, rest: StorageFields },
+    TypedField {
+        name: string::String,
+        ty: ValueType,
+        rest: StorageFields,
+    },
     #[k::syntax("noFields")]
     End(),
 }
@@ -146,7 +163,11 @@ pub enum Instruction {
         next: Code,
     },
     #[k::syntax("#setCapturedPlace({slot}, {value}, {next})")]
-    SetCapture { slot: Int, value: Operand, next: Code },
+    SetCapture {
+        slot: Int,
+        value: Operand,
+        next: Code,
+    },
     #[k::syntax("branch({condition}, {yes}, {no})")]
     Branch {
         condition: Operand,
@@ -154,17 +175,48 @@ pub enum Instruction {
         no: Code,
     },
     #[k::syntax("#matchVariant({subject}, {arms})")]
-    MatchVariant { subject: Operand, arms: List<VariantBranch> },
+    MatchVariant {
+        subject: Operand,
+        arms: List<VariantBranch>,
+    },
     #[k::syntax("#whileInstruction({condition}, {body}, {next})")]
-    While { condition: Operand, body: Code, next: Code },
+    While {
+        condition: Operand,
+        body: Code,
+        next: Code,
+    },
     #[k::syntax("#whileWithPreparedTest({test}, {slot}, {body}, {next})")]
-    WhilePrepared { test: Code, slot: Int, body: Code, next: Code },
+    WhilePrepared {
+        test: Code,
+        slot: Int,
+        body: Code,
+        next: Code,
+    },
+    #[k::syntax("#restoreWhile({suffix}, {condition}, {body}, {next})")]
+    RestoreWhile {
+        suffix: Code,
+        condition: Operand,
+        body: Code,
+        next: Code,
+    },
+    #[k::syntax("#restorePreparedWhile({suffix}, {test}, {slot}, {body}, {next})")]
+    RestorePreparedWhile {
+        suffix: Code,
+        test: Code,
+        slot: Int,
+        body: Code,
+        next: Code,
+    },
     #[k::syntax("#checkPreparedWhile")]
     CheckPreparedWhile(),
     #[k::syntax("#repeatWhile")]
     RepeatWhile(),
     #[k::syntax("#tryInstruction({subject}, {handlers}, {next})")]
-    Try { subject: Code, handlers: List<HandlerCode>, next: Code },
+    Try {
+        subject: Code,
+        handlers: List<HandlerCode>,
+        next: Code,
+    },
     #[k::syntax("#finishTryInstruction")]
     FinishTry(),
     #[k::syntax("callFunction({name}, {arguments}, {slot}, {next})")]
@@ -182,8 +234,6 @@ pub enum Instruction {
         slot: Int,
         next: Code,
     },
-    #[k::syntax("returnUnit")]
-    ReturnUnit(),
     #[k::syntax("retire")]
     Retire(),
 }
@@ -210,7 +260,11 @@ pub enum CompiledHandler {
 #[k::constructors(sort = VariantBranch, result = k::KResult, internal)]
 pub enum CompiledVariant {
     #[k::syntax("#variantBranch({index}, {bindings}, {body})")]
-    Case { index: Int, bindings: List<TypedVariantBinding>, body: Code },
+    Case {
+        index: Int,
+        bindings: List<TypedVariantBinding>,
+        body: Code,
+    },
     #[k::syntax("#variantDefaultBranch({body})")]
     Default { body: Code },
 }
@@ -224,7 +278,10 @@ pub enum ValueData {
     #[k::syntax("recordValue({fields})")]
     Record { fields: List<RuntimeValue> },
     #[k::syntax("variantValue({index}, {fields})")]
-    Variant { index: Int, fields: List<RuntimeValue> },
+    Variant {
+        index: Int,
+        fields: List<RuntimeValue>,
+    },
     #[k::syntax("resourceHandle({id}, {resource})")]
     Handle { id: Int, resource: DeclarationId },
     #[k::syntax("tokenHandle({id})")]
@@ -244,14 +301,16 @@ pub enum Expression {
     Argument { index: Int },
     #[k::syntax("local({slot})")]
     Local { slot: Int },
-    #[k::syntax("tupleOperand({members})")]
-    Tuple { members: Operands },
     #[k::syntax("tupleElement({tuple}, {index})")]
     Element { tuple: Operand, index: Int },
     #[k::syntax("equalValues({lhs}, {rhs})")]
     Equal { lhs: Operand, rhs: Operand },
     #[k::syntax("#booleanOrder({operator}, {lhs}, {rhs})")]
-    BooleanOrder { operator: TypedOperator, lhs: Operand, rhs: Operand },
+    BooleanOrder {
+        operator: TypedOperator,
+        lhs: Operand,
+        rhs: Operand,
+    },
     #[k::syntax("integerOp({operator}, {width}, {lhs}, {rhs})")]
     IntegerOp {
         operator: IntegerOperator,
@@ -260,9 +319,16 @@ pub enum Expression {
         rhs: Operand,
     },
     #[k::syntax("#chooseOperand({condition}, {yes}, {no})")]
-    Choose { condition: Operand, yes: Operand, no: Operand },
+    Choose {
+        condition: Operand,
+        yes: Operand,
+        no: Operand,
+    },
     #[k::syntax("#applyOperand({operation}, {arguments})")]
-    Apply { operation: OperandApplication, arguments: Operands },
+    Apply {
+        operation: OperandApplication,
+        arguments: Operands,
+    },
     #[k::syntax("#errorOperand")]
     Error(),
 }
@@ -270,13 +336,19 @@ pub enum Expression {
 #[k::constructors(sort = OperandApplication, result = k::KResult, internal)]
 pub enum Application {
     #[k::syntax("#applyCall({target}, {result})")]
-    Call { target: CallTarget, result: ValueType },
+    Call {
+        target: CallTarget,
+        result: ValueType,
+    },
     #[k::syntax("#applyAbiProbe({methods})")]
     HasAbi { methods: List<string::String> },
     #[k::syntax("#applyEmit({event})")]
     Emit { event: DeclarationId },
     #[k::syntax("#applyRaise({effect}, {result})")]
-    Raise { effect: EffectIdentity, result: ValueType },
+    Raise {
+        effect: EffectIdentity,
+        result: ValueType,
+    },
     #[k::syntax("#applyTuple")]
     Tuple(),
     #[k::syntax("#applyRecord")]
@@ -310,16 +382,26 @@ pub fn Function(image: k::Term<Program>, name: k::Term<string::String>) -> k::Te
 pub fn LinkedCallable(image: k::Term<Program>, id: k::Term<DeclarationId>) -> k::Term<Code>;
 
 #[k::function(partial, internal)]
-pub fn LookupDeclaration(image: k::Term<Program>, id: k::Term<DeclarationId>) -> k::Term<LinkedDeclaration>;
+pub fn LookupDeclaration(
+    image: k::Term<Program>,
+    id: k::Term<DeclarationId>,
+) -> k::Term<LinkedDeclaration>;
 
-#[k::function(total, internal)]
+#[k::function(
+    total,
+    underspecified = "only linked images reach HasDeclaration",
+    internal
+)]
 pub fn HasDeclaration(image: k::Term<Program>, id: k::Term<DeclarationId>) -> k::Term<Bool>;
 
-#[k::function(total, internal)]
+#[k::function(total, underspecified = "only linked images reach HasExport", internal)]
 pub fn HasExport(image: k::Term<Program>, name: k::Term<string::String>) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
-pub fn ExportDeclaration(image: k::Term<Program>, name: k::Term<string::String>) -> k::Term<DeclarationId>;
+pub fn ExportDeclaration(
+    image: k::Term<Program>,
+    name: k::Term<string::String>,
+) -> k::Term<DeclarationId>;
 
 #[k::function(partial, internal)]
 pub fn EntryCode(entry: k::Term<LinkedDeclaration>) -> k::Term<Code>;
@@ -328,30 +410,7 @@ pub fn EntryCode(entry: k::Term<LinkedDeclaration>) -> k::Term<Code>;
 pub fn Script(image: k::Term<Program>, name: k::Term<string::String>) -> k::Term<Code>;
 
 #[k::function(partial, internal)]
-pub fn Constructor(
-    image: k::Term<Program>,
-    resource: k::Term<string::String>,
-    name: k::Term<string::String>,
-) -> k::Term<Code>;
-
-#[k::function(partial, internal)]
-pub fn InitialStorage(
-    image: k::Term<Program>,
-    resource: k::Term<string::String>,
-) -> k::Term<Map<string::String, Int>>;
-
-#[k::function(partial, internal)]
 pub fn ZeroStorage(fields: k::Term<StorageFields>) -> k::Term<Map<string::String, RuntimeValue>>;
-
-#[k::function(partial, internal)]
-pub fn ZeroLegacyStorage(fields: k::Term<StorageFields>) -> k::Term<Map<string::String, Int>>;
-
-#[k::function(partial, internal)]
-pub fn Method(
-    image: k::Term<Program>,
-    resource: k::Term<string::String>,
-    name: k::Term<string::String>,
-) -> k::Term<Code>;
 
 #[k::function(partial, internal)]
 pub fn Entry(entries: k::Term<Entrypoints>, name: k::Term<string::String>) -> k::Term<Code>;
@@ -365,11 +424,7 @@ pub fn HasMethod(
 k::equations! {
     for Function;
     selected_function: (Image::Linked(_, _, selected), name) => Function(selected, name);
-    #[k::requires(HasEntry(helpers, name))]
-    global_helpers: (Image::Functions(_, helpers, _), name) => Entry(helpers, name);
-    #[k::requires(!HasEntry(helpers, name))]
-    callable_script: (Image::Functions(scripts, helpers, _), name) => Entry(scripts, name);
-    skip_resource: (Image::Resource(_, _, _, _, rest), name) => Function(rest, name);
+    callable_script: (Image::Functions(scripts, _, _), name) => Entry(scripts, name);
 }
 
 k::equations! {
@@ -385,18 +440,22 @@ k::equations! {
 k::equations! {
     for HasDeclaration;
     linked_membership: (Image::Linked(callables, _, _), id) => map::in_keys(id, callables);
-    #[k::equation(owise)]
-    no_linkage: (_, _) => false;
 }
 
 #[k::function(total, internal)]
 pub fn HasHostMember(
-    image: k::Term<Program>, owned: k::Term<Set<string::String>>,
-    target: k::Term<DeclarationId>, kind: k::Term<DeclarationKind>,
+    image: k::Term<Program>,
+    owned: k::Term<Set<string::String>>,
+    target: k::Term<DeclarationId>,
+    kind: k::Term<DeclarationKind>,
 ) -> k::Term<Bool>;
 
-#[k::function(total)]
-fn IsHostMember(entry: k::Term<LinkedDeclaration>, kind: k::Term<DeclarationKind>) -> k::Term<Bool>;
+#[k::function(
+    total,
+    underspecified = "callables maps Constructor and Method to Member and TokenMint to TokenMember"
+)]
+fn IsHostMember(entry: k::Term<LinkedDeclaration>, kind: k::Term<DeclarationKind>)
+-> k::Term<Bool>;
 
 k::equations! {
     for HasHostMember;
@@ -413,15 +472,11 @@ k::equations! {
     host_resource_constructor: (LinkedEntry::Member(_, _, _, _, _), DeclKind::Constructor()) => true;
     host_resource_method: (LinkedEntry::Member(_, _, _, _, _), DeclKind::Method()) => true;
     host_token_mint: (LinkedEntry::TokenMember(_, _, _), DeclKind::TokenMint()) => true;
-    #[k::equation(owise)]
-    other_declaration: (_, _) => false;
 }
 
 k::equations! {
     for HasExport;
     linked_export_membership: (Image::Linked(_, exports, _), name) => map::in_keys(name, exports);
-    #[k::equation(owise)]
-    no_linked_exports: (_, _) => false;
 }
 
 k::equations! {
@@ -438,32 +493,6 @@ k::equations! {
     for Script;
     selected_script: (Image::Linked(_, _, selected), name) => Script(selected, name);
     exported_scripts: (Image::Functions(entries, _, _), name) => Entry(entries, name);
-    skip_resource_for_script: (Image::Resource(_, _, _, _, rest), name) => Script(rest, name);
-}
-
-k::equations! {
-    for Constructor;
-    use Image::Resource;
-    selected_constructor: (Image::Linked(_, _, image), resource, name) => Constructor(image, resource, name);
-    skip_functions_for_constructor: (Image::Functions(_, _, rest), selected, name) => Constructor(rest, selected, name);
-    #[k::requires(string::eq(resource, selected))]
-    resource_constructor: (Resource(resource, _, entries, _, _), selected, name) =>
-        Entry(entries, name);
-    #[k::requires(string::ne(resource, selected))]
-    other_resource_constructor: (Resource(resource, _, _, _, rest), selected, name) =>
-        Constructor(rest, selected, name);
-}
-
-k::equations! {
-    for InitialStorage;
-    use Image::Resource;
-    selected_storage: (Image::Linked(_, _, image), resource) => InitialStorage(image, resource);
-    skip_functions_for_initialstorage: (Image::Functions(_, _, rest), selected) => InitialStorage(rest, selected);
-    #[k::requires(string::eq(resource, selected))]
-    storage_for_type: (Resource(resource, fields, _, _, _), selected) => ZeroLegacyStorage(fields);
-    #[k::requires(string::ne(resource, selected))]
-    other_type_storage: (Resource(resource, _, _, _, rest), selected) =>
-        InitialStorage(rest, selected);
 }
 
 k::equations! {
@@ -475,34 +504,11 @@ k::equations! {
 }
 
 k::equations! {
-    for ZeroLegacyStorage;
-    zero_legacy_field: (Storage::Field(name, rest)) => map::update(ZeroLegacyStorage(rest), name, 0);
-    no_legacy_fields: (Storage::End()) => map::empty();
-}
-
-k::equations! {
-    for Method;
-    use Image::Resource;
-    selected_method: (Image::Linked(_, _, image), resource, name) => Method(image, resource, name);
-    skip_functions_for_method: (Image::Functions(_, _, rest), selected, name) => Method(rest, selected, name);
-    #[k::requires(string::eq(resource, selected))]
-    resource_method: (Resource(resource, _, _, entries, _), selected, name) =>
-        Entry(entries, name);
-    #[k::requires(string::ne(resource, selected))]
-    other_resource_method: (Resource(resource, _, _, _, rest), selected, name) =>
-        Method(rest, selected, name);
-}
-
-k::equations! {
     for Entry;
     #[k::requires(string::eq(candidate, name))]
     named_entry: (Entries::Entry(candidate, body, _), name) => body;
     #[k::requires(string::ne(candidate, name))]
     other_entry: (Entries::Entry(candidate, _, rest), name) => Entry(rest, name);
-    #[k::requires(string::eq(candidate, name))]
-    named_member: (Entries::Member(candidate, _, _, body, _), name) => body;
-    #[k::requires(string::ne(candidate, name))]
-    other_member: (Entries::Member(candidate, _, _, _, rest), name) => Entry(rest, name);
 }
 
 k::equations! {
@@ -518,9 +524,8 @@ pub fn HasEntry(entries: k::Term<Entrypoints>, name: k::Term<string::String>) ->
 
 k::equations! {
     for HasEntry;
-    no_entries: (Entries::End(), _) => false;
     has_named_entry: (Entries::Entry(candidate, _, rest), name) =>
         string::eq(candidate, name) || HasEntry(rest, name);
-    has_named_member: (Entries::Member(candidate, _, _, _, rest), name) =>
-        string::eq(candidate, name) || HasEntry(rest, name);
+    #[k::equation(owise)]
+    no_entries: (_, _) => false;
 }

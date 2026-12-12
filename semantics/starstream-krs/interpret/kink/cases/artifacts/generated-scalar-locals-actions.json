@@ -1,0 +1,36 @@
+[
+  {
+    "CallScript": {
+      "name": "shadow",
+      "arguments": [
+        20,
+        true
+      ]
+    }
+  },
+  {
+    "CallScript": {
+      "name": "shadow",
+      "arguments": [
+        20,
+        false
+      ]
+    }
+  },
+  {
+    "CallScript": {
+      "name": "parameter_shadow",
+      "arguments": [
+        1
+      ]
+    }
+  },
+  {
+    "CallScript": {
+      "name": "later_assignment",
+      "arguments": [
+        256
+      ]
+    }
+  }
+]

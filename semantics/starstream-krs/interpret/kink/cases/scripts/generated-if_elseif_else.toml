@@ -1,0 +1,9 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/generated-if_elseif_else-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/generated-if_elseif_else-actions.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+cells = { outcome = "completed", observations = ["script:main:unit"] }

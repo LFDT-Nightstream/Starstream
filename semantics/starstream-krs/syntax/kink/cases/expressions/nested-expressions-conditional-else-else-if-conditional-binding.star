@@ -1,0 +1,1 @@
+fn test(a: bool, b: bool) -> i64 { let val = if (a) { 1 } else if (b) { 2 } else { 3 }; val }

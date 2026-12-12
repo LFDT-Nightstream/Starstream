@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/unit-storage-initialization-nested-unit-storage-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "main.star", kind = "Constructor", name = "PairBox::start" } } }

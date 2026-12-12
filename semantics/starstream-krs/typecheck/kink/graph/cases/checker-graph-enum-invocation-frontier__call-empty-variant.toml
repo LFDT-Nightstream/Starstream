@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-enum-invocation-frontier__call-empty-variant.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

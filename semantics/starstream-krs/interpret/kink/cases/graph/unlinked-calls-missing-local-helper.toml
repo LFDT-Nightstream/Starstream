@@ -1,0 +1,14 @@
+[provenance]
+found_by = "transitive-namespace-helper/generated/run.toml"
+reason = "Decoded artifact with only leaf.star::leaf removed"
+
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/unlinked-calls-missing-local-helper-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "trap", reason = "", guest_outcome = { Trapped = { kind = "unlinked-helper" } } }

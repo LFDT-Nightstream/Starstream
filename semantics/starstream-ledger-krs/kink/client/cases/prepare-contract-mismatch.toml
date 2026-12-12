@@ -1,0 +1,13 @@
+[inputs]
+PGM = { Prepare = { inputs = [{ Input = { reference = { Genesis = { index = 0 } }, contract = { "$hex" = "0302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter" } }] } }
+GENESIS = [{ Snapshot = { contract = { "$hex" = "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d" }, instance = "counter", methods = [], storage = { "$hex" = "00" }, modules = [], input = "New" } }]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "input-resource-mismatch"
+
+[provenance]
+found_by = "Client identity predicate branch audit"
+reason = "The expected digest is valid and the export matches. Only the component differs."

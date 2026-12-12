@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "linked-coordination-continuation.program.json" }
+
+[provenance]
+found_by = "linked-loaded-utxo-original"
+reason = "starstream-ledger/tests/proving.rs::coordination_script_transactions_prove_and_verify"

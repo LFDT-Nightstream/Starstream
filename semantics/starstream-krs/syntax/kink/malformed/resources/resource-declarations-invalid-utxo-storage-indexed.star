@@ -1,0 +1,1 @@
+utxo Probe { storage { indexed let mut count: i64; } }

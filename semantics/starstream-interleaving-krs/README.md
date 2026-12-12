@@ -1,25 +1,53 @@
 # Starstream interleaving checkpoints
 
+## Process scheduling and action replay
+
+Process scheduling consumes an ordered list of local event traces, with the entry process first and additional processes assigned in instantiation order.
+Each process has a local cursor. The scheduler switches the active cursor at calls, returns, and effect routing. It synthesizes begin, skipped handler, preload, and output finalization actions from the relevant inputs and checkpoints.
+Its result is a merged execution prefix, a transaction trace and statement with process allocation lists, or the first native scheduling error.
+The replay configurations consume linear actions and validate invocation, resource and effect transitions against the statement. [Comparison boundaries](../starstream-krs/docs/architecture.html#flow-process-scheduling)
+
+The `transaction-scheduler` definition keeps pending constructors and handle bindings per caller, outstanding attachment destinations per token, allocation lists, and live UTXO method registrations.
+Loaded methods and token owners come from the ledger input. A preload precedes root-entry validation, and the execution prefix includes it. A pending constructor error takes precedence over a missing next process when the native effect condition applies.
+After root return, the scheduler checks for an unassigned process, counts declared token owners, and validates coordinator tails in allocation order. It then checks and emits UTXO and token output actions before appending coordinator finalizers and the finish action.
+The statement keeps output slots in allocation order, including gaps for consumed UTXO slots. [Native scheduler](../../starstream-interleaving-spec/src/interleaver.rs) · [Canonical scheduler corpus](kink/transaction-scheduler/FLOW.toml) · [Effect trace corpus](kink/effect-trace/FLOW.toml)
+Execution-only requests check the remaining local cursors after root return and publish the merged execution. Full transaction requests also run the output phases. Locked comparisons cover all 86 scheduler cases against the native scheduler. [Lock](kink/transaction-scheduler/kink.lock)
+
 ## Transaction commitment
 
 The `transaction-commitment` definition consumes the verifier's statement and packed root map.
 It checks owner allocation ranges, token references, and field words before encoding ordered records as eight-word blocks with zero padding.
-KINK can inspect the emitted blocks directly and compares their fold with the pinned native verifier output. [Direct corpus](kink/transaction-commitment/FLOW.toml) · [Live comparison](../starstream-krs/integration/kink/transaction-commitment/README.md)
-
-The 13 direct cases cover all 177 Tier-one obligations, distinguish all 19 automatic flips, and kill all nine authored mutations.
-Five typed refusal comparisons agree with the pinned native verifier. [Inputs, replay, and lock](kink/transaction-commitment/README.md)
+KINK can inspect the emitted blocks directly and compares their fold with the pinned native verifier output. [Canonical corpus](kink/transaction-commitment/FLOW.toml) · [Patterns](kink/transaction-commitment/PATTERNS.toml) · [Mutations](kink/transaction-commitment/MUTATIONS.toml) · [Lock](kink/transaction-commitment/kink.lock)
 
 ## UTXO output scan
 
 The `utxo-scan` definition starts with allocation-ordered lifecycle and storage checkpoints after guest execution.
 It checks trailing UTXO getters, records storage and ordered ABI reads for live slots, skips consumed slots, and advances the output cursor to the token region.
-The input retains logical storage values and ABI names.
-[Exact original fixture, native comparisons, and replay commands](kink/utxo-finalization/README.md)
+The input retains logical storage values and ABI names. [Canonical corpus](kink/utxo-scan/FLOW.toml)
+
+The `utxo-output-action` definition applies one attempted storage getter, ABI read or consumed-slot skip at an observed checkpoint.
+It compares the actual attempted action against its declared output, the ordered ABI bindings and the current cursors. [Canonical corpus](kink/utxo-output-action/FLOW.toml)
+
+## Transaction execution checkpoints
+
+The `transaction-execution` definition models entry, resolved UTXO method dispatch, return, and signer assertion at a running checkpoint.
+It retains the projected call frames, resolver, lifecycle, and effect scope state.
+The canonical corpus compares execution advances, refusals, and signer assertions against frozen Quint. [Canonical corpus](kink/transaction-execution/FLOW.toml) · [Lock](kink/transaction-execution/kink.lock)
+
+## Transaction finalization
+
+The `transaction-finalization` definition uses the interleaved checkpoint to replay coordinator enumeration, the finish action, and the final transaction validity check.
+It checks the allocation and output cursors, outstanding ABI reads, declared output count, and the ordered preload lists for each input.
+KINK compares all three actions against pinned Quint inputs and results. The terminal check distinguishes input owner slots from declared output UTXO IDs and validates token storage field words. [Canonical corpus](kink/transaction-finalization/FLOW.toml)
 
 ## Token attachment
 
 The `token-attach` definition models scheduling and callback entry at a process replay checkpoint.
-It resolves both handles in the current coordinator, binds ownership, and verifies the callback interface and destination alias against pinned Quint. [Cases and replay](kink/token-attachment/README.md)
+It resolves both handles in the current coordinator, binds ownership, and verifies the callback interface and destination alias against pinned Quint. [Canonical corpus](kink/token-attach/FLOW.toml)
+
+## Token input loading & output tail
+
+The `token-loading` definition checks the entry coordinator's handle namespace and the storage of a declared input token, binding the next token slot to its handle, interface, and owner. [Token loading corpus](kink/token-loading/FLOW.toml) · [Token output tail corpus](kink/token-output-tail/FLOW.toml) · [Transaction loading corpus](kink/transaction-loading/FLOW.toml)
 
 ## Token storage getter
 
@@ -41,28 +69,26 @@ The five cases use the pinned `test_token_getter_*` Quint selectors at Starstrea
 They begin after the UTXO storage and ABI scan.
 Each negative changes one part of this checkpoint or getter input. The cases cover a missing live owner, a wrong declared owner, a wrong presented interface, and mismatched storage.
 The native observer checks the shared checkpoint prefix, the positive cursor change, and the absence of a successor for each disabled getter through the ITF traces.
-The getter arguments come from Quint's parsed test definitions. [Quint selectors](../../starstream-interleaving-spec/spec/test.qnt#L75) · [Corpus](kink/token-finalization/FLOW.toml)
+The getter arguments come from Quint's parsed test definitions. [Quint selectors](../../starstream-interleaving-spec/spec/test.qnt#L75) · [Canonical corpus](kink/token-getter/FLOW.toml) · [Mutations](kink/token-getter/MUTATIONS.toml) · [Lock](kink/token-getter/kink.lock)
 
-The input projection retains exact integers and maps token IDs and owner UTXO IDs to separate positions in the typed checkpoint.
-The native peer runs the original selectors and answers only their observed checkpoint and getter inputs.
-The KRS rule computes the result from the supplied state relations.
-The missing-owner case kills the mutation that accepts the statement owner as a fallback for an absent live owner. [Mutation](kink/token-finalization/MUTATIONS.toml) · [Lock](kink/token-finalization/kink.lock)
-
-Run from `semantics/starstream-interleaving-krs/` with the configured KRS executable and the pinned Quint package installed under `starstream-interleaving-spec/node_modules/`.
+Run all 12 canonical corpora from `semantics/starstream-interleaving-krs/` using the configured KRS executable:
 
 ```sh
-"$KRS" check --package starstream-interleaving-krs --definition token-getter
-"$KRS" kink emit --corpus kink/token-finalization
-"$KRS" kink compare --corpus kink/token-finalization --locked
-"$KRS" kink query --corpus kink/token-finalization --locked --no-explain
-"$KRS" kink coverage --corpus kink/token-finalization --locked
-"$KRS" kink run --corpus kink/token-finalization --locked
+for corpus in \
+  kink/effect-trace \
+  kink/token-attach \
+  kink/token-getter \
+  kink/token-loading \
+  kink/token-output-tail \
+  kink/transaction-commitment \
+  kink/transaction-execution \
+  kink/transaction-finalization \
+  kink/transaction-loading \
+  kink/transaction-scheduler \
+  kink/utxo-output-action \
+  kink/utxo-scan; do
+  "$KRS" kink emit --corpus "$corpus" --check
+  "$KRS" kink run --corpus "$corpus" --baselines-only
+  "$KRS" kink check --corpus "$corpus"
+done
 ```
-
-`bun kink/token-finalization/observe-native.ts --capture` regenerates the five input documents from the native checkpoints and selector arguments.
-
-The additional [guard controls](kink/token-finalization/guard-controls.qnt) extend the same pinned checkpoint. They exercise the Loading and Finished phases, cursor bounds, an unallocated token, a mismatched output index, and short storage. The short-storage control keeps the supplied and declared storage equal so it isolates the length check. The native peer checks that each getter has no successor.
-
-`bun kink/token-finalization/observe-native.ts --capture --guards` regenerates the guard input terms. The original selectors and authored guard controls have separate KINK comparison views.
-
-All twelve comparisons and pattern claims pass. KINK covers every rule and condition requirement and distinguishes all eight automatic condition flips. Its two open syntax targets name `Phase::Loading` and `Phase::Finished`. The readiness rule checks `Running` and the same fallback handles both other phases. Separate native comparisons and KINK claims verify each input phase. [Coverage and query lock](kink/token-finalization/kink.lock)

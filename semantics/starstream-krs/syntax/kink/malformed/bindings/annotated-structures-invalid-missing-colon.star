@@ -1,0 +1,1 @@
+fn get(data: Point) { let Point { left } Point = data; }

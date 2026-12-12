@@ -5,14 +5,23 @@ krs = { package = "starstream-ledger-krs", definition = "rpc-interface" }
 cases = "cases/*.toml"
 
 [[projection]]
-name = "rpc-interface"
+name = "rpc-interface-state"
 kind = "end"
-compare = ["rpc"]
+compare = ["k", "rpc", "functions", "interfaces"]
+
+[[projection]]
+name = "native-rpc-interface"
+kind = "end"
+run = false
+compare = ["rpc", "functions", "interfaces"]
 
 [[implementation]]
-name = "pinned-native-ledger-wit"
-command = ["bun", "observe.ts"]
+name = "native-starstream-rpc-interface"
+command = ["../../../../target/debug/starstream-ledger-oracle", "--rpc-interface"]
+serve = ["../../../../target/debug/starstream-ledger-oracle", "--serve", "native-starstream-rpc-interface", "--rpc-interface"]
 given = "inputs"
-omits = ["k", "instances", "methods", "interfaces", "functions"]
-views = [{ projection = "rpc-interface", required = true }]
+omits = ["k", "instances", "methods"]
+views = [{ projection = "native-rpc-interface", required = true }]
 
+[[patterns]]
+files = "PATTERNS.toml"

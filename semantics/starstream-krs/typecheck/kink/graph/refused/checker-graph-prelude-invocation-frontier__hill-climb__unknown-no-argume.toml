@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-prelude-invocation-frontier__hill-climb__unknown-no-argume.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unbound-name"

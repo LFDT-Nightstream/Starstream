@@ -1,0 +1,1 @@
+enum From { Value(i64) } enum To { Value(i64) } fn get(data: To) -> i64 { let From::Value(value): To = data; value }

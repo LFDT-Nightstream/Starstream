@@ -18,11 +18,10 @@ compare = ["result"]
 [[projection]]
 name = "native-verifier-refusal"
 kind = "accepts"
-domain = ["cases/max-packed-utxo-gap.toml", "cases/noncanonical-*.toml"]
 
 [[implementation]]
-name = "pinned-commitment"
-command = ["bun", "observe-native.ts"]
+name = "native-commitment"
+command = ["bun", "comparators/observe-native.ts"]
 given = "inputs"
 omits = ["k", "result"]
 views = [{ projection = "native-verifier-refusal", required = true }]

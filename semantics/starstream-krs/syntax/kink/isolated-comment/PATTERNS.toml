@@ -1,0 +1,15 @@
+# Explicit token assertions for the isolated-comment facet.
+
+[[pattern]]
+id = "doc-comment-preserves-triple-slash-and-lf"
+programs = ["cases/doc-comment.star"]
+pattern = '''
+<comment> #token("/// This is a doc comment\n", "IsolatedLineComment") </comment>
+'''
+
+[[pattern]]
+id = "regular-comment-preserves-double-slash-and-lf"
+programs = ["cases/regular-comment.star"]
+pattern = '''
+<comment> #token("// Regular comment\n", "IsolatedLineComment") </comment>
+'''

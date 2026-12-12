@@ -1,0 +1,76 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "body": {
+            "If": {
+              "condition": {
+                "Boolean": {
+                  "value": false
+                }
+              },
+              "no": {
+                "If": {
+                  "condition": {
+                    "Boolean": {
+                      "value": true
+                    }
+                  },
+                  "no": {
+                    "Discard": {
+                      "next": {
+                        "Tail": {
+                          "value": "Unit"
+                        }
+                      },
+                      "value": {
+                        "Integer": {
+                          "ty": "I64",
+                          "value": 3
+                        }
+                      }
+                    }
+                  },
+                  "yes": {
+                    "Discard": {
+                      "next": {
+                        "Tail": {
+                          "value": "Unit"
+                        }
+                      },
+                      "value": {
+                        "Integer": {
+                          "ty": "I64",
+                          "value": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "yes": {
+                "Discard": {
+                  "next": {
+                    "Tail": {
+                      "value": "Unit"
+                    }
+                  },
+                  "value": {
+                    "Integer": {
+                      "ty": "I64",
+                      "value": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "name": "main",
+          "parameters": [],
+          "result": "Unit"
+        }
+      }
+    ]
+  }
+}

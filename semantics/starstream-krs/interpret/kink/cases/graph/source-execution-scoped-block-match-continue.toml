@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Scoped source block in return_from_arm"
+reason = "Compare interpret/kink/fixtures/execution/match-statements.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-scoped-block-match-continue-pgm.json" }
+ACTIONS = [{ CallScript = { name = "return_from_arm", arguments = [false] } }]
+HOST_REPLIES = []

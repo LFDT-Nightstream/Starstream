@@ -1,0 +1,19 @@
+[spec]
+krs = { package = "starstream-emit-wasm", definition = "core" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[program]]
+cases = "refused/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["typed-core-emission"]
+
+[[projection]]
+name = "typed-core-emission"
+kind = "end"
+compare = ["artifact", "k"]

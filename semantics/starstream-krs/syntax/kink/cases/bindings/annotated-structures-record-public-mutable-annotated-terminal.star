@@ -1,0 +1,1 @@
+fn get(data: Point) { let pub mut Point { left: x, right }: Point = data; }

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "unconsumed-utxo-return.program.json" }
+
+[provenance]
+found_by = "utxo-boundary-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::rejects_unconsumed_trailing_utxo_return"

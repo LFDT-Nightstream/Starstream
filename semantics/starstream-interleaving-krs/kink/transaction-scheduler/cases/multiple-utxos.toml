@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "multiple-utxos.program.json" }
+
+[provenance]
+found_by = "aggregate-utxo-original"
+reason = "starstream-proving-runtime/runtime_e2e::traced_transactions_satisfy_the_quint_specification"

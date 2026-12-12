@@ -1,4 +1,0 @@
-[inputs]
-PGM = { "$data-file" = "../checked.json" }
-ENTRY = "main.star"
-ACTIONS = [{ CallExport = { name = "run", arguments = [13] } }]

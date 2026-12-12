@@ -1,0 +1,9 @@
+[inputs]
+PGM = { Fund = { account = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, nonce = 2, amount = -1 } }
+ADMIN = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+SIGNERS = [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }]
+ADMIN_NONCE = 1
+
+[expect]
+halt = "stuck"
+compare = []

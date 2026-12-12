@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/multifile.rs::entry_imports_helper_and_compiles"
+reason = "Check lookup through the selected entry's coordination-script export boundary"
+
+[inputs]
+PGM = { "$data-file" = "../cases/artifacts/exports-ordinary-helper-ordinary-add-is-private-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "add", arguments = [2, 40] } }]

@@ -1,0 +1,19 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_i64_shifts_checked_and_wrapping:110"
+reason = "Pinned 583a8b2511f3 checked Core shl(1, 63)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-1.json" }
+ENTRY = "test_i64_shifts_checked_and_wrapping.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "shl", arguments = [1, 63] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""
+guest_outcome = { Returned = { ty = "I64", value = { "$int" = "-9223372036854775808" }, resources = {  } } }

@@ -1,0 +1,1 @@
+script fn documented(pub/* name */ x: i64) {}

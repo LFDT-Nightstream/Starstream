@@ -4,12 +4,12 @@ pub(crate) mod body;
 
 use super::observation::{Event, InstanceEvent};
 use super::snapshot::ValidStorage;
-use super::utxo::{Instance, KnownLiveResource, LiveResource};
+use super::utxo::{Instance, KnownLiveResource};
 use super::{Activation, Destination, Receiver, Step, Target};
 use crate::guest::Guest;
 use crate::image::{
-    Application, Arguments, EvaluatedValue, HasDeclaration, LinkedDeclaration, LinkedEntry, LookupDeclaration,
-    Program, RuntimeValue, ValueData,
+    Application, Arguments, EvaluatedValue, HasDeclaration, LinkedDeclaration, LinkedEntry,
+    LookupDeclaration, Program, RuntimeValue, ValueData,
 };
 use k::builtin::{Bool, Int, List, Map, bool, kequal, list, map, string};
 use starstream_typed_ast::call::{Callee, DeclarationId};
@@ -28,22 +28,51 @@ k::sorts! {
 #[k::constructors(sort = LoadedToken, result = k::KResult)]
 pub enum Input {
     #[k::syntax("loadedToken({id}, {interface}, {storage}, {owner}, {callbacks})")]
-    Token { id: Int, interface: Int, storage: RuntimeValue, owner: TokenOwner, callbacks: TokenCallbacks },
+    Token {
+        id: Int,
+        interface: Int,
+        storage: RuntimeValue,
+        owner: TokenOwner,
+        callbacks: TokenCallbacks,
+    },
     #[k::syntax("loadedDeclaredToken({id}, {declaration}, {storage}, {owner})")]
-    Declared { id: Int, declaration: DeclarationId, storage: Map<string::String, RuntimeValue>, owner: TokenOwner },
+    Declared {
+        id: Int,
+        declaration: DeclarationId,
+        storage: Map<string::String, RuntimeValue>,
+        owner: TokenOwner,
+    },
 }
 
 #[k::constructors(sort = TokenState, result = k::KResult, internal)]
 pub enum State {
     #[k::syntax("#guestToken({index}, {interface}, {storage}, {owner}, {callbacks})")]
-    Token { index: Int, interface: Int, storage: RuntimeValue, owner: TokenOwner, callbacks: TokenCallbacks },
+    Token {
+        index: Int,
+        interface: Int,
+        storage: RuntimeValue,
+        owner: TokenOwner,
+        callbacks: TokenCallbacks,
+    },
     #[k::syntax("#declaredTokenState({index}, {declaration}, {storage}, {owner})")]
-    Declared { index: Int, declaration: DeclarationId, storage: Map<string::String, RuntimeValue>, owner: TokenOwner },
+    Declared {
+        index: Int,
+        declaration: DeclarationId,
+        storage: Map<string::String, RuntimeValue>,
+        owner: TokenOwner,
+    },
     #[k::syntax("#burningTokenState({index}, {declaration}, {storage})")]
-    Burning { index: Int, declaration: DeclarationId, storage: Map<string::String, RuntimeValue> },
+    Burning {
+        index: Int,
+        declaration: DeclarationId,
+        storage: Map<string::String, RuntimeValue>,
+    },
     /// Keep the consumed identity reserved even though the handle is unavailable.
     #[k::syntax("#burnedTokenState({index}, {declaration})")]
-    Burned { index: Int, declaration: DeclarationId },
+    Burned {
+        index: Int,
+        declaration: DeclarationId,
+    },
 }
 
 #[k::constructors(sort = TokenOwner, result = k::KResult)]
@@ -57,7 +86,10 @@ pub enum Owner {
 #[k::constructors(sort = TokenCallbacks, result = k::KResult)]
 pub enum Callbacks {
     #[k::syntax("tokenCallbacks({attach}, {detach})")]
-    Callbacks { attach: TokenCallback, detach: TokenCallback },
+    Callbacks {
+        attach: TokenCallback,
+        detach: TokenCallback,
+    },
 }
 
 #[k::constructors(sort = TokenCallback, result = k::KResult)]
@@ -72,11 +104,22 @@ pub enum Callback {
 #[k::constructors(sort = TokenTransition, result = k::KResult, internal)]
 pub enum Transition {
     #[k::syntax("#commitTokenTransfer({id}, {token}, {event})")]
-    Commit { id: Int, token: TokenState, event: InstanceEvent },
-    #[k::syntax("#invokeTokenCallback({id}, {index}, {declaration}, {action}, {utxo}, {resource}, {owner})")]
+    Commit {
+        id: Int,
+        token: TokenState,
+        event: InstanceEvent,
+    },
+    #[k::syntax(
+        "#invokeTokenCallback({id}, {index}, {declaration}, {action}, {utxo}, {resource}, {owner})"
+    )]
     Callback {
-        id: Int, index: Int, declaration: DeclarationId, action: TokenOperation,
-        utxo: Int, resource: DeclarationId, owner: TokenOwner,
+        id: Int,
+        index: Int,
+        declaration: DeclarationId,
+        action: TokenOperation,
+        utxo: Int,
+        resource: DeclarationId,
+        owner: TokenOwner,
     },
     #[k::syntax("#invalidTokenTransfer({reason})")]
     Invalid { reason: string::String },
@@ -85,39 +128,71 @@ pub enum Transition {
 #[k::constructors(sort = TokenStep, result = k::KResult, internal)]
 pub enum Control {
     #[k::syntax("#applyTokenTransfer({caller}, {transition}, {destination}, {activation})")]
-    Transfer { caller: Receiver, transition: TokenTransition, destination: Destination, activation: Activation },
+    Transfer {
+        caller: Receiver,
+        transition: TokenTransition,
+        destination: Destination,
+        activation: Activation,
+    },
     #[k::syntax("#startHostTokenBurn({id}, {target}, {arguments})")]
-    BurnFromHost { id: Int, target: DeclarationId, arguments: List<RuntimeValue> },
+    BurnFromHost {
+        id: Int,
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn ValidTokenInput(
-    id: k::Term<Int>, interface: k::Term<Int>, owner: k::Term<TokenOwner>,
-    tokens: k::Term<Map<Int, TokenState>>, instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
+    interface: k::Term<Int>,
+    owner: k::Term<TokenOwner>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    instances: k::Term<Map<Int, Instance>>,
 ) -> k::Term<Bool> {
-    if interface >= 0 && interface <= 4294967295 { ValidLoadedTokenHandle(id, owner, tokens, instances) } else { false }
+    if interface >= 0 && interface <= 4294967295 {
+        ValidLoadedTokenHandle(id, owner, tokens, instances)
+    } else {
+        false
+    }
 }
 
 #[k::function(partial, internal)]
 pub fn ValidDeclaredTokenInput(
-    image: k::Term<Program>, id: k::Term<Int>, declaration: k::Term<DeclarationId>,
-    storage: k::Term<Map<string::String, RuntimeValue>>, owner: k::Term<TokenOwner>,
-    tokens: k::Term<Map<Int, TokenState>>, instances: k::Term<Map<Int, Instance>>,
+    image: k::Term<Program>,
+    id: k::Term<Int>,
+    declaration: k::Term<DeclarationId>,
+    storage: k::Term<Map<string::String, RuntimeValue>>,
+    owner: k::Term<TokenOwner>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    instances: k::Term<Map<Int, Instance>>,
 ) -> k::Term<Bool> {
     if ValidLoadedTokenHandle(id, owner, tokens, instances) && HasDeclaration(image, declaration) {
         TokenStorageMatches(LookupDeclaration(image, declaration), storage)
-    } else { false }
+    } else {
+        false
+    }
 }
 
 #[k::function(partial, internal)]
 pub fn ValidLoadedTokenHandle(
-    id: k::Term<Int>, owner: k::Term<TokenOwner>, tokens: k::Term<Map<Int, TokenState>>, instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
+    owner: k::Term<TokenOwner>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    instances: k::Term<Map<Int, Instance>>,
 ) -> k::Term<Bool> {
-    if id >= 0 && !map::in_keys(id, tokens) { ValidOwner(owner, instances) } else { false }
+    if id >= 0 && !map::in_keys(id, tokens) {
+        ValidOwner(owner, instances)
+    } else {
+        false
+    }
 }
 
 #[k::function(partial, internal)]
-pub fn TokenStorageMatches(entry: k::Term<LinkedDeclaration>, storage: k::Term<Map<string::String, RuntimeValue>>) -> k::Term<Bool>;
+pub fn TokenStorageMatches(
+    entry: k::Term<LinkedDeclaration>,
+    storage: k::Term<Map<string::String, RuntimeValue>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for TokenStorageMatches;
@@ -127,21 +202,37 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn ValidOwner(owner: k::Term<TokenOwner>, instances: k::Term<Map<Int, Instance>>) -> k::Term<Bool>;
+pub fn ValidOwner(
+    owner: k::Term<TokenOwner>,
+    instances: k::Term<Map<Int, Instance>>,
+) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn KnownDeclaredToken(
-    tokens: k::Term<Map<Int, TokenState>>, id: k::Term<Int>, expected: k::Term<DeclarationId>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    id: k::Term<Int>,
+    expected: k::Term<DeclarationId>,
 ) -> k::Term<Bool> {
-    if map::in_keys(id, tokens) { IsDeclaredToken(map::get(tokens, id), expected) } else { false }
+    if map::in_keys(id, tokens) {
+        IsDeclaredToken(map::get(tokens, id), expected)
+    } else {
+        false
+    }
 }
 
 #[k::function(total, internal)]
-pub fn IsDeclaredToken(state: k::Term<TokenState>, expected: k::Term<DeclarationId>) -> k::Term<Bool>;
+pub fn IsDeclaredToken(
+    state: k::Term<TokenState>,
+    expected: k::Term<DeclarationId>,
+) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn KnownLiveToken(tokens: k::Term<Map<Int, TokenState>>, id: k::Term<Int>) -> k::Term<Bool> {
-    if map::in_keys(id, tokens) { IsLiveToken(map::get(tokens, id)) } else { false }
+    if map::in_keys(id, tokens) {
+        IsLiveToken(map::get(tokens, id))
+    } else {
+        false
+    }
 }
 
 #[k::function(total, internal)]
@@ -165,10 +256,7 @@ k::equations! {
 k::equations! {
     for ValidOwner;
     detached_input: (Owner::Detached(), _) => true;
-    #[k::requires(map::in_keys(owner, instances))]
-    loaded_owner: (Owner::Attached(owner), instances) => LiveResource(map::get(instances, owner));
-    #[k::requires(!map::in_keys(owner, instances))]
-    missing_owner: (Owner::Attached(owner), instances) => false;
+    attached_input: (Owner::Attached(owner), instances) => map::in_keys(owner, instances);
 }
 
 #[k::function(total, internal)]
@@ -184,14 +272,21 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanTransfer(
-    caller: k::Term<Receiver>, action: k::Term<TokenOperation>, values: k::Term<List<RuntimeValue>>,
-    tokens: k::Term<Map<Int, TokenState>>, instances: k::Term<Map<Int, Instance>>,
+    caller: k::Term<Receiver>,
+    action: k::Term<TokenOperation>,
+    values: k::Term<List<RuntimeValue>>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    instances: k::Term<Map<Int, Instance>>,
 ) -> k::Term<TokenTransition>;
 
 #[k::function(partial, internal)]
 pub fn CheckTransfer(
-    caller: k::Term<Receiver>, action: k::Term<TokenOperation>, id: k::Term<Int>, utxo: k::Term<Int>,
-    resource: k::Term<DeclarationId>, token: k::Term<TokenState>,
+    caller: k::Term<Receiver>,
+    action: k::Term<TokenOperation>,
+    id: k::Term<Int>,
+    utxo: k::Term<Int>,
+    resource: k::Term<DeclarationId>,
+    token: k::Term<TokenState>,
 ) -> k::Term<TokenTransition>;
 
 k::equations! {

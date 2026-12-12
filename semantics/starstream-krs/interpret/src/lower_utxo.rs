@@ -1,16 +1,15 @@
 //! Lower checked UTXO declarations to the guest's executable instructions.
 
 use crate::image::{
-    AggregateType, Capabilities, Capability, Code, Entries, Entrypoints, Image, Program,
-    Storage, StorageFields,
+    AggregateType, Capabilities, Capability, Entries, Entrypoints, Image, Program, Storage,
+    StorageFields,
 };
 use crate::lower::{BodyYields, Context, Exit, LowerAt, LowerTypedBody, RuntimeResult};
 use k::builtin::{Int, List, kequal, list, string};
 use starstream_syntax::Integer;
 use starstream_typed_ast::call::DeclarationId;
 use starstream_typed_ast::utxo::{
-    ResourceMethod, StorageField, TypedResourceMethod, TypedStorageField, TypedUtxoPart,
-    UtxoPart,
+    ResourceMethod, StorageField, TypedResourceMethod, TypedStorageField, TypedUtxoPart, UtxoPart,
 };
 use starstream_typed_ast::{Definition, TypedDefinition};
 
@@ -19,12 +18,16 @@ k::sorts! { LoweredEntries; }
 #[k::constructors(sort = LoweredEntries, result = k::KResult, internal)]
 pub enum ResourceEntries {
     #[k::syntax("#loweredResourceEntries({constructors}, {methods})")]
-    Entries { constructors: Entrypoints, methods: Entrypoints },
+    Entries {
+        constructors: Entrypoints,
+        methods: Entrypoints,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn LowerResources(
-    definitions: k::Term<List<TypedDefinition>>, index: k::Term<Int>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
 ) -> k::Term<Program>;
 
 k::equations! {
@@ -37,7 +40,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LowerResource(definition: k::Term<TypedDefinition>, rest: k::Term<Program>) -> k::Term<Program>;
+pub fn LowerResource(
+    definition: k::Term<TypedDefinition>,
+    rest: k::Term<Program>,
+) -> k::Term<Program>;
 
 k::equations! {
     for LowerResource;
@@ -59,8 +65,10 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn ResourceImage(
-    name: k::Term<string::String>, fields: k::Term<StorageFields>,
-    entries: k::Term<LoweredEntries>, rest: k::Term<Program>,
+    name: k::Term<string::String>,
+    fields: k::Term<StorageFields>,
+    entries: k::Term<LoweredEntries>,
+    rest: k::Term<Program>,
 ) -> k::Term<Program>;
 
 k::equations! {
@@ -70,10 +78,16 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LowerFields(fields: k::Term<List<TypedStorageField>>, index: k::Term<Int>) -> k::Term<StorageFields>;
+pub fn LowerFields(
+    fields: k::Term<List<TypedStorageField>>,
+    index: k::Term<Int>,
+) -> k::Term<StorageFields>;
 
 #[k::function(partial, internal)]
-pub fn LowerField(field: k::Term<TypedStorageField>, next: k::Term<StorageFields>) -> k::Term<StorageFields>;
+pub fn LowerField(
+    field: k::Term<TypedStorageField>,
+    next: k::Term<StorageFields>,
+) -> k::Term<StorageFields>;
 
 k::equations! {
     for LowerFields;
@@ -92,13 +106,17 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn LowerParts(
-    parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>, point: k::Term<Int>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
+    point: k::Term<Int>,
     scope: k::Term<List<TypedUtxoPart>>,
 ) -> k::Term<LoweredEntries>;
 
 #[k::function(partial, internal)]
 pub fn LowerPart(
-    part: k::Term<TypedUtxoPart>, point: k::Term<Int>, scope: k::Term<List<TypedUtxoPart>>,
+    part: k::Term<TypedUtxoPart>,
+    point: k::Term<Int>,
+    scope: k::Term<List<TypedUtxoPart>>,
     rest: k::Term<LoweredEntries>,
 ) -> k::Term<LoweredEntries>;
 
@@ -136,11 +154,16 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LowerMethod(method: k::Term<TypedResourceMethod>, next: k::Term<Entrypoints>) -> k::Term<Entrypoints>;
+pub fn LowerMethod(
+    method: k::Term<TypedResourceMethod>,
+    next: k::Term<Entrypoints>,
+) -> k::Term<Entrypoints>;
 
 #[k::function(partial, internal)]
 pub fn LowerMethods(
-    methods: k::Term<List<TypedResourceMethod>>, index: k::Term<Int>, next: k::Term<Entrypoints>,
+    methods: k::Term<List<TypedResourceMethod>>,
+    index: k::Term<Int>,
+    next: k::Term<Entrypoints>,
 ) -> k::Term<Entrypoints>;
 
 k::equations! {
@@ -160,31 +183,46 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn YieldMethods(
-    parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>, abis: k::Term<List<DeclarationId>>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
+    abis: k::Term<List<DeclarationId>>,
 ) -> k::Term<Capabilities>;
 
 #[k::function(partial)]
 fn AdvertiseImplementation(
-    parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>,
-    abi: k::Term<DeclarationId>, next: k::Term<Capabilities>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
+    abi: k::Term<DeclarationId>,
+    next: k::Term<Capabilities>,
 ) -> k::Term<Capabilities>;
 
 #[k::function(partial)]
 fn AdvertisePart(
-    part: k::Term<TypedUtxoPart>, parts: k::Term<List<TypedUtxoPart>>, next_part: k::Term<Int>,
-    selected: k::Term<DeclarationId>, next: k::Term<Capabilities>,
+    part: k::Term<TypedUtxoPart>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    next_part: k::Term<Int>,
+    selected: k::Term<DeclarationId>,
+    next: k::Term<Capabilities>,
 ) -> k::Term<Capabilities>;
 
 #[k::function(partial)]
 fn AdvertiseMethodOrder(
-    names: k::Term<List<string::String>>, index: k::Term<Int>, next: k::Term<Capabilities>,
+    names: k::Term<List<string::String>>,
+    index: k::Term<Int>,
+    next: k::Term<Capabilities>,
 ) -> k::Term<Capabilities>;
 
 #[k::function(partial)]
-fn PublicCapabilities(parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>) -> k::Term<Capabilities>;
+fn PublicCapabilities(
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
+) -> k::Term<Capabilities>;
 
 #[k::function(total)]
-fn AdvertisePublicPart(part: k::Term<TypedUtxoPart>, next: k::Term<Capabilities>) -> k::Term<Capabilities>;
+fn AdvertisePublicPart(
+    part: k::Term<TypedUtxoPart>,
+    next: k::Term<Capabilities>,
+) -> k::Term<Capabilities>;
 
 k::equations! {
     for YieldMethods;

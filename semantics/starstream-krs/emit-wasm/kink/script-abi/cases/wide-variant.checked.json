@@ -1,0 +1,428 @@
+{
+  "Modules": {
+    "entries": [
+      "wide-variant.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "wide-variant.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "Aggregate": {
+                    "name": "Block",
+                    "shape": {
+                      "Record": {
+                        "fields": [
+                          {
+                            "Named": {
+                              "name": "first",
+                              "ty": {
+                                "Tuple": {
+                                  "members": {
+                                    "More": {
+                                      "head": "I64",
+                                      "rest": {
+                                        "More": {
+                                          "head": "I64",
+                                          "rest": {
+                                            "More": {
+                                              "head": "I64",
+                                              "rest": {
+                                                "More": {
+                                                  "head": "I64",
+                                                  "rest": {
+                                                    "More": {
+                                                      "head": "I64",
+                                                      "rest": {
+                                                        "More": {
+                                                          "head": "I64",
+                                                          "rest": {
+                                                            "More": {
+                                                              "head": "I64",
+                                                              "rest": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": "End"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "Named": {
+                              "name": "second",
+                              "ty": {
+                                "Tuple": {
+                                  "members": {
+                                    "More": {
+                                      "head": "I64",
+                                      "rest": {
+                                        "More": {
+                                          "head": "I64",
+                                          "rest": {
+                                            "More": {
+                                              "head": "I64",
+                                              "rest": {
+                                                "More": {
+                                                  "head": "I64",
+                                                  "rest": {
+                                                    "More": {
+                                                      "head": "I64",
+                                                      "rest": {
+                                                        "More": {
+                                                          "head": "I64",
+                                                          "rest": {
+                                                            "More": {
+                                                              "head": "I64",
+                                                              "rest": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": "End"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "Aggregate": {
+                    "name": "Input",
+                    "shape": {
+                      "Enum": {
+                        "representation": "Variant",
+                        "variants": [
+                          {
+                            "Case": {
+                              "name": "Empty",
+                              "payload": "Unit"
+                            }
+                          },
+                          {
+                            "Case": {
+                              "name": "Full",
+                              "payload": {
+                                "Tuple": {
+                                  "members": {
+                                    "More": {
+                                      "head": {
+                                        "Record": {
+                                          "fields": [
+                                            {
+                                              "Named": {
+                                                "name": "first",
+                                                "ty": {
+                                                  "Tuple": {
+                                                    "members": {
+                                                      "More": {
+                                                        "head": "I64",
+                                                        "rest": {
+                                                          "More": {
+                                                            "head": "I64",
+                                                            "rest": {
+                                                              "More": {
+                                                                "head": "I64",
+                                                                "rest": {
+                                                                  "More": {
+                                                                    "head": "I64",
+                                                                    "rest": {
+                                                                      "More": {
+                                                                        "head": "I64",
+                                                                        "rest": {
+                                                                          "More": {
+                                                                            "head": "I64",
+                                                                            "rest": {
+                                                                              "More": {
+                                                                                "head": "I64",
+                                                                                "rest": {
+                                                                                  "More": {
+                                                                                    "head": "I64",
+                                                                                    "rest": "End"
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "Named": {
+                                                "name": "second",
+                                                "ty": {
+                                                  "Tuple": {
+                                                    "members": {
+                                                      "More": {
+                                                        "head": "I64",
+                                                        "rest": {
+                                                          "More": {
+                                                            "head": "I64",
+                                                            "rest": {
+                                                              "More": {
+                                                                "head": "I64",
+                                                                "rest": {
+                                                                  "More": {
+                                                                    "head": "I64",
+                                                                    "rest": {
+                                                                      "More": {
+                                                                        "head": "I64",
+                                                                        "rest": {
+                                                                          "More": {
+                                                                            "head": "I64",
+                                                                            "rest": {
+                                                                              "More": {
+                                                                                "head": "I64",
+                                                                                "rest": {
+                                                                                  "More": {
+                                                                                    "head": "I64",
+                                                                                    "rest": "End"
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "rest": "End"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 1
+                          }
+                        }
+                      }
+                    },
+                    "name": "wide",
+                    "parameters": [
+                      {
+                        "Value": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": {
+                            "Enum": {
+                              "representation": "Variant",
+                              "variants": [
+                                {
+                                  "Case": {
+                                    "name": "Empty",
+                                    "payload": "Unit"
+                                  }
+                                },
+                                {
+                                  "Case": {
+                                    "name": "Full",
+                                    "payload": {
+                                      "Tuple": {
+                                        "members": {
+                                          "More": {
+                                            "head": {
+                                              "Record": {
+                                                "fields": [
+                                                  {
+                                                    "Named": {
+                                                      "name": "first",
+                                                      "ty": {
+                                                        "Tuple": {
+                                                          "members": {
+                                                            "More": {
+                                                              "head": "I64",
+                                                              "rest": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": {
+                                                                    "More": {
+                                                                      "head": "I64",
+                                                                      "rest": {
+                                                                        "More": {
+                                                                          "head": "I64",
+                                                                          "rest": {
+                                                                            "More": {
+                                                                              "head": "I64",
+                                                                              "rest": {
+                                                                                "More": {
+                                                                                  "head": "I64",
+                                                                                  "rest": {
+                                                                                    "More": {
+                                                                                      "head": "I64",
+                                                                                      "rest": {
+                                                                                        "More": {
+                                                                                          "head": "I64",
+                                                                                          "rest": "End"
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  {
+                                                    "Named": {
+                                                      "name": "second",
+                                                      "ty": {
+                                                        "Tuple": {
+                                                          "members": {
+                                                            "More": {
+                                                              "head": "I64",
+                                                              "rest": {
+                                                                "More": {
+                                                                  "head": "I64",
+                                                                  "rest": {
+                                                                    "More": {
+                                                                      "head": "I64",
+                                                                      "rest": {
+                                                                        "More": {
+                                                                          "head": "I64",
+                                                                          "rest": {
+                                                                            "More": {
+                                                                              "head": "I64",
+                                                                              "rest": {
+                                                                                "More": {
+                                                                                  "head": "I64",
+                                                                                  "rest": {
+                                                                                    "More": {
+                                                                                      "head": "I64",
+                                                                                      "rest": {
+                                                                                        "More": {
+                                                                                          "head": "I64",
+                                                                                          "rest": "End"
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "rest": "End"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

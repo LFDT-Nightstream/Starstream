@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "nested-constructor-trap.star"
+ACTIONS = []
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-source-controls-nested-construction.json" }

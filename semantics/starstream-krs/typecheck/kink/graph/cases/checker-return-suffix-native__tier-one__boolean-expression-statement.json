@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"boolean-expression-statement.star"}],"modules":[{"Module":{"id":"boolean-expression-statement.star","source":{"FunctionWithoutParameters":{"body":{"ReturnThen":{"rest":{"DiscardLast":{"value":true}},"value":42}},"name":{"$token":{"sort":"Id","text":"value"}},"ty":"I64"}},"imports":{"$map":[]}}}]}}

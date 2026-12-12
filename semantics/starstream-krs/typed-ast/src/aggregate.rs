@@ -9,7 +9,11 @@ k::sorts! { RecordField; EnumVariant; VariantPayload; TypedVariantArm; TypedVari
 #[k::constructors(sort = TypedVariantArm, result = k::KResult, internal)]
 pub enum Arm {
     #[k::syntax("#typedVariantCase({index}, {bindings}, {body})")]
-    Case { index: Int, bindings: List<TypedVariantBinding>, body: TypedBody },
+    Case {
+        index: Int,
+        bindings: List<TypedVariantBinding>,
+        body: TypedBody,
+    },
     #[k::syntax("#typedVariantDefault({body})")]
     Default { body: TypedBody },
 }
@@ -17,9 +21,18 @@ pub enum Arm {
 #[k::constructors(sort = TypedVariantBinding, result = k::KResult, internal)]
 pub enum Binding {
     #[k::syntax("#typedVariantFieldBinding({index}, {slot}, {ty})")]
-    Field { index: Int, slot: Int, ty: ValueType },
+    Field {
+        index: Int,
+        slot: Int,
+        ty: ValueType,
+    },
     #[k::syntax("#typedNestedVariant({index}, {ty}, {tag}, {bindings})")]
-    NestedVariant { index: Int, ty: ValueType, tag: Int, bindings: List<TypedVariantBinding> },
+    NestedVariant {
+        index: Int,
+        ty: ValueType,
+        tag: Int,
+        bindings: List<TypedVariantBinding>,
+    },
 }
 
 #[k::constructors(sort = RecordField, result = k::KResult, internal)]
@@ -31,7 +44,10 @@ pub enum Field {
 #[k::constructors(sort = EnumVariant, result = k::KResult, internal)]
 pub enum Variant {
     #[k::syntax("#enumVariant({name}, {payload})")]
-    Case { name: string::String, payload: VariantPayload },
+    Case {
+        name: string::String,
+        payload: VariantPayload,
+    },
 }
 
 #[k::constructors(sort = VariantPayload, result = k::KResult, internal)]

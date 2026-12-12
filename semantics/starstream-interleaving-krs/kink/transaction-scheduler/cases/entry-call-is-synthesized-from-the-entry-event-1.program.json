@@ -1,0 +1,55 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  3,
+                  4,
+                  0,
+                  0
+                ],
+                "method": [
+                  5,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

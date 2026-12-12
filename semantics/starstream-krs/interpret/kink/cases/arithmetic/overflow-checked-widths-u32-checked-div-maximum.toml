@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d u32 assertion div(4294967295, 1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-u32-truncating-div-maximum-pgm.json" }
+ENTRY = "integer-matrix-u32.star"
+ACTIONS = [{ CallExport = { name = "div", arguments = [4294967295, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "U32", value = 4294967295, resources = {  } } } }

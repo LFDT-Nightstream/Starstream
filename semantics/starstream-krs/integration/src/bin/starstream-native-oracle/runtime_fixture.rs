@@ -9,15 +9,11 @@ use std::sync::{Arc, LazyLock, Mutex, Weak};
 
 use serde_json::Value;
 use sha2::{Digest as _, Sha256};
-use starstream_compiler::typecheck::TypecheckSuccess;
-use starstream_compiler::{TypecheckFailure, TypecheckOptions, parse_program, typecheck_program};
-use starstream_runtime::{
-    Contract, ContractLookup, Host, StarstreamCtx, Token, Utxo, UtxoExport, bindings,
-};
+use starstream_runtime::{Host, StarstreamCtx, Token, Utxo, UtxoContext, UtxoExport, bindings};
 use tracing::instrument;
 use wasmtime::component::{Resource, ResourceAny, ResourceTable, Val, types};
 use wasmtime::error::Context as _;
-use wasmtime::{StoreContextMut, Trap, bail, ensure, format_err};
+use wasmtime::{StoreContextMut, Trap, ensure};
 
 pub static ENGINE: LazyLock<wasmtime::Engine> = LazyLock::new(|| {
     let mut engine_config = wasmtime::Config::default();
@@ -25,47 +21,19 @@ pub static ENGINE: LazyLock<wasmtime::Engine> = LazyLock::new(|| {
     wasmtime::Engine::new(&engine_config).expect("failed to construct engine")
 });
 
-pub fn compile_contract(source: &str) -> wasmtime::Result<Vec<u8>> {
-    let (program, errs) = parse_program(source).into_output_errors();
-    ensure!(errs.is_empty(), "failed to parse program: {errs:?}");
-    let program = program.context("parser did not produce a program")?;
-
-    let TypecheckSuccess { program, .. } = typecheck_program(&program, TypecheckOptions::default())
-        .map_err(|TypecheckFailure { errors, .. }| {
-            format_err!("failed to typecheck program: {:?}", errors)
-        })?;
-
-    let compile_result = starstream_to_wasm::compile(&program);
-    ensure!(
-        compile_result.errors.is_empty(),
-        "failed to compile program: {:#?}",
-        compile_result.errors
-    );
-
-    Ok(compile_result.to_component().unwrap().to_vec())
-}
-
 pub fn method_hash(name: &str) -> (u64, u64, u64, u64) {
     let digest = Sha256::digest(name.as_bytes());
-    let mut chunks = digest
-        .chunks_exact(8)
-        .map(|chunk| u64::from_le_bytes(chunk.try_into().unwrap()));
-    let hash = (
-        chunks.next().unwrap(),
-        chunks.next().unwrap(),
-        chunks.next().unwrap(),
-        chunks.next().unwrap(),
-    );
-    assert_eq!(chunks.next(), None);
-    hash
-}
-
-pub struct NoopContractLookup;
-
-impl<T> ContractLookup<T> for NoopContractLookup {
-    fn get_contract(&self, external_id: &str) -> wasmtime::Result<Contract<T>> {
-        bail!("contract with external_id `{external_id}` unknown")
-    }
+    let (chunks, remainder) = digest.as_chunks::<8>();
+    assert!(remainder.is_empty());
+    let [a, b, c, d] = *chunks else {
+        unreachable!("SHA-256 produces 32 bytes")
+    };
+    (
+        u64::from_le_bytes(a),
+        u64::from_le_bytes(b),
+        u64::from_le_bytes(c),
+        u64::from_le_bytes(d),
+    )
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -81,10 +49,9 @@ pub struct Ctx {
     pub starstream: StarstreamCtx,
     pub events: Vec<Event>,
     pub outputs: Vec<Utxo<Arc<Mutex<UtxoCtx>>>>,
-    pub block_height_calls: usize,
     pub cardano_fixture: Option<CardanoFixture>,
-    pub output_exports: Vec<UtxoExport>,
     pub resources: ResourceObservations,
+    pub coroutines: u32,
 }
 
 /// Ordered context reads used by the component execution oracle.
@@ -95,22 +62,35 @@ pub struct CardanoFixture {
 }
 
 pub fn cardano_fixture(inputs: &Value) -> wasmtime::Result<Option<CardanoFixture>> {
-    let Some(entries) = inputs["host_replies"].as_array().filter(|entries| !entries.is_empty()) else {
+    let Some(entries) = inputs["host_replies"]
+        .as_array()
+        .filter(|entries| !entries.is_empty())
+    else {
         return Ok(None);
     };
     let mut fixture = CardanoFixture::default();
     for (index, entry) in entries.iter().enumerate() {
         let reply = &entry["Result"];
-        ensure!(reply["id"].as_u64() == Some(index as u64), "fixture response IDs must follow request order");
-        fixture.replies.push_back(reply["value"].as_i64().context("expected an i64 Cardano response")?);
+        ensure!(
+            reply["id"].as_u64() == Some(index as u64),
+            "fixture response IDs must follow request order"
+        );
+        fixture.replies.push_back(
+            reply["value"]
+                .as_i64()
+                .context("expected an i64 Cardano response")?,
+        );
     }
     Ok(Some(fixture))
 }
 
 impl CardanoFixture {
     pub fn append_observations(&mut self, observations: &mut Vec<String>) {
-        observations.extend(self.calls.drain(..)
-            .map(|name| format!("host:starstream:std/cardano:{name}")));
+        observations.extend(
+            self.calls
+                .drain(..)
+                .map(|name| format!("host:starstream:std/cardano:{name}")),
+        );
     }
 
     fn read(&mut self, function: &'static str) -> wasmtime::Result<i64> {
@@ -156,12 +136,6 @@ impl ResourceObservations {
             .push(format!("mint:{index}:{}", token.instance_name()));
     }
 
-    pub fn record_load(&mut self, token: &Token) {
-        let index = self.token_id(token.resource());
-        self.token_operations
-            .push(format!("load:{index}:{}", token.instance_name()));
-    }
-
     pub fn record_burn(&mut self, token: ResourceAny) {
         let index = self.token_id(token);
         self.token_operations.push(format!("burn:{index}"));
@@ -196,7 +170,6 @@ pub struct UtxoCtx {
 
 impl bindings::starstream::std::cardano::Host for Ctx {
     fn block_height(&mut self) -> wasmtime::Result<i64> {
-        self.block_height_calls += 1;
         match &mut self.cardano_fixture {
             Some(fixture) => fixture.read("block-height"),
             None => Ok(0),
@@ -234,19 +207,24 @@ impl Host for Ctx {
 
     async fn call_utxo_main<'a>(
         mut store: StoreContextMut<'a, Self>,
-        export: UtxoExport,
+        _export: UtxoExport,
         f: impl for<'b> FnOnce(
             &'b mut StoreContextMut<'a, Self>,
-            Self::UtxoContext,
+            UtxoContext<Self::UtxoContext>,
         ) -> Pin<
             Box<dyn Future<Output = wasmtime::Result<Utxo<Self::UtxoContext>>> + Send + 'b>,
         > + Send,
     ) -> wasmtime::Result<Utxo<Self::UtxoContext>> {
+        let coroutine = store.data().coroutines;
+        store.data_mut().coroutines = coroutine.checked_add(1).context("too many coroutines")?;
         let cx = Self::UtxoContext::default();
         store.data_mut().resources.utxo_id(&cx);
-        let utxo = f(&mut store, Arc::clone(&cx)).await?;
+        let utxo = f(
+            &mut store,
+            UtxoContext::new([0; 32], coroutine, Arc::clone(&cx)),
+        )
+        .await?;
         store.data_mut().outputs.push(utxo.clone());
-        store.data_mut().output_exports.push(export);
         Ok(utxo)
     }
 
@@ -272,7 +250,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn implements_method(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
         hash: (u64, u64, u64, u64),
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
@@ -283,7 +261,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn resume(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.get_mut(&cx)?;
         cx.lock().unwrap().methods.clear();
@@ -293,7 +271,7 @@ impl Host for Ctx {
     #[instrument(skip(store, cx), ret)]
     fn drop_utxo_context(
         mut store: StoreContextMut<Self>,
-        cx: Resource<Self::UtxoContext>,
+        cx: Resource<UtxoContext<Self::UtxoContext>>,
     ) -> wasmtime::Result<()> {
         let cx = store.data_mut().table.delete(cx)?;
         cx.lock().unwrap().dropped = true;
@@ -465,5 +443,7 @@ pub fn is_language_trap(error: &wasmtime::Error) -> bool {
     matches!(
         error.downcast_ref::<Trap>(),
         Some(Trap::UnreachableCodeReached | Trap::IntegerOverflow | Trap::IntegerDivisionByZero)
-    )
+    ) || error
+        .chain()
+        .any(|cause| cause.to_string().contains("UTXO has ended"))
 }

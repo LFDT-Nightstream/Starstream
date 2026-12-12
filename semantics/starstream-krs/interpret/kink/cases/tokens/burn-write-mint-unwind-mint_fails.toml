@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/burn-write-mint-unwind-burn_writes-pgm.json" }
+ENTRY = "token-body.star"
+ACTIONS = [{ CallExport = { name = "mint_fails", arguments = [] } }]

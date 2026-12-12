@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "missing-preload-before-missing-entry.program.json" }
+
+[provenance]
+found_by = "utxo-boundary-precedence-control"
+reason = "Separately captured scheduler control"

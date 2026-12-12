@@ -1,13 +1,14 @@
 //! Restore a guest suspension from checked declarations and backend-owned state.
 
-use super::utxo::{Frame, Instance, Lifecycle, Resource};
 use super::Environment;
+use super::utxo::{Frame, Instance, Lifecycle, Resource};
 use crate::image::{
-    Capabilities, Code, Entries, Entrypoints, HasDeclaration, Instruction, Integer, LinkedDeclaration,
-    LinkedEntry, LookupDeclaration, Program, RuntimeValue, Storage, StorageFields, ValueType, VariantBranch, CompiledVariant,
+    Capabilities, Code, CompiledVariant, Entries, Entrypoints, HasDeclaration, Instruction,
+    Integer, LinkedDeclaration, LinkedEntry, LookupDeclaration, Operand, Program, RuntimeValue,
+    Storage, StorageFields, ValueType, VariantBranch,
 };
 use crate::value::ValueMatchesType;
-use k::builtin::{Bool, Int, List, Map, bool, list, map, string};
+use k::builtin::{Bool, Int, List, Map, bool, map, string};
 use starstream_typed_ast::call::DeclarationId;
 
 k::sorts! { HydratedInput; Hydration; SuspensionPoint; ResourceOutcome; }
@@ -54,10 +55,6 @@ pub enum View {
     },
     #[k::syntax("#retiredResource({resource})")]
     Retired { resource: DeclarationId },
-    #[k::syntax("#runningResource({resource})")]
-    Running { resource: DeclarationId },
-    #[k::syntax("#legacyResource")]
-    Legacy(),
 }
 
 #[k::function(partial, internal)]
@@ -65,11 +62,18 @@ pub fn Hydrate(image: k::Term<Program>, snapshot: k::Term<HydratedInput>) -> k::
 
 #[k::function(total, internal)]
 pub fn NextIdentity(current: k::Term<Int>, loaded: k::Term<Int>) -> k::Term<Int> {
-    if current > loaded { current } else { loaded + 1 }
+    if current > loaded {
+        current
+    } else {
+        loaded + 1
+    }
 }
 
 #[k::function(partial, internal)]
-pub fn Restore(entry: k::Term<LinkedDeclaration>, snapshot: k::Term<HydratedInput>) -> k::Term<Hydration>;
+pub fn Restore(
+    entry: k::Term<LinkedDeclaration>,
+    snapshot: k::Term<HydratedInput>,
+) -> k::Term<Hydration>;
 
 #[k::function(partial, internal)]
 pub fn FindPoint(entries: k::Term<Entrypoints>, point: k::Term<Int>) -> k::Term<SuspensionPoint>;
@@ -78,18 +82,30 @@ pub fn FindPoint(entries: k::Term<Entrypoints>, point: k::Term<Int>) -> k::Term<
 pub fn SearchPoint(body: k::Term<Code>, point: k::Term<Int>) -> k::Term<SuspensionPoint>;
 
 #[k::function(partial, internal)]
-pub fn FirstPoint(found: k::Term<SuspensionPoint>, entries: k::Term<Entrypoints>, point: k::Term<Int>) -> k::Term<SuspensionPoint>;
+pub fn FirstPoint(
+    found: k::Term<SuspensionPoint>,
+    entries: k::Term<Entrypoints>,
+    point: k::Term<Int>,
+) -> k::Term<SuspensionPoint>;
 
 #[k::function(total, internal)]
-pub fn BuildSuspension(point: k::Term<SuspensionPoint>, snapshot: k::Term<HydratedInput>) -> k::Term<Hydration>;
+pub fn BuildSuspension(
+    point: k::Term<SuspensionPoint>,
+    snapshot: k::Term<HydratedInput>,
+) -> k::Term<Hydration>;
 
 #[k::function(partial, internal)]
-pub fn ValidStorage(storage: k::Term<Map<string::String, RuntimeValue>>, fields: k::Term<StorageFields>) -> k::Term<Bool>;
+pub fn ValidStorage(
+    storage: k::Term<Map<string::String, RuntimeValue>>,
+    fields: k::Term<StorageFields>,
+) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn ValidStorageField(
-    storage: k::Term<Map<string::String, RuntimeValue>>, name: k::Term<string::String>,
-    ty: k::Term<ValueType>, rest: k::Term<StorageFields>,
+    storage: k::Term<Map<string::String, RuntimeValue>>,
+    name: k::Term<string::String>,
+    ty: k::Term<ValueType>,
+    rest: k::Term<StorageFields>,
 ) -> k::Term<Bool>;
 
 k::equations! {
@@ -129,7 +145,6 @@ k::equations! {
 k::equations! {
     for FindPoint;
     no_constructor: (Entries::End(), _) => Point::Missing();
-    try_constructor: (Entries::Entry(_, body, rest), point) => FirstPoint(SearchPoint(body, point), rest, point);
     try_typed_constructor: (Entries::Member(_, _, _, body, rest), point) => FirstPoint(SearchPoint(body, point), rest, point);
 }
 
@@ -150,16 +165,24 @@ k::equations! {
     skip_local_assignment: (Instruction::SetLocal(_, _, body), selected) => SearchPoint(body, selected);
     skip_script_call: (Instruction::Call(_, _, _, body), selected) => SearchPoint(body, selected);
     skip_host_call: (Instruction::HostCall(_, _, _, _, body), selected) => SearchPoint(body, selected);
+    skip_completed_try: (Instruction::Try(_, _, next), selected) => SearchPoint(next, selected);
     search_variant_arms: (Instruction::MatchVariant(_, arms), selected) => SearchVariantPoints(arms, selected);
     search_branch: (Instruction::Branch(_, yes, no), selected) =>
         SearchOtherBranch(SearchPoint(yes, selected), no, selected);
+    search_while: (Instruction::While(condition, body, next), selected) =>
+        SearchAfterWhile(SearchPoint(body, selected), condition, body, next, selected);
+    search_prepared_while: (Instruction::WhilePrepared(test, slot, body, next), selected) =>
+        SearchAfterPreparedWhile(
+            SearchOtherBranch(SearchPoint(test, selected), body, selected), test, slot, body, next, selected);
     #[k::equation(owise)]
     no_suspension: (_, _) => Point::Missing();
 }
 
 #[k::function(partial, internal)]
 pub fn SearchOtherBranch(
-    found: k::Term<SuspensionPoint>, other: k::Term<Code>, point: k::Term<Int>,
+    found: k::Term<SuspensionPoint>,
+    other: k::Term<Code>,
+    point: k::Term<Int>,
 ) -> k::Term<SuspensionPoint>;
 
 k::equations! {
@@ -168,12 +191,52 @@ k::equations! {
     try_other_branch: (Point::Missing(), other, point) => SearchPoint(other, point);
 }
 
+// Search the suffix after the loop only if the point is missing inside it.
+// Wrap the saved suffix so resumption installs enclosing loop frames first.
 #[k::function(partial)]
-fn SearchVariantPoints(arms: k::Term<List<VariantBranch>>, point: k::Term<Int>) -> k::Term<SuspensionPoint>;
+fn SearchAfterWhile(
+    found: k::Term<SuspensionPoint>,
+    condition: k::Term<Operand>,
+    body: k::Term<Code>,
+    next: k::Term<Code>,
+    point: k::Term<Int>,
+) -> k::Term<SuspensionPoint>;
+
+k::equations! {
+    for SearchAfterWhile;
+    restore_while_point: (Point::Found(methods, suffix), condition, body, next, _) =>
+        Point::Found(methods, Instruction::RestoreWhile(suffix, condition, body, next));
+    try_after_while: (Point::Missing(), _, _, next, point) => SearchPoint(next, point);
+}
+
+#[k::function(partial)]
+fn SearchAfterPreparedWhile(
+    found: k::Term<SuspensionPoint>,
+    test: k::Term<Code>,
+    slot: k::Term<Int>,
+    body: k::Term<Code>,
+    next: k::Term<Code>,
+    point: k::Term<Int>,
+) -> k::Term<SuspensionPoint>;
+
+k::equations! {
+    for SearchAfterPreparedWhile;
+    restore_prepared_while_point: (Point::Found(methods, suffix), test, slot, body, next, _) =>
+        Point::Found(methods, Instruction::RestorePreparedWhile(suffix, test, slot, body, next));
+    try_after_prepared_while: (Point::Missing(), _, _, _, next, point) => SearchPoint(next, point);
+}
+
+#[k::function(partial)]
+fn SearchVariantPoints(
+    arms: k::Term<List<VariantBranch>>,
+    point: k::Term<Int>,
+) -> k::Term<SuspensionPoint>;
 
 #[k::function(partial)]
 fn SearchNextVariant(
-    found: k::Term<SuspensionPoint>, rest: k::Term<List<VariantBranch>>, point: k::Term<Int>,
+    found: k::Term<SuspensionPoint>,
+    rest: k::Term<List<VariantBranch>>,
+    point: k::Term<Int>,
 ) -> k::Term<SuspensionPoint>;
 
 k::equations! {
@@ -199,17 +262,26 @@ k::equations! {
     missing_yield: (Point::Missing(), _) => Loaded::Invalid("unknown-suspension-point");
 }
 
-#[k::function(total, internal)]
+#[k::function(
+    total,
+    underspecified = "ResourceViews only observes instances after execution returns, when none remains Running",
+    internal
+)]
 pub fn ResourceView(instance: k::Term<Instance>) -> k::Term<ResourceOutcome>;
 
 #[k::function(partial, internal)]
-pub fn ResourceViews(instances: k::Term<Map<Int, Instance>>) -> k::Term<Map<Int, ResourceOutcome>> {
-    CollectResourceViews(instances, map::keys_list(instances), 0)
+pub fn ResourceViews(
+    instances: k::Term<Map<Int, Instance>>,
+    next_identity: k::Term<Int>,
+) -> k::Term<Map<Int, ResourceOutcome>> {
+    CollectResourceViews(instances, 0, next_identity)
 }
 
 #[k::function(partial, internal)]
 pub fn CollectResourceViews(
-    instances: k::Term<Map<Int, Instance>>, handles: k::Term<List<Int>>, index: k::Term<Int>,
+    instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
+    limit: k::Term<Int>,
 ) -> k::Term<Map<Int, ResourceOutcome>>;
 
 k::equations! {
@@ -218,16 +290,17 @@ k::equations! {
         Lifecycle::Suspended(Frame::Continuation(point, methods, _, Environment::Activation(args, locals))))) =>
         View::Live(resource, point, storage, methods, args, locals);
     retired_view: (Resource::LinkedInstance(resource, _, Lifecycle::Retired())) => View::Retired(resource);
-    running_view: (Resource::LinkedInstance(resource, _, Lifecycle::Running())) => View::Running(resource);
-    legacy_view: (Resource::Instance(_, _, _)) => View::Legacy();
 }
 
 k::equations! {
     for CollectResourceViews;
-    #[k::requires(index < list::size(handles))]
-    next_handle: (instances, handles, index) =>
-        map::update(CollectResourceViews(instances, handles, index + 1), list::get(handles, index),
-            ResourceView(map::get(instances, list::get(handles, index))));
-    #[k::requires(index == list::size(handles))]
-    no_more_handles: (_, handles, index) => map::empty();
+    #[k::requires(id < limit && map::in_keys(id, instances))]
+    next_handle: (instances, id, limit) =>
+        map::update(CollectResourceViews(instances, id + 1, limit), id,
+            ResourceView(map::get(instances, id)));
+    #[k::requires(id < limit && !map::in_keys(id, instances))]
+    skip_missing_handle: (instances, id, limit) =>
+        CollectResourceViews(instances, id + 1, limit);
+    #[k::requires(id >= limit)]
+    no_more_handles: (_, id, limit) => map::empty();
 }

@@ -87,3 +87,13 @@ expect = "kill"
 rule = "check_method"
 find = "methodSelector ( Method:List )"
 replace = "true"
+
+[[mutation]]
+id = "skip-entry-resource-validation"
+misunderstanding = "Entry resource IDs need not refer to declared transaction inputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "entry"
+find = "checkEntryResources ( ResourceIds:List , InputCount:Int , InputTokenCount:Int )"
+replace = "true"

@@ -12,42 +12,55 @@ use starstream_typed_ast::{Definition, Program as TypedProgram, ResultType, Type
 
 #[k::function(partial, internal)]
 pub fn IndexModules(
-    modules: k::Term<List<TypedModule>>, index: k::Term<Int>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    modules: k::Term<List<TypedModule>>,
+    index: k::Term<Int>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexModule(
-    module: k::Term<TypedModule>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    module: k::Term<TypedModule>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexDefinitions(
-    module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, index: k::Term<Int>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
     test_index: k::Term<Int>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexNextDefinition(
-    module: k::Term<string::String>, definition: k::Term<TypedDefinition>,
-    definitions: k::Term<List<TypedDefinition>>, next: k::Term<Int>, test_index: k::Term<Int>,
+    module: k::Term<string::String>,
+    definition: k::Term<TypedDefinition>,
+    definitions: k::Term<List<TypedDefinition>>,
+    next: k::Term<Int>,
+    test_index: k::Term<Int>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexDefinition(
-    module: k::Term<string::String>, definition: k::Term<TypedDefinition>,
+    module: k::Term<string::String>,
+    definition: k::Term<TypedDefinition>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexResource(
-    module: k::Term<string::String>, image: k::Term<Program>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    module: k::Term<string::String>,
+    image: k::Term<Program>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial, internal)]
 pub fn IndexMembers(
-    resource: k::Term<DeclarationId>, kind: k::Term<DeclarationKind>, members: k::Term<Entrypoints>,
+    resource: k::Term<DeclarationId>,
+    kind: k::Term<DeclarationKind>,
+    members: k::Term<Entrypoints>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
@@ -122,25 +135,33 @@ k::equations! {
 
 #[k::function(partial)]
 fn IndexUtxoParts(
-    parts: k::Term<List<TypedUtxoPart>>, index: k::Term<Int>,
+    parts: k::Term<List<TypedUtxoPart>>,
+    index: k::Term<Int>,
     owner: k::Term<DeclarationId>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexUtxoPart(
-    part: k::Term<TypedUtxoPart>, owner: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    part: k::Term<TypedUtxoPart>,
+    owner: k::Term<DeclarationId>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexAbiMethods(
-    methods: k::Term<List<TypedResourceMethod>>, index: k::Term<Int>, owner: k::Term<DeclarationId>,
-    abi: k::Term<DeclarationId>, table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
+    methods: k::Term<List<TypedResourceMethod>>,
+    index: k::Term<Int>,
+    owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
+    table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 
 #[k::function(partial)]
 fn IndexAbiMethod(
-    method: k::Term<TypedResourceMethod>, owner: k::Term<DeclarationId>, abi: k::Term<DeclarationId>,
+    method: k::Term<TypedResourceMethod>,
+    owner: k::Term<DeclarationId>,
+    abi: k::Term<DeclarationId>,
     table: k::Term<Map<DeclarationId, LinkedDeclaration>>,
 ) -> k::Term<Map<DeclarationId, LinkedDeclaration>>;
 

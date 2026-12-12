@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-callable-declaration-frontier__public-script-signatures.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

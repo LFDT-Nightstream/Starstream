@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "enum-resource-storage__empty-enum-guard__empty-enum.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "unsupported"
+reason = "storage-field-type"

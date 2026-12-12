@@ -27,8 +27,9 @@ pub enum Owner {
 
 #[k::constructors(sort = CommitmentEntry, result = k::KResult, internal)]
 pub enum Entry {
-    #[k::syntax("#commitmentEntry({script}, {arguments})")]
+    #[k::syntax("#commitmentEntry({resource_ids}, {script}, {arguments})")]
     Entry {
+        resource_ids: List<Int>,
         script: List<Int>,
         arguments: List<Int>,
     },
@@ -222,7 +223,7 @@ fn ValidOwners(
     coordinators: k::Term<Int>,
     tokens: k::Term<Int>,
 ) -> k::Term<Bool> {
-    CheckPackedKeys(map::keys_list(roots))
+    CheckPackedKeys(roots)
         && coordinators > 0
         && utxos + coordinators + tokens == map::size(roots)
         && tokens == output_token_count
@@ -257,9 +258,12 @@ fn ValidLayout(
     utxos: k::Term<Int>,
 ) -> k::Term<Bool> {
     bool::and(
-        CheckRootWords(map::values(roots)),
+        CheckRootWords(roots),
         bool::and(
-            bool::and(CheckEntry(entry), CheckInputs(inputs)),
+            bool::and(
+                CheckEntry(entry, list::size(inputs), list::size(input_tokens)),
+                CheckInputs(inputs),
+            ),
             bool::and(
                 CheckTokenInputStorage(input_tokens),
                 CheckOutputs(outputs, -1, utxos),
@@ -289,15 +293,11 @@ k::equations! {
 // Native TraceCommitments keys have type u32. KRS Int is unbounded, so
 // enforce the domain once for each supplied key before accepting the layout.
 #[k::function(total)]
-fn CheckPackedKeys(keys: k::Term<List<Int>>) -> k::Term<Bool>;
-
-k::equations! {
-    for CheckPackedKeys;
-    no_packed_keys: ([]) => true;
-    #[k::requires(key >= 0 && key <= 4_294_967_295)]
-    check_packed_key: ([key, rest @ ..]) => CheckPackedKeys(rest);
-    #[k::equation(owise)]
-    reject_packed_key: ([_key, _rest @ ..]) => false;
+fn CheckPackedKeys(roots: k::Term<Map<Int, List<Int>>>) -> k::Term<Bool> {
+    match roots {
+        map![key -> _, ..] if key < 0 || key > 4_294_967_295 => false,
+        _ => true,
+    }
 }
 
 #[k::function(total)]
@@ -323,12 +323,14 @@ fn CountRoots(
 }
 
 #[k::function(partial)]
-fn CheckRootWords(values: k::Term<List<List<Int>>>) -> k::Term<Bool>;
+fn CheckRootWords(roots: k::Term<Map<Int, List<Int>>>) -> k::Term<Bool>;
 
 k::equations! {
     for CheckRootWords;
-    no_root_words: ([]) => true;
-    check_root_words: ([root, rest @ ..]) => bool::and(FieldRoot(root), CheckRootWords(rest));
+    #[k::requires(!FieldRoot(root))]
+    check_root_words: (map![_ -> root, ..]) => false;
+    #[k::equation(owise)]
+    all_root_words_valid: (_) => true;
 }
 
 #[k::function(partial)]
@@ -373,11 +375,67 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CheckEntry(entry: k::Term<CommitmentEntry>) -> k::Term<Bool>;
+fn CheckEntry(
+    entry: k::Term<CommitmentEntry>,
+    input_count: k::Term<Int>,
+    input_token_count: k::Term<Int>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for CheckEntry;
-    entry: (Entry::Entry(script, arguments)) => bool::and(MethodSelector(script), FieldRoot(arguments));
+    entry: (Entry::Entry(resource_ids, script, arguments), input_count, input_token_count) =>
+        bool::and(
+            CheckEntryResources(resource_ids, input_count, input_token_count),
+            bool::and(MethodSelector(script), FieldRoot(arguments)),
+        );
+}
+
+#[k::function(partial)]
+fn CheckEntryResources(
+    resource_ids: k::Term<List<Int>>,
+    input_count: k::Term<Int>,
+    input_token_count: k::Term<Int>,
+) -> k::Term<Bool> {
+    bool::and(
+        list::size(resource_ids) == 4,
+        ValidEntryResources(resource_ids, input_count, input_token_count),
+    )
+}
+
+#[k::function(partial)]
+fn ValidEntryResources(
+    resource_ids: k::Term<List<Int>>,
+    input_count: k::Term<Int>,
+    input_token_count: k::Term<Int>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for ValidEntryResources;
+    no_entry_resources: ([], _, _) => true;
+    check_entry_resource: ([id, rest @ ..], input_count, input_token_count) =>
+        bool::and(
+            ValidEntryResource(id, input_count, input_token_count),
+            ValidEntryResources(rest, input_count, input_token_count),
+        );
+}
+
+#[k::function(total)]
+fn ValidEntryResource(
+    id: k::Term<Int>,
+    input_count: k::Term<Int>,
+    input_token_count: k::Term<Int>,
+) -> k::Term<Bool> {
+    if id == 0 {
+        true
+    } else if id < 0 || id > 4_294_967_295 {
+        false
+    } else if id % 4 == 1 {
+        id / 4 < input_count
+    } else if id % 4 == 2 {
+        id / 4 < input_token_count
+    } else {
+        false
+    }
 }
 
 #[k::function(partial)]
@@ -484,11 +542,30 @@ fn FindOutput(
     base: k::Term<Int>,
     size: k::Term<Int>,
 ) -> k::Term<Bool> {
-    if size == 0 {
+    if size <= 0 {
         false
     } else if size == 1 {
         OutputIndex(list::get(outputs, base)) == owner
-    } else if OutputIndex(list::get(outputs, base + size / 2)) > owner {
+    } else {
+        FindOutputStep(
+            outputs,
+            owner,
+            base,
+            size,
+            OutputIndex(list::get(outputs, base + size / 2)),
+        )
+    }
+}
+
+#[k::function(partial)]
+fn FindOutputStep(
+    outputs: k::Term<List<CommitmentUtxoOutput>>,
+    owner: k::Term<Int>,
+    base: k::Term<Int>,
+    size: k::Term<Int>,
+    mid_owner: k::Term<Int>,
+) -> k::Term<Bool> {
+    if mid_owner > owner {
         FindOutput(outputs, owner, base, size - size / 2)
     } else {
         FindOutput(outputs, owner, base + size / 2, size - size / 2)
@@ -642,8 +719,12 @@ fn EntryBlocks(
 
 k::equations! {
     for EntryBlocks;
-    entry_record: (Entry::Entry(script, arguments), following) =>
-        RecordBlocks(8, list::concat(script, arguments), following);
+    entry_record: (Entry::Entry(resource_ids, script, arguments), following) =>
+        RecordBlocks(
+            8,
+            list::concat(script, list::concat(arguments, resource_ids)),
+            following,
+        );
 }
 
 #[k::function(partial)]

@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "qualified-tuple-constructor-reference__tier-one__bare-inferred-local.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

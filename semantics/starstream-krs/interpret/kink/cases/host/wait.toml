@@ -1,0 +1,5 @@
+expect = { halt = "stuck", class = "finished", compare = ["outcome"], cells = { outcome = "awaiting-host" } }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/current-failure-pgm.json" }
+ACTIONS = [{ CallScript = { name = "height", arguments = [] } }]

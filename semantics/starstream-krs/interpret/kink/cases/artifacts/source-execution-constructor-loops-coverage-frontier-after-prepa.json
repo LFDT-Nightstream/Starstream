@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"arguments":[],"point":2,"resource":{"Declared":{"kind":"Utxo","module":"nested-prepared.star","name":"Counter"}},"storage":{"count":3},"locals":{"$map":[[0,false],[-657,false],[-82,false]]}}}]

@@ -9,7 +9,9 @@ definition = "starstream-ledger-krs:publication"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -27,9 +29,9 @@ outcome = "admitted"
 [[run.mutation]]
 id = "omit-stored-public-interface"
 status = "killed"
-killer = "cases/rpc_get_utxo_wit.toml"
+killer = "cases/exact-fee-publish.toml"
 projections = [
-  { name = "publish-validated-component", status = "killed", killer = "cases/rpc_get_utxo_wit.toml" },
+  { name = "publication-state", status = "killed", killer = "cases/exact-fee-publish.toml" },
 ]
 
 [[run.mutation]]
@@ -37,7 +39,7 @@ id = "roll-back-nonce-on-insufficient-fee"
 status = "killed"
 killer = "cases/fee-after-nonce.toml"
 projections = [
-  { name = "publish-validated-component", status = "killed", killer = "cases/fee-after-nonce.toml" },
+  { name = "publication-state", status = "killed", killer = "cases/fee-after-nonce.toml" },
 ]
 
 [[run.mutation]]
@@ -45,7 +47,7 @@ id = "check-nonce-before-duplicate-digest"
 status = "killed"
 killer = "cases/duplicate-before-nonce.toml"
 projections = [
-  { name = "publish-validated-component", status = "killed", killer = "cases/duplicate-before-nonce.toml" },
+  { name = "publication-state", status = "killed", killer = "cases/duplicate-before-nonce.toml" },
 ]
 
 [[run.mutation]]
@@ -53,23 +55,237 @@ id = "check-fee-before-nonce"
 status = "killed"
 killer = "cases/nonce-before-fee.toml"
 projections = [
-  { name = "publish-validated-component", status = "killed", killer = "cases/nonce-before-fee.toml" },
+  { name = "publication-state", status = "killed", killer = "cases/nonce-before-fee.toml" },
 ]
 
 [[run.mutation]]
 id = "omit-published-block"
 status = "killed"
-killer = "cases/publish_package_cycle.toml"
+killer = "cases/exact-fee-publish.toml"
 projections = [
-  { name = "publish-validated-component", status = "killed", killer = "cases/publish_package_cycle.toml" },
+  { name = "publication-state", status = "killed", killer = "cases/exact-fee-publish.toml" },
+]
+
+[[run.mutation]]
+id = "leave-malformed-publication-result-pending"
+status = "killed"
+killer = "cases/async-with-short-digest.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/async-with-short-digest.toml" },
+]
+
+[[run.mutation]]
+id = "leave-publication-result-pending"
+status = "killed"
+killer = "cases/pending-policy.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/pending-policy.toml" },
+]
+
+[[run.mutation]]
+id = "discard-asynchronous-publication-diagnostic"
+status = "killed"
+killer = "cases/async-tick.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/async-tick.toml" },
+]
+
+[[run.mutation]]
+id = "discard-unsupported-result-publication-diagnostic"
+status = "killed"
+killer = "cases/result.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/result.toml" },
+]
+
+[[run.mutation]]
+id = "allow-asynchronous-refusal-on-malformed-input"
+status = "killed"
+killer = "cases/async-with-short-digest.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/async-with-short-digest.toml" },
+]
+
+[[run.mutation]]
+id = "allow-unsupported-parameter-refusal-on-malformed-input"
+status = "killed"
+killer = "cases/parameter-with-negative-nonce.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/parameter-with-negative-nonce.toml" },
+]
+
+[[run.mutation]]
+id = "allow-unsupported-result-refusal-on-malformed-input"
+status = "killed"
+killer = "cases/result-with-negative-fee.toml"
+projections = [
+  { name = "publication-state", status = "killed", killer = "cases/result-with-negative-fee.toml" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "publish-validated-component"
-killed = 5
+name = "publication-state"
+killed = 12
 survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/negative-fee.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/negative-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/overflowing-fee.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/overflowing-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/pending-policy.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/short-digest.toml"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::rpc_interface::Access::Borrow",
+  "syntax:crate::rpc_interface::Access::Own",
+  "syntax:crate::block::Action::Funded",
+  "syntax:crate::block::Action::Submitted",
+  "syntax:crate::rpc_interface::Argument::Parameter",
+  "syntax:crate::rpc_interface::Resource::Imported",
+  "syntax:crate::rpc_interface::Resource::Instance",
+  "syntax:crate::rpc_interface::Slot::Absent",
+  "syntax:crate::rpc_interface::Slot::Present",
+  "syntax:crate::rpc_interface::Type::Boolean",
+  "syntax:crate::rpc_interface::Type::Handle",
+  "syntax:crate::rpc_interface::Type::Option",
+  "syntax:crate::rpc_interface::Type::Other",
+  "syntax:crate::rpc_interface::Type::Result",
+  "syntax:crate::rpc_interface::Type::Signed",
+  "syntax:crate::rpc_interface::Type::Unsigned",
+  "syntax:crate::publication::Decision::Pending",
+  "syntax:crate::rpc_interface::Function::Freestanding",
+  "syntax:crate::rpc_interface::Public::Instance",
+  "syntax:crate::rpc_interface::Type::Tuple",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--already_published+7--PublicationInput"
+negates = "PublicationInput(digest, requested, fee)"
+rules = [
+  "rule:crate::publication::already_published",
+  "rule:crate::publication::malformed_publication_input",
+  "rule:crate::publication::pending_policy_input",
+  "rule:crate::publication::refuse_missing_account",
+  "rule:crate::publication::reject_asynchronous",
+  "rule:crate::publication::reject_unsupported_parameter",
+  "rule:crate::publication::reject_unsupported_result",
+  "rule:crate::publication::select_account",
+]
+status = "distinguished"
+killer = "cases/async-tick.toml"
+
+[[coverage.flip]]
+id = "flip--already_published+refuse_missing_account+select_account--atom"
+negates = "map::in_keys(digest, contracts)"
+rules = [
+  "rule:crate::publication::already_published",
+  "rule:crate::publication::refuse_missing_account",
+  "rule:crate::publication::select_account",
+]
+status = "distinguished"
+killer = "cases/duplicate-before-nonce.toml"
+
+[[coverage.flip]]
+id = "flip--refuse_missing_account+select_account--atom"
+negates = "map::in_keys(publisher, accounts)"
+rules = [
+  "rule:crate::publication::refuse_missing_account",
+  "rule:crate::publication::select_account",
+]
+status = "distinguished"
+killer = "cases/exact-fee-publish.toml"
+
+[[coverage.flip]]
+id = "flip--install_component+refuse_fee_after_nonce+refuse_nonce--IntGreater"
+negates = "requested > previous"
+rules = [
+  "rule:crate::publication::install_component",
+  "rule:crate::publication::refuse_fee_after_nonce",
+  "rule:crate::publication::refuse_nonce",
+]
+status = "distinguished"
+killer = "cases/exact-fee-publish.toml"
+
+[[coverage.flip]]
+id = "flip--install_component+refuse_fee_after_nonce--IntLessEqual"
+negates = "fee <= balance"
+rules = [
+  "rule:crate::publication::install_component",
+  "rule:crate::publication::refuse_fee_after_nonce",
+]
+status = "distinguished"
+killer = "cases/exact-fee-publish.toml"
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
@@ -77,7 +293,9 @@ survivors = 0
 # Each verdict is a test of one build of an implementation on this corpus's programs, up to
 # the horizon it names: it says nothing of other programs or of a longer run, and it relates
 # no two definitions.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [compare.spec]
 outcome = "admitted"
@@ -97,74 +315,241 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
-program = "cases/duplicate-before-nonce.toml"
-view = "publish-validated-component"
+implementation = "native-starstream-publication"
+program = "cases/async-tick.toml"
+view = "native-publication"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::publication::rpc_asynchronous","reason":"rpc-asynchronous"}'
+outcome = "rejected"
+request_sha256 = "c042127cb04eedcb2b5fe7acee943b8e1fffb71ae3ef042ecb41c3ac5b460789"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/async-with-short-digest.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/duplicate-before-nonce.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::duplicate","reason":"already-exists"}'
+outcome = "rejected"
 request_sha256 = "ef0eaa60be8c7eb7a1dbe97806ba16e3e1ff0a4871667cd3e77c7bf89f3734a5"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
-program = "cases/fee-after-nonce.toml"
-view = "publish-validated-component"
+implementation = "native-starstream-publication"
+program = "cases/exact-fee-publish.toml"
+view = "native-publication"
 required = true
 verdict = "equal"
 outcome = "final"
+request_sha256 = "5e35b6cf8dbdfb5d1f3b42d98254c8f46c7e310dab29fe4504bc28b97745aaa2"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/fee-after-nonce.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::insufficient_balance","reason":"insufficient-balance"}'
+outcome = "rejected"
 request_sha256 = "80c41594adf4c89d7b0e6df2cfce574e930425eea62931b11e459aa90c83cb3a"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
-program = "cases/nonce-before-fee.toml"
-view = "publish-validated-component"
+implementation = "native-starstream-publication"
+program = "cases/fee-refusal.toml"
+view = "native-publication"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::publication::insufficient_balance","reason":"insufficient-balance"}'
+outcome = "rejected"
+request_sha256 = "8da2ce47727009a378555c72bf8541642e561d50706d2af4461fc850e60a32c6"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/negative-fee.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/negative-nonce.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "4e9674b8035f87375422b1ed7055ad3262d4d9b7f372e86fe9b12e629506c11b"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/nonce-before-fee.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::nonce_too_low","reason":"nonce-too-low"}'
+outcome = "rejected"
 request_sha256 = "a2f5e7cb8c5b258af4c4be0921c3ca8da6b071d8f1a06da662eac55bdad29137"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
+implementation = "native-starstream-publication"
+program = "cases/overflowing-fee.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/overflowing-nonce.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "8324fd76b96058fe1cc8dc4ca529588b7c1cd9f1f5471fe3b368ae9c3e4f1ce3"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/parameter-with-negative-nonce.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "ab422721efca6ceaf89c3798fe83dbb5c04597576c06834d67ce8ba531a1712f"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/pending-policy.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/pending-with-short-digest.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
 program = "cases/publish_package_cycle.toml"
-view = "publish-validated-component"
+view = "native-publication"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "9b4ac7ceb7c3679c949d4c0b951187ab4fc73b29d41471ecc2b9659fd4eb05e8"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
+implementation = "native-starstream-publication"
 program = "cases/publish_unsupported_utxo_method.toml"
-view = "publish-validated-component"
+view = "native-publication"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::publication::rpc_unsupported_parameter","reason":"rpc-unsupported-parameter"}'
+outcome = "rejected"
 request_sha256 = "0c2831f59187ec595c1f80409a86fa7c6f321a62282c5ca278eed6643d4fea64"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-publication"
+implementation = "native-starstream-publication"
+program = "cases/result-with-negative-fee.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/result.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::rpc_unsupported_result","reason":"rpc-unsupported-result"}'
+outcome = "rejected"
+request_sha256 = "be70d48e3f302349a0a0be85d974331a73cec3dceb28239fe678560338c53bbd"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
 program = "cases/rpc_get_utxo_wit.toml"
-view = "publish-validated-component"
+view = "native-publication"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "8feffb6913cae6d5895829c53365d553196d1bec4c7b6f13ac51d110e6d02e6b"
 
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/same-nonce-retry.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::nonce_too_low","reason":"nonce-too-low"}'
+outcome = "rejected"
+request_sha256 = "cf5e0b21418f788eb61a424df55d02260fe27ea97c5256c48167900fa0c994bb"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/short-digest.toml"
+view = "native-publication"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/supported.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b4c7bf763918b27739d11ac8d76c1446e1e1323d750f4cdf39f038af8fd1f023"
+
+[[compare.verdict]]
+implementation = "native-starstream-publication"
+program = "cases/unfunded-score.toml"
+view = "native-publication"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::publication::account_not_found","reason":"account-not-found"}'
+outcome = "rejected"
+request_sha256 = "2329be83b1941debee9a09025b48c93813009b302d6c307c2d8e5db4e1f72b7e"
+
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
-implementation = "pinned-ledger-publication"
-view = "publish-validated-component"
+implementation = "native-starstream-publication"
+view = "native-publication"
 required = true
-compared = 6
-agreeing = 6
+compared = 16
+agreeing = 16
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -172,33 +557,161 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "cycle-installs-component-with-no-rpc-exports"
 status = "hit"
 witness = "cases/publish_package_cycle.toml"
+claims = [
+  { program = "cases/publish_package_cycle.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "publishes-ordered-interface-with-its-component"
 status = "hit"
 witness = "cases/rpc_get_utxo_wit.toml"
+claims = [
+  { program = "cases/rpc_get_utxo_wit.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "unsupported-parameter-stops-before-account-and-block-writes"
 status = "hit"
 witness = "cases/publish_unsupported_utxo_method.toml"
+claims = [
+  { program = "cases/publish_unsupported_utxo_method.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "fee-refusal-keeps-the-already-advanced-nonce"
 status = "hit"
 witness = "cases/fee-after-nonce.toml"
+claims = [
+  { program = "cases/fee-after-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "stale-nonce-precedes-insufficient-balance"
 status = "hit"
 witness = "cases/nonce-before-fee.toml"
+claims = [
+  { program = "cases/nonce-before-fee.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "stored-digest-precedes-stale-nonce"
 status = "hit"
 witness = "cases/duplicate-before-nonce.toml"
+claims = [
+  { program = "cases/duplicate-before-nonce.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-input-refuses-without-publication-writes"
+status = "hit"
+witness = "cases/negative-fee.toml"
+claims = [
+  { program = "cases/negative-fee.toml", verdict = "holds" },
+  { program = "cases/negative-nonce.toml", verdict = "holds" },
+  { program = "cases/overflowing-fee.toml", verdict = "holds" },
+  { program = "cases/overflowing-nonce.toml", verdict = "holds" },
+  { program = "cases/short-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "pending-policy-refuses-without-publication-writes"
+status = "hit"
+witness = "cases/pending-policy.toml"
+claims = [
+  { program = "cases/pending-policy.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "async-policy-rejects-before-publication-state-changes"
+status = "hit"
+witness = "cases/async-tick.toml"
+claims = [
+  { program = "cases/async-tick.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "result-policy-rejects-before-publication-state-changes"
+status = "hit"
+witness = "cases/result.toml"
+claims = [
+  { program = "cases/result.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "supported-result-installs-the-ordered-derived-interface"
+status = "hit"
+witness = "cases/supported.toml"
+claims = [
+  { program = "cases/supported.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "pending-with-short-digest-preserves-state"
+status = "hit"
+witness = "cases/pending-with-short-digest.toml"
+claims = [
+  { program = "cases/pending-with-short-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "async-with-short-digest-preserves-state"
+status = "hit"
+witness = "cases/async-with-short-digest.toml"
+claims = [
+  { program = "cases/async-with-short-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "parameter-with-negative-nonce-preserves-state"
+status = "hit"
+witness = "cases/parameter-with-negative-nonce.toml"
+claims = [
+  { program = "cases/parameter-with-negative-nonce.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "result-with-negative-fee-preserves-state"
+status = "hit"
+witness = "cases/result-with-negative-fee.toml"
+claims = [
+  { program = "cases/result-with-negative-fee.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "score-publication-fee-failure-advances-the-account-nonce"
+status = "hit"
+witness = "cases/fee-refusal.toml"
+claims = [
+  { program = "cases/fee-refusal.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "the-exact-score-retry-refuses-the-consumed-account-nonce"
+status = "hit"
+witness = "cases/same-nonce-retry.toml"
+claims = [
+  { program = "cases/same-nonce-retry.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "the-topped-up-score-account-publishes-at-the-exact-fee"
+status = "hit"
+witness = "cases/exact-fee-publish.toml"
+claims = [
+  { program = "cases/exact-fee-publish.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "unfunded-score-publication-preserves-account-and-component-absence"
+status = "hit"
+witness = "cases/unfunded-score.toml"
+claims = [
+  { program = "cases/unfunded-score.toml", verdict = "holds" },
+]

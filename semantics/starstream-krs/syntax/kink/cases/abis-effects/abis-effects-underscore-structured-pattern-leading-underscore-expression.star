@@ -1,0 +1,1 @@
+enum _ { Empty } fn f() -> _ { _::Empty }

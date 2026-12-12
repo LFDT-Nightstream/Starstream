@@ -6,6 +6,7 @@ pattern = '''
   # transactionCommitmentBlocks(
     ListItem(ListItem(1398013960) ListItem(1) ListItem(2) ListItem(3) ListItem(4) ListItem(5) ListItem(6) ListItem(7))
     ListItem(ListItem(8) ListItem(21) ListItem(22) ListItem(23) ListItem(24) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
     ListItem(ListItem(1398013958) ListItem(4) ListItem(11) ListItem(12) ListItem(13) ListItem(14) ListItem(0) ListItem(0))
     ListItem(ListItem(1398013959) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0)))
 </result>
@@ -39,4 +40,9 @@ pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitmen
 [[pattern]]
 id = "input-method-words-fit-u32"
 programs = ["cases/out-of-range-method-selector.toml"]
+pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "invalid-entry-resources-refuse-commitment"
+programs = ["cases/invalid-entry-resource-id.toml", "cases/out-of-range-entry-resource.toml"]
 pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'

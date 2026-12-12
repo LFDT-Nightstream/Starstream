@@ -13,8 +13,8 @@ use sha2::{Digest, Sha256};
 use starstream_compiler::{TypecheckOptions, typecheck_modules};
 use starstream_ledger::client::CoordinationScriptArg;
 use starstream_ledger::client::runtime::{
-    Client, CompiledContract, Contract, Ctx, TracedCall, call_coordination_script, compile_contract,
-    lock,
+    Client, CompiledContract, Contract, Ctx, TracedCall, call_coordination_script,
+    compile_contract, lock,
 };
 use starstream_ledger::wrpc::unpack_val;
 use starstream_ledger::{Transaction, TransactionInput, TransactionOutput};
@@ -32,11 +32,17 @@ struct FixtureClient {
 
 impl Client for FixtureClient {
     async fn get_contract(&self, digest: [u8; 32]) -> Result<Bytes> {
-        self.artifacts.get(&digest).cloned().context("missing fixture contract")
+        self.artifacts
+            .get(&digest)
+            .cloned()
+            .context("missing fixture contract")
     }
 
     async fn get_input_utxo(&self, input: &TransactionInput) -> Result<TransactionOutput> {
-        self.inputs.get(input).cloned().context("missing fixture output")
+        self.inputs
+            .get(input)
+            .cloned()
+            .context("missing fixture output")
     }
 }
 
@@ -56,7 +62,8 @@ impl NativeHost {
         arguments: Vec<CoordinationScriptArg>,
     ) -> wasmtime::Result<(Transaction, wasmtime::Result<TracedCall>)> {
         let mut store = Store::new(&self.engine, Ctx::default());
-        self.invoke_in_store(&mut store, client, name, arguments).await
+        self.invoke_in_store(&mut store, client, name, arguments)
+            .await
     }
 
     async fn invoke_in_store(
@@ -76,6 +83,7 @@ impl NativeHost {
             &export,
             &mut self.imports,
             arguments,
+            BTreeMap::new(),
             &mut [],
             &mut Vec::new(),
             None,
@@ -92,7 +100,8 @@ fn counter_storage(ty: &Type, output: &TransactionOutput) -> Result<i64> {
 }
 
 fn counter_count(fields: Vec<(String, Val)>) -> Result<i64> {
-    fields.into_iter()
+    fields
+        .into_iter()
         .find_map(|(name, value)| match value {
             Val::S64(count) if name == "count" => Some(count),
             _ => None,
@@ -101,47 +110,79 @@ fn counter_count(fields: Vec<(String, Val)>) -> Result<i64> {
 }
 
 async fn failed_storage_read(store: &mut Store<Ctx>) -> Result<String> {
-    let utxo = store.data().outputs.first().context("expected a loaded input")?.clone();
+    let utxo = store
+        .data()
+        .outputs
+        .first()
+        .context("expected a loaded input")?
+        .clone();
     let storage = {
         let cx = lock(utxo.context())?;
-        cx.export.storage().context("Counter has no storage export")?.clone()
+        cx.export
+            .storage()
+            .context("Counter has no storage export")?
+            .clone()
     };
     match utxo.storage(&storage).call_get(store).await {
-        Ok(fields) => Ok(format!("Counter.count was readable after trap: {}", counter_count(fields)?)),
-        Err(error) => Ok(error.downcast_ref::<Trap>().context("expected a storage getter trap")?.to_string()),
+        Ok(fields) => Ok(format!(
+            "Counter.count was readable after trap: {}",
+            counter_count(fields)?
+        )),
+        Err(error) => Ok(error
+            .downcast_ref::<Trap>()
+            .context("expected a storage getter trap")?
+            .to_string()),
     }
 }
 
 pub(super) async fn observe(inputs: &Value) -> Result<Value> {
-    let arguments = inputs["fixture_arguments"].as_array().context("missing fixture arguments")?;
+    let arguments = inputs["fixture_arguments"]
+        .as_array()
+        .context("missing fixture arguments")?;
     let [seed, first, second] = arguments.as_slice() else {
         return Err(anyhow!("expected a seed and two initial storage values"));
     };
     let seed = seed.as_i64().context("seed is not an i64")?;
     let initial = [
-        first.as_i64().context("first initial value is not an i64")?,
-        second.as_i64().context("second initial value is not an i64")?,
+        first
+            .as_i64()
+            .context("first initial value is not an i64")?,
+        second
+            .as_i64()
+            .context("second initial value is not an i64")?,
     ];
     let bad_export = inputs["fixture_bad_export"].as_bool().unwrap_or(false);
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../../..");
-    let (entry_path, graph) = load_fixture(inputs, &repository).map_err(|error| anyhow!("{error}"))?;
+    let (entry_path, graph) =
+        load_fixture(inputs, &repository).map_err(|error| anyhow!("{error}"))?;
     let graph = graph.map_err(|errors| anyhow!("load workspace: {errors:?}"))?;
-    let entry = graph.find_by_path(&entry_path).context("missing root module")?;
+    let entry = graph
+        .find_by_path(&entry_path)
+        .context("missing root module")?;
     let typed = typecheck_modules(&graph, TypecheckOptions::default())
         .map_err(|failure| anyhow!("check workspace: {:?}", failure.errors))?;
-    ensure!(typed.contract_entries().any(|id| id == entry), "root must be a contract entry");
+    ensure!(
+        typed.contract_entries().any(|id| id == entry),
+        "root must be a contract entry"
+    );
 
     let mut client = FixtureClient::default();
     let mut root_bytes = None;
     for id in typed.contract_entries() {
         let compiled = starstream_to_wasm::compile_contract(&typed, id);
-        ensure!(compiled.errors.is_empty(), "emit fixture: {:?}", compiled.errors);
+        ensure!(
+            compiled.errors.is_empty(),
+            "emit fixture: {:?}",
+            compiled.errors
+        );
         let component = compiled.to_component().map_err(|err| anyhow!("{err:#}"))?;
         let bytes = Bytes::copy_from_slice(&component);
         if id == entry {
             root_bytes = Some(bytes);
         } else {
-            client.artifacts.insert(Sha256::digest(&bytes).into(), bytes);
+            client
+                .artifacts
+                .insert(Sha256::digest(&bytes).into(), bytes);
         }
     }
     let root_bytes = root_bytes.context("missing emitted root component")?;
@@ -151,14 +192,23 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
     let wizer = Wizer::new();
     let mut imports = HashMap::new();
     let digest = Sha256::digest(&root_bytes).into();
-    let root = compile_contract(&client, &engine, &wizer, &root_bytes, &digest, &mut imports).await?;
+    let root =
+        compile_contract(&client, &engine, &wizer, &root_bytes, &digest, &mut imports).await?;
     let counter = root.get_utxo("counter")?;
     let storage = counter.storage().context("Counter has no storage export")?;
     let storage_ty = Type::Record(storage.ty().clone());
-    let mut host = NativeHost { engine, wizer, root_bytes, root, imports };
+    let mut host = NativeHost {
+        engine,
+        wizer,
+        root_bytes,
+        root,
+        imports,
+    };
     let references = [TransactionInput::genesis(0), TransactionInput::genesis(1)];
     for (reference, count) in references.iter().zip(initial) {
-        let (created, _) = host.invoke(&client, "setup", vec![Val::S64(count).into()]).await?;
+        let (created, _) = host
+            .invoke(&client, "setup", vec![Val::S64(count).into()])
+            .await?;
         let [mut output] = created.outputs.try_into().map_err(|outputs: Vec<_>| {
             anyhow!("setup should create one UTXO, produced {}", outputs.len())
         })?;
@@ -170,16 +220,21 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
 
     let mut arguments = vec![Val::S64(seed).into()];
     arguments.extend(references.iter().cloned().map(CoordinationScriptArg::Utxo));
-    let loaded_inputs = references.iter().map(|reference| {
-        let output = &client.inputs[reference];
-        Ok(json!({
-            "reference": reference,
-            "snapshot": output,
-            "count": counter_storage(&storage_ty, output)?,
-        }))
-    }).collect::<Result<Vec<_>>>()?;
+    let loaded_inputs = references
+        .iter()
+        .map(|reference| {
+            let output = &client.inputs[reference];
+            Ok(json!({
+                "reference": reference,
+                "snapshot": output,
+                "count": counter_storage(&storage_ty, output)?,
+            }))
+        })
+        .collect::<Result<Vec<_>>>()?;
     let mut attempt = Store::new(&host.engine, Ctx::default());
-    let result = host.invoke_in_store(&mut attempt, &client, "run", arguments).await;
+    let result = host
+        .invoke_in_store(&mut attempt, &client, "run", arguments)
+        .await;
     let (guest, trace) = match result {
         Ok((transaction, capture)) => {
             let outputs = transaction.outputs.iter().map(|output| {
@@ -208,12 +263,15 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
                 }
                 Err(error) => json!({"outcome": "unavailable", "reason": format!("{error:#}")}),
             };
-            (json!({
-                "outcome": "returned",
-                "inputs": transaction.inputs,
-                "outputs": outputs,
-                "application_events": transaction.events,
-            }), trace)
+            (
+                json!({
+                    "outcome": "returned",
+                    "inputs": transaction.inputs,
+                    "outputs": outputs,
+                    "application_events": transaction.events,
+                }),
+                trace,
+            )
         }
         Err(error) if bad_export && format!("{error:#}").contains("export not found") => (
             json!({"outcome": "rejected-input", "reason": "input-resource-export"}),
@@ -230,9 +288,11 @@ pub(super) async fn observe(inputs: &Value) -> Result<Value> {
                 let output = client.get_input_utxo(reference).await?;
                 reloaded_inputs.push((reference.index, counter_storage(&storage_ty, &output)?));
             }
-            (json!({"outcome": "trapped", "reason": trap.to_string(),
+            (
+                json!({"outcome": "trapped", "reason": trap.to_string(),
                 "buffered_events": buffered_events, "reloaded_inputs": reloaded_inputs }),
-                json!({"outcome": "unavailable", "reason": format!("native client returned before trace collection. Failed-store getter: {unavailable}")}))
+                json!({"outcome": "unavailable", "reason": format!("native client returned before trace collection. Failed-store getter: {unavailable}")}),
+            )
         }
     };
     Ok(json!({

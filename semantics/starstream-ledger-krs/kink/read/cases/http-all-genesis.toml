@@ -1,0 +1,12 @@
+[inputs]
+PGM = "GetGenesis"
+GENESIS = { "$data-file" = "http-genesis.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = []
+
+[provenance]
+found_by = "kink/publication/native/score_outputs.rs"
+reason = "The pinned Score observer verifies that GetGenesis returns both complete native snapshots."

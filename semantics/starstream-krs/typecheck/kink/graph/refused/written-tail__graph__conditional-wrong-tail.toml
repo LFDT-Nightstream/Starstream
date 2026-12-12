@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "written-tail__graph__conditional-wrong-tail.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

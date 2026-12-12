@@ -1,0 +1,8 @@
+[provenance]
+found_by = "interpret/kink/fixtures/execution/resume-with-storage.star"
+reason = "Run a suspended UTXO's saved continuation through a checked method call"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/resume-scope-resume-with-storage-pgm.json" }
+ENTRY = "resume-with-storage.star"
+ACTIONS = [{ CallExport = { name = "example", arguments = [] } }]

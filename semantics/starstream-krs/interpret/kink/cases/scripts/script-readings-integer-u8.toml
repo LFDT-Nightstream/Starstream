@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Guest textual readings for overflow/checked-widths/generated/cases/u8/checked-add-maximum.toml"
+
+[inputs]
+ENTRY = "integer-matrix-u8.star"
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-u8-truncating-div-maximum-pgm.json" }
+ACTIONS = [{ CallScript = { name = "add", arguments = [254, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "observations"]
+cells = { outcome = "completed", reason = "", observations = ["script:add:u8:255"] }

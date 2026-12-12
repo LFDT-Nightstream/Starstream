@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "let_else.star"
+PGM = { "$data-file" = "../cases/artifacts/option-let-else-none-pgm.json" }
+ACTIONS = [{ CallExport = { name = "unwrap_or_zero", arguments = [{ Variant = { index = 1, fields = [false] } }] } }]

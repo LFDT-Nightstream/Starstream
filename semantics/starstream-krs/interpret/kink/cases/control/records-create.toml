@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/records-create-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/records-create-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-host_replies.json" }
+HOST_REPLIES = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-host_replies.json" }

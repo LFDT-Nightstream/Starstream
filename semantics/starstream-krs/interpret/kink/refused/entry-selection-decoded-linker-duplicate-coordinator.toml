@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../cases/artifacts/entry-selection-decoded-linker-duplicate-coordinator-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

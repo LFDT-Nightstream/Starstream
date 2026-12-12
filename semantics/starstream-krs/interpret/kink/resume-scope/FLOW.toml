@@ -1,8 +1,0 @@
-[spec]
-krs = { package = "starstream-interpret", definition = "run" }
-
-[[program]]
-cases = "generated/*.toml"
-
-[[patterns]]
-files = "EXPECTATIONS.toml"

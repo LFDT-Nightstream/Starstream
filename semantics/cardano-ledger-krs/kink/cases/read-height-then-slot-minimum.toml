@@ -1,0 +1,11 @@
+[provenance]
+found_by = "starstream-to-wasm/wit/cardano.wit"
+reason = "Check ordered height then current-slot calls preserve negative 64-bit precision and i64 minimum."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "context", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = -9007199254740993 } },
+  { Result = { id = 1, value = -9223372036854775808 } },
+]

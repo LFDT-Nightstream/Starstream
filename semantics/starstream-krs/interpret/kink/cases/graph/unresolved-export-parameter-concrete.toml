@@ -1,0 +1,10 @@
+[inputs]
+ENTRY = "tail-returns-on-every-path.star"
+PGM = { "$data-file" = "../artifacts/unresolved-export-parameter-concrete-pgm.json" }
+ACTIONS = [{ CallExport = { name = "arms", arguments = [0] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "I64", value = 10, resources = {  } } } }

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "transaction-finalizes-live-and-consumed-utxos-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-transaction-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::transaction_finalizes_live_and_consumed_utxos"

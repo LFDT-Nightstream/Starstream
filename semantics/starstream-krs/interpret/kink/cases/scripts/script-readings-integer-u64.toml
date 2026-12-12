@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Guest textual readings for overflow/u64-checked/generated/cases/checked-add-maximum.toml"
+
+[inputs]
+ENTRY = "integer-matrix-u64.star"
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-u64-truncating-div-maximum-pgm.json" }
+ACTIONS = [{ CallScript = { name = "add", arguments = [{ "$int" = "18446744073709551614" }, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "observations"]
+cells = { outcome = "completed", reason = "", observations = ["script:add:u64:18446744073709551615"] }

@@ -1,6 +1,6 @@
 # Architecture handoff cases
 
-[The handoff flow](FLOW.toml) uses the same sources as the [source graph cases](../../../syntax/kink/handoffs/graph/FLOW.toml) and the [checked graph cases](../../../typecheck/kink/handoffs/FLOW.toml).
+[The handoff flow](FLOW.toml) uses the same sources as the canonical [syntax corpus](../../../syntax/kink/FLOW.toml) and [checked graph corpus](../../../typecheck/kink/graph/FLOW.toml).
 The native oracles are provisional references for the component interface, guest execution, transaction construction, and replay.
 A disagreement with the native ledger is evidence to investigate, especially while its runtime and tracing interfaces are evolving.
 
@@ -9,8 +9,7 @@ A disagreement with the native ledger is evidence to investigate, especially whi
 The [workspace](fixtures/) has two contract entries and a private helper module.
 The root uses the helper inside an imported call inside an arithmetic expression.
 The imported export executes twice in each successful run.
-The [rejected source](rejected/root.star) passes a Boolean to the same imported export.
-The enclosing expression and the incompatible argument exercise the static interface independently of execution.
+Static rejection checks for incompatible imported arguments live in the [typecheck graph corpus](../../../typecheck/kink/graph/FLOW.toml).
 
 For transaction cases, the input vector is the root's seed followed by the two setup values.
 The native observer invokes the setup script separately for each value in fresh stores.
@@ -95,14 +94,14 @@ The transaction observer reports three distinct results.
 The native snapshots keep concrete observations of the provisional reference.
 The paired projections compare ordered inputs and logical transaction effects, and compare call arguments, results, and trace ordering by instance on the successful cases.
 The KRS replay adapter labels logical values for equality within its run. The native replay uses the actual artifact commitments.
-The required peer checks compare the KRS and native observations directly. KINK also emits report-only comparisons against the typed fixture transport. [Peer-only views request](../../../docs/kink-peer-only-views.md)
+The required peer checks compare the KRS and native observations directly. KINK also emits report-only comparisons against the typed fixture transport.
 The fixture does not submit a transaction, prove it, or verify its proof.
 Run those comparisons through their existing ledger and interleaving boundaries when those claims are in scope.
 
 Build the transaction observer from the Starstream KRS workspace with `cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml`.
 The native client resolves the root's coordinator import against a map keyed by the actual emitted callee digest, so the successful transactions exercise the packaged link as well as the WIT snapshot.
 The replay view requires the pinned Quint CLI from the [interleaving specification](../../../../../starstream-interleaving-spec/README.md).
-The typed checked artifact carries unavailable source locations explicitly until KRS exposes [typed parser source origins](../../../docs/krs-typed-source-origins.md).
+The typed checked artifact carries unavailable source locations explicitly until KRS exposes typed parser source origins.
 
 ## Reproduce the composed comparison
 

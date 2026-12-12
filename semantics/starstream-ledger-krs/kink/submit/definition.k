@@ -28,8 +28,6 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax OutputSnapshot
   syntax PreviousInput
   syntax PublishedTransaction
-  syntax ReadRequest
-  syntax ReadResult
   syntax SpendResult
   syntax Submission
   syntax SubmissionResult
@@ -63,14 +61,6 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "continuedInput" "(" Int ")" [symbol(originContinued), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Origin::New
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
-  syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
-  syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
-  syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
   syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
@@ -139,21 +129,9 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/submit.rs: ReferenceWidth
   syntax String ::= "referenceWidth" "(" List "," Int "," String ")" [symbol(referenceWidth), private, function]
   // KRS starstream-ledger-krs/src/submit.rs: RemoveOutput
-  syntax SpendResult ::= "removeOutput" "(" OutputRef "," LiveOutput "," SpendResult ")" [symbol(removeOutput), function, total]
+  syntax SpendResult ::= "removeOutput" "(" OutputRef "," LiveOutput "," SpendResult ")" [symbol(removeOutput), function]
   // KRS starstream-ledger-krs/src/submit.rs: ResolveInputs
   syntax SpendResult ::= "resolveInputs" "(" List "," Int "," Bool "," SpendResult ")" [symbol(resolveInputs), function]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
-  syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
-  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
-  syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Pending
-  syntax ReadResult ::= "#" "ledgerReadPending" [symbol(resultPending), format(%1%2)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Published { transaction }
-  syntax ReadResult ::= "#" "resolvedTransaction" "(" PublishedTransaction ")" [symbol(resultPublished), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Rejected { reason }
-  syntax ReadResult ::= "#" "ledgerReadRejected" "(" String ")" [symbol(resultRejected), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/reference.rs: SnapshotError
   syntax String ::= "snapshotError" "(" OutputSnapshot ")" [symbol(snapshotError), function, total]
   // KRS starstream-ledger-krs/src/submit.rs: SnapshotWidth
@@ -177,9 +155,8 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/reference.rs: ValidOrigin
   syntax Bool ::= "validOrigin" "(" PreviousInput ")" [symbol(validOrigin), private, function, total]
   // KRS starstream-ledger-krs/src/submit.rs: WriteOutput
-  syntax SpendResult ::= "writeOutput" "(" OutputRef "," OutputRef "," OutputSnapshot "," SpendResult ")" [symbol(writeOutput), function, total]
+  syntax SpendResult ::= "writeOutput" "(" OutputRef "," OutputRef "," OutputSnapshot "," SpendResult ")" [symbol(writeOutput), function]
 
-  syntax KItem ::= ReadRequest
   syntax KItem ::= Submission
   syntax KItem ::= ApplyStep
 
@@ -317,7 +294,7 @@ module STARSTREAM-LEDGER
     requires Index:Int ==Int size(Outputs:List) [label(starstream_ledger--submit--all_snapshots_valid)]
   // KRS starstream-ledger-krs/src/submit.rs: continue_coroutine
   rule addOutput ( Reference:OutputRef , snapshot ( Contract:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , continuedInput ( Input:Int ) ) , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => continueOutput ( Reference:OutputRef , snapshot ( Contract:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , continuedInput ( Input:Int ) ) , {Spent:List [ Input:Int ]}:>LiveOutput , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) )
-    requires (Input:Int >=Int 0) andThenBool (Input:Int <Int size(Spent:List)) [label(starstream_ledger--submit--continue_coroutine)]
+    requires Input:Int <Int size(Spent:List) [label(starstream_ledger--submit--continue_coroutine)]
   // KRS starstream-ledger-krs/src/submit.rs: continued_identity
   rule continueOutput ( Reference:OutputRef , snapshot ( Contract:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , Origin:PreviousInput ) , liveOutput ( Coroutine:OutputRef , snapshot ( PriorContract:Bytes , PriorInstance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) , State:SpendResult ) => writeOutput ( Reference:OutputRef , Coroutine:OutputRef , snapshot ( Contract:Bytes , Instance:String , Methods:Set , Storage:Bytes , Modules:List , Origin:PreviousInput ) , State:SpendResult )
     requires (Contract:Bytes ==K PriorContract:Bytes) andThenBool (Instance:String ==String PriorInstance:String) [label(starstream_ledger--submit--continued_identity)]
@@ -326,10 +303,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/submit.rs: duplicate_input
   rule inspectContinuation ( snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , continuedInput ( Input:Int ) ) , _:List , _:Int , Seen:Set ) => false
     requires Input:Int in Seen:Set [label(starstream_ledger--submit--duplicate_input)]
-  // KRS starstream-ledger-krs/src/submit.rs: failed_before_publish
-  rule writeOutput ( _:OutputRef , _:OutputRef , _:OutputSnapshot , # inputRejected ( Reason:String ) ) => # inputRejected ( Reason:String ) [label(starstream_ledger--submit--failed_before_publish)]
-  // KRS starstream-ledger-krs/src/submit.rs: failed_before_remove
-  rule removeOutput ( _:OutputRef , _:LiveOutput , # inputRejected ( Reason:String ) ) => # inputRejected ( Reason:String ) [label(starstream_ledger--submit--failed_before_remove)]
   // KRS starstream-ledger-krs/src/submit.rs: fresh
   rule inspectContinuation ( snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , newCoroutine ) , Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set ) [label(starstream_ledger--submit--fresh)]
   // KRS starstream-ledger-krs/src/submit.rs: genesis
@@ -341,8 +314,7 @@ module STARSTREAM-LEDGER
   rule spend ( Reference:OutputRef , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => removeOutput ( Reference:OutputRef , {Live:Map [ Reference:OutputRef ]}:>LiveOutput , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) )
     requires Reference:OutputRef in_keys(Live:Map) andThenBool authorized ( Reference:OutputRef , Admin:Bool ) [label(starstream_ledger--submit--live_input)]
   // KRS starstream-ledger-krs/src/submit.rs: mismatched_continuation
-  rule continueOutput ( _:OutputRef , snapshot ( Contract:Bytes , Instance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) , liveOutput ( _:OutputRef , snapshot ( PriorContract:Bytes , PriorInstance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) , _:SpendResult ) => # inputRejected ( "output-coroutine-mismatch" )
-    requires (notBool (Contract:Bytes ==K PriorContract:Bytes)) orElseBool (notBool (Instance:String ==String PriorInstance:String)) [label(starstream_ledger--submit--mismatched_continuation)]
+  rule continueOutput ( _:OutputRef , _:OutputSnapshot , _:LiveOutput , _:SpendResult ) => # inputRejected ( "output-coroutine-mismatch" ) [owise, label(starstream_ledger--submit--mismatched_continuation)]
   // KRS starstream-ledger-krs/src/submit.rs: next_input
   rule resolveInputs ( Inputs:List , Index:Int , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) => resolveInputs ( Inputs:List , Index:Int +Int 1 , Admin:Bool , spend ( {Inputs:List [ Index:Int ]}:>OutputRef , Admin:Bool , # inputsResolved ( Spent:List , Live:Map , Tips:Map ) ) )
     requires Index:Int <Int size(Inputs:List) [label(starstream_ledger--submit--next_input)]
@@ -422,8 +394,7 @@ module STARSTREAM-LEDGER
   rule inspectContinuation ( snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , continuedInput ( Input:Int ) ) , Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set |Set SetItem(Input:Int) )
     requires notBool Input:Int in Seen:Set [label(starstream_ledger--submit--unique_input)]
   // KRS starstream-ledger-krs/src/submit.rs: unknown_continued_input
-  rule addOutput ( _:OutputRef , snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , continuedInput ( Input:Int ) ) , # inputsResolved ( Spent:List , _:Map , _:Map ) ) => # inputRejected ( "output-input-not-found" )
-    requires (Input:Int <Int 0) orElseBool (Input:Int >=Int size(Spent:List)) [label(starstream_ledger--submit--unknown_continued_input)]
+  rule addOutput ( _:OutputRef , snapshot ( _:Bytes , _:String , _:Set , _:Bytes , _:List , continuedInput ( _:Int ) ) , # inputsResolved ( _:List , _:Map , _:Map ) ) => # inputRejected ( "output-input-not-found" ) [owise, label(starstream_ledger--submit--unknown_continued_input)]
   // KRS starstream-ledger-krs/src/submit.rs: validate_reference
   rule inputWidths ( Inputs:List , Index:Int ) => referenceWidth ( Inputs:List , Index:Int , referenceError ( {Inputs:List [ Index:Int ]}:>OutputRef ) )
     requires Index:Int <Int size(Inputs:List) [label(starstream_ledger--submit--validate_reference)]

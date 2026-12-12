@@ -1,0 +1,14 @@
+[provenance]
+found_by = "interpret/kink/source-execution/native-ordering.rs::scalar_ordering"
+reason = "Original ordering fixture less-equal.star on the canonical checked graph"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-ordering-current-ordering-less-equal-pgm.json" }
+ENTRY = "less-equal.star"
+ACTIONS = [{ CallExport = { name = "example", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "Bool", value = true, resources = {  } } } }

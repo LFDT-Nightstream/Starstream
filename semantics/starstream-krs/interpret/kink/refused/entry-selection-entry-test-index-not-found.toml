@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../cases/artifacts/cross-contract-anonymous-test-pgm.json" }
+ACTIONS = [{ RunTest = { module = "main.star", index = 1 } }]

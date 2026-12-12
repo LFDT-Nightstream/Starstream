@@ -1,0 +1,6 @@
+provenance = { found_by = "Original source capture diagnostic fixture" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-live-places-nested-captures-pgm.json" }
+ENTRY = "nested-captures.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

@@ -5,8 +5,8 @@ pub mod effect;
 pub mod expression;
 pub mod invocation;
 mod loops;
-mod place;
 pub mod observation;
+mod place;
 pub mod snapshot;
 pub mod token;
 pub mod utxo;
@@ -66,7 +66,11 @@ pub enum DestinationKind {
     #[k::syntax("#selectVariant({arms})")]
     SelectVariant { arms: List<VariantBranch> },
     #[k::syntax("#selectWhile({condition}, {body}, {next})")]
-    SelectWhile { condition: Operand, body: Code, next: Code },
+    SelectWhile {
+        condition: Operand,
+        body: Code,
+        next: Code,
+    },
     #[k::syntax("#selectPreparedWhile")]
     SelectPreparedWhile(),
     #[k::syntax("#returnToCaller({ty})")]
@@ -79,13 +83,28 @@ pub enum DestinationKind {
         destination: Destination,
     },
     #[k::syntax("#resolveRight({op}, {rhs}, {destination})")]
-    ResolveRight { op: BinaryOperation, rhs: Operand, destination: Destination },
+    ResolveRight {
+        op: BinaryOperation,
+        rhs: Operand,
+        destination: Destination,
+    },
     #[k::syntax("#evaluatePair({op}, {lhs}, {destination})")]
-    EvaluatePair { op: BinaryOperation, lhs: RuntimeValue, destination: Destination },
+    EvaluatePair {
+        op: BinaryOperation,
+        lhs: RuntimeValue,
+        destination: Destination,
+    },
     #[k::syntax("#chooseResult({yes}, {no}, {destination})")]
-    ChooseResult { yes: Operand, no: Operand, destination: Destination },
+    ChooseResult {
+        yes: Operand,
+        no: Operand,
+        destination: Destination,
+    },
     #[k::syntax("#extractElement({index}, {destination})")]
-    ExtractElement { index: Int, destination: Destination },
+    ExtractElement {
+        index: Int,
+        destination: Destination,
+    },
 }
 
 #[k::constructors(sort = Execution, result = k::KResult, internal)]
@@ -110,7 +129,9 @@ pub enum Step {
         target: Destination,
         activation: Activation,
     },
-    #[k::syntax("#prepareApplication({receiver}, {operation}, {operands}, {values}, {destination}, {activation})")]
+    #[k::syntax(
+        "#prepareApplication({receiver}, {operation}, {operands}, {values}, {destination}, {activation})"
+    )]
     Apply {
         receiver: Receiver,
         operation: OperandApplication,
@@ -133,9 +154,18 @@ pub enum Step {
         activation: Activation,
     },
     #[k::syntax("#nextWhile({condition}, {body}, {next})")]
-    NextWhile { condition: Operand, body: Code, next: Code },
+    NextWhile {
+        condition: Operand,
+        body: Code,
+        next: Code,
+    },
     #[k::syntax("#nextPreparedWhile({test}, {slot}, {body}, {next})")]
-    NextPreparedWhile { test: Code, slot: Int, body: Code, next: Code },
+    NextPreparedWhile {
+        test: Code,
+        slot: Int,
+        body: Code,
+        next: Code,
+    },
     #[k::syntax("#collectResource({caller}, {id}, {resource}, {destination}, {activation})")]
     CollectResource {
         caller: Receiver,
@@ -146,6 +176,8 @@ pub enum Step {
     },
     #[k::syntax("#resumeFrom({id}, {suspension})")]
     ResumeFrom { id: Int, suspension: Suspension },
+    #[k::syntax("#retiringConstructor({id})")]
+    RetiringConstructor { id: Int },
     #[k::syntax("#returned({receiver}, {ty}, {value})")]
     Returned {
         receiver: Receiver,
@@ -153,7 +185,10 @@ pub enum Step {
         value: RuntimeValue,
     },
     #[k::syntax("#signalTrap({receiver}, {kind})")]
-    SignalTrap { receiver: Receiver, kind: string::String },
+    SignalTrap {
+        receiver: Receiver,
+        kind: string::String,
+    },
     #[k::syntax("#trapped")]
     Trapped(),
 }
@@ -234,9 +269,6 @@ k::rules! {
     return_value: {
         k: [Evaluate(receiver, Value(value), ReturnToCaller(ty), _), ..],
     } => { k: [Returned(receiver, ty, value), ..] };
-    return_unit: {
-        k: [Execute(receiver, ReturnUnit(), _), ..],
-    } => { k: [Returned(receiver, AggregateType::Unit(), ValueData::Unit()), ..] };
     trap_during_evaluation: {
         k: [Evaluate(receiver, Trap(), _, _), ..],
     } => { k: [SignalTrap(receiver, "integer-trap"), ..] };

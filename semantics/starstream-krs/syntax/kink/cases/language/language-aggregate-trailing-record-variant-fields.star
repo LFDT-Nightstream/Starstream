@@ -1,0 +1,1 @@
+enum Packet { Data { first: i64, second: pkg::Data, }, Quit }

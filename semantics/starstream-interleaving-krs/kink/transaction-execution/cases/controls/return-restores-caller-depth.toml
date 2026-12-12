@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "return-restores-caller-depth.step.json" }
+CHECKPOINT = { "$data-file" = "return-restores-caller-depth.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the return-restores-caller-depth variation to its frozen neighboring checkpoint."

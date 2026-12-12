@@ -1,0 +1,1 @@
+[{"CallResourceMethod":{"handle":0,"target":{"Declared":{"module":"host-before-yield.star","kind":"Method","name":"Holder::step"}},"arguments":[]}},{"CallResourceMethod":{"handle":0,"target":{"Declared":{"module":"host-before-yield.star","kind":"Method","name":"Holder::read"}},"arguments":[]}}]

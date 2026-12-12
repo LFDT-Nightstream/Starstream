@@ -1,0 +1,33 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-loading" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "frozen-token-loading"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "frozen-quint-token-loading"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+time_ms = 60000
+omits = ["k"]
+views = [{ projection = "frozen-token-loading", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Running"
+cites = "cases/load-while-running.toml"
+reason = "A frozen Quint control supplies Running as an input and exercises the rejected phase fallback."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/load-after-finish.toml"
+reason = "A frozen Quint control supplies Finished as an input and exercises the rejected phase fallback."

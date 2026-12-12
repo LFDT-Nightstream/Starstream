@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/integer_radix.star"
+reason = "Generated from the upstream source through the Starstream checked graph handoff."
+
+[inputs]
+PGM = { "$data-file" = "integer_radix.checked.json" }
+ENTRY = "integer_radix.star"
+CHECK_OVERFLOWS = true
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["k"]
+[expect.cells]
+k = { "$seq" = [] }

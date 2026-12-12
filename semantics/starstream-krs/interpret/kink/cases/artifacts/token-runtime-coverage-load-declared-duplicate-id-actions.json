@@ -1,0 +1,1 @@
+[{"CallExport":{"name":"attach_any","arguments":[{"TokenHandle":{"id":12}},{"Handle":{"id":7,"resource":{"Declared":{"module":"token_attach.star","kind":"Utxo","name":"Holder"}}}}]}}]

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "D14 cross-component structural effect identity"
+reason = "Caller handler declared in caller.star catches callee.star's independent Ask::Read effect structurally by (ABI, member)."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/cross-component-structural-effect-match-pgm.json" }
+ENTRY = "caller.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

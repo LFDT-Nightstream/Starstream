@@ -1,0 +1,68 @@
+[[pattern]]
+id = "attachment-schedules-the-token"
+programs = ["cases/detached-payment-attach.toml"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachCallEnterPending,
+  # attachToken(0), 2, _:List, 0, _:Map, _:Map, (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "callback-executes-with-bound-owner"
+programs = ["cases/callback-enters-with-owner.toml"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachExecuting,
+  # attachToken(0), 2, _:List, 0, (# attachHandle(# attachToken(0), 42) |-> # attachUtxo(0)) _:Map,
+  _:Map, (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "invalid-attachment-steps-have-no-successor"
+programs = ["cases/owned-input-to-other-holder.toml", "cases/owned-ledger-input.toml", "cases/repeated-attach-refused.toml", "cases/wrong-callback-interface.toml"]
+pattern = '<result> # attachmentDisabled </result>'
+
+[[pattern]]
+id = "callback-binds-present-owner"
+programs = ["cases/missing-maps.toml#valid-entry"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachExecuting,
+  # attachToken(0), 2, _:List, 0, (# attachHandle(# attachToken(0), 42) |-> # attachUtxo(0)),
+  (0 |-> 3), (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "callback-rejects-incomplete-maps"
+programs = ["cases/missing-maps.toml#missing-interface", "cases/missing-maps.toml#missing-owner"]
+pattern = '<result> # attachmentDisabled </result>'
+
+[[pattern]]
+id = "handler-phase-attachment-binds-owner"
+programs = ["cases/attach-in-handler-phase.toml"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachCallEnterPending,
+  # attachToken(0), _:Int, _:List, 0, _:Map, _:Map, (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "callback-map-control-binds-owner"
+programs = ["cases/missing-maps.toml#valid-entry"]
+pattern = '''
+<result> # attachmentAdvanced(# attachmentCheckpoint(# running, # attachExecuting,
+  # attachToken(0), 2, _:List, 0, (# attachHandle(# attachToken(0), 42) |-> # attachUtxo(0)),
+  (0 |-> 3), (0 |-> 0))) </result>
+'''
+
+[[pattern]]
+id = "joined-invalid-guards-have-no-successor"
+programs = [
+  "cases/attach-rejects-finished.toml",
+  "cases/attach-rejects-loading.toml",
+  "cases/attach-rejects-missing-local-destination.toml",
+  "cases/attach-rejects-missing-local-receiver.toml",
+  "cases/attach-rejects-pending-phase.toml",
+  "cases/attach-rejects-zero-call-depth.toml",
+  "cases/enter-attach-rejects-occupied-destination.toml",
+  "cases/enter-attach-rejects-zero-call-depth.toml",
+  "cases/missing-maps.toml#missing-interface",
+  "cases/missing-maps.toml#missing-owner",
+]
+pattern = '<result> # attachmentDisabled </result>'

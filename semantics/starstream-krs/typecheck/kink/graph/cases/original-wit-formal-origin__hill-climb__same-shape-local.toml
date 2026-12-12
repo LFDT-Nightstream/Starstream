@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "original-wit-formal-origin__hill-climb__same-shape-local.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "original-wit-formal-origin__hill-climb__same-shape-local.wit_bindings.json"

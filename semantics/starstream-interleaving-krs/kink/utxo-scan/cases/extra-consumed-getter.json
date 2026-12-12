@@ -1,0 +1,61 @@
+{
+  "Scan": {
+    "phase": "Running",
+    "call_stack_empty": true,
+    "abi_read_remaining": 0,
+    "output_cursor": 0,
+    "next_utxo_id": 3,
+    "allocations": [
+      {
+        "Live": {
+          "slot": 0,
+          "checkpoint": {
+            "count": 11
+          },
+          "methods": [
+            "increment",
+            "finish"
+          ],
+          "getter": {
+            "Storage": {
+              "storage": {
+                "count": 11
+              }
+            }
+          }
+        }
+      },
+      {
+        "Consumed": {
+          "slot": 1,
+          "getter": {
+            "Storage": {
+              "storage": {
+                "count": 11
+              }
+            }
+          }
+        }
+      },
+      {
+        "Live": {
+          "slot": 2,
+          "checkpoint": {
+            "count": 31
+          },
+          "methods": [
+            "increment",
+            "finish"
+          ],
+          "getter": {
+            "Storage": {
+              "storage": {
+                "count": 31
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

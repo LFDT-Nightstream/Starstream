@@ -1,12 +1,14 @@
 //! Lower value blocks into code that stores their ordinary result in the activation.
 
-use crate::image::{Application, Arguments, Code, Expression, Instruction, Operand, OperandApplication, Operands, ValueData, ValueType, VariantBranch};
+use crate::image::{
+    Application, Arguments, Code, Expression, Instruction, Operand, OperandApplication, Operands,
+    ValueData, ValueType, VariantBranch,
+};
 use crate::integer::Operator;
-use crate::lower::{LowerAt, LowerContext, LowerTypedOperation, Exit, AfterPrelude, BodyYields};
+use crate::lower::{AfterPrelude, BodyYields, Exit, LowerAt, LowerContext, LowerTypedOperation};
 use k::builtin::{Int, List};
 use starstream_syntax::{IntegerType, PrimitiveType, Type};
 use starstream_typed_ast::{Expr, Operation, TypedBody, TypedExpression, TypedOperator};
-use starstream_typed_ast::host::HostFunction;
 
 k::sorts! { Preparation; ValuePlan; OperandPlan; ValueUse; }
 
@@ -17,23 +19,40 @@ pub enum Prepare {
     #[k::syntax("#saveOperand({slot}, {operand})")]
     Save { slot: Int, operand: Operand },
     #[k::syntax("#compileValueBody({body}, {slot}, {site})")]
-    Block { body: TypedBody, slot: Int, site: Int },
+    Block {
+        body: TypedBody,
+        slot: Int,
+        site: Int,
+    },
     #[k::syntax("#prepareChoice({condition}, {yes}, {no})")]
-    Choice { condition: Operand, yes: Preparation, no: Preparation },
+    Choice {
+        condition: Operand,
+        yes: Preparation,
+        no: Preparation,
+    },
     #[k::syntax("#prepareSequence({first}, {second})")]
-    Sequence { first: Preparation, second: Preparation },
+    Sequence {
+        first: Preparation,
+        second: Preparation,
+    },
 }
 
 #[k::constructors(sort = ValuePlan, result = k::KResult, internal)]
 pub enum Value {
     #[k::syntax("#preparedValue({operand}, {preparation})")]
-    Plan { operand: Operand, preparation: Preparation },
+    Plan {
+        operand: Operand,
+        preparation: Preparation,
+    },
 }
 
 #[k::constructors(sort = OperandPlan, result = k::KResult, internal)]
 pub enum Values {
     #[k::syntax("#preparedOperands({operands}, {preparation})")]
-    Plan { operands: Operands, preparation: Preparation },
+    Plan {
+        operands: Operands,
+        preparation: Preparation,
+    },
 }
 
 #[k::constructors(sort = ValueUse, result = k::KResult, internal)]
@@ -43,7 +62,10 @@ pub enum Use {
     #[k::syntax("#useLocal({slot}, {next})")]
     Local { slot: Int, next: Code },
     #[k::syntax("#useStorage({field}, {next})")]
-    Storage { field: k::builtin::string::String, next: Code },
+    Storage {
+        field: k::builtin::string::String,
+        next: Code,
+    },
     #[k::syntax("#discardValueThen({next})")]
     Ignore { next: Code },
     #[k::syntax("#returnPreparedValue({ty})")]
@@ -78,18 +100,29 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn LoweringPlanValue(value: k::Term<TypedExpression>, site: k::Term<Int>) -> k::Term<ValuePlan>;
+pub fn LoweringPlanValue(value: k::Term<TypedExpression>, site: k::Term<Int>)
+-> k::Term<ValuePlan>;
 
 pub use LoweringPlanValue as PlanValue;
 
 #[k::function(partial, internal)]
-pub fn PlanValues(values: k::Term<List<TypedExpression>>, site: k::Term<Int>) -> k::Term<OperandPlan>;
+pub fn PlanValues(
+    values: k::Term<List<TypedExpression>>,
+    site: k::Term<Int>,
+) -> k::Term<OperandPlan>;
 
 #[k::function(partial, internal)]
-pub fn Prepend(value: k::Term<ValuePlan>, following: k::Term<OperandPlan>, site: k::Term<Int>) -> k::Term<OperandPlan>;
+pub fn Prepend(
+    value: k::Term<ValuePlan>,
+    following: k::Term<OperandPlan>,
+    site: k::Term<Int>,
+) -> k::Term<OperandPlan>;
 
 #[k::function(partial, internal)]
-pub fn ApplicationValue(operation: k::Term<OperandApplication>, values: k::Term<OperandPlan>) -> k::Term<ValuePlan>;
+pub fn ApplicationValue(
+    operation: k::Term<OperandApplication>,
+    values: k::Term<OperandPlan>,
+) -> k::Term<ValuePlan>;
 
 k::equations! {
     for PlanValues;
@@ -115,7 +148,12 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn Choose(condition: k::Term<ValuePlan>, yes: k::Term<ValuePlan>, no: k::Term<ValuePlan>, site: k::Term<Int>) -> k::Term<ValuePlan>;
+fn Choose(
+    condition: k::Term<ValuePlan>,
+    yes: k::Term<ValuePlan>,
+    no: k::Term<ValuePlan>,
+    site: k::Term<Int>,
+) -> k::Term<ValuePlan>;
 
 k::equations! {
     for Choose;
@@ -139,7 +177,11 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn BinaryValue(operation: k::Term<TypedOperator>, ty: k::Term<PrimitiveType>, args: k::Term<OperandPlan>) -> k::Term<ValuePlan>;
+fn BinaryValue(
+    operation: k::Term<TypedOperator>,
+    ty: k::Term<PrimitiveType>,
+    args: k::Term<OperandPlan>,
+) -> k::Term<ValuePlan>;
 
 k::equations! {
     for BinaryValue;
@@ -152,10 +194,24 @@ k::equations! {
 
 #[k::equation(owise)]
 fn integer_binary(
-    op: TypedOperator, width: IntegerType, left: Operand, right: Operand, preparation: Preparation,
-    k::term![BinaryValue(op, width, Values::Plan(Arguments::Next(left, Arguments::Next(right, Arguments::End())), preparation))]: k::Term<ValuePlan>,
+    op: TypedOperator,
+    width: IntegerType,
+    left: Operand,
+    right: Operand,
+    preparation: Preparation,
+    k::term![BinaryValue(
+        op,
+        width,
+        Values::Plan(
+            Arguments::Next(left, Arguments::Next(right, Arguments::End())),
+            preparation
+        )
+    )]: k::Term<ValuePlan>,
 ) -> k::Term<ValuePlan> {
-    Value::Plan(Expression::IntegerOp(LowerTypedOperation(op), width, left, right), preparation)
+    Value::Plan(
+        Expression::IntegerOp(LowerTypedOperation(op), width, left, right),
+        preparation,
+    )
 }
 
 #[k::function(partial)]
@@ -212,7 +268,12 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn UseValue(plan: k::Term<ValuePlan>, target: k::Term<ValueUse>, result: k::Term<ValueType>, scope: k::Term<LowerContext>) -> k::Term<Code>;
+pub fn UseValue(
+    plan: k::Term<ValuePlan>,
+    target: k::Term<ValueUse>,
+    result: k::Term<ValueType>,
+    scope: k::Term<LowerContext>,
+) -> k::Term<Code>;
 
 #[k::function(partial)]
 fn UseOperand(value: k::Term<Operand>, target: k::Term<ValueUse>) -> k::Term<Code>;
@@ -235,7 +296,12 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn EmitPreparation(preparation: k::Term<Preparation>, next: k::Term<Code>, result: k::Term<ValueType>, scope: k::Term<LowerContext>) -> k::Term<Code>;
+pub fn EmitPreparation(
+    preparation: k::Term<Preparation>,
+    next: k::Term<Code>,
+    result: k::Term<ValueType>,
+    scope: k::Term<LowerContext>,
+) -> k::Term<Code>;
 
 k::equations! {
     for EmitPreparation;

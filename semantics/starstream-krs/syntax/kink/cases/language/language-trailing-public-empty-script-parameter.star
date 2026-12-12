@@ -1,0 +1,1 @@
+script fn empty(pub value: i64,) -> i64 {}

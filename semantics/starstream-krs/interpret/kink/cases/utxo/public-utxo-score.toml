@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/score.star/test-1"
+reason = "Execute starstream-to-wasm/tests/inputs/score.star#A Simple Example by its checked module and declaration ordinal."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/public-utxo-score-pgm.json" }
+ENTRY = "score.star"
+ACTIONS = [{ RunTest = { module = "score.star", index = 0 } }]

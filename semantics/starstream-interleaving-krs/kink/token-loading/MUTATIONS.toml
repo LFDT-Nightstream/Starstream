@@ -1,0 +1,49 @@
+[[mutation]]
+id = "accept-malformed-token-storage"
+misunderstanding = "Execution-only token storage need not consist of four valid field words."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_loading--open_input"
+find = "validStorage ( Storage:List )"
+replace = "true"
+
+[[mutation]]
+id = "ignore-declared-token-storage"
+misunderstanding = "A declared token can load a different storage value from its statement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_loading--declared"
+find = "Expected:List ==K Storage:List"
+replace = "true"
+
+[[mutation]]
+id = "discard-declared-token-owner"
+misunderstanding = "A token loaded for a transaction begins detached."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_loading--declared"
+find = "# loadedTokenUtxoOwner ( Owner:Int )"
+replace = "# loadedTokenWithoutOwner"
+
+[[mutation]]
+id = "reset-next-token-count"
+misunderstanding = "Loading a declared token always leaves exactly one allocated token."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_loading--declared"
+find = "Slot:Int +Int 1"
+replace = "1"
+
+[[mutation]]
+id = "load-token-after-begin"
+misunderstanding = "Input tokens can be loaded after guest execution starts."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--token_loading--open_input"
+find = "# loading , Slot:Int"
+replace = "_:TransactionPhase , Slot:Int"

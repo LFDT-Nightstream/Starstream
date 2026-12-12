@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-enum-invocation-frontier__call-missing-with-arguments.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

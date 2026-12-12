@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../cases/artifacts/checked-function-capability-enum-constructor-ingress-bare-inferr.json" }
+ACTIONS = [{ CallScript = { name = "run", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "guest_outcome", "observations"]
+
+[expect.cells]
+outcome = "refused"
+reason = "unsupported-function-value"
+observations = []
+guest_outcome = { Refused = { reason = "unsupported-function-value" } }

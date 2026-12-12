@@ -144,3 +144,69 @@ fn LedgerBlock(height: k::Term<Int>, blocks: k::Term<List<LedgerAction>>) -> k::
         Decision::BlockAbsent(height)
     }
 }
+
+#[k::end(finished)]
+pub fn funded(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::Credited(_)), .. }: Funding,
+) {
+}
+
+#[k::end(finished)]
+pub fn found_account(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::AccountFound(_)), .. }: Funding,
+) {
+}
+
+#[k::end(finished)]
+pub fn got_height(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::Height(_)), .. }: Funding,
+) {
+}
+
+#[k::end(finished)]
+pub fn found_block(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::BlockFound(_)), .. }: Funding,
+) {
+}
+
+#[k::end(refused)]
+pub fn invalid_signer_count(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::InvalidSignerCount(_)), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "invalid-signer-count"
+}
+
+#[k::end(refused)]
+pub fn invalid_input(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::InvalidInput()), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "invalid-input"
+}
+
+#[k::end(refused)]
+pub fn not_admin(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::NotAdmin(_)), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "not-admin"
+}
+
+#[k::end(refused)]
+pub fn nonce_too_low(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::NonceTooLow(_, _)), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "nonce-too-low"
+}
+
+#[k::end(refused)]
+pub fn account_not_found(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::AccountAbsent(_)), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "account-not-found"
+}
+
+#[k::end(refused)]
+pub fn block_not_found(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::BlockAbsent(_)), .. }: Funding,
+) -> k::Term<k::builtin::string::String> {
+    "block-not-found"
+}

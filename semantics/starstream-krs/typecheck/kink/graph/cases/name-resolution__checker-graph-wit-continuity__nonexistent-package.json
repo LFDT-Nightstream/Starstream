@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"main.star"}],"modules":[{"Module":{"id":"main.star","source":{"ImportWitPackageNamespace":{"alias":{"$token":{"sort":"Id","text":"context"}},"namespace":{"$token":{"sort":"Id","text":"starstream"}},"package":{"$token":{"sort":"Id","text":"nonexistent"}}}},"imports":{"$map":[]}}}]}}

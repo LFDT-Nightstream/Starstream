@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Read declared fields of the checked record from interpret/kink/fixtures/values/record-field-selection.star"
+reason = "Compare interpret/kink/fixtures/values/record-field-selection.star with the native compiler and Wasmtime"
+
+[inputs]
+HOST_REPLIES = []
+PGM = { "$data-file" = "../artifacts/checked-function-capability-capability-walker-tier-one-record-fi.json" }
+ACTIONS = { "$data-file" = "../artifacts/checked-function-capability-capability-walker-tier-one-record-fi-2441e336.json" }

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "accepted-3-11.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction prefix replay"
+reason = "storage_transaction_accepts_surviving_and_consumed_outputs case 3 (new-methodless), step 11: read_abi"

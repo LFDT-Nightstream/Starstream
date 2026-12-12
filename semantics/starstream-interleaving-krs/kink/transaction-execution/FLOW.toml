@@ -1,0 +1,85 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "transaction-execution" }
+
+[[program]]
+cases = "cases/frozen/*.toml"
+
+[[program]]
+cases = "cases/controls/*.toml"
+
+[[program]]
+cases = "cases/signer/*.toml"
+
+[[program]]
+cases = "cases/completion/*.toml"
+
+[[program]]
+cases = "cases/execution.toml"
+
+[[program]]
+cases = "cases/resource-lifecycle.toml"
+
+[[program]]
+cases = "cases/mint-prefix.toml"
+
+[[program]]
+cases = "cases/mint-attachment.toml"
+
+[[program]]
+cases = "cases/resources-and-has-method.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["execution-result"]
+
+[[projection]]
+name = "execution-result"
+kind = "end"
+compare = ["result"]
+
+[[projection]]
+name = "frozen-execution-completion"
+kind = "end"
+domain = ["cases/completion/*.toml"]
+compare = ["result"]
+
+[[projection]]
+name = "frozen-signer-assertion"
+kind = "end"
+domain = ["cases/signer/*.toml"]
+compare = ["result"]
+
+[[implementation]]
+name = "frozen-quint-execution-completion"
+command = ["bun", "comparators/observe-completion.ts"]
+given = "inputs"
+omits = ["k", "checkpoint", "signers"]
+views = [{ projection = "frozen-execution-completion", required = true }]
+
+[[implementation]]
+name = "frozen-quint-signer-assertion"
+command = ["bun", "comparators/observe-signer.ts"]
+given = "inputs"
+omits = ["k", "checkpoint", "signers"]
+views = [{ projection = "frozen-signer-assertion", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::transaction_execution::Invocation::EffectHandlerPending"
+cites = "cases/signer/pending-effect-search.toml"
+reason = "The input phase is refused by the signer transition during effect search."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::transaction_execution::Invocation::EffectResumePending"
+cites = "cases/controls/dispatch-pending-effect-resume.toml"
+reason = "CallMethod refuses the input phase pending effect resumption."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/signer/finished-with-frame.toml"
+reason = "The signer assertion refuses an otherwise valid input after transaction completion."
+

@@ -1,0 +1,1 @@
+fn record() { Point { x: } }

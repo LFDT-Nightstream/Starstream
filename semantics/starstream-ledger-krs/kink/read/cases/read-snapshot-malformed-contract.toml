@@ -1,0 +1,9 @@
+[inputs]
+PGM = { GetInput = { reference = { Genesis = { index = 0 } } } }
+GENESIS = [{ "Output::Snapshot" = { contract = { "$hex" = "aa" }, instance = "meter", methods = [], storage = { "$hex" = "0137" }, modules = [], input = "New" } }]
+
+[expect]
+halt = "stuck"
+class = "refused"
+reason = "invalid-contract-digest"
+compare = []

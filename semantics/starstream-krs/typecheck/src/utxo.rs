@@ -2,37 +2,42 @@
 
 use crate::abi::{AbiMethodNames, AbiMethodTable, ImplementedAbis};
 use crate::annotations::{Annotated, AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
-use crate::artifact::{BodyCheck, BodyReport, CheckBracedBodyReportIn, CheckedBody, CheckedBodyReport};
+use crate::artifact::{
+    BodyCheck, BodyReport, CheckBracedBodyReportIn, CheckedBody, CheckedBodyReport,
+};
 use crate::calls::BindFunction;
-use crate::declaration::{DeclarationCheck, DefinitionResult, MemberWarning, MemberWarnings, WarningGroup};
+use crate::declaration::{
+    DeclarationCheck, DefinitionResult, MemberWarning, MemberWarnings, WarningGroup,
+};
 use crate::invoke::FindBinding;
 use crate::names::{IdentifierOrigin, IdentifierText};
 use crate::parameters::{
-    CheckResourceParameters, CheckedParameters, FormalAnnotationsResolved, ParameterCheck, ParameterTypes,
+    CheckResourceParameters, CheckedParameters, FormalAnnotationsResolved, ParameterCheck,
+    ParameterTypes,
 };
-use crate::plan::{
-    Binding, BindingName, BindingPlace, BoundName, Mode, Pending, Plan, Qualified,
+use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Mode, Pending, Plan, Qualified};
+use crate::resource_scope::{
+    HasWrittenResourceResult, MemberFunction, ReadResourceFunction, ResourceFunction,
+    UniquePublicMethodNames,
 };
-use crate::resource_scope::{HasWrittenResourceResult, MemberFunction, ReadResourceFunction, ResourceFunction, UniquePublicMethodNames};
 use crate::types::{AttributeProblem, CheckProblem, Expected, Problem};
 use crate::validate::SupportsStoredValue;
 use k::builtin::{Bool, Int, List, Map, Set, kequal, list, map, set, string};
 use starstream_syntax::abi::{
-    AbiImplementation, AbiImplementations, ImplementationList,
-    YieldAbiList, YieldAbis,
+    AbiImplementation, AbiImplementations, ImplementationList, YieldAbiList, YieldAbis,
 };
 use starstream_syntax::utxo::{
     Member, StorageFields, UtxoFields, UtxoMember, UtxoMemberList, UtxoMembers,
 };
-use starstream_syntax::{Block, BracedBlock, SourceIdentifier, TypeAnnotation};
+use starstream_syntax::{BracedBlock, SourceIdentifier, TypeAnnotation};
 use starstream_typed_ast::abi::{AbiMethod, TypedAbiMethod};
 use starstream_typed_ast::call::{Callee, DeclId, DeclarationId, Origin, SourceOrigin};
+use starstream_typed_ast::structural_type::{StructuralType, StructuralTypes};
 use starstream_typed_ast::utxo::{
     ResourceMethod, StorageField, TypedResourceMethod, TypedStorageField, TypedUtxoPart, UtxoPart,
 };
-use starstream_typed_ast::structural_type::{StructuralType, StructuralTypes};
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
-use starstream_typed_ast::{Body as TypedBlock, Definition, Expr, ResultType, TypedParameter};
+use starstream_typed_ast::{Definition, TypedParameter};
 
 k::sorts! {
     CheckedFields;
@@ -57,7 +62,10 @@ pub enum FieldsCheck {
 #[k::constructors(sort = CheckedParts, result = k::KResult, internal)]
 pub enum PartsCheck {
     #[k::syntax("#reportedParts({result}, {warnings})")]
-    Reported { result: CheckedParts, warnings: List<MemberWarnings> },
+    Reported {
+        result: CheckedParts,
+        warnings: List<MemberWarnings>,
+    },
     #[k::syntax("#checkedUtxoParts({parts})")]
     Ready { parts: List<TypedUtxoPart> },
     #[k::syntax("#rejectedUtxoPartBody({reason})")]
@@ -71,7 +79,10 @@ pub enum PartsCheck {
 #[k::constructors(sort = CheckedMethods, result = k::KResult, internal)]
 pub enum MethodsCheck {
     #[k::syntax("#reportedUtxoMethods({result}, {warnings})")]
-    Reported { result: CheckedMethods, warnings: List<MemberWarnings> },
+    Reported {
+        result: CheckedMethods,
+        warnings: List<MemberWarnings>,
+    },
     #[k::syntax("#checkedUtxoMethods({methods}, {name_origins})")]
     Ready {
         methods: List<TypedResourceMethod>,
@@ -113,14 +124,16 @@ k::equations! {
     #[k::requires(HasStorageField(fields, IdentifierText(name)))]
     duplicate_field: (name, _, _, FieldsCheck::Ready(fields, _)) =>
         FieldsCheck::Rejected("duplicate-storage-field");
-    #[k::requires(!HasStorageField(fields, IdentifierText(name)))]
+    #[k::equation(owise)]
     checked_field_annotation: (name, annotation, scope, FieldsCheck::Ready(fields, bindings)) =>
         StoreAnnotatedField(IdentifierText(name), ScopedAnnotation(annotation, scope), fields, bindings);
 }
 
 #[k::function(total)]
 fn StoreAnnotatedField(
-    name: k::Term<string::String>, annotation: k::Term<AnnotationResolution>, fields: k::Term<List<TypedStorageField>>,
+    name: k::Term<string::String>,
+    annotation: k::Term<AnnotationResolution>,
+    fields: k::Term<List<TypedStorageField>>,
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<CheckedFields>;
 
@@ -133,7 +146,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn HasStorageField(fields: k::Term<List<TypedStorageField>>, name: k::Term<string::String>) -> k::Term<Bool>;
+fn HasStorageField(
+    fields: k::Term<List<TypedStorageField>>,
+    name: k::Term<string::String>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for HasStorageField;
@@ -146,12 +162,20 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn StoreField(
-    name: k::Term<string::String>, ty: k::Term<ValueType>, fields: k::Term<List<TypedStorageField>>,
+    name: k::Term<string::String>,
+    ty: k::Term<ValueType>,
+    fields: k::Term<List<TypedStorageField>>,
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<CheckedFields> {
     if SupportsStoredValue(ty) {
-        FieldsCheck::Ready(list::concat(fields, list::item(StorageField::Field(name, ty))),
-            map::update(bindings, name, BoundName::Bound(BindingPlace::Storage(name), Expected::Fixed(ty), true)))
+        FieldsCheck::Ready(
+            list::concat(fields, list::item(StorageField::Field(name, ty))),
+            map::update(
+                bindings,
+                name,
+                BoundName::Bound(BindingPlace::Storage(name), Expected::Fixed(ty), true),
+            ),
+        )
     } else {
         FieldsCheck::Unsupported()
     }
@@ -170,7 +194,10 @@ pub enum UtxoCheckScope {
 #[k::constructors(sort = UtxoContents, result = k::KResult, internal)]
 pub enum UtxoCheck {
     #[k::syntax("#reportedUtxo({result}, {warnings})")]
-    Reported { result: UtxoContents, warnings: List<MemberWarnings> },
+    Reported {
+        result: UtxoContents,
+        warnings: List<MemberWarnings>,
+    },
     #[k::syntax("#utxoContents({fields}, {lexical}, {parts})")]
     Collected {
         fields: List<TypedStorageField>,
@@ -192,10 +219,21 @@ pub fn CheckUtxo(
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<DefinitionResult> {
     if UniquePublicMethodNames(members) {
-        PublishUtxo(IdentifierText(name), CheckUtxoMembers(members,
-            UtxoCheckScope::Context(RegisteredUtxoIdentity(FindBinding(scope, Qualified::Type(IdentifierText(name)))),
-                ImplementedAbis(members, scope, set::empty()), scope),
-            UtxoCheck::Collected([], map::empty(), [])))
+        PublishUtxo(
+            IdentifierText(name),
+            CheckUtxoMembers(
+                members,
+                UtxoCheckScope::Context(
+                    RegisteredUtxoIdentity(FindBinding(
+                        scope,
+                        Qualified::Type(IdentifierText(name)),
+                    )),
+                    ImplementedAbis(members, scope, set::empty()),
+                    scope,
+                ),
+                UtxoCheck::Collected([], map::empty(), []),
+            ),
+        )
     } else {
         DeclarationCheck::Rejected("utxo-public-method-name-conflict")
     }
@@ -211,13 +249,15 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn CheckUtxoMembers(
-    members: k::Term<UtxoMembers>, scope: k::Term<UtxoScope>,
+    members: k::Term<UtxoMembers>,
+    scope: k::Term<UtxoScope>,
     contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
 #[k::function(partial, internal)]
 pub fn CheckOrderedUtxoMember(
-    member: k::Term<UtxoMember>, scope: k::Term<UtxoScope>,
+    member: k::Term<UtxoMember>,
+    scope: k::Term<UtxoScope>,
     contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
@@ -254,30 +294,49 @@ k::equations! {
 
 #[k::equation]
 fn check_private_utxo_member(
-    function: AbiImplementation, owner: DeclarationId, outer: Map, fields: List, lexical: Map, parts: List,
-    k::term![CheckOrderedUtxoMember(function, UtxoCheckScope::Context(owner, _, outer),
-        UtxoCheck::Collected(fields, lexical, parts))]: k::Term<UtxoContents>,
+    function: AbiImplementation,
+    owner: DeclarationId,
+    outer: Map,
+    fields: List,
+    lexical: Map,
+    parts: List,
+    k::term![CheckOrderedUtxoMember(
+        function,
+        UtxoCheckScope::Context(owner, _, outer),
+        UtxoCheck::Collected(fields, lexical, parts)
+    )]: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents> {
-    CheckPrivateFunction(ReadResourceFunction(function, map::update_all(outer, lexical)),
-        DeclId::UtxoHelper(owner, list::size(parts)), outer, UtxoCheck::Collected(fields, lexical, parts))
+    CheckPrivateFunction(
+        ReadResourceFunction(function, map::update_all(outer, lexical)),
+        DeclId::UtxoHelper(owner, list::size(parts)),
+        outer,
+        UtxoCheck::Collected(fields, lexical, parts),
+    )
 }
 
 #[k::function(partial)]
 fn CheckPrivateFunction(
-    function: k::Term<ResourceFunction>, declaration: k::Term<DeclarationId>,
-    outer: k::Term<Map<BindingName, Binding>>, contents: k::Term<UtxoContents>,
+    function: k::Term<ResourceFunction>,
+    declaration: k::Term<DeclarationId>,
+    outer: k::Term<Map<BindingName, Binding>>,
+    contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
 #[k::function(partial)]
 fn CheckPrivateFunctionBody(
-    function: k::Term<ResourceFunction>, declaration: k::Term<DeclarationId>,
-    outer: k::Term<Map<BindingName, Binding>>, contents: k::Term<UtxoContents>,
+    function: k::Term<ResourceFunction>,
+    declaration: k::Term<DeclarationId>,
+    outer: k::Term<Map<BindingName, Binding>>,
+    contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
 #[k::function(partial)]
 fn PublishPrivateFunction(
-    declaration: k::Term<DeclarationId>, name: k::Term<string::String>, params: k::Term<List<TypedParameter>>,
-    body: k::Term<CheckedBody>, contents: k::Term<UtxoContents>,
+    declaration: k::Term<DeclarationId>,
+    name: k::Term<string::String>,
+    params: k::Term<List<TypedParameter>>,
+    body: k::Term<CheckedBody>,
+    contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
 k::equations! {
@@ -288,12 +347,8 @@ k::equations! {
             UtxoCheck::Collected(fields, BindFunction(IdentifierText(name), Callee::Local(declaration), result, parameters, lexical), parts));
     rejected_private_signature: (MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _, _, _) =>
         UtxoCheck::Rejected(reason);
-    unsupported_private_signature: (MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _, _, _) =>
-        UtxoCheck::Unsupported("parameter-type");
     rejected_private_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Rejected(reason), _), _, _, _) =>
         UtxoCheck::Rejected(reason);
-    unsupported_private_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Unsupported(), _), _, _, _) =>
-        UtxoCheck::Unsupported("result-type");
 }
 
 k::equations! {
@@ -315,7 +370,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn AddUtxoFields(fields: k::Term<CheckedFields>, parts: k::Term<List<TypedUtxoPart>>) -> k::Term<UtxoContents>;
+pub fn AddUtxoFields(
+    fields: k::Term<CheckedFields>,
+    parts: k::Term<List<TypedUtxoPart>>,
+) -> k::Term<UtxoContents>;
 
 k::equations! {
     for AddUtxoFields;
@@ -326,8 +384,10 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn AddUtxoParts(
-    next: k::Term<CheckedParts>, fields: k::Term<List<TypedStorageField>>,
-    lexical: k::Term<Map<BindingName, Binding>>, parts: k::Term<List<TypedUtxoPart>>,
+    next: k::Term<CheckedParts>,
+    fields: k::Term<List<TypedStorageField>>,
+    lexical: k::Term<Map<BindingName, Binding>>,
+    parts: k::Term<List<TypedUtxoPart>>,
 ) -> k::Term<UtxoContents>;
 
 k::equations! {
@@ -342,7 +402,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn PublishUtxo(name: k::Term<string::String>, contents: k::Term<UtxoContents>) -> k::Term<DefinitionResult>;
+pub fn PublishUtxo(
+    name: k::Term<string::String>,
+    contents: k::Term<UtxoContents>,
+) -> k::Term<DefinitionResult>;
 
 k::equations! {
     for PublishUtxo;
@@ -420,7 +483,6 @@ k::equations! {
     ready_parameters: (name, body, result, ParameterCheck::Ready(params, arguments), bindings) =>
         PublishMethodReport(name, params, CheckBracedBodyReportIn(body, result, map::update_all(bindings, arguments), Mode::Method()));
     rejected_parameters: (_, _, _, ParameterCheck::Rejected(reason), _) => MethodsCheck::Rejected(reason);
-    unsupported_parameters: (_, _, _, ParameterCheck::Unsupported(), _) => MethodsCheck::Unsupported("parameter-type");
 }
 
 k::equations! {
@@ -516,9 +578,12 @@ pub fn CheckAbiMethod(
 }
 
 #[k::function(partial)]
-fn CheckResolvedAbiMethod(method: k::Term<ResourceFunction>, bindings: k::Term<Map<BindingName, Binding>>) -> k::Term<CheckedMethods>;
+fn CheckResolvedAbiMethod(
+    method: k::Term<ResourceFunction>,
+    bindings: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<CheckedMethods>;
 
-#[k::function(total, internal)]
+#[k::function(partial, internal)]
 pub fn JoinMethods(
     first: k::Term<CheckedMethods>,
     rest: k::Term<CheckedMethods>,
@@ -533,7 +598,6 @@ k::equations! {
         VerifyAbiMethods(abi, IdentifierOrigin(name), AbiMethodNames(declared, 0),
             methods, origins, 0, AbiMethodTable(declared, 0, map::empty()));
     rejected_implementation_body: (_, _, _, MethodsCheck::BodyRejected(reason)) => PartsCheck::BodyRejected(reason);
-    rejected_implementation: (_, _, _, MethodsCheck::Rejected(reason)) => PartsCheck::Rejected(reason);
     unsupported_implementation: (_, _, _, MethodsCheck::Unsupported(reason)) => PartsCheck::Unsupported(reason);
 }
 
@@ -573,31 +637,40 @@ k::equations! {
     result_type: (abi, origin, ResourceMethod::Method(_, implemented, found, _), AbiMethod::Method(name, declared, expected), _) =>
         PartsCheck::BodyRejected(AbiMethodReturnProblem(abi, name, origin));
     #[k::equation(owise)]
-    compatible_signature: (_, _, ResourceMethod::Method(_, _, _, _), AbiMethod::Method(_, _, _), next) => next;
+    compatible_signature: (_, _, _, _, next) => next;
 }
 
 #[k::function(total)]
 fn AbiMethodArityProblem(
-    abi: k::Term<DeclarationId>, method: k::Term<string::String>, expected: k::Term<Int>, found: k::Term<Int>,
+    abi: k::Term<DeclarationId>,
+    method: k::Term<string::String>,
+    expected: k::Term<Int>,
+    found: k::Term<Int>,
     origin: k::Term<SourceOrigin>,
 ) -> k::Term<CheckProblem>;
 
 k::equations! {
     for AbiMethodArityProblem;
-    unlocated_arity_problem: (_, _, _, _, Origin::Unlocated()) => "call-argument-count";
+    #[cfg(typecheck_mode = "graph")]
     located_arity_problem: (abi, method, expected, found, origin @ Origin::Span(_, _, _)) =>
         AttributeProblem(Problem::AbiMethodArity(abi, method, expected, found), origin);
+    #[k::equation(owise)]
+    unlocated_arity_problem: (_, _, _, _, _) => "call-argument-count";
 }
 
 #[k::function(total)]
 fn AbiMethodReturnProblem(
-    abi: k::Term<DeclarationId>, method: k::Term<string::String>, origin: k::Term<SourceOrigin>,
+    abi: k::Term<DeclarationId>,
+    method: k::Term<string::String>,
+    origin: k::Term<SourceOrigin>,
 ) -> k::Term<CheckProblem>;
 
 k::equations! {
     for AbiMethodReturnProblem;
-    unlocated_return_problem: (_, _, Origin::Unlocated()) => "return-mismatch";
+    #[cfg(typecheck_mode = "graph")]
     located_return_problem: (abi, method, Origin::Span(_, _, _)) => Problem::AbiMethodReturn(abi, method);
+    #[k::equation(owise)]
+    unlocated_return_problem: (_, _, _) => "return-mismatch";
 }
 
 k::equations! {
@@ -621,12 +694,8 @@ k::equations! {
         CheckParameterizedMethod(name, body, result, parameters, bindings);
     rejected_implementation_parameters: (MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _) =>
         MethodsCheck::BodyRejected(reason);
-    unsupported_implementation_parameters: (MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _) =>
-        MethodsCheck::Unsupported("parameter-type");
     rejected_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Rejected(reason), _), _) =>
         MethodsCheck::BodyRejected(reason);
-    unsupported_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Unsupported(), _), _) =>
-        MethodsCheck::Unsupported("result-type");
 }
 
 k::equations! {
@@ -638,10 +707,8 @@ k::equations! {
     join_methods_joined: (MethodsCheck::Ready(first, first_origins), MethodsCheck::Ready(rest, rest_origins)) =>
         MethodsCheck::Ready(list::concat(first, rest), list::concat(first_origins, rest_origins));
     join_methods_first_body_rejected: (MethodsCheck::BodyRejected(reason), _) => MethodsCheck::BodyRejected(reason);
-    join_methods_first_rejected: (MethodsCheck::Rejected(reason), _) => MethodsCheck::Rejected(reason);
     join_methods_first_unsupported: (MethodsCheck::Unsupported(reason), _) => MethodsCheck::Unsupported(reason);
     join_methods_later_body_rejected: (MethodsCheck::Ready(_, _), MethodsCheck::BodyRejected(reason)) => MethodsCheck::BodyRejected(reason);
-    join_methods_later_rejected: (MethodsCheck::Ready(_, _), MethodsCheck::Rejected(reason)) => MethodsCheck::Rejected(reason);
     join_methods_later_unsupported: (MethodsCheck::Ready(_, _), MethodsCheck::Unsupported(reason)) => MethodsCheck::Unsupported(reason);
 }
 
@@ -672,13 +739,9 @@ k::equations! {
     #[k::requires(FormalAnnotationsResolved(parameters))]
     rejected_constructor_result: (MemberFunction::Function(_, parameters, ResolvedAnnotation::Rejected(reason), _), _, _, _) =>
         PartsCheck::Rejected(reason);
-    unsupported_constructor_result: (MemberFunction::Function(_, ParameterCheck::Ready(_, _), ResolvedAnnotation::Unsupported(), _), _, _, _) =>
-        PartsCheck::Unsupported("constructor-result-type");
     #[k::equation(owise)]
     rejected_parameter: (MemberFunction::Function(_, ParameterCheck::Rejected(reason), _, _), _, _, _) =>
         PartsCheck::Rejected(reason);
-    unsupported_parameter: (MemberFunction::Function(_, ParameterCheck::Unsupported(), _, _), _, _, _) =>
-        PartsCheck::Unsupported("parameter-type");
 }
 
 k::equations! {
@@ -698,7 +761,11 @@ pub fn PlanYield(
 ) -> k::Term<Plan>;
 
 #[k::function(partial)]
-fn PrependYieldAbi(binding: k::Term<Binding>, implemented: k::Term<Set<DeclarationId>>, tail: k::Term<Plan>) -> k::Term<Plan>;
+fn PrependYieldAbi(
+    binding: k::Term<Binding>,
+    implemented: k::Term<Set<DeclarationId>>,
+    tail: k::Term<Plan>,
+) -> k::Term<Plan>;
 
 k::equations! {
     for PlanYield;
@@ -711,10 +778,17 @@ k::equations! {
 
 #[k::equation]
 fn last_yielded_abi(
-    name: SourceIdentifier, bindings: Map, implemented: Set, next: Plan,
+    name: SourceIdentifier,
+    bindings: Map,
+    implemented: Set,
+    next: Plan,
     k::term![PlanYield(name, bindings, implemented, next)]: k::Term<Plan>,
 ) -> k::Term<Plan> {
-    PrependYieldAbi(FindBinding(bindings, Qualified::Abi(IdentifierText(name))), implemented, Pending::Yield([], next))
+    PrependYieldAbi(
+        FindBinding(bindings, Qualified::Abi(IdentifierText(name))),
+        implemented,
+        Pending::Yield([], next),
+    )
 }
 
 k::equations! {
@@ -728,7 +802,9 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn PublishConstructorReport(
-    name: k::Term<string::String>, parameters: k::Term<List<TypedParameter>>, report: k::Term<CheckedBodyReport>,
+    name: k::Term<string::String>,
+    parameters: k::Term<List<TypedParameter>>,
+    report: k::Term<CheckedBodyReport>,
 ) -> k::Term<CheckedParts>;
 
 k::equations! {
@@ -740,7 +816,10 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn ExtendUtxoWarnings(contents: k::Term<UtxoContents>, earlier: k::Term<List<MemberWarnings>>) -> k::Term<UtxoContents>;
+pub fn ExtendUtxoWarnings(
+    contents: k::Term<UtxoContents>,
+    earlier: k::Term<List<MemberWarnings>>,
+) -> k::Term<UtxoContents>;
 
 k::equations! {
     for ExtendUtxoWarnings;
@@ -752,8 +831,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn PublishPrivateReport(
-    declaration: k::Term<DeclarationId>, name: k::Term<string::String>, params: k::Term<List<TypedParameter>>,
-    report: k::Term<CheckedBodyReport>, contents: k::Term<UtxoContents>,
+    declaration: k::Term<DeclarationId>,
+    name: k::Term<string::String>,
+    params: k::Term<List<TypedParameter>>,
+    report: k::Term<CheckedBodyReport>,
+    contents: k::Term<UtxoContents>,
 ) -> k::Term<UtxoContents>;
 
 k::equations! {
@@ -767,7 +849,9 @@ k::equations! {
 
 #[k::function(total)]
 fn PublishMethodReport(
-    name: k::Term<SourceIdentifier>, params: k::Term<List<TypedParameter>>, report: k::Term<CheckedBodyReport>,
+    name: k::Term<SourceIdentifier>,
+    params: k::Term<List<TypedParameter>>,
+    report: k::Term<CheckedBodyReport>,
 ) -> k::Term<CheckedMethods>;
 
 k::equations! {
@@ -780,7 +864,8 @@ k::equations! {
 
 #[k::function(total)]
 fn PrependMethodWarnings(
-    result: k::Term<CheckedMethods>, earlier: k::Term<List<MemberWarnings>>,
+    result: k::Term<CheckedMethods>,
+    earlier: k::Term<List<MemberWarnings>>,
 ) -> k::Term<CheckedMethods>;
 
 k::equations! {

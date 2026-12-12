@@ -1,0 +1,6 @@
+provenance = { found_by = "Original source capture diagnostic fixture" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-live-places-capture-public-read-warning-p.json" }
+ENTRY = "capture-public-read-warning.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

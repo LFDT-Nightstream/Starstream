@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-mutable-aggregates-tuple-read-write-pgm.json" }
+ENTRY = "tuple-read-write.star"
+ACTIONS = [{ RunTest = { module = "tuple-read-write.star", index = 0 } }]

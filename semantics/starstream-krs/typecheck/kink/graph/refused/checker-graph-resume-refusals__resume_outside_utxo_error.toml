@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-resume-refusals__resume_outside_utxo_error.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "resume-outside-method"

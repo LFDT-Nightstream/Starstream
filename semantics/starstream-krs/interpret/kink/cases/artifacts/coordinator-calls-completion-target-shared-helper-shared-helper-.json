@@ -1,0 +1,515 @@
+{
+  "Modules": {
+    "entries": [
+      "effect_leaf.star",
+      "effect_main.star",
+      "leaf.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "effects.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "effects.star",
+                            "name": "Ping"
+                          }
+                        },
+                        "name": "ping"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Helper": {
+                    "body": {
+                      "Discard": {
+                        "next": {
+                          "Tail": {
+                            "value": "Unit"
+                          }
+                        },
+                        "value": {
+                          "Raise": {
+                            "arguments": [],
+                            "effect": {
+                              "Abi": {
+                                "abi": "effects",
+                                "declaration": {
+                                  "AbiEffect": {
+                                    "abi": "Effects",
+                                    "module": "effects.star",
+                                    "name": "Ping"
+                                  }
+                                },
+                                "name": "ping"
+                              }
+                            },
+                            "result": "Unit"
+                          }
+                        }
+                      }
+                    },
+                    "name": "ping",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Linked": {
+          "bindings": [
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "ping",
+                "origin": "Unlocated",
+                "parameters": [],
+                "result": "Unit",
+                "target": {
+                  "Local": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Helper",
+                        "module": "effects.star",
+                        "name": "ping"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "id": "effect_leaf.star",
+          "imports": {
+            "./effects.star": "effects.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./effects.star",
+                    "target": "effects.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Discard": {
+                        "next": {
+                          "Tail": {
+                            "value": {
+                              "Argument": {
+                                "slot": 0,
+                                "ty": "I64"
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "Call": {
+                            "arguments": [],
+                            "callee": {
+                              "Local": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Helper",
+                                    "module": "effects.star",
+                                    "name": "ping"
+                                  }
+                                }
+                              }
+                            },
+                            "origin": "Unlocated",
+                            "result": "Unit"
+                          }
+                        }
+                      }
+                    },
+                    "name": "effect_leaf",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "leaf.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Binary": {
+                            "left": {
+                              "Argument": {
+                                "slot": 0,
+                                "ty": "I64"
+                              }
+                            },
+                            "op": "Add",
+                            "right": {
+                              "Integer": {
+                                "ty": "I64",
+                                "value": 1
+                              }
+                            },
+                            "ty": "I64"
+                          }
+                        }
+                      }
+                    },
+                    "name": "leaf",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Linked": {
+          "bindings": [
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "effect_leaf",
+                "origin": "Unlocated",
+                "parameters": [
+                  "I64"
+                ],
+                "result": "I64",
+                "target": {
+                  "Coordinator": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Coordinator",
+                        "module": "effect_leaf.star",
+                        "name": "effect_leaf"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "leaf",
+                "origin": "Unlocated",
+                "parameters": [
+                  "I64"
+                ],
+                "result": "I64",
+                "target": {
+                  "Coordinator": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Coordinator",
+                        "module": "leaf.star",
+                        "name": "leaf"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "Binding": {
+                "capabilities": [],
+                "local": "ping",
+                "origin": "Unlocated",
+                "parameters": [],
+                "result": "Unit",
+                "target": {
+                  "Local": {
+                    "declaration": {
+                      "Declared": {
+                        "kind": "Helper",
+                        "module": "effects.star",
+                        "name": "ping"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "id": "effect_main.star",
+          "imports": {
+            "./effect_leaf.star": "effect_leaf.star",
+            "./effects.star": "effects.star",
+            "./leaf.star": "leaf.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./effect_leaf.star",
+                    "target": "effect_leaf.star"
+                  }
+                },
+                {
+                  "PathDependency": {
+                    "path": "./leaf.star",
+                    "target": "leaf.star"
+                  }
+                },
+                {
+                  "PathDependency": {
+                    "path": "./effects.star",
+                    "target": "effects.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "TryWith": {
+                        "handlers": [
+                          {
+                            "Clause": {
+                              "body": {
+                                "Discard": {
+                                  "next": {
+                                    "Tail": {
+                                      "value": "Unit"
+                                    }
+                                  },
+                                  "value": {
+                                    "Call": {
+                                      "arguments": [
+                                        {
+                                          "Integer": {
+                                            "ty": "I64",
+                                            "value": 11
+                                          }
+                                        }
+                                      ],
+                                      "callee": {
+                                        "Coordinator": {
+                                          "declaration": {
+                                            "Declared": {
+                                              "kind": "Coordinator",
+                                              "module": "leaf.star",
+                                              "name": "leaf"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "origin": "Unlocated",
+                                      "result": "I64"
+                                    }
+                                  }
+                                }
+                              },
+                              "effect": {
+                                "Abi": {
+                                  "abi": "effects",
+                                  "declaration": {
+                                    "AbiEffect": {
+                                      "abi": "Effects",
+                                      "module": "effects.star",
+                                      "name": "Ping"
+                                    }
+                                  },
+                                  "name": "ping"
+                                }
+                              },
+                              "parameters": [],
+                              "result": "Unit"
+                            }
+                          }
+                        ],
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "Clause": {
+                                  "body": {
+                                    "Discard": {
+                                      "next": {
+                                        "Tail": {
+                                          "value": "Unit"
+                                        }
+                                      },
+                                      "value": {
+                                        "Call": {
+                                          "arguments": [
+                                            {
+                                              "Integer": {
+                                                "ty": "I64",
+                                                "value": 20
+                                              }
+                                            }
+                                          ],
+                                          "callee": {
+                                            "Coordinator": {
+                                              "declaration": {
+                                                "Declared": {
+                                                  "kind": "Coordinator",
+                                                  "module": "leaf.star",
+                                                  "name": "leaf"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "origin": "Unlocated",
+                                          "result": "I64"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "effects.star",
+                                          "name": "Ping"
+                                        }
+                                      },
+                                      "name": "ping"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Call": {
+                                    "arguments": [
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 10
+                                        }
+                                      }
+                                    ],
+                                    "callee": {
+                                      "Coordinator": {
+                                        "declaration": {
+                                          "Declared": {
+                                            "kind": "Coordinator",
+                                            "module": "effect_leaf.star",
+                                            "name": "effect_leaf"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "origin": "Unlocated",
+                                    "result": "I64"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "subject": {
+                          "Discard": {
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "value": {
+                              "Call": {
+                                "arguments": [],
+                                "callee": {
+                                  "Local": {
+                                    "declaration": {
+                                      "Declared": {
+                                        "kind": "Helper",
+                                        "module": "effects.star",
+                                        "name": "ping"
+                                      }
+                                    }
+                                  }
+                                },
+                                "origin": "Unlocated",
+                                "result": "Unit"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "effect_main",
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

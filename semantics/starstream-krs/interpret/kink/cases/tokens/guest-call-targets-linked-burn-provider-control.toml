@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-runtime/token_mint_burn/call_token_mint"
+reason = "Supply the independently checked token module and preserve the original call"
+
+[inputs]
+ENTRY = "token_mint_burn.star"
+PGM = { "$data-file" = "../artifacts/guest-call-targets-linked-burn-provider-control-pgm.json" }
+ACTIONS = [{ CallExport = { name = "call_token_mint", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "Unit", value = "Unit", resources = {  } } } }

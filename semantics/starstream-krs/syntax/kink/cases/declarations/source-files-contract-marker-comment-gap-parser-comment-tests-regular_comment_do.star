@@ -1,0 +1,2 @@
+// Regular comment
+contract;

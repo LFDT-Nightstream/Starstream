@@ -2,21 +2,27 @@
 
 use super::token::{KnownDeclaredToken, KnownLiveToken, TokenState};
 use super::utxo::{Instance, KnownLiveResource};
-use crate::image::{AggregateType, LinkedDeclaration, LinkedEntry, RuntimeValue, ValueData, ValueType};
+use crate::image::{
+    AggregateType, LinkedDeclaration, LinkedEntry, RuntimeValue, ValueData, ValueType,
+};
 use crate::value::ValueMatchesType;
 use k::builtin::{Bool, Int, List, Map, bool, kequal, list};
 use starstream_typed_ast::{Parameter, TypedParameter};
 
 #[k::function(partial, internal)]
 pub fn ValidInvocation(
-    entry: k::Term<LinkedDeclaration>, values: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+    entry: k::Term<LinkedDeclaration>,
+    values: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn ValidArguments(
-    parameters: k::Term<List<TypedParameter>>, values: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+    parameters: k::Term<List<TypedParameter>>,
+    values: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
 ) -> k::Term<Bool> {
     if list::size(parameters) == list::size(values) {
         AllArgumentsValid(parameters, values, instances, tokens, 0)
@@ -27,14 +33,19 @@ pub fn ValidArguments(
 
 #[k::function(partial, internal)]
 pub fn AllArgumentsValid(
-    parameters: k::Term<List<TypedParameter>>, values: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>, index: k::Term<Int>,
+    parameters: k::Term<List<TypedParameter>>,
+    values: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    index: k::Term<Int>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn AcceptsArgument(
-    parameter: k::Term<TypedParameter>, argument: k::Term<RuntimeValue>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+    parameter: k::Term<TypedParameter>,
+    argument: k::Term<RuntimeValue>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
 ) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
@@ -44,8 +55,6 @@ k::equations! {
     for ValidInvocation;
     callable_arguments: (LinkedEntry::Code(parameters, _), values, instances, tokens) =>
         ValidArguments(parameters, values, instances, tokens);
-    #[k::equation(owise)]
-    invalid_export_or_arity: (_, _, _, _) => false;
 }
 
 k::equations! {
@@ -63,6 +72,7 @@ k::equations! {
     scalar: (Parameter::Parameter(_, _, ty), argument, _, _) => ValueMatchesType(ty, argument);
     #[k::requires(!UsesResourceHandle(ty))]
     ground_value: (Parameter::Value(_, _, ty), argument, _, _) => ValueMatchesType(ty, argument);
+    wit_record: (Parameter::WitRecord(_, _, ty, _, _), argument, _, _) => ValueMatchesType(ty, argument);
     generic_token: (Parameter::Value(_, _, AggregateType::AnyToken()), ValueData::TokenHandle(id), _, tokens) =>
         KnownLiveToken(tokens, id);
     concrete_token: (Parameter::Value(_, _, AggregateType::ConcreteToken(declaration)), ValueData::TokenHandle(id), _, tokens) =>

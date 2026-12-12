@@ -1,0 +1,16 @@
+[inputs.PGM.Submit]
+digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+inputs = []
+outputs = [{ Snapshot = { contract = { "$hex" = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "10" }, modules = [], input = { Continued = { index = 4294967296 } } } }]
+events = []
+nonces = { "$map" = [] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "invalid-previous-input-index"

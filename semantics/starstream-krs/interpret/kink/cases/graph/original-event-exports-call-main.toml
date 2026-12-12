@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/events.star#call-main"
+reason = "Replay the original export or embedded test by its source identity"
+
+[inputs]
+ENTRY = "events.star"
+PGM = { "$data-file" = "../artifacts/called-event-payload-pgm.json" }
+ACTIONS = [{ RunTest = { module = "events.star", index = 1 } }]

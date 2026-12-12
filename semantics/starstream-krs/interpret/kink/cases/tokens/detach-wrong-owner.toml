@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/already-attached-pgm.json" }
+ENTRY = ""
+ACTIONS = { "$data-file" = "../artifacts/detach-wrong-owner-actions.json" }
+HYDRATED = { "$data-file" = "../artifacts/already-attached-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/already-attached-token_inputs.json" }

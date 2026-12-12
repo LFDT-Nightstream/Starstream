@@ -1,0 +1,56 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "token-getter" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["getter-result"]
+
+[[projection]]
+name = "getter-result"
+kind = "end"
+compare = ["result"]
+
+[[projection]]
+name = "getter-transition"
+kind = "end"
+domain = { exclude = ["cases/test_token_getter_guard_*.toml"] }
+compare = ["result"]
+
+[[projection]]
+name = "getter-guard-transition"
+kind = "end"
+domain = ["cases/test_token_getter_guard_*.toml"]
+compare = ["result"]
+
+[[implementation]]
+name = "native-quint-getter"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+time_ms = 60000
+omits = ["k"]
+views = [{ projection = "getter-transition", required = true }]
+
+[[implementation]]
+name = "native-quint-getter-guards"
+command = ["bun", "comparators/observe-quint.ts", "--guards"]
+given = "inputs"
+time_ms = 60000
+omits = ["k"]
+views = [{ projection = "getter-guard-transition", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/test_token_getter_guard_loading.toml"
+reason = "The ready equation selects Running. The Loading checkpoint exercises the not_ready fallback and asserts Disabled. The Quint guard comparison independently records no successor."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/test_token_getter_guard_finished.toml"
+reason = "The ready equation selects Running. The Finished checkpoint exercises the not_ready fallback and asserts Disabled. The Quint guard comparison independently records no successor."

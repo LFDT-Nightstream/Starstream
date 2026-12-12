@@ -25,10 +25,19 @@ pub fn EmitModule(
 
 #[k::function(partial, internal)]
 pub fn RenderModule(
-    imports: k::Term<HostPackages>, coordinator_imports: k::Term<string::String>, functions: k::Term<string::String>,
+    imports: k::Term<HostPackages>,
+    coordinator_imports: k::Term<string::String>,
+    functions: k::Term<string::String>,
 ) -> k::Term<string::String> {
-    Join("(module", string::concat(RenderHostImports(imports, Format::Core()), coordinator_imports),
-        Intrinsics(), string::concat(functions, ")"))
+    Join(
+        "(module",
+        string::concat(
+            RenderHostImports(imports, Format::Core()),
+            coordinator_imports,
+        ),
+        Intrinsics(),
+        string::concat(functions, ")"),
+    )
 }
 
 #[k::function(partial, internal)]
@@ -141,19 +150,35 @@ fn RenderFunction(
     module: k::Term<string::String>,
     checked: k::Term<Bool>,
 ) -> k::Term<string::String> {
-    Join(Join("(func ", name, export, EmitParameters(parameters, 0)),
-        WasmResult(result), EmitLocals(body), string::concat(EmitBlock(body, result, module, checked), ")"))
+    Join(
+        Join("(func ", name, export, EmitParameters(parameters, 0)),
+        WasmResult(result),
+        EmitLocals(body),
+        string::concat(EmitBlock(body, result, module, checked), ")"),
+    )
 }
 
 // Wasm's private identifiers must preserve the source declaration identity.
 // Encode code points with delimiters so module paths cannot alias each other.
 #[k::function(partial, internal)]
-pub fn FunctionName(module: k::Term<string::String>, name: k::Term<string::String>) -> k::Term<string::String> {
-    Join("$fn", EncodeName(module, 0, "_"), "z", EncodeName(name, 0, "_"))
+pub fn FunctionName(
+    module: k::Term<string::String>,
+    name: k::Term<string::String>,
+) -> k::Term<string::String> {
+    Join(
+        "$fn",
+        EncodeName(module, 0, "_"),
+        "z",
+        EncodeName(name, 0, "_"),
+    )
 }
 
 #[k::function(partial, internal)]
-pub fn EncodeName(name: k::Term<string::String>, index: k::Term<Int>, delimiter: k::Term<string::String>) -> k::Term<string::String>;
+pub fn EncodeName(
+    name: k::Term<string::String>,
+    index: k::Term<Int>,
+    delimiter: k::Term<string::String>,
+) -> k::Term<string::String>;
 
 k::equations! {
     for EncodeName;
@@ -166,7 +191,11 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn EmitArguments(arguments: k::Term<List<TypedExpression>>, index: k::Term<Int>, checked: k::Term<Bool>) -> k::Term<string::String>;
+fn EmitArguments(
+    arguments: k::Term<List<TypedExpression>>,
+    index: k::Term<Int>,
+    checked: k::Term<Bool>,
+) -> k::Term<string::String>;
 
 k::equations! {
     for EmitArguments;
@@ -179,9 +208,14 @@ k::equations! {
 
 #[k::function(partial)]
 fn EmitCall(
-    name: k::Term<string::String>, arguments: k::Term<List<TypedExpression>>, checked: k::Term<Bool>,
+    name: k::Term<string::String>,
+    arguments: k::Term<List<TypedExpression>>,
+    checked: k::Term<Bool>,
 ) -> k::Term<string::String> {
-    Unary("call", string::concat(name, EmitArguments(arguments, 0, checked)))
+    Unary(
+        "call",
+        string::concat(name, EmitArguments(arguments, 0, checked)),
+    )
 }
 
 k::equations! {
@@ -232,14 +266,19 @@ k::equations! {
 
 #[k::equation]
 fn declare_scalar_call_result(
-    result: PrimitiveType, slot: Int,
+    result: PrimitiveType,
+    slot: Int,
     k::term![EmitCallLocal(result, slot)]: k::Term<string::String>,
 ) -> k::Term<string::String> {
     Binary("local", LocalName(slot), WasmType(result))
 }
 
 #[k::function(partial)]
-fn BindCallResult(result: k::Term<CheckedResult>, slot: k::Term<Int>, call: k::Term<string::String>) -> k::Term<string::String>;
+fn BindCallResult(
+    result: k::Term<CheckedResult>,
+    slot: k::Term<Int>,
+    call: k::Term<string::String>,
+) -> k::Term<string::String>;
 
 k::equations! {
     for BindCallResult;
@@ -360,10 +399,16 @@ fn emit_less_than(
     left: TypedExpression,
     right: TypedExpression,
     checked: Bool,
-    k::term![EmitExpression(Expr::Binary(Operation::Less(), width, left, right), checked)]: k::Term<string::String>,
+    k::term![EmitExpression(
+        Expr::Binary(Operation::Less(), width, left, right),
+        checked
+    )]: k::Term<string::String>,
 ) -> k::Term<string::String> {
     Binary(
-        string::concat(WasmType(width), kequal::ite(IsSigned(width), ".lt_s", ".lt_u")),
+        string::concat(
+            WasmType(width),
+            kequal::ite(IsSigned(width), ".lt_s", ".lt_u"),
+        ),
         EmitExpression(left, checked),
         EmitExpression(right, checked),
     )

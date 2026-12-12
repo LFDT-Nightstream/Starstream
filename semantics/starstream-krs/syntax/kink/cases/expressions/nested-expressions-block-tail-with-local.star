@@ -1,0 +1,1 @@
+fn test(input: i64) -> i64 { { let temp = input; temp + 2 } }

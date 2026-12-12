@@ -56,11 +56,14 @@ export type InstanceEvent =
 type Identity = readonly [number, number, number, number, number, number, number, number];
 type Word = number | bigint;
 export type Root = readonly [Word, Word, Word, Word];
+type ResourceArguments = { kinds: number; handles: [number, number, number, number] };
+const EMPTY_RESOURCES: ResourceArguments = { kinds: 0, handles: [0, 0, 0, 0] };
+
 export type Step =
   | { event: "set_storage"; kind: "utxo"; storage: Root; entry_handle: number }
   | { event: "set_storage"; kind: { token: { interface: number } }; storage: Root; entry_handle: number }
-  | { event: "enter_call"; method: Identity; arguments: Root }
-  | { event: "call_coordinator"; script: Identity; arguments: Root }
+  | { event: "enter_call"; resources: ResourceArguments; method: Identity; arguments: Root }
+  | { event: "call_coordinator"; resources: ResourceArguments; script: Identity; arguments: Root }
   | { event: "call_method"; resource: number; method: Identity; arguments: Root }
   | { event: "assert_signed_by"; key: bigint }
   | { event: "return" | "receive_call_result"; result: Root }
@@ -184,6 +187,34 @@ export function observeSignerAssertions(events: readonly InstanceEvent[]) {
   return { answered, required_signers };
 }
 
+function coordinatorResources(values: Values): ResourceArguments {
+  let kinds = 0;
+  const handles: [number, number, number, number] = [0, 0, 0, 0];
+  let lane = 0;
+  for (const value of values) {
+    if (!value || typeof value !== "object") continue;
+    let kind = 0;
+    let id = 0;
+    if ("Handle" in value && value.Handle && typeof value.Handle === "object" && "id" in value.Handle) {
+      kind = 1;
+      id = Number((value.Handle as { id: number }).id);
+    } else if (
+      "TokenHandle" in value && value.TokenHandle && typeof value.TokenHandle === "object" &&
+      "id" in value.TokenHandle
+    ) {
+      kind = 2;
+      id = Number((value.TokenHandle as { id: number }).id);
+    } else {
+      continue;
+    }
+    if (lane >= 4) throw new Error("More than four resource arguments in coordinator call");
+    kinds |= kind << (lane * 2);
+    handles[lane] = id;
+    lane += 1;
+  }
+  return { kinds, handles };
+}
+
 export function projectInstanceObservations(
   events: readonly InstanceEvent[],
   encoding: ReplayEncoding,
@@ -234,14 +265,21 @@ export function projectInstanceObservations(
         const steps: Step[] = [];
         coordinators.set(id, steps);
         newInstances.push(steps);
-        trace(caller).push({ event: "call_coordinator", script: method, arguments: args });
+        trace(caller).push({
+          event: "call_coordinator", resources: coordinatorResources(values), script: method, arguments: args,
+        });
       } else {
         resource(callee.Utxo.id);
         trace(caller).push({ event: "call_method", resource: callee.Utxo.id, method, arguments: args });
       }
     } else if ("Enter" in event) {
       const { process, target, arguments: values } = event.Enter;
-      trace(process).push({ event: "enter_call", method: encoding.target(target), arguments: encoding.arguments(target, values) });
+      trace(process).push({
+        event: "enter_call",
+        resources: "Coordinator" in process ? coordinatorResources(values) : EMPTY_RESOURCES,
+        method: encoding.target(target),
+        arguments: encoding.arguments(target, values),
+      });
     } else if ("Return" in event) {
       const { process, ty, value } = event.Return;
       trace(process).push({ event: "return", result: encoding.result(ty, value) });

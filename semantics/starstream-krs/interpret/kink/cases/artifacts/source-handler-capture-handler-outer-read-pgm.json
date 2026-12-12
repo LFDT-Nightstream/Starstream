@@ -1,0 +1,178 @@
+{
+  "Modules": {
+    "entries": [
+      "handler-outer-read.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "handler-outer-read.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Foo",
+                        "module": "handler-outer-read.star",
+                        "name": "Log"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "U32"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "foo",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Foo",
+                            "module": "handler-outer-read.star",
+                            "name": "Get"
+                          }
+                        },
+                        "name": "get"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "U32"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Foo"
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "Let": {
+                        "mutable": false,
+                        "name": "value",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "Tail": {
+                                      "value": {
+                                        "CaptureRead": {
+                                          "slot": 0,
+                                          "ty": "U32"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "Local": {
+                                        "slot": 0,
+                                        "ty": "U32"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "foo",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Foo",
+                                          "module": "handler-outer-read.star",
+                                          "name": "Get"
+                                        }
+                                      },
+                                      "name": "get"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "U32"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": "Unit"
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "Raise": {
+                                          "arguments": [],
+                                          "effect": {
+                                            "Abi": {
+                                              "abi": "foo",
+                                              "declaration": {
+                                                "AbiEffect": {
+                                                  "abi": "Foo",
+                                                  "module": "handler-outer-read.star",
+                                                  "name": "Get"
+                                                }
+                                              },
+                                              "name": "get"
+                                            }
+                                          },
+                                          "result": "U32"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Foo",
+                                        "module": "handler-outer-read.star",
+                                        "name": "Log"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "U32",
+                        "value": {
+                          "Integer": {
+                            "ty": "U32",
+                            "value": 7
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Capture"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

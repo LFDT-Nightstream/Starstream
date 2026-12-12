@@ -1,0 +1,1 @@
+abi Effects { effect Reply(a: i64,, b: bool); }

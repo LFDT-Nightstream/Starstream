@@ -13,8 +13,14 @@ kind = "end"
 compare = ["result"]
 
 [[implementation]]
-name = "pinned-native-interleaver"
-command = ["bun", "observe-native.ts"]
+name = "native-interleaver"
+command = ["bun", "comparators/observe-native.ts"]
 given = "inputs"
 omits = ["k"]
 views = [{ projection = "token-output-storage-tail", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::token_output_tail::Step::Other"
+cites = "cases/isolated-non-getter.toml"
+reason = "The scheduler accepts a singleton storage getter and sends every other suffix to the missing read equation. The singleton ordinary return and the captured callback tail exercise the fallback independently."

@@ -1,0 +1,5 @@
+[inputs]
+PGM = { GetRpcInterface = { reference = { Transaction = { digest = { "$hex" = "15af47322e5cc6636913d99c09b3be8cab7a7426259c5b7a3b73abe561570cf4" }, index = 4294967295 } } } }
+TRANSACTIONS = { "$data-file" = "rpc-missing-contract.json" }
+LIVE = { "$data-file" = "rpc-missing-contract.live.json" }
+CONTRACTS = { "$data-file" = "rpc-published-component.json" }

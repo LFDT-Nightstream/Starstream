@@ -4,5 +4,24 @@ krs = { package = "starstream-ledger-krs", definition = "wire" }
 [[program]]
 cases = "cases/*.toml"
 
+[[projection]]
+name = "wire-result"
+kind = "end"
+compare = ["k", "result"]
+
+[[projection]]
+name = "native-wire"
+kind = "end"
+run = false
+compare = ["result"]
+
+[[implementation]]
+name = "native-starstream-wire"
+command = ["../../../starstream-krs/target/debug/starstream-native-oracle", "--ledger-wire"]
+serve = ["../../../starstream-krs/target/debug/starstream-native-oracle", "--serve", "native-starstream-wire", "--ledger-wire"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "native-wire", required = true }]
+
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

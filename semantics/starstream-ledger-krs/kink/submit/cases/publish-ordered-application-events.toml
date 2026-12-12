@@ -25,5 +25,5 @@ reason = ""
 published = { "$data-file" = "application-events-published.json" }
 
 [provenance]
-found_by = "kink/submit/native-admission.rs::ordered_application_events_are_published_atomically"
+found_by = "starstream-ledger admission test::ordered_application_events_are_published_atomically"
 reason = "Native admission publishes the ordered event list alongside the other decoded transaction contents."

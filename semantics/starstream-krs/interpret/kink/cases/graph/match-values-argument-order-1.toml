@@ -1,0 +1,8 @@
+[provenance]
+found_by = "argument-order.star#normal"
+reason = "Compare actual Starstream and KRS application events in source order."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/match-values-argument-order-0-pgm.json" }
+ENTRY = "argument-order.star"
+ACTIONS = [{ RunTest = { module = "argument-order.star", index = 1 } }]

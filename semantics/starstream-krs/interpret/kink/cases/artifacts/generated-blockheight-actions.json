@@ -1,0 +1,14 @@
+[
+  {
+    "CallScript": {
+      "name": "reexport",
+      "arguments": []
+    }
+  },
+  {
+    "CallScript": {
+      "name": "second",
+      "arguments": []
+    }
+  }
+]

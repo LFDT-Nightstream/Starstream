@@ -1,0 +1,10 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/generated-blockheight-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/generated-blockheight-actions.json" }
+HOST_REPLIES = { "$data-file" = "../artifacts/generated-blockheight-host_replies.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+cells = { outcome = "completed", observations = ["script:reexport:i64:13", "script:second:i64:34"] }

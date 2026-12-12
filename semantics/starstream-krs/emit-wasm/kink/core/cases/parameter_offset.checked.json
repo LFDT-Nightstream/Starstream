@@ -1,0 +1,100 @@
+{
+  "Modules": {
+    "entries": [
+      "parameter_offset.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "parameter_offset.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": false,
+                        "name": "narrow",
+                        "next": {
+                          "Let": {
+                            "mutable": false,
+                            "name": "copied",
+                            "next": {
+                              "Let": {
+                                "mutable": false,
+                                "name": "widened",
+                                "next": {
+                                  "Tail": {
+                                    "value": {
+                                      "Local": {
+                                        "slot": 2,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "slot": 2,
+                                "ty": "I64",
+                                "value": {
+                                  "Binary": {
+                                    "left": {
+                                      "Argument": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    },
+                                    "op": "Add",
+                                    "right": {
+                                      "Integer": {
+                                        "ty": "I64",
+                                        "value": 3
+                                      }
+                                    },
+                                    "ty": "I64"
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "ty": "U8",
+                            "value": {
+                              "Local": {
+                                "slot": 0,
+                                "ty": "U8"
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "U8",
+                        "value": {
+                          "Integer": {
+                            "ty": "U8",
+                            "value": 255
+                          }
+                        }
+                      }
+                    },
+                    "name": "shifted",
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

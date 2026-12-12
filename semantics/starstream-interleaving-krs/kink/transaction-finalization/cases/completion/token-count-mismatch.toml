@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "token-count-mismatch.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "The final token allocation count disagrees with the statement."

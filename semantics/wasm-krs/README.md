@@ -80,31 +80,36 @@ Execution assumes valid modules/components (no static type-checking pass) and fo
 
 ## `kink` Syntax & Execution Test Corpus (`kink/`)
 
-- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~9,900 lines from 5,443 KRS host descriptors).
-- `kink/ends.k` — thin K wrapper exposing top-cell `wasmFinished`/`wasmRefused` `[[end]]` predicates for standalone `kink-flow`.
-- `compare/` (`wasm-krs-compare`) & `kink/comparators/` — `kink-implementation/6` comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm).
-- `kink/FLOW.toml` — `kink-flow` manifest covering:
-  - `cases/*.wat` — 24 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, and Component Model types/resources/canonicals/structure).
-  - `exec/*.wast` — 22 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, resource `rep`/compound handles/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/core aliases/ascribed exports, and component instantiation arguments (`core module`/`func`/`instance`/`component`).
-  - `refused/*.wast` — 13 negative runtime trap/error tests verifying `#[k::end(refused)]`.
-  - `malformed/*.wat` — 10 parse-negative documents with `expect = { rejected = "parse" }`.
-  - `accepts` and `results` projections with `wasmtime` / `wabt` `[[implementation]]` legs and multi-comparator `[[check]]`s.
-- `kink/MUTATIONS.toml` & `kink/kink.lock` — locked grammar mutation corpus (700/700 syntax mutations).
+- `kink/definition.k` — emitted K definition (`WASM-SYNTAX` + `WASM`, ~10,450 lines from 5,716 KRS host descriptors, 0 `krs check` warnings).
+- `compare/` (`wasm-krs-compare`) & `kink/comparators/` — persistent `--serve` (`kink-adapter-serve/1` / `kink-implementation/6`) comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources, required) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm, optional/advisory).
+- `kink/FLOW.toml` — KRS `kink` manifest (`[spec] krs = { package = "wasm-krs", definition = "main" }`, `[coverage] parser_productions = true`) using native `#[k::end(finished)]` / `#[k::end(refused)]` predicates and covering:
+  - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, and Component Model types/resources/canonicals/structure/inline sugar; 728/728 `parser_productions`).
+  - `exec/*.wast` — 26 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, full-signature `call_indirect`, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, per-call-frame resource borrow lends/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/implicit outer lookups/core aliases/ascribed exports, inline sugar, and top-level component `(register ...)`.
+  - `refused/*.wast` — 17 negative runtime trap/error tests verifying `#[k::end(refused)]` (`crate::semantics::trapped`).
+  - `malformed/*.wat` — 13 parse-negative documents with `expect = { rejected = "parse" }` (including invalid `\u{...}` UTF-16 surrogates & `> 0x10FFFF`).
+  - `upstream/{core,component}/*.wast` (`scope = "compare"`) — 46 filtered official Core Wasm 2.0 (33) and Wasmtime Component Model (13) `.wast` parity suites imported via `scripts/import-upstream-wast.ts`.
+  - `accepts` and `results` projections with required `wasmtime` and advisory `wabt` `[[implementation]]` legs and `[[check]]`s.
+- `kink/MUTATIONS.toml` — 28 authored semantic mutations (28/28 killed across `status`, `accepts`, and `results`).
+- `kink/PATTERNS.toml` — 14 structural end-state & result invariants (14/14 passing).
+- `kink/kink.lock` — locked across all four sections: `[run]` (28/28 killed), `[coverage]` (728/728 `parser_productions`, 524/564 Tier-2 flips), `[compare]` (204/204 required Wasmtime views `equal` across 102 compared programs), and `[query]` (14/14).
 
-To validate with `cargo` and `kink-flow`:
+To validate with `cargo` and `krs kink`:
 
 ```bash
 # Validate Rust compilation, KRS macro expansion, and descriptor registration
 cargo test -p wasm-krs
 
-# Build the Wasmtime / WABT comparator binary
-cargo build -p wasm-krs-compare
+# Build and test the Wasmtime / WABT comparator binary
+cargo test -p wasm-krs-compare && cargo build -p wasm-krs-compare
 
-# Admit definition.k and check all syntax, execution, refused, and malformed cases
-kink-flow check semantics/wasm-krs/kink/FLOW.toml
+# Check definition, corpus, mutations, and patterns
+krs kink check --package wasm-krs --definition main --corpus semantics/wasm-krs/kink
 
-# Cross-check wasm-krs execution semantics against Wasmtime 51 and WABT
-kink-flow compare semantics/wasm-krs/kink/FLOW.toml --jobs auto --output text
+# Verify all locked sections (compare, mutations, queries, Tier-2 coverage)
+krs kink compare --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output text
+krs kink run --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output verdicts
+krs kink query --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --locked
+krs kink coverage --package wasm-krs --definition main --corpus semantics/wasm-krs/kink --jobs auto --locked --output summary-json
 ```
 
 `krs-collector` / `krs-compiler` dev-dependencies remain omitted from `semantics/wasm-krs/Cargo.toml` so workspace builds stay lightweight and independent of `k-rust` compiler crates.

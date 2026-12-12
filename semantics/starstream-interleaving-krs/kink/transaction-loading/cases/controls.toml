@@ -1,0 +1,94 @@
+[[case]]
+name = "append-to-last-input"
+inputs.PGM.Preload = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0], [2, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]], [[2, 0, 0, 0, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0, 0, 0]]] }, method = [4, 0, 0, 0, 0, 0, 0, 0] }
+provenance = { found_by = "Typed two-input order control", reason = "Append the selector after both existing methods in the second slot without changing the first slot." }
+
+[[case]]
+name = "load-third-input"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]], [[2, 0, 0, 0, 0, 0, 0, 0]]] }, storage = [3, 0, 0, 0] }
+provenance = { found_by = "Typed three-input order control", reason = "Storage matches the third declaration and appends an empty ABI slot." }
+
+[[case]]
+name = "skip-second-input"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0], [2, 0, 0, 0], [3, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]]] }, storage = [3, 0, 0, 0] }
+provenance = { found_by = "Typed next-slot mismatch control", reason = "The third declaration cannot satisfy the second loading action." }
+
+[[case]]
+name = "previous-input-without-method"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0], [2, 0, 0, 0]], loaded_methods = [[]] }, storage = [2, 0, 0, 0] }
+provenance = { found_by = "Typed previous-input capability control", reason = "The matching next storage is disabled until the current input has a method." }
+
+[[case]]
+name = "begin-with-entry-resources"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 1, declared_tokens = 1, input_storage = [[1, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]]] }, declared_resource_ids = [1, 2, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [1, 2, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Entry resources bind loaded UTXO and token slots into pending_resources." }
+
+[[case]]
+name = "non-trailing-entry-resource-padding"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]]] }, declared_resource_ids = [0, 1, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [0, 1, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Zero padding in entry resource_ids must be trailing." }
+
+[[case]]
+name = "wrong-entry-resource-ids"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0]], loaded_methods = [[[1, 0, 0, 0, 0, 0, 0, 0]]] }, declared_resource_ids = [1, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [0, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Begin execution rejects resource_ids that differ from tx_entry.resource_ids." }
+
+[[case]]
+name = "short-entry-resource-ids"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Entry resource_ids must have exactly four slots." }
+
+[[case]]
+name = "unloaded-entry-utxo-resource"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [1, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [1, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Entry UTXO resource_id must refer to a loaded UTXO slot." }
+
+[[case]]
+name = "unloaded-entry-token-resource"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [2, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [2, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Entry token resource_id must refer to a loaded token slot." }
+
+[[case]]
+name = "invalid-entry-resource-tag"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [4, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [4, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Coordinator and reserved tags are rejected as entry resource_ids." }
+
+[[case]]
+name = "negative-entry-resource-id"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [-1, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [-1, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Negative words are rejected as entry resource_ids." }
+
+[[case]]
+name = "overflow-entry-resource-id"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [4294967296, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [4294967296, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "starstream-interleaving-spec/spec/starstream.qnt (#367)", reason = "Words above u32::MAX are rejected as entry resource_ids." }
+
+[[case]]
+name = "counted-tokens-not-ready"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 1, input_storage = [], loaded_methods = [] }, declared_resource_ids = [0, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1, 0, 0, 0], resource_ids = [0, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1, 0, 0, 0] }
+provenance = { found_by = "Typed entry count control", reason = "All UTXOs are loaded but the supplied token count remains below the declaration." }
+
+[[case]]
+name = "invalid-storage-width"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[1]], loaded_methods = [] }, storage = [1] }
+provenance = { found_by = "Typed storage word width control", reason = "Matching malformed declarations still fail storage validation." }
+
+[[case]]
+name = "invalid-entry-arguments-width"
+inputs.PGM.Begin = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [], loaded_methods = [] }, declared_resource_ids = [0, 0, 0, 0], declared_script = [9, 0, 0, 0, 0, 0, 0, 0], declared_arguments = [1], resource_ids = [0, 0, 0, 0], script = [9, 0, 0, 0, 0, 0, 0, 0], arguments = [1] }
+provenance = { found_by = "Typed entry argument-width control", reason = "Argument equality and readiness hold, but the argument has the wrong word count." }
+
+[[case]]
+name = "finished-refuses-loading"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Finished", next_token = 0, declared_tokens = 0, input_storage = [[1, 0, 0, 0]], loaded_methods = [] }, storage = [1, 0, 0, 0] }
+provenance = { found_by = "Typed Finished-phase fallback control", reason = "Matching declaration and storage would load in Loading, but this checkpoint has finished." }
+
+[[case]]
+name = "storage-word-above-field-range"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[9223372034707292161, 0, 0, 0]], loaded_methods = [] }, storage = [9223372034707292161, 0, 0, 0] }
+provenance = { found_by = "Typed storage field range control", reason = "The first word is one above the maximum centered representative." }
+
+[[case]]
+name = "storage-word-below-field-range"
+inputs.PGM.SetStorage = { checkpoint.State = { phase = "Loading", next_token = 0, declared_tokens = 0, input_storage = [[-9223372034707292161, 0, 0, 0]], loaded_methods = [] }, storage = [-9223372034707292161, 0, 0, 0] }
+provenance = { found_by = "Typed storage field range control", reason = "The first word is one below the minimum centered representative." }

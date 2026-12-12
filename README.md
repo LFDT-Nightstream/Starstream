@@ -75,12 +75,12 @@ Compiler:
   - Used as the interface between parsing and code generation.
 - `starstream-compiler/` - Starstream language implementation.
   - `parser/` - Parser from Starstream source code to AST.
+  - `typecheck/` - Type checker and module-graph checker.
   - `formatter.rs` - Opinionated auto-formatter.
-  - TODO: type checker.
 - `starstream-interpreter/` - AST-walking reference interpreter.
-- [semantics/starstream-krs/](semantics/starstream-krs/) - Executable KRS semantics and KINK corpus for Boolean scripts and UTXO suspension and resumption.
-  - Implements the [language spec] in an easy-to-audit way.
-  - Not optimized, but used as a comparison point for other targets.
+- [semantics/](semantics/) - Executable [KRS](https://github.com/midnightntwrk/k-rust) formal semantics and KINK verification corpora (`starstream-krs`, `starstream-ledger-krs`, `starstream-interleaving-krs`, `cardano-ledger-krs`, `wasm-krs`, and `starstream-wasm-extensions-krs`).
+  - Implements the [language spec] across concrete syntax, typechecking, guest interpretation, Wasm lowering, interleaving, and ledger rules in an easy-to-audit way.
+  - Not optimized, but used as a comparison oracle and specification reference for the compiler and runtime.
 - `starstream-to-wasm/` - Compiler from Starstream source to WebAssembly modules.
 - `starstream-wasm-opt/` - Wasm-to-Wasm optimization of compiler output,
   aimed at executing fewer instructions in the prover.

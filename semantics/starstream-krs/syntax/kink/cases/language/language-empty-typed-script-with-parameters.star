@@ -1,0 +1,1 @@
+script fn empty(pub left: bool, right: i64) -> (bool, i64) { }

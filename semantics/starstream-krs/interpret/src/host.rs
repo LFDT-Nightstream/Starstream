@@ -23,7 +23,10 @@ k::sorts! {
 #[k::constructors(sort = HostTarget, result = k::KResult, internal)]
 pub enum Target {
     #[k::syntax("componentExport({artifact}, {export})")]
-    ComponentExport { artifact: string::String, export: string::String },
+    ComponentExport {
+        artifact: string::String,
+        export: string::String,
+    },
 }
 
 #[k::constructors(sort = HostRequest, result = k::KResult, internal)]
@@ -52,12 +55,17 @@ pub enum Status {
     #[k::syntax("#hostWaiting({request})")]
     Waiting { request: HostRequest },
     #[k::syntax("#hostAnswered({request}, {reply})")]
-    Answered { request: HostRequest, reply: HostReply },
+    Answered {
+        request: HostRequest,
+        reply: HostReply,
+    },
 }
 
 #[k::constructors(sort = HostStep, result = k::KResult, internal)]
 pub enum Control {
-    #[k::syntax("#requestHost({receiver}, {function}, {arguments}, {result}, {destination}, {activation})")]
+    #[k::syntax(
+        "#requestHost({receiver}, {function}, {arguments}, {result}, {destination}, {activation})"
+    )]
     Request {
         receiver: Receiver,
         function: HostTarget,
@@ -67,7 +75,12 @@ pub enum Control {
         activation: Activation,
     },
     #[k::syntax("#awaitHost({receiver}, {request}, {destination}, {activation})")]
-    Await { receiver: Receiver, request: Int, destination: Destination, activation: Activation },
+    Await {
+        receiver: Receiver,
+        request: Int,
+        destination: Destination,
+        activation: Activation,
+    },
 }
 
 k::rules! {

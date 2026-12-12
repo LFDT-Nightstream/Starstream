@@ -20,6 +20,8 @@ members = [
   "starstream-interleaving-spec",
   "starstream-interleaving-prover",
   "starstream-proving-runtime",
+  "semantics/starstream-interleaving-krs/oracle",
+  "semantics/starstream-ledger-krs/oracle",
   "semantics/wasm-krs",
   "semantics/wasm-krs/compare",
   "semantics/starstream-wasm-extensions-krs",
@@ -107,7 +109,7 @@ neo-math = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git"
 neo-ccs = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
 neo-application = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
 neo-wasm = { git = "https://github.com/LFDT-Nightstream/SuperNeo-deprecated.git", rev = "ff21a0b2a4f47d38dd69bb1a156b3eb4e5243dd0" }
-k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "327760732afc556608f8e5b0686902fe256b79f9" }
 
 [profile.dev.package]
 insta.opt-level = 3

@@ -1,0 +1,1478 @@
+[[mutation]]
+id = "if-value-ignores-else-type"
+misunderstanding = "The first branch alone determines a conditional expression's type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--conditional_join_types"
+find = "collectConditionalElse ( Rest:ConditionalRest , No:Plan , NoType:TypeRef , YesType:TypeRef"
+replace = "collectConditionalElse ( Rest:ConditionalRest , No:Plan , YesType:TypeRef , YesType:TypeRef"
+
+[[mutation]]
+id = "if-tail-ignores-else-type"
+misunderstanding = "The first branch alone determines the type of a tail conditional."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--branch_types"
+find = "collectConditionalElse ( Rest:ConditionalRest , No:Plan , blockResult ( No:Plan ) , blockResult ( Yes:Plan )"
+replace = "collectConditionalElse ( Rest:ConditionalRest , No:Plan , blockResult ( Yes:Plan ) , blockResult ( Yes:Plan )"
+
+[[mutation]]
+id = "match-ignores-later-arm-type"
+misunderstanding = "The first arm determines the match type without a check against later arms."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--collect_arm_result"
+find = "joinControlTypes ( First:TypeRef , blockResult ( Body:Plan )"
+replace = "joinControlTypes ( First:TypeRef , First:TypeRef"
+
+[[mutation]]
+id = "control-result-treats-exit-as-fallthrough"
+misunderstanding = "A branch that exits its function still has a fallthrough result to unify with the caller's expected type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--diverging_control"
+find = "requires diverges ( Block:Plan )"
+replace = "requires notBool diverges ( Block:Plan )"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--constrain_control_value"
+find = "requires notBool diverges ( Block:Plan )"
+replace = "requires diverges ( Block:Plan )"
+
+[[mutation]]
+id = "decimal-planner-inverts-sign-test"
+misunderstanding = "An unsigned decimal magnitude can be checked through the signed negation path."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--nonnegative_decimal"
+find = "Value:Int >=Int"
+replace = "Value:Int <Int"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--signed_decimal"
+find = "Value:Int <Int"
+replace = "Value:Int >=Int"
+
+[[mutation]]
+id = "interchange-scalar-wildcard-and-binding"
+misunderstanding = "An identifier pattern discards its scrutinee, and the wildcard introduces a binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--bind_subject"
+find = "requires notBool ("
+replace = "requires ("
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--wildcard_pattern"
+find = "requires identifierText ( Name:SourceIdentifier ) ==String #token(\"\\\"_\\\"\",\"String\")::String"
+replace = "requires notBool (identifierText ( Name:SourceIdentifier ) ==String #token(\"\\\"_\\\"\",\"String\")::String)"
+
+[[mutation]]
+id = "public-tuple-skips-initializer-publicity"
+misunderstanding = "A public tuple declaration can bind a private initializer when its private elements are discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--save_destructured_value"
+find = "requirePublic ( patternPublic ( Context:ProductPatternContext ) ,"
+replace = "requirePublic ( false ,"
+
+[[mutation]]
+id = "projected-tuple-slots-lose-publicity"
+misunderstanding = "Even a public tuple declaration stores its projected bindings in private slots."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--bind_projected_member"
+find = "localPlace ( patternPublic ( Context:ProductPatternContext ) , Id:Int )"
+replace = "localPlace ( false , Id:Int )"
+
+[[mutation]]
+id = "default-free-payload-to-i64"
+misunderstanding = "A free payload type is defaulted just like an integer-constrained variable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--remaining_variable"
+find = "# checkedTypeVariable ( Id:Int )"
+replace = "i64"
+
+[[mutation]]
+id = "qualified-value-loses-namespace-error"
+misunderstanding = "A value qualified by an absent namespace is an unbound member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--missing_unit_namespace"
+find = "# plannedUnknownNamespace ( Name:String )"
+replace = "# planError ( #token(\"\\\"unbound-name\\\"\",\"String\")::String )"
+
+[[mutation]]
+id = "unknown-call-owner-is-a-missing-constructor"
+misunderstanding = "A call's absent owner is reported as a missing constructor within a known owner."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--plan_constructor_without_arguments_2"
+find = "# plannedUnknownNamespace ( identifierText ( Utxo:SourceIdentifier ) )"
+replace = "# planError ( #token(\"\\\"unknown-constructor\\\"\",\"String\")::String )"
+
+[[mutation]]
+id = "qualified-pattern-loses-namespace-error"
+misunderstanding = "A pattern qualified by an absent namespace is an unbound member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--missing_unit_pattern_namespace"
+find = "#token(\"\\\"unknown-namespace\\\"\",\"String\")::String"
+replace = "#token(\"\\\"unbound-name\\\"\",\"String\")::String"
+
+[[mutation]]
+id = "well-shaped-token-callback-may-return-a-value"
+misunderstanding = "The callback needs one UTXO parameter, but its result type is unrestricted."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--token--wrong_callback_result"
+find = "andThenBool (notBool (Result:CheckedResult ==K # checkedUnitType))"
+replace = "andThenBool false"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--token--checked_callback_signature"
+find = ", # checkedUnitType ,"
+replace = ", _:CheckedResult ,"
+
+[[mutation]]
+id = "classify-token-callback-arity-as-type"
+misunderstanding = "A callback with the wrong number of formals can use the same diagnostic as a callback with the correct number of formals and a wrong type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--token--wrong_callback_arity"
+find = "# rejectedToken ( #token(\"\\\"call-argument-count\\\"\",\"String\")::String )"
+replace = "# rejectedToken ( #token(\"\\\"call-argument-type\\\"\",\"String\")::String )"
+
+[[mutation]]
+id = "ignore-later-token-callback-bodies"
+misunderstanding = "The checker can validate a callback prefix before checking the later bodies in the same implementation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--token--next_callback"
+find = "checkCallbackBodies ( Rest:List , Scope:Map , Owner:DeclarationId , Offset:Int , checkCallbackBody"
+replace = "checkCallbackBodies ( .List , Scope:Map , Owner:DeclarationId , Offset:Int , checkCallbackBody"
+
+[[mutation]]
+id = "skip-final-explicit-arm-join"
+misunderstanding = "An incomplete block conditional can go straight to the Unit constraint after its last explicit branch."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--finish_block_conditional"
+find = "joinControlTypes ( Common:TypeRef , blockResult ( Yes:Plan ) , # ifBranchTypeMismatch"
+replace = "joinControlTypes ( Common:TypeRef , Common:TypeRef , # ifBranchTypeMismatch"
+
+[[mutation]]
+id = "defer-block-branch-compatibility"
+misunderstanding = "A later conditional arm can be checked before joining the preceding branch types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--continue_block_conditional"
+find = "joinControlTypes ( Common:TypeRef , blockResult ( Yes:Plan ) , # ifBranchTypeMismatch"
+replace = "joinControlTypes ( Common:TypeRef , Common:TypeRef , # ifBranchTypeMismatch"
+
+[[mutation]]
+id = "skip-expression-continuation-join"
+misunderstanding = "A value conditional only needs to join its result with the enclosing type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--continue_value_conditional"
+find = "joinControlTypes ( Common:TypeRef , YesType:TypeRef , # ifBranchTypeMismatch"
+replace = "joinControlTypes ( Common:TypeRef , Common:TypeRef , # ifBranchTypeMismatch"
+
+[[mutation]]
+id = "classify-incomplete-tail-as-return-mismatch"
+misunderstanding = "The implicit fallthrough of an incomplete conditional has the same diagnostic as an explicit return with the wrong type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--incomplete_function_tail"
+find = "#token(\"\\\"missing-return\\\"\",\"String\")::String"
+replace = "#token(\"\\\"return-mismatch\\\"\",\"String\")::String"
+
+[[mutation]]
+id = "erase-missing-namespace-in-nested-value"
+misunderstanding = "A bare nested value always fails as an unbound final member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--plan_nested_qualified_value"
+find = "planQualifiedValue ( resolveQualifiedNamespace ( identifierText ( Prefix:SourceIdentifier ) , Rest:QualifiedName , valueBindings ( Scope:ValueScope ) ) , Ty:TypeRef , Site:Int )"
+replace = "# planError ( #token(\"\\\"unbound-name\\\"\",\"String\")::String )"
+
+[[mutation]]
+id = "defer-known-open-receiver-rejection"
+misunderstanding = "An open receiver type with a checked result should defer field selection even when its checked tail supplies no member."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--known_nonmember_receiver"
+find = "# planError ( #token(\"\\\"field-access-requires-record\\\"\",\"String\")::String )"
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "public-fallback-binder-accepts-a-private-initializer"
+misunderstanding = "The public tuple modifier may use a private initializer when an else block is present."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--public_mode"
+find = "let pub"
+replace = "let"
+
+[[mutation]]
+id = "public-mutable-fallback-binder-is-immutable"
+misunderstanding = "A public tuple let-else ignores the mut modifier on the success binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--public_mutable_mode"
+find = "let pub mut"
+replace = "let pub"
+
+[[mutation]]
+id = "forget-closed-tuple-return"
+misunderstanding = "A helper's declared closed tuple return cannot determine the layout of an inferred alias."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--known_tuple_call_result"
+delete = true
+
+[[mutation]]
+id = "assign-tuple-member-mismatch"
+misunderstanding = "A tuple member mismatch keeps the outer assignment diagnostic."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--tuple_member_mismatch"
+delete = true
+
+[[mutation]]
+id = "first-signature-wins-implementation-conformance"
+misunderstanding = "Repeated ABI signatures use the earliest declaration for implementation conformance."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--abi--next_method"
+find = "abiMethodName ( {Methods:List [ Index:Int ]}:>TypedAbiMethod ) <- {Methods:List [ Index:Int ]}:>TypedAbiMethod"
+replace = "abiMethodName ( {Methods:List [ size(Methods:List) -Int #token(\"1\",\"Int\")::Int -Int Index:Int ]}:>TypedAbiMethod ) <- {Methods:List [ size(Methods:List) -Int #token(\"1\",\"Int\")::Int -Int Index:Int ]}:>TypedAbiMethod"
+
+[[mutation]]
+id = "only-first-handler-clause-is-checked"
+misunderstanding = "The checker can ignore every handler clause after the first."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--effects--remaining_handlers"
+find = " planHandlers ( Rest:Handlers , Function:BodyDestination , Scope:Map , child ( Id:Int , #token(\"2\",\"Int\")::Int ) )"
+replace = ""
+
+[[mutation]]
+id = "missing-deferred-method-is-an-unbound-name"
+misunderstanding = "A missing concrete method on a deferred receiver is diagnosed as an unbound argument or local name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--invoke--missing_method"
+find = "abi-method-not-found"
+replace = "unbound-name"
+
+[[mutation]]
+id = "publish-layout-only-helper-result"
+misunderstanding = "The helper's public value layout contains the constructor identity needed when checking its use."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--calls--source_helper_result"
+find = "scopedKnownTypeReference ( Annotation:TypeAnnotation , Layout:ValueType , Scope:Map )"
+replace = "# fixed ( Layout:ValueType )"
+
+[[mutation]]
+id = "other-record-name-counts-as-wildcard"
+misunderstanding = "A structurally compatible pattern with another written record name covers the whole declared record."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--alternate_written_record_constructor"
+find = "Seen:Set |Set SetItem(Written:String) , Regions:List , Wildcard:Bool"
+replace = "Seen:Set |Set SetItem(Written:String) , Regions:List , true"
+
+[[mutation]]
+id = "record-projection-uses-first-field"
+misunderstanding = "A record pattern binds values from the first declared field regardless of the selected index."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--record_projection"
+find = " , Index:Int , resolved ( Ty:TypeRef , Types:Substitution )"
+replace = " , #token(\"0\",\"Int\")::Int , resolved ( Ty:TypeRef , Types:Substitution )"
+
+[[mutation]]
+id = "record-fields-check-before-subject"
+misunderstanding = "The record field checks should report their failure before a mismatched scrutinee."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_named_record_arm"
+find = "collectArmResult ( Body:Plan , First:TypeRef , classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , #token(\"\\\"type-mismatch\\\"\",\"String\")::String ) )"
+replace = "classifyMismatch ( collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) , equate ( Subject:TypeRef , Expected:TypeRef , collectArmResult ( Body:Plan , First:TypeRef , Solution:Solution ) ) , #token(\"\\\"type-mismatch\\\"\",\"String\")::String )"
+
+[[mutation]]
+id = "omit-direct-boolean-field-discriminant"
+misunderstanding = "A direct Boolean field pattern only tests the outer enum tag."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--test_boolean_field"
+find = "productDiscriminants ( # testProductBoolean ( # localPlace ( Slot:Int ) , Ty:TypeRef , Value:Bool , # noProductTests ) , # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) ) "
+replace = ""
+
+[[mutation]]
+id = "omit-direct-integer-field-discriminant"
+misunderstanding = "A direct integer field pattern only tests the outer enum tag."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--test_integer_field"
+find = "productDiscriminants ( # testProductInteger ( # localPlace ( Slot:Int ) , Ty:TypeRef , Literal:Plan , # noProductTests ) , # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) ) "
+replace = ""
+
+[[mutation]]
+id = "disallow-fixed-enum-scalar-match-field"
+misunderstanding = "Fixed enum match payloads cannot use direct scalar patterns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--fixed_enum_match_payload"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "route-nested-result-err-to-ok"
+misunderstanding = "A nested Result Err pattern covers the same tag as Ok."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--closed_nested_result_err"
+find = "#token(\"\\\"Err\\\"\",\"String\")::String"
+replace = "#token(\"\\\"Ok\\\"\",\"String\")::String"
+
+[[mutation]]
+id = "projected-record-drops-nested-variant-tests"
+misunderstanding = "A projected record binding can ignore the variant tests in its fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--project_complete_record_fields"
+find = "# patternBound ( Scope:Scope , Prefix:PatternSteps ) , true"
+replace = "# patternBound ( Scope:Scope , Prefix:PatternSteps ) , false"
+
+[[mutation]]
+id = "tested-projected-binding-cannot-cover-a-total-domain"
+misunderstanding = "A plain binding with tests can never cover its whole subject domain."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--projected_record_domain"
+find = "requireIrrefutableVariant ( _:ProductTests ,"
+replace = "requireIrrefutableVariant ( # noProductTests ,"
+
+[[mutation]]
+id = "ascription-erases-enum-member-origins"
+misunderstanding = "Only the runtime layout of an explicitly ascribed enum is needed for a structured binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--annotated_enum_pattern"
+find = "Pattern:DestructuringPattern , Reference:TypeRef , tupleBindingContext"
+replace = "Pattern:DestructuringPattern , # fixed ( variantLayout ( Reference:TypeRef ) ) , tupleBindingContext"
+
+[[mutation]]
+id = "constructor-erases-enum-member-origins"
+misunderstanding = "A qualified tuple constructor publishes only the runtime layout of its enum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--qualified--qualified_tuple_variant"
+find = ", Ty:TypeRef , Expected:TypeRef ,"
+replace = ", # fixed ( variantLayout ( Ty:TypeRef ) ) , Expected:TypeRef ,"
+
+[[mutation]]
+id = "disable-nested-tags-in-projected-tuple-bindings"
+misunderstanding = "A fixed tuple payload needs no nested tag projections in a let-else binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--projected_variant_tuple"
+find = "# patternBound ( Scope:Scope , # noBindingSteps ) , true"
+replace = "# patternBound ( Scope:Scope , # noBindingSteps ) , false"
+
+[[mutation]]
+id = "block-values-are-unsupported"
+misunderstanding = "Only an empty braced block can be used as a value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--scoped_block_value"
+find = "planScopedValue ( Body:Body , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token(\"1\",\"Int\")::Int ) )"
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "discard-skips-the-scoped-block"
+misunderstanding = "A semicolonless statement block can be skipped because its value is discarded."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--followed_scoped_block"
+find = "# planDiscard ( planValue ( Block:BracedBlock , # inferred ( child ( Id:Int , #token(\"1\",\"Int\")::Int ) ) , valueScopeFor ( Visible:Map , Destination:BodyDestination ) , child ( Id:Int , #token(\"2\",\"Int\")::Int ) ) , planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token(\"3\",\"Int\")::Int ) ) )"
+replace = "planBody ( Next:Body , Destination:BodyDestination , # scope ( Visible:Map , Declared:Set ) , child ( Id:Int , #token(\"3\",\"Int\")::Int ) )"
+
+[[mutation]]
+id = "read-next-unit-argument-slot"
+misunderstanding = "A Unit argument requires no runtime payload, so its checked read can use a different parameter slot."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--unit_argument"
+find = "# typedValueArgument ( Slot:Int , Ty:ValueType )"
+replace = "# typedValueArgument ( ( Slot:Int +Int 1 ) , Ty:ValueType )"
+
+[[mutation]]
+id = "erase-declared-tuple-member-identities"
+misunderstanding = "A prelude tuple annotation needs only its layout even when members have declared constructors."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--annotations--tuple_source_argument"
+find = "resolvedSourceTupleAnnotation ( Members:TypeRefs , _:ValueTypes ) , _:TypeAnnotation , _:Map ) => # product ( Members:TypeRefs )"
+replace = "resolvedSourceTupleAnnotation ( _:TypeRefs , Layout:ValueTypes ) , _:TypeAnnotation , _:Map ) => # fixed ( tupleType ( Layout:ValueTypes ) )"
+
+[[mutation]]
+id = "omit-annotated-tuple-members"
+misunderstanding = "The tuple's structural annotation already accounts for its arity, so match planning does not need the member references."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--annotations--tuple_source_argument"
+find = "# product ( Members:TypeRefs )"
+replace = "# product ( # endTypeMembers )"
+
+[[mutation]]
+id = "omit-yields-in-left-addition-operand"
+misunderstanding = "Only the right operand of addition contributes written yield sites to constructor ABI exposure."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--source_yields--addition_operands"
+find = "prependExpressionYields ( Lhs:SourceExpr , prependExpressionYields ( Rhs:SourceExpr , Following:List ) )"
+replace = "prependExpressionYields ( Rhs:SourceExpr , Following:List )"
+
+[[mutation]]
+id = "boolean-bitwise-operands-are-admitted"
+misunderstanding = "Sharing an operand type is sufficient, even if that type is bool."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--unify_integer_operands"
+find = "integerLike ( walk ( Left:TypeRef , Bindings:Map ) , Integers:Set ) andThenBool integerLike ( walk ( Right:TypeRef , Bindings:Map ) , Integers:Set )"
+replace = "true"
+
+[[mutation]]
+id = "integer-pair-ignores-left-constraint"
+misunderstanding = "Integer evidence on the right is enough to infer an unconstrained left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--unify_integer_operands"
+find = "integerLike ( walk ( Left:TypeRef , Bindings:Map ) , Integers:Set ) andThenBool integerLike ( walk ( Right:TypeRef , Bindings:Map ) , Integers:Set )"
+replace = "integerLike ( walk ( Right:TypeRef , Bindings:Map ) , Integers:Set )"
+
+[[mutation]]
+id = "integer-pair-ignores-right-constraint"
+misunderstanding = "Integer evidence on the left is enough to infer an unconstrained right operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--unify_integer_operands"
+find = "integerLike ( walk ( Left:TypeRef , Bindings:Map ) , Integers:Set ) andThenBool integerLike ( walk ( Right:TypeRef , Bindings:Map ) , Integers:Set )"
+replace = "integerLike ( walk ( Left:TypeRef , Bindings:Map ) , Integers:Set )"
+
+[[mutation]]
+id = "integer-pair-allows-mixed-widths"
+misunderstanding = "Checking that both operands are integers is sufficient even when their widths differ."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--unify_integer_operands"
+find = "equate ( Left:TypeRef , Right:TypeRef , Collected:Solution )"
+replace = "Collected:Solution"
+
+[[mutation]]
+id = "checker-lowers-and-as-or"
+misunderstanding = "The checked artifact may use bitwise or for a source bitwise and."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_and"
+find = "# typedBitAnd"
+replace = "# typedBitOr"
+
+[[mutation]]
+id = "checker-lowers-xor-as-or"
+misunderstanding = "Exclusive or and bitwise or share one typed operator."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_xor"
+find = "# typedBitXor"
+replace = "# typedBitOr"
+
+[[mutation]]
+id = "checker-lowers-or-as-and"
+misunderstanding = "The checked artifact may use bitwise and for a source bitwise or."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bit_or"
+find = "# typedBitOr"
+replace = "# typedBitAnd"
+
+[[mutation]]
+id = "checker-lowers-left-as-right"
+misunderstanding = "The checked artifact can treat a left shift as a right shift."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--shift_left"
+find = "# typedShiftLeft"
+replace = "# typedShiftRight"
+
+[[mutation]]
+id = "checker-lowers-right-as-left"
+misunderstanding = "The checked artifact can treat a right shift as a left shift."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--shift_right"
+find = "# typedShiftRight"
+replace = "# typedShiftLeft"
+
+[[mutation]]
+id = "irrefutable-scalar-fallback-may-fall-through"
+misunderstanding = "The checker may skip checking the fallback of an irrefutable binding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--irrefutable_fallback_types"
+find = "checkFallback ( Fallback:Plan , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "scalar-wildcard-ignores-type-annotation"
+misunderstanding = "Discarding the initializer of a wildcard also discards its type annotation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--discarded_binding_initializer"
+find = "planCoercibleValue ( Value:SourceExpr , Ty:TypeRef ,"
+replace = "planCoercibleValue ( Value:SourceExpr , # inferred ( Id:Int ) ,"
+
+[[mutation]]
+id = "keep-exhausted-finite-axis"
+misunderstanding = "A finite Boolean or enum axis leaves another possibility after every value is covered."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--finite_values_left"
+find = "size(Omitted:Set) <Int Count:Int"
+replace = "size(Omitted:Set) <=Int Count:Int"
+
+[[mutation]]
+id = "exhaust-integer-axis-at-first-literal"
+misunderstanding = "One tested integer literal exhausts a payload axis."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--integer_literals_leave_values"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "try-fallback-on-a-matching-payload"
+misunderstanding = "A matching payload advances to the next source row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--probe_in_source_order"
+find = "typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots ) , typedVariantDecisions ( Subject:TypedExpression , Rest:ArmPlan , Types:Substitution , Locals:BodySlots )"
+replace = "typedVariantDecisions ( Subject:TypedExpression , Rest:ArmPlan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Body:Plan , Types:Substitution , Locals:BodySlots )"
+
+[[mutation]]
+id = "discard-annotated-yield-expression"
+misunderstanding = "An annotated yield can produce a unit value without suspending the constructor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--abi_yield_value"
+find = "planScopedValue ( # abiYield ( Abis:YieldAbis ) , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token(\"1\",\"Int\")::Int ) )"
+replace = "# planUnit ( Expected:TypeRef )"
+
+[[mutation]]
+id = "discard-bare-yield-expression"
+misunderstanding = "A yield with no explicit ABI operands can be treated as a plain unit value."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--bare_yield_value"
+find = "planScopedValue ( # bareYield , Expected:TypeRef , Scope:ValueScope , child ( Id:Int , #token(\"1\",\"Int\")::Int ) )"
+replace = "# planUnit ( Expected:TypeRef )"
+
+[[mutation]]
+id = "skip-integer-literal-range"
+misunderstanding = "An integer pattern needs no range check after the field type is resolved."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--checked_pattern_literal"
+find = "follow ( validate ( Literal:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) )"
+replace = "validate ( Rest:Plan , Types:Substitution )"
+
+[[mutation]]
+id = "check-tuple-pattern-before-fallback"
+misunderstanding = "The success pattern's diagnostics can take precedence over an invalid fallback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--product_let_else_types"
+find = "collect ( Success:Plan , checkFallback ( Fallback:Plan , Solution:Solution ) )"
+replace = "checkFallback ( Fallback:Plan , collect ( Success:Plan , Solution:Solution ) )"
+
+[[mutation]]
+id = "semicolon-sends-conditional-through-value-planning"
+misunderstanding = "A continued conditional statement can use the ordinary discard-expression planner after an explicit semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--followed_terminated_conditional"
+delete = true
+
+[[mutation]]
+id = "terminal-abi-test-counts-as-unconditional-else"
+misunderstanding = "A terminal ABI type test supplies a result on every remaining path."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--missing_final_abi_else"
+find = "=> false"
+replace = "=> true"
+
+[[mutation]]
+id = "skip-nested-discriminant"
+misunderstanding = "A single outer constructor makes the selected inner constructor exhaustive."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "variantTests ( # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int , Count:Int , Children:List ) variantFieldTests ( Rest:List , Path:PatternPath , Variant:Int )"
+replace = "variantFieldTests ( Rest:List , Path:PatternPath , Variant:Int )"
+
+[[mutation]]
+id = "skip-unreachable-width-validation"
+misunderstanding = "An effect argument after a return can exceed the declared width."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--code_after_return"
+find = "follow ( validate ( Ret:Plan , Types:Substitution ) , validate ( Rest:Plan , Types:Substitution ) )"
+replace = "validate ( Ret:Plan , Types:Substitution )"
+
+[[mutation]]
+id = "discard-checked-unreachable-suffix"
+misunderstanding = "A source checker can publish only reachable statements after validating the complete body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--checked_remainder"
+find = "# typedUnreachableSuffix ( typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Rest:Plan , Types:Substitution , Locals:BodySlots ) )"
+replace = "typedBlockOf ( Ret:Plan , Types:Substitution , Locals:BodySlots )"
+
+[[mutation]]
+id = "ordinary-wildcard-introduces-local"
+misunderstanding = "A wildcard in a continuing declaration introduces an ordinary local named underscore."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--discard_ordinary_wildcard"
+delete = true
+
+[[mutation]]
+id = "discard-the-closed-prelude-tuple-layout"
+misunderstanding = "An inferred payload placeholder suffices to bind nested constructors after the match subject has a closed tuple type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--fixed_prelude_tuple_field"
+find = "bindTupleVariantFields ( ListItem(Pattern:BindingPattern) , # typeMember ( Known:TypeRef , # endTypeMembers ) , #token(\"0\",\"Int\")::Int , Site:Int , # positionalVariantBindings ( .List , Scope:Scope , # productMatchPattern ) )"
+replace = "# variantFieldUnsupported"
+
+[[mutation]]
+id = "erase-declared-projected-tuple-tests"
+misunderstanding = "The recovered tuple layout is enough to decide whether two rows under the same declared enum tag overlap."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_enum_projected_tuple"
+find = "extractProductTests ( Steps:PatternSteps , # noProductTests )"
+replace = "# noProductTests"
+
+[[mutation]]
+id = "discard-conditional-block-subject-layout"
+misunderstanding = "The conditional block can defer its layout until subject type collection even when nested patterns need it during planning."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--conditional_block_match_subject"
+find = "commonMatchSubjectLayout ( matchSubjectLayout ( blockTail ( Yes:Plan ) , Inferred:TypeRef ) , matchSubjectLayout ( blockTail ( No:Plan ) , Inferred:TypeRef ) , Inferred:TypeRef )"
+replace = "Inferred:TypeRef"
+
+[[mutation]]
+id = "discard-match-valued-subject-layout"
+misunderstanding = "A match-valued subject can defer its result layout until after the enclosing patterns are planned."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--match_value_subject"
+find = "matchArmsLayout ( Arms:ArmPlan , Inferred:TypeRef )"
+replace = "Inferred:TypeRef"
+
+[[mutation]]
+id = "collect-match-result-from-the-first-arm"
+misunderstanding = "Once compatibility is established, the checked result can publish the first arm's record origin."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--named_match_value"
+find = "walk ( scopedValueResult ( lastMatchBody ( Arms:ArmPlan , # planUnit ( # fixed ( unitType ) ) ) , Types:Substitution ) , Bindings:Map )"
+replace = "walk ( firstArmResult ( Arms:ArmPlan ) , Bindings:Map )"
+
+[[mutation]]
+id = "classify-redundancy-as-missing-coverage"
+misunderstanding = "A row that contributes no new values should report the same coverage failure as a missing alternative."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--nested_record_row_redundant"
+find = "#token(\"\\\"unreachable-pattern\\\"\",\"String\")::String"
+replace = "#token(\"\\\"non-exhaustive-match\\\"\",\"String\")::String"
+
+[[mutation]]
+id = "wildcard-nominal-tuple-children"
+misunderstanding = "A tuple row covers every value of that tuple shape once its surrounding prelude tags match."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_record_tuple"
+find = "recordRowFields ( Children:List , size(tupleColumnTypes ( shape ( Members:ValueTypes ) )) )"
+replace = "recordWildcards ( size(tupleColumnTypes ( shape ( Members:ValueTypes ) )) )"
+
+[[mutation]]
+id = "skip-the-nested-prelude-carrier-constraint"
+misunderstanding = "An inner prelude tag can supply its field pattern without unifying the enclosing payload with the selected prelude family."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--infer_nested_payload"
+find = "# patternVariantConstraint ( Actual:TypeRef , Expected:TypeRef , nestedSubjectMismatch ( Pattern:NestedPattern ) , # noBindingSteps )"
+replace = "# noBindingSteps"
+
+[[mutation]]
+id = "replace-the-nested-prelude-payload-tag-with-zero"
+misunderstanding = "The outer variant match already establishes the inner constructor tag."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--infer_nested_payload"
+find = "Field:Int , Expected:TypeRef , Tag:Int , #token(\"2\",\"Int\")::Int"
+replace = "Field:Int , Expected:TypeRef , #token(\"0\",\"Int\")::Int , #token(\"2\",\"Int\")::Int"
+
+[[mutation]]
+id = "walk-only-the-outer-match-type"
+misunderstanding = "Following the scrutinee's outer representative is enough to recover the matrix column types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--solve_coverage_columns"
+find = "zonkType ( walk ( Ty:TypeRef , Bindings:Map ) , Types:Substitution )"
+replace = "walk ( Ty:TypeRef , Bindings:Map )"
+
+[[mutation]]
+id = "erase-the-inferred-record-origin"
+misunderstanding = "A record pattern can constrain an inferred payload by its layout alone."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--inferred_projected_record_field"
+find = "recordPatternReference ( Name:ScopedName , Visible:Map , # recordShape ( Fields:List ) )"
+replace = "# fixed ( # recordShape ( Fields:List ) )"
+
+[[mutation]]
+id = "discard-the-common-conditional-layout"
+misunderstanding = "Tuple pattern planning can always recover the type of an inline conditional after checking its arms."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--conditional_match_subject"
+find = "commonMatchSubjectLayout ( matchSubjectLayout ( Yes:Plan , Inferred:TypeRef ) , matchSubjectLayout ( No:Plan , Inferred:TypeRef ) , Inferred:TypeRef )"
+replace = "Inferred:TypeRef"
+
+[[mutation]]
+id = "forget-the-closed-prelude-type-of-an-alias"
+misunderstanding = "Copying a value to a local discards the source layout of its closed prelude type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--source_prelude_alias"
+find = "size(freeTypeRepresentatives ( Actual:TypeRef , # substitution ( .Map , .Set ) )) ==Int #token(\"0\",\"Int\")::Int"
+replace = "false"
+
+[[mutation]]
+id = "require-identical-source-types-at-a-conditional-join"
+misunderstanding = "Structurally equal closed branches lose their planning layout when their written payload types differ."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--structural_match_subject_layout"
+find = "equivalentClosedMatchLayouts ( Yes:TypeRef , No:TypeRef , # substitution ( .Map , .Set ) )"
+replace = "false"
+
+[[mutation]]
+id = "erase-record-origins-from-a-local-annotation"
+misunderstanding = "An explicit local type can preserve only the executable layout and discard written generic arguments."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--typed_local"
+find = "scopedKnownTypeReference ( Written:TypeAnnotation , Ty:ValueType , Visible:Map )"
+replace = "# fixed ( Ty:ValueType )"
+
+[[mutation]]
+id = "require-scalar-payload-type-before-pattern"
+misunderstanding = "A scalar match pattern cannot contribute constraints to an inferred enum payload."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--inferred_enum_match_payload"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "ignore-the-inferred-nested-enum-type"
+misunderstanding = "A nested constructor's tag is sufficient without constraining the payload to the selected enum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--infer_nested_enum_match"
+find = "# patternVariantConstraint ( Subject:TypeRef , Declared:TypeRef , nestedSubjectMismatch ( Pattern:NestedPattern ) , # noBindingSteps )"
+replace = "# noBindingSteps"
+
+[[mutation]]
+id = "skip-boolean-field-type-constraint"
+misunderstanding = "A Boolean field test is allowed against any field type."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--type_boolean_test"
+find = "# checkBindingType ( Ty:TypeRef , # fixed ( bool ) , Body:Plan )"
+replace = "Body:Plan"
+
+[[mutation]]
+id = "project-fixed-boolean-record-field"
+misunderstanding = "Every Boolean test reads the same declared record field."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record--test_boolean_field"
+find = "productFieldPlace ( Owner:TypeRef , Place:Place , Index:Int )"
+replace = "productFieldPlace ( Owner:TypeRef , Place:Place , #token(\"1\",\"Int\")::Int )"
+
+[[mutation]]
+id = "ignore-unmatched-enum-tags"
+misunderstanding = "Binding-only payload fields make the entire enum pattern irrefutable."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--only_variant_tags"
+find = "checkPatternCoverage ( Subject:TypeRef , Arm:ArmPlan , #token(\"\\\"refutable-let-pattern\\\"\",\"String\")::String , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "report-invalid-variant-payload-before-subject"
+misunderstanding = "A missing named payload field makes checking the scrutinee type unnecessary."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_subject_before_payload_error"
+find = "classifyMismatch ( Solution:Solution , equate ( Subject:TypeRef , Expected:TypeRef , Solution:Solution ) , SubjectError:String )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "skip-ordinary-tuple-payload-binding"
+misunderstanding = "An ordinary tuple payload can skip field checking when classifying refutability."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--bind_let_payload_tuple"
+find = "( #let Context:ProductPatternContext = # productLetPattern ( Mutable:Bool , Public:Bool ) #in bindClosedProjectedTuple ( bindProjectedPayloadTuple ( Pattern:TuplePattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) , Pattern:TuplePattern , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Scope:Scope , Context:ProductPatternContext ) )"
+replace = "# variantFieldUnsupported"
+
+[[mutation]]
+id = "reuse-one-scheme-instance"
+misunderstanding = "Reads and writes can share one scheme instance across use sites."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--schemes--instantiate_at_use_site"
+find = "# instantiateLexicalType ( Quantified:Map , Site:Int )"
+replace = "# instantiateLexicalType ( Quantified:Map , #token(\"0\",\"Int\")::Int )"
+
+[[mutation]]
+id = "generalize-integer-representatives"
+misunderstanding = "An integer-constrained representative can be quantified and specialized independently at each use."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--schemes--generalize_solved_type"
+find = "Environment:Set |Set Integers:Set"
+replace = "Environment:Set"
+
+[[mutation]]
+id = "named-catchall-keeps-one-scrutinee-instance"
+misunderstanding = "A named match catchall can share the scrutinee type across all reads in its body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--bind_subject"
+find = "# planLexicalScope ( Slot:Int , Ty:TypeRef , planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , .Set ) , Id:Int ) )"
+replace = "planBody ( Body:Body , Result:BodyDestination , # scope ( Visible:Map [ identifierText ( Name:SourceIdentifier ) <- # bound ( # localPlace ( Slot:Int ) , Ty:TypeRef , false ) ] , .Set ) , Id:Int )"
+
+[[mutation]]
+id = "resume-falls-through"
+misunderstanding = "A resume statement can finish normally in the fallback."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--always_resumes"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "inferred-literal-ignores-disclosure"
+misunderstanding = "A public literal binding accepts a private initializer because the pattern binds no local names."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--inferred_literal_binding"
+find = "patternPublic ( tupleLetElseContext ( Mode:TupleBindingMode ) )"
+replace = "false"
+
+[[mutation]]
+id = "unit-literal-requires-fallback"
+misunderstanding = "The unit literal requires a fallback like an integer or Boolean literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--irrefutable_unit_binding"
+delete = true
+
+[[mutation]]
+id = "skip-boolean-match-finite-coverage"
+misunderstanding = "A Boolean match can reach call-head classification without ruling out a missing Boolean case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--boolean_match_domain"
+find = "checkFiniteArms ( Arms:ArmPlan , ListItem(# patternRegion ( .Map )) , #token(\"2\",\"Int\")::Int , Missing:String , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "grouped-call-loses-its-target"
+misunderstanding = "Grouping a named callable discards its callable identity."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--peel_parentheses"
+find = "planPostfixCall ( Callee:SourceExpr , Arguments:PostfixArguments , Ty:TypeRef , Scope:ValueScope , Id:Int )"
+replace = "# planUnsupported"
+
+[[mutation]]
+id = "skip-checking-the-computed-callee"
+misunderstanding = "An application can classify its callee before collecting its constraints and errors."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--computed_call_callee"
+find = "collect ( Callee:Plan , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "defer-trap-callee-rejection"
+misunderstanding = "The caller can supply a callable type for a bare trap after checking its arguments."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--trap_callee"
+find = "withError ( Solution:Solution , #token(\"\\\"not-callable\\\"\",\"String\")::String )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "defer-inferred-callee-rejection"
+misunderstanding = "A block with a known non-callable result can be treated as an unresolved callable until argument checking."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--supported_value"
+find = "withError ( Solution:Solution , #token(\"\\\"not-callable\\\"\",\"String\")::String )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "logical-operation-ignores-right-type"
+misunderstanding = "A Boolean left operand permits any right operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--both_operands_boolean"
+find = " andThenBool (walk ( Right:TypeRef , Bindings:Map ) ==K # fixed ( bool ))"
+replace = ""
+
+[[mutation]]
+id = "logical-operation-ignores-left-type"
+misunderstanding = "A Boolean right operand permits any left operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--both_operands_boolean"
+find = "(walk ( Left:TypeRef , Bindings:Map ) ==K # fixed ( bool )) andThenBool "
+replace = ""
+
+[[mutation]]
+id = "left-type-restriction-preempts-right-lookup"
+misunderstanding = "The checker may enforce the left operand's Boolean type before inferring the right operand."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--logical_operand_types"
+find = "collect ( Right:Plan , collect ( Left:Plan , Solution:Solution ) )"
+replace = "collect ( Right:Plan , checkLogicalOperands ( LeftType:TypeRef , LeftType:TypeRef , # fixed ( bool ) , collect ( Left:Plan , Solution:Solution ) ) )"
+
+[[mutation]]
+id = "conjunction-publishes-right-as-false-branch"
+misunderstanding = "A conjunction may select the right operand when the left is false."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--short_circuit_expression_1"
+find = "Right:TypedExpression , # typedBoolean ( false ) , bool )"
+replace = "# typedBoolean ( false ) , Right:TypedExpression , bool )"
+
+[[mutation]]
+id = "disjunction-publishes-right-as-true-branch"
+misunderstanding = "A disjunction may select the right operand when the left is true."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--short_circuit_expression_2"
+find = "# typedBoolean ( true ) , Right:TypedExpression , bool )"
+replace = "Right:TypedExpression , # typedBoolean ( true ) , bool )"
+
+[[mutation]]
+id = "treat-a-closed-prelude-column-as-open"
+misunderstanding = "Only source enum declarations can close a column, even when a typed structural descriptor proves both prelude tags."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--complete_structural_enum_signature"
+find = "useEnumTagWildcards ( Rows:List , Tail:List , structuralEnumVariants ( Variants:List ) , #token(\"0\",\"Int\")::Int , Columns:List )"
+replace = "recordRowUseful ( defaultRecordRows ( Rows:List ) , Tail:List , Columns:List )"
+
+[[mutation]]
+id = "require-option-component-encoding"
+misunderstanding = "An Option-shaped column has to use the Option component encoding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--option_shape"
+find = "_:EnumRepresentation"
+replace = "# optionRepresentation"
+
+[[mutation]]
+id = "require-result-component-encoding"
+misunderstanding = "A Result-shaped column has to use the Result component encoding."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--types--result_shape"
+find = "_:EnumRepresentation"
+replace = "# resultRepresentation"
+
+[[mutation]]
+id = "discard-named-fields-of-a-structural-variant"
+misunderstanding = "The tag alone determines a structural enum column, even when its variant has named fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--structural_record_variant"
+find = "# sourceEnumRecord ( Fields:List )"
+replace = "# sourceEnumUnit"
+
+[[mutation]]
+id = "refuse-structural-enum-root-columns"
+misunderstanding = "The root of a record-pattern matrix must have a named source enum or a prelude reference."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--fixed_enum_record_columns"
+find = "canBuildEnumRecordRows ( Arms:ArmPlan , structuralEnumVariants ( Variants:List ) )"
+replace = "false"
+
+[[mutation]]
+id = "drop-tests-from-closed-projected-tuple"
+misunderstanding = "When the column supplies a closed tuple layout, the original projection's constraints are redundant."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--usable_tuple_layout"
+find = "# plannedProjectedProductField ( Index:Int , Slot:Int , # fixed ( Shape:ValueType ) , Steps:PatternSteps )"
+replace = "# plannedProjectedProductField ( Index:Int , Slot:Int , # fixed ( Shape:ValueType ) , # noBindingSteps )"
+
+[[mutation]]
+id = "name-prelude-record-payload-after-field"
+misunderstanding = "The declared aggregate field label is also the source identity of a record in its Option payload."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--preserve_prelude_field_arguments"
+find = "# preludeEnum ( _:PreludeEnum , _:TypeRefs ) #as Reference:TypeRef"
+replace = "# preludeEnum ( # optionScheme , # typeMember ( # namedRecordType ( _:String , Fields:List ) , # endTypeMembers ) )"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--preserve_prelude_field_arguments"
+find = "# enumSourceRecordField ( Name:String , Reference:TypeRef , Layout:ValueType )"
+replace = "# enumSourceRecordField ( Name:String , # preludeEnum ( # optionScheme , # typeMember ( # namedRecordType ( Name:String , Fields:List ) , # endTypeMembers ) ) , Layout:ValueType )"
+
+[[mutation]]
+id = "skip-prelude-record-match-coverage"
+misunderstanding = "Checking each record arm establishes coverage of the outer prelude enum."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--prelude_record_tag_row"
+find = "checkRecordRow ( ListItem(enumRecordPattern ( Index:Int , Fields:List , sourcePreludeVariants ( Subject:TypeRef ) )) , Rest:ArmPlan , Rows:List , Subject:TypeRef , Missing:String , Solution:Solution )"
+replace = "Solution:Solution"
+
+[[mutation]]
+id = "erase-written-annotation-origin"
+misunderstanding = "The structural layout alone identifies all nominal payloads in a written binding annotation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--product--annotated_pattern"
+find = "scopedKnownTypeReference ( Written:TypeAnnotation , Ty:ValueType , Visible:Map )"
+replace = "# fixed ( Ty:ValueType )"
+
+[[mutation]]
+id = "foreign-written-row-is-useless"
+misunderstanding = "A shape-compatible row with a foreign written constructor is always redundant."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--query_foreign_record_head"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "retain-different-explicit-head"
+misunderstanding = "Specialization can retain rows with a different explicit constructor or literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--explicit_record_head"
+find = "Written:CoverageHead ==K Head:CoverageHead"
+replace = "true"
+
+[[mutation]]
+id = "any-seen-names-complete-record"
+misunderstanding = "Any nonempty set of written record names makes the declared signature complete."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--complete_written_record_signature"
+find = "size(Heads:Set) ==Int"
+replace = "size(Heads:Set) >=Int"
+
+[[mutation]]
+id = "drop-specialized-wildcard"
+misunderstanding = "A default row contributes nothing when a constructor or literal is selected."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--wildcard_matches_record_head"
+find = "ListItem(# recordCoverageRow ( recordWildcards ( Arity:Int ) Tail:List )) "
+replace = ""
+
+[[mutation]]
+id = "skip-literal-equality"
+misunderstanding = "An explicit integer only overlaps prior wildcards and never an equal literal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--query_record_integer"
+find = "specializeRecordRows ( Rows:List , Head:CoverageHead , #token(\"0\",\"Int\")::Int )"
+replace = "defaultRecordRows ( Rows:List )"
+
+[[mutation]]
+id = "reject-unit-in-compound-guest-values"
+misunderstanding = "A compound guest value with a unit field has no supported layout."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--component_unit_value"
+find = "=> true"
+replace = "=> false"
+
+[[mutation]]
+id = "skip-ordinary-unit-field-type-check"
+misunderstanding = "A unit field pattern can match any ordinary record field."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record--check_record_unit_field"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Steps:PatternSteps )"
+replace = "Steps:PatternSteps"
+
+[[mutation]]
+id = "ignore-record-literal-subject-layout"
+misunderstanding = "A field projection in a match can infer a record literal receiver's layout from the arm patterns alone."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--record_literal_subject"
+delete = true
+
+[[mutation]]
+id = "discard-field-subject-layout"
+misunderstanding = "A projected field's type can wait until ordinary constraint collection even when nested match arms need the layout during planning."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--projected_match_subject"
+find = "matchFieldLayout ( selectRecordField ( matchSubjectLayout ( Receiver:Plan , Owner:TypeRef ) , Name:String ) , Inferred:TypeRef )"
+replace = "Inferred:TypeRef"
+
+[[mutation]]
+id = "erase-positional-payload-declaration-types"
+misunderstanding = "The structural tuple layout is sufficient to recover the declaration types of positional payload fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--checked_tuple_variant"
+find = "# sourceEnumTuple ( Members:TypeRefs , Layout:ValueTypes )"
+replace = "# sourceEnumTuple ( shape ( Layout:ValueTypes ) , Layout:ValueTypes )"
+
+[[mutation]]
+id = "erase-named-payload-declaration-types"
+misunderstanding = "The structural record layout is sufficient to recover the declaration types of named payload fields."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--aggregate--define_variant"
+find = "# sourceEnumRecord ( Fields:List )"
+replace = "# sourceEnumRecord ( recordFieldLayout ( Fields:List ) )"
+
+[[mutation]]
+id = "forget-tuple-children-in-a-nested-coverage-row"
+misunderstanding = "The tuple's runtime projection can stand in for its child patterns during exhaustiveness checking."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--projected_variant_tuple"
+find = "true ) , Children:List , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Context:ProductPatternContext )"
+replace = "true ) , .List , Ty:TypeRef , Field:Int , Slot:Int , Bindings:List , Context:ProductPatternContext )"
+
+[[mutation]]
+id = "nested-tag-alone-covers-all-child-fields"
+misunderstanding = "A nested enum tag covers every value of its payload, even when its child patterns restrict the row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_nested_enum_tag"
+find = "recordRowFields ( Children:List , nestedRowArity ( {Variants:List [ Tag:Int ]}:>EnumVariant ) )"
+replace = "recordWildcards ( nestedRowArity ( {Variants:List [ Tag:Int ]}:>EnumVariant ) )"
+
+[[mutation]]
+id = "ignore-projected-tuple-members-in-coverage"
+misunderstanding = "Once a tuple has the right layout, every value of that tuple satisfies the row."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--record_coverage--index_closed_projected_tuple"
+find = "# plannedNestedProductField ( Index:Int , # fixed ( tupleType ( Members:ValueTypes ) ) , Children:List )"
+replace = "# plannedNestedProductField ( Index:Int , # fixed ( tupleType ( Members:ValueTypes ) ) , .List )"
+
+[[mutation]]
+id = "swap-literal-let-else-branches"
+misunderstanding = "The fallback runs when the literal matches."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--artifact--literal_let_else"
+find = "typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:BodySlots )"
+replace = "typedBlockOf ( Fallback:Plan , Types:Substitution , Locals:BodySlots ) , typedBlockOf ( Next:Plan , Types:Substitution , Locals:BodySlots )"
+
+[[mutation]]
+id = "allow-let-else-fallthrough"
+misunderstanding = "A fallback may complete normally."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--check_fallback"
+find = "requireExit ( diverges ( Fallback:Plan ) , collect"
+replace = "requireExit ( true , collect"
+
+[[mutation]]
+id = "skip-let-else-literal-range"
+misunderstanding = "A pattern literal needs no range check after type inference."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--validate--literal_let_else"
+find = "follow ( validate ( Pattern:Plan , Types:Substitution ) , follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) ) )"
+replace = "follow ( validate ( Fallback:Plan , Types:Substitution ) , validate ( Next:Plan , Types:Substitution ) )"
+
+[[mutation]]
+id = "check-scalar-pattern-before-fallback"
+misunderstanding = "The scalar pattern is checked before the fallback's body and exit."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--plan--let_else_types"
+find = "collectLiteralConstraint ( Pattern:Plan , checkFallback ( Fallback:Plan , collect ( Value:Plan , Solution:Solution ) ) )"
+replace = "checkFallback ( Fallback:Plan , collectLiteralConstraint ( Pattern:Plan , collect ( Value:Plan , Solution:Solution ) ) )"
+
+[[mutation]]
+id = "nested-positional-arity-is-a-subject-mismatch"
+misunderstanding = "The child subject diagnostic wins over wrong positional arity."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--positional_constructor_arity"
+find = "enum-payload-mismatch"
+replace = "enum-scrutinee-mismatch"
+
+[[mutation]]
+id = "bare-positional-constructor-is-unbound"
+misunderstanding = "A bare positional constructor cannot resolve in the source scope."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--positional_function_constant"
+find = "enum-scrutinee-mismatch"
+replace = "unbound-name"
+
+[[mutation]]
+id = "skip-unit-field-prefix-type-constraint"
+misunderstanding = "An earlier unit field need not constrain the type when a later field fails."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--check_field_unit_type"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Previous:PatternSteps )"
+replace = "Previous:PatternSteps"
+
+[[mutation]]
+id = "skip-unit-payload-type-constraint"
+misunderstanding = "A unit pattern also covers payload fields of other types."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--check_payload_unit"
+find = "# patternConstraint ( Ty:TypeRef , # fixed ( unitType ) , Steps:PatternSteps )"
+replace = "Steps:PatternSteps"
+
+[[mutation]]
+id = "omit-yields-in-trailing-match-arm"
+misunderstanding = "The written yield collector can ignore the final match arm when the arm has a trailing comma."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--source_yields--trailing_match_arm"
+find = "=> prependArmYields ( Arm:MatchArm , Following:List )"
+replace = "=> Following:List"
+
+[[mutation]]
+id = "omit-yields-in-while-body"
+misunderstanding = "A loop can expose ABIs from the condition and following statements without including yields in its written body."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--source_yields--while_then"
+find = "prependExpressionYields ( Body:BracedBlock , prependBodyYields ( Next:Body , Following:List ) )"
+replace = "prependBodyYields ( Next:Body , Following:List )"
+
+[[mutation]]
+id = "readonly-named-pattern-fields"
+misunderstanding = "A mutable named binding grants read-only access to its projected locals."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--variants--bind_variant_field_name"
+find = "patternMutable ( Context:ProductPatternContext )"
+replace = "false"
+
+[[mutation]]
+id = "nested-coverage-uses-only-outer-tag"
+misunderstanding = "A row covers its entire outer variant regardless of the nested payload patterns."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "variantTests ( # patternVariantField ( Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int , Count:Int , Children:List ) variantFieldTests"
+replace = "variantFieldTests"
+
+[[mutation]]
+id = "nested-coverage-shares-sibling-field-axis"
+misunderstanding = "Nested discriminants at different fields of the same variant constrain one shared axis."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--control--tested_nested_field"
+find = "Path:PatternPath , Variant:Int , Field:Int ) , Tag:Int"
+replace = "Path:PatternPath , Variant:Int , #token(\"0\",\"Int\")::Int ) , Tag:Int"
+
+[[mutation]]
+id = "nested-coverage-discards-tag-complement"
+misunderstanding = "A region with a useful tag match is entirely covered, including its complement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--pattern_coverage--intersecting_complement"
+find = "true , Complement:List Regions:List"
+replace = "true , Regions:List"

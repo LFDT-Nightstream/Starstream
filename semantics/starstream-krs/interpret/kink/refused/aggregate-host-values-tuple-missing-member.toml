@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = "tuple-script-boundary.star"
+PGM = { "$data-file" = "../cases/artifacts/script-readings-tuples-pgm.json" }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "nested_tuple", arguments = [{ Tuple = { members = [true, { Tuple = { members = [-4] } }] } }] }

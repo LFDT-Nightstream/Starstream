@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"diverging-block-boolean-tail.star"}],"modules":[{"Module":{"id":"diverging-block-boolean-tail.star","source":{"FunctionWithoutParameters":{"body":{"ReturnThen":{"rest":{"Block":{"body":{"ReturnThen":{"rest":true,"value":7}}}},"value":1}},"name":{"$token":{"sort":"Id","text":"value"}},"ty":"U8"}},"imports":{"$map":[]}}}]}}

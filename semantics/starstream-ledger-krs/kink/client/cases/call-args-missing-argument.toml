@@ -1,0 +1,8 @@
+[inputs]
+PGM = { ValidateCallArguments = { params = ["Value", "Utxo"], args = ["Value"] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "argument-length-mismatch"

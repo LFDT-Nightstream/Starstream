@@ -1,0 +1,1 @@
+fn use_call() { script::utxo::main(1) }

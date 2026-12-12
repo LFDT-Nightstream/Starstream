@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "attach-in-handler-phase.json" }
+
+[provenance]
+found_by = "Frozen Quint guard test_attach_in_handler_phase"

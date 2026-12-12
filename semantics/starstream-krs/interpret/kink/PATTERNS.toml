@@ -1,0 +1,3096 @@
+# Canonical merged pattern expectations for starstream-interpret:run.
+
+[[pattern]]
+id = "checked-record-field-uses-the-second-slot"
+programs = ["cases/aggregates/aggregate-artifact-boundary-read_field.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 22, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "checked-variant-returns-the-selected-payload"
+programs = ["cases/aggregates/aggregate-artifact-boundary-select_variant.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 31, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "checked-tuple-retains-both-positional-members"
+programs = ["cases/aggregates/aggregate-artifact-boundary-read_tuple.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "invalid-record-slot-or-receiver-traps"
+programs = ["cases/aggregates/aggregate-artifact-boundary-invalid-field-index.toml", "cases/aggregates/aggregate-artifact-boundary-invalid-field-receiver.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"invalid-record-field\") </guestOutcome>"
+
+[[pattern]]
+id = "variant-without-a-matching-row-traps"
+programs = ["cases/aggregates/aggregate-artifact-boundary-unmatched-variant.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"nonexhaustive-variant-match\") </guestOutcome>"
+
+[[pattern]]
+id = "advertised-abi-dispatches-and-leaves-the-borrowed-provider-live"
+programs = ["cases/abi/borrowed-abi-present.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i32, 42,
+  (0 |-> # liveResource(# declared("abi-argument-present.star", # declUtxo, "Provider"),
+    1, .Map, method("hello", noMethods), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "absent-abi-selects-the-fallback-and-leaves-the-borrowed-provider-live"
+programs = ["cases/abi/borrowed-abi-absent.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i32, 0,
+  (0 |-> # liveResource(# declared("abi-argument-absent.star", # declUtxo, "Provider"),
+    1, .Map, noMethods, .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "export-returns-option-some-i64"
+programs = ["cases/aggregates/compound-results-option-some.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ),
+    variantValue(1, ListItem(-17)), .Map)
+</guestOutcome>'''
+
+[[pattern]]
+id = "export-returns-option-none"
+programs = ["cases/aggregates/compound-results-option-none.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ),
+    variantValue(0, .List), .Map)
+</guestOutcome>'''
+
+[[pattern]]
+id = "export-returns-result-ok-i64"
+programs = ["cases/aggregates/compound-results-result-ok.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+      ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))
+    ),
+    variantValue(0, ListItem(42)), .Map)
+</guestOutcome>'''
+
+[[pattern]]
+id = "export-returns-result-err-bool"
+programs = ["cases/aggregates/compound-results-result-err.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(
+    # enumShape(
+      # resultRepresentation,
+      ListItem(# enumVariant("Ok", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+      ListItem(# enumVariant("Err", # tupleVariantPayload(memberType(bool, noMemberTypes))))
+    ),
+    variantValue(1, ListItem(false)), .Map)
+</guestOutcome>'''
+
+[[pattern]]
+id = "imported-wit-handler-scope"
+programs = ["cases/effects/effect-signatures-imported-effect-handler.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestOpenEffectScope(P:Receiver, ListItem(# effectOfWit("starstream", "effects", "std", "token-released"))))
+  ListItem(# guestCloseEffectScope(P:Receiver))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "unhandled-option-effect"
+programs = ["cases/effects/effect-signatures-option-effect-return.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, # effectOfAbi(_:DeclarationId, "events", "probe"), .List))
+  ListItem(# guestTrap(P:Receiver, "unhandled-effect"))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "handled-option-payload-resumes-guest"
+programs = ["cases/effects/effect-signatures-handled-option-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi(_:DeclarationId, "effects", "probe"),
+    (# enumShape(
+      # optionRepresentation,
+      ListItem(# enumVariant("None", # unitVariantPayload))
+      ListItem(# enumVariant("Some", # tupleVariantPayload(memberType(i64, noMemberTypes))))
+    ) #as T:ValueType), variantValue(1, ListItem(42))))
+  ListItem(# guestResumeEffect(_:Receiver, # effectOfAbi(_:DeclarationId, "effects", "probe"), T:ValueType, variantValue(1, ListItem(42))))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("handled-option-result.star", "Effects", "Read"), ListItem(42)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "checked-handler-resumes-the-raiser"
+programs = ["cases/effects/effect-signatures-guest-boundary-checked.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 14, .Map) </guestOutcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, E:EffectIdentity, ListItem(11)))
+  ListItem(# guestEnterEffect(P:Receiver, E:EffectIdentity, ListItem(11)))
+  ListItem(# guestReturnEffect(P:Receiver, E:EffectIdentity, i64, 14))
+  ListItem(# guestResumeEffect(P:Receiver, E:EffectIdentity, i64, 14))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "invalid-arguments-trap-before-entering-the-handler"
+programs = ["cases/effects/effect-signatures-guest-boundary-wrong-argument-count.toml", "cases/effects/effect-signatures-guest-boundary-wrong-argument-type.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("effect-signature-mismatch") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, _:EffectIdentity, _:List))
+  ListItem(# guestTrap(P:Receiver, "effect-signature-mismatch"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "inconsistent-handler-result-traps-before-resuming-the-raiser"
+programs = ["cases/effects/effect-signatures-guest-boundary-wrong-handler-result.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("effect-signature-mismatch") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, E:EffectIdentity, ListItem(11)))
+  ListItem(# guestEnterEffect(P:Receiver, E:EffectIdentity, ListItem(11)))
+  ListItem(# guestTrap(P:Receiver, "effect-signature-mismatch"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "record-effect-result-preserves-fields-and-phase-order"
+programs = ["cases/effects/effect-signatures-structural-result-coverage-local-nominal-effect.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestRaiseEffect(P:Receiver, (# effectOfAbi(_:DeclarationId, "effects", "read") #as E:EffectIdentity),
+    ListItem(recordValue(ListItem(40)))))
+  ListItem(# guestEnterEffect(P:Receiver, E:EffectIdentity, ListItem(recordValue(ListItem(40)))))
+  ListItem(# guestReturnEffect(P:Receiver, E:EffectIdentity,
+    (# recordShape(ListItem(# recordField("amount", i64))) #as T:ValueType), recordValue(ListItem(42))))
+  ListItem(# guestResumeEffect(P:Receiver, E:EffectIdentity, T:ValueType, recordValue(ListItem(42))))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(P:Receiver, # declaredAbiEvent("local-nominal-effect.star", "Observations", "Value"), ListItem(40)))
+  ListItem(# guestEmit(P:Receiver, # declaredAbiEvent("local-nominal-effect.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "resume-with-enum-record-containing-tuple"
+programs = ["cases/effects/effect-signatures-structural-result-coverage-record-tuple-record-tuple.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestReturnEffect(P:Receiver, (# effectOfAbi(_:DeclarationId, "effects", "probe") #as E:EffectIdentity),
+    (# enumShape(# variantRepresentation,
+      ListItem(# enumVariant("Value", # recordVariantPayload(ListItem(# recordField("payload",
+        tupleType(memberType(i64, memberType(bool, noMemberTypes))))))))
+      ListItem(# enumVariant("Missing", # unitVariantPayload))) #as T:ValueType),
+    (variantValue(0, ListItem(tupleValue(ListItem(42) ListItem(true)))) #as V:RuntimeValue)))
+  ListItem(# guestResumeEffect(P:Receiver, E:EffectIdentity, T:ValueType, V:RuntimeValue))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(P:Receiver, # declaredAbiEvent("record-tuple.star", "Effects", "Read"), ListItem(42)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "nested-effect-handler-returns-to-embedded-test"
+programs = ["cases/effects/handler-search.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect-handler-boundaries.star", 1)),
+    # declaredAbiEvent ("effect-handler-boundaries.star", "Effects", "Log"), ListItem(10)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "embedded-test-handler-overflow-traps"
+programs = ["cases/arithmetic/effects-handler-overflow.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped (\"integer-trap\") </guestOutcome>"
+
+[[pattern]]
+id = "embedded-test-effect-after-scope-exit-is-unhandled"
+programs = ["cases/effects/effect-after-scope-pop.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped (\"unhandled-effect\") </guestOutcome>"
+
+[[pattern]]
+id = "embedded-test-without-handler-reports-unhandled-effect"
+programs = ["cases/effects/unhandled-effect.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped (\"unhandled-effect\") </guestOutcome>"
+
+[[pattern]]
+id = "parameterized-handler-result-reaches-resumed-event"
+programs = ["cases/effects/raise-parameter-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect_raise_params.star", 0)),
+    # declaredAbiEvent ("effect_raise_params.star", "Foo", "Log"), ListItem(1)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("effect_raise_params.star", 0)),
+    # declaredAbiEvent ("effect_raise_params.star", "Foo", "Log"), ListItem(65)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "raised-effect-retains-its-declaring-module-and-abi"
+programs = ["cases/effects/outer-instance-handler.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestRaiseEffect(_:Receiver,
+    # effectOfAbi(# declaredAbiEffect("effect_outer_handler.star", "Effects", "Hello"), "effects", "hello"),
+    .List))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "linked-method-retains-its-nominal-abi-declaration"
+programs = ["cases/effects/outer-instance-handler.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<image>
+  # linkedImage(
+    (# utxoAbiMethodDeclaration(
+      # declared("effect_outer_handler.star", # declUtxo, "TriggerUtxo"),
+      # declared("effect_outer_handler.star", # declAbi, "Trigger"),
+      "trigger") |-> _:LinkedDeclaration) CALLABLES:Map,
+    _:Map, _:Program)
+</image>'''
+
+[[pattern]]
+id = "nested-tuple-reads-every-member-in-order"
+programs = ["cases/graph/aggregate-host-values-tuple-valid.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(_:ValueType, tupleValue(ListItem(tupleValue(ListItem(33) ListItem(true))) ListItem(-4)), .Map)
+</guestOutcome>'''
+
+[[pattern]]
+id = "malformed-tuple-is-refused-before-export-entry"
+programs = ["refused/aggregate-host-values-tuple-extra-member.toml", "refused/aggregate-host-values-tuple-missing-member.toml", "refused/aggregate-host-values-tuple-wrong-member.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "some-selects-the-signed-payload"
+programs = ["cases/graph/aggregate-host-values-option-some-negative.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, -17, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "none-selects-the-unit-payload"
+programs = ["cases/graph/aggregate-host-values-option-none.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 0, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "malformed-option-is-refused-before-export-entry"
+programs = ["refused/aggregate-host-values-option-extra-unit-payload.toml", "refused/aggregate-host-values-option-missing-payload.toml", "refused/aggregate-host-values-option-negative-tag.toml", "refused/aggregate-host-values-option-unknown-tag.toml", "refused/aggregate-host-values-option-wrong-payload.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "new-suspension-publishes-nested-tuple-zero-storage"
+programs = ["cases/graph/aggregate-host-values-tuple-storage.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(_:ValueType, resourceHandle(0, _:DeclarationId),
+    (0 |-> # liveResource(# declared("tuple-storage.star", # declUtxo, "PairBox"), 1,
+      ("pair" |-> tupleValue(ListItem(0) ListItem(tupleValue(ListItem(false) ListItem(0))))),
+      _:Capabilities, .List, .Map)))
+</guestOutcome>'''
+
+[[pattern]]
+id = "export-crosses-to-the-imported-coordinator"
+programs = ["cases/graph/cross-contract-run-export.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # declared("main.star", # declCoordinator, "run"), .List))
+  ListItem(# guestCall(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestEnter(# coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestReturn(# coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReceive(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReturn(# coordinator(0, # declared("main.star", # declCoordinator, "run")), i64, 9))
+</instanceEvents>'''
+
+[[pattern]]
+id = "anonymous-test-crosses-to-the-imported-coordinator-via-a-local-script"
+programs = ["cases/graph/cross-contract-anonymous-test.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # embeddedTest("main.star", 0)), # embeddedTest("main.star", 0), .List))
+  ListItem(# guestCall(# coordinator(0, # embeddedTest("main.star", 0)),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestEnter(# coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestReturn(# coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReceive(# coordinator(0, # embeddedTest("main.star", 0)),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReturn(# coordinator(0, # embeddedTest("main.star", 0)), unitType, unitValue))
+</instanceEvents>'''
+
+[[pattern]]
+id = "explicit-and-unique-entry-return"
+programs = ["cases/graph/entry-selection-decoded-linker-checked-workspace.toml", "cases/graph/entry-selection-default-only-entry.toml", "cases/graph/entry-selection-workspace-selected-other.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "ambiguous-entry-refuses-before-dispatch"
+programs = ["refused/entry-selection-workspace-ambiguous.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"ambiguous-module-entry\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "dependency-id-does-not-select-entry"
+programs = ["refused/entry-selection-dependency-is-not-an-entry.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-module-entry\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "missing-entry-refuses-before-dispatch"
+programs = ["refused/entry-selection-graph-without-entry.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"missing-module-entry\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "unlinked-program-rejects-named-entry"
+programs = ["refused/entry-selection-standalone-with-entry.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"entry-requires-module-graph\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "unlinked-program-default-invocation"
+programs = ["cases/graph/entry-selection-standalone-without-entry.toml"]
+pattern = "<observations> ListItem(\"script:add:i64:12\") </observations>"
+
+[[pattern]]
+id = "missing-export-refuses"
+programs = ["refused/entry-selection-entry-export-not-found.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-export\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "missing-test-refuses"
+programs = ["refused/entry-selection-entry-test-index-not-found.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-test\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "explicit-test-selector-runs"
+programs = ["cases/graph/entry-selection-entry-test-index-zero.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "extra-argument-refuses"
+programs = ["refused/entry-selection-entry-export-extra-argument.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-export-arguments\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "checked-original-workspace-links-and-runs"
+programs = ["cases/graph/entry-selection-decoded-linker-checked-workspace.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "duplicate-coordinator-refuses-before-dispatch"
+programs = ["refused/entry-selection-decoded-linker-duplicate-coordinator.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "duplicate-script-export" </reason>
+<guestOutcome> # guestRefused("duplicate-script-export") </guestOutcome>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "declared-entry-without-module-refuses-before-dispatch"
+programs = ["refused/entry-selection-decoded-linker-declared-entry-without-module.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "missing-module-entry" </reason>
+<guestOutcome> # guestRefused("missing-module-entry") </guestOutcome>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "run-is-the-only-export-and-add-is-linked"
+programs = ["cases/graph/exports-ordinary-helper-run-export.toml"]
+pattern = '''
+<image>
+  # linkedImage(
+    (# declared("helpers/math.star", # declHelper, "add") |-> ADD:LinkedDeclaration) CALLABLES:Map,
+    ("run" |-> # declared("main.star", # declCoordinator, "run")),
+    SELECTED:Program)
+</image>
+<guestOutcome> # guestReturned(i64, 42, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "terminal-mutable-tuple-evaluates-both-initializers"
+programs = ["cases/graph/mutable-tuple-sequencing-terminal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(12)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(30)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "later-mutation-reads-the-bound-tuple-slots"
+programs = ["cases/graph/mutable-tuple-sequencing-continuation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(12)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(30)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(43)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "explicit-return-provides-the-event-argument"
+programs = ["cases/graph/mutable-tuple-sequencing-return-value.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("mutable-tuple-sequencing.star", "Trace", "Mark"), ListItem(42)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "named-payload-reaches-the-invoice-branch"
+programs = ["cases/graph/named-variant-host-values-named-invoice.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 42, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "same-enum-accepts-the-unit-case"
+programs = ["cases/graph/named-variant-host-values-unit-waiver.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 0, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "malformed-named-payload-refuses-before-entering-the-export"
+programs = ["refused/named-variant-host-values-named-extra-field.toml", "refused/named-variant-host-values-named-missing-field.toml", "refused/named-variant-host-values-named-wrong-field-type.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "left-helper-and-owner-access-the-same-live-utxo"
+programs = ["cases/graph/nested-borrow-left.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::increment"), ListItem(3)))
+  Between:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::get"), .List))
+  After:List
+</instanceEvents>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 13), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "right-helper-and-owner-access-the-same-live-utxo"
+programs = ["cases/graph/nested-borrow-right.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::increment"), ListItem(5)))
+  Between:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::get"), .List))
+  After:List
+</instanceEvents>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 15), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "untaken-retirement-leaves-owner-and-methods-live"
+programs = ["cases/graph/nested-borrow-untaken.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("nested-borrow.star", # declUtxo, "Meter"),
+    1, ("value" |-> 10), method("get", method("increment", method("finish", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "nested-resume-retires-handle-and-refuses-owner-getter"
+programs = ["cases/graph/nested-borrow-retired.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unavailable-resource-method") </guestOutcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestEnter(# utxo(0), # declared("nested-borrow.star", # declMethod, "Meter::finish"), .List))
+  ListItem(# guestRetire(0))
+  ListItem(# guestReturn(# utxo(0), unitType, unitValue))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), unitType, unitValue))
+  ListItem(# guestTrap(_:Receiver, "unavailable-resource-method"))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("nested-borrow.star", "Trace", "Mark"), ListItem(81)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "later-yield-has-second-source-point"
+programs = ["cases/utxo/graph-nested-variant-mutations-yield-sites.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents> _:List ListItem(# guestSuspend ( 0 , 2 , _:Capabilities )) _:List </instanceEvents>'''
+
+[[pattern]]
+id = "conditional-error-traps-at-the-threshold"
+programs = ["cases/graph/original-control-flow-assert-10.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")),
+    # declared("error.star", # declCoordinator, "assert_small"), ListItem(10)))
+  ListItem(# guestTrap(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")), "explicit-error"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "conditional-error-falls-through-below-the-threshold"
+programs = ["cases/graph/original-control-flow-assert-9.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")),
+    # declared("error.star", # declCoordinator, "assert_small"), ListItem(9)))
+  ListItem(# guestReturn(# coordinator(0, # declared("error.star", # declCoordinator, "assert_small")), unitType, unitValue))
+</instanceEvents>'''
+
+[[pattern]]
+id = "while-script-exits-and-returns-unit"
+programs = ["cases/graph/original-control-flow-while-main.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("while_simple.star", # declCoordinator, "main")),
+    # declared("while_simple.star", # declCoordinator, "main"), .List))
+  ListItem(# guestReturn(# coordinator(0, # declared("while_simple.star", # declCoordinator, "main")), unitType, unitValue))
+</instanceEvents>'''
+
+[[pattern]]
+id = "named-call-keeps-remote-owner"
+programs = ["cases/utxo/graph-qualified-utxo-named.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), .List))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), .List))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), .List, .Map)))
+</guestOutcome>'''
+
+[[pattern]]
+id = "namespace-arguments-keep-remote-owner"
+programs = ["cases/utxo/graph-qualified-utxo-parameterized.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  EventsBefore:List
+  ListItem(# guestCreate(_:Receiver, 0, # declared("counter.star", # declConstructor, "Counter::new"), ListItem(7)))
+  Events1:List
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("counter.star", # declMethod, "Counter::value"), ListItem(2)))
+  EventsAfter:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("main.star", 0)),
+    # declaredAbiEvent("main.star", "Observations", "Value"), ListItem(42)))
+</applicationEvents>
+<guestOutcome>
+  # guestReturned(unitType, unitValue,
+    (0 |-> # liveResource(# declared("counter.star", # declUtxo, "Counter"),
+      1, .Map, method("value", noMethods), ListItem(7), .Map)))
+</guestOutcome>'''
+
+[[pattern]]
+id = "matching-nominal-token-enters-and-runs-the-exact-borrowed-callbacks"
+programs = ["cases/graph/typed-export-arguments-token-nominal-match.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens>
+  0 |-> # declaredTokenState(0, # declared("token.star", # declToken, "MyToken"), ("attached" |-> 42), detachedToken)
+</tokens>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token.star", "MyTokenEvents", "Attached"), ListItem(43)))
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token.star", "MyTokenEvents", "Detached"), ListItem(42)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "an-imported-token-does-not-satisfy-a-nominal-token-formal"
+programs = ["refused/typed-export-arguments-token-imported-mismatch.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<tokens> 0 |-> # guestToken(0, 10, 42, detachedToken, tokenCallbacks(noopTokenCallback, noopTokenCallback)) </tokens>
+<instanceEvents> ListItem(# guestTokenLoaded(0, 0, 10, 42, detachedToken)) </instanceEvents>'''
+
+[[pattern]]
+id = "missing-and-primitive-token-operands-refuse-before-coordinator-entry"
+programs = ["refused/typed-export-arguments-token-missing-handle.toml", "refused/typed-export-arguments-token-primitive-mismatch.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<tokens> 0 |-> # declaredTokenState(0, # declared("token.star", # declToken, "MyToken"), ("attached" |-> 42), detachedToken) </tokens>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(0, 0, # declared("token.star", # declToken, "MyToken"), ("attached" |-> 42), detachedToken))
+</instanceEvents>'''
+
+[[pattern]]
+id = "matching-concrete-utxo-and-scalar-arguments-consume-the-resource"
+programs = ["cases/utxo/graph-typed-export-arguments-utxo-nominal-match.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("concrete-utxo-result.star", # declUtxo, "Counter")))) </guestOutcome>
+<instances>
+  0 |-> # linkedInstance(# declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), # retired)
+</instances>'''
+
+[[pattern]]
+id = "wrong-utxo-declaration-and-primitive-scalar-refuse-before-coordinator-entry"
+programs = ["refused/graph-typed-export-arguments-utxo-primitive-mismatch.toml", "refused/graph-typed-export-arguments-utxo-wrong-declaration.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<instances>
+  0 |-> # linkedInstance(# declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), # suspended(_:Suspension))
+</instances>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), _:Capabilities))
+</instanceEvents>'''
+
+[[pattern]]
+id = "absent-counter-handle-refuses-with-the-loaded-counter-intact"
+programs = ["refused/graph-typed-export-arguments-missing-utxo-handle-missing.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<instances>
+  0 |-> # linkedInstance(# declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), # suspended(_:Suspension))
+</instances>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), _:Capabilities))
+</instanceEvents>'''
+
+[[pattern]]
+id = "second-consume-refuses-before-entering-with-the-retired-handle"
+programs = ["refused/graph-typed-export-arguments-retired-utxo-handle-retired.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<nextCallInstance> 1 </nextCallInstance>
+<instances>
+  0 |-> # linkedInstance(# declared("concrete-utxo-result.star", # declUtxo, "Counter"), ("saved" |-> 42), # retired)
+</instances>
+<instanceEvents>
+  _:List ListItem(# guestRetire(0)) _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "explicit-unit-argument-returns-unit"
+programs = ["cases/graph/unit-host-argument-unit.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(unitType, unitValue, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "unit-formal-rejects-a-scalar-or-missing-argument"
+programs = ["refused/unit-host-argument-missing.toml", "refused/unit-host-argument-scalar.toml"]
+pattern = "<outcome> \"refused\" </outcome> <guestOutcome> # guestRefused(\"invalid-export-arguments\") </guestOutcome> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "unit-field-initializes-at-first-suspension"
+programs = ["cases/graph/unit-storage-initialization-unit-storage.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(_:ValueType, resourceHandle(0, _:DeclarationId),
+    (0 |-> # liveResource(# declared("main.star", # declUtxo, "PairBox"), 1,
+      ("pair" |-> unitValue), _:Capabilities, .List, .Map)))
+</guestOutcome>'''
+
+[[pattern]]
+id = "nested-unit-field-initializes-with-sibling-values"
+programs = ["cases/graph/unit-storage-initialization-nested-unit-storage.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(_:ValueType, resourceHandle(0, _:DeclarationId),
+    (0 |-> # liveResource(# declared("main.star", # declUtxo, "PairBox"), 1,
+      ("pair" |-> tupleValue(ListItem(0) ListItem(tupleValue(ListItem(false) ListItem(unitValue))))),
+      _:Capabilities, .List, .Map)))
+</guestOutcome>'''
+
+[[pattern]]
+id = "imported-coordinator-control-records-call-and-return"
+programs = ["cases/graph/cross-contract-run-export.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 9, .Map) </guestOutcome>
+<nextCallInstance> 2 </nextCallInstance>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # declared("main.star", # declCoordinator, "run"), .List))
+  ListItem(# guestCall(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestEnter(# coordinator(1, # declared("other.star", # declCoordinator, "helper")),
+    # declared("other.star", # declCoordinator, "helper"), .List))
+  ListItem(# guestReturn(# coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReceive(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # coordinator(1, # declared("other.star", # declCoordinator, "helper")), i64, 9))
+  ListItem(# guestReturn(# coordinator(0, # declared("main.star", # declCoordinator, "run")), i64, 9))
+</instanceEvents>'''
+
+[[pattern]]
+id = "missing-imported-coordinator-traps-before-starting-callee"
+programs = ["cases/graph/unlinked-calls-missing-imported-coordinator.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unlinked-coordinator") </guestOutcome>
+<nextCallInstance> 1 </nextCallInstance>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("main.star", # declCoordinator, "run")),
+    # declared("main.star", # declCoordinator, "run"), .List))
+  ListItem(# guestTrap(# coordinator(0, # declared("main.star", # declCoordinator, "run")), "unlinked-coordinator"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "early-and-tail-return-preserve-erased-handle"
+programs = ["cases/utxo/graph-utxo-erasure-early-return.toml", "cases/utxo/graph-utxo-erasure-tail-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# anyUtxoType,
+  resourceHandle(0, # declared("utxo_upcast_to_root_utxo.star", # declUtxo, "Holder")), _:Map) </guestOutcome>'''
+
+[[pattern]]
+id = "same-name-handler-binder-shadows-outer"
+programs = ["cases/effects/handler-binders-parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "renamed-handler-binder-shadows-outer"
+programs = ["cases/effects/handler-binders-renamed-parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("renamed-parameter-shadow.star", 0)),
+    # declaredAbiEvent ("renamed-parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("renamed-parameter-shadow.star", 0)),
+    # declaredAbiEvent ("renamed-parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "direct-method-returns-its-storage-value"
+programs = ["cases/host/members-valid-call.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 9, Resources:Map) </guestOutcome>"
+
+[[pattern]]
+id = "trap-unwinds-the-direct-host-entry"
+programs = ["cases/host/members-constructor-trap.toml", "cases/host/members-method-trap.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"explicit-error\") </guestOutcome>"
+
+[[pattern]]
+id = "unknown-constructor-refuses-before-entry"
+programs = ["refused/members-unknown-constructor.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-host-constructor\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "constructor-type-mismatch-refuses-before-entry"
+programs = ["refused/members-invalid-constructor-argument.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-host-constructor\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "unknown-method-refusal"
+programs = ["refused/members-unknown-method.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-host-method\" </reason>"
+
+[[pattern]]
+id = "missing-receiver-refuses-before-entry"
+programs = ["refused/members-missing-receiver.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-host-method\" </reason> <instanceEvents> .List </instanceEvents>"
+
+[[pattern]]
+id = "method-type-mismatch-refusal"
+programs = ["refused/members-invalid-method-argument.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-host-method\" </reason>"
+
+[[pattern]]
+id = "restored-method-reads-saved-storage"
+programs = ["cases/host/members-hydration-restore-and-read.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 9, Resources:Map) </guestOutcome>"
+
+[[pattern]]
+id = "snapshot-handle-must-be-fresh-and-nonnegative"
+programs = ["refused/members-hydration-duplicate-handle.toml", "refused/members-hydration-negative-handle.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-snapshot-handle\" </reason>"
+
+[[pattern]]
+id = "snapshot-resource-is-linked"
+programs = ["refused/members-hydration-unknown-resource.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-resource-export\" </reason>"
+
+[[pattern]]
+id = "snapshot-point-is-a-constructor-suspension"
+programs = ["refused/members-hydration-unknown-point.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"unknown-suspension-point\" </reason>"
+
+[[pattern]]
+id = "snapshot-storage-matches-exact-typed-layout"
+programs = ["refused/members-hydration-extra-storage-field.toml", "refused/members-hydration-missing-storage-field.toml", "refused/members-hydration-wrong-storage-field-type.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-resource-storage\" </reason>"
+
+[[pattern]]
+id = "restore-the-default-match-arm-continuation"
+programs = ["cases/host/members-point-search-default-arm.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("ordered_yield.star", # declUtxo, "Holder"), .Map, _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("ordered_yield.star", "Observation", "Value"), ListItem(2)))
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("ordered_yield.star", "Observation", "Value"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "restore-earlier-prepared-argument-without-replaying-it"
+programs = ["cases/host/members-point-search-prepared-argument.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("suspended-argument.star", # declUtxo, "Holder"), .Map, _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("suspended-argument.star", "Trace", "Mark"), ListItem(2)))
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("suspended-argument.star", "Trace", "Mark"), ListItem(7)))
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("suspended-argument.star", "Trace", "Mark"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "restore-after-completed-try-without-replaying-its-effect"
+programs = ["cases/host/members-point-search-completed-try.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("constructor-host-checkpoint.star", # declUtxo, "Meter"), .Map, _:Capabilities))
+  ListItem(# guestEnter(# utxo(0), # declared("constructor-host-checkpoint.star", # declMethod, "Meter::finish"), .List))
+  ListItem(# guestRetire(0))
+  ListItem(# guestReturn(# utxo(0), unitType, unitValue))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("constructor-host-checkpoint.star", "Observations", "Value"), ListItem(9)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "exhaust-match-arms-when-the-point-is-absent"
+programs = ["refused/members-point-search-unknown-arm-point.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "unknown-suspension-point" </reason>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "inconsistent-decoded-method-result-refuses"
+programs = ["refused/members-result-tag-inconsistent-read.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"invalid-host-method-result\" </reason> <guestOutcome> # guestRefused(\"invalid-host-method-result\") </guestOutcome>"
+
+[[pattern]]
+id = "read-live-counter"
+programs = ["cases/host/members-resume-terminal-read-live.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 7, Resources:Map) </guestOutcome>"
+
+[[pattern]]
+id = "close-resumes-and-retires-counter"
+programs = ["cases/host/members-resume-terminal-close-live.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, 0 |-> # retiredResource(# declared("resume-terminal.star", # declUtxo, "Counter"))) </guestOutcome>'''
+
+[[pattern]]
+id = "retained-counter-cannot-resume-twice"
+programs = ["cases/host/members-resume-terminal-close-retired.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"unavailable-resource-continuation\") </guestOutcome>"
+
+[[pattern]]
+id = "host-request-preserves-resolved-function-and-expected-value"
+programs = ["cases/host/wait.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)) </hostStatus>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "host-result-resumes-the-script"
+programs = ["cases/host/resume.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:height:i64:8192") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, 8192)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "invalid-host-result-traps"
+programs = ["cases/host/invalid-value.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<observations> .List </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, true)))
+  ListItem(# guestTrap(# script("height"), "invalid-host-result"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "automatic-reply-preserves-process-and-evaluated-u64-argument"
+programs = ["cases/host/coordinator-reply.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("", # declCoordinator, "inspect")), # declared("", # declCoordinator, "inspect"), ListItem(9007199254740992)))
+  ListItem(# guestHostRequested(# coordinator(0, # declared("", # declCoordinator, "inspect")), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"), ListItem(9007199254740993), bool)))
+  ListItem(# guestHostReplied(# coordinator(0, # declared("", # declCoordinator, "inspect")), hostResult(0, true)))
+  ListItem(# guestReturn(# coordinator(0, # declared("", # declCoordinator, "inspect")), bool, true))
+</instanceEvents>'''
+
+[[pattern]]
+id = "host-failure-reply-is-attributed-before-the-trap"
+programs = ["cases/host/coordinator-host-failure.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("", # declCoordinator, "inspect")), # declared("", # declCoordinator, "inspect"), ListItem(5)))
+  ListItem(# guestHostRequested(# coordinator(0, # declared("", # declCoordinator, "inspect")), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"), ListItem(6), bool)))
+  ListItem(# guestHostReplied(# coordinator(0, # declared("", # declCoordinator, "inspect")), hostFailure(0, "unavailable")))
+  ListItem(# guestTrap(# coordinator(0, # declared("", # declCoordinator, "inspect")), "host-failure"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "stale-failure-is-left-pending-after-a-prior-return"
+programs = ["refused/stale-failure.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("host-reply-id-mismatch") </guestOutcome>
+<hostStatus> # hostWaiting(# hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)) </hostStatus>
+<nextRequestId> 2 </nextRequestId>
+<hostReplies> ListItem(hostFailure(0, "late failure")) </hostReplies>
+<observations> ListItem("script:height:i64:8192") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, 8192)))
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "current-failure-is-consumed-and-traps"
+programs = ["cases/host/current-failure.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("host-failure") </guestOutcome>
+<hostStatus> # hostIdle </hostStatus>
+<nextRequestId> 2 </nextRequestId>
+<hostReplies> .List </hostReplies>
+<observations> ListItem("script:height:i64:8192") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostResult(0, 8192)))
+  ListItem(# guestHostRequested(# script("height"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("height"), hostFailure(1, "current failure")))
+  ListItem(# guestTrap(# script("height"), "host-failure"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "compiled-call-requests-the-exact-artifact-and-export"
+programs = ["cases/host/compiled-wasm-await-reply.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(2), u64)) </hostStatus>'''
+
+[[pattern]]
+id = "compiled-call-resumes-with-the-exact-unsigned-value"
+programs = ["cases/host/compiled-wasm-hash-two.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 17826543805918870588, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "compiled-call-rejects-a-reply-with-a-different-id"
+programs = ["refused/compiled-wasm-bad-reply-id.toml"]
+pattern = "<outcome> \"refused\" </outcome> <reason> \"host-reply-id-mismatch\" </reason>"
+
+[[pattern]]
+id = "compiled-call-traps-on-a-reply-of-the-wrong-type"
+programs = ["cases/host/compiled-wasm-bad-reply-type.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"invalid-host-result\") </guestOutcome>"
+
+[[pattern]]
+id = "original-tests-request-the-hash-of-the-stored-preimage"
+programs = ["cases/host/hash-preimage-alive-request-0.toml", "cases/host/hash-preimage-matching-request-0.toml", "cases/host/hash-preimage-nonmatching-request-0.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(0,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(1), u64)) </hostStatus>'''
+
+[[pattern]]
+id = "matching-test-requests-the-same-preimage-twice"
+programs = ["cases/host/hash-preimage-matching-request-1.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(1,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(1), u64)) </hostStatus>'''
+
+[[pattern]]
+id = "nonmatching-test-requests-the-other-preimage"
+programs = ["cases/host/hash-preimage-nonmatching-request-1.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus> # hostWaiting(# hostRequest(1,
+  componentExport("target/wasm32-unknown-unknown/release/sha256lib.wasm", "sha256-u64"), ListItem(2), u64)) </hostStatus>'''
+
+[[pattern]]
+id = "matching-preimage-consumes-the-returned-utxo"
+programs = ["cases/host/hash-preimage-matching.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # retiredResource(# declared("inputs/require_hash_preimage.star", # declUtxo, "RequireHashPreimage")))) </guestOutcome>'''
+
+[[pattern]]
+id = "nonmatching-preimage-executes-the-source-error"
+programs = ["cases/host/hash-preimage-nonmatching.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"explicit-error\") </guestOutcome>"
+
+[[pattern]]
+id = "unconsumed-output-preserves-hash-and-callable-method"
+programs = ["cases/host/hash-preimage-alive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("inputs/require_hash_preimage.star", # declUtxo, "RequireHashPreimage"),
+    1, ("_hash" |-> 7822571921862525892), method("consume", noMethods), ConstructorArgs:List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "through-script-replays-ordered-host-calls"
+programs = ["cases/host/legacy-script-dispatch-blockheight-through-script.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:second:i64:34") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("second"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("second"), hostResult(0, 21)))
+  ListItem(# guestHostRequested(# script("second"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("second"), hostResult(1, 34)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "direct-script-replays-ordered-host-calls"
+programs = ["cases/host/legacy-script-dispatch-blockheight-direct.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:reexport:i64:13") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("reexport"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("reexport"), hostResult(0, 8)))
+  ListItem(# guestHostRequested(# script("reexport"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("reexport"), hostResult(1, 13)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "direct-uses-two-zero-replies"
+programs = ["cases/host/legacy-script-dispatch-zero-replies-direct.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:reexport:i64:0") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("reexport"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("reexport"), hostResult(0, 0)))
+  ListItem(# guestHostRequested(# script("reexport"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("reexport"), hostResult(1, 0)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "through-script-uses-two-zero-replies"
+programs = ["cases/host/legacy-script-dispatch-zero-replies-through-script.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:second:i64:0") </observations>
+<instanceEvents>
+  ListItem(# guestHostRequested(# script("second"), # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("second"), hostResult(0, 0)))
+  ListItem(# guestHostRequested(# script("second"), # hostRequest(1, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(# script("second"), hostResult(1, 0)))
+</instanceEvents>'''
+
+[[pattern]]
+id = "restored-counter-survives-handler-return"
+programs = ["cases/host/persisted-callback-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 17,
+  (5 |-> # liveResource(# declared("persisted-coordinator.star", # declUtxo, "Counter"),
+    1, ("value" |-> 17), method("set", method("get", noMethods)), .List, .Map))) </guestOutcome>
+<effectScopes> .List </effectScopes>
+<invocations> .List </invocations>'''
+
+[[pattern]]
+id = "rejection-abandons-scheduled-getter"
+programs = ["cases/host/persisted-callback-run.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unhandled-effect") </guestOutcome>
+<effectScopes> .List </effectScopes>
+<resourceCallResults> .List </resourceCallResults>
+<invocations>
+  ListItem(callResourceMethod(5, # declared("persisted-coordinator.star", # declMethod, "Counter::get"), .List))
+</invocations>'''
+
+[[pattern]]
+id = "fresh-restore-reads-original-checkpoint"
+programs = ["cases/host/persisted-callback-fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 7,
+  (5 |-> # liveResource(# declared("persisted-coordinator.star", # declUtxo, "Counter"),
+    1, ("value" |-> 7), method("set", method("get", noMethods)), .List, .Map))) </guestOutcome>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "evaluate-and-project-local-helper-record-result"
+programs = ["cases/control/irrefutable-let-else-direct-record-result-irrefutable-exec.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("irrefutable-exec.star", 0)),
+    # declaredAbiEvent("irrefutable-exec.star", "Observations", "Value"), ListItem(11)))
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("irrefutable-exec.star", 0)),
+    # declaredAbiEvent("irrefutable-exec.star", "Observations", "Value"), ListItem(7)))
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("irrefutable-exec.star", 0)),
+    # declaredAbiEvent("irrefutable-exec.star", "Observations", "Value"), ListItem(12)))
+  ListItem(# guestEmit(# coordinator(0, # embeddedTest("irrefutable-exec.star", 0)),
+    # declaredAbiEvent("irrefutable-exec.star", "Observations", "Value"), ListItem(8)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "ordinary-loop-returns-from-its-body"
+programs = ["cases/control/loop-exits-ordinary-return.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 7, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "ordinary-loop-skips-its-body"
+programs = ["cases/control/loop-exits-ordinary-skip.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 11, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "prepared-loop-returns-from-its-body"
+programs = ["cases/control/loop-exits-prepared-return.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 13, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "prepared-loop-reruns-the-test"
+programs = ["cases/control/loop-exits-prepared-repeat.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned(i64, 2, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "both-loop-frames-preserve-the-explicit-error"
+programs = ["cases/control/loop-exits-ordinary-trap.toml", "cases/control/loop-exits-prepared-trap.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"explicit-error\") </guestOutcome>"
+
+[[pattern]]
+id = "eval-math"
+programs = ["cases/scripts/native-interpreter-eval-math.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:eval_math:i64:50") </observations>'''
+
+[[pattern]]
+id = "eval-locals"
+programs = ["cases/scripts/native-interpreter-eval-locals.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:eval_locals_unit:unit") ListItem("script:eval_locals_value:i64:18") </observations>'''
+
+[[pattern]]
+id = "divmod-positive-positive"
+programs = ["cases/scripts/native-interpreter-divmod-positive-positive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:0") ListItem("script:remainder:i64:3") </observations>'''
+
+[[pattern]]
+id = "divmod-negative-positive"
+programs = ["cases/scripts/native-interpreter-divmod-negative-positive.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:-1") ListItem("script:remainder:i64:13") </observations>'''
+
+[[pattern]]
+id = "divmod-positive-negative"
+programs = ["cases/scripts/native-interpreter-divmod-positive-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:-1") ListItem("script:remainder:i64:-13") </observations>'''
+
+[[pattern]]
+id = "divmod-negative-negative"
+programs = ["cases/scripts/native-interpreter-divmod-negative-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:divide:i64:0") ListItem("script:remainder:i64:-3") </observations>'''
+
+[[pattern]]
+id = "bit-and-i64"
+programs = ["cases/scripts/native-interpreter-bitwise-bit-and-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-and-i64:i64:8") </observations>'''
+
+[[pattern]]
+id = "bit-xor-i64"
+programs = ["cases/scripts/native-interpreter-bitwise-bit-xor-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-xor-i64:i64:6") </observations>'''
+
+[[pattern]]
+id = "bit-or-i64"
+programs = ["cases/scripts/native-interpreter-bitwise-bit-or-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:bit-or-i64:i64:14") </observations>'''
+
+[[pattern]]
+id = "shift-left-i64-sign"
+programs = ["cases/scripts/native-interpreter-bitwise-shift-left-i64-sign.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-left-i64-sign:i64:-9223372036854775808") </observations>'''
+
+[[pattern]]
+id = "shift-right-i64-negative"
+programs = ["cases/scripts/native-interpreter-bitwise-shift-right-i64-negative.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-right-i64-negative:i64:-4") </observations>'''
+
+[[pattern]]
+id = "shift-right-u8-logical"
+programs = ["cases/scripts/native-interpreter-bitwise-shift-right-u8-logical.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-right-u8-logical:u8:64") </observations>'''
+
+[[pattern]]
+id = "shift-left-i8-sign"
+programs = ["cases/scripts/native-interpreter-bitwise-shift-left-i8-sign.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:shift-left-i8-sign:i8:-128") </observations>'''
+
+[[pattern]]
+id = "ordered-nested-option-binds-and-falls-through"
+programs = ["cases/aggregates/nested-option-projection-option-ordered-fallback-guest.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(41)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(170)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(57)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("option-ordered-fallback-guest.star", 0)),
+    # declaredAbiEvent ("option-ordered-fallback-guest.star", "Observations", "Value"), ListItem(-19)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "checked-upper-overflow-traps"
+programs = ["cases/arithmetic/overflow-checked-widths-i8-checked-add-maximum-overflow.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-matrix-i8.star", # declCoordinator, "add")),
+    # declared ("integer-matrix-i8.star", # declCoordinator, "add"),
+    ListItem(127) ListItem(1)))
+  Rest:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "unsigned-unchecked-upper-overflow-wraps"
+programs = ["cases/arithmetic/overflow-wrapping-widths-u8-wrapping-add-maximum.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned (u8, 0, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "negative-divisor-quotient-rounds-down"
+programs = ["cases/arithmetic/overflow-checked-division-i64-floor-div-positive-negative.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned (i64, -1, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "negative-divisor-remainder-has-divisor-sign"
+programs = ["cases/arithmetic/overflow-checked-division-i64-floor-rem-positive-negative.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned (i64, -13, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "native-minimum-quotient-traps"
+programs = ["cases/arithmetic/overflow-checked-widths-i64-checked-div-minimum-overflow.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-matrix-i64.star", # declCoordinator, "div")),
+    # declared ("integer-matrix-i64.star", # declCoordinator, "div"),
+    ListItem(-9223372036854775808) ListItem(-1)))
+  Rest:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "unsigned-multiplication-keeps-exact-maximum"
+programs = ["cases/arithmetic/overflow-u64-checked-checked-mul-maximum.toml"]
+pattern = "<outcome> \"completed\" </outcome> <guestOutcome> # guestReturned (u64, 18446744073709551615, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "discarded-division-still-traps"
+programs = ["cases/arithmetic/overflow-original-checked-calls-integer-discarded-discarded-div-trap.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped ("integer-trap") </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-discarded.star", # declCoordinator, "div")),
+    # declared ("integer-discarded.star", # declCoordinator, "div"),
+    ListItem(1) ListItem(0)))
+  Rest:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "successful-discard-finishes"
+programs = ["cases/arithmetic/overflow-original-checked-calls-integer-discarded-discarded-add-ordinary.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned (i64, 0, .Map) </guestOutcome>
+<instanceEvents>
+  ListItem(# guestEnter (
+    # coordinator (0, # declared ("integer-discarded.star", # declCoordinator, "add")),
+    # declared ("integer-discarded.star", # declCoordinator, "add"),
+    ListItem(1) ListItem(2)))
+  Rest:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "mixed-bitwise-result"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_bitwise_precedence_and_comparison-1.toml"]
+pattern = "<guestOutcome> # guestReturned(i64, 12, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "mask-equality-true"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_bitwise_precedence_and_comparison-2.toml"]
+pattern = "<guestOutcome> # guestReturned(bool, true, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "mask-equality-false"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_bitwise_precedence_and_comparison-3.toml"]
+pattern = "<guestOutcome> # guestReturned(bool, false, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "checked-left-shift-can-set-sign-bit"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-2.toml"]
+pattern = "<guestOutcome> # guestReturned(i64, -9223372036854775808, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "checked-out-of-bounds-shifts-trap"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-3.toml", "cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-4.toml", "cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-8.toml", "cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-9.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"integer-trap\") </guestOutcome>"
+
+[[pattern]]
+id = "signed-right-shift-extends-sign"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_i64_shifts_checked_and_wrapping-6.toml"]
+pattern = "<guestOutcome> # guestReturned(i64, -4, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "unsigned-right-shift-clears-high-bit"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_u64_logical_right_shift_and_bounds-2.toml"]
+pattern = "<guestOutcome> # guestReturned(u64, 1, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "wrapping-left-shift-uses-eight-bit-count"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_sub32_and_32bit_widths_checked_and_wrapping-20.toml"]
+pattern = "<guestOutcome> # guestReturned(i8, 1, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "wrapping-right-shift-uses-eight-bit-count"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_sub32_and_32bit_widths_checked_and_wrapping-24.toml"]
+pattern = "<guestOutcome> # guestReturned(u8, 1, .Map) </guestOutcome>"
+
+[[pattern]]
+id = "discarded-checked-shift-traps"
+programs = ["cases/arithmetic/overflow-original-bitwise-test_discarded_checked_shift_still_traps-1.toml"]
+pattern = "<outcome> \"trap\" </outcome> <guestOutcome> # guestTrapped(\"integer-trap\") </guestOutcome>"
+
+[[pattern]]
+id = "public-resume-keeps-the-next-abi-methods"
+programs = ["cases/utxo/public-utxo-explicit-abi.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    2, ("count" |-> 117), method("extra", method("advance", method("add", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "third-suspension-clears-the-explicit-abi"
+programs = ["cases/utxo/public-utxo-three-yields.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    3, ("count" |-> 1130), method("advance", method("add", noMethods)), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "nested-branch-yield-keeps-its-constructor-site"
+programs = ["cases/utxo/public-utxo-nested-yield.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    4, ("count" |-> 42), method("advance", method("add", noMethods)), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "explicit-abi-before-public-methods"
+programs = ["cases/utxo/public-utxo-explicit-abi.toml"]
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    2, ("count" |-> 117), method("extra", method("advance", method("add", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "reversed-public-methods-are-absent"
+expect = "no"
+pattern = '''
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("utxo_public.star", # declUtxo, "Counter"),
+    2, ("count" |-> 117), method("extra", method("add", method("advance", noMethods))), .List, .Map))) </guestOutcome>'''
+
+[[pattern]]
+id = "construct-and-store-an-ordered-record"
+programs = ["cases/control/records-create.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestWrite(0, "key", recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true))))))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "restore-record-and-pass-it-to-host-from-owning-resource"
+programs = ["cases/control/records-restore-and-spend.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestHostRequested(# utxo(0), # hostRequest(0, witFunction("test", "host", "callbacks", "inspect"),
+    ListItem(recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true))))), _:ValueType)))
+  ListItem(# guestHostReplied(# utxo(0), hostResult(0,
+    recordValue(ListItem(9007199254740993) ListItem(recordValue(ListItem(7) ListItem(true)))))))
+  ListItem(# guestRetire(0))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "refuse-record-invocation-with-a-missing-field"
+programs = ["refused/records-invalid-argument.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>'''
+
+[[pattern]]
+id = "refuse-out-of-range-nested-checkpoint-field"
+programs = ["refused/records-invalid-storage.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-resource-storage" </reason>'''
+
+[[pattern]]
+id = "trap-on-out-of-range-nested-host-reply-field"
+programs = ["cases/control/records-invalid-reply.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-host-result") </guestOutcome>'''
+
+[[pattern]]
+id = "record-initializers-run-in-declaration-order"
+programs = ["cases/control/records-field-order.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestHostRequested(P:Receiver, # hostRequest(0, witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+  ListItem(# guestHostReplied(P:Receiver, hostResult(0, 11)))
+  ListItem(# guestHostRequested(P:Receiver, # hostRequest(1, witFunction("starstream", "std", "cardano", "current-slot"), .List, i64)))
+  ListItem(# guestHostReplied(P:Receiver, hostResult(1, 22)))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "resume-restores-the-same-utxo-at-its-next-yield"
+programs = ["cases/utxo/resume-scope-resume-with-storage.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue,
+  (0 |-> # liveResource(# declared("resume-with-storage.star", # declUtxo, "Counter"),
+    2, (("backup" |-> 0) ("count" |-> 3)), method("advance", noMethods), .List, .Map))) </guestOutcome>
+<instanceEvents>
+  Before:List
+  ListItem(# guestWrite(0, "count", 1))
+  ListItem(# guestSuspend(0, 1, method("advance", noMethods)))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), _:ValueType, _:RuntimeValue))
+  ListItem(# guestCall(_:Receiver, # utxo(0), # declared("resume-with-storage.star", # declMethod, "Counter::advance"), .List))
+  ListItem(# guestEnter(# utxo(0), # declared("resume-with-storage.star", # declMethod, "Counter::advance"), .List))
+  ListItem(# guestWrite(0, "count", 3))
+  ListItem(# guestSuspend(0, 2, method("advance", noMethods)))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "runtime-call-preserves-evaluated-arguments-and-function"
+programs = ["cases/control/runtime-arguments-wait-for-arguments.toml"]
+pattern = '''
+<outcome> "awaiting-host" </outcome>
+<hostStatus>
+  # hostWaiting (# hostRequest (2, witFunction("example", "fixture", "host", "combine"),
+    ListItem(42) ListItem(true) ListItem(7) ListItem(9007199254740993), i64))
+</hostStatus>'''
+
+[[pattern]]
+id = "runtime-call-returns-host-result"
+programs = ["cases/control/runtime-arguments-resume-with-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<instanceEvents>
+  ListItem(# guestEnter(Process:Receiver, # declared("invoke.star", # declCoordinator, "run"), .List))
+  ListItem(# guestHostRequested(Process, # hostRequest(0, witFunction("example", "fixture", "host", "read-value"), .List, i64)))
+  ListItem(# guestHostReplied(Process, hostResult(0, 42)))
+  ListItem(# guestHostRequested(Process, # hostRequest(1, witFunction("example", "fixture", "host", "read-value"), .List, i64)))
+  ListItem(# guestHostReplied(Process, hostResult(1, 7)))
+  ListItem(# guestHostRequested(Process, # hostRequest(2, witFunction("example", "fixture", "host", "combine"),
+    ListItem(42) ListItem(true) ListItem(7) ListItem(9007199254740993), i64)))
+  ListItem(# guestHostReplied(Process, hostResult(2, 145)))
+  ListItem(# guestReturn(Process, i64, 145))
+</instanceEvents>'''
+
+[[pattern]]
+id = "integer-i8"
+programs = ["cases/scripts/script-readings-integer-i8.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:i8:127")
+</observations>'''
+
+[[pattern]]
+id = "integer-i16"
+programs = ["cases/scripts/script-readings-integer-i16.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:i16:32767")
+</observations>'''
+
+[[pattern]]
+id = "integer-i32"
+programs = ["cases/scripts/script-readings-integer-i32.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:i32:2147483647")
+</observations>'''
+
+[[pattern]]
+id = "integer-i64"
+programs = ["cases/scripts/script-readings-integer-i64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:i64:9223372036854775807")
+</observations>'''
+
+[[pattern]]
+id = "integer-u8"
+programs = ["cases/scripts/script-readings-integer-u8.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:u8:255")
+</observations>'''
+
+[[pattern]]
+id = "integer-u16"
+programs = ["cases/scripts/script-readings-integer-u16.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:u16:65535")
+</observations>'''
+
+[[pattern]]
+id = "integer-u32"
+programs = ["cases/scripts/script-readings-integer-u32.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:u32:4294967295")
+</observations>'''
+
+[[pattern]]
+id = "integer-u64"
+programs = ["cases/scripts/script-readings-integer-u64.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:add:u64:18446744073709551615")
+</observations>'''
+
+[[pattern]]
+id = "booleans"
+programs = ["cases/scripts/script-readings-booleans.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:mask_eq:bool:true")
+  ListItem("script:mask_eq:bool:false")
+</observations>'''
+
+[[pattern]]
+id = "tuples"
+programs = ["cases/scripts/script-readings-tuples.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:rotated:tuple:[bool:true,u8:7]")
+  ListItem("script:nested_tuple:tuple:[tuple:[u32:33,bool:true],i16:-4]")
+</observations>'''
+
+[[pattern]]
+id = "unit-and-following-result"
+programs = ["cases/scripts/native-interpreter-eval-locals.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations>
+  ListItem("script:eval_locals_unit:unit")
+  ListItem("script:eval_locals_value:i64:18")
+</observations>'''
+
+[[pattern]]
+id = "constructor-completes-the-loop-before-the-first-yield"
+programs = ["cases/utxo/source-execution-constructor-loops-campaign-yield-after-loop.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(_:ValueType, _:RuntimeValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+</resourceCallResults>'''
+
+[[pattern]]
+id = "constructor-can-be-read-before-and-after-resuming"
+programs = ["cases/utxo/source-execution-constructor-loops-campaign-yield-in-loop.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(_:ValueType, _:RuntimeValue, _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+</resourceCallResults>'''
+
+[[pattern]]
+id = "nested-prepared-live-reads-and-retires"
+programs = ["cases/graph/source-execution-constructor-loops-controls-nested-prepared-live.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("nested-prepared.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(# resourceType(# declared("nested-prepared.star", # declUtxo, "Counter")), resourceHandle(0, # declared("nested-prepared.star", # declUtxo, "Counter")), _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 3, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "nested-prepared-fresh-reads-and-retires"
+programs = ["cases/graph/source-execution-constructor-loops-controls-nested-prepared-fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("nested-prepared.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 3, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("nested-prepared.star", # declUtxo, "Counter"), ("count" |-> 1), _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "yield-in-guard-live-reads-and-retires"
+programs = ["cases/utxo/source-execution-constructor-loops-controls-yield-in-guard-live.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("yield-in-guard.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(# resourceType(# declared("yield-in-guard.star", # declUtxo, "Counter")), resourceHandle(0, # declared("yield-in-guard.star", # declUtxo, "Counter")), _:Map))
+  ListItem(# guestReturned(i64, 0, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "yield-in-guard-fresh-reads-and-retires"
+programs = ["cases/utxo/source-execution-constructor-loops-controls-yield-in-guard-fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("yield-in-guard.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 0, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("yield-in-guard.star", # declUtxo, "Counter"), ("count" |-> 0), _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "early-return-live-reads-and-retires"
+programs = ["cases/graph/source-execution-constructor-loops-controls-early-return-live.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("early-return.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(# resourceType(# declared("early-return.star", # declUtxo, "Counter")), resourceHandle(0, # declared("early-return.star", # declUtxo, "Counter")), _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "early-return-fresh-reads-and-retires"
+programs = ["cases/graph/source-execution-constructor-loops-controls-early-return-fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("early-return.star", # declUtxo, "Counter")))) </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("early-return.star", # declUtxo, "Counter"), ("count" |-> 1), _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "trap-live-reads-and-traps"
+programs = ["cases/graph/source-execution-constructor-loops-controls-trap-live.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(# resourceType(# declared("trap.star", # declUtxo, "Counter")), resourceHandle(0, # declared("trap.star", # declUtxo, "Counter")), _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  _:List
+  ListItem(# guestTrap(# utxo(0), "explicit-error"))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "trap-fresh-reads-and-traps"
+programs = ["cases/graph/source-execution-constructor-loops-controls-trap-fresh.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 1, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("trap.star", # declUtxo, "Counter"), ("count" |-> 1), _:Capabilities))
+  _:List
+  ListItem(# guestTrap(# utxo(0), "explicit-error"))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "trapping-step-does-not-retire-the-constructor"
+expect = "no"
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestTrap(# utxo(0), "explicit-error"))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "fresh-hydration-finds-the-suspension-after-the-ordinary-loop"
+programs = ["cases/graph/source-execution-constructor-loops-coverage-frontier-after-ordinary-loop.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(i64, 2, (0 |-> # liveResource(# declared("yield-after-loop.star", # declUtxo, "Counter"),
+      _:Int, ("count" |-> 2), _:Capabilities, .List, _:Map)))
+</guestOutcome>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("yield-after-loop.star", # declUtxo, "Counter"), ("count" |-> 2), _:Capabilities))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "fresh-hydration-finds-the-outer-suspension-after-the-prepared-loop"
+programs = ["cases/graph/source-execution-constructor-loops-coverage-frontier-after-prepared-loop.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("nested-prepared.star", # declUtxo, "Counter"))))
+</guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 3, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("nested-prepared.star", # declUtxo, "Counter"), ("count" |-> 3), _:Capabilities))
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "early-return-retires-through-the-active-prepared-loop"
+programs = ["cases/graph/source-execution-constructor-loops-coverage-frontier-early-return-prepared.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(unitType, unitValue, (0 |-> # retiredResource(# declared("early-return-prepared.star", # declUtxo, "Counter"))))
+</guestOutcome>
+<resourceCallResults>
+  ListItem(# guestReturned(_:ValueType, _:RuntimeValue, _:Map))
+  ListItem(# guestReturned(i64, 1, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  _:List
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "live-prepared-constructor-reads"
+programs = ["cases/graph/source-execution-constructor-preparation-live.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(# resourceType(# declared("", # declUtxo, "Counter")), resourceHandle(0, # declared("", # declUtxo, "Counter")), _:Map))
+  ListItem(# guestReturned(i64, 42, _:Map))
+</resourceCallResults>'''
+
+[[pattern]]
+id = "fresh-prepared-constructor-reads"
+programs = ["cases/graph/source-execution-constructor-preparation-fresh.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 42, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("", # declUtxo, "Counter"), ("count" |-> 42), _:Capabilities))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "alternate-branch-live-resumes-the-same-constructor"
+programs = ["cases/graph/source-execution-constructor-resource-local-live-without-child.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(_:ValueType, _:RuntimeValue, _:Map))
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 3, _:Map))
+</resourceCallResults>'''
+
+[[pattern]]
+id = "fresh-alternate-branch-checkpoint-resumes-after-the-resource-binding-branch"
+programs = ["cases/graph/source-execution-constructor-resource-local-fresh-without-child.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<resourceCallResults>
+  ListItem(# guestReturned(i64, 2, _:Map))
+  ListItem(# guestReturned(unitType, unitValue, _:Map))
+  ListItem(# guestReturned(i64, 3, _:Map))
+</resourceCallResults>
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("resource-local.star", # declUtxo, "Holder"), ("count" |-> 2), _:Capabilities))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "fresh-hydration-does-not-replay-child-creation"
+expect = "no"
+pattern = '''
+<instanceEvents>
+  ListItem(# guestLoad(0, # declared("resource-local.star", # declUtxo, "Holder"), ("count" |-> 2), _:Capabilities))
+  _:List
+  ListItem(# guestCreate(_:Receiver, _:Int, # declared("resource-local.star", # declConstructor, "Child::create"), .List))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "source-constructor-trap-unwinds-to-the-caller"
+programs = ["cases/graph/source-execution-constructor-source-controls-nested-construction.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("nested-constructor-trap.star", "Logs", "Started"), .List))
+</applicationEvents>
+<instanceEvents>
+  _:List
+  ListItem(# guestTrap(# utxo(0), "explicit-error"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "empty-invocation-list-leaves-the-guest-outcome-pending"
+programs = ["cases/graph/source-execution-constructor-source-controls-no-invocation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestPending </guestOutcome>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "ordering-evaluates-to-true"
+programs = ["cases/graph/source-execution-ordering-current-ordering-greater-equal.toml", "cases/graph/source-execution-ordering-current-ordering-greater.toml", "cases/graph/source-execution-ordering-current-ordering-integer-comparisons.toml", "cases/graph/source-execution-ordering-current-ordering-integer-equality.toml", "cases/graph/source-execution-ordering-current-ordering-less-equal.toml", "cases/graph/source-execution-ordering-current-ordering-less.toml", "cases/graph/source-execution-ordering-current-ordering-operand-order.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(bool, true, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "ordering-evaluates-all-eight-operands-left-to-right"
+programs = ["cases/graph/source-execution-ordering-current-ordering-operand-order.toml"]
+pattern = '''
+<applicationEvents>
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(1)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(2)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(3)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(4)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(5)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(6)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(7)))
+  ListItem(# guestEmit (R:Receiver, # declaredAbiEvent ("ordering-operand-order.star", "Ordering", "Seen"), ListItem(8)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "handler-outer-read-events-with-no-active-effect-scope"
+programs = ["cases/effects/source-handler-capture-handler-outer-read.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("handler-outer-read.star", 0)),
+    # declaredAbiEvent ("handler-outer-read.star", "Foo", "Log"), ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "nested-events-with-no-active-effect-scope"
+programs = ["cases/effects/source-handler-capture-nested.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested.star", 0)),
+    # declaredAbiEvent ("nested.star", "Effects", "Log"), ListItem(25)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested.star", 0)),
+    # declaredAbiEvent ("nested.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "parameter-shadow-events-with-no-active-effect-scope"
+programs = ["cases/effects/handler-binders-parameter-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(11)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("parameter-shadow.star", 0)),
+    # declaredAbiEvent ("parameter-shadow.star", "Effects", "Log"), ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "tuple-pattern-scalar-capture-returns"
+programs = ["cases/effects/source-handler-capture-tuple-pattern-capture.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<guestOutcome> # guestReturned (i64, 1, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "tuple-capture-completes-handler"
+programs = ["cases/effects/source-handler-capture-aggregate-capture.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi(_:DeclarationId, "effects", "get"), i64, 7))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "nested-record-capture-retains-both-fields"
+programs = ["cases/effects/source-handler-capture-nested-record-capture.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<guestOutcome> # guestReturned (i64, 7, .Map) </guestOutcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi(_:DeclarationId, "effects", "inner"), i64, 7))
+  _:List
+  ListItem(# guestReturnEffect(_:Receiver, # effectOfAbi(_:DeclarationId, "effects", "outer"), i64, 7))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "host-constructor-retires-before-publishing-its-handle"
+programs = ["cases/effects/source-handler-capture-constructor-without-yield-host-checkpoint-direct-guest-retirement-early-return.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(# resourceType(# declared("constructor-host-checkpoint.star", # declUtxo, "Meter")),
+    resourceHandle(0, # declared("constructor-host-checkpoint.star", # declUtxo, "Meter")),
+    (0 |-> # retiredResource(# declared("constructor-host-checkpoint.star", # declUtxo, "Meter"))))
+</guestOutcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), # declaredAbiEvent("constructor-host-checkpoint.star", "Observations", "Value"), ListItem(11)))
+</applicationEvents>
+<instanceEvents>
+  _:List
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestRetire(0))
+</instanceEvents>
+<hostTerminalReadings>
+  ListItem(# observedTerminal(0, 0, # terminalCheckpoint(# declared("constructor-host-checkpoint.star", # declUtxo, "Meter"), .Map)))
+</hostTerminalReadings>'''
+
+[[pattern]]
+id = "returned-constructor-retires-before-handle-delivery"
+programs = ["cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-before-suspension.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestRetire(0))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), _:ValueType, _:RuntimeValue))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), _:DeclarationId, ListItem(3)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "returned-continuation-retires-before-method-result"
+programs = ["cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-after-resumption.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestRetire(0))
+  ListItem(# guestReturn(# utxo(0), unitType, unitValue))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), unitType, unitValue))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, _:DeclarationId, ListItem(5)))
+  ListItem(# guestEmit(# utxo(0), _:DeclarationId, ListItem(3)))
+  ListItem(# guestEmit(_:Receiver, _:DeclarationId, ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "explicit-retire-after-resume-keeps-event-order"
+programs = ["cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-ordinary-retirement-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestRetire(0))
+  ListItem(# guestReturn(# utxo(0), unitType, unitValue))
+  ListItem(# guestReceive(_:Receiver, # utxo(0), unitType, unitValue))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, _:DeclarationId, ListItem(5)))
+  ListItem(# guestEmit(# utxo(0), _:DeclarationId, ListItem(3)))
+  ListItem(# guestEmit(_:Receiver, _:DeclarationId, ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "nested-handler-captures-enclosing-formal"
+programs = ["cases/effects/source-handler-capture-nested-formal-nested-formal.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal.star", 0)),
+    # declaredAbiEvent ("nested-formal.star", "Effects", "Log"), ListItem(14)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal.star", 0)),
+    # declaredAbiEvent ("nested-formal.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "nested-handler-uses-own-formal"
+programs = ["cases/effects/source-handler-capture-nested-formal-nested-formal-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal-control.star", 0)),
+    # declaredAbiEvent ("nested-formal-control.star", "Effects", "Log"), ListItem(3)))
+  ListItem(# guestEmit (# coordinator (0, # embeddedTest ("nested-formal-control.star", 0)),
+    # declaredAbiEvent ("nested-formal-control.star", "Effects", "Log"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "read-current-enclosing-value"
+programs = ["cases/effects/source-handler-capture-live-places-read-after-subject-mutation.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("read-after-subject-mutation.star", 0)),
+    # declaredAbiEvent("read-after-subject-mutation.star", "Effects", "Log"), ListItem(2)))
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("read-after-subject-mutation.star", 0)),
+    # declaredAbiEvent("read-after-subject-mutation.star", "Effects", "Log"), ListItem(2)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "assignment-survives-effect-resume"
+programs = ["cases/effects/source-handler-capture-live-places-assignment-unknown-name.toml", "cases/effects/source-handler-capture-live-places-capture-public-read-warning.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 3, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "nested-handler-forwards-the-enclosing-place"
+programs = ["cases/effects/source-handler-capture-live-places-nested-captures.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 7, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "handler-local-shadow-does-not-change-outer-binding"
+programs = ["cases/effects/source-handler-capture-live-places-local-shadow.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("local-shadow.star", 0)),
+    # declaredAbiEvent("local-shadow.star", "Effects", "Log"), ListItem(9)))
+  ListItem(# guestEmit (# coordinator(0, # embeddedTest("local-shadow.star", 0)),
+    # declaredAbiEvent("local-shadow.star", "Effects", "Log"), ListItem(2)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "repeated-handler-updates-one-place-and-cleans-on-return"
+programs = ["cases/effects/source-handler-capture-live-places-return_early.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 2, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "trapped-handler-releases-live-place"
+programs = ["cases/effects/source-handler-capture-live-places-trap_in_handler.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>'''
+
+[[pattern]]
+id = "record-read-write-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-record-read-write.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-write.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-write.star", "Observations", "Value"), ListItem(13)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-write.star", "Observations", "Value"), ListItem(104)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "record-read-only-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-record-read-only.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-only.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-only.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-read-only.star", "Observations", "Value"), ListItem(4)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "record-write-only-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-record-write-only.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-write-only.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-write-only.star", "Observations", "Value"), ListItem(13)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-write-only.star", "Observations", "Value"), ListItem(104)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "record-local-control-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-record-local-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-local-control.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-local-control.star", "Observations", "Value"), ListItem(13)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("record-local-control.star", "Observations", "Value"), ListItem(104)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "tuple-read-write-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-tuple-read-write.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-read-write.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-read-write.star", "Observations", "Value"), ListItem(13)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-read-write.star", "Observations", "Value"), ListItem(104)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "tuple-local-control-events-and-cleanup"
+programs = ["cases/effects/source-handler-capture-mutable-aggregates-tuple-local-control.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<applicationEvents>
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-local-control.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-local-control.star", "Observations", "Value"), ListItem(13)))
+  ListItem(# guestEmit (_:Receiver, # declaredAbiEvent ("tuple-local-control.star", "Observations", "Value"), ListItem(104)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "both-clauses-write-one-place-and-release-it"
+programs = ["cases/effects/source-handler-capture-shared-mutable-place-shared-mutable-place.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextPlace> 1 </nextPlace>
+<effectScopes> .List </effectScopes>
+<livePlaces> .Map </livePlaces>
+<guestOutcome> # guestReturned(i64, 27, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "second-clause-does-not-restart-from-original-value"
+expect = "no"
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(i64, 6, .Map) </guestOutcome>'''
+
+[[pattern]]
+id = "constructor-argument-yield-retains-frozen-events"
+programs = ["cases/utxo/source-yield-expressions-continuations-direct-guest-constructor-argument-yield.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, _:Map) </guestOutcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-argument-yield.star", "Observations", "Value"), ListItem(1)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-argument-yield.star", "Observations", "Value"), ListItem(2)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-argument-yield.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-argument-yield.star", "Observations", "Value"), ListItem(5)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-argument-yield.star", "Observations", "Value"), ListItem(4)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "constructor-branch-yield-retains-frozen-events"
+programs = ["cases/utxo/source-yield-expressions-continuations-direct-guest-constructor-branch-yield.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, _:Map) </guestOutcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-branch-yield.star", "Observations", "Value"), ListItem(1)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-branch-yield.star", "Observations", "Value"), ListItem(2)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-branch-yield.star", "Observations", "Value"), ListItem(3)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-branch-yield.star", "Observations", "Value"), ListItem(4)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "constructor-tail-yield-retains-frozen-events"
+programs = ["cases/utxo/source-yield-expressions-continuations-direct-guest-constructor-tail-yield.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, _:Map) </guestOutcome>
+<applicationEvents>
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-tail-yield.star", "Observations", "Value"), ListItem(1)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-tail-yield.star", "Observations", "Value"), ListItem(2)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("constructor-tail-yield.star", "Observations", "Value"), ListItem(4)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "direct-mint-returns-new-detached-token"
+programs = ["cases/tokens/token-host-mint-mint.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# concreteTokenType(# declared("token_mint_burn.star", # declToken, "MyToken")), tokenHandle(0), .Map) </guestOutcome>
+<tokens> 0 |-> # declaredTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken) </tokens>
+<nextTokenIndex> 1 </nextTokenIndex>
+<nextCallInstance> 0 </nextCallInstance>'''
+
+[[pattern]]
+id = "mint-storage-read-precedes-consuming-burn"
+programs = ["cases/tokens/token-host-mint-my-mint.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 1, .Map) </guestOutcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken")) </tokens>
+<nextCallInstance> 0 </nextCallInstance>
+<instanceEvents>
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenMint, "MyToken::my_mint"), .List))
+  ListItem(# guestTokenWrite(0, "total", 1))
+  ListItem(# guestReturn(# token(0), unitType, unitValue))
+  ListItem(# hostTokenMinted(0, 0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken))
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn"), .List))
+  ListItem(# guestReturn(# token(0), u64, 1))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "unknown-wrong-kind-and-foreign-mints-refuse-before-allocation"
+programs = ["refused/token-host-mint-burn-kind.toml", "refused/token-host-mint-foreign-mint.toml", "refused/token-host-mint-missing-mint.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("unknown-host-token-mint") </guestOutcome>
+<tokens> .Map </tokens>
+<nextTokenIndex> 0 </nextTokenIndex>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "invalid-mint-arguments-refuse-before-allocation"
+programs = ["refused/token-host-mint-invalid-arguments.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-host-token-mint-arguments") </guestOutcome>
+<tokens> .Map </tokens>
+<nextTokenIndex> 0 </nextTokenIndex>
+<instanceEvents> .List </instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "host-burn-consumes-the-hydrated-token"
+programs = ["cases/tokens/token-load-burn-host-load-and-burn.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 42, .Map) </guestOutcome>
+<tokens>
+  12 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"))
+</tokens>'''
+
+[[pattern]]
+id = "two-mints-run-the-checked-helper-on-their-own-storage"
+programs = ["cases/tokens/token-member-calls-guest-helper-coverage-mint-calls-helper.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens>
+  0 |-> # declaredTokenState(0, # declared("mint-calls-helper.star", # declToken, "Coin"), ("count" |-> 10), detachedToken)
+  1 |-> # declaredTokenState(1, # declared("mint-calls-helper.star", # declToken, "Coin"), ("count" |-> 43), detachedToken)
+</tokens>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "load-order-is-independent-of-handles"
+programs = ["cases/tokens/attach-existing.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 2 </nextTokenIndex>
+<tokens>
+  41 |-> # guestToken(0, 3, recordValue(ListItem(11)), detachedToken, tokenCallbacks(noopTokenCallback, noopTokenCallback))
+  12 |-> # guestToken(1, 3, recordValue(ListItem(42)), attachedTo(7), tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>
+<instanceEvents>
+  ListItem(# guestLoad(7, # declared("attach-from-source.star", # declUtxo, "Holder"), .Map, method("keep", noMethods)))
+  ListItem(# guestTokenLoaded(41, 0, 3, recordValue(ListItem(11)), detachedToken))
+  ListItem(# guestTokenLoaded(12, 1, 3, recordValue(ListItem(42)), detachedToken))
+  Before:List
+  ListItem(# guestTokenAttached(# coordinator(0, # declared("attach-from-source.star", # declCoordinator, "attach_to")), 12, 1, 7))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "loaded-token-attaches-to-a-newly-suspended-utxo"
+programs = ["cases/tokens/attach-created.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), attachedTo(0), tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestSuspend(0, 1, method("keep", noMethods)))
+  Between:List
+  ListItem(# guestTokenAttached(# coordinator(0, # declared("", # declCoordinator, "send")), 12, 0, 0))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "reattachment-requires-detachment"
+programs = ["cases/tokens/already-attached.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("token-already-attached") </guestOutcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), attachedTo(7), tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>'''
+
+[[pattern]]
+id = "unmodeled-callback-leaves-token-detached"
+programs = ["cases/tokens/unmodeled-callback.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("token-attach-callback-unavailable") </guestOutcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), detachedToken, tokenCallbacks(unmodeledTokenCallback, noopTokenCallback))
+</tokens>'''
+
+[[pattern]]
+id = "detach-requires-the-current-owner"
+programs = ["cases/tokens/detach-wrong-owner.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("token-owner-mismatch") </guestOutcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), attachedTo(7), tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>'''
+
+[[pattern]]
+id = "generic-token-argument-requires-a-loaded-handle"
+programs = ["refused/unknown-token.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>'''
+
+[[pattern]]
+id = "attached-token-input-requires-a-hydrated-owner"
+programs = ["refused/missing-initial-owner.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-token-input" </reason>
+<tokens> .Map </tokens>'''
+
+[[pattern]]
+id = "token-storage-is-released-after-a-burn-trap"
+programs = ["cases/tokens/burn-trap-hill-climb-burn_twice.toml", "cases/tokens/burn-trap-hill-climb-fail_burn.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("burn-handle.star", # declToken, "Payment")) </tokens>'''
+
+[[pattern]]
+id = "burn-reads-the-written-storage-before-consuming-the-token"
+programs = ["cases/tokens/burn-write-mint-unwind-burn_writes.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token-body.star", # declToken, "Payment")) </tokens>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token-body.star", "TokenEvents", "Burned"), ListItem(11)))
+  ListItem(# guestEmit(_:Receiver, # declaredAbiEvent("token-body.star", "TokenEvents", "Returned"), ListItem(11)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "failed-mint-emits-before-trap-and-never-resumes-the-caller"
+programs = ["cases/tokens/burn-write-mint-unwind-mint_fails.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("explicit-error") </guestOutcome>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token-body.star", "TokenEvents", "MintProgress"), ListItem(19)))
+</applicationEvents>
+<instanceEvents>
+  ListItem(# guestEnter(_:Receiver, _:DeclarationId, .List))
+  ListItem(# guestTokenMintStarted(_:Receiver, 0, 0, # declared("token-body.star", # declTokenMint, "Payment::fail"), .List))
+  ListItem(# guestEnter(# token(0), # declared("token-body.star", # declTokenMint, "Payment::fail"), .List))
+  ListItem(# guestTokenWrite(0, "total", 19))
+  ListItem(# guestTrap(# token(0), "explicit-error"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "detach-callback-trap-leaves-the-token-attached"
+programs = ["cases/tokens/callback-trap-detach-underflow.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("integer-trap") </guestOutcome>
+<tokens>
+  0 |-> # declaredTokenState(0, # declared("token-attachment-underflow.star", # declToken, "CounterToken"), ("count" |-> 1), attachedTo(0))
+</tokens>
+<instanceEvents>
+  _:List
+  ListItem(# guestTokenAttached(Caller:Receiver, 0, 0, 0))
+  ListItem(# guestTokenCallbackEntered(Caller:Receiver, 0, 0, # tokenDetach, 0))
+  ListItem(# guestTrap(# token(0), "integer-trap"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "no-detach-commit-on-callback-trap"
+expect = "no"
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  _:List ListItem(# guestTokenDetached(_:Receiver, 0, 0, 0)) _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "concrete-return-publishes-the-selected-declaration-and-handle"
+programs = ["cases/tokens/concrete-result-same-token.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome>
+  # guestReturned(# concreteTokenType(# declared("same-token.star", # declToken, "First")), tokenHandle(0), .Map)
+</guestOutcome>
+<tokens>
+  0 |-> # declaredTokenState(0, # declared("same-token.star", # declToken, "First"), ("size" |-> 1), detachedToken)
+</tokens>'''
+
+[[pattern]]
+id = "linked-concrete-return-reaches-the-registered-burn"
+programs = ["cases/tokens/concrete-result-coordination-result.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 1, .Map) </guestOutcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestReceive(_:Receiver, # token(0), # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), tokenHandle(0)))
+  _:List
+  ListItem(# guestTokenBurned(_:Receiver, 0, 0))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("provider.star", "MyTokenEvents", "Test"), ListItem(1)))
+</applicationEvents>
+<tokens> 0 |-> # burnedTokenState(0, # declared("provider.star", # declToken, "MyToken")) </tokens>'''
+
+[[pattern]]
+id = "fresh-mint-skips-the-loaded-token-handle"
+programs = ["cases/tokens/fresh-handle-collision-load-then-mint.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(# concreteTokenType(# declared("token_mint_burn.star", # declToken, "MyToken")), tokenHandle(2), .Map) </guestOutcome>
+<tokens>
+  (1 |-> # declaredTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 42), detachedToken))
+  (2 |-> # declaredTokenState(1, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken))
+</tokens>
+<nextTokenIndex> 2 </nextTokenIndex>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(1, 0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 42), detachedToken))
+  ListItem(# guestEnter(# token(2), # declared("token_mint_burn.star", # declTokenMint, "MyToken::my_mint"), .List))
+  ListItem(# guestTokenWrite(2, "total", 1))
+  ListItem(# guestReturn(# token(2), unitType, unitValue))
+  ListItem(# hostTokenMinted(2, 1, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken))
+</instanceEvents>'''
+
+[[pattern]]
+id = "live-generic-handles-attach"
+programs = ["cases/tokens/generic-arguments-attach.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), attachedTo(7), tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTokenAttached(# coordinator(0, # declared("attach-from-source.star", # declCoordinator, "attach_to")), 12, 0, 7))
+  After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "invalid-generic-arguments-refuse-before-entry"
+programs = ["refused/generic-arguments-foreign-holder.toml", "refused/generic-arguments-missing-token.toml", "refused/generic-arguments-scalar-holder.toml", "refused/generic-arguments-scalar-token.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-export-arguments") </guestOutcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), detachedToken, tokenCallbacks(noopTokenCallback, noopTokenCallback))
+</tokens>
+<instanceEvents>
+  ListItem(# guestLoad(7, # declared("attach-from-source.star", # declUtxo, "Holder"), .Map, method("keep", noMethods)))
+  ListItem(# guestTokenLoaded(12, 0, 3, recordValue(ListItem(42)), detachedToken))
+</instanceEvents>'''
+
+[[pattern]]
+id = "original-generic-detach-commits-after-linked-callback"
+programs = ["cases/tokens/generic-detach-attached-owner.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<tokens>
+  12 |-> # declaredTokenState(0, # declared("token_attach.star", # declToken, "MyToken"), ("attached" |-> 0), detachedToken)
+</tokens>
+<instanceEvents>
+  ListItem(# guestLoad(7, # declared("token_attach.star", # declUtxo, "Holder"), .Map, noMethods))
+  ListItem(# guestDeclaredTokenLoaded(12, 0, # declared("token_attach.star", # declToken, "MyToken"), ("attached" |-> 1), attachedTo(7)))
+  ListItem(# guestEnter(P:Receiver, # declared("generic-token-detach.star", # declCoordinator, "run"), _:List))
+  ListItem(# guestTokenCallbackEntered(P:Receiver, 12, 0, # tokenDetach, 7))
+  ListItem(# guestTokenWrite(12, "attached", 0))
+  ListItem(# guestReturn(# token(12), unitType, unitValue))
+  ListItem(# guestTokenDetached(P:Receiver, 12, 0, 7))
+  ListItem(# guestReturn(P:Receiver, unitType, unitValue))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(12), # declaredAbiEvent ("token_attach.star", "MyTokenEvents", "Detached"), ListItem(0)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "declared-token-burn-returns-stored-value-and-consumes-handle"
+programs = ["cases/tokens/guest-call-targets-linked-burn-provider-control.toml", "cases/tokens/token-runtime-coverage-declared-token-burn.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken")) </tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTokenBurnStarted(P:Receiver, 0, 0, # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn")))
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn"), .List))
+  ListItem(# guestReturn(# token(0), u64, 1))
+  ListItem(# guestTokenBurned(P:Receiver, 0, 0))
+  ListItem(# guestReceive(P:Receiver, # token(0), u64, 1))
+  After:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(10)))
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(20)))
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "missing-mint"
+programs = ["cases/tokens/guest-call-targets-missing-mint.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unlinked-token-mint") </guestOutcome>
+<nextTokenIndex> 0 </nextTokenIndex>
+<tokens> .Map </tokens>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declared("token_mint_burn.star", # declCoordinator, "call_token_mint"), .List))
+  ListItem(# guestTrap(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), "unlinked-token-mint"))
+</instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "extra-mint-argument"
+programs = ["cases/tokens/guest-call-targets-extra-mint-argument.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-mint-arguments") </guestOutcome>
+<nextTokenIndex> 0 </nextTokenIndex>
+<tokens> .Map </tokens>
+<instanceEvents>
+  ListItem(# guestEnter(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declared("token_mint_burn.star", # declCoordinator, "call_token_mint"), .List))
+  ListItem(# guestTrap(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), "invalid-token-mint-arguments"))
+</instanceEvents>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "linked-burn-rejects-the-other-token-receiver"
+programs = ["cases/tokens/guest-call-targets-wrong-burn-receiver.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-burn-receiver") </guestOutcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<tokens> 0 |-> # declaredTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 1), detachedToken) </tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTrap(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), "invalid-token-burn-receiver"))
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(10)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "tokens-guest-mint-call-targets--declared-token-burn-returns-stored-value-and-consumes-handle"
+programs = ["cases/tokens/token-runtime-coverage-declared-token-burn.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token_mint_burn.star", # declToken, "MyToken")) </tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTokenBurnStarted(P:Receiver, 0, 0, # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn")))
+  ListItem(# guestEnter(# token(0), # declared("token_mint_burn.star", # declTokenBurn, "MyToken::my_burn"), .List))
+  ListItem(# guestReturn(# token(0), u64, 1))
+  ListItem(# guestTokenBurned(P:Receiver, 0, 0))
+  ListItem(# guestReceive(P:Receiver, # token(0), u64, 1))
+  After:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(10)))
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(20)))
+  ListItem(# guestEmit(# coordinator(0, # declared("token_mint_burn.star", # declCoordinator, "call_token_mint")), # declaredAbiEvent ("token_mint_burn.star", "MyTokenEvents", "Test"), ListItem(1)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "matching-burn-returns-and-consumes-the-token"
+programs = ["cases/tokens/host-burn-receivers-matching-declaration.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(u64, 7, .Map) </guestOutcome>
+<tokens> 12 |-> # burnedTokenState(0, # declared("token-burn-receivers.star", # declToken, "Payment")) </tokens>'''
+
+[[pattern]]
+id = "another-token-declaration-does-not-run-its-burn"
+programs = ["cases/tokens/host-burn-receivers-other-declaration.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-burn-receiver") </guestOutcome>
+<tokens> 12 |-> # declaredTokenState(0, # declared("token-burn-receivers.star", # declToken, "Payment"), ("total" |-> 7), detachedToken) </tokens>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(12, 0, _:DeclarationId, _:Map, detachedToken))
+  ListItem(# guestTrap(# token(12), "invalid-token-burn-receiver"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "an-imported-token-has-no-declared-burn-receiver"
+programs = ["cases/tokens/host-burn-receivers-imported-token.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-burn-receiver") </guestOutcome>
+<tokens> 12 |-> # guestToken(0, 10, 7, detachedToken, tokenCallbacks(noopTokenCallback, noopTokenCallback)) </tokens>
+<instanceEvents>
+  ListItem(# guestTokenLoaded(12, 0, 10, 7, detachedToken))
+  ListItem(# guestTrap(# token(12), "invalid-token-burn-receiver"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "mint-target-and-missing-handle-refuse-before-entry"
+programs = ["cases/tokens/host-burn-receivers-mint-target.toml", "cases/tokens/host-burn-receivers-missing-handle.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unavailable-token-burn") </guestOutcome>
+<tokens> 12 |-> # declaredTokenState(0, # declared("token-burn-receivers.star", # declToken, "Payment"), ("total" |-> 7), detachedToken) </tokens>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(12, 0, _:DeclarationId, _:Map, detachedToken))
+  ListItem(# guestTrap(# token(_:Int), "unavailable-token-burn"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "second-burn-traps-with-the-consumed-identity-reserved"
+programs = ["cases/tokens/host-burn-receivers-spent-handle.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("unavailable-token-burn") </guestOutcome>
+<tokens> 12 |-> # burnedTokenState(0, # declared("token-burn-receivers.star", # declToken, "Payment")) </tokens>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(12, 0, _:DeclarationId, _:Map, detachedToken))
+  ListItem(# guestEnter(# token(12), # declared("token-burn-receivers.star", # declTokenBurn, "Payment::close"), .List))
+  ListItem(# guestReturn(# token(12), u64, 7))
+  ListItem(# guestTrap(# token(12), "unavailable-token-burn"))
+</instanceEvents>'''
+
+[[pattern]]
+id = "declared-input-loads-the-checked-token"
+programs = ["cases/tokens/host-load-domain-declared-existing-declaration.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 1 </nextTokenIndex>
+<instanceEvents>
+  ListItem(# guestDeclaredTokenLoaded(12, 0, # declared("token_mint_burn.star", # declToken, "MyToken"), ("total" |-> 42), detachedToken))
+</instanceEvents>'''
+
+[[pattern]]
+id = "imported-interface-endpoints-are-included"
+programs = ["cases/tokens/host-load-domain-imported-interface-endpoints.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<nextTokenIndex> 2 </nextTokenIndex>
+<instanceEvents>
+  ListItem(# guestTokenLoaded(12, 0, 0, 42, detachedToken))
+  ListItem(# guestTokenLoaded(13, 1, 4294967295, 42, detachedToken))
+</instanceEvents>'''
+
+[[pattern]]
+id = "invalid-ingress-is-refused-before-any-token-is-loaded"
+programs = ["refused/host-load-domain-declared-negative-handle.toml", "refused/host-load-domain-declared-unknown-declaration.toml", "refused/host-load-domain-imported-interface-above.toml", "refused/host-load-domain-imported-interface-below.toml", "refused/host-load-domain-imported-negative-handle.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<reason> "invalid-token-input" </reason>
+<guestOutcome> # guestRefused("invalid-token-input") </guestOutcome>
+<tokens> .Map </tokens>
+<nextTokenIndex> 0 </nextTokenIndex>
+<instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "utxo-method-transfer-traps-with-the-resource-actor"
+programs = ["cases/tokens/noncoordinator-transfer-actors-from_utxo_method.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-transfer-arguments") </guestOutcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestTrap(# utxo(0), "invalid-token-transfer-arguments"))
+</instanceEvents>
+<tokens>
+  0 |-> # declaredTokenState(0, # declared("noncoordinator.star", # declToken, "Coin"), .Map, detachedToken)
+</tokens>'''
+
+[[pattern]]
+id = "nested-token-callback-transfer-traps-with-the-token-actor"
+programs = ["cases/tokens/noncoordinator-transfer-actors-from_token_callback.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-transfer-arguments") </guestOutcome>
+<instanceEvents>
+  _:List
+  ListItem(# guestTokenCallbackEntered(
+    # coordinator(0, # declared("noncoordinator.star", # declCoordinator, "from_token_callback")),
+    0, 0, # tokenAttach, 0))
+  _:List
+  ListItem(# guestTrap(# token(0), "invalid-token-transfer-arguments"))
+</instanceEvents>
+<tokens>
+  (0 |-> # declaredTokenState(0, # declared("noncoordinator.star", # declToken, "OuterCoin"), .Map, detachedToken))
+  (1 |-> # declaredTokenState(1, # declared("noncoordinator.star", # declToken, "Coin"), .Map, detachedToken))
+</tokens>'''
+
+[[pattern]]
+id = "declared-attach-refusal-retains-owner-and-storage"
+programs = ["cases/tokens/ownership-negatives-attached-declared.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("token-already-attached") </guestOutcome>
+<tokens>
+  12 |-> # declaredTokenState(0, # declared("token_attach.star", # declToken, "MyToken"), ("attached" |-> 0), attachedTo(7))
+</tokens>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "unavailable-imported-detach-refusal-retains-owner-and-storage"
+programs = ["cases/tokens/ownership-negatives-unavailable-detach-callback.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("token-detach-callback-unavailable") </guestOutcome>
+<tokens>
+  12 |-> # guestToken(0, 3, recordValue(ListItem(42)), attachedTo(7), tokenCallbacks(noopTokenCallback, unmodeledTokenCallback))
+</tokens>
+<applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "a-refused-transfer-enters-a-token-callback"
+expect = "no"
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  Before:List ListItem(# guestTokenCallbackEntered(_:Receiver, 12, 0, _:TokenOperation, 7)) After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "a-refused-transfer-commits-an-attachment"
+expect = "no"
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  Before:List ListItem(# guestTokenAttached(_:Receiver, 12, 0, 7)) After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "a-refused-transfer-commits-a-detachment"
+expect = "no"
+pattern = '''
+<outcome> "trap" </outcome>
+<instanceEvents>
+  Before:List ListItem(# guestTokenDetached(_:Receiver, 12, 0, 7)) After:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "attach-any-moves-the-token-as-the-selected-script"
+programs = ["cases/tokens/script-transfer-actor-script.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<observations> ListItem("script:attach_any:unit") </observations>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token_attach.star", "MyTokenEvents", "Attached"), ListItem(1)))
+</applicationEvents>
+<instanceEvents>
+  _:List
+  ListItem(# guestTokenAttached(# script("attach_any"), 0, 0, 0))
+  _:List
+</instanceEvents>'''
+
+[[pattern]]
+id = "declared-token-burn-passes-values-after-the-token"
+programs = ["cases/tokens/token-burn-args-scalar.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<tokens> 0 |-> # burnedTokenState(0, # declared("token-burn-args.star", # declToken, "Coin")) </tokens>
+<instanceEvents>
+  Before:List
+  ListItem(# guestTokenBurnStarted(P:Receiver, 0, 0, # declared("token-burn-args.star", # declTokenBurn, "Coin::burn")))
+  ListItem(# guestEnter(# token(0), # declared("token-burn-args.star", # declTokenBurn, "Coin::burn"), ListItem(3)))
+  ListItem(# guestReturn(# token(0), u64, 7))
+  ListItem(# guestTokenBurned(P:Receiver, 0, 0))
+  ListItem(# guestReceive(P:Receiver, # token(0), u64, 7))
+  After:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# token(0), # declaredAbiEvent("token-burn-args.star", "CoinEvents", "Burned"), ListItem(3) ListItem(7)))
+  ListItem(# guestEmit(P:Receiver, # declaredAbiEvent("token-burn-args.star", "CoinEvents", "Burned"), ListItem(0) ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "declared-token-burn-refuses-handle-parameters"
+programs = ["cases/tokens/token-runtime-coverage-burn_with_handle.toml"]
+pattern = '''
+<outcome> "trap" </outcome>
+<guestOutcome> # guestTrapped("invalid-token-burn-arguments") </guestOutcome>
+<tokens> 0 |-> # declaredTokenState(0, # declared("burn-handle.star", # declToken, "Payment"), _:Map, _:TokenOwner) </tokens>'''

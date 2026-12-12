@@ -1,0 +1,5 @@
+[inputs]
+ENTRY = "caller.star"
+PGM = { "$data-file" = "../cases/artifacts/typed-export-arguments-token-imported-mismatch-pgm.json" }
+ACTIONS = [{ CallExport = { name = "transfer_loaded", arguments = [{ TokenHandle = { id = 0 } }] } }]
+TOKEN_INPUTS = { "$data-file" = "../cases/artifacts/typed-export-arguments-token-imported-mismatch-token_inputs.json" }

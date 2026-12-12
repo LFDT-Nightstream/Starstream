@@ -1,0 +1,16 @@
+[inputs]
+PGM = { Start = { network = "dev", admin = { "$hex" = "de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7" }, scripts = [{ Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "init", arguments = [] } }] } }
+IMPORTED = { "$map" = [[{ "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, { "$hex" = "0061736d" }]] }
+REPLIES = [
+  { Returned = { call = { Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "wrong-script", arguments = [] } }, outputs = [] } },
+]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "genesis-reply-mismatch"
+
+[provenance]
+found_by = "coverage-audit"
+reason = "Genesis rejects a guest reply whose call descriptor does not match the active script invocation."

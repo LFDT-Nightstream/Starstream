@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Tuple destructuring in recursive frames"
+reason = "Compare interpret/kink/fixtures/execution/recursive-local-call.star with the native compiler and Wasmtime"
+
+[inputs]
+HOST_REPLIES = []
+PGM = { "$data-file" = "../artifacts/checked-function-capability-capability-walker-tier-one-recursive.json" }
+ACTIONS = [{ CallScript = { name = "example", arguments = [] } }]

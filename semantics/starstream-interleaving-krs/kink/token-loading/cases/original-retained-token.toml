@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "original-retained-token.json" }
+
+[provenance]
+found_by = "Frozen Quint token-loading replay"
+reason = "signer_and_token_statement_matches_quint variant 1, step 2"

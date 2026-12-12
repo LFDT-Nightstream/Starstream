@@ -17,6 +17,8 @@ module STARSTREAM-LEDGER-SYNTAX
   imports KRS-FRAMEWORK
   imports STRING-SYNTAX
 
+  syntax CallArg
+  syntax CallParam
   syntax ClientRequest
   syntax ClientResult
   syntax ClientStep
@@ -32,13 +34,15 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax ObservedOutput
   syntax OutputRef
   syntax OutputSnapshot
-  syntax OutputSource
   syntax PreviousInput
   syntax PublishedTransaction
-  syntax ReadRequest
   syntax ReadResult
   syntax TransactionEvent
 
+  // KRS starstream-ledger-krs/src/client.rs: Arg::Utxo { reference }
+  syntax CallArg ::= "utxoArg" "(" OutputRef ")" [symbol(argUtxo), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/client.rs: Arg::Value
+  syntax CallArg ::= "valueArg" [symbol(argValue), format(%1)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Data::Segment { memory, offset, bytes }
   syntax MemoryData ::= "memoryData" "(" Int "," Int "," Bytes ")" [symbol(dataSegment), format(%1%2%3%4 %5%6 %7%8)]
   // KRS starstream-ledger-krs/src/transaction.rs: Event::Event { abi, name, payload }
@@ -67,14 +71,12 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax PreviousInput ::= "continuedInput" "(" Int ")" [symbol(originContinued), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Origin::New
   syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
-  syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
-  syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
-  syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/client.rs: Param::Token
+  syntax CallParam ::= "tokenParam" [symbol(paramToken), format(%1)]
+  // KRS starstream-ledger-krs/src/client.rs: Param::Utxo
+  syntax CallParam ::= "utxoParam" [symbol(paramUtxo), format(%1)]
+  // KRS starstream-ledger-krs/src/client.rs: Param::Value
+  syntax CallParam ::= "valueParam" [symbol(paramValue), format(%1)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
   syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
@@ -100,6 +102,8 @@ module STARSTREAM-LEDGER
   syntax ReadResult ::= "checkedOutput" "(" OutputSnapshot ")" [symbol(checkedOutput), private, function, total]
   // KRS starstream-ledger-krs/src/client.rs: Client::Assembled { inputs, outputs, events, required_signers }
   syntax ClientResult ::= "#" "assembledTransaction" "(" List "," List "," List "," Set ")" [symbol(clientAssembled), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS starstream-ledger-krs/src/client.rs: Client::CallArgumentsValid
+  syntax ClientResult ::= "#" "callArgumentsValid" [symbol(clientCallArgumentsValid), format(%1%2)]
   // KRS starstream-ledger-krs/src/client.rs: Client::Pending
   syntax ClientResult ::= "#" "clientPending" [symbol(clientPending), format(%1%2)]
   // KRS starstream-ledger-krs/src/client.rs: Client::Prepared { inputs }
@@ -110,6 +114,8 @@ module STARSTREAM-LEDGER
   syntax ClientResult ::= "#" "clientObservedTrap" "(" String ")" [symbol(clientTrapped), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/client.rs: EndAssembled
   syntax Bool ::= "endAssembled" "(" GeneratedTopCell ")" [symbol(endAssembled), function, total]
+  // KRS starstream-ledger-krs/src/client.rs: EndCallArgumentsValid
+  syntax Bool ::= "endCallArgumentsValid" "(" GeneratedTopCell ")" [symbol(endCallArgumentsValid), function, total]
   // KRS starstream-ledger-krs/src/client.rs: EndPrepared
   syntax Bool ::= "endPrepared" "(" GeneratedTopCell ")" [symbol(endPrepared), function, total]
   // KRS starstream-ledger-krs/src/client.rs: EndRejected
@@ -118,8 +124,8 @@ module STARSTREAM-LEDGER
   syntax String ::= "endRejectedReason" "(" GeneratedTopCell ")" [symbol(endRejectedReason), function]
   // KRS starstream-ledger-krs/src/client.rs: EndTrapped
   syntax Bool ::= "endTrapped" "(" GeneratedTopCell ")" [symbol(endTrapped), function, total]
-  // KRS starstream-ledger-krs/src/lookup.rs: FindOutput
-  syntax ReadResult ::= "findOutput" "(" OutputRef "," List "," OutputSource ")" [symbol(findOutput), private, function]
+  // KRS starstream-ledger-krs/src/lookup.rs: FindSnapshotOutput
+  syntax ReadResult ::= "findSnapshotOutput" "(" OutputRef "," List "," Map ")" [symbol(findSnapshotOutput), private, function]
   // KRS starstream-ledger-krs/src/client.rs: Guest::Returned { outputs, events }
   syntax GuestOutcome ::= "guestReturned" "(" List "," List ")" [symbol(guestReturned), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/client.rs: IdentityMatches
@@ -132,20 +138,18 @@ module STARSTREAM-LEDGER
   syntax ClientRequest ::= "assemble" "(" List "," GuestOutcome ")" [symbol(operationAssemble), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/client.rs: Operation::Prepare { inputs }
   syntax ClientRequest ::= "prepare" "(" List ")" [symbol(operationPrepare), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/client.rs: Operation::ValidateCallArguments { params, args }
+  syntax ClientRequest ::= "validateCallArguments" "(" List "," List ")" [symbol(operationValidateCallArguments), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/lookup.rs: OutputAt
   syntax ReadResult ::= "outputAt" "(" List "," Int ")" [symbol(outputAt), private, function]
   // KRS starstream-ledger-krs/src/snapshot.rs: Output::Snapshot { contract, instance, methods, storage, modules, input }
   syntax OutputSnapshot ::= "snapshot" "(" Bytes "," String "," Set "," Bytes "," List "," PreviousInput ")" [symbol(outputSnapshot), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14)]
-  // KRS starstream-ledger-krs/src/lookup.rs: OutputView::Snapshots { transactions }
-  syntax OutputSource ::= "#" "outputsByTransaction" "(" Map ")" [symbol(outputViewSnapshots), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lookup.rs: OutputView::Transactions { transactions }
-  syntax OutputSource ::= "#" "publishedTransactions" "(" Map ")" [symbol(outputViewTransactions), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/transaction.rs: Published::Contents { inputs, outputs, events, nonces, required_signers }
   syntax PublishedTransaction ::= "transactionContents" "(" List "," List "," List "," Map "," Set ")" [symbol(publishedContents), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
   // KRS starstream-ledger-krs/src/reference.rs: ReferenceError
   syntax String ::= "referenceError" "(" OutputRef ")" [symbol(referenceError), function, total]
-  // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput
-  syntax ReadResult ::= "resolveOutput" "(" OutputRef "," List "," OutputSource ")" [symbol(resolveOutput), function]
+  // KRS starstream-ledger-krs/src/lookup.rs: ResolveSnapshotOutput
+  syntax ReadResult ::= "resolveSnapshotOutput" "(" OutputRef "," List "," Map ")" [symbol(resolveSnapshotOutput), function]
   // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
   syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
@@ -162,6 +166,8 @@ module STARSTREAM-LEDGER
   syntax String ::= "snapshotError" "(" OutputSnapshot ")" [symbol(snapshotError), function, total]
   // KRS starstream-ledger-krs/src/client.rs: Step::Bind { pending }
   syntax ClientStep ::= "#" "bindHydratedInputs" "(" List ")" [symbol(stepBind), private, format(%1%2%3%4%5)]
+  // KRS starstream-ledger-krs/src/client.rs: Step::CheckCallArgs { params, args, seen }
+  syntax ClientStep ::= "#" "checkCallArguments" "(" List "," List "," Set ")" [symbol(stepCheckCallArgs), private, format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-ledger-krs/src/client.rs: Step::CheckSigners { pending }
   syntax ClientStep ::= "#" "checkRequiredSignerIds" "(" List ")" [symbol(stepCheckSigners), private, format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/client.rs: Step::Collect { pending, events }
@@ -172,8 +178,6 @@ module STARSTREAM-LEDGER
   syntax ClientStep ::= "#" "planHydration" "(" List "," List ")" [symbol(stepPlan), private, format(%1%2%3%4%5 %6%7)]
   // KRS starstream-ledger-krs/src/client.rs: Step::Verify { expected, found }
   syntax ClientStep ::= "#" "verifyHydration" "(" InputRequest "," ReadResult ")" [symbol(stepVerify), private, format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-ledger-krs/src/lookup.rs: TransactionOutputs
-  syntax List ::= "transactionOutputs" "(" PublishedTransaction ")" [symbol(transactionOutputs), private, function, total]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   syntax Bool ::= "validDigest" "(" Bytes ")" [symbol(validDigest), function, total]
   // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
@@ -183,7 +187,6 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/client.rs: ValidSignerId
   syntax Bool ::= "validSignerId" "(" Int ")" [symbol(validSignerId), private, function, total]
 
-  syntax KItem ::= ReadRequest
   syntax KItem ::= ClientStep
   syntax KItem ::= ClientRequest
 
@@ -200,10 +203,21 @@ module STARSTREAM-LEDGER
     <result> # clientPending </result>
 
 
+  // KRS starstream-ledger-krs/src/client.rs: accept_call_arguments
+  rule [accept-call-arguments]:
+    <k> # checkCallArguments ( .List , .List , _:Set ) => .K </k>
+    <result> _:ClientResult => # callArgumentsValid </result>
   // KRS starstream-ledger-krs/src/client.rs: accept_snapshot
   rule [accept-snapshot]:
     <k> # verifyHydration ( expectInput ( Reference:OutputRef , Contract:Bytes , Instance:String ) , # resolvedOutput ( Snapshot:OutputSnapshot ) ) ~> # planHydration ( Rest:List , Loaded:List ) => # planHydration ( Rest:List , Loaded:List ListItem(# loadedInput ( Reference:OutputRef , Snapshot:OutputSnapshot )) ) </k>
     requires identityMatches ( Snapshot:OutputSnapshot , Contract:Bytes , Instance:String )
+  // KRS starstream-ledger-krs/src/client.rs: accept_utxo_call_argument
+  rule [accept-utxo-call-argument]:
+    <k> # checkCallArguments ( ListItem(utxoParam) PRest:List , ListItem(utxoArg ( Reference:OutputRef )) ARest:List , Seen:Set ) => # checkCallArguments ( PRest:List , ARest:List , Seen:Set |Set SetItem(Reference:OutputRef) ) </k>
+    requires notBool Reference:OutputRef in Seen:Set
+  // KRS starstream-ledger-krs/src/client.rs: accept_value_call_argument
+  rule [accept-value-call-argument]:
+    <k> # checkCallArguments ( ListItem(valueParam) PRest:List , ListItem(valueArg) ARest:List , Seen:Set ) => # checkCallArguments ( PRest:List , ARest:List , Seen:Set ) </k>
   // KRS starstream-ledger-krs/src/client.rs: all_inputs_bound
   rule [all-inputs-bound]:
     <k> # bindHydratedInputs ( .List ) => .K ... </k>
@@ -217,6 +231,9 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/client.rs: begin_preparation
   rule [begin-preparation]:
     <k> prepare ( Inputs:List ) => # planHydration ( Inputs:List , .List ) </k>
+  // KRS starstream-ledger-krs/src/client.rs: begin_validate_call_arguments
+  rule [begin-validate-call-arguments]:
+    <k> validateCallArguments ( Params:List , Args:List ) => # checkCallArguments ( Params:List , Args:List , .Set ) </k>
   // KRS starstream-ledger-krs/src/client.rs: bind_input_position
   rule [bind-input-position]:
     <k> # bindHydratedInputs ( ListItem(hydratedInput ( Reference:OutputRef , Handle:Int , Snapshot:OutputSnapshot )) Rest:List ) => # bindHydratedInputs ( Rest:List ) ... </k>
@@ -242,7 +259,7 @@ module STARSTREAM-LEDGER
     requires (notBool Handle:Int in Survivors:Set) andThenBool Handle:Int in_keys(Bindings:Map)
   // KRS starstream-ledger-krs/src/client.rs: load_next_input
   rule [load-next-input]:
-    <k> # planHydration ( ListItem(expectInput ( Reference:OutputRef , Contract:Bytes , Instance:String )) Rest:List , Loaded:List ) => # verifyHydration ( expectInput ( Reference:OutputRef , Contract:Bytes , Instance:String ) , resolveOutput ( Reference:OutputRef , Genesis:List , # outputsByTransaction ( Transactions:Map ) ) ) ~> # planHydration ( Rest:List , Loaded:List ) </k>
+    <k> # planHydration ( ListItem(expectInput ( Reference:OutputRef , Contract:Bytes , Instance:String )) Rest:List , Loaded:List ) => # verifyHydration ( expectInput ( Reference:OutputRef , Contract:Bytes , Instance:String ) , resolveSnapshotOutput ( Reference:OutputRef , Genesis:List , Transactions:Map ) ) ~> # planHydration ( Rest:List , Loaded:List ) </k>
     <genesis> Genesis:List </genesis>
     <transactions> Transactions:Map </transactions>
     requires validDigest ( Contract:Bytes )
@@ -280,16 +297,29 @@ module STARSTREAM-LEDGER
     <survivors> Survivors:Set </survivors>
     <result> _:ClientResult => # clientRejected ( "output-handle-duplicate" ) </result>
     requires Handle:Int in Survivors:Set
+  // KRS starstream-ledger-krs/src/client.rs: reject_duplicate_utxo_call_argument
+  rule [reject-duplicate-utxo-call-argument]:
+    <k> # checkCallArguments ( ListItem(utxoParam) _:List , ListItem(utxoArg ( Reference:OutputRef )) _:List , Seen:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "duplicate-input-reference" ) </result>
+    requires Reference:OutputRef in Seen:Set
   // KRS starstream-ledger-krs/src/client.rs: reject_expected_contract
   rule [reject-expected-contract]:
     <k> # planHydration ( ListItem(expectInput ( _:OutputRef , Contract:Bytes , _:String )) _:List , _:List ) => .K </k>
     <result> _:ClientResult => # clientRejected ( "invalid-contract-digest" ) </result>
     requires notBool validDigest ( Contract:Bytes )
+  // KRS starstream-ledger-krs/src/client.rs: reject_extra_call_argument
+  rule [reject-extra-call-argument]:
+    <k> # checkCallArguments ( .List , ListItem(_:CallArg) _:List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "argument-length-mismatch" ) </result>
   // KRS starstream-ledger-krs/src/client.rs: reject_invalid_required_signer
   rule [reject-invalid-required-signer]:
     <k> # checkRequiredSignerIds ( ListItem(Signer:Int) _:List ) ~> # bindHydratedInputs ( _:List ) ~> # collectSurvivors ( _:List , _:List ) => .K </k>
     <result> _:ClientResult => # clientRejected ( "invalid-required-signer" ) </result>
     requires notBool validSignerId ( Signer:Int )
+  // KRS starstream-ledger-krs/src/client.rs: reject_missing_call_argument
+  rule [reject-missing-call-argument]:
+    <k> # checkCallArguments ( ListItem(_:CallParam) _:List , .List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "argument-length-mismatch" ) </result>
   // KRS starstream-ledger-krs/src/client.rs: reject_missing_input
   rule [reject-missing-input]:
     <k> # verifyHydration ( _:InputRequest , # ledgerReadRejected ( Reason:String ) ) ~> # planHydration ( _:List , _:List ) => .K </k>
@@ -299,6 +329,22 @@ module STARSTREAM-LEDGER
     <k> # verifyHydration ( expectInput ( _:OutputRef , Contract:Bytes , Instance:String ) , # resolvedOutput ( Snapshot:OutputSnapshot ) ) ~> # planHydration ( _:List , _:List ) => .K </k>
     <result> _:ClientResult => # clientRejected ( "input-resource-mismatch" ) </result>
     requires notBool identityMatches ( Snapshot:OutputSnapshot , Contract:Bytes , Instance:String )
+  // KRS starstream-ledger-krs/src/client.rs: reject_utxo_for_token_parameter
+  rule [reject-utxo-for-token-parameter]:
+    <k> # checkCallArguments ( ListItem(tokenParam) _:List , ListItem(utxoArg ( _:OutputRef )) _:List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "parameter-rejects-utxo" ) </result>
+  // KRS starstream-ledger-krs/src/client.rs: reject_utxo_for_value_parameter
+  rule [reject-utxo-for-value-parameter]:
+    <k> # checkCallArguments ( ListItem(valueParam) _:List , ListItem(utxoArg ( _:OutputRef )) _:List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "parameter-rejects-utxo" ) </result>
+  // KRS starstream-ledger-krs/src/client.rs: reject_value_for_token_parameter
+  rule [reject-value-for-token-parameter]:
+    <k> # checkCallArguments ( ListItem(tokenParam) _:List , ListItem(valueArg) _:List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "parameter-takes-token" ) </result>
+  // KRS starstream-ledger-krs/src/client.rs: reject_value_for_utxo_parameter
+  rule [reject-value-for-utxo-parameter]:
+    <k> # checkCallArguments ( ListItem(utxoParam) _:List , ListItem(valueArg) _:List , _:Set ) => .K </k>
+    <result> _:ClientResult => # clientRejected ( "parameter-takes-utxo" ) </result>
   // KRS starstream-ledger-krs/src/client.rs: report_guest_trap
   rule [report-guest-trap]:
     <k> assemble ( _:List , guestTrapped ( Kind:String ) ) => .K </k>
@@ -310,6 +356,13 @@ module STARSTREAM-LEDGER
     ... </generatedTop> ) => true [label(starstream_ledger--client--assembled)]
   // KRS starstream-ledger-krs/src/client.rs: assembled_otherwise
   rule endAssembled ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--client--assembled_otherwise)]
+  // KRS starstream-ledger-krs/src/client.rs: call_arguments_valid
+  rule endCallArgumentsValid ( <generatedTop>
+    <k> .K </k>
+    <result> # callArgumentsValid </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--client--call_arguments_valid)]
+  // KRS starstream-ledger-krs/src/client.rs: call_arguments_valid_otherwise
+  rule endCallArgumentsValid ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--client--call_arguments_valid_otherwise)]
   // KRS starstream-ledger-krs/src/client.rs: match_snapshot_identity
   rule identityMatches ( snapshot ( ActualContract:Bytes , ActualInstance:String , _:Set , _:Bytes , _:List , _:PreviousInput ) , Contract:Bytes , Instance:String ) => (ActualContract:Bytes ==K Contract:Bytes) andThenBool (ActualInstance:String ==String Instance:String) [label(starstream_ledger--client--match_snapshot_identity)]
   // KRS starstream-ledger-krs/src/client.rs: prepared
@@ -346,34 +399,25 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/lookup.rs: CheckedOutput, branch 2
   rule checkedOutput ( Snapshot:OutputSnapshot ) => # ledgerReadRejected ( snapshotError ( Snapshot:OutputSnapshot ) )
     requires notBool (snapshotError ( Snapshot:OutputSnapshot ) ==String "") [label(starstream_ledger--lookup--checked_output_2)]
-  // KRS starstream-ledger-krs/src/lookup.rs: genesis_output
-  rule findOutput ( genesisOutput ( Index:Int ) , Genesis:List , _:OutputSource ) => outputAt ( Genesis:List , Index:Int ) [label(starstream_ledger--lookup--genesis_output)]
+  // KRS starstream-ledger-krs/src/lookup.rs: genesis_snapshot_output
+  rule findSnapshotOutput ( genesisOutput ( Index:Int ) , Genesis:List , _:Map ) => outputAt ( Genesis:List , Index:Int ) [label(starstream_ledger--lookup--genesis_snapshot_output)]
   // KRS starstream-ledger-krs/src/lookup.rs: missing_projection
-  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , # outputsByTransaction ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
+  rule findSnapshotOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , Transactions:Map ) => # ledgerReadRejected ( "transaction-not-found" )
     requires notBool Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--missing_projection)]
-  // KRS starstream-ledger-krs/src/lookup.rs: missing_transaction
-  rule findOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , # publishedTransactions ( Transactions:Map ) ) => # ledgerReadRejected ( "transaction-not-found" )
-    requires notBool Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--missing_transaction)]
   // KRS starstream-ledger-krs/src/lookup.rs: output_found
   rule outputAt ( Outputs:List , Index:Int ) => checkedOutput ( {Outputs:List [ Index:Int ]}:>OutputSnapshot )
-    requires (Index:Int >=Int 0) andThenBool (Index:Int <Int size(Outputs:List)) [label(starstream_ledger--lookup--output_found)]
+    requires Index:Int <Int size(Outputs:List) [label(starstream_ledger--lookup--output_found)]
   // KRS starstream-ledger-krs/src/lookup.rs: output_not_found
-  rule outputAt ( Outputs:List , Index:Int ) => # ledgerReadRejected ( "output-not-found" )
-    requires (Index:Int <Int 0) orElseBool (Index:Int >=Int size(Outputs:List)) [label(starstream_ledger--lookup--output_not_found)]
+  rule outputAt ( _:List , _:Int ) => # ledgerReadRejected ( "output-not-found" ) [owise, label(starstream_ledger--lookup--output_not_found)]
   // KRS starstream-ledger-krs/src/lookup.rs: projected_output
-  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , _:List , # outputsByTransaction ( Transactions:Map ) ) => outputAt ( {Transactions:Map [ Digest:Bytes ]}:>List , Index:Int )
+  rule findSnapshotOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , _:List , Transactions:Map ) => outputAt ( {Transactions:Map [ Digest:Bytes ]}:>List , Index:Int )
     requires Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--projected_output)]
-  // KRS starstream-ledger-krs/src/lookup.rs: published_output
-  rule findOutput ( transactionOutput ( Digest:Bytes , Index:Int ) , _:List , # publishedTransactions ( Transactions:Map ) ) => outputAt ( transactionOutputs ( {Transactions:Map [ Digest:Bytes ]}:>PublishedTransaction ) , Index:Int )
-    requires Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--published_output)]
-  // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput, branch 1
-  rule resolveOutput ( Reference:OutputRef , Genesis:List , Source:OutputSource ) => findOutput ( Reference:OutputRef , Genesis:List , Source:OutputSource )
-    requires referenceError ( Reference:OutputRef ) ==String "" [label(starstream_ledger--lookup--resolve_output_1)]
-  // KRS starstream-ledger-krs/src/lookup.rs: ResolveOutput, branch 2
-  rule resolveOutput ( Reference:OutputRef , _:List , _:OutputSource ) => # ledgerReadRejected ( referenceError ( Reference:OutputRef ) )
-    requires notBool (referenceError ( Reference:OutputRef ) ==String "") [label(starstream_ledger--lookup--resolve_output_2)]
-  // KRS starstream-ledger-krs/src/lookup.rs: transaction_outputs
-  rule transactionOutputs ( transactionContents ( _:List , Outputs:List , _:List , _:Map , _:Set ) ) => Outputs:List [label(starstream_ledger--lookup--transaction_outputs)]
+  // KRS starstream-ledger-krs/src/lookup.rs: ResolveSnapshotOutput, branch 1
+  rule resolveSnapshotOutput ( Reference:OutputRef , Genesis:List , Transactions:Map ) => findSnapshotOutput ( Reference:OutputRef , Genesis:List , Transactions:Map )
+    requires referenceError ( Reference:OutputRef ) ==String "" [label(starstream_ledger--lookup--resolve_snapshot_output_1)]
+  // KRS starstream-ledger-krs/src/lookup.rs: ResolveSnapshotOutput, branch 2
+  rule resolveSnapshotOutput ( Reference:OutputRef , _:List , _:Map ) => # ledgerReadRejected ( referenceError ( Reference:OutputRef ) )
+    requires notBool (referenceError ( Reference:OutputRef ) ==String "") [label(starstream_ledger--lookup--resolve_snapshot_output_2)]
   // KRS starstream-ledger-krs/src/reference.rs: continued_output
   rule validOrigin ( continuedInput ( Index:Int ) ) => validIndex ( Index:Int ) [label(starstream_ledger--reference--continued_output)]
   // KRS starstream-ledger-krs/src/reference.rs: invalid_contract

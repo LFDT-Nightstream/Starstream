@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-callable-declaration-frontier__duplicate-function.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

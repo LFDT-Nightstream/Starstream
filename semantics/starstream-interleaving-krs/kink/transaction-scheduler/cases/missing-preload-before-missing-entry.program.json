@@ -1,0 +1,57 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [
+      {
+        "Methods": {
+          "selectors": [
+            [
+              9,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      }
+    ],
+    "input_token_owners": []
+  }
+}

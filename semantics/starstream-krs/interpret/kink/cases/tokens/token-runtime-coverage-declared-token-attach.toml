@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/token-runtime-coverage-declared-token-attach-pgm.json" }
+ENTRY = "token_attach.star"
+ACTIONS = [{ RunTest = { module = "token_attach.star", index = 0 } }]

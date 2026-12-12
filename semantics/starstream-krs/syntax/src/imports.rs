@@ -1,7 +1,8 @@
 //! Source-level declarations that describe the surrounding module.
 
-use crate::{SourceDeclaration, SourceIdentifier};
+#[cfg(not(syntax_mode = "ast_only"))]
 use crate::quoted::{DecodeQuotedSource, QuotedSource};
+use crate::{SourceDeclaration, SourceIdentifier};
 use k::builtin::string;
 
 k::sorts! {
@@ -50,22 +51,31 @@ pub enum ModuleDeclaration {
     },
     #[k::syntax("contract;")]
     Contract(),
+    #[cfg(not(syntax_mode = "ast_only"))]
     #[k::syntax("import {{ {items} }} from {path};")]
     #[k::desugar]
-    ParsedImportNames { items: PathImportItems, path: QuotedSource },
+    ParsedImportNames {
+        items: PathImportItems,
+        path: QuotedSource,
+    },
     #[k::syntax("#importNames({items}, {path})", internal)]
     ImportNames {
         items: PathImportItems,
         path: string::String,
     },
+    #[cfg(not(syntax_mode = "ast_only"))]
     #[k::syntax("import {namespace} from {path};")]
     #[k::desugar]
-    ParsedImportNamespace { namespace: SourceIdentifier, path: QuotedSource },
+    ParsedImportNamespace {
+        namespace: SourceIdentifier,
+        path: QuotedSource,
+    },
     #[k::syntax("#importNamespace({namespace}, {path})", internal)]
     ImportNamespace {
         namespace: SourceIdentifier,
         path: string::String,
     },
+    #[cfg(not(syntax_mode = "ast_only"))]
     #[k::syntax("import {{ }} from {path};")]
     #[k::desugar]
     ParsedImportDependency { path: QuotedSource },
@@ -73,6 +83,7 @@ pub enum ModuleDeclaration {
     ImportDependency { path: string::String },
 }
 
+#[cfg(not(syntax_mode = "ast_only"))]
 #[k::desugar]
 fn import_names(
     k::term![ModuleDeclaration::ParsedImportNames(items, path)]: k::Term<SourceDeclaration>,
@@ -80,6 +91,7 @@ fn import_names(
     ModuleDeclaration::ImportNames(items, DecodeQuotedSource(path))
 }
 
+#[cfg(not(syntax_mode = "ast_only"))]
 #[k::desugar]
 fn import_namespace(
     k::term![ModuleDeclaration::ParsedImportNamespace(namespace, path)]: k::Term<SourceDeclaration>,
@@ -87,6 +99,7 @@ fn import_namespace(
     ModuleDeclaration::ImportNamespace(namespace, DecodeQuotedSource(path))
 }
 
+#[cfg(not(syntax_mode = "ast_only"))]
 #[k::desugar]
 fn import_dependency(
     k::term![ModuleDeclaration::ParsedImportDependency(path)]: k::Term<SourceDeclaration>,

@@ -1,0 +1,1 @@
+script fn run() { try {} with /* name */ package::Effects::Reply(pkg::Packet { payload: pkg::Some((true, pkg::Ready,)), key, }, pkg::Empty(),) {} }

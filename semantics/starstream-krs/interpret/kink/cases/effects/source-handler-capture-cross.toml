@@ -1,0 +1,6 @@
+provenance = { found_by = "Source checker derives immutable capture slots" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-cross-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [7] } }]

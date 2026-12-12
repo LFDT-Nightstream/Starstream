@@ -1,0 +1,14 @@
+[provenance]
+found_by = "interpret/kink/prelude-constructors/prelude.star::option_some"
+reason = "Authored runtime wrapper exercising a grounded prelude constructor and a tail match."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/prelude-constructors-option-none-pgm.json" }
+ENTRY = "prelude.star"
+ACTIONS = [{ CallExport = { name = "option_some", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I64", value = 31, resources = {  } } } }

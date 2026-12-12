@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "constructor-branch-yield.star"
+PGM = { "$data-file" = "../artifacts/source-yield-expressions-continuations-direct-guest-constructor--f20eab88.json" }
+ACTIONS = [{ RunTest = { module = "constructor-branch-yield.star", index = 0 } }]

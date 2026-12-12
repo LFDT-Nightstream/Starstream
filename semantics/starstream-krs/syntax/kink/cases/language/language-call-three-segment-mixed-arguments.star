@@ -1,0 +1,1 @@
+fn use_call() { pkg :: Choice :: Value(7, true) }

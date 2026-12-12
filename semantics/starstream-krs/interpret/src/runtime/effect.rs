@@ -2,16 +2,17 @@
 
 use super::invocation::ValidInvocation;
 use super::observation::Event;
-use super::{place, Activation, Destination, Environment, Receiver, Step};
+use super::{Activation, Destination, Environment, Receiver, Step, place};
 use crate::guest::Guest;
 use crate::image::{
-    Application, Arguments, Code, CompiledHandler, EvaluatedValue, HandlerCode, Instruction, LinkedEntry, RuntimeValue,
-    ValueType,
+    Application, Arguments, Code, CompiledHandler, EvaluatedValue, HandlerCode, Instruction,
+    LinkedEntry, RuntimeValue, ValueType,
 };
-use k::builtin::{Int, List, Map, kequal, list, map};
-use starstream_typed_ast::effect::{Capture, CaptureSource, EffectIdentity};
-use starstream_typed_ast::structural_type::StructuralType;
+use k::builtin::{Int, List, kequal, list, map};
 use starstream_typed_ast::TypedParameter;
+use starstream_typed_ast::call::DeclId;
+use starstream_typed_ast::effect::{Capture, CaptureSource, EffectIdentity, EffectName};
+use starstream_typed_ast::structural_type::StructuralType;
 
 k::sorts! {
     EffectScope;
@@ -24,18 +25,28 @@ k::sorts! {
 #[k::constructors(sort = EffectScope, result = k::KResult, internal)]
 pub enum Scope {
     #[k::syntax("#activeEffectScope({owner}, {handlers})")]
-    Active { owner: Receiver, handlers: List<ClosedHandler> },
+    Active {
+        owner: Receiver,
+        handlers: List<ClosedHandler>,
+    },
 }
 
 #[k::constructors(sort = ClosedHandler, result = k::KResult, internal)]
 pub enum Closure {
     #[k::syntax("#closedEffectHandler({effect}, {parameters}, {body}, {captures})")]
-    Clause { effect: EffectIdentity, parameters: List<TypedParameter>, body: Code, captures: List<RuntimeValue> },
+    Clause {
+        effect: EffectIdentity,
+        parameters: List<TypedParameter>,
+        body: Code,
+        captures: List<RuntimeValue>,
+    },
 }
 
 #[k::constructors(sort = EffectCall, result = k::KResult, internal)]
 pub enum Call {
-    #[k::syntax("#pendingEffect({raiser}, {effect}, {arguments}, {result}, {destination}, {activation})")]
+    #[k::syntax(
+        "#pendingEffect({raiser}, {effect}, {arguments}, {result}, {destination}, {activation})"
+    )]
     Pending {
         raiser: Receiver,
         effect: EffectIdentity,
@@ -57,29 +68,59 @@ pub enum Selection {
 #[k::constructors(sort = EffectStep, result = k::KResult, internal)]
 pub enum Control {
     #[k::syntax("#installEffectScope({owner}, {subject}, {handlers}, {next}, {promotion})")]
-    InstallScope { owner: Receiver, subject: Code, handlers: List<HandlerCode>, next: Code, promotion: place::Promotion },
+    InstallScope {
+        owner: Receiver,
+        subject: Code,
+        handlers: List<HandlerCode>,
+        next: Code,
+        promotion: place::Promotion,
+    },
     #[k::syntax("#leaveTryScope({owner}, {next}, {owned})")]
-    LeaveScope { owner: Receiver, next: Code, owned: Map<Int, Int> },
+    LeaveScope {
+        owner: Receiver,
+        next: Code,
+        owned: List<place::OwnedPlace>,
+    },
     #[k::syntax("#searchEffect({call}, {scopes})")]
-    Search { call: EffectCall, scopes: List<EffectScope> },
+    Search {
+        call: EffectCall,
+        scopes: List<EffectScope>,
+    },
     #[k::syntax("#tryEffectHandler({call}, {owner}, {selected}, {visible})")]
-    Attempt { call: EffectCall, owner: Receiver, selected: HandlerSelection, visible: List<EffectScope> },
+    Attempt {
+        call: EffectCall,
+        owner: Receiver,
+        selected: HandlerSelection,
+        visible: List<EffectScope>,
+    },
     #[k::syntax("#resumeAfterEffect({call}, {owner}, {saved})")]
-    ResumeCall { call: EffectCall, owner: Receiver, saved: List<EffectScope> },
+    ResumeCall {
+        call: EffectCall,
+        owner: Receiver,
+        saved: List<EffectScope>,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn FindHandler(
-    handlers: k::Term<List<ClosedHandler>>, effect: k::Term<EffectIdentity>, index: k::Term<Int>,
+    handlers: k::Term<List<ClosedHandler>>,
+    effect: k::Term<EffectIdentity>,
+    index: k::Term<Int>,
 ) -> k::Term<HandlerSelection>;
 
 #[k::function(partial, internal)]
 pub fn CheckHandler(
-    handler: k::Term<ClosedHandler>, handlers: k::Term<List<ClosedHandler>>, effect: k::Term<EffectIdentity>, index: k::Term<Int>,
+    handler: k::Term<ClosedHandler>,
+    handlers: k::Term<List<ClosedHandler>>,
+    effect: k::Term<EffectIdentity>,
+    index: k::Term<Int>,
 ) -> k::Term<HandlerSelection>;
 
 #[k::function(partial, internal)]
-pub fn RegisteredEffects(handlers: k::Term<List<HandlerCode>>, index: k::Term<Int>) -> k::Term<List<EffectIdentity>>;
+pub fn RegisteredEffects(
+    handlers: k::Term<List<HandlerCode>>,
+    index: k::Term<Int>,
+) -> k::Term<List<EffectIdentity>>;
 
 #[k::function(total, internal)]
 pub fn HandlerIdentity(handler: k::Term<HandlerCode>) -> k::Term<EffectIdentity>;
@@ -92,12 +133,23 @@ k::equations! {
     no_clause_matches: (handlers, _, index) => Selection::Absent();
 }
 
+#[k::function(total, internal)]
+pub fn EffectMatchKey(effect: k::Term<EffectIdentity>) -> k::Term<EffectIdentity>;
+
+k::equations! {
+    for EffectMatchKey;
+    abi_structural_key: (EffectName::Abi(_, abi, name)) =>
+        EffectName::Abi(DeclId::AbiEffect("", abi, name), abi, name);
+    #[k::equation(owise)]
+    exact_effect_key: (effect) => effect;
+}
+
 k::equations! {
     for CheckHandler;
-    #[k::requires(kequal::eq(candidate, effect))]
+    #[k::requires(kequal::eq(EffectMatchKey(candidate), EffectMatchKey(effect)))]
     matching_clause: (clause @ Closure::Clause(candidate, _, _, _), _, effect, _) =>
         Selection::Found(clause);
-    #[k::requires(!kequal::eq(candidate, effect))]
+    #[k::requires(!kequal::eq(EffectMatchKey(candidate), EffectMatchKey(effect)))]
     different_clause: (Closure::Clause(candidate, _, _, _), handlers, effect, index) =>
         FindHandler(handlers, effect, index + 1);
 }
@@ -118,16 +170,30 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CloseHandlers(handlers: k::Term<List<HandlerCode>>, activation: k::Term<Activation>, index: k::Term<Int>) -> k::Term<List<ClosedHandler>>;
+fn CloseHandlers(
+    handlers: k::Term<List<HandlerCode>>,
+    activation: k::Term<Activation>,
+    index: k::Term<Int>,
+) -> k::Term<List<ClosedHandler>>;
 
 #[k::function(partial)]
-fn CloseHandler(handler: k::Term<HandlerCode>, activation: k::Term<Activation>) -> k::Term<ClosedHandler>;
+fn CloseHandler(
+    handler: k::Term<HandlerCode>,
+    activation: k::Term<Activation>,
+) -> k::Term<ClosedHandler>;
 
 #[k::function(partial)]
-fn CapturedArguments(sources: k::Term<List<CaptureSource>>, activation: k::Term<Activation>, index: k::Term<Int>) -> k::Term<List<RuntimeValue>>;
+fn CapturedArguments(
+    sources: k::Term<List<CaptureSource>>,
+    activation: k::Term<Activation>,
+    index: k::Term<Int>,
+) -> k::Term<List<RuntimeValue>>;
 
 #[k::function(partial)]
-fn ReadCapture(source: k::Term<CaptureSource>, activation: k::Term<Activation>) -> k::Term<RuntimeValue>;
+fn ReadCapture(
+    source: k::Term<CaptureSource>,
+    activation: k::Term<Activation>,
+) -> k::Term<RuntimeValue>;
 
 k::equations! {
     for CloseHandlers;
@@ -173,7 +239,7 @@ k::rules! {
         live_places, next_place,
     } => {
         k: [Control::InstallScope(owner, subject, handlers, next, place::PromoteHandlers(handlers, 0,
-            place::Promoted::Scope(activation, live_places, next_place, map::empty()))), ..],
+            place::Promoted::Scope(activation, live_places, next_place, []))), ..],
     };
     install_effect_scope: {
         k: [Control::InstallScope(owner, subject, handlers, next,

@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/already-attached-pgm.json" }
+ENTRY = ""
+HYDRATED = { "$data-file" = "../artifacts/already-attached-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../artifacts/ownership-negatives-unavailable-detach-callback-token_inputs.json" }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "detach_from", arguments = [{ TokenHandle = { id = 12 } }, { Handle = { id = 7, resource = { Declared = { module = "", kind = "Utxo", name = "Holder" } } } }] }

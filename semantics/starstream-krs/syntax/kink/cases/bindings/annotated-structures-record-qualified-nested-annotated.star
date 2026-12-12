@@ -1,0 +1,1 @@
+fn get(data: pkg::Point) -> i64 { let mut pkg::Point { payload: Other::Item((x, y),), right, }: pkg::Point = data; x }

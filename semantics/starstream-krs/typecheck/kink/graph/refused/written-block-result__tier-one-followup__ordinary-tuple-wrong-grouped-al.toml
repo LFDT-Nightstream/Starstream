@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one-followup__ordinary-tuple-wrong-grouped-al.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

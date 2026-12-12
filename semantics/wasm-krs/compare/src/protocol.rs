@@ -1,9 +1,10 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 pub const PROTOCOL: &str = "kink-implementation/6";
-pub const REFUSED_END: &str = "wasmRefused";
+pub const DEFAULT_REFUSED_END: &str = "wasmRefused";
 
 #[derive(Debug, Deserialize)]
 pub struct Request {
@@ -12,9 +13,21 @@ pub struct Request {
 }
 
 #[derive(Debug, Deserialize)]
-pub struct InputValue {
-    #[serde(rename = "$text")]
-    pub text: String,
+#[serde(untagged)]
+pub enum InputValue {
+    TaggedText {
+        #[serde(rename = "$text")]
+        text: String,
+    },
+    Plain(String),
+}
+
+impl InputValue {
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::TaggedText { text } | Self::Plain(text) => text,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -27,7 +40,7 @@ pub struct Answer {
     pub end: &'static str,
     pub readings: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub cells: Option<BTreeMap<String, String>>,
+    pub cells: Option<BTreeMap<String, Value>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -39,9 +52,9 @@ pub struct Answer {
 }
 
 impl Answer {
-    pub fn final_results(results_k: String) -> Self {
+    pub fn final_results(results: Value) -> Self {
         let mut cells = BTreeMap::new();
-        cells.insert("results".to_owned(), results_k);
+        cells.insert("results".to_owned(), results);
         Self {
             end: "final",
             readings: Vec::new(),
@@ -53,14 +66,14 @@ impl Answer {
         }
     }
 
-    pub fn refused(message: impl Into<String>) -> Self {
+    pub fn refused(refused_end: impl Into<String>, message: impl Into<String>) -> Self {
         Self {
             end: "rejected",
             readings: Vec::new(),
             cells: None,
             message: Some(message.into()),
             refused: Some(Refused {
-                end: REFUSED_END.to_owned(),
+                end: refused_end.into(),
             }),
             reason: None,
             class: None,

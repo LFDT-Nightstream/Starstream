@@ -1,0 +1,995 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-ledger-krs:read"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "classify-short-transaction-digest-as-missing"
+status = "killed"
+killer = "cases/direct-malformed-digest.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/direct-malformed-digest.toml" },
+]
+
+[[run.mutation]]
+id = "classify-invalid-rpc-reference-as-missing-output"
+status = "killed"
+killer = "cases/rpc-digest-before-index.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/rpc-digest-before-index.toml" },
+]
+
+[[run.mutation]]
+id = "return-malformed-read-snapshot"
+status = "killed"
+killer = "cases/read-snapshot-malformed-contract.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/read-snapshot-malformed-contract.toml" },
+]
+
+[[run.mutation]]
+id = "classify-short-contract-digest-as-missing"
+status = "killed"
+killer = "cases/malformed-contract-digest.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/malformed-contract-digest.toml" },
+]
+
+[[run.mutation]]
+id = "classify-missing-rpc-contract-as-missing-utxo"
+status = "killed"
+killer = "cases/rpc-missing-contract.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/rpc-missing-contract.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-rpc-instance-name-mismatch"
+status = "killed"
+killer = "cases/rpc-missing-instance.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/rpc-missing-instance.toml" },
+]
+
+[[run.mutation]]
+id = "genesis-read-returns-empty"
+status = "killed"
+killer = "cases/http-all-genesis.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/http-all-genesis.toml" },
+]
+
+[[run.mutation]]
+id = "genesis-output-lookup-ignores-index"
+status = "killed"
+killer = "cases/missing-output.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/missing-output.toml" },
+]
+
+[[run.mutation]]
+id = "contract-read-returns-empty-bytes"
+status = "killed"
+killer = "cases/contract-digest.toml"
+projections = [
+  { name = "read-result", status = "killed", killer = "cases/contract-digest.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "read-result"
+killed = 9
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/contract-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/direct-malformed-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/genesis-scalar-snapshot.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/genesis.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-all-genesis.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-published-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/http-second-genesis.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/malformed-contract-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/malformed-transaction-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/missing-output.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/missing-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/output-index-max.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/output-index-overflow.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/published-component-spinner.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-ordered-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-rejected-application-events.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-snapshot-malformed-contract.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/read-snapshot-overflowing-lineage.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/rpc-digest-before-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/rpc-historical-after-spend.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/rpc-overflowing-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/sdk-missing-contract.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/sdk-missing-transaction.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/transaction.toml"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::rpc_interface::Access::Borrow",
+  "syntax:crate::rpc_interface::Access::Own",
+  "syntax:crate::rpc_interface::Argument::Parameter",
+  "syntax:crate::snapshot::Data::Segment",
+  "syntax:crate::transaction::Event::Event",
+  "syntax:crate::snapshot::Global::F32",
+  "syntax:crate::snapshot::Global::F64",
+  "syntax:crate::snapshot::Global::I32",
+  "syntax:crate::snapshot::Global::I64",
+  "syntax:crate::snapshot::Global::V128",
+  "syntax:crate::snapshot::Method::Hash",
+  "syntax:crate::rpc_interface::Resource::Imported",
+  "syntax:crate::rpc_interface::Resource::Instance",
+  "syntax:crate::rpc_interface::Slot::Absent",
+  "syntax:crate::rpc_interface::Slot::Present",
+  "syntax:crate::rpc_interface::Type::Boolean",
+  "syntax:crate::rpc_interface::Type::Handle",
+  "syntax:crate::rpc_interface::Type::Option",
+  "syntax:crate::rpc_interface::Type::Other",
+  "syntax:crate::rpc_interface::Type::Result",
+  "syntax:crate::rpc_interface::Type::Signed",
+  "syntax:crate::rpc_interface::Type::Unsigned",
+  "syntax:crate::rpc_interface::Function::Freestanding",
+  "syntax:crate::snapshot::Module::Snapshot",
+  "syntax:crate::Result::Pending",
+  "syntax:crate::rpc_interface::Type::Tuple",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--checked_output_1+checked_output_2--SnapshotError"
+negates = 'string::eq(SnapshotError(snapshot), "")'
+rules = [
+  "rule:crate::lookup::checked_output_1",
+  "rule:crate::lookup::checked_output_2",
+]
+status = "distinguished"
+killer = "cases/genesis-scalar-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--missing_transaction+published_output--atom"
+negates = "map::in_keys(digest, transactions)"
+rules = [
+  "rule:crate::lookup::missing_transaction",
+  "rule:crate::lookup::published_output",
+]
+status = "distinguished"
+killer = "cases/http-published-output.toml"
+
+[[coverage.flip]]
+id = "flip--output_found--IntLess"
+negates = "index < list::size(outputs)"
+rules = [
+  "rule:crate::lookup::output_found",
+]
+status = "distinguished"
+killer = "cases/missing-output.toml"
+
+[[coverage.flip]]
+id = "flip--resolve_live_output_1+resolve_live_output_2+resolve_live_output_3--ReferenceError"
+negates = 'string::eq(ReferenceError(reference), "")'
+rules = [
+  "rule:crate::lookup::resolve_live_output_1",
+  "rule:crate::lookup::resolve_live_output_2",
+  "rule:crate::lookup::resolve_live_output_3",
+]
+status = "distinguished"
+killer = "cases/rpc-digest-before-index.toml"
+
+[[coverage.flip]]
+id = "flip--resolve_live_output_2+resolve_live_output_3--atom"
+negates = "map::in_keys(reference, live)"
+rules = [
+  "rule:crate::lookup::resolve_live_output_2",
+  "rule:crate::lookup::resolve_live_output_3",
+]
+status = "distinguished"
+killer = "cases/rpc-get-utxo-wit.toml"
+
+[[coverage.flip]]
+id = "flip--resolve_published_output_1+resolve_published_output_2--ReferenceError"
+negates = 'string::eq(ReferenceError(reference), "")'
+rules = [
+  "rule:crate::lookup::resolve_published_output_1",
+  "rule:crate::lookup::resolve_published_output_2",
+]
+status = "distinguished"
+killer = "cases/genesis-scalar-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--absent_contract+lookup_contract+malformed_contract--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::read::absent_contract",
+  "rule:crate::read::lookup_contract",
+  "rule:crate::read::malformed_contract",
+]
+status = "distinguished"
+killer = "cases/contract-digest.toml"
+
+[[coverage.flip]]
+id = "flip--absent_contract+lookup_contract--atom"
+negates = "map::in_keys(digest, contracts)"
+rules = [
+  "rule:crate::read::absent_contract",
+  "rule:crate::read::lookup_contract",
+]
+status = "distinguished"
+killer = "cases/contract-digest.toml"
+
+[[coverage.flip]]
+id = "flip--absent_transaction+lookup_transaction+malformed_transaction--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::read::absent_transaction",
+  "rule:crate::read::lookup_transaction",
+  "rule:crate::read::malformed_transaction",
+]
+status = "distinguished"
+killer = "cases/direct-malformed-digest.toml"
+
+[[coverage.flip]]
+id = "flip--absent_transaction+lookup_transaction--atom"
+negates = "map::in_keys(digest, transactions)"
+rules = [
+  "rule:crate::read::absent_transaction",
+  "rule:crate::read::lookup_transaction",
+]
+status = "distinguished"
+killer = "cases/read-ordered-application-events.toml"
+
+[[coverage.flip]]
+id = "flip--different_instance+matching_instance--StringEqual"
+negates = "string::eq(name, instance)"
+rules = [
+  "rule:crate::read::different_instance",
+  "rule:crate::read::matching_instance",
+]
+status = "distinguished"
+killer = "cases/rpc-get-utxo-wit.toml"
+
+[[coverage.flip]]
+id = "flip--missing_contract+registered_contract--atom"
+negates = "map::in_keys(digest, contracts)"
+rules = [
+  "rule:crate::read::missing_contract",
+  "rule:crate::read::registered_contract",
+]
+status = "distinguished"
+killer = "cases/rpc-get-utxo-wit.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_contract+invalid_lineage+valid_snapshot--ValidDigest"
+negates = "ValidDigest(contract)"
+rules = [
+  "rule:crate::reference::invalid_contract",
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/genesis-scalar-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_lineage+valid_snapshot--ValidOrigin"
+negates = "ValidOrigin(input)"
+rules = [
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/genesis-scalar-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_genesis_index+valid_genesis--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_genesis_index",
+  "rule:crate::reference::valid_genesis",
+]
+status = "distinguished"
+killer = "cases/genesis-scalar-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_digest+invalid_transaction_index+valid_transaction--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::reference::invalid_transaction_digest",
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/http-published-output.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_index+valid_transaction--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/http-published-output.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/contract-digest.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8ba19a1339901ce5124f401bf3ee7249cadba65a76b293bf79e4e150b7cd17ec"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/direct-malformed-digest.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-transaction-digest"}'
+outcome = "rejected"
+request_sha256 = "26095337573cff2279f56419ffa8712838a355ee994ec8f1c6285b20058b68fa"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/genesis-scalar-snapshot.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bbd9eca18ca1c1973b7a81a636c07d66181c94808a84ebdb4383a947a488f309"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/genesis.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6837d8bc4acd7cc96cb6fc1e0b48ce1fdf46238f0a5c5a804c7a046372b279f5"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/http-all-genesis.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "409d933b6f15a348fa78e960450401f7dbaf89abb515d979763f0d90f62c4b17"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/http-published-output.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "09ba8916da05294fa786aba19624922e2494dcee6b368007b521f85c3c407db3"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/http-second-genesis.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "6e970b330141f7e7078b6bd8eaf814ad64198da7fafeae5b88a75cc39ab7a63e"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/malformed-contract-digest.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-contract-digest"}'
+outcome = "rejected"
+request_sha256 = "06bbdf064db0bca30af790fa44a16f24eaedacfb5787b3a450cd965881128cb6"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/malformed-transaction-digest.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-transaction-digest"}'
+outcome = "rejected"
+request_sha256 = "22f52eeff7fabd2786d81d97b0ad5677b62256218c848d815268dec7706a81a4"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/missing-output.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"output-not-found"}'
+outcome = "rejected"
+request_sha256 = "cf5d8d7d61bfa9e194be145fbc69dbc80a3240f118a148f5316cf86823a3f428"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/missing-transaction.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"transaction-not-found"}'
+outcome = "rejected"
+request_sha256 = "33fb1ca44e5f2e52b45bf3556adb492e458daf10588284cd154782c3518f1f43"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/output-index-max.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"output-not-found"}'
+outcome = "rejected"
+request_sha256 = "be9512f287c17b51fee163568d96b8bc97f12178286976db23185e9b9ccd6b36"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/output-index-overflow.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-output-index"}'
+outcome = "rejected"
+request_sha256 = "f4af3d2827fea2b7d77dd2ac615318970ea4d3a87da936b8fcf5e05bd768eac4"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/published-component-spinner.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "42847bcfb3e2c814010fa2cb099b5f4494e5da315ce2258789f4bff32b9aff8a"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/read-ordered-application-events.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ca31e7c690b1dec31f735155398d8a0caeb8df839c9a3140a10411836dee79a7"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/read-rejected-application-events.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"transaction-not-found"}'
+outcome = "rejected"
+request_sha256 = "80d19ccd39ff75f540c21d614b003ea268d0c809c4a1901c5d903c92c944b546"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/read-snapshot-malformed-contract.toml"
+view = "native-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/read-snapshot-overflowing-lineage.toml"
+view = "native-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-digest-before-index.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-transaction-digest"}'
+outcome = "rejected"
+request_sha256 = "13092383d3393d7b1e7e97cc6f95b1b40380c31b8d38d715c7e5fc746f9e96b0"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-get-utxo-wit.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "8bbe9dd553400cc26ec80e6ea83bfee1c974f75a633ed819c89f03f3bdcff61a"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-historical-after-spend.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d82b80cdb26f5a3d91ebf3fb4adf3631a5dce236bc4b40e4197ab04c9754493c"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-missing-contract.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"contract-not-found"}'
+outcome = "rejected"
+request_sha256 = "ffce8cc3e29f14a5271cacf6b28acccd886a7abc3eba4019ca2b76ee193882e9"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-missing-instance.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::rpc_instance_rejected","reason":"utxo-instance-not-found"}'
+outcome = "rejected"
+request_sha256 = "32d6a471cf0d825af150d1bc2e9794d20be08e8115da6646dd59c63e8d422336"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-missing-output-at-max-index.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"utxo-not-found"}'
+outcome = "rejected"
+request_sha256 = "1e285aeeb6e13ac61725e3ec2b63194fd082d61d97749d8edfb0c89d781e5d9c"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-missing-output.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"utxo-not-found"}'
+outcome = "rejected"
+request_sha256 = "a108682ab5cf08250ae9e5539d8a73069780a946715a44904ac68b256160493c"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-overflowing-index.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"invalid-output-index"}'
+outcome = "rejected"
+request_sha256 = "e6933ed3f58f1b207af742c462f6ae391f167efc75481e845d354fe14864e9ae"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/rpc-spent-output.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"utxo-not-found"}'
+outcome = "rejected"
+request_sha256 = "510b0a696b72ca00c900b516823b273c2f57dece9ad6afce930c636e423d5dfd"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/sdk-missing-contract.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"contract-not-found"}'
+outcome = "rejected"
+request_sha256 = "5617f6fe680df93318972d61320ea009bfbda5d82c3bc51ae93e665af2bde676"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/sdk-missing-transaction.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::read::read_rejected","reason":"transaction-not-found"}'
+outcome = "rejected"
+request_sha256 = "46b783dc10a45b3622128274ebdd283415c9f8b07c6c90487cf189a7ded79b92"
+
+[[compare.verdict]]
+implementation = "native-starstream-read"
+program = "cases/transaction.toml"
+view = "native-read"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "2ee0ee581d474044b6e5cd758952ed84e291e7b2d0254489207bc8a5da85a97f"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-read"
+view = "native-read"
+required = true
+compared = 28
+agreeing = 28
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "get-transaction-returns-ordered-events-and-their-payloads"
+status = "hit"
+witness = "cases/read-ordered-application-events.toml"
+claims = [
+  { program = "cases/read-ordered-application-events.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "http-get-genesis-returns-the-complete-score-snapshots"
+status = "hit"
+witness = "cases/http-all-genesis.toml"
+claims = [
+  { program = "cases/http-all-genesis.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "read-preserves-the-complete-native-scalar-module-state"
+status = "hit"
+witness = "cases/genesis-scalar-snapshot.toml"
+claims = [
+  { program = "cases/genesis-scalar-snapshot.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "genesis-returns-the-indexed-snapshot"
+status = "hit"
+witness = "cases/genesis.toml"
+claims = [
+  { program = "cases/genesis.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "missing-output"
+status = "hit"
+witness = "cases/missing-output.toml"
+claims = [
+  { program = "cases/missing-output.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "maximum-output-index-reaches-lookup"
+status = "hit"
+witness = "cases/output-index-max.toml"
+claims = [
+  { program = "cases/output-index-max.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "missing-transaction"
+status = "hit"
+witness = "cases/missing-transaction.toml"
+claims = [
+  { program = "cases/missing-transaction.toml", verdict = "holds" },
+  { program = "cases/read-rejected-application-events.toml", verdict = "holds" },
+  { program = "cases/sdk-missing-transaction.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "sdk-missing-contract"
+status = "hit"
+witness = "cases/rpc-missing-contract.toml"
+claims = [
+  { program = "cases/sdk-missing-contract.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-transaction-digest-refused-before-lookup"
+status = "hit"
+witness = "cases/direct-malformed-digest.toml"
+claims = [
+  { program = "cases/malformed-transaction-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-contract-digest-refused-before-lookup"
+status = "hit"
+witness = "cases/malformed-contract-digest.toml"
+claims = [
+  { program = "cases/malformed-contract-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "contract-digest-resolves-to-the-associated-component"
+status = "hit"
+witness = "cases/contract-digest.toml"
+claims = [
+  { program = "cases/contract-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "output-index-overflow-refused-before-lookup"
+status = "hit"
+witness = "cases/output-index-overflow.toml"
+claims = [
+  { program = "cases/output-index-overflow.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "published-transaction-returns-the-output-and-lineage-index"
+status = "hit"
+witness = "cases/transaction.toml"
+claims = [
+  { program = "cases/transaction.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "http-genesis-and-published-outputs-resolve-to-score-progress"
+status = "hit"
+witness = "cases/http-published-output.toml"
+claims = [
+  { program = "cases/http-published-output.toml", verdict = "holds" },
+  { program = "cases/http-second-genesis.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-digest-before-transaction-or-index-lookup"
+status = "hit"
+witness = "cases/direct-malformed-digest.toml"
+claims = [
+  { program = "cases/direct-malformed-digest.toml", verdict = "holds" },
+  { program = "cases/rpc-digest-before-index.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "transaction-index-width-before-live-output-lookup"
+status = "hit"
+witness = "cases/output-index-overflow.toml"
+claims = [
+  { program = "cases/rpc-overflowing-index.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "read-rejects-snapshot-with-malformed-contract-digest"
+status = "hit"
+witness = "cases/malformed-contract-digest.toml"
+claims = [
+  { program = "cases/read-snapshot-malformed-contract.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "read-rejects-snapshot-with-overflowing-previous-input"
+status = "hit"
+witness = "cases/read-snapshot-overflowing-lineage.toml"
+claims = [
+  { program = "cases/read-snapshot-overflowing-lineage.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "the-original-output-resolves-to-its-exact-public-interface"
+status = "hit"
+witness = "cases/rpc-get-utxo-wit.toml"
+claims = [
+  { program = "cases/rpc-get-utxo-wit.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "an-absent-output-stops-before-interface-lookup"
+status = "hit"
+witness = "cases/rpc-missing-output-at-max-index.toml"
+claims = [
+  { program = "cases/rpc-missing-output.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "the-snapshot-contract-must-be-published"
+status = "hit"
+witness = "cases/rpc-missing-contract.toml"
+claims = [
+  { program = "cases/rpc-missing-contract.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "the-published-contract-must-export-the-snapshot-instance"
+status = "hit"
+witness = "cases/rpc-missing-instance.toml"
+claims = [
+  { program = "cases/rpc-missing-instance.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "spent-output-is-refused-even-with-its-published-transaction"
+status = "hit"
+witness = "cases/rpc-spent-output.toml"
+claims = [
+  { program = "cases/rpc-spent-output.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "max-index-is-valid-but-misses-the-live-output"
+status = "hit"
+witness = "cases/rpc-missing-output-at-max-index.toml"
+claims = [
+  { program = "cases/rpc-missing-output-at-max-index.toml", verdict = "holds" },
+]

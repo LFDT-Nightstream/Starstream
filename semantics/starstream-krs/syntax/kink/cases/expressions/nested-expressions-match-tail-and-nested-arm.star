@@ -1,0 +1,1 @@
+fn test(value: i64) -> i64 { match value { 0 => { match 1 { 1 => { 3 }, _ => { 4 } } }, _ => { { 5 } }, } }

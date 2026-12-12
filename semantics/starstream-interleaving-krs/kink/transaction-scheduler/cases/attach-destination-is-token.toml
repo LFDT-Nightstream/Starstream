@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "attach-destination-is-token.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "attach-destination-is-token, derived typed local process history"

@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "pending-entry.step.json" }
+CHECKPOINT = { "$data-file" = "pending-entry.checkpoint.json" }
+SIGNERS = { "$data-file" = "pending-entry.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "Isolated frozen Quint signer assertion: pending-entry"

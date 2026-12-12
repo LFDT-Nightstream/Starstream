@@ -1,0 +1,1 @@
+fn inspect(c: bool) { let Some(value): Option<i64>=if (c) { x } else { y } else {}; value; }

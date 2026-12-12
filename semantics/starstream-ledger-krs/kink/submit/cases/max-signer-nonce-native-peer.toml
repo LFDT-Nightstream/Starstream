@@ -1,0 +1,16 @@
+[inputs]
+PGM = { Submit = { digest = { "$hex" = "ebb9e11f879ad7c0f8a8b01c3875dd53f503542fc59bc4bba259d984af70a516" }, inputs = [], outputs = [], events = [], nonces = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { "$int" = "18446744073709551615" }]] }, required_signers = [] } }
+SIGNERS = [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }]
+ACCOUNT_NONCES = { "$map" = [[{ "$hex" = "22fc297792f0b6ffc0bfcfdb7edb0c0aa14e025a365ec0e342e86e3829cb74b6" }, 1]] }
+
+[expect]
+compare = ["outcome"]
+halt = "stuck"
+class = "finished"
+
+[expect.cells]
+outcome = "accepted"
+
+[provenance]
+found_by = "Frozen native signed transaction admission and account wRPC readback"
+reason = "Use the actual digest of the maximum nonce submission and seed the distinct untouched account through its own fixture signer."

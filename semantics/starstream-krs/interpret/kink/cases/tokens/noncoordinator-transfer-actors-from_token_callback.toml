@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/noncoordinator-transfer-actors-from_token_callback-pgm.json" }
+ENTRY = "noncoordinator.star"
+ACTIONS = [{ CallExport = { name = "from_token_callback", arguments = [] } }]

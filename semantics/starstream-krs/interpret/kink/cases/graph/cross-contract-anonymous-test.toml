@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/multifile/cross_contract"
+reason = "Invoke the original script or anonymous test in the checked workspace."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/cross-contract-anonymous-test-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = { "$data-file" = "../artifacts/cross-contract-anonymous-test-actions.json" }

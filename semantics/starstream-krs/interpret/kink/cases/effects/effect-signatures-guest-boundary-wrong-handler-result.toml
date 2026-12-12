@@ -1,0 +1,3 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/effect-signatures-guest-boundary-wrong-handler-result-pgm.json" }
+ACTIONS = [{ CallExport = { name = "read_effect", arguments = [] } }]

@@ -5,16 +5,59 @@ krs = { package = "starstream-ledger-krs", definition = "funding" }
 cases = "cases/*.toml"
 
 [[projection]]
-name = "decoded-account-and-block-state"
+name = "funding-state"
 kind = "end"
+compare = ["k", "result", "accounts", "admin_nonce", "blocks"]
+
+[[projection]]
+name = "native-funding"
+kind = "end"
+run = false
 compare = ["result", "accounts", "admin_nonce", "blocks"]
+# Excludes cases whose pre-state BLOCKS contain prior Published/Submitted digests
+# without embedded Wasm/Transaction COSE preimages:
+#   - cases/publication-block.toml, cases/first-score-submission.toml (GetBlock on unembedded preimage)
+#   - cases/post-publish-account.toml, cases/post-publish-height.toml (compared below on result/accounts/admin_nonce)
+domain = [
+  "cases/authenticated-multiple-signers.toml",
+  "cases/authenticated-non-admin.toml",
+  "cases/first-funding.toml",
+  "cases/fund-distinct-recipient.toml",
+  "cases/funding-block.toml",
+  "cases/initial-block-one.toml",
+  "cases/initial-block-zero.toml",
+  "cases/initial-height.toml",
+  "cases/negative-credit.toml",
+  "cases/next-block-absent.toml",
+  "cases/overflowing-admin-nonce.toml",
+  "cases/overflowing-credit.toml",
+  "cases/reused-admin-nonce.toml",
+  "cases/saturating-credit.toml",
+  "cases/short-account-key.toml",
+  "cases/top-up.toml",
+  "cases/unfunded-account.toml",
+]
+
+[[projection]]
+name = "native-funding-post-publish-read"
+kind = "end"
+run = false
+compare = ["result", "accounts", "admin_nonce"]
+domain = [
+  "cases/post-publish-account.toml",
+  "cases/post-publish-height.toml",
+]
 
 [[implementation]]
-name = "pinned-ledger-http-funding"
-command = ["bun", "observe.ts"]
+name = "native-starstream-funding"
+command = ["../../../../target/debug/starstream-ledger-oracle", "--funding"]
+serve = ["../../../../target/debug/starstream-ledger-oracle", "--serve", "native-starstream-funding", "--funding"]
 given = "inputs"
 omits = ["k", "admin", "signers"]
-views = [{ projection = "decoded-account-and-block-state", required = true }]
+views = [
+  { projection = "native-funding", required = true },
+  { projection = "native-funding-post-publish-read", required = true },
+]
 
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

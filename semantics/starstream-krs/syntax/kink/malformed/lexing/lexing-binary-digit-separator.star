@@ -1,0 +1,1 @@
+script fn value() -> i64 { 0b10_01 }

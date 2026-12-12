@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-token-warning-frontier__warning-before-conformance.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "call-argument-count"

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "private-storage-events.star#invoke"
+reason = "Compare application events from private helper calls on two UTXO instances."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-private-utxo-methods-same-instance-storage-pgm.json" }
+ENTRY = "private-storage-events.star"
+ACTIONS = [{ CallExport = { name = "invoke", arguments = [] } }]

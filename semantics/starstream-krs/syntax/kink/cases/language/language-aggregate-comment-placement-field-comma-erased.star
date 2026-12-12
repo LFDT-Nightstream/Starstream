@@ -1,0 +1,1 @@
+struct Settings { first: i64 , second: bool }

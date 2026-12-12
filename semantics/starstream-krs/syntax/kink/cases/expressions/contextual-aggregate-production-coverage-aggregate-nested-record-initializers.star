@@ -1,0 +1,1 @@
+fn node(value: i64) -> Tree { Tree { children: (Node { n: value, }, Node { n: value + 1 }), shown: true, } }

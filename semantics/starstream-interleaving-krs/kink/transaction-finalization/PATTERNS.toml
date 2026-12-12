@@ -1,0 +1,44 @@
+[[pattern]]
+id = "coordinator-enumeration-advances-only-its-cursor"
+programs = ["cases/finalization/positive-00-coordinator.toml"]
+pattern = '<result> # transactionEndAdvanced(# running, 2) </result>'
+
+[[pattern]]
+id = "finish-moves-running-transaction-to-finished"
+programs = ["cases/finalization/positive-00-finish.toml", "cases/finalization/positive-05-finish.toml"]
+pattern = '<result> # transactionEndAdvanced(# finished, 2) </result>'
+
+[[pattern]]
+id = "incomplete-or-duplicate-coordinator-enumeration-refuses"
+programs = ["cases/finalization/negative-00-finish.toml", "cases/finalization/negative-01-coordinator.toml"]
+pattern = '<result> # transactionEndDisabled </result>'
+
+[[pattern]]
+id = "finish-requires-complete-output-scan-and-declared-count"
+programs = ["cases/finalization/control-finish-before-output-scan.toml", "cases/finalization/control-finish-with-extra-declared-output.toml"]
+pattern = '<result> # transactionEndDisabled </result>'
+
+[[pattern]]
+id = "deferred-input-binding-requires-exact-preload-order"
+programs = ["cases/finalization/negative-37-finish.toml", "cases/finalization/negative-38-finish.toml", "cases/finalization/negative-39-finish.toml", "cases/finalization/negative-40-finish.toml"]
+pattern = '<result> # transactionEndDisabled </result>'
+
+[[pattern]]
+id = "finished-statement-with-valid-token-bindings-completes"
+programs = ["cases/completion/ordered-token-outputs.toml", "cases/completion/storage-positive-0.toml"]
+pattern = '<result> # transactionEndComplete </result>'
+
+[[pattern]]
+id = "transaction-must-reach-finished-phase"
+programs = ["cases/completion/storage-missing-finish.toml"]
+pattern = '<result> # transactionEndDisabled </result>'
+
+[[pattern]]
+id = "token-lists-bind-owners-cursor-and-ordered-slots"
+programs = ["cases/completion/token-count-mismatch.toml", "cases/completion/input-token-owner-outside-inputs.toml", "cases/completion/negative-input-token-owner.toml", "cases/completion/output-owner-not-declared.toml", "cases/completion/duplicate-output-token-index.toml"]
+pattern = '<result> # transactionEndDisabled </result>'
+
+[[pattern]]
+id = "token-storage-requires-four-centered-field-words"
+programs = ["cases/completion/short-output-token-storage.toml", "cases/completion/output-token-word-overflow.toml", "cases/completion/output-token-word-underflow.toml"]
+pattern = '<result> # transactionEndDisabled </result>'

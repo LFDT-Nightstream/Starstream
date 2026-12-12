@@ -1,0 +1,1 @@
+fn test(input: bool) -> i64 { let val = if (input) { 1 } else { 2 }; choose(val, if (input) { 3 } else { 4 }) }

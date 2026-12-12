@@ -9,7 +9,9 @@ definition = "starstream-interleaving-krs:token-output-tail"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -51,7 +53,9 @@ survivors = 0
 # The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
 # next run tries each flip's `killer` first, a run without --locked rewrites this section, and
 # `coverage --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 krs_annotation = 10
 
 [coverage.spec]
@@ -82,9 +86,9 @@ waived = [
 
 [coverage.syntax]
 open = [
-  "syntax:crate::token_output_tail::Step::Other",
 ]
 waived = [
+  { id = "syntax:crate::token_output_tail::Step::Other", standing = "text" },
 ]
 
 # No condition flip ran: the front end derives none, or `--tier 1` runs none.
@@ -97,7 +101,9 @@ run = false
 # Each verdict is a test of one build of an implementation on this corpus's programs, up to
 # the horizon it names: it says nothing of other programs or of a longer run, and it relates
 # no two definitions.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [compare.spec]
 outcome = "admitted"
@@ -117,7 +123,7 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
-implementation = "pinned-native-interleaver"
+implementation = "native-interleaver"
 program = "cases/captured-pending-attach.toml"
 view = "token-output-storage-tail"
 required = true
@@ -126,7 +132,25 @@ outcome = "final"
 request_sha256 = "ae49958031773feceab346f29281916f81fbda327226751408b5b19dcf61f4d7"
 
 [[compare.verdict]]
-implementation = "pinned-native-interleaver"
+implementation = "native-interleaver"
+program = "cases/duplicate-getter.toml"
+view = "token-output-storage-tail"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a472ef76534275e9904d4edefa926f07e354dd49112d9bc44ad15404b1976443"
+
+[[compare.verdict]]
+implementation = "native-interleaver"
+program = "cases/empty-tail.toml"
+view = "token-output-storage-tail"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "26cc217a4d6e28ed4b973623b98f9192a78ff5db3d636475d360d72a775fe680"
+
+[[compare.verdict]]
+implementation = "native-interleaver"
 program = "cases/isolated-getter.toml"
 view = "token-output-storage-tail"
 required = true
@@ -135,7 +159,7 @@ outcome = "final"
 request_sha256 = "be9576e3e8c0221a9aeeae3da411b14a786c0b351ce67927b038041b06a0ab75"
 
 [[compare.verdict]]
-implementation = "pinned-native-interleaver"
+implementation = "native-interleaver"
 program = "cases/isolated-non-getter.toml"
 view = "token-output-storage-tail"
 required = true
@@ -147,17 +171,19 @@ request_sha256 = "23c1603c2a9bcfc5baf38acd3bdde9da4767a5204874ad66277bd7204b667d
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
-implementation = "pinned-native-interleaver"
+implementation = "native-interleaver"
 view = "token-output-storage-tail"
 required = true
-compared = 3
-agreeing = 3
+compared = 5
+agreeing = 5
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -165,18 +191,53 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "captured-pending-attach-reports-three-steps"
 status = "hit"
 witness = "cases/captured-pending-attach.toml"
+claims = [
+  { program = "cases/captured-pending-attach.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "singleton-token-getter-retains-storage"
 status = "hit"
 witness = "cases/isolated-getter.toml"
+claims = [
+  { program = "cases/isolated-getter.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "singleton-return-is-not-the-token-getter"
 status = "hit"
 witness = "cases/isolated-non-getter.toml"
+claims = [
+  { program = "cases/isolated-non-getter.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "empty-tail-has-no-getter"
+status = "hit"
+witness = "cases/empty-tail.toml"
+claims = [
+  { program = "cases/empty-tail.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "two-getters-do-not-form-a-single-read"
+status = "hit"
+witness = "cases/duplicate-getter.toml"
+claims = [
+  { program = "cases/duplicate-getter.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "singleton-return-uses-missing-read-fallback"
+status = "hit"
+witness = "cases/isolated-non-getter.toml"
+claims = [
+  { program = "cases/isolated-non-getter.toml", verdict = "holds" },
+]

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "binds-each-constructor-handle-to-its-own-process-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::binds_each_constructor_handle_to_its_own_process"

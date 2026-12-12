@@ -1,0 +1,1 @@
+utxo Probe { storage {} storage {} main fn new() { yield(); } }

@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "effect-handler-executing.step.json" }
+CHECKPOINT = { "$data-file" = "effect-handler-executing.checkpoint.json" }
+SIGNERS = { "$data-file" = "effect-handler-executing.signers.json" }
+
+[provenance]
+found_by = "Frozen Quint signer assertions"
+reason = "Isolated frozen Quint signer assertion: effect-handler-executing"

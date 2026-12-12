@@ -1,0 +1,1 @@
+fn get(data: Only) { let mut Only::Value(x,): Only = data; x = 2; }

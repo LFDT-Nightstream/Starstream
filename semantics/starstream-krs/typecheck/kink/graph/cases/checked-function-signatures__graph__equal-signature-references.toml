@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checked-function-signatures__graph__equal-signature-references.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

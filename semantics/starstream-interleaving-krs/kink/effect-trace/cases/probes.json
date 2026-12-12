@@ -1,0 +1,2517 @@
+{
+  "case": [
+    {
+      "name": "enter-after-exhausted-search",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": "None",
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "saved_depth": 1
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 1,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 4 prefix at index 6; Quint observes refusal."
+      }
+    },
+    {
+      "name": "resume-with-wrong-result",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectResumePending",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Resume": {
+                "result": [
+                  1,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 14; Quint observes refusal."
+      }
+    },
+    {
+      "name": "enter-with-wrong-arguments",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 2,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  15,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 10; Quint observes refusal."
+      }
+    },
+    {
+      "name": "enter-with-wrong-effect",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 2,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 10; Quint observes refusal."
+      }
+    },
+    {
+      "name": "enter-nonmatching-scope",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 3,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 9; Quint observes refusal."
+      }
+    },
+    {
+      "name": "accept-with-open-scope",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerExecuting",
+                    "head": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": []
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "saved_depth": 1
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Exit": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 9 prefix at index 7; Quint observes refusal."
+      }
+    },
+    {
+      "name": "push-with-pending-search",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 4
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 9; Quint observes refusal."
+      }
+    },
+    {
+      "name": "nested-push-in-handler",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerExecuting",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 4
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 13; Quint observes progress."
+      }
+    },
+    {
+      "name": "raise-in-constructor",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Utxo": {
+                        "id": 0
+                      }
+                    },
+                    "phase": "ConstructorExecuting",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": []
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ConstructorCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Raise": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 6 prefix at index 5; Quint observes progress."
+      }
+    },
+    {
+      "name": "raise-in-handler",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerExecuting",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Raise": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 11; Quint observes progress."
+      }
+    },
+    {
+      "name": "add-with-pending-search",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Add": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::effect_scopes_circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 0 prefix at index 9; Quint observes refusal."
+      }
+    },
+    {
+      "name": "push-in-registering-phase",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Utxo": {
+                        "id": 0
+                      }
+                    },
+                    "phase": "Registering",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ConstructorCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 4
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 7 prefix at index 5; Quint observes progress."
+      }
+    },
+    {
+      "name": "raise-during-registration",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Utxo": {
+                        "id": 0
+                      }
+                    },
+                    "phase": "Registering",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ConstructorCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Raise": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000000000009000000000000000100000000000000010000000000000001"
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::circuit_and_quint_agree",
+        "reason": "Derived from frozen variant 7 prefix at index 5; Quint observes refusal."
+      }
+    },
+    {
+      "name": "push-in-loading-transaction",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Loading",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 1
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Supply a checkpoint outside Running."
+      }
+    },
+    {
+      "name": "push-in-finished-transaction",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Finished",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 1
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Supply a checkpoint outside Running."
+      }
+    },
+    {
+      "name": "push-after-calls-complete",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": []
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 1
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Supply a Running checkpoint with no open call."
+      }
+    },
+    {
+      "name": "push-from-token",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Token": {
+                        "id": 0
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 1
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Project a Token actor to the effect opcode gate."
+      }
+    },
+    {
+      "name": "push-negative-frame-id",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": -1
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the projected uint32 frame ID bounds."
+      }
+    },
+    {
+      "name": "push-oversized-frame-id",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 4294967296
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the projected uint32 frame ID bounds."
+      }
+    },
+    {
+      "name": "add-with-negative-head",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": -1
+                      }
+                    },
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": []
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Add": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Supply an invalid projected arena reference."
+      }
+    },
+    {
+      "name": "add-with-dangling-head",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": []
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Add": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Supply an invalid projected arena reference."
+      }
+    },
+    {
+      "name": "raise-with-short-root",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Raise": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the four-word ABI after typed trace deserialization."
+      }
+    },
+    {
+      "name": "enter-with-short-root",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 1
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 2,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the four-word ABI after typed trace deserialization."
+      }
+    },
+    {
+      "name": "accept-with-short-root",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerExecuting",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Exit": {
+                "result": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the four-word ABI after typed trace deserialization."
+      }
+    },
+    {
+      "name": "resume-with-short-root",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectResumePending",
+                    "head": {
+                      "Some": {
+                        "index": 2
+                      }
+                    },
+                    "local_depth": 3
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 1,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 2,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "Frame": {
+                      "parent": {
+                        "Some": {
+                          "index": 1
+                        }
+                      },
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 3,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000000700000008000000050000000600000003000000040000000100000002"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000000200000001000000040000000300000006000000050000000800000007"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 2
+                        }
+                      },
+                      "saved_depth": 3
+                    }
+                  },
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Resume": {
+                "result": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "KRS effect checkpoint guards",
+        "reason": "Probe the four-word ABI after typed trace deserialization."
+      }
+    }
+  ]
+}

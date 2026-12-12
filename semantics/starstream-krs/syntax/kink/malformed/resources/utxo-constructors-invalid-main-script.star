@@ -1,0 +1,1 @@
+utxo Counter { main script fn start() {} }

@@ -2,7 +2,7 @@
   "Encode": {
     "statement": {
       "Statement": {
-        "entry": {"Entry": {"script": [9, 0, 10, 0, 11, 0, 12, 0], "arguments": [31, 32, 33, 34]}},
+        "entry": {"Entry": {"resource_ids": [0, 0, 0, 0], "script": [9, 0, 10, 0, 11, 0, 12, 0], "arguments": [31, 32, 33, 34]}},
         "inputs": [
           {"Input": {"storage": [1, 2, 3, 4], "methods": [[1, 0, 2, 0, 3, 0, 4, 4294967296]]}},
           {"Input": {"storage": [7, 8, 9, 10], "methods": []}}

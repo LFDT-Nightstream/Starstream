@@ -1,0 +1,1 @@
+{"Get":{"checkpoint":{"Before":{"phase":"Running","stack_empty":true,"next_utxo":1,"cursor":0,"outputs_seen":0,"remaining":0,"ordinal":0}},"slot":{"Live":{"abi_count":1}},"declaration":{"Output":{"slot":1,"storage":[17,18,19,20],"methods":[[1,0,2,0,3,0,4,0]]}},"storage":[17,18,19,20]}}

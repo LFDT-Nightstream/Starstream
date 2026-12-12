@@ -1,0 +1,302 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            {
+              "NewUtxo": {
+                "arguments": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "ReceiveNewResourceHandle": {
+                "resource": 7
+              }
+            },
+            {
+              "NewUtxo": {
+                "arguments": [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "ReceiveNewResourceHandle": {
+                "resource": 8
+              }
+            },
+            {
+              "CallMethod": {
+                "arguments": [
+                  13,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "resource": 7
+              }
+            },
+            {
+              "ReceiveCallResult": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "EnterConstructor": {
+                "arguments": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "RegisterMethod": {
+                "method": [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  13,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  9,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "YieldBegin",
+            {
+              "RegisterMethod": {
+                "method": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "RegisterMethod": {
+                "method": [
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "GetStorage": {
+                "storage": [
+                  21,
+                  22,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "History": {
+          "events": [
+            {
+              "EnterConstructor": {
+                "arguments": [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "constructor": [
+                  12,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  12
+                ]
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

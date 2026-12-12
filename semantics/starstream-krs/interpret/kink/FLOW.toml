@@ -1,20 +1,178 @@
-[spec]
-krs = { package = "starstream-krs", definition = "typed-runtime" }
+# Canonical kink-flow test corpus for starstream-interpret:run.
+#
+# Preserved fixtures:
+# - fixtures/              Shared .star fixtures + fixtures/harvested/ for all unique .star fixtures
+#                          from consolidated micro-corpora.
 
-[[program]]
-cases = "generated/cases/*.toml"
+[spec]
+krs = { package = "starstream-interpret", definition = "run" }
+
+[coverage]
+depth = 1
 
 [[projection]]
 name = "execution"
 kind = "end"
-compare = ["observations", "outcome"]
+compare = [
+  "outcome",
+  "reason",
+  "guest_outcome",
+  "observations",
+  "host_terminal_readings",
+  "guest.effect_scopes",
+  "guest.resources.tokens",
+  "guest.trace.instance_events",
+  "guest.trace.application_events",
+]
+
+[[projection]]
+name = "native-execution"
+kind = "end"
+run = false
+compare = ["outcome", "guest_outcome"]
+domain = { include = [
+  "cases/arithmetic/effects-handler-overflow.toml",
+  "cases/arithmetic/overflow-*.toml",
+  "cases/aggregates/mutable-enums-*.toml",
+  "cases/aggregates/nested-option-projection-*.toml",
+  "cases/aggregates/option-let-else-legacy-direct-some.toml",
+  "cases/aggregates/option-result-*.toml",
+  "cases/control/irrefutable-let-else-direct-record-result-irrefutable-exec.toml",
+  "cases/control/let-patterns-*.toml",
+  "cases/control/loop-exits-ordinary-return.toml",
+  "cases/control/loop-exits-ordinary-skip.toml",
+  "cases/control/loop-exits-prepared-repeat.toml",
+  "cases/control/loop-exits-prepared-return.toml",
+  "cases/control/prelude-constructors-*.toml",
+  "cases/control/return-paths-*.toml",
+  "cases/effects/direct-coordinators-raise*.toml",
+  "cases/effects/early-return-cleanup.toml",
+  "cases/effects/empty-handler.toml",
+  "cases/effects/handler-binders-parameter-shadow.toml",
+  "cases/effects/handler-return.toml",
+  "cases/effects/handler-search.toml",
+  "cases/effects/multiple-effect-abis.toml",
+  "cases/effects/nested-handler-scope.toml",
+  "cases/effects/raise-event-order.toml",
+  "cases/effects/raise-parameter-result.toml",
+  "cases/effects/source-handler-capture-mutable-aggregates-*-control.toml",
+  "cases/effects/source-handler-capture-nested-formal-nested-formal-control.toml",
+  "cases/graph/aggregate-host-values-option-*.toml",
+  "cases/graph/aggregate-host-values-tuple-valid.toml",
+  "cases/graph/match-values-argument-order-*.toml",
+  "cases/graph/match-values-binary-order-0.toml",
+  "cases/graph/match-values-while-0.toml",
+  "cases/graph/mutable-tuple-sequencing-*.toml",
+  "cases/graph/nested-variant-mutations-execute_nested_original.toml",
+  "cases/graph/nested-variant-patterns-match_expression.toml",
+  "cases/graph/original-aggregate-exports-enum-*.toml",
+  "cases/graph/original-aggregate-exports-tuple-main.toml",
+  "cases/graph/original-control-flow-assert-0.toml",
+  "cases/graph/original-control-flow-assert-9.toml",
+  "cases/graph/original-control-flow-legacy-empty-main-main.toml",
+  "cases/graph/original-control-flow-while-main.toml",
+  "cases/graph/original-event-exports-*.toml",
+  "cases/graph/source-execution-ordering-current-ordering-*.toml",
+  "cases/graph/unresolved-export-parameter-concrete.toml",
+  "cases/tokens/burn-write-mint-unwind-burn_writes.toml",
+  "cases/tokens/callback-trap-detach-underflow.toml",
+  "cases/tokens/guest-call-targets-linked-burn-provider-control.toml",
+  "cases/tokens/token-burn-args-scalar.toml",
+  "cases/tokens/token-runtime-coverage-declared-token-burn.toml",
+] }
+
+[[projection]]
+name = "native-scripts"
+kind = "end"
+run = false
+compare = ["outcome", "observations"]
+domain = { include = [
+  "cases/scripts/script-readings-*.toml",
+  "cases/graph/match-values-suspend-activation-0.toml",
+  "cases/graph/nested-borrow-left.toml",
+  "cases/graph/nested-borrow-right.toml",
+  "cases/graph/nested-borrow-untaken.toml",
+  "cases/graph/original-control-flow-assert-10.toml",
+  "cases/graph/original-control-flow-assert-255.toml",
+  "cases/graph/source-execution-constructor-source-controls-nested-construction.toml",
+], exclude = [
+  "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml",
+] }
+
+[[projection]]
+name = "native-outcome"
+kind = "end"
+run = false
+compare = ["outcome"]
+domain = { include = [
+  "cases/control/loop-exits-ordinary-trap.toml",
+  "cases/control/loop-exits-prepared-trap.toml",
+  "cases/effects/outer-instance-handler.toml",
+  "cases/effects/source-handler-capture-constructor-without-yield-retirement-coverage-ordinary-retirement-control.toml",
+  "cases/graph/nested-borrow-retired.toml",
+  "cases/tokens/burn-trap-hill-climb-fail_burn.toml",
+  "cases/tokens/burn-write-mint-unwind-mint_fails.toml",
+  "cases/tokens/token-runtime-coverage-declared-token-attach.toml",
+  "cases/utxo/graph-utxo-erasure-wrapper-lifecycle.toml",
+  "cases/utxo/public-utxo-*.toml",
+  "cases/utxo/resource-results-*.toml",
+  "cases/utxo/source-yield-expressions-continuations-direct-guest-constructor-*.toml",
+] }
 
 [[implementation]]
-name = "native-starstream"
-command = ["../../target/debug/starstream-native-oracle"]
+name = "native-starstream-wasmtime"
+command = ["bun", "observe-native.ts"]
+serve = ["bun", "observe-native.ts", "--serve", "native-starstream-wasmtime"]
 given = "inputs"
-omits = ["guest", "driver"]
-views = [{ projection = "execution", required = true }]
+omits = [
+  "reason",
+  "guest",
+  "hydrated_inputs",
+  "invocations",
+  "host_replies",
+  "resource_call_results",
+  "host_modules",
+  "retained_host_handles",
+  "host_terminal_readings",
+]
+views = [
+  { projection = "native-execution", required = true },
+  { projection = "native-scripts", required = true },
+  { projection = "native-outcome", required = true },
+]
 
 [[patterns]]
-files = "generated/EXPECTATIONS.toml"
+files = "PATTERNS.toml"
+
+[[program]]
+cases = "cases/abi/*.toml"
+
+[[program]]
+cases = "cases/aggregates/*.toml"
+
+[[program]]
+cases = "cases/arithmetic/*.toml"
+
+[[program]]
+cases = "cases/control/*.toml"
+
+[[program]]
+cases = "cases/effects/*.toml"
+
+[[program]]
+cases = "cases/graph/*.toml"
+
+[[program]]
+cases = "cases/host/*.toml"
+
+[[program]]
+cases = "cases/scripts/*.toml"
+
+[[program]]
+cases = "cases/tokens/*.toml"
+
+[[program]]
+cases = "cases/utxo/*.toml"
+
+[[program]]
+cases = "refused/*.toml"

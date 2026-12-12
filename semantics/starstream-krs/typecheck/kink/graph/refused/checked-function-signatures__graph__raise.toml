@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checked-function-signatures__graph__raise.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "raise-not-required"

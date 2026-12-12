@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "output-token-word-underflow.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "A token output word precedes the negative centered field endpoint."

@@ -1,0 +1,12 @@
+[inputs]
+ENTRY = "early-return-prepared.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-coverage-frontier-early-retur.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "early-return-prepared.star", kind = "Constructor", name = "Counter::open" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "early-return-prepared.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "early-return-prepared.star", kind = "Method", name = "Counter::step" } } }

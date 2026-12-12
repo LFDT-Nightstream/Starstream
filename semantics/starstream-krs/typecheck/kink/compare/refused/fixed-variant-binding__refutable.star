@@ -1,0 +1,9 @@
+import { PublicKey as Wire } from starstream:std/ledger;
+
+enum Switch { On, Off }
+enum Declared { Ready((Switch, bool)), Empty }
+
+fn inspect(input: Wire) -> i64 {
+    let Declared::Ready((Switch::On, _)) = input;
+    1
+}

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "attach-before-callback-clears-pending.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "attach-before-callback-clears-pending, derived typed local process history"

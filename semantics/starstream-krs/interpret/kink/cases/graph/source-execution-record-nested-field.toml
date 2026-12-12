@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Read declared fields of the checked record from interpret/kink/fixtures/values/nominal-record-member.star"
+reason = "Compare interpret/kink/fixtures/values/nominal-record-member.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-record-nested-field-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/source-execution-record-nested-field-actions.json" }
+HOST_REPLIES = []

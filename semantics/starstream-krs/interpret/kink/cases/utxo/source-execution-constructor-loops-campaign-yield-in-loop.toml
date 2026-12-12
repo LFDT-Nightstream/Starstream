@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "yield-in-loop.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-campaign-yield-in-loop-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "yield-in-loop.star", kind = "Constructor", name = "Counter::open" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "yield-in-loop.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "yield-in-loop.star", kind = "Method", name = "Counter::step" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "yield-in-loop.star", kind = "Method", name = "Counter::read" } } }

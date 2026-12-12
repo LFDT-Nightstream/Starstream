@@ -1,0 +1,16 @@
+[inputs]
+PGM = { Start = { network = "dev", admin = { "$hex" = "de7f5ec1c84e76a930b476df44f310c585274a17af4371a23fc9cf3ce9b618f7" }, scripts = [{ Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "first", arguments = [] } }, { Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "second", arguments = ["arg"] } }] } }
+IMPORTED = { "$map" = [[{ "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, { "$hex" = "0061736d" }]] }
+REPLIES = [
+  { Returned = { call = { Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "first", arguments = [] } }, outputs = [{ Snapshot = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, input = "New", instance = "one", methods = { "$set" = [] }, modules = [], storage = { "$hex" = "01" } } }] } },
+  { Returned = { call = { Script = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, script = "second", arguments = ["arg"] } }, outputs = [{ Snapshot = { contract = { "$hex" = "a6225631058a6d1bb1a412f20488120a41815df3622edc9bc9de2b217170918f" }, input = "New", instance = "two", methods = { "$set" = [] }, modules = [], storage = { "$hex" = "02" } } }] } },
+]
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"
+
+[provenance]
+found_by = "coverage-audit"
+reason = "Genesis executes multiple imported scripts in order and publishes their concatenated outputs."

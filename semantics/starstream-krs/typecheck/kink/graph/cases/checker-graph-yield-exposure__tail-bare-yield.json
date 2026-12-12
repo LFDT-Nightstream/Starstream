@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"tail-bare-yield.star"}],"modules":[{"Module":{"id":"tail-bare-yield.star","source":{"Declaration":{"members":{"Constructor":{"function":{"UnitBody":{"body":{"YieldNoAbis":[]},"name":{"$token":{"sort":"Id","text":"new"}}}},"main":"main"}},"name":{"$token":{"sort":"Id","text":"Holder"}}}},"imports":{"$map":[]}}}]}}

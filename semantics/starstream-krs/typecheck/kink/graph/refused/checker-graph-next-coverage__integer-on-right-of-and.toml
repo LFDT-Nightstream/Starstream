@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-next-coverage__integer-on-right-of-and.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "binary-operand-mismatch"

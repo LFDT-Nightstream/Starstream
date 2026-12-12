@@ -1,0 +1,696 @@
+# Consolidated AST pattern assertions harvested from syntax/kink micro-corpora.
+
+# From abis-effects/PATTERNS.toml
+[[pattern]]
+id = "abi-member-formal-disclosure-and-unit-result"
+programs = ["cases/abis-effects/abis-effects-abi-member-formals-and-explicit-unit-effect.star"]
+pattern = '''
+<ast> abi ABI:SourceIdentifier {
+  event PLAIN:SourceIdentifier ( PLAIN_VALUE:SourceIdentifier : bool , ) ;
+  event REVEALED:SourceIdentifier ( pub REVEALED_VALUE:SourceIdentifier : bool , ) ;
+  fn RESET:SourceIdentifier ( RESET_VALUE:SourceIdentifier : bool , ) ;
+  effect REPLY:SourceIdentifier ( ) -> ( ) ;
+} </ast>
+'''
+
+[[pattern]]
+id = "qualified-emit-in-typed-script-tail"
+programs = ["cases/abis-effects/abis-effects-qualified-emit-tail-fz-3bf85b43.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation {
+  emit EVENT:QualifiedName (
+    PAYLOAD:Int , FLAG:Bool , ( TUPLE_VALUE:Int , TUPLE_FLAG:Bool ) ,
+    HELPER:SourceIdentifier ( HELPER_VALUE:Int ) ,
+  )
+} </ast>
+'''
+
+# From abis-effects/underscore-digit-pattern/PATTERNS.toml
+[[pattern]]
+id = "underscore-digit-is-named-tuple-payload-binding"
+programs = ["cases/native-divergence/abis-effects-underscore-digit-pattern-handler-nested-underscore-digit.star"]
+pattern = '''
+<ast> script fn #token("run","Id")::Id ( ) {
+  try {} with #token("package","Id")::Id :: #token("Effects","Id")::Id :: #token("Reply","Id")::Id
+    ( #token("pkg","Id")::Id :: #token("Outer","Id")::Id ( #token("_0","Id")::Id , ) ) {}
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-digit-is-explicit-record-field-binding"
+programs = ["cases/native-divergence/abis-effects-underscore-digit-pattern-handler-nested-explicit-underscore-digit.star"]
+pattern = '''
+<ast> script fn #token("run","Id")::Id ( ) {
+  try {} with #token("package","Id")::Id :: #token("Effects","Id")::Id :: #token("Reply","Id")::Id
+    ( #token("pkg","Id")::Id :: #token("Outer","Id")::Id {
+      #token("member","Id")::Id : #token("_0","Id")::Id ,
+    } , ) {}
+} </ast>
+'''
+
+# From abis-effects/underscore-structured-pattern/PATTERNS.toml
+[[pattern]]
+id = "underscore-qualifies-the-match-arm-pattern"
+programs = ["cases/native-divergence/abis-effects-underscore-structured-pattern-leading-underscore-match.star"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  match SUBJECT:SourceExpr {
+    #token("_","Id")::Id :: #token("Empty","Id")::Id => {}
+  }
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-names-the-record-pattern"
+programs = ["cases/native-divergence/abis-effects-underscore-structured-pattern-leading-underscore-record.star"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  match SUBJECT:SourceExpr {
+    #token("_","Id")::Id { #token("value","Id")::Id } => {}
+  }
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-qualifies-the-let-else-pattern"
+programs = ["cases/native-divergence/abis-effects-underscore-structured-pattern-leading-underscore-let-else.star"]
+pattern = '''
+<ast> HEAD:SourceDeclaration fn NAME:SourceIdentifier ( PARAMS:Parameters ) {
+  let #token("_","Id")::Id :: #token("Empty","Id")::Id = SUBJECT:SourceExpr else FALLBACK:BracedBlock;
+} </ast>
+'''
+
+[[pattern]]
+id = "underscore-qualifies-the-handler-payload-pattern"
+programs = ["cases/native-divergence/abis-effects-underscore-structured-pattern-leading-underscore-handler.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () {
+  try {} with #token("E","Id")::Id
+    ( #token("Wrapper","Id")::Id :: #token("V","Id")::Id
+      ( #token("_","Id")::Id :: #token("Empty","Id")::Id ) , ) {}
+} </ast>
+'''
+
+# From annotated-structures/PATTERNS.toml
+[[pattern]]
+id = "record-pattern-preserves-annotation-and-success-continuation"
+programs = ["cases/bindings/annotated-structures-record-annotated-continuing.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) -> RESULT:TypeAnnotation { let TAG:ScopedName { FIELDS:PatternFields }: DECLARED:TypeAnnotation = VALUE:SourceExpr; NEXT:Body } </ast>
+'''
+
+[[pattern]]
+id = "terminal-positional-pattern-preserves-written-type"
+programs = ["cases/bindings/annotated-structures-variant-annotated-terminal.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let TAG:ScopedName (ARGS:PatternArguments): DECLARED:TypeAnnotation = VALUE:SourceExpr; } </ast>
+'''
+
+[[pattern]]
+id = "public-mutable-mode-binds-an-empty-named-product"
+programs = ["cases/bindings/annotated-structures-variant-public-mutable-empty-annotated.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let pub mut TAG:ScopedName (): DECLARED:TypeAnnotation = VALUE:SourceExpr; } </ast>
+'''
+
+# From bitwise-upstream/hill-climb/PATTERNS.toml
+[[pattern]]
+id = "arithmetic-shift-bitwise-and-equality"
+programs = ["cases/operators/bitwise-upstream-test_bitwise_precedence_and_comparison.star"]
+pattern = '''
+<ast> script fn PREC:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr | B:SourceExpr ^ C:SourceExpr & X:SourceExpr + Y:SourceExpr << Z:SourceExpr
+}
+script fn MASK:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr & BITS:SourceExpr == ZERO:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "generic-closers-and-expression-shift"
+programs = ["cases/operators/bitwise-upstream-test_nested_generic_still_parses_alongside_shr.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr >> COUNT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "shift-is-an-expression-statement"
+programs = ["cases/operators/bitwise-upstream-test_discarded_checked_shift_still_traps.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  # discard ( VALUE:SourceExpr << COUNT:SourceExpr , RESULT:SourceExpr )
+} </ast>
+'''
+
+[[pattern]]
+id = "shift-chain"
+programs = ["cases/operators/bitwise-upstream-hill-climb-left-associated-shifts.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr >> B:SourceExpr << C:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "bitwise-expression-in-ordering"
+programs = ["cases/operators/bitwise-upstream-hill-climb-bitwise-before-ordering.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr | B:SourceExpr < C:SourceExpr
+} </ast>
+'''
+
+# From body-sequencing/PATTERNS.toml
+[[pattern]]
+id = "resume-retains-following-body"
+programs = ["cases/control/body-sequencing-resume-then-return.star", "cases/control/body-sequencing-resume-then-tail.star"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { pub fn METHOD:SourceIdentifier () { resume; NEXT:Body } } </ast>
+'''
+
+[[pattern]]
+id = "terminal-mutable-pattern-retains-tuple"
+programs = ["cases/control/body-sequencing-mutable-tuple-terminal.star", "cases/control/body-sequencing-mutable-tuple-terminal-nested.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let mut PATTERN:TuplePattern = VALUE:SourceExpr; } </ast>
+'''
+
+# From formal-lists/PATTERNS.toml
+[[pattern]]
+id = "private-public-private-public-trailing"
+programs = ["cases/declarations/formal-lists-mixed-formals-with-trailing-public-fz-a575bed8.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier (
+  FIRST:SourceIdentifier : _:TypeAnnotation ,
+  pub SECOND:SourceIdentifier : _:TypeAnnotation ,
+  THIRD:SourceIdentifier : _:TypeAnnotation ,
+  pub FOURTH:SourceIdentifier : _:TypeAnnotation ,
+) -> _:TypeAnnotation { 3 - - 1 } </ast>
+'''
+
+# From formal-lists/comment-placement/PATTERNS.toml
+[[pattern]]
+id = "tree-sitter-comments-empty-formals"
+programs = ["cases/declarations/formal-lists-comment-placement-comments.star"]
+pattern = '''
+<ast> script fn main() {} </ast>
+'''
+
+[[pattern]]
+id = "comment-between-name-and-colon"
+programs = ["cases/declarations/formal-lists-different-formal-comment-before-colon.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-name"
+programs = ["cases/declarations/formal-lists-different-formal-comment-before-name.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-type"
+programs = ["cases/declarations/formal-lists-different-formal-comment-before-type.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-close"
+programs = ["cases/declarations/formal-lists-different-formal-comment-before-close.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id ( (#token("x","Id")::Id : (i64)::TypeAnnotation)::UtxoParameters ) {} </ast>
+'''
+
+[[pattern]]
+id = "block-comment-only-formals"
+programs = ["cases/declarations/formal-lists-different-formal-comment-only-block.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id () {} </ast>
+'''
+
+[[pattern]]
+id = "line-comment-only-formals"
+programs = ["cases/declarations/formal-lists-different-formal-comment-only-line.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id () {} </ast>
+'''
+
+[[pattern]]
+id = "comment-before-formal-comma"
+programs = ["cases/declarations/formal-lists-different-formal-comment-before-comma.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+  #token("y","Id")::Id : (bool)::TypeAnnotation
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-comma"
+programs = ["cases/declarations/formal-lists-different-formal-comment-after-comma.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+  #token("y","Id")::Id : (bool)::TypeAnnotation
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-trailing-comma"
+programs = ["cases/declarations/formal-lists-different-formal-comment-after-trailing-comma.star"]
+pattern = '''
+<ast> fn #token("documented","Id")::Id (
+  #token("x","Id")::Id : (i64)::TypeAnnotation,
+) {} </ast>
+'''
+
+[[pattern]]
+id = "comment-after-formal-public"
+programs = ["cases/declarations/formal-lists-different-formal-comment-after-public.star"]
+pattern = '''
+<ast> script fn #token("documented","Id")::Id (
+  pub #token("x","Id")::Id : (i64)::TypeAnnotation
+) {} </ast>
+'''
+
+# From imports/PATTERNS.toml
+[[pattern]]
+id = "explicit-identity-alias-before-bare-name"
+programs = ["cases/imports/imports-import-path-identical-alias-and-bare-name.star"]
+pattern = '''
+<ast> # importNames (
+  NAME:SourceIdentifier as NAME:SourceIdentifier , NAME:SourceIdentifier , PATH:String
+) </ast>
+'''
+
+[[pattern]]
+id = "wit-package-namespace-binding"
+programs = ["cases/imports/imports-package-namespace-import-fz-4652400e.star"]
+pattern = '''
+<ast> import ALIAS:SourceIdentifier from NS:SourceIdentifier : PACKAGE:SourceIdentifier ; </ast>
+'''
+
+# From imports/wit-delimiter-boundaries/PATTERNS.toml
+[[pattern]]
+id = "wit-interface-delimiters-preserve-namespace-import"
+programs = ["cases/imports/imports-wit-delimiter-boundaries-wit-interface-compact.star", "cases/imports/imports-wit-delimiter-boundaries-wit-interface-with-layout.star", "cases/native-divergence/imports-wit-delimiter-boundaries-wit-comment-before-package-colon.star", "cases/native-divergence/imports-wit-delimiter-boundaries-wit-comment-after-package-colon.star", "cases/native-divergence/imports-wit-delimiter-boundaries-wit-comment-before-interface-slash.star", "cases/native-divergence/imports-wit-delimiter-boundaries-wit-comment-after-interface-slash.star"]
+pattern = '''
+<ast> import #token("ledger","Id")::Id from #token("starstream","Id")::Id : #token("std","Id")::Id / #token("cardano","Id")::Id ; contract ; </ast>
+'''
+
+# From language/aggregate-comment-placement/PATTERNS.toml
+[[pattern]]
+id = "empty-struct-with-comment"
+programs = ["cases/language/language-different-aggregate-struct-comment-only.star"]
+pattern = '''
+<ast> struct #token("Settings","Id")::Id {} </ast>
+'''
+
+[[pattern]]
+id = "empty-enum-with-comment"
+programs = ["cases/language/language-different-aggregate-enum-comment-only.star"]
+pattern = '''
+<ast> enum #token("Choice","Id")::Id {} </ast>
+'''
+
+[[pattern]]
+id = "ordered-struct-fields-with-comment"
+programs = ["cases/language/language-different-aggregate-comment-before-field-comma.star"]
+pattern = '''
+<ast> struct #token("Settings","Id")::Id { #token("first","Id")::Id: (i64)::TypeAnnotation, #token("second","Id")::Id: (bool)::TypeAnnotation } </ast>
+'''
+
+[[pattern]]
+id = "record-initializer-with-comment"
+programs = ["cases/language/language-different-aggregate-comment-before-initializer.star"]
+pattern = '''
+<ast> fn #token("record","Id")::Id () { #token("Point","Id")::Id { #token("x","Id")::Id: 1 } } </ast>
+'''
+
+# From language/empty-generic-tail/PATTERNS.toml
+[[pattern]]
+id = "retain-an-empty-inner-type-at-the-paired-close"
+programs = ["cases/language/language-empty-generic-tail-generic-empty-tail.star", "cases/language/language-empty-generic-tail-generic-empty-qualified-tail.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ARG:SourceIdentifier : OUTER:ScopedName < INNER:ScopedName < >> ) {} </ast>
+'''
+
+[[pattern]]
+id = "retain-right-shift-in-expression-position"
+programs = ["cases/language/language-empty-generic-tail-shift-unchanged.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  VALUE:SourceExpr >> COUNT:SourceExpr
+} </ast>
+'''
+
+# From let-else-blocks/PATTERNS.toml
+[[pattern]]
+id = "literal-fallback-at-end-of-body"
+programs = ["cases/control/let-else-blocks-literal-terminal.star", "cases/control/let-else-blocks-literal-empty-terminal.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let 1 = VALUE:SourceExpr else FALLBACK:BracedBlock; } </ast>
+'''
+
+[[pattern]]
+id = "explicit-empty-fallback-retains-following-body"
+programs = ["cases/bindings/binding-production-coverage-typed-literal-empty-continuing.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) -> TYPE:TypeAnnotation { let 1 : i64 = VALUE:SourceExpr else { }; NEXT:Body } </ast>
+'''
+
+[[pattern]]
+id = "explicit-empty-fallback-after-named-pattern"
+programs = ["cases/bindings/binding-production-coverage-variant-empty-terminal.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier (PARAMETERS:Parameters) { let PATTERN:DestructuringPattern = VALUE:SourceExpr else { }; } </ast>
+'''
+
+# From lexing/PATTERNS.toml
+[[pattern]]
+id = "compact-subtract-negated-interior"
+programs = ["cases/lexing/lexing-compact-subtract-negated-magnitude-fz-de265ef4.star"]
+pattern = '''
+<ast> script fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation { 3 - - 1 } </ast>
+'''
+
+# From multiplicative-chains/PATTERNS.toml
+[[pattern]]
+id = "left-associative-multiplicative-chain"
+programs = ["cases/operators/multiplicative-chains-mixed-left-chain.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr / B:SourceExpr % C:SourceExpr * -D:SourceExpr + E:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "parenthesized-remainder-is-the-divisor"
+programs = ["cases/operators/multiplicative-chains-right-grouped-remainder.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+  A:SourceExpr / DIVISOR:GroupedExpr * -D:SourceExpr + E:SourceExpr
+} </ast>
+'''
+
+# From nested-expressions/PATTERNS.toml
+[[pattern]]
+id = "subtraction-uses-block-as-left-operand"
+programs = ["cases/expressions/nested-expressions-block-followed-by-subtraction.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) -> _:TypeAnnotation {
+    LEFT:BracedBlock - RIGHT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "subtraction-uses-conditional-as-left-operand"
+programs = ["cases/expressions/nested-expressions-conditional-followed-by-subtraction.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+    LEFT:ConditionalExpr - RIGHT:SourceExpr
+} </ast>
+'''
+
+[[pattern]]
+id = "match-arms-and-following-statements"
+programs = ["cases/expressions/nested-expressions-match-and-block-statements.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) -> _:TypeAnnotation {
+    _:BracedBlock
+    match _:SourceExpr { 0 => { 2 }, _ => { 3 }, }
+    # discard ( _:BracedBlock , # discard ( _:MatchExpr , 6 ) )
+} </ast>
+'''
+
+[[pattern]]
+id = "empty-branch-bodies"
+programs = ["cases/expressions/nested-expressions-empty-conditional-branches.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) {
+    if (_:SourceExpr) {} else if (_:SourceExpr) {} else {}
+} </ast>
+'''
+
+# From nested-expressions/terminal-abi-test/PATTERNS.toml
+[[pattern]]
+id = "retain-terminal-abi-test-without-fallback"
+programs = ["cases/expressions/nested-expressions-terminal-abi-test-terminal-abi-test.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( _:Parameters ) {
+  if ( FLAG:SourceExpr ) FIRST:BracedBlock else if VALUE:SourceIdentifier is ABI:SourceIdentifier THEN:BracedBlock
+} </ast>
+'''
+
+# From nested-pattern-separators/PATTERNS.toml
+[[pattern]]
+id = "commas-stay-with-their-nested-products"
+programs = ["cases/bindings/nested-pattern-separators-all-trailing.star"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("pkg","Id")::Id :: #token("Root","Id")::Id :: #token("Wrap","Id")::Id (( #token("pkg","Id")::Id :: #token("Leaf","Id")::Id  {  #token("value","Id")::Id :  #token("pkg","Id")::Id :: #token("Tag","Id")::Id :: #token("On","Id")::Id ( #token("x","Id")::Id ,), }, (),),) => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''
+
+[[pattern]]
+id = "named-empty-tuple-and-unit-distinct"
+programs = ["cases/bindings/nested-pattern-separators-named-empty-vs-unit.star"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("Root","Id")::Id :: #token("Wrap","Id")::Id (( #token("Tag","Id")::Id :: #token("Empty","Id")::Id (), ()),) => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''
+
+[[pattern]]
+id = "outer-named-variant-retains-tuple-field"
+programs = ["cases/bindings/nested-pattern-separators-outer-named-field.star"]
+pattern = '''
+<ast>
+fn  #token("choose","Id")::Id ( #token("input","Id")::Id :  #token("Root","Id")::Id ) -> i64 {
+    match  #token("input","Id")::Id  {
+         #token("Root","Id")::Id :: #token("Wrap","Id")::Id  {  #token("fields","Id")::Id : ( #token("Option","Id")::Id :: #token("None","Id")::Id ,  #token("Leaf","Id")::Id  {  #token("value","Id")::Id  },), } => { 1 },
+         #token("_","Id")::Id  => { 0 },
+    }
+}
+</ast>
+'''
+
+# From postfix-calls/PATTERNS.toml
+[[pattern]]
+id = "grouped-named-value-keeps-general-call"
+programs = ["cases/expressions/postfix-calls-postfix-grouped-empty.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) { # postfixCall ( CALLEE:GroupedExpr , () ) } </ast>
+'''
+
+[[pattern]]
+id = "optional-trailing-comma-in-computed-call"
+programs = ["cases/abis-effects/abis-effects-keyword-callee-boundaries-postfix-grouped-qualified.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier ( ) { # postfixCall ( CALLEE:GroupedExpr , (1, true,) ) } </ast>
+'''
+
+# From postfix-calls/generic-result-coverage/PATTERNS.toml
+[[pattern]]
+id = "nested-postfix-calls-retain-their-callee-and-arguments"
+programs = ["cases/expressions/postfix-call-result.star"]
+pattern = '''
+<ast>
+  fn NAME:SourceIdentifier ( ) {
+    # postfixCall ( # postfixCall ( CALLEE:SourceExpr , () ) , (2,) )
+  }
+</ast>
+'''
+
+# From relational-chains/PATTERNS.toml
+[[pattern]]
+id = "mixed-relational-chain"
+programs = ["cases/operators/relational-chains-relational-mixed-left.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr < B:SourceExpr <= C:SourceExpr > D:SourceExpr >= E:SourceExpr } </ast>
+'''
+
+[[pattern]]
+id = "right-grouped-relational-operand"
+programs = ["cases/operators/relational-chains-relational-right-group.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr < B:GroupedExpr } </ast>
+'''
+
+[[pattern]]
+id = "shift-and-relational-prefixes"
+programs = ["cases/operators/relational-chains-relational-shift-prefix.star"]
+pattern = '''
+<ast> fn NAME:SourceIdentifier () { A:SourceExpr << B:SourceExpr < C:SourceExpr >> D:SourceExpr >= E:SourceExpr } </ast>
+'''
+
+# From resource-declarations/PATTERNS.toml
+[[pattern]]
+id = "utxo-storage-between-constructor-and-public-method"
+programs = ["cases/resources/resource-declarations-utxo-storage-between-members.star"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier {
+    MAIN:MainKeyword fn CONSTRUCTOR:SourceIdentifier ( ) { _:Body }
+    storage { let mut FIELD:SourceIdentifier : _:TypeAnnotation ; }
+    pub fn GETTER:SourceIdentifier ( ) -> _:TypeAnnotation { FIELD:SourceIdentifier }
+} </ast>
+'''
+
+[[pattern]]
+id = "token-storage-between-helper-mint-and-burn"
+programs = ["cases/resources/resource-declarations-token-storage-lifecycle-order-fz-0813280c.star"]
+pattern = '''
+<ast> TOKEN:TokenKeyword NAME:SourceIdentifier {
+    HELPER:AbiImplementation
+    storage { INDEXED:IndexedKeyword let mut FIELD:SourceIdentifier : _:TypeAnnotation ; }
+    MINT:MintKeyword fn CREATE:SourceIdentifier ( ) { FIELD:SourceIdentifier = 3 ; }
+    storage {}
+    BURN:BurnKeyword _:AbiImplementation
+} </ast>
+'''
+
+# From resource-declarations/empty-token-members/PATTERNS.toml
+[[pattern]]
+id = "retain-distinct-empty-token-members"
+programs = ["cases/resources/resource-declarations-empty-token-members-empty-storage-and-abi.star"]
+pattern = '''
+<ast> token TOKEN:SourceIdentifier { storage {} impl ABI:SourceIdentifier {} } </ast>
+'''
+
+[[pattern]]
+id = "retain-order-of-empty-implementations-and-storage"
+programs = ["cases/resources/resource-declarations-empty-token-members-empty-abi-around-indexed-storage.star"]
+pattern = '''
+<ast> token TOKEN:SourceIdentifier {
+  impl FIRST:SourceIdentifier {} storage { indexed let mut FIELD:SourceIdentifier : u8; }
+  impl LAST:SourceIdentifier {}
+} </ast>
+'''
+
+# From resource-declarations/public-method-written-unit/PATTERNS.toml
+[[pattern]]
+id = "public-method-main-is-an-identifier-with-written-unit-result"
+programs = ["cases/resources/resource-declarations-public-method-written-unit-public-method-contextual-main-e.star"]
+pattern = '''
+<ast> utxo #token("Counter", "Id")::Id {
+    main fn #token("start", "Id")::Id () { # bareYield }
+    pub fn main () -> () {}
+} </ast>
+'''
+
+[[pattern]]
+id = "public-method-main-retains-mixed-formals-and-written-unit-result"
+programs = ["cases/resources/resource-declarations-public-method-written-unit-public-method-contextual-main-m.star"]
+pattern = '''
+<ast> utxo #token("Counter", "Id")::Id {
+    main fn #token("start", "Id")::Id () { # bareYield }
+    pub fn main (#token("initial", "Id")::Id: i64, pub #token("ready", "Id")::Id: bool,) -> () {}
+} </ast>
+'''
+
+# From resource-declarations/public-methods/PATTERNS.toml
+[[pattern]]
+id = "utxo-public-method-and-public-parameter"
+programs = ["cases/resources/resource-declarations-public-methods-parser-definition-utxo-tests-utxo_with_publ.star"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier {
+    MAIN:MainKeyword fn CONSTRUCTOR:SourceIdentifier ( ) { _:Body }
+    pub fn METHOD:SourceIdentifier ( pub ARG:SourceIdentifier : _:TypeAnnotation ) -> _:TypeAnnotation { ARG:SourceIdentifier }
+    pub fn ADVANCE:SourceIdentifier ( ) { resume ; }
+} </ast>
+'''
+
+# From resource-declarations/token-member-signatures/hill-climb/PATTERNS.toml
+[[pattern]]
+id = "token-lifecycle-mixed-formals-and-tuple-result"
+programs = ["cases/resources/resource-declarations-token-member-signatures-mint-burn-mixed-formals.star"]
+pattern = '''
+<ast> token TICKET:SourceIdentifier {
+    mint fn ISSUE:SourceIdentifier(pub SEED:SourceIdentifier: u64, MINTPAYLOAD:SourceIdentifier: (#token("Option", "Id")<u64>, bool),) {
+        let ORIGINAL:SourceIdentifier = MINTPAYLOAD:SourceIdentifier;
+    }
+    storage {}
+    burn fn REDEEM:SourceIdentifier(pub READY:SourceIdentifier: bool, BURNPAYLOAD:SourceIdentifier: #token("Result", "Id")<u64, bool>,)
+        -> (#token("Result", "Id")<u64, bool>, bool) { (BURNPAYLOAD:SourceIdentifier, READY:SourceIdentifier) }
+} </ast>
+'''
+
+[[pattern]]
+id = "token-abi-between-lifecycle-members"
+programs = ["cases/resources/resource-declarations-token-member-signatures-impl-between-lifecycle-members.star"]
+pattern = '''
+<ast> token TICKET:SourceIdentifier {
+    burn fn DISCARD:SourceIdentifier() -> () {}
+    impl STATUS:SourceIdentifier {
+        fn UPDATE:SourceIdentifier(PREVIOUS:SourceIdentifier: (u64, bool), pub NEXT:SourceIdentifier: #token("Option", "Id")<#token("Result", "Id")<u64, bool>>,)
+            -> #token("Option", "Id")<#token("Result", "Id")<u64, bool>> { NEXT:SourceIdentifier }
+        fn RESET:SourceIdentifier() -> () {}
+    }
+    mint fn ISSUE:SourceIdentifier() {}
+    fn HELPER:SourceIdentifier() {}
+} </ast>
+'''
+
+# From source-files/contract-marker-comment-gap/PATTERNS.toml
+[[pattern]]
+id = "contract-marker-retains-its-ast-with-block-comment-in-gap"
+programs = ["cases/native-divergence/source-files-contract-marker-comment-gap-gap-block-comment.star"]
+pattern = '''
+<ast> contract; </ast>
+'''
+
+[[pattern]]
+id = "contract-marker-retains-its-ast-with-lf-line-comment-in-gap"
+programs = ["cases/native-divergence/source-files-contract-marker-comment-gap-gap-line-comment-lf.star"]
+pattern = '''
+<ast> contract; </ast>
+'''
+
+# From underscore-digit-patterns/PATTERNS.toml
+[[pattern]]
+id = "ordinary-let-binds-the-complete-underscore-digit-identifier"
+programs = ["cases/native-divergence/ordinary-let-underscore-digit.star"]
+pattern = '''
+<ast> fn #token("f","Id")::Id ( ) { let #token("_0","Id")::Id = 1 ; } </ast>
+'''
+
+[[pattern]]
+id = "match-arm-binds-the-complete-underscore-digit-identifier"
+programs = ["cases/native-divergence/match-underscore-digit.star"]
+pattern = '''
+<ast>
+  fn #token("f","Id")::Id ( #token("i","Id")::Id : i64 ) -> i64 {
+    match #token("i","Id")::Id { #token("_0","Id")::Id => { 1 } }
+  }
+</ast>
+'''
+
+# From utxo-constructors/PATTERNS.toml
+[[pattern]]
+id = "main-wraps-empty-resource-function"
+programs = ["cases/resources/utxo-constructors-empty-constructor.star"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { main fn FUNCTION:SourceIdentifier () {} } </ast>
+'''
+
+[[pattern]]
+id = "main-retains-explicit-result-and-parameters"
+programs = ["cases/resources/utxo-constructors-explicit-aggregate-public-parameters.star"]
+pattern = '''
+<ast> utxo NAME:SourceIdentifier { main fn FUNCTION:SourceIdentifier (PARAMETERS:UtxoParameters) -> RESULT:TypeAnnotation {} } </ast>
+'''

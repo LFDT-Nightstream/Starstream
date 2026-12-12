@@ -1,0 +1,656 @@
+# Consolidated authored grammar mutations harvested and deduplicated from syntax/kink.
+
+# From abis-effects/MUTATIONS.toml
+[[mutation]]
+id = "effect-result-arrow-becomes-colon"
+misunderstanding = "A parameterized effect's return type uses the same colon as a parameter annotation."
+expect = "kill"
+
+[[mutation.edit]]
+production = "signatureValueEffectWithParameters"
+find = "\"->\" TypeAnnotation"
+replace = "\":\" TypeAnnotation"
+
+[[mutation]]
+id = "unit-effect-terminator-becomes-comma"
+misunderstanding = "A parameterized unit effect signature ends in a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "signatureUnitEffectWithParameters"
+find = "\")\" \";\""
+replace = "\")\" \",\""
+
+[[mutation]]
+id = "qualified-emit-uses-bracketed-arguments"
+misunderstanding = "Arguments of a qualified emit use brackets."
+expect = "kill"
+
+[[mutation.edit]]
+production = "exprQualifiedEmit"
+find = "\"(\" Arguments \")\""
+replace = "\"[\" Arguments \"]\""
+
+[[mutation]]
+id = "parameterized-handler-keyword-changes"
+misunderstanding = "A handler with both parameters and a body starts with the catch keyword."
+expect = "kill"
+
+[[mutation.edit]]
+production = "handlerWith"
+find = "\"with\" ScopedName"
+replace = "\"catch\" ScopedName"
+
+[[mutation]]
+id = "trailing-handler-pattern-separator-becomes-semicolon"
+misunderstanding = "A nonempty handler pattern list uses a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "patternArgumentListTrailingPatternArgument"
+find = "BindingPattern \",\""
+replace = "BindingPattern \";\""
+
+# From bitwise-upstream/hill-climb/MUTATIONS.toml
+[[mutation]]
+id = "shift-binds-before-addition"
+misunderstanding = "A shift binds more tightly than addition."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-32638862ba42de58cb7f934f > krsgroup-a8b3240a081d1a8d8e5b48c9"
+replace = "syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-32638862ba42de58cb7f934f"
+
+[[mutation]]
+id = "bit-and-binds-before-shift"
+misunderstanding = "Bitwise and binds more tightly than a shift."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-a8b3240a081d1a8d8e5b48c9 > krsgroup-88bda6bb488eacb8df9da1d7"
+replace = "syntax priority krsgroup-88bda6bb488eacb8df9da1d7 > krsgroup-a8b3240a081d1a8d8e5b48c9"
+
+[[mutation]]
+id = "xor-binds-before-bit-and"
+misunderstanding = "Exclusive or binds more tightly than bitwise and."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-88bda6bb488eacb8df9da1d7 > krsgroup-488c717350015b706aa669b0"
+replace = "syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-88bda6bb488eacb8df9da1d7"
+
+[[mutation]]
+id = "bit-or-binds-before-xor"
+misunderstanding = "Bitwise or binds more tightly than exclusive or."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-488c717350015b706aa669b0 > krsgroup-45b0de503d51251d8f01b00c"
+replace = "syntax priority krsgroup-45b0de503d51251d8f01b00c > krsgroup-488c717350015b706aa669b0"
+
+[[mutation]]
+id = "ordering-binds-before-bit-or"
+misunderstanding = "The ordering comparison binds more tightly than bitwise or."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax priority krsgroup-45b0de503d51251d8f01b00c > krsgroup-27658b7dd17aab15427560af"
+replace = "syntax priority krsgroup-27658b7dd17aab15427560af > krsgroup-45b0de503d51251d8f01b00c"
+
+[[mutation]]
+id = "shifts-associate-right"
+misunderstanding = "Adjacent shifts associate from right to left."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax left krsgroup-a8b3240a081d1a8d8e5b48c9"
+replace = "syntax right krsgroup-a8b3240a081d1a8d8e5b48c9"
+
+[[mutation]]
+id = "right-shift-accepts-separate-angle-tokens"
+misunderstanding = "The right shift can be spelled with two separated generic closer tokens."
+expect = "kill"
+
+[[mutation.edit]]
+production = "exprShiftRight"
+find = "SourceExpr \">>\" SourceExpr"
+replace = "SourceExpr \">\" \">\" SourceExpr"
+
+[[mutation.edit]]
+production = "exprShiftRight"
+find = "format(%1 %2 %3)"
+replace = "format(%1 %2%3 %4)"
+
+# From body-sequencing/MUTATIONS.toml
+[[mutation]]
+id = "resume-continuation-uses-comma"
+misunderstanding = "A following body is separated from resume by a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockResumeThen"
+find = "\"resume\" \";\" Body"
+replace = "\"resume\" \",\" Body"
+
+[[mutation]]
+id = "terminal-mutable-tuple-uses-comma"
+misunderstanding = "A mutable tuple declaration at the end of a body is terminated by a comma."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockLetMutableProductLast"
+find = "DestructuringPattern \"=\" SourceExpr \";\""
+replace = "DestructuringPattern \"=\" SourceExpr \",\""
+
+# From formal-lists/MUTATIONS.toml
+[[mutation]]
+id = "private-formal-colon-becomes-equals"
+misunderstanding = "A private formal names its type with an equals sign."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersLast"
+find = "\":\" TypeAnnotation"
+replace = "\"=\" TypeAnnotation"
+
+[[mutation]]
+id = "private-list-separator-becomes-semicolon"
+misunderstanding = "Private formal lists separate adjacent entries with a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersMore"
+find = "\",\" Parameters"
+replace = "\";\" Parameters"
+
+[[mutation]]
+id = "private-trailing-separator-becomes-semicolon"
+misunderstanding = "A private formal list closes with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "formalParametersTrailingParameter"
+find = "TypeAnnotation \",\""
+replace = "TypeAnnotation \";\""
+
+[[mutation]]
+id = "private-prefix-before-public-uses-semicolon"
+misunderstanding = "A private formal before a later public formal uses a different separator."
+expect = "kill"
+
+[[mutation.edit]]
+production = "utxoFormalParametersPrivateMore"
+find = "\",\" PublicParameters"
+replace = "\";\" PublicParameters"
+
+[[mutation]]
+id = "public-trailing-separator-becomes-semicolon"
+misunderstanding = "A public formal may close the list with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "utxoFormalParametersPublicTrailingParameter"
+find = "TypeAnnotation \",\""
+replace = "TypeAnnotation \";\""
+
+# From imports/MUTATIONS.toml
+[[mutation]]
+id = "explicit-alias-uses-equals"
+misunderstanding = "An import alias is introduced by an equals sign."
+expect = "kill"
+
+[[mutation.edit]]
+production = "importItemAliased"
+find = "\"as\" SourceIdentifier"
+replace = "\"=\" SourceIdentifier"
+
+[[mutation]]
+id = "trailing-import-separator-becomes-semicolon"
+misunderstanding = "An import selection closes with a trailing semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "importItemsWithTrailingComma"
+find = "PathImportItem \",\""
+replace = "PathImportItem \";\""
+
+[[mutation]]
+id = "empty-path-selection-uses-parentheses"
+misunderstanding = "An import that only declares a path dependency uses empty parentheses."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationParsedImportDependency"
+find = "\"{\" \"}\""
+replace = "\"(\" \")\""
+
+[[mutation]]
+id = "interface-namespace-uses-scope-separator"
+misunderstanding = "A WIT interface namespace import uses a scoped name after its package."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationImportWitInterfaceNamespace"
+find = "\"/\" SourceIdentifier"
+replace = "\"::\" SourceIdentifier"
+
+[[mutation]]
+id = "package-namespace-uses-interface-separator"
+misunderstanding = "A WIT package namespace import uses the interface separator between its namespace and package."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationImportWitPackageNamespace"
+find = "\":\" SourceIdentifier"
+replace = "\"/\" SourceIdentifier"
+
+# From language/compact-generic-assignment/hill-climb/MUTATIONS.toml
+[[mutation]]
+id = "split-compact-assignment-into-two-terminals"
+misunderstanding = "The generic closer and assignment marker can use two grammar terminals even when the scanner emits one token."
+expect = "kill"
+
+[[mutation.edit]]
+production = "assignedGenericWithArguments"
+find = "\">=\" [symbol(assignedGenericWithArguments), format(%1%2%3%4)]"
+replace = "\">\" \"=\" [symbol(assignedGenericWithArguments), format(%1%2%3%4 %5)]"
+
+# From language/empty-generic-tail/MUTATIONS.toml
+[[mutation]]
+id = "require-an-extra-close-for-the-empty-inner-type"
+misunderstanding = "An empty inner generic needs an extra closing token before the paired close."
+expect = "kill"
+
+[[mutation.edit]]
+production = "openGenericItemsEmptyTail"
+find = "ScopedName \"<\" [symbol(openGenericItemsEmptyTail)"
+replace = "ScopedName \"<\" \">\" [symbol(openGenericItemsEmptyTail)"
+
+# From language/while-terminal-comment-gaps/hill-climb/MUTATIONS.toml
+[[mutation]]
+id = "drop-terminal-while-opening-parenthesis"
+misunderstanding = "A terminal while guard begins directly after the while keyword and ends with a closing parenthesis."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockWhile"
+find = "\"while\" \"(\" SourceExpr \")\" BracedBlock"
+replace = "\"while\" SourceExpr \")\" BracedBlock"
+
+[[mutation.edit]]
+production = "blockWhile"
+find = "format(%1 %2%3%4 %5)"
+replace = "format(%1 %2%3 %4)"
+
+# From lexing/MUTATIONS.toml
+[[mutation]]
+id = "hex-allows-lower-g"
+misunderstanding = "A lowercase letter immediately after f is accepted as a hexadecimal digit."
+expect = "kill"
+
+[[mutation.edit]]
+find = "r\"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+\""
+replace = "r\"0x[0-9A-Fa-g]+|0o[0-7]+|0b[01]+\""
+
+[[mutation]]
+id = "hex-omits-uppercase-b-through-e"
+misunderstanding = "Only A and F are accepted as uppercase hexadecimal letter digits."
+expect = "kill"
+
+[[mutation.edit]]
+find = "r\"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+\""
+replace = "r\"0x[0-9AFa-f]+|0o[0-7]+|0b[01]+\""
+
+[[mutation]]
+id = "octal-allows-uppercase-prefix"
+misunderstanding = "An octal prefix is case-insensitive."
+expect = "kill"
+
+[[mutation.edit]]
+find = "r\"0x[0-9A-Fa-f]+|0o[0-7]+|0b[01]+\""
+replace = "r\"0x[0-9A-Fa-f]+|0[oO][0-7]+|0b[01]+\""
+
+# From multiplicative-chains/MUTATIONS.toml
+[[mutation]]
+id = "multiplicative-chains-associate-right"
+misunderstanding = "Division, remainder, and multiplication group from right to left."
+expect = "kill"
+
+[[mutation.edit]]
+find = "syntax left krsgroup-32638862ba42de58cb7f934f"
+replace = "syntax right krsgroup-32638862ba42de58cb7f934f"
+
+# From nested-expressions/MUTATIONS.toml
+[[mutation]]
+id = "braced-block-requires-expression-only"
+misunderstanding = "A braced expression contains a single value expression and cannot contain local statements."
+expect = "kill"
+
+[[mutation.edit]]
+production = "bracedBlockSyntaxBlock"
+find = "\"{\" Body \"}\""
+replace = "\"{\" SourceExpr \"}\""
+
+[[mutation]]
+id = "empty-braced-body-requires-semicolon"
+misunderstanding = "An empty branch or arm body still needs an empty statement."
+expect = "kill"
+
+[[mutation.edit]]
+production = "bracedBlockSyntaxEmptyBlock"
+find = "\"{\" \"}\" [symbol(bracedBlockSyntaxEmptyBlock), format(%1%2)]"
+replace = "\"{\" \";\" \"}\" [symbol(bracedBlockSyntaxEmptyBlock), format(%1%2%3)]"
+
+[[mutation]]
+id = "match-requires-grouped-scrutinee"
+misunderstanding = "Every nonempty match needs parentheses around its scrutinee like a boolean condition."
+expect = "kill"
+
+[[mutation.edit]]
+production = "matchSyntaxMatch"
+find = "\"match\" SourceExpr \"{\" MatchArms \"}\" [symbol(matchSyntaxMatch), format(%1 %2 %3 %4 %5)]"
+replace = "\"match\" \"(\" SourceExpr \")\" \"{\" MatchArms \"}\" [symbol(matchSyntaxMatch), format(%1 %2%3%4 %5 %6 %7)]"
+
+[[mutation]]
+id = "empty-match-requires-semicolon"
+misunderstanding = "An empty match arm list must contain a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "matchSyntaxEmptyMatch"
+find = "\"match\" SourceExpr \"{\" \"}\" [symbol(matchSyntaxEmptyMatch), format(%1 %2 %3%4)]"
+replace = "\"match\" SourceExpr \"{\" \";\" \"}\" [symbol(matchSyntaxEmptyMatch), format(%1 %2 %3%4%5)]"
+
+[[mutation]]
+id = "match-arm-uses-function-arrow"
+misunderstanding = "A match arm uses the same arrow as a function result type."
+expect = "kill"
+
+[[mutation.edit]]
+production = "armSyntaxArm"
+find = "ScalarPattern \"=>\" BracedBlock"
+replace = "ScalarPattern \"->\" BracedBlock"
+
+[[mutation]]
+id = "sequenced-block-expression-requires-semicolon"
+misunderstanding = "A block-bodied expression followed by whitespace and another statement must end with a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = "BlockBodiedExpr Body"
+replace = "BlockBodiedExpr \";\" Body"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = "avoid, format(%1 %2)"
+replace = "avoid, format(%1%2 %3)"
+
+[[mutation]]
+id = "match-arms-use-whitespace-separation"
+misunderstanding = "Adjacent match arms are separated by whitespace alone."
+expect = "kill"
+
+[[mutation.edit]]
+production = "armsSyntaxMore"
+find = "MatchArm \",\" MatchArms"
+replace = "MatchArm MatchArms"
+
+[[mutation.edit]]
+production = "armsSyntaxMore"
+find = "format(%1%2 %3)"
+replace = "format(%1 %2)"
+
+[[mutation]]
+id = "sequencing-has-no-rank"
+misunderstanding = "Segmentation into statements needs no ranking against a complete binary expression."
+expect = "kill"
+
+[[mutation.edit]]
+production = "blockBlockExpressionThen"
+find = "avoid, format(%1 %2)"
+replace = "format(%1 %2)"
+
+# From nested-expressions/terminal-abi-test/MUTATIONS.toml
+[[mutation]]
+id = "terminal-abi-test-requires-fallback"
+misunderstanding = "An ABI type test in an else-if branch requires a following else branch."
+expect = "kill"
+
+[[mutation.edit]]
+production = "otherwiseElseIfIsWithoutElse"
+find = "SourceIdentifier BracedBlock [symbol(otherwiseElseIfIsWithoutElse)"
+replace = "SourceIdentifier BracedBlock \"else\" [symbol(otherwiseElseIfIsWithoutElse)"
+
+[[mutation.edit]]
+production = "otherwiseElseIfIsWithoutElse"
+find = "format(%1 %2 %3 %4 %5 %6)"
+replace = "format(%1 %2 %3 %4 %5 %6 %7)"
+
+# From nested-pattern-separators/MUTATIONS.toml
+[[mutation]]
+id = "record-pattern-trailing-semicolon"
+misunderstanding = "A record pattern ends its field list with a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "patternFieldListTrailingPatternField"
+find = "PatternField \",\""
+replace = "PatternField \";\""
+
+[[mutation]]
+id = "anonymous-tuple-without-first-separator"
+misunderstanding = "A tuple pattern can juxtapose its first two members."
+expect = "kill"
+
+[[mutation.edit]]
+production = "tuplePatternSyntaxTuple"
+find = "\"(\" BindingPattern \",\" BindingElements \")\""
+replace = "\"(\" BindingPattern BindingElements \")\""
+
+[[mutation.edit]]
+production = "tuplePatternSyntaxTuple"
+find = "format(%1%2%3 %4%5)"
+replace = "format(%1%2 %3%4)"
+
+# From postfix-calls/MUTATIONS.toml
+[[mutation]]
+id = "computed-calls-require-arguments"
+misunderstanding = "Only a directly named callee or a method can take an empty argument list."
+expect = "kill"
+
+[[mutation.edit]]
+production = "callSuffixEmpty"
+find = "\"(\" \")\" [symbol(callSuffixEmpty), format(%1%2)]"
+replace = "\"(\" \";\" \")\" [symbol(callSuffixEmpty), format(%1%2%3)]"
+
+[[mutation]]
+id = "computed-calls-use-index-delimiters"
+misunderstanding = "Applying a computed function takes brackets around the arguments."
+expect = "kill"
+
+[[mutation.edit]]
+production = "callSuffixPositional"
+find = "\"(\" Arguments \")\""
+replace = "\"[\" Arguments \"]\""
+
+# From resource-declarations/MUTATIONS.toml
+[[mutation]]
+id = "utxo-nonempty-storage-keyword-changes"
+misunderstanding = "A nonempty UTXO storage section starts with state."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberStorage"
+find = "\"storage\" \"{\""
+replace = "\"state\" \"{\""
+
+[[mutation]]
+id = "utxo-empty-storage-uses-parentheses"
+misunderstanding = "An empty storage section uses parentheses."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberEmptyStorage"
+find = "\"storage\" \"{\" \"}\""
+replace = "\"storage\" \"(\" \")\""
+
+[[mutation]]
+id = "utxo-abi-member-keyword-changes"
+misunderstanding = "An ABI implementation starts with implements."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberAbiImpl"
+find = "\"impl\" SourceIdentifier"
+replace = "\"implements\" SourceIdentifier"
+
+[[mutation]]
+id = "indexed-token-field-is-const"
+misunderstanding = "An indexed token storage field uses const as its storage qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "fieldIndexedTokenField"
+find = "\"let\" \"mut\" SourceIdentifier"
+replace = "\"let\" \"const\" SourceIdentifier"
+
+[[mutation]]
+id = "token-burn-marker-takes-colon"
+misunderstanding = "A token burn declaration separates its lifecycle marker and function with a colon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "partBurn"
+find = "BurnKeyword AbiImplementation [symbol(partBurn), format(%1 %2)]"
+replace = "BurnKeyword \":\" AbiImplementation [symbol(partBurn), format(%1%2 %3)]"
+
+# From resource-declarations/empty-token-members/MUTATIONS.toml
+[[mutation]]
+id = "empty-token-storage-requires-semicolon"
+misunderstanding = "An empty token storage block requires a semicolon between the braces."
+expect = "kill"
+
+[[mutation.edit]]
+production = "partEmptyTokenStorage"
+find = "\"storage\" \"{\" \"}\""
+replace = "\"storage\" \"{\" \";\" \"}\""
+
+[[mutation.edit]]
+production = "partEmptyTokenStorage"
+find = "format(%1 %2%3)"
+replace = "format(%1 %2%3%4)"
+
+[[mutation]]
+id = "empty-token-abi-requires-semicolon"
+misunderstanding = "An empty token ABI implementation requires a semicolon between the braces."
+expect = "kill"
+
+[[mutation.edit]]
+production = "partTokenAbiImplEmpty"
+find = "\"impl\" SourceIdentifier \"{\" \"}\""
+replace = "\"impl\" SourceIdentifier \"{\" \";\" \"}\""
+
+[[mutation.edit]]
+production = "partTokenAbiImplEmpty"
+find = "format(%1 %2 %3%4)"
+replace = "format(%1 %2 %3%4%5)"
+
+# From resource-declarations/public-methods/MUTATIONS.toml
+[[mutation]]
+id = "unit-public-method-marker"
+misunderstanding = "A unit UTXO method without parameters uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberUnitMethod"
+find = "\"pub\" \"fn\""
+replace = "\"public\" \"fn\""
+
+[[mutation]]
+id = "parameterized-unit-public-method-marker"
+misunderstanding = "A parameterized unit UTXO method uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberUnitMethodWithParameters"
+find = "\"pub\" \"fn\""
+replace = "\"public\" \"fn\""
+
+[[mutation]]
+id = "value-public-method-marker"
+misunderstanding = "A value-returning UTXO method without parameters uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberMethod"
+find = "\"pub\" \"fn\""
+replace = "\"public\" \"fn\""
+
+[[mutation]]
+id = "parameterized-value-public-method-marker"
+misunderstanding = "A parameterized value-returning UTXO method uses public as its exported method qualifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberMethodWithParameters"
+find = "\"pub\" \"fn\""
+replace = "\"public\" \"fn\""
+
+# From resource-declarations/token-member-signatures/hill-climb/MUTATIONS.toml
+[[mutation]]
+id = "token-abi-limits-implementation-to-one-method"
+misunderstanding = "A token implementation of an ABI can contain only one method."
+expect = "kill"
+
+[[mutation.edit]]
+production = "partTokenAbiImpl"
+find = "\"{\" AbiImplementations \"}\""
+replace = "\"{\" AbiImplementation \"}\""
+
+[[mutation]]
+id = "value-member-omits-empty-body"
+misunderstanding = "A member with an explicit result type can leave off its empty body."
+expect = "kill"
+
+[[mutation.edit]]
+production = "implementationEmptyValueBody"
+find = "TypeAnnotation \"{\" \"}\""
+replace = "TypeAnnotation"
+
+[[mutation.edit]]
+production = "implementationEmptyValueBody"
+find = "format(%1 %2%3%4 %5 %6 %7%8)"
+replace = "format(%1 %2%3%4 %5 %6)"
+
+# From source-files/contract-marker-comment-gap/hill-climb/MUTATIONS.toml
+[[mutation]]
+id = "accept-contract-marker-without-semicolon"
+misunderstanding = "The contract keyword alone can mark a contract entry file."
+expect = "kill"
+
+[[mutation.edit]]
+production = "moduleDeclarationContract"
+find = "\"contract\" \";\" [symbol(moduleDeclarationContract), format(%1%2)]"
+replace = "\"contract\" [symbol(moduleDeclarationContract), format(%1)]"
+
+# From utxo-constructors/MUTATIONS.toml
+[[mutation]]
+id = "constructor-takes-script-modifier"
+misunderstanding = "A UTXO main function requires the coordinator's script modifier."
+expect = "kill"
+
+[[mutation.edit]]
+production = "memberConstructor"
+find = "MainKeyword AbiImplementation [symbol(memberConstructor), format(%1 %2)]"
+replace = "MainKeyword \"script\" AbiImplementation [symbol(memberConstructor), format(%1 %2 %3)]"
+
+[[mutation]]
+id = "empty-function-body-needs-semicolon"
+misunderstanding = "An empty resource function body must contain a semicolon."
+expect = "kill"
+
+[[mutation.edit]]
+production = "implementationEmptyBody"
+find = "\"{\" \"}\" [symbol(implementationEmptyBody), format(%1 %2%3%4 %5%6)]"
+replace = "\"{\" \";\" \"}\" [symbol(implementationEmptyBody), format(%1 %2%3%4 %5%6%7)]"

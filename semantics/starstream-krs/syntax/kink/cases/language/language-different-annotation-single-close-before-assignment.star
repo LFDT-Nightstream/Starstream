@@ -1,0 +1,1 @@
+fn inspect(x: i64, y: i64) -> bool { let value: pkg::A<i64>=x; value < y || y >= x }

@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "dispatch-unregistered-method.step.json" }
+CHECKPOINT = { "$data-file" = "dispatch-unregistered-method.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the dispatch-unregistered-method variation to its frozen neighboring checkpoint."

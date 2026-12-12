@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_negative_literal_minimum_for_every_width"
+reason = "Pinned 87d5d7ad9a1d checked call min()"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-checked-calls-integer-min-i8-literal-min-minim.json" }
+ENTRY = "integer-min-i8.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "min", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I8", value = -128, resources = {  } } } }

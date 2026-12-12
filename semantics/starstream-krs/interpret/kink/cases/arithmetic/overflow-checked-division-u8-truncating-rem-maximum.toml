@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_unsigned_division_truncates"
+reason = "Pinned 87d5d7ad9a1d u8 division assertion rem(255, 16)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-u8-truncating-div-maximum-pgm.json" }
+ENTRY = "integer-matrix-u8.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "rem", arguments = [255, 16] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "U8", value = 15, resources = {  } } } }

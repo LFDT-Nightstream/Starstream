@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "checked-facts__wasm-original-graph__blockheight.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checked-facts__wasm-original-graph__blockheight.wit_bindings.json"

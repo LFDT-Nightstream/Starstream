@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/cross-contract-anonymous-test-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

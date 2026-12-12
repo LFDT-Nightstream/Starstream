@@ -1,0 +1,1 @@
+{"Modules":{"entries":["unit-argument.star"],"modules":[{"Module":{"id":"unit-argument.star","imports":{},"program":{"Definitions":{"definitions":[{"Script":{"body":{"Tail":{"value":{"ValueArgument":{"slot":0,"ty":"Unit"}}}},"name":"unit_argument","parameters":[{"Value":{"name":"value","slot":0,"ty":"Unit"}}],"result":"Unit"}}]}}}}]}}

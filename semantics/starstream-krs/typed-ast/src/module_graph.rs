@@ -1,9 +1,9 @@
 //! Checked modules retain module identities and direct dependency edges.
 
-use crate::TypedProgram;
 use crate::call::{CallTarget, SourceOrigin};
 use crate::value_type::ValueType;
-use k::builtin::{Int, List, Map, Set, list, map, set, string};
+use crate::{Definition, Program, TypedDefinition, TypedProgram};
+use k::builtin::{Bool, List, Map, Set, set, string};
 
 k::sorts! {
     TypedModuleGraph;
@@ -40,7 +40,10 @@ pub enum Module {
     },
     #[k::symbol("checkedModuleWasm")]
     #[k::syntax("#typedWasmModule({id}, {exports})")]
-    Wasm { id: string::String, exports: List<WasmExport> },
+    Wasm {
+        id: string::String,
+        exports: List<WasmExport>,
+    },
 }
 
 #[k::constructors(sort = WasmExport, result = k::KResult, internal)]
@@ -56,7 +59,9 @@ pub enum WasmFunction {
 
 #[k::constructors(sort = CheckedImport, result = k::KResult, internal)]
 pub enum Import {
-    #[k::syntax("#checkedImport({origin}, {local}, {target}, {parameters}, {result}, {capabilities})")]
+    #[k::syntax(
+        "#checkedImport({origin}, {local}, {target}, {parameters}, {result}, {capabilities})"
+    )]
     Binding {
         origin: SourceOrigin,
         local: string::String,
@@ -69,50 +74,75 @@ pub enum Import {
 
 /// Module bodies included in one contract, following dependencies through
 /// helper modules. Other declared contracts have their own components.
-#[k::function(partial, internal)]
+#[k::function(total, internal)]
 pub fn ReachableFrom(
     modules: k::Term<List<TypedModule>>,
     entries: k::Term<List<string::String>>,
     entry: k::Term<string::String>,
 ) -> k::Term<Set<string::String>> {
-    VisitDependencies(modules, list::size(modules) - 1, set::item(entry), set::from_list(entries))
+    VisitDependencies(modules, set::item(entry), set::from_list(entries))
 }
 
-// Checked graphs are dependency-first, so a reverse pass visits each
+// Checked graphs are dependency-first, so folding from the tail visits each
 // reachable importer ahead of the dependencies that it adds to the set.
-#[k::function(partial)]
+#[k::function(total)]
 fn VisitDependencies(
     modules: k::Term<List<TypedModule>>,
-    index: k::Term<Int>,
     reachable: k::Term<Set<string::String>>,
     entries: k::Term<Set<string::String>>,
 ) -> k::Term<Set<string::String>>;
 
-#[k::function(partial)]
+#[k::function(total)]
 fn IncludeModule(
     module: k::Term<TypedModule>,
     reachable: k::Term<Set<string::String>>,
     entries: k::Term<Set<string::String>>,
 ) -> k::Term<Set<string::String>>;
 
+#[k::function(total)]
+fn IncludePathDependencies(
+    definitions: k::Term<List<TypedDefinition>>,
+    reachable: k::Term<Set<string::String>>,
+    entries: k::Term<Set<string::String>>,
+) -> k::Term<Set<string::String>>;
+
 k::equations! {
     for VisitDependencies;
-    #[k::requires(index >= 0)]
-    visit_importer: (modules, index, reachable, entries) =>
-        VisitDependencies(modules, index - 1,
-            IncludeModule(list::get(modules, index), reachable, entries), entries);
-    #[k::requires(index < 0)]
-    finished_membership: (_, index, reachable, _) => reachable;
+    finished_membership: ([], reachable, _) => reachable;
+    visit_importer: ([module, rest @ ..], reachable, entries) =>
+        IncludeModule(module, VisitDependencies(rest, reachable, entries), entries);
 }
 
 k::equations! {
     for IncludeModule;
-    #[k::requires(set::contains(id, reachable))]
-    include_legacy: (Module::Module(id, _, imports), reachable, entries) =>
-        set::union(reachable, set::difference(set::from_list(map::values(imports)), entries));
-    #[k::requires(set::contains(id, reachable))]
-    include_resolved: (Module::Linked(id, _, imports, _), reachable, entries) =>
-        set::union(reachable, set::difference(set::from_list(map::values(imports)), entries));
+    include_legacy: (Module::Module(id, Program::Definitions(definitions), _), reachable, entries) =>
+        IncludeReachable(set::contains(id, reachable), definitions, reachable, entries);
+    include_resolved: (Module::Linked(id, Program::Definitions(definitions), _, _), reachable, entries) =>
+        IncludeReachable(set::contains(id, reachable), definitions, reachable, entries);
+    leave_wasm_out: (Module::Wasm(_, _), reachable, _) => reachable;
+}
+
+#[k::function(total)]
+fn IncludeReachable(
+    included: k::Term<Bool>,
+    definitions: k::Term<List<TypedDefinition>>,
+    reachable: k::Term<Set<string::String>>,
+    entries: k::Term<Set<string::String>>,
+) -> k::Term<Set<string::String>>;
+
+k::equations! {
+    for IncludeReachable;
+    included_module: (true, definitions, reachable, entries) =>
+        IncludePathDependencies(definitions, reachable, entries);
+    skipped_module: (false, _, reachable, _) => reachable;
+}
+
+k::equations! {
+    for IncludePathDependencies;
+    no_more_dependencies: ([], reachable, _) => reachable;
+    include_path_dependency: ([Definition::PathDependency(_, target), rest @ ..], reachable, entries) =>
+        IncludePathDependencies(rest, set::union(reachable, set::difference(set::item(target), entries)), entries);
     #[k::equation(owise)]
-    leave_unreachable_out: (_, reachable, _) => reachable;
+    skip_non_dependency: ([_, rest @ ..], reachable, entries) =>
+        IncludePathDependencies(rest, reachable, entries);
 }

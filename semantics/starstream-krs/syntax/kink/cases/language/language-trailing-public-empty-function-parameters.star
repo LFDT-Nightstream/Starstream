@@ -1,0 +1,1 @@
+fn empty(left: i64, pub right: bool,) -> i64 {}

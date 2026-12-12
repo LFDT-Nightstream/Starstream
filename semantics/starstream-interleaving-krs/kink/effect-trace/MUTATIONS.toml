@@ -1,0 +1,79 @@
+[[mutation]]
+id = "skip-restarts-at-first-frame"
+misunderstanding = "Skipping the final candidate restarts the outward search."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--skip"
+find = "# effectHandlerPending , Parent:EffectHead , Depth:Int"
+replace = "# effectHandlerPending , # effectHead ( 0 ) , Depth:Int"
+
+[[mutation]]
+id = "skip-can-bypass-a-match"
+misunderstanding = "An explicit skip may bypass a matching handler."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--skip"
+find = "notBool Effect:EffectIdentity in Effects:Set"
+replace = "true"
+
+[[mutation]]
+id = "enter-ignores-frame-id"
+misunderstanding = "Matching an effect identity suffices to enter an explicitly named handler frame."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--enter"
+find = "(FrameId:Int ==Int ExpectedId:Int)"
+replace = "true"
+
+[[mutation]]
+id = "accept-loses-raisers-head"
+misunderstanding = "The handler's empty scope chain remains visible after acceptance."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--accept"
+find = "# effectResumePending , SavedHead:EffectHead , SavedDepth:Int"
+replace = "# effectResumePending , # noEffectHead , SavedDepth:Int"
+
+[[mutation]]
+id = "resume-stays-pending"
+misunderstanding = "Consuming an accepted result leaves the raiser pending."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--resume"
+find = "# effectStatus ( Caller:EffectActor , SavedPhase:EffectPhase , Head:EffectHead , Depth:Int )"
+replace = "# effectStatus ( Caller:EffectActor , # effectResumePending , Head:EffectHead , Depth:Int )"
+
+[[mutation]]
+id = "resume-ignores-result-identity"
+misunderstanding = "A caller may consume any valid result after an accepted handler."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--resume"
+find = "(Result:List ==K Expected:List)"
+replace = "true"
+
+[[mutation]]
+id = "accept-ignores-open-local-scopes"
+misunderstanding = "An accepting handler may exit with one of its local scopes still open."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--accept"
+find = "(Depth:Int ==Int 0)"
+replace = "true"
+
+[[mutation]]
+id = "enter-ignores-arguments"
+misunderstanding = "The handler entry arguments need not equal the pending raise arguments."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--effect_trace--enter"
+find = "(Arguments:List ==K ExpectedArguments:List)"
+replace = "true"

@@ -1,14 +1,19 @@
 //! Consume a source AST and export a checked Starstream artifact.
 
 use crate::abi::CollectAbis;
+use crate::abi_constants::{AbiConstantBindings, AbiConstantDefinitions};
 use crate::aggregate::{AggregateRegistry, ImportTypeScope, RegisteredAggregates, Registry};
-use crate::calls::{ModuleBodyScope, ScriptBindings, SignatureError};
-use crate::declaration::{CheckDeclaration, DeclarationWarnings, DeclarationCheck, DefinitionResult, FailureOutcome, FirstReason, LocateReportedDeclaration};
-use crate::effects::{EffectDeclarations, EffectDefinitions};
-use crate::host::{CatalogWithStandardEffects, NamedWitOutcome, LinkWitPackageImports, PackageScope, WitPackageScope};
+use crate::calls::{ScriptBindings, SignatureError};
+use crate::declaration::{
+    CheckDeclaration, DeclarationCheck, DeclarationWarnings, DefinitionResult, FailureOutcome,
+    FirstReason, LocateReportedDeclaration,
+};
+use crate::host::{
+    CatalogWithStandardEffects, LinkWitPackageImports, NamedWitOutcome, PackageScope,
+    WitPackageScope,
+};
 use crate::plan::{Binding, BindingName};
 use crate::resource_flow::HasDefiniteResourceReuse;
-use crate::resource_scope::EventDefinitions;
 use k::builtin::{Int, KSequence, List, Map, list, map, string};
 use starstream_syntax::{SourceDeclaration, SourceDeclarations, SourceProgram, abi::AbiSignatures};
 use starstream_typed_ast::host::HostSignature;
@@ -24,11 +29,21 @@ pub enum Control {
     #[k::syntax("#startTypecheck({source})")]
     Start { source: SourceProgram },
     #[k::syntax("#registeredTypecheck({source}, {registration})")]
-    Registered { source: SourceProgram, registration: AggregateRegistry },
+    Registered {
+        source: SourceProgram,
+        registration: AggregateRegistry,
+    },
     #[k::syntax("#checkedImports({source}, {imports})")]
-    ResolveImports { source: SourceProgram, imports: WitPackageScope },
+    ResolveImports {
+        source: SourceProgram,
+        imports: WitPackageScope,
+    },
     #[k::syntax("#checkDeclaration({source}, {aggregate_types}, {position})")]
-    Visit { source: SourceProgram, aggregate_types: Map<string::String, ValueType>, position: Int },
+    Visit {
+        source: SourceProgram,
+        aggregate_types: Map<string::String, ValueType>,
+        position: Int,
+    },
     #[k::syntax("#publishCheckedDeclaration({definition})")]
     Publish { definition: DefinitionResult },
     #[k::syntax("#finishTypecheck")]
@@ -74,7 +89,7 @@ impl Typecheck {
             wit_bindings: CatalogWithStandardEffects(catalog),
             reason: "",
             warnings: [],
-            typed_program: Program::Definitions(list::concat(EventDefinitions(pgm, ""), EffectDefinitions(EffectDeclarations(pgm), 0))),
+            typed_program: Program::Definitions([]),
         }
     }
 }
@@ -89,12 +104,16 @@ k::rules! {
     register_program: { k: [Control::ResolveImports(pgm, PackageScope::Ready(scope))] } => {
         k: [Control::Registered(pgm, RegisteredAggregates(pgm, "", scope))],
     };
-    check_program: { k: [Control::Registered(pgm, Registry::Known(types, scope, _, []))], callable_bindings: _ } => {
+    check_program: {
+        k: [Control::Registered(pgm, Registry::Known(types, scope, _, [], constants, _))],
+        callable_bindings: _, typed_program: _,
+    } => {
         k: [Control::Visit(pgm, types, 0), Control::Finish()],
-        callable_bindings: ScriptBindings(pgm, ModuleBodyScope(pgm, "", scope)),
+        callable_bindings: ScriptBindings(pgm, AbiConstantBindings(constants, "", scope)),
+        typed_program: Program::Definitions(AbiConstantDefinitions(constants, "")),
     };
     invalid_declaration_signature: {
-        k: [Control::Registered(_, Registry::Known(_, _, _, [SignatureError::Rejected(_, error), ..]))],
+        k: [Control::Registered(_, Registry::Known(_, _, _, [SignatureError::Rejected(_, error), ..], _, _))],
         outcome: _, reason: _, typed_program: _,
     } => { k: [], outcome: "rejected", reason: error, typed_program: Program::Definitions([]) };
     invalid_named_wit_import: {

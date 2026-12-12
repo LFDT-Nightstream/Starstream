@@ -1,0 +1,2 @@
+[inputs]
+PGM = { "$data-file" = "trailing-declared-tuple-member-origin.json" }

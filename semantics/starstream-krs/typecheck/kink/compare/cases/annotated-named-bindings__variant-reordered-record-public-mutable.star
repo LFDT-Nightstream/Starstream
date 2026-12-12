@@ -1,0 +1,1 @@
+enum Only { Value { left: i64, ready: bool } } fn get(pub data: Only) -> i64 { let pub mut Only::Value { ready: first, left: second }: Only = data; second = 12; let pub copy = second; copy }

@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-precedence-utxo-body-replay__named-let-subject-before-miss.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "type-mismatch"

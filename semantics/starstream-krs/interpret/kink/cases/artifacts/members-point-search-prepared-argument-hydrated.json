@@ -1,0 +1,1 @@
+[{"Snapshot":{"id":0,"arguments":[],"point":1,"resource":{"Declared":{"kind":"Utxo","module":"suspended-argument.star","name":"Holder"}},"storage":{},"locals":{"$map":[[1,true],[-585,4]]}}}]

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "suspend-activation.star#complete value after resume"
+reason = "Compare actual Starstream and KRS application events in source order."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/match-values-suspend-activation-0-pgm.json" }
+ENTRY = "suspend-activation.star"
+ACTIONS = [{ RunTest = { module = "suspend-activation.star", index = 0 } }]

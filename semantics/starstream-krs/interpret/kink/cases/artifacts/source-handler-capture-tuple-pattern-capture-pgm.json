@@ -1,0 +1,203 @@
+{
+  "Modules": {
+    "entries": [
+      "tuple-pattern-capture.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "tuple-pattern-capture.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "tuple-pattern-capture.star",
+                            "name": "Fetch"
+                          }
+                        },
+                        "name": "fetch"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Assign": {
+                        "next": {
+                          "Assign": {
+                            "next": {
+                              "TryWith": {
+                                "handlers": [
+                                  {
+                                    "CapturingClause": {
+                                      "body": {
+                                        "Tail": {
+                                          "value": {
+                                            "CaptureRead": {
+                                              "slot": 0,
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "captures": [
+                                        {
+                                          "Local": {
+                                            "slot": 1,
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      ],
+                                      "effect": {
+                                        "Abi": {
+                                          "abi": "effects",
+                                          "declaration": {
+                                            "AbiEffect": {
+                                              "abi": "Effects",
+                                              "module": "tuple-pattern-capture.star",
+                                              "name": "Fetch"
+                                            }
+                                          },
+                                          "name": "fetch"
+                                        }
+                                      },
+                                      "parameters": [],
+                                      "result": "I64"
+                                    }
+                                  }
+                                ],
+                                "next": {
+                                  "Tail": {
+                                    "value": {
+                                      "Local": {
+                                        "slot": 1,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "subject": {
+                                  "Discard": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "value": {
+                                      "Raise": {
+                                        "arguments": [],
+                                        "effect": {
+                                          "Abi": {
+                                            "abi": "effects",
+                                            "declaration": {
+                                              "AbiEffect": {
+                                                "abi": "Effects",
+                                                "module": "tuple-pattern-capture.star",
+                                                "name": "Fetch"
+                                              }
+                                            },
+                                            "name": "fetch"
+                                          }
+                                        },
+                                        "result": "I64"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "value": {
+                              "TupleElement": {
+                                "index": 0,
+                                "tuple": {
+                                  "ValueLocal": {
+                                    "slot": 0,
+                                    "ty": {
+                                      "Tuple": {
+                                        "members": {
+                                          "More": {
+                                            "head": "I64",
+                                            "rest": {
+                                              "More": {
+                                                "head": "I64",
+                                                "rest": "End"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "ty": "I64"
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "value": {
+                          "Tuple": {
+                            "members": [
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 1
+                                }
+                              },
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 2
+                                }
+                              }
+                            ],
+                            "ty": {
+                              "Tuple": {
+                                "members": {
+                                  "More": {
+                                    "head": "I64",
+                                    "rest": {
+                                      "More": {
+                                        "head": "I64",
+                                        "rest": "End"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

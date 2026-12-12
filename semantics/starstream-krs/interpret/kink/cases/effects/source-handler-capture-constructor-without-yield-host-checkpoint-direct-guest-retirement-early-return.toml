@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = "constructor-host-checkpoint.star"
+PGM = { "$data-file" = "../artifacts/members-point-search-completed-try-pgm.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [10, true], target = { Declared = { module = "constructor-host-checkpoint.star", kind = "Constructor", name = "Meter::open" } } }

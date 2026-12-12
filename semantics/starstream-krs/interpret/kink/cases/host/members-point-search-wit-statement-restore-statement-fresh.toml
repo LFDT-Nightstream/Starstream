@@ -1,0 +1,8 @@
+expect = { halt = "stuck", class = "finished", compare = ["outcome"], cells = { outcome = "completed" } }
+
+[inputs]
+ENTRY = "host-before-yield.star"
+HOST_REPLIES = []
+PGM = { "$data-file" = "../artifacts/members-point-search-wit-statement-restore-statement-fresh-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/members-point-search-wit-statement-restore-statement-fresh-actio.json" }
+HYDRATED = { "$data-file" = "../artifacts/members-point-search-wit-statement-restore-statement-fresh-hydra.json" }

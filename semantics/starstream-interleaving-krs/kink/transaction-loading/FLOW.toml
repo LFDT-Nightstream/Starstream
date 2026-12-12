@@ -1,0 +1,27 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "transaction-loading" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "loading-result"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "native-quint-loading"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+time_ms = 60000
+omits = ["k"]
+views = [{ projection = "loading-result", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/controls.toml#finished-refuses-loading"
+reason = "Finished is a supplied phase that the loading facet never produces. The explicit Finished checkpoint reaches the disabled fallback without a rule that consumes that constructor."

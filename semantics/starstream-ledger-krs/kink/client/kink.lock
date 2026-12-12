@@ -9,7 +9,9 @@ definition = "starstream-ledger-krs:client"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -104,11 +106,35 @@ projections = [
   { name = "client-result", status = "killed", killer = "cases/prepare-malformed-lineage.toml" },
 ]
 
+[[run.mutation]]
+id = "match-only-client-export"
+status = "killed"
+killer = "cases/continuation-contract-mismatch.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/continuation-contract-mismatch.toml" },
+]
+
+[[run.mutation]]
+id = "forget-fresh-output-handle"
+status = "killed"
+killer = "cases/duplicate-fresh-output-handle.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/duplicate-fresh-output-handle.toml" },
+]
+
+[[run.mutation]]
+id = "drop-signer-lower-bound"
+status = "killed"
+killer = "cases/negative-signer-before-binding.toml"
+projections = [
+  { name = "client-result", status = "killed", killer = "cases/negative-signer-before-binding.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "client-result"
-killed = 10
+killed = 13
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -116,6 +142,42 @@ survivors = 0
 # the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
 # waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
 # where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/call-args-duplicate-utxo.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-extra-argument.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-missing-argument.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-utxo-for-token.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-utxo-for-value.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-valid.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-value-for-token.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/call-args-value-for-utxo.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/continuation-contract-mismatch.toml"
+expectation = "holds"
+
 [[run.program]]
 id = "cases/continuation-export-mismatch.toml"
 expectation = "holds"
@@ -133,6 +195,10 @@ id = "cases/duplicate-continuing-handle.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/duplicate-fresh-output-handle.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/duplicate-input-handle.toml"
 expectation = "holds"
 
@@ -141,11 +207,19 @@ id = "cases/mixed-output-lineage.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/negative-signer-before-binding.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/ordered-application-events.toml"
 expectation = "holds"
 
 [[run.program]]
 id = "cases/prepare-continued-snapshot.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-contract-mismatch.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -185,6 +259,14 @@ id = "cases/prepare-missing-output.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/prepare-mixed-globals.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/prepare-transaction-full-state.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/prepare-transaction.toml"
 expectation = "holds"
 
@@ -198,6 +280,10 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/prepare.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/published-score-fresh-and-continued.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -216,11 +302,251 @@ expectation = "holds"
 id = "cases/trap.toml"
 expectation = "holds"
 
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::snapshot::Data::Segment",
+  "syntax:crate::transaction::Event::Event",
+  "syntax:crate::snapshot::Global::F32",
+  "syntax:crate::snapshot::Global::F64",
+  "syntax:crate::snapshot::Global::I32",
+  "syntax:crate::snapshot::Global::I64",
+  "syntax:crate::snapshot::Global::V128",
+  "syntax:crate::snapshot::Method::Hash",
+  "syntax:crate::client::Client::Pending",
+  "syntax:crate::snapshot::Module::Snapshot",
+  "syntax:crate::transaction::Published::Contents",
+  "syntax:crate::Result::Component",
+  "syntax:crate::Result::GenesisOutputs",
+  "syntax:crate::Result::Pending",
+  "syntax:crate::Result::Published",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--accept_snapshot+reject_snapshot_identity--IdentityMatches"
+negates = "IdentityMatches(snapshot, contract, instance)"
+rules = [
+  "rule:crate::client::accept_snapshot",
+  "rule:crate::client::reject_snapshot_identity",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--accept_utxo_call_argument+reject_duplicate_utxo_call_argument--atom"
+negates = "set::contains(reference, seen)"
+rules = [
+  "rule:crate::client::accept_utxo_call_argument",
+  "rule:crate::client::reject_duplicate_utxo_call_argument",
+]
+status = "distinguished"
+killer = "cases/call-args-valid.toml"
+
+[[coverage.flip]]
+id = "flip--bind_input_position+reject_duplicate_input_handle--atom"
+negates = "map::in_keys(handle, bindings)"
+rules = [
+  "rule:crate::client::bind_input_position",
+  "rule:crate::client::reject_duplicate_input_handle",
+]
+status = "distinguished"
+killer = "cases/continuation-contract-mismatch.toml"
+
+[[coverage.flip]]
+id = "flip--check_required_signer_id+reject_invalid_required_signer--ValidSignerId"
+negates = "ValidSignerId(signer)"
+rules = [
+  "rule:crate::client::check_required_signer_id",
+  "rule:crate::client::reject_invalid_required_signer",
+]
+status = "distinguished"
+killer = "cases/required-signer-width.toml"
+
+[[coverage.flip]]
+id = "flip--identify_continuation+record_new_output+reject_duplicate_output_handle--atom"
+negates = "set::contains(handle, survivors)"
+rules = [
+  "rule:crate::client::identify_continuation",
+  "rule:crate::client::record_new_output",
+  "rule:crate::client::reject_duplicate_output_handle",
+]
+status = "distinguished"
+killer = "cases/continuation-contract-mismatch.toml"
+
+[[coverage.flip]]
+id = "flip--identify_continuation+record_new_output--atom"
+negates = "map::in_keys(handle, bindings)"
+rules = [
+  "rule:crate::client::identify_continuation",
+  "rule:crate::client::record_new_output",
+]
+status = "distinguished"
+killer = "cases/continuation-contract-mismatch.toml"
+
+[[coverage.flip]]
+id = "flip--load_next_input+reject_expected_contract--ValidDigest"
+negates = "ValidDigest(contract)"
+rules = [
+  "rule:crate::client::load_next_input",
+  "rule:crate::client::reject_expected_contract",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--record_continuing_output+reject_continuation_identity--IdentityMatches"
+negates = "IdentityMatches(original, artifact, instance)"
+rules = [
+  "rule:crate::client::record_continuing_output",
+  "rule:crate::client::reject_continuation_identity",
+]
+status = "distinguished"
+killer = "cases/continuation-contract-mismatch.toml"
+
+[[coverage.flip]]
+id = "flip--checked_output_1+checked_output_2--SnapshotError"
+negates = 'string::eq(SnapshotError(snapshot), "")'
+rules = [
+  "rule:crate::lookup::checked_output_1",
+  "rule:crate::lookup::checked_output_2",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--missing_projection+projected_output--atom"
+negates = "map::in_keys(digest, transactions)"
+rules = [
+  "rule:crate::lookup::missing_projection",
+  "rule:crate::lookup::projected_output",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--output_found--IntLess"
+negates = "index < list::size(outputs)"
+rules = [
+  "rule:crate::lookup::output_found",
+]
+status = "distinguished"
+killer = "cases/prepare-unknown-transaction-output.toml"
+
+[[coverage.flip]]
+id = "flip--resolve_snapshot_output_1+resolve_snapshot_output_2--ReferenceError"
+negates = 'string::eq(ReferenceError(reference), "")'
+rules = [
+  "rule:crate::lookup::resolve_snapshot_output_1",
+  "rule:crate::lookup::resolve_snapshot_output_2",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_contract+invalid_lineage+valid_snapshot--ValidDigest"
+negates = "ValidDigest(contract)"
+rules = [
+  "rule:crate::reference::invalid_contract",
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_lineage+valid_snapshot--ValidOrigin"
+negates = "ValidOrigin(input)"
+rules = [
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_genesis_index+valid_genesis--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_genesis_index",
+  "rule:crate::reference::valid_genesis",
+]
+status = "distinguished"
+killer = "cases/prepare-contract-mismatch.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_digest+invalid_transaction_index+valid_transaction--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::reference::invalid_transaction_digest",
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_index+valid_transaction--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/prepare-continued-snapshot.toml"
+
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -228,128 +554,312 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "assembly-retains-application-event-order-and-duplicates"
 status = "hit"
 witness = "cases/ordered-application-events.toml"
+claims = [
+  { program = "cases/ordered-application-events.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "prepared-outputs-follow-reference-order"
 status = "hit"
 witness = "cases/prepare.toml"
+claims = [
+  { program = "cases/prepare.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "wrong-export-rejected-before-guest-invocation"
 status = "hit"
 witness = "cases/prepare-mismatch.toml"
+claims = [
+  { program = "cases/prepare-mismatch.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "invalid-contract-width-refused-before-guest-hydration"
 status = "hit"
 witness = "cases/prepare-malformed-contract.toml"
+claims = [
+  { program = "cases/prepare-malformed-contract.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "invalid-published-contract-width-refused-before-guest-hydration"
 status = "hit"
 witness = "cases/prepare-malformed-snapshot.toml"
+claims = [
+  { program = "cases/prepare-malformed-snapshot.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "first-survivor-retains-input-zero-and-emits-captured-update"
 status = "hit"
 witness = "cases/continue-a.toml"
+claims = [
+  { program = "cases/continue-a.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "second-survivor-retains-input-one-and-emits-captured-update"
 status = "hit"
 witness = "cases/continue-b.toml"
+claims = [
+  { program = "cases/continue-b.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "survivors-keep-input-order-and-precede-new-outputs"
 status = "hit"
 witness = "cases/mixed-output-lineage.toml"
+claims = [
+  { program = "cases/mixed-output-lineage.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "assembly-preserves-the-required-signer-for-the-consumed-input"
 status = "hit"
 witness = "cases/required-signer.toml"
+claims = [
+  { program = "cases/required-signer.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "signer-assembly-preserves-distinct-u64-ids"
 status = "hit"
 witness = "cases/required-signer-width.toml"
+claims = [
+  { program = "cases/required-signer-width.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "invalid-signer-disclosure-prevents-assembly"
 status = "hit"
 witness = "cases/required-signer-out-of-range.toml"
+claims = [
+  { program = "cases/required-signer-out-of-range.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "guest-trap-produces-no-transaction"
 status = "hit"
 witness = "cases/trap.toml"
+claims = [
+  { program = "cases/trap.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "missing-second-output-prevents-publishing-partial-hydration"
 status = "hit"
 witness = "cases/prepare-missing-output.toml"
+claims = [
+  { program = "cases/prepare-missing-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "duplicate-hydrated-handle-prevents-assembly"
 status = "hit"
 witness = "cases/duplicate-input-handle.toml"
+claims = [
+  { program = "cases/duplicate-input-handle.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "duplicate-continuing-handle-prevents-assembly"
 status = "hit"
 witness = "cases/duplicate-continuing-handle.toml"
+claims = [
+  { program = "cases/duplicate-continuing-handle.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "continuation-cannot-change-resource-export"
 status = "hit"
 witness = "cases/continuation-export-mismatch.toml"
+claims = [
+  { program = "cases/continuation-export-mismatch.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "prepare-restores-captured-transaction-output"
 status = "hit"
 witness = "cases/prepare-transaction.toml"
+claims = [
+  { program = "cases/prepare-transaction.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "unknown-transaction-refused-before-hydration"
 status = "hit"
 witness = "cases/prepare-unknown-transaction.toml"
+claims = [
+  { program = "cases/prepare-unknown-transaction.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "absent-transaction-output-refused-before-hydration"
 status = "hit"
 witness = "cases/prepare-unknown-transaction-output.toml"
+claims = [
+  { program = "cases/prepare-unknown-transaction-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "malformed-transaction-digest-refused-before-hydration"
 status = "hit"
 witness = "cases/prepare-malformed-transaction-digest.toml"
+claims = [
+  { program = "cases/prepare-malformed-transaction-digest.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "malformed-transaction-index-refused-before-hydration"
 status = "hit"
 witness = "cases/prepare-malformed-transaction-index.toml"
+claims = [
+  { program = "cases/prepare-malformed-transaction-index.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "out-of-range-genesis-positions-refused-before-lookup"
 status = "hit"
 witness = "cases/prepare-genesis-negative-index.toml"
+claims = [
+  { program = "cases/prepare-genesis-negative-index.toml", verdict = "holds" },
+  { program = "cases/prepare-genesis-overflow-index.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "prepared-continuation-retains-previous-input"
 status = "hit"
 witness = "cases/prepare-continued-snapshot.toml"
+claims = [
+  { program = "cases/prepare-continued-snapshot.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "malformed-continuation-lineage-refused-before-hydration"
 status = "hit"
 witness = "cases/prepare-malformed-lineage.toml"
+claims = [
+  { program = "cases/prepare-malformed-lineage.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "prepared-outputs-retain-the-captured-module-state"
 status = "hit"
 witness = "cases/prepare.toml"
+claims = [
+  { program = "cases/prepare.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "matching-export-does-not-hydrate-a-different-component"
+status = "hit"
+witness = "cases/prepare-contract-mismatch.toml"
+claims = [
+  { program = "cases/prepare-contract-mismatch.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "matching-export-does-not-continue-a-different-component"
+status = "hit"
+witness = "cases/continuation-contract-mismatch.toml"
+claims = [
+  { program = "cases/continuation-contract-mismatch.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "second-fresh-output-cannot-reuse-the-handle"
+status = "hit"
+witness = "cases/duplicate-fresh-output-handle.toml"
+claims = [
+  { program = "cases/duplicate-fresh-output-handle.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "negative-signer-refuses-before-any-hydrated-handle-binds"
+status = "hit"
+witness = "cases/negative-signer-before-binding.toml"
+claims = [
+  { program = "cases/negative-signer-before-binding.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "published-score-snapshots-retain-reference-order-and-lineage"
+status = "hit"
+witness = "cases/published-score-fresh-and-continued.toml"
+claims = [
+  { program = "cases/published-score-fresh-and-continued.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "prepare-keeps-native-float-bits-and-simd-lanes"
+status = "hit"
+witness = "cases/prepare-mixed-globals.toml"
+claims = [
+  { program = "cases/prepare-mixed-globals.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exact-published-output-preparation-retains-module-state"
+status = "hit"
+witness = "cases/prepare-transaction-full-state.toml"
+claims = [
+  { program = "cases/prepare-transaction-full-state.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-accept-distinct-utxo-and-value-parameters"
+status = "hit"
+witness = "cases/call-args-valid.toml"
+claims = [
+  { program = "cases/call-args-valid.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-reject-duplicate-utxo-reference"
+status = "hit"
+witness = "cases/call-args-duplicate-utxo.toml"
+claims = [
+  { program = "cases/call-args-duplicate-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-reject-value-for-utxo-parameter"
+status = "hit"
+witness = "cases/call-args-value-for-utxo.toml"
+claims = [
+  { program = "cases/call-args-value-for-utxo.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-reject-value-for-token-parameter"
+status = "hit"
+witness = "cases/call-args-value-for-token.toml"
+claims = [
+  { program = "cases/call-args-value-for-token.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-reject-utxo-for-non-utxo-parameters"
+status = "hit"
+witness = "cases/call-args-utxo-for-token.toml"
+claims = [
+  { program = "cases/call-args-utxo-for-token.toml", verdict = "holds" },
+  { program = "cases/call-args-utxo-for-value.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "call-arguments-reject-length-mismatch"
+status = "hit"
+witness = "cases/call-args-extra-argument.toml"
+claims = [
+  { program = "cases/call-args-extra-argument.toml", verdict = "holds" },
+  { program = "cases/call-args-missing-argument.toml", verdict = "holds" },
+]

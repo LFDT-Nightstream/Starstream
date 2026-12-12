@@ -2,7 +2,12 @@
 krs = { package = "starstream-ledger-krs", definition = "statement" }
 
 [[program]]
-cases = "generated/*.toml"
+cases = "cases/*.toml"
+
+[[projection]]
+name = "statement-result"
+kind = "end"
+compare = ["k", "result"]
 
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

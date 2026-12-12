@@ -13,7 +13,7 @@ bun typecheck/run.ts --entry ../../starstream-to-wasm/tests/inputs/add.star \
 ```
 
 Pass `--wat` on the last command to serialize the typed term as WAT.
-The serializer covers this lowering slice. The [typed unparse request](../docs/krs-typed-artifact-unparse.md) describes the grammar operation needed to share printing with wasm-krs.
+The serializer covers this lowering slice.
 The lowering slice supports a single exported script with i64 parameters and an i64 or Unit result.
 i64 expressions support parameter and local reads, literals, and addition.
 Local declarations and reads support i64, u8, and u16. Wasm uses i32 carriers for the two narrow unsigned types.
@@ -24,16 +24,9 @@ addition. Other definitions, linked dependencies, and unsupported bodies or
 expressions return a refusal. The export name currently uses the lowercase
 ASCII identifier subset that needs no component name normalization.
 
-The `emit` facet retains the earlier text and component path and its corpus.
-The current KRS compiler refuses that facet at its existing quoted external-ID
-string. The typed Core facet has its own runnable KINK comparison.
-Typed component packaging, linkage, ABI naming, and broader guest lowering
-are separate milestones. The [Core execution corpus](kink/typed-core/README.md)
-compares actual return values and traps against the pinned native compiler.
-
-[Conditional execution cases](kink/typed-conditionals/README.md) exercise typed result and Unit branches.
-[Local execution cases](kink/typed-locals/README.md) exercise the original radix fixture and a parameter offset control.
-The [direct lowering corpus](kink/core-hill-climb/README.md) checks emitted instructions, scoped refusal, and mutations against the emitter configuration.
+The `emit` facet retains the earlier text and component path.
+The typed Core facet has its own canonical KINK corpus ([kink/core/FLOW.toml](kink/core/FLOW.toml) · [patterns](kink/core/PATTERNS.toml) · [mutations](kink/core/MUTATIONS.toml) · [lock](kink/core/kink.lock)) covering typed values, conditionals, locals, overflow modes, scoped refusal, and mutations.
+Typed component packaging, linkage, ABI naming, and broader guest lowering are separate Phase 4 milestones.
 
 The `script-abi` facet checks flat export parameter budgets on the selected checked graph.
-Its [comparison corpus](kink/script-abi/README.md) runs the original wide-helper workspace and two boundary controls against the pinned compiler.
+Its canonical corpus ([kink/script-abi/FLOW.toml](kink/script-abi/FLOW.toml) · [patterns](kink/script-abi/PATTERNS.toml) · [mutations](kink/script-abi/MUTATIONS.toml) · [lock](kink/script-abi/kink.lock)) runs the wide-helper workspace and boundary controls.

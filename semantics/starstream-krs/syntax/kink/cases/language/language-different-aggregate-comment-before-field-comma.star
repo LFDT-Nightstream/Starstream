@@ -1,0 +1,1 @@
+struct Settings { first: i64 /* before comma */, second: bool }

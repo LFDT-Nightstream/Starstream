@@ -1,0 +1,1 @@
+fn value() { let pub x: = 7; }

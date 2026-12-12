@@ -1,0 +1,1 @@
+fn value() { let pub mut x: i64 = 7; }

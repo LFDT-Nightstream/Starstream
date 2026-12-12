@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-member-record-handler-replay__missing-initializer.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "rejected"

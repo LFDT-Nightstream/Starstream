@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "storage-positive-4.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "storage_transaction_accepts_surviving_and_consumed_outputs variant 4"

@@ -1,0 +1,1 @@
+fn use_call() { pkg::a::b::c::get().left.value(3) }

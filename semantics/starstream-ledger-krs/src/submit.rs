@@ -249,7 +249,7 @@ pub fn Spend(
 #[k::function(total, internal)]
 pub fn Authorized(reference: k::Term<OutputRef>, admin: k::Term<Bool>) -> k::Term<Bool>;
 
-#[k::function(total, internal)]
+#[k::function(partial, internal)]
 pub fn RemoveOutput(
     reference: k::Term<OutputRef>, input: k::Term<LiveOutput>, state: k::Term<SpendResult>,
 ) -> k::Term<SpendResult>;
@@ -288,7 +288,6 @@ k::equations! {
     spend_input: (reference, Live::Unspent(coroutine, output), Spending::Resolved(spent, live, tips)) =>
         Spending::Resolved(list::concat(spent, list::item(Live::Unspent(coroutine, output))),
             map::remove(live, reference), map::remove(tips, coroutine));
-    failed_before_remove: (_, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
 }
 
 #[k::function(partial, internal)]
@@ -306,7 +305,7 @@ pub fn ContinueOutput(
     reference: k::Term<OutputRef>, output: k::Term<OutputSnapshot>, prior: k::Term<LiveOutput>, state: k::Term<SpendResult>,
 ) -> k::Term<SpendResult>;
 
-#[k::function(total, internal)]
+#[k::function(partial, internal)]
 pub fn WriteOutput(
     reference: k::Term<OutputRef>, coroutine: k::Term<OutputRef>, output: k::Term<OutputSnapshot>, state: k::Term<SpendResult>,
 ) -> k::Term<SpendResult>;
@@ -326,13 +325,13 @@ k::equations! {
     for AddOutput;
     create_coroutine: (reference, Output::Snapshot(contract, instance, methods, storage, modules, Origin::New()), state) =>
         WriteOutput(reference, reference, Output::Snapshot(contract, instance, methods, storage, modules, Origin::New()), state);
-    #[k::requires(input >= 0 && input < list::size(spent))]
+    #[k::requires(input < list::size(spent))]
     continue_coroutine: (reference, Output::Snapshot(contract, instance, methods, storage, modules, Origin::Continued(input)),
         Spending::Resolved(spent, live, tips)) =>
         ContinueOutput(reference, Output::Snapshot(contract, instance, methods, storage, modules, Origin::Continued(input)),
             list::get(spent, input), Spending::Resolved(spent, live, tips));
-    #[k::requires(input < 0 || input >= list::size(spent))]
-    unknown_continued_input: (_, Output::Snapshot(_, _, _, _, _, Origin::Continued(input)), Spending::Resolved(spent, _, _)) =>
+    #[k::equation(owise)]
+    unknown_continued_input: (_, Output::Snapshot(_, _, _, _, _, Origin::Continued(_)), Spending::Resolved(_, _, _)) =>
         Spending::Rejected("output-input-not-found");
 }
 
@@ -342,15 +341,12 @@ k::equations! {
     continued_identity: (reference, Output::Snapshot(contract, instance, methods, storage, modules, origin),
         Live::Unspent(coroutine, Output::Snapshot(prior_contract, prior_instance, _, _, _, _)), state) =>
         WriteOutput(reference, coroutine, Output::Snapshot(contract, instance, methods, storage, modules, origin), state);
-    #[k::requires(!kequal::eq(contract, prior_contract) || !string::eq(instance, prior_instance))]
-    mismatched_continuation: (_, Output::Snapshot(contract, instance, _, _, _, _),
-        Live::Unspent(_, Output::Snapshot(prior_contract, prior_instance, _, _, _, _)), _) =>
-        Spending::Rejected("output-coroutine-mismatch");
+    #[k::equation(owise)]
+    mismatched_continuation: (_, _, _, _) => Spending::Rejected("output-coroutine-mismatch");
 }
 
 k::equations! {
     for WriteOutput;
     publish_live_tip: (reference, coroutine, output, Spending::Resolved(spent, live, tips)) =>
         Spending::Resolved(spent, map::update(live, reference, Live::Unspent(coroutine, output)), map::update(tips, coroutine, reference));
-    failed_before_publish: (_, _, _, Spending::Rejected(reason)) => Spending::Rejected(reason);
 }

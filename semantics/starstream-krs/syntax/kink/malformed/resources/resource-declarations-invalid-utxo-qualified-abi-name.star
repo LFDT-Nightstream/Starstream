@@ -1,0 +1,1 @@
+utxo Probe { impl package::Access { fn read() -> i64 { 1 } } }

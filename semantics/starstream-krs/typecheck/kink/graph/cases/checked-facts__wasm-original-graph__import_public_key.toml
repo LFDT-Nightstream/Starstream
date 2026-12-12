@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "checked-facts__wasm-original-graph__import_public_key.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checked-facts__wasm-original-graph__import_public_key.wit_bindings.json"

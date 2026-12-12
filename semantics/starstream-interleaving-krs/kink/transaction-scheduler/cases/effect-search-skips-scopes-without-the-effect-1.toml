@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "effect-search-skips-scopes-without-the-effect-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-execution-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::effect_search_skips_scopes_without_the_effect"

@@ -17,36 +17,19 @@ module STARSTREAM-LEDGER-SYNTAX
   imports KRS-FRAMEWORK
   imports STRING-SYNTAX
 
-  syntax ComponentMethod
   syntax ComponentResource
-  syntax DeriveInterface
-  syntax DeriveStep
-  syntax GlobalValue
   syntax HandleAccess
   syntax InterfaceResult
   syntax LedgerAccount
   syntax LedgerAction
-  syntax MemoryData
-  syntax MethodHash
-  syntax MethodMode
   syntax MethodParameter
-  syntax ModuleSnapshot
   syntax OptionalType
-  syntax OutputRef
-  syntax OutputSnapshot
-  syntax ParameterError
-  syntax PreviousInput
   syntax PublicationControl
   syntax PublicationRequest
   syntax PublicationResult
   syntax PublishedComponent
-  syntax PublishedTransaction
-  syntax ReadRequest
-  syntax ReadResult
   syntax RpcInstance
   syntax RpcMethod
-  syntax TransactionEvent
-  syntax UtxoInstance
   syntax ValueType
 
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Access::Borrow
@@ -63,44 +46,6 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax LedgerAction ::= "submitTransactionAction" "(" Bytes ")" [symbol(actionSubmitted), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Argument::Parameter { name, ty }
   syntax MethodParameter ::= "rpcArgument" "(" String "," ValueType ")" [symbol(argumentParameter), format(%1%2%3%4 %5%6)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Data::Segment { memory, offset, bytes }
-  syntax MemoryData ::= "memoryData" "(" Int "," Int "," Bytes ")" [symbol(dataSegment), format(%1%2%3%4 %5%6 %7%8)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Derive::Interfaces
-  syntax DeriveInterface ::= "deriveRpcInterfaces" [symbol(deriveInterfaces), format(%1)]
-  // KRS starstream-ledger-krs/src/transaction.rs: Event::Event { abi, name, payload }
-  syntax TransactionEvent ::= "transactionEvent" "(" String "," String "," Bytes ")" [symbol(eventEvent), format(%1%2%3%4 %5%6 %7%8)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Global::F32 { bits }
-  syntax GlobalValue ::= "wasmF32" "(" Int ")" [symbol(globalF32), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Global::F64 { bits }
-  syntax GlobalValue ::= "wasmF64" "(" Int ")" [symbol(globalF64), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Global::I32 { value }
-  syntax GlobalValue ::= "wasmI32" "(" Int ")" [symbol(globalI32), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Global::I64 { value }
-  syntax GlobalValue ::= "wasmI64" "(" Int ")" [symbol(globalI64), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Global::V128 { bits }
-  syntax GlobalValue ::= "wasmV128" "(" Bytes ")" [symbol(globalV128), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Method::Hash { first, second, third, fourth }
-  syntax MethodHash ::= "methodHash" "(" Int "," Int "," Int "," Int ")" [symbol(methodHash), format(%1%2%3%4 %5%6 %7%8 %9%10)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Mode::Async
-  syntax MethodMode ::= "asyncMethod" [symbol(modeAsync), format(%1)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Mode::Sync
-  syntax MethodMode ::= "syncMethod" [symbol(modeSync), format(%1)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Origin::Continued { index }
-  syntax PreviousInput ::= "continuedInput" "(" Int ")" [symbol(originContinued), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Origin::New
-  syntax PreviousInput ::= "newCoroutine" [symbol(originNew), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetContract { digest }
-  syntax ReadRequest ::= "getContract" "(" Bytes ")" [symbol(readGetContract), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetGenesis
-  syntax ReadRequest ::= "getGenesis" [symbol(readGetGenesis), format(%1)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetInput { reference }
-  syntax ReadRequest ::= "getInputUtxo" "(" OutputRef ")" [symbol(readGetInput), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Read::GetTransaction { digest }
-  syntax ReadRequest ::= "getTransaction" "(" Bytes ")" [symbol(readGetTransaction), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Genesis { index }
-  syntax OutputRef ::= "genesisOutput" "(" Int ")" [symbol(referenceGenesis), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/lib.rs: Reference::Transaction { digest, index }
-  syntax OutputRef ::= "transactionOutput" "(" Bytes "," Int ")" [symbol(referenceTransaction), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/publication.rs: Request::Publish { digest, component, rpc, nonce, fee }
   syntax PublicationRequest ::= "publishComponent" "(" Bytes "," Bytes "," InterfaceResult "," Int "," Int ")" [symbol(requestPublish), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Resource::Imported { package, interface, name }
@@ -134,18 +79,13 @@ module STARSTREAM-LEDGER
   imports KRS-FRAMEWORK
   imports LIST
   imports MAP
-  imports SET
   imports STARSTREAM-LEDGER-SYNTAX
   imports STRING-SYNTAX
 
   // KRS starstream-ledger-krs/src/account.rs: AccountQuantity
   syntax Bool ::= "accountQuantity" "(" Int ")" [symbol(accountQuantity), function, total]
-  // KRS starstream-ledger-krs/src/account.rs: BoundedBalance
-  syntax Int ::= "boundedBalance" "(" Int ")" [symbol(boundedBalance), private, function, total]
   // KRS starstream-ledger-krs/src/publication.rs: Control::Funded { digest, component, interfaces, publisher, account, requested, fee }
   syntax PublicationControl ::= "#" "fundedPublication" "(" Bytes "," Bytes "," List "," Bytes "," LedgerAccount "," Int "," Int ")" [symbol(controlFunded), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15 %16%17)]
-  // KRS starstream-ledger-krs/src/account.rs: Credit
-  syntax LedgerAccount ::= "credit" "(" LedgerAccount "," Int ")" [symbol(credit), function, total]
   // KRS starstream-ledger-krs/src/publication.rs: Decision::AccountNotFound { publisher }
   syntax PublicationResult ::= "#" "publicationAccountNotFound" "(" Bytes ")" [symbol(decisionAccountNotFound), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/publication.rs: Decision::Duplicate { digest }
@@ -162,22 +102,42 @@ module STARSTREAM-LEDGER
   syntax PublicationResult ::= "#" "publicationRpcRejected" "(" InterfaceResult ")" [symbol(decisionRpcRejected), format(%1%2%3%4%5)]
   // KRS starstream-ledger-krs/src/publication.rs: Decision::Stored { digest }
   syntax PublicationResult ::= "#" "publicationStored" "(" Bytes ")" [symbol(decisionStored), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Export::Method { name, mode, receiver, parameters, result }
-  syntax ComponentMethod ::= "componentMethod" "(" String "," MethodMode "," ValueType "," List "," OptionalType ")" [symbol(exportMethod), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Exported::Instance { name, methods }
-  syntax UtxoInstance ::= "utxoInstance" "(" String "," List ")" [symbol(exportedInstance), format(%1%2%3%4 %5%6)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Failure::Named { name }
-  syntax ParameterError ::= "#" "unsupportedRpcParameter" "(" String ")" [symbol(failureNamed), private, format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Failure::None
-  syntax ParameterError ::= "#" "noRpcParameterError" [symbol(failureNone), private, format(%1%2)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: FirstUnsupported
-  syntax ParameterError ::= "firstUnsupported" "(" List ")" [symbol(firstUnsupported), private, function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndAccountNotFound
+  syntax Bool ::= "endAccountNotFound" "(" GeneratedTopCell ")" [symbol(endAccountNotFound), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndAccountNotFoundReason
+  syntax String ::= "endAccountNotFoundReason" "(" GeneratedTopCell ")" [symbol(endAccountNotFoundReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndDuplicate
+  syntax Bool ::= "endDuplicate" "(" GeneratedTopCell ")" [symbol(endDuplicate), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndDuplicateReason
+  syntax String ::= "endDuplicateReason" "(" GeneratedTopCell ")" [symbol(endDuplicateReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndInsufficientBalance
+  syntax Bool ::= "endInsufficientBalance" "(" GeneratedTopCell ")" [symbol(endInsufficientBalance), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndInsufficientBalanceReason
+  syntax String ::= "endInsufficientBalanceReason" "(" GeneratedTopCell ")" [symbol(endInsufficientBalanceReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndInvalidInput
+  syntax Bool ::= "endInvalidInput" "(" GeneratedTopCell ")" [symbol(endInvalidInput), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndInvalidInputReason
+  syntax String ::= "endInvalidInputReason" "(" GeneratedTopCell ")" [symbol(endInvalidInputReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndNonceTooLow
+  syntax Bool ::= "endNonceTooLow" "(" GeneratedTopCell ")" [symbol(endNonceTooLow), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndNonceTooLowReason
+  syntax String ::= "endNonceTooLowReason" "(" GeneratedTopCell ")" [symbol(endNonceTooLowReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcAsynchronous
+  syntax Bool ::= "endRpcAsynchronous" "(" GeneratedTopCell ")" [symbol(endRpcAsynchronous), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcAsynchronousReason
+  syntax String ::= "endRpcAsynchronousReason" "(" GeneratedTopCell ")" [symbol(endRpcAsynchronousReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcUnsupportedParameter
+  syntax Bool ::= "endRpcUnsupportedParameter" "(" GeneratedTopCell ")" [symbol(endRpcUnsupportedParameter), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcUnsupportedParameterReason
+  syntax String ::= "endRpcUnsupportedParameterReason" "(" GeneratedTopCell ")" [symbol(endRpcUnsupportedParameterReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcUnsupportedResult
+  syntax Bool ::= "endRpcUnsupportedResult" "(" GeneratedTopCell ")" [symbol(endRpcUnsupportedResult), function, total]
+  // KRS starstream-ledger-krs/src/publication.rs: EndRpcUnsupportedResultReason
+  syntax String ::= "endRpcUnsupportedResultReason" "(" GeneratedTopCell ")" [symbol(endRpcUnsupportedResultReason), function]
+  // KRS starstream-ledger-krs/src/publication.rs: EndStored
+  syntax Bool ::= "endStored" "(" GeneratedTopCell ")" [symbol(endStored), function, total]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Function::Freestanding { name, parameters, result }
   syntax RpcMethod ::= "#" "rpcFreestanding" "(" String "," List "," OptionalType ")" [symbol(functionFreestanding), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Module::Snapshot { memories, globals, data }
-  syntax ModuleSnapshot ::= "moduleSnapshot" "(" List "," List "," List ")" [symbol(moduleSnapshot), format(%1%2%3%4 %5%6 %7%8)]
-  // KRS starstream-ledger-krs/src/snapshot.rs: Output::Snapshot { contract, instance, methods, storage, modules, input }
-  syntax OutputSnapshot ::= "snapshot" "(" Bytes "," String "," Set "," Bytes "," List "," PreviousInput ")" [symbol(outputSnapshot), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12 %13%14)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Policy::Asynchronous { instance, method }
   syntax InterfaceResult ::= "#" "rpcAsynchronous" "(" String "," String ")" [symbol(policyAsynchronous), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Policy::Derived { instances }
@@ -192,56 +152,15 @@ module STARSTREAM-LEDGER
   syntax RpcInstance ::= "#" "rpcUtxoInterface" "(" String "," List ")" [symbol(publicInstance), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-ledger-krs/src/publication.rs: PublicationInput
   syntax Bool ::= "publicationInput" "(" Bytes "," Int "," Int ")" [symbol(publicationInput), function, total]
-  // KRS starstream-ledger-krs/src/transaction.rs: Published::Contents { inputs, outputs, events, nonces, required_signers }
-  syntax PublishedTransaction ::= "transactionContents" "(" List "," List "," List "," Map "," Set ")" [symbol(publishedContents), format(%1%2%3%4 %5%6 %7%8 %9%10 %11%12)]
   // KRS starstream-ledger-krs/src/component.rs: Published::Contract { component, interfaces }
   syntax PublishedComponent ::= "#" "publishedComponent" "(" Bytes "," List ")" [symbol(publishedContract), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-ledger-krs/src/reference.rs: ReferenceError
-  syntax String ::= "referenceError" "(" OutputRef ")" [symbol(referenceError), function, total]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Component { component }
-  syntax ReadResult ::= "#" "resolvedComponent" "(" Bytes ")" [symbol(resultComponent), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::GenesisOutputs { outputs }
-  syntax ReadResult ::= "#" "resolvedGenesis" "(" List ")" [symbol(resultGenesisOutputs), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Output { output }
-  syntax ReadResult ::= "#" "resolvedOutput" "(" OutputSnapshot ")" [symbol(resultOutput), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Pending
-  syntax ReadResult ::= "#" "ledgerReadPending" [symbol(resultPending), format(%1%2)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Published { transaction }
-  syntax ReadResult ::= "#" "resolvedTransaction" "(" PublishedTransaction ")" [symbol(resultPublished), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/lib.rs: Result::Rejected { reason }
-  syntax ReadResult ::= "#" "ledgerReadRejected" "(" String ")" [symbol(resultRejected), format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/reference.rs: SnapshotError
-  syntax String ::= "snapshotError" "(" OutputSnapshot ")" [symbol(snapshotError), function, total]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Step::Instances
-  syntax DeriveStep ::= "#" "checkRpcInstances" [symbol(stepInstances), private, format(%1%2)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Step::Method { instance, method, parameters, result, failure }
-  syntax DeriveStep ::= "#" "checkRpcMethod" "(" String "," String "," List "," OptionalType "," ParameterError ")" [symbol(stepMethod), private, format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: Step::Methods { instance }
-  syntax DeriveStep ::= "#" "checkRpcMethods" "(" String ")" [symbol(stepMethods), private, format(%1%2%3%4%5)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: SupportedMembers
-  syntax Bool ::= "supportedMembers" "(" List ")" [symbol(supportedMembers), private, function, total]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: SupportedSlot
-  syntax Bool ::= "supportedSlot" "(" OptionalType ")" [symbol(supportedSlot), private, function, total]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: SupportedType
-  syntax Bool ::= "supportedType" "(" ValueType ")" [symbol(supportedType), private, function, total]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: SupportedWidth
-  syntax Bool ::= "supportedWidth" "(" Int ")" [symbol(supportedWidth), private, function, total]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Type::Tuple { members }
   syntax ValueType ::= "componentTuple" "(" List ")" [symbol(typeTuple), format(%1%2%3%4)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: UnsupportedOrNext
-  syntax ParameterError ::= "unsupportedOrNext" "(" Bool "," String "," List ")" [symbol(unsupportedOrNext), private, function, total]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   syntax Bool ::= "validDigest" "(" Bytes ")" [symbol(validDigest), function, total]
-  // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
-  syntax Bool ::= "validIndex" "(" Int ")" [symbol(validIndex), function, total]
-  // KRS starstream-ledger-krs/src/reference.rs: ValidOrigin
-  syntax Bool ::= "validOrigin" "(" PreviousInput ")" [symbol(validOrigin), private, function, total]
 
-  syntax KItem ::= ReadRequest
   syntax KItem ::= PublicationControl
   syntax KItem ::= PublicationRequest
-  syntax KItem ::= DeriveStep
-  syntax KItem ::= DeriveInterface
 
   // KRS starstream-ledger-krs/src/publication.rs: Publication
   configuration
@@ -320,80 +239,111 @@ module STARSTREAM-LEDGER
     requires (publicationInput ( Digest:Bytes , Requested:Int , Fee:Int ) andThenBool (notBool Digest:Bytes in_keys(Contracts:Map))) andThenBool Publisher:Bytes in_keys(Accounts:Map)
   // KRS starstream-ledger-krs/src/account.rs: AccountQuantity
   rule accountQuantity ( Value:Int ) => (Value:Int >=Int 0) andThenBool (Value:Int <=Int 18446744073709551615) [label(starstream_ledger--account--account_quantity)]
-  // KRS starstream-ledger-krs/src/account.rs: BoundedBalance, branch 1
-  rule boundedBalance ( Balance:Int ) => 18446744073709551615
-    requires Balance:Int >Int 18446744073709551615 [label(starstream_ledger--account--bounded_balance_1)]
-  // KRS starstream-ledger-krs/src/account.rs: BoundedBalance, branch 2
-  rule boundedBalance ( Balance:Int ) => Balance:Int
-    requires notBool (Balance:Int >Int 18446744073709551615) [label(starstream_ledger--account--bounded_balance_2)]
-  // KRS starstream-ledger-krs/src/account.rs: credit_account
-  rule credit ( ledgerAccount ( Nonce:Int , Balance:Int ) , Amount:Int ) => ledgerAccount ( Nonce:Int , boundedBalance ( Balance:Int +Int Amount:Int ) ) [label(starstream_ledger--account--credit_account)]
+  // KRS starstream-ledger-krs/src/publication.rs: account_not_found
+  rule endAccountNotFound ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationAccountNotFound ( _:Bytes ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--account_not_found)]
+  // KRS starstream-ledger-krs/src/publication.rs: account_not_found_otherwise
+  rule endAccountNotFound ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--account_not_found_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: account_not_found_reason
+  rule endAccountNotFoundReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationAccountNotFound ( _:Bytes ) </result>
+    ... </generatedTop> ) => "account-not-found" [label(starstream_ledger--publication--account_not_found_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: duplicate
+  rule endDuplicate ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationDuplicate ( _:Bytes ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--duplicate)]
+  // KRS starstream-ledger-krs/src/publication.rs: duplicate_otherwise
+  rule endDuplicate ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--duplicate_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: duplicate_reason
+  rule endDuplicateReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationDuplicate ( _:Bytes ) </result>
+    ... </generatedTop> ) => "already-exists" [label(starstream_ledger--publication--duplicate_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: insufficient_balance
+  rule endInsufficientBalance ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationInsufficientBalance ( _:Int , _:Int ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--insufficient_balance)]
+  // KRS starstream-ledger-krs/src/publication.rs: insufficient_balance_otherwise
+  rule endInsufficientBalance ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--insufficient_balance_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: insufficient_balance_reason
+  rule endInsufficientBalanceReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationInsufficientBalance ( _:Int , _:Int ) </result>
+    ... </generatedTop> ) => "insufficient-balance" [label(starstream_ledger--publication--insufficient_balance_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: invalid_input
+  rule endInvalidInput ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationInvalidInput </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--invalid_input)]
+  // KRS starstream-ledger-krs/src/publication.rs: invalid_input_otherwise
+  rule endInvalidInput ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--invalid_input_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: invalid_input_reason
+  rule endInvalidInputReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationInvalidInput </result>
+    ... </generatedTop> ) => "invalid-input" [label(starstream_ledger--publication--invalid_input_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: nonce_too_low
+  rule endNonceTooLow ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationNonceTooLow ( _:Int , _:Int ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--nonce_too_low)]
+  // KRS starstream-ledger-krs/src/publication.rs: nonce_too_low_otherwise
+  rule endNonceTooLow ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--nonce_too_low_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: nonce_too_low_reason
+  rule endNonceTooLowReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationNonceTooLow ( _:Int , _:Int ) </result>
+    ... </generatedTop> ) => "nonce-too-low" [label(starstream_ledger--publication--nonce_too_low_reason)]
   // KRS starstream-ledger-krs/src/publication.rs: PublicationInput
   rule publicationInput ( Digest:Bytes , Nonce:Int , Fee:Int ) => (validDigest ( Digest:Bytes ) andThenBool accountQuantity ( Nonce:Int )) andThenBool accountQuantity ( Fee:Int ) [label(starstream_ledger--publication--publication_input)]
-  // KRS starstream-ledger-krs/src/reference.rs: continued_output
-  rule validOrigin ( continuedInput ( Index:Int ) ) => validIndex ( Index:Int ) [label(starstream_ledger--reference--continued_output)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_contract
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , _:PreviousInput ) ) => "invalid-contract-digest"
-    requires notBool validDigest ( Contract:Bytes ) [label(starstream_ledger--reference--invalid_contract)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_genesis_index
-  rule referenceError ( genesisOutput ( Index:Int ) ) => "invalid-output-index"
-    requires notBool validIndex ( Index:Int ) [label(starstream_ledger--reference--invalid_genesis_index)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_lineage
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => "invalid-previous-input-index"
-    requires validDigest ( Contract:Bytes ) andThenBool (notBool validOrigin ( Input:PreviousInput )) [label(starstream_ledger--reference--invalid_lineage)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_transaction_digest
-  rule referenceError ( transactionOutput ( Digest:Bytes , _:Int ) ) => "invalid-transaction-digest"
-    requires notBool validDigest ( Digest:Bytes ) [label(starstream_ledger--reference--invalid_transaction_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: invalid_transaction_index
-  rule referenceError ( transactionOutput ( Digest:Bytes , Index:Int ) ) => "invalid-output-index"
-    requires validDigest ( Digest:Bytes ) andThenBool (notBool validIndex ( Index:Int )) [label(starstream_ledger--reference--invalid_transaction_index)]
-  // KRS starstream-ledger-krs/src/reference.rs: new_output
-  rule validOrigin ( newCoroutine ) => true [label(starstream_ledger--reference--new_output)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_asynchronous
+  rule endRpcAsynchronous ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcAsynchronous ( _:String , _:String ) ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--rpc_asynchronous)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_asynchronous_otherwise
+  rule endRpcAsynchronous ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--rpc_asynchronous_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_asynchronous_reason
+  rule endRpcAsynchronousReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcAsynchronous ( _:String , _:String ) ) </result>
+    ... </generatedTop> ) => "rpc-asynchronous" [label(starstream_ledger--publication--rpc_asynchronous_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_parameter
+  rule endRpcUnsupportedParameter ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcUnsupportedParameter ( _:String , _:String , _:String ) ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--rpc_unsupported_parameter)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_parameter_otherwise
+  rule endRpcUnsupportedParameter ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--rpc_unsupported_parameter_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_parameter_reason
+  rule endRpcUnsupportedParameterReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcUnsupportedParameter ( _:String , _:String , _:String ) ) </result>
+    ... </generatedTop> ) => "rpc-unsupported-parameter" [label(starstream_ledger--publication--rpc_unsupported_parameter_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_result
+  rule endRpcUnsupportedResult ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcUnsupportedResult ( _:String , _:String ) ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--rpc_unsupported_result)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_result_otherwise
+  rule endRpcUnsupportedResult ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--rpc_unsupported_result_otherwise)]
+  // KRS starstream-ledger-krs/src/publication.rs: rpc_unsupported_result_reason
+  rule endRpcUnsupportedResultReason ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationRpcRejected ( # rpcUnsupportedResult ( _:String , _:String ) ) </result>
+    ... </generatedTop> ) => "rpc-unsupported-result" [label(starstream_ledger--publication--rpc_unsupported_result_reason)]
+  // KRS starstream-ledger-krs/src/publication.rs: stored
+  rule endStored ( <generatedTop>
+    <k> .K </k>
+    <result> # publicationStored ( _:Bytes ) </result>
+    ... </generatedTop> ) => true [label(starstream_ledger--publication--stored)]
+  // KRS starstream-ledger-krs/src/publication.rs: stored_otherwise
+  rule endStored ( _:GeneratedTopCell ) => false [owise, label(starstream_ledger--publication--stored_otherwise)]
   // KRS starstream-ledger-krs/src/reference.rs: ValidDigest
   rule validDigest ( Digest:Bytes ) => (lengthBytes(Digest:Bytes)) ==Int 32 [label(starstream_ledger--reference--valid_digest)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_genesis
-  rule referenceError ( genesisOutput ( Index:Int ) ) => ""
-    requires validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_genesis)]
-  // KRS starstream-ledger-krs/src/reference.rs: ValidIndex
-  rule validIndex ( Index:Int ) => (Index:Int >=Int 0) andThenBool (Index:Int <=Int 4294967295) [label(starstream_ledger--reference--valid_index)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_snapshot
-  rule snapshotError ( snapshot ( Contract:Bytes , _:String , _:Set , _:Bytes , _:List , Input:PreviousInput ) ) => ""
-    requires validDigest ( Contract:Bytes ) andThenBool validOrigin ( Input:PreviousInput ) [label(starstream_ledger--reference--valid_snapshot)]
-  // KRS starstream-ledger-krs/src/reference.rs: valid_transaction
-  rule referenceError ( transactionOutput ( Digest:Bytes , Index:Int ) ) => ""
-    requires validDigest ( Digest:Bytes ) andThenBool validIndex ( Index:Int ) [label(starstream_ledger--reference--valid_transaction)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: absent
-  rule supportedSlot ( noRpcValue ) => true [label(starstream_ledger--rpc_interface--absent)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: all_parameters_supported
-  rule firstUnsupported ( .List ) => # noRpcParameterError [label(starstream_ledger--rpc_interface--all_parameters_supported)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: boolean
-  rule supportedType ( componentBoolean ) => true [label(starstream_ledger--rpc_interface--boolean)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: check_parameter
-  rule firstUnsupported ( ListItem(rpcArgument ( Name:String , Ty:ValueType )) Remaining:List ) => unsupportedOrNext ( supportedType ( Ty:ValueType ) , Name:String , Remaining:List ) [label(starstream_ledger--rpc_interface--check_parameter)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: empty
-  rule supportedMembers ( .List ) => true [label(starstream_ledger--rpc_interface--empty)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: next
-  rule supportedMembers ( ListItem(Head:ValueType) Rest:List ) => supportedType ( Head:ValueType ) andThenBool supportedMembers ( Rest:List ) [label(starstream_ledger--rpc_interface--next)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: next_parameter
-  rule unsupportedOrNext ( true , _:String , Remaining:List ) => firstUnsupported ( Remaining:List ) [label(starstream_ledger--rpc_interface--next_parameter)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: option
-  rule supportedType ( componentOption ( Element:ValueType ) ) => supportedType ( Element:ValueType ) [label(starstream_ledger--rpc_interface--option)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: other
-  rule supportedType ( otherComponentType ( _:String ) ) => false [label(starstream_ledger--rpc_interface--other)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: present
-  rule supportedSlot ( rpcValue ( Ty:ValueType ) ) => supportedType ( Ty:ValueType ) [label(starstream_ledger--rpc_interface--present)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: resource
-  rule supportedType ( componentHandle ( _:HandleAccess , _:ComponentResource ) ) => false [label(starstream_ledger--rpc_interface--resource)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: result
-  rule supportedType ( componentResult ( Ok:OptionalType , Err:OptionalType ) ) => supportedSlot ( Ok:OptionalType ) andThenBool supportedSlot ( Err:OptionalType ) [label(starstream_ledger--rpc_interface--result)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: signed
-  rule supportedType ( componentSigned ( Width:Int ) ) => supportedWidth ( Width:Int ) [label(starstream_ledger--rpc_interface--signed)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: SupportedWidth
-  rule supportedWidth ( Width:Int ) => (((Width:Int ==Int 8) orElseBool (Width:Int ==Int 16)) orElseBool (Width:Int ==Int 32)) orElseBool (Width:Int ==Int 64) [label(starstream_ledger--rpc_interface--supported_width)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: tuple
-  rule supportedType ( componentTuple ( Members:List ) ) => supportedMembers ( Members:List ) [label(starstream_ledger--rpc_interface--tuple)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: unsigned
-  rule supportedType ( componentUnsigned ( Width:Int ) ) => supportedWidth ( Width:Int ) [label(starstream_ledger--rpc_interface--unsigned)]
-  // KRS starstream-ledger-krs/src/rpc_interface.rs: unsupported_parameter
-  rule unsupportedOrNext ( false , Name:String , _:List ) => # unsupportedRpcParameter ( Name:String ) [label(starstream_ledger--rpc_interface--unsupported_parameter)]
 endmodule

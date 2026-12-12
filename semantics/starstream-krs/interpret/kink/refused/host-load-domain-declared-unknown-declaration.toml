@@ -1,0 +1,5 @@
+[inputs]
+ENTRY = "token_mint_burn.star"
+ACTIONS = []
+PGM = { "$data-file" = "../cases/artifacts/token-host-mint-burn-kind-pgm.json" }
+TOKEN_INPUTS = { "$data-file" = "../cases/artifacts/host-load-domain-declared-unknown-declaration-token_inputs.json" }

@@ -1,0 +1,69 @@
+[[mutation]]
+id = "ignore-declared-utxo-output-slot"
+misunderstanding = "The declared output may identify a different UTXO than the current cursor."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--get_storage"
+find = "(DeclaredSlot:Int ==Int Cursor:Int)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-declared-utxo-storage"
+misunderstanding = "The output getter may return storage other than the declared storage."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--get_storage"
+find = "(Storage:List ==K DeclaredStorage:List)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-utxo-method-count"
+misunderstanding = "A storage read need not bind the number of declared and registered methods."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--get_storage"
+find = "(size(Methods:List) ==Int Count:Int)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-registered-utxo-method"
+misunderstanding = "The statement alone may supply the method at the current ABI ordinal."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--read_abi"
+find = "(Registered:List ==K Method:List)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-declared-utxo-method"
+misunderstanding = "The ABI read can ignore the method declared in the statement."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--read_abi"
+find = "(Declared:List ==K Method:List)"
+replace = "true"
+
+[[mutation]]
+id = "allow-skipping-live-utxo-output"
+misunderstanding = "Any allocated slot can be skipped."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--skip_consumed"
+find = "# consumedScanSlot"
+replace = "_:ScannedUtxo"
+
+[[mutation]]
+id = "read-abi-without-pending-methods"
+misunderstanding = "An available method binding allows an ABI read even when no reads remain."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interleaving--utxo_output_action--read_abi"
+find = "(Remaining:Int >Int 0)"
+replace = "true"

@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_bitwise_precedence_and_comparison:98"
+reason = "Guest textual readings for overflow/original-bitwise/generated/cases/test_bitwise_precedence_and_comparison/2.toml, overflow/original-bitwise/generated/cases/test_bitwise_precedence_and_comparison/3.toml"
+
+[inputs]
+ENTRY = "test_bitwise_precedence_and_comparison.star"
+CHECK_OVERFLOWS = true
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_bitwise_precedence_and_comparison.json" }
+ACTIONS = [{ CallScript = { name = "mask_eq", arguments = [10, 5] } }, { CallScript = { name = "mask_eq", arguments = [10, 2] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "observations"]
+cells = { outcome = "completed", reason = "", observations = ["script:mask_eq:bool:true", "script:mask_eq:bool:false"] }

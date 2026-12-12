@@ -6,27 +6,38 @@ use crate::imports::{Format, HostPackages, RenderHostImports};
 use crate::lower::{EncodeName, Join};
 use k::builtin::{Bool, Int, List, int, kequal, list, string};
 use starstream_syntax::{Integer, PrimitiveType, Type};
+use starstream_typed_ast::test::DescriptionText;
 use starstream_typed_ast::{
     CheckedResult, Definition, Parameter, ResultType, TypedDefinition, TypedParameter,
 };
-use starstream_typed_ast::test::DescriptionText;
 
 #[k::function(partial, internal)]
 pub fn EmitWorld(
-    definitions: k::Term<List<TypedDefinition>>, imports: k::Term<HostPackages>,
+    definitions: k::Term<List<TypedDefinition>>,
+    imports: k::Term<HostPackages>,
 ) -> k::Term<string::String> {
     RenderWorld(imports, "", "", EmitExports(definitions, 0, ""))
 }
 
 #[k::function(partial, internal)]
 pub fn RenderWorld(
-    imports: k::Term<HostPackages>, coordinator_package: k::Term<string::String>,
-    coordinator_import: k::Term<string::String>, exports: k::Term<string::String>,
+    imports: k::Term<HostPackages>,
+    coordinator_package: k::Term<string::String>,
+    coordinator_import: k::Term<string::String>,
+    exports: k::Term<string::String>,
 ) -> k::Term<string::String> {
     Join(
         "package starstream:script;\n",
-        string::concat(RenderHostImports(imports, Format::Packages()), coordinator_package),
-        Join("world script {\n", RenderHostImports(imports, Format::World()), coordinator_import, ""),
+        string::concat(
+            RenderHostImports(imports, Format::Packages()),
+            coordinator_package,
+        ),
+        Join(
+            "world script {\n",
+            RenderHostImports(imports, Format::World()),
+            coordinator_import,
+            "",
+        ),
         string::concat(exports, "}\n"),
     )
 }
@@ -39,7 +50,11 @@ pub fn EmitExports(
 ) -> k::Term<string::String>;
 
 #[k::function(partial, internal)]
-pub fn EmitExport(definition: k::Term<TypedDefinition>, module: k::Term<string::String>, index: k::Term<Int>) -> k::Term<string::String>;
+pub fn EmitExport(
+    definition: k::Term<TypedDefinition>,
+    module: k::Term<string::String>,
+    index: k::Term<Int>,
+) -> k::Term<string::String>;
 
 #[k::function(partial, internal)]
 pub fn EmitSignatureParameters(
@@ -115,8 +130,16 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn TestExportName(module: k::Term<string::String>, index: k::Term<Int>) -> k::Term<string::String> {
-    Join("test-n", string::from_int(index), EncodeName(module, 0, "x"), "")
+pub fn TestExportName(
+    module: k::Term<string::String>,
+    index: k::Term<Int>,
+) -> k::Term<string::String> {
+    Join(
+        "test-n",
+        string::from_int(index),
+        EncodeName(module, 0, "x"),
+        "",
+    )
 }
 
 #[k::function(partial)]

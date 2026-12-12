@@ -1,0 +1,1 @@
+fn test(value: i64) -> i64 { choose(match value { 0 => { 1 }, _ => { 2 }, }, 3) }

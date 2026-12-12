@@ -1,0 +1,22 @@
+[inputs]
+ENTRY = "nested-prepared.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-loops-controls-nested-prepared-fres.json" }
+HYDRATED = { "$data-file" = "../artifacts/source-execution-constructor-loops-controls-nested-prepared-fres-c66093e6.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::step" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::step" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::read" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "nested-prepared.star", kind = "Method", name = "Counter::step" } } }

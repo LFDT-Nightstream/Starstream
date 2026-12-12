@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "../cases/artifacts/token-burn-nested-handles-pgm.json" }
+ENTRY = "burn-handle.star"
+TOKEN_INPUTS = [{ Declared = { id = 12, declaration = { Declared = { module = "burn-handle.star", kind = "Token", name = "Payment" } }, storage = { total = 7 }, owner = "Detached" } }]
+
+[[inputs.ACTIONS]]
+BurnToken = { id = 12, target = { Declared = { module = "burn-handle.star", kind = "TokenBurn", name = "Payment::burn_nested_resource" } }, arguments = [] }

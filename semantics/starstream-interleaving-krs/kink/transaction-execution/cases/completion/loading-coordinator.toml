@@ -1,0 +1,7 @@
+[inputs]
+PGM = "Complete"
+CHECKPOINT = { "$data-file" = "loading-coordinator.json" }
+
+[provenance]
+found_by = "Frozen Quint execution completion"
+reason = "Isolated frozen Quint guard: loading-coordinator"

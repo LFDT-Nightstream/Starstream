@@ -1,9 +1,9 @@
 //! Checked effect identities, signatures, and handler clauses.
 
+use crate::call::{DeclId, DeclarationId};
 use crate::value_type::ValueType;
 use crate::{TypedBody, TypedParameter};
 use k::builtin::{Bool, Int, List, string};
-use starstream_syntax::PrimitiveType;
 
 k::sorts! {
     EffectIdentity;
@@ -13,27 +13,36 @@ k::sorts! {
 
 #[k::constructors(sort = EffectIdentity, result = k::KResult, internal)]
 pub enum EffectName {
-    /// The normalized ABI and function names used by the component effect interface.
+    /// Source declaration for dispatch and normalized names for component exposure.
     #[k::symbol("checkedEffectIdentity")]
-    #[k::syntax("#effectOfAbi({abi}, {name})")]
-    Abi { abi: string::String, name: string::String },
+    #[k::syntax("#effectOfAbi({declaration}, {abi}, {name})")]
+    Abi {
+        declaration: DeclarationId,
+        abi: string::String,
+        name: string::String,
+    },
     #[k::syntax("#effectOfWit({namespace}, {package}, {interface}, {name})")]
-    Wit { namespace: string::String, package: string::String, interface: string::String, name: string::String },
+    Wit {
+        namespace: string::String,
+        package: string::String,
+        interface: string::String,
+        name: string::String,
+    },
 }
 
-/// Source of a scalar value or mutable lexical place in the enclosing activation.
+/// Source of an immutable data value or mutable data place in the enclosing activation.
 #[k::constructors(sort = CaptureSource, result = k::KResult, internal)]
 pub enum Capture {
     #[k::syntax("#captureLocal({slot}, {ty})")]
-    Local { slot: Int, ty: PrimitiveType },
+    Local { slot: Int, ty: ValueType },
     #[k::syntax("#captureArgument({slot}, {ty})")]
-    Argument { slot: Int, ty: PrimitiveType },
+    Argument { slot: Int, ty: ValueType },
     #[k::syntax("#captureInheritedArgument({slot}, {ty})")]
-    Inherited { slot: Int, ty: PrimitiveType },
+    Inherited { slot: Int, ty: ValueType },
     #[k::syntax("#captureLocalPlace({slot}, {ty})")]
-    LocalPlace { slot: Int, ty: PrimitiveType },
+    LocalPlace { slot: Int, ty: ValueType },
     #[k::syntax("#captureInheritedPlace({slot}, {ty})")]
-    InheritedPlace { slot: Int, ty: PrimitiveType },
+    InheritedPlace { slot: Int, ty: ValueType },
 }
 
 #[k::constructors(sort = TypedHandler, result = k::KResult, internal)]
@@ -45,7 +54,9 @@ pub enum Handler {
         result: ValueType,
         body: TypedBody,
     },
-    #[k::syntax("#typedCapturingHandlerClause({effect}, {parameters}, {result}, {captures}, {body})")]
+    #[k::syntax(
+        "#typedCapturingHandlerClause({effect}, {parameters}, {result}, {captures}, {body})"
+    )]
     CapturingClause {
         effect: EffectIdentity,
         parameters: List<TypedParameter>,
@@ -56,8 +67,16 @@ pub enum Handler {
 }
 
 #[k::function(partial, internal)]
-pub fn EffectFor(abi: k::Term<string::String>, name: k::Term<string::String>) -> k::Term<EffectIdentity> {
-    EffectName::Abi(ComponentName(abi), ComponentName(name))
+pub fn EffectFor(
+    module: k::Term<string::String>,
+    abi: k::Term<string::String>,
+    name: k::Term<string::String>,
+) -> k::Term<EffectIdentity> {
+    EffectName::Abi(
+        DeclId::AbiEffect(module, abi, name),
+        ComponentName(abi),
+        ComponentName(name),
+    )
 }
 
 /// The native component emitter's identifier spelling, shared by effect declarations and calls.
@@ -93,26 +112,43 @@ pub fn AppendComponentCharacter(
     previous_lower: k::Term<Bool>,
     separator: k::Term<Bool>,
     output: k::Term<string::String>,
-) -> k::Term<string::String> {
-    if character >= 65 && character <= 90 {
+) -> k::Term<string::String>;
+
+k::equations! {
+    for AppendComponentCharacter;
+    #[k::requires(character >= 65 && character <= 90)]
+    upper_character: (source, index, character, previous_lower, separator, output) =>
         ComponentNameFrom(source, index, false, false,
-            string::concat(WithSeparator(output, previous_lower || separator), string::chr(character + 32)))
-    } else if character >= 97 && character <= 122 {
+            string::concat(WithSeparator(output, previous_lower || separator), string::chr(character + 32)));
+    #[k::requires(character >= 97 && character <= 122)]
+    lower_character: (source, index, character, _, separator, output) =>
         ComponentNameFrom(source, index, true, false,
-            string::concat(WithSeparator(output, separator), string::chr(character)))
-    } else if character >= 48 && character <= 57 {
+            string::concat(WithSeparator(output, separator), string::chr(character)));
+    #[k::requires(character >= 48 && character <= 57)]
+    digit_character: (source, index, character, _, _, output) =>
         ComponentNameFrom(source, index, false, false,
-            string::concat(DigitPrefix(output), string::chr(character)))
-    } else if character == 45 || character == 58 || character == 95 {
-        ComponentNameFrom(source, index, false, string::ne(output, ""), output)
-    } else {
-        ComponentNameFrom(source, index, false, separator, output)
-    }
+            string::concat(DigitPrefix(output), string::chr(character)));
+    hyphen_character: (source, index, 45, _, _, output) =>
+        ComponentNameFrom(source, index, false, string::ne(output, ""), output);
+    colon_character: (source, index, 58, _, _, output) =>
+        ComponentNameFrom(source, index, false, string::ne(output, ""), output);
+    underscore_character: (source, index, 95, _, _, output) =>
+        ComponentNameFrom(source, index, false, string::ne(output, ""), output);
+    #[k::equation(owise)]
+    other_character: (source, index, _, _, separator, output) =>
+        ComponentNameFrom(source, index, false, separator, output);
 }
 
 #[k::function(total, internal)]
-pub fn WithSeparator(output: k::Term<string::String>, separator: k::Term<Bool>) -> k::Term<string::String> {
-    if separator { string::concat(output, "-") } else { output }
+pub fn WithSeparator(
+    output: k::Term<string::String>,
+    separator: k::Term<Bool>,
+) -> k::Term<string::String> {
+    if separator {
+        string::concat(output, "-")
+    } else {
+        output
+    }
 }
 
 #[k::function(total, internal)]

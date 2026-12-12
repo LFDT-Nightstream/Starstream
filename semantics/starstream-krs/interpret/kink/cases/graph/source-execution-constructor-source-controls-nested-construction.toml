@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "nested-constructor-trap.star"
+PGM = { "$data-file" = "../artifacts/source-execution-constructor-source-controls-nested-construction.json" }
+ACTIONS = [{ RunTest = { module = "nested-constructor-trap.star", index = 0 } }]

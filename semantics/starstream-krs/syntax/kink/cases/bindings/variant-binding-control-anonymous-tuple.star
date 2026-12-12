@@ -1,0 +1,1 @@
+fn pick(pair: (i64, bool)) -> i64 { let (value, flag) = pair; value }

@@ -1,0 +1,1 @@
+fn control() { runtime f()(3) }

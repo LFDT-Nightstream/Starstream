@@ -1,0 +1,8 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/native-interpreter-divmod-negative-negative-pgm.json" }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "eval_locals_unit", arguments = [] }
+
+[[inputs.ACTIONS]]
+CallScript = { name = "eval_locals_value", arguments = [] }

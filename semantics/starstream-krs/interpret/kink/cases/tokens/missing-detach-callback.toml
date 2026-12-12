@@ -1,0 +1,12 @@
+[inputs]
+ENTRY = ""
+PGM = { Definitions = { definitions = [{ Token = { name = "MyToken", fields = [], members = [] } }, { Utxo = { name = "Holder", fields = [], parts = [{ Constructor = { name = "new", parameters = [], body = { Yield = { abis = [], next = { Tail = { value = "Unit" } } } } } }] } }, { Script = { name = "run", parameters = [{ Value = { name = "token", slot = 0, ty = "AnyToken" } }, { Value = { name = "target", slot = 1, ty = "AnyUtxo" } }], result = "Unit", body = { Discard = { value = { MethodCall = { receiver = { ValueArgument = { slot = 0, ty = "AnyToken" } }, callee = { TokenOperation = { operation = "Detach" } }, arguments = [{ ValueArgument = { slot = 1, ty = "AnyUtxo" } }], result = "Unit", origin = "Unlocated" } }, next = { Tail = { value = "Unit" } } } } } }] } }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [{ TokenHandle = { id = 12 } }, { Handle = { id = 7, resource = { Declared = { module = "", kind = "Utxo", name = "Holder" } } } }] }
+
+[[inputs.HYDRATED]]
+Snapshot = { id = 7, resource = { Declared = { module = "", kind = "Utxo", name = "Holder" } }, point = 1, storage = {}, arguments = [], locals = { "$map" = [] } }
+
+[[inputs.TOKEN_INPUTS]]
+Declared = { id = 12, declaration = { Declared = { module = "", kind = "Token", name = "MyToken" } }, storage = {}, owner = { Attached = { utxo = 7 } } }

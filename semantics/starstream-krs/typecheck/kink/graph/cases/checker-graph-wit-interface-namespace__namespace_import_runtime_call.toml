@@ -1,0 +1,14 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-wit-interface-namespace__namespace_import_runtime_call.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checker-graph-wit-interface-namespace__namespace_import_runtime_call.wit_bindings.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

@@ -1,5 +1,1 @@
 /.cargo/config.toml
-/kink/.kink-flow/
-/kink/client/.kink-flow/
-/kink/submit/.kink-flow/
-/kink/wire/.kink-flow/

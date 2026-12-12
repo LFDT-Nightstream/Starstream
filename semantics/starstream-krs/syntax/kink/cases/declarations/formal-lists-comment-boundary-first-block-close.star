@@ -1,0 +1,1 @@
+fn before() {} /* outer /* inner */ fn after() {}

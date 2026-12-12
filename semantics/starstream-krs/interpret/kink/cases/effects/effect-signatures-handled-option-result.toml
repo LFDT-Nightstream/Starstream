@@ -1,0 +1,6 @@
+provenance = { found_by = "Authored handler control", reason = "Observe the effect signature at the checked guest boundary." }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/effect-signatures-handled-option-result-pgm.json" }
+ENTRY = "handled-option-result.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

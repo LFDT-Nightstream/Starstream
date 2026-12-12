@@ -1,0 +1,1 @@
+fn pick(value: (bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool, bool)) -> i64 { match value { (true, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => { 1 }, (false, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) => { 0 }, } }

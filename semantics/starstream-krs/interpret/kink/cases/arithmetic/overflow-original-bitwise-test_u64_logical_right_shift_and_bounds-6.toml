@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_u64_logical_right_shift_and_bounds:151"
+reason = "Pinned 583a8b2511f3 wrapping Core shl(1, 64)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_u64_logical_right_shift_and_bound.json" }
+ENTRY = "test_u64_logical_right_shift_and_bounds.star"
+CHECK_OVERFLOWS = false
+ACTIONS = [{ CallExport = { name = "shl", arguments = [1, 64] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "U64", value = 1, resources = {  } } } }

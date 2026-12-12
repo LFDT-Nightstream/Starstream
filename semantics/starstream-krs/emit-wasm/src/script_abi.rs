@@ -3,7 +3,9 @@
 use k::builtin::{Int, KSequence, List, Set, list, set, string};
 use starstream_syntax::PrimitiveType;
 use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant};
-use starstream_typed_ast::module_graph::{Graph, Module, ReachableFrom, TypedModule, TypedModuleGraph};
+use starstream_typed_ast::module_graph::{
+    Graph, Module, ReachableFrom, TypedModule, TypedModuleGraph,
+};
 use starstream_typed_ast::value_type::{AggregateType, Members, ValueType, ValueTypes};
 use starstream_typed_ast::{Definition, Parameter, Program, TypedDefinition, TypedParameter};
 
@@ -12,29 +14,43 @@ k::sorts! { ScriptAbiDiagnostic; }
 #[k::constructors(sort = ScriptAbiDiagnostic, result = k::KResult, internal)]
 pub enum Diagnostic {
     #[k::syntax("#tooManyFlatParameters({module}, {declaration}, {count})")]
-    TooManyFlatParameters { module: string::String, declaration: string::String, count: Int },
+    TooManyFlatParameters {
+        module: string::String,
+        declaration: string::String,
+        count: Int,
+    },
 }
 
 // The pinned Starstream wrapper supports direct export parameters only.
 #[k::function(total)]
-fn ScriptParameterBudget() -> k::Term<Int> { 16 }
+fn ScriptParameterBudget() -> k::Term<Int> {
+    16
+}
 
 #[k::function(partial)]
 fn ModuleDiagnostics(
-    modules: k::Term<List<TypedModule>>, reachable: k::Term<Set<string::String>>,
+    modules: k::Term<List<TypedModule>>,
+    reachable: k::Term<Set<string::String>>,
 ) -> k::Term<List<ScriptAbiDiagnostic>>;
 
 #[k::function(partial)]
 fn ScriptDiagnostics(
-    module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
 ) -> k::Term<List<ScriptAbiDiagnostic>>;
 
 #[k::function(total)]
 fn ParameterBudget(
-    module: k::Term<string::String>, declaration: k::Term<string::String>, count: k::Term<Int>,
+    module: k::Term<string::String>,
+    declaration: k::Term<string::String>,
+    count: k::Term<Int>,
 ) -> k::Term<List<ScriptAbiDiagnostic>> {
     if count > ScriptParameterBudget() {
-        list::item(Diagnostic::TooManyFlatParameters(module, declaration, count))
+        list::item(Diagnostic::TooManyFlatParameters(
+            module,
+            declaration,
+            count,
+        ))
     } else {
         []
     }
@@ -78,12 +94,15 @@ fn FlatFields(fields: k::Term<List<RecordField>>) -> k::Term<Int>;
 fn FlatVariants(variants: k::Term<List<EnumVariant>>, widest: k::Term<Int>) -> k::Term<Int>;
 
 #[k::function(total)]
-fn Wider(a: k::Term<Int>, b: k::Term<Int>) -> k::Term<Int> { if a > b { a } else { b } }
+fn Wider(a: k::Term<Int>, b: k::Term<Int>) -> k::Term<Int> {
+    if a > b { a } else { b }
+}
 
 k::equations! {
     for FlatParameters;
     scalar: ([Parameter::Parameter(_, _, _), rest @ ..]) => 1 + FlatParameters(rest);
     structural: ([Parameter::Value(_, _, ty), rest @ ..]) => FlatSize(ty) + FlatParameters(rest);
+    wit_record: ([Parameter::WitRecord(_, _, ty, _, _), rest @ ..]) => FlatSize(ty) + FlatParameters(rest);
     handle: ([Parameter::Resource(_, _, _), rest @ ..]) => 1 + FlatParameters(rest);
     no_parameters: ([]) => 0;
 }
@@ -102,7 +121,9 @@ k::equations! {
 }
 
 #[k::equation]
-fn primitive_width(ty: PrimitiveType, k::term![FlatSize(ty)]: k::Term<Int>) -> k::Term<Int> { 1 }
+fn primitive_width(ty: PrimitiveType, k::term![FlatSize(ty)]: k::Term<Int>) -> k::Term<Int> {
+    1
+}
 
 k::equations! {
     for FlatMembers;
@@ -140,12 +161,18 @@ impl ScriptAbi {
         #[k::config_var(name = "PGM", main)] graph: TypedModuleGraph,
         #[k::config_var(name = "ENTRY")] entry: string::String,
     ) -> Self {
-        Self { k: [], diagnostics: CheckGraph(graph, entry) }
+        Self {
+            k: [],
+            diagnostics: CheckGraph(graph, entry),
+        }
     }
 }
 
 #[k::function(partial)]
-fn CheckGraph(graph: k::Term<TypedModuleGraph>, entry: k::Term<string::String>) -> k::Term<List<ScriptAbiDiagnostic>>;
+fn CheckGraph(
+    graph: k::Term<TypedModuleGraph>,
+    entry: k::Term<string::String>,
+) -> k::Term<List<ScriptAbiDiagnostic>>;
 
 k::equations! {
     for CheckGraph;
@@ -158,4 +185,5 @@ k::equations! {
 pub fn checked(
     diagnostics: k::Term<List>,
     k::cells! { diagnostics: k::configuration::Cell(diagnostics), .. }: ScriptAbi,
-) {}
+) {
+}

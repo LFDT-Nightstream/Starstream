@@ -1,0 +1,13 @@
+[provenance]
+found_by = "interpret/kink/token-member-calls/guest/observe.ts"
+reason = "Replay the previously checked two mint actions as a direct guest coverage case."
+
+[inputs]
+ENTRY = "mint-calls-helper.star"
+PGM = { "$data-file" = "../artifacts/token-member-calls-guest-helper-coverage-mint-calls-helper-pgm.json" }
+
+[[inputs.ACTIONS]]
+MintToken = { arguments = [7], target = { Declared = { module = "mint-calls-helper.star", kind = "TokenMint", name = "Coin::issue" } } }
+
+[[inputs.ACTIONS]]
+MintToken = { arguments = [40], target = { Declared = { module = "mint-calls-helper.star", kind = "TokenMint", name = "Coin::issue" } } }

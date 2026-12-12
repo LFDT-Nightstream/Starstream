@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-zero-handler-try__zero-handler-bare-yield.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "abi-method-not-found"

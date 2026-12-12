@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-scoped-block-frontier__match-statements.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

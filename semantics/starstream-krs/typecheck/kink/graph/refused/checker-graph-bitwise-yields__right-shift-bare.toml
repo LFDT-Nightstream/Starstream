@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-bitwise-yields__right-shift-bare.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "abi-method-not-found"

@@ -1,0 +1,61 @@
+[[pattern]]
+id = "count-255-preload-advances"
+programs = ["cases/count-255.toml"]
+pattern = '<result> # loadingAdvanced(# loading, _, ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "frozen-refusals-stay-disabled"
+programs = ["cases/count-256.toml", "cases/wrong-entry-script.toml", "cases/wrong-entry-arguments.toml", "cases/wrong-input-storage.toml", "cases/omitted-input.toml", "cases/begin-without-input-abi.toml", "cases/excess-input.toml"]
+pattern = '<result> # loadingDisabled </result>'
+
+[[pattern]]
+id = "first-input-allocates-empty-abi"
+programs = ["cases/first-input.toml"]
+pattern = '<result> # loadingAdvanced(# loading, ListItem(.List), ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "begin-preserves-selector-and-pending-resources"
+programs = ["cases/entry-running.toml"]
+pattern = '<result> # loadingAdvanced(# running, ListItem(ListItem(ListItem(1) ListItem(0) ListItem(2) ListItem(0) ListItem(3) ListItem(0) ListItem(4) ListItem(0))), ListItem(1) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "begin-binds-utxo-and-token-entry-resources"
+programs = ["cases/controls.toml#begin-with-entry-resources"]
+pattern = '<result> # loadingAdvanced(# running, _, ListItem(1) ListItem(2) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "third-input-appends-empty-methods"
+programs = ["cases/controls.toml#load-third-input"]
+pattern = '<result> # loadingAdvanced(# loading, ListItem(_) ListItem(_) ListItem(.List), ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "preload-preserves-last-input-method-order"
+programs = ["cases/controls.toml#append-to-last-input"]
+pattern = '<result> # loadingAdvanced(# loading, ListItem(ListItem(ListItem(1) _)) ListItem(ListItem(ListItem(2) _) ListItem(ListItem(3) _) ListItem(ListItem(4) _)), ListItem(0) ListItem(0) ListItem(0) ListItem(0)) </result>'
+
+[[pattern]]
+id = "isolated-loading-guards-disable"
+programs = [
+  "cases/controls.toml#skip-second-input",
+  "cases/controls.toml#previous-input-without-method",
+  "cases/controls.toml#non-trailing-entry-resource-padding",
+  "cases/controls.toml#wrong-entry-resource-ids",
+  "cases/controls.toml#short-entry-resource-ids",
+  "cases/controls.toml#unloaded-entry-utxo-resource",
+  "cases/controls.toml#unloaded-entry-token-resource",
+  "cases/controls.toml#invalid-entry-resource-tag",
+  "cases/controls.toml#negative-entry-resource-id",
+  "cases/controls.toml#overflow-entry-resource-id",
+  "cases/controls.toml#counted-tokens-not-ready",
+  "cases/controls.toml#invalid-storage-width",
+  "cases/controls.toml#invalid-entry-arguments-width",
+  "cases/controls.toml#finished-refuses-loading",
+  "cases/controls.toml#storage-word-above-field-range",
+  "cases/controls.toml#storage-word-below-field-range",
+]
+pattern = '<result> # loadingDisabled </result>'
+
+[[pattern]]
+id = "final-result-never-returns-pending"
+expect = "no"
+pattern = '<k> .K </k> <result> # loadingPending </result>'

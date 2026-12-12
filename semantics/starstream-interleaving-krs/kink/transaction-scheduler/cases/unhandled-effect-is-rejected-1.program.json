@@ -1,0 +1,64 @@
+{
+  "ScheduleExecution": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            {
+              "RaiseEffect": {
+                "arguments": [
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                "effect": "0000000000000001000000000000000000000000000000000000000700000000"
+              }
+            },
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

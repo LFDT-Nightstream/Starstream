@@ -1,0 +1,50 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "utxo-output-action" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "frozen-utxo-output-action"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "frozen-quint-utxo-output-action"
+command = ["bun", "comparators/observe-quint.ts"]
+given = "inputs"
+omits = ["k"]
+views = [{ projection = "frozen-utxo-output-action", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::utxo_output_action::Abi::Absent"
+cites = "cases/refused-9-9.toml"
+reason = "The original ABI read before storage projects absent ABI bindings and takes the disabled fallback in agreement with frozen Quint."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::utxo_output_action::Declared::Absent"
+cites = "cases/refused-43-9.toml"
+reason = "The original undeclared output projects no statement row and takes the disabled fallback in agreement with frozen Quint."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Finished"
+cites = "cases/refused-45-13.toml"
+reason = "The original output attempt after finish passes Finished as input and takes the disabled fallback in agreement with frozen Quint."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::Phase::Loading"
+cites = "cases/control-get-during-loading.toml"
+reason = "An isolated frozen Quint control attempts a storage getter during Loading and agrees with the KRS disabled fallback."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::utxo_output_action::Utxo::Unavailable"
+cites = "cases/refused-45-13.toml"
+reason = "The original post-finish getter has reached an unallocated output cursor. The projected slot is unavailable and takes the disabled fallback."

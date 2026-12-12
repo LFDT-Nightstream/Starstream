@@ -1,0 +1,1 @@
+script fn check() { emit script :: event :: effect(3 < 4); }

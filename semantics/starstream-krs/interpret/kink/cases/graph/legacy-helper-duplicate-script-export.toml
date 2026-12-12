@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/legacy-helper-duplicate-script-export-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

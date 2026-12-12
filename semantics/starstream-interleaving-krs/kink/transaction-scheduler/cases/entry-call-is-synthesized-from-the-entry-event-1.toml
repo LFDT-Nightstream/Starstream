@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "entry-call-is-synthesized-from-the-entry-event-1.program.json" }
+
+[provenance]
+found_by = "native-interleaver-transaction-original"
+reason = "starstream-interleaving-spec/lib::interleaver::tests::entry_call_is_synthesized_from_the_entry_event"

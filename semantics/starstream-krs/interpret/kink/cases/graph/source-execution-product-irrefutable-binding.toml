@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Check the original tuple pattern and the result shape in interpret/kink/fixtures/control-flow/destructures-irrefutable-tuple.star"
+reason = "Compare interpret/kink/fixtures/control-flow/destructures-irrefutable-tuple.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/let-patterns-tuple-sum-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/source-execution-product-irrefutable-binding-actions.json" }
+HOST_REPLIES = []

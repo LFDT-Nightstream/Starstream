@@ -1,0 +1,10 @@
+[provenance]
+found_by = "starstream-to-wasm/wit/cardano.wit"
+reason = "Check aliased block-height call preserves exact i64 minimum (-2^63)."
+
+[inputs]
+PGM = { "$data-file" = "context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = -9223372036854775808 } },
+]

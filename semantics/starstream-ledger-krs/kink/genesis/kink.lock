@@ -5,11 +5,205 @@
 schema = "kink-flow-verdicts"
 definition = "starstream-ledger-krs:genesis"
 
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "append-drops-previous-staged-outputs"
+status = "killed"
+killer = "cases/append-script-outputs.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/append-script-outputs.toml" },
+]
+
+[[run.mutation]]
+id = "guest-failure-produces-empty-genesis"
+status = "killed"
+killer = "cases/guest-failure.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/guest-failure.toml" },
+]
+
+[[run.mutation]]
+id = "mismatched-reply-reports-invalid-digest"
+status = "killed"
+killer = "cases/mismatched-guest-reply.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/mismatched-guest-reply.toml" },
+]
+
+[[run.mutation]]
+id = "append-prepends-script-outputs"
+status = "killed"
+killer = "cases/append-script-outputs.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/append-script-outputs.toml" },
+]
+
+[[run.mutation]]
+id = "missing-import-reports-invalid-digest"
+status = "killed"
+killer = "cases/sdk-missing-import.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/sdk-missing-import.toml" },
+]
+
+[[run.mutation]]
+id = "request-guest-omits-component-bytes"
+status = "killed"
+killer = "cases/request-guest.toml"
+projections = [
+  { name = "genesis-result", status = "killed", killer = "cases/request-guest.toml" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "genesis-result"
+killed = 6
+survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/append-script-outputs.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/empty-scripts.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/guest-failure.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/mismatched-guest-reply.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/request-guest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/sdk-missing-import.toml"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::snapshot::Data::Segment",
+  "syntax:crate::snapshot::Global::F32",
+  "syntax:crate::snapshot::Global::F64",
+  "syntax:crate::snapshot::Global::I32",
+  "syntax:crate::snapshot::Global::I64",
+  "syntax:crate::snapshot::Global::V128",
+  "syntax:crate::snapshot::Method::Hash",
+  "syntax:crate::snapshot::Origin::Continued",
+  "syntax:crate::snapshot::Origin::New",
+  "syntax:crate::snapshot::Module::Snapshot",
+  "syntax:crate::snapshot::Output::Snapshot",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--invalid_digest+missing_import+select_script--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::genesis::invalid_digest",
+  "rule:crate::genesis::missing_import",
+  "rule:crate::genesis::select_script",
+]
+status = "distinguished"
+killer = "cases/sdk-missing-import.toml"
+
+[[coverage.flip]]
+id = "flip--missing_import+select_script--atom"
+negates = "map::in_keys(digest, imported)"
+rules = [
+  "rule:crate::genesis::missing_import",
+  "rule:crate::genesis::select_script",
+]
+status = "distinguished"
+killer = "cases/sdk-missing-import.toml"
+
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -17,13 +211,61 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "empty-startup-publishes-empty-genesis"
 status = "hit"
 witness = "cases/empty-scripts.toml"
+claims = [
+  { program = "cases/empty-scripts.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "missing-import-leaves-no-genesis"
 status = "hit"
 witness = "cases/sdk-missing-import.toml"
+claims = [
+  { program = "cases/sdk-missing-import.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-contract-digest-rejects-genesis"
+status = "hit"
+witness = "cases/invalid-digest.toml"
+claims = [
+  { program = "cases/invalid-digest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "imported-script-without-reply-requests-guest"
+status = "hit"
+witness = "cases/request-guest.toml"
+claims = [
+  { program = "cases/request-guest.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "multi-script-replies-publish-ordered-genesis-outputs"
+status = "hit"
+witness = "cases/append-script-outputs.toml"
+claims = [
+  { program = "cases/append-script-outputs.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "guest-failure-aborts-genesis-with-reason"
+status = "hit"
+witness = "cases/guest-failure.toml"
+claims = [
+  { program = "cases/guest-failure.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "mismatched-reply-rejects-genesis"
+status = "hit"
+witness = "cases/mismatched-guest-reply.toml"
+claims = [
+  { program = "cases/mismatched-guest-reply.toml", verdict = "holds" },
+]

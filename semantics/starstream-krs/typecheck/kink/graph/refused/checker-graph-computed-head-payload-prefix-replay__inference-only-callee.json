@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"inference-only-callee.star"}],"modules":[{"Module":{"id":"inference-only-callee.star","source":{"ScriptWithoutParameters":{"body":{"PostfixCall":{"arguments":"Empty","callee":{"Error":[]}}},"name":{"$token":{"sort":"Id","text":"run"}},"ty":"I64"}},"imports":{"$map":[]}}}]}}

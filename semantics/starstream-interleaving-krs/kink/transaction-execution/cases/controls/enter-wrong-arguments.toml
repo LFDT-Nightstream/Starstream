@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "enter-wrong-arguments.step.json" }
+CHECKPOINT = { "$data-file" = "enter-wrong-arguments.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the enter-wrong-arguments variation to its frozen neighboring checkpoint."

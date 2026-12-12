@@ -1,0 +1,1 @@
+fn test() -> i64 { let val = 1 else { return 0; }; val }

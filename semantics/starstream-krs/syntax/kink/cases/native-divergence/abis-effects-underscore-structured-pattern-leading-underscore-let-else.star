@@ -1,0 +1,1 @@
+enum _ { Empty } fn f(value: _) { let _::Empty = value else { return; }; }

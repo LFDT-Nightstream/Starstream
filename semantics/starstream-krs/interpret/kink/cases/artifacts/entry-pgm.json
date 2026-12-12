@@ -1,0 +1,127 @@
+{
+  "Modules": {
+    "entries": [
+      "entry.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "leaf.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 13
+                          }
+                        }
+                      }
+                    },
+                    "name": "leaf_value",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "dependency.star",
+          "imports": {
+            "./leaf.star": "leaf.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "PathDependency": {
+                    "path": "./leaf.star",
+                    "target": "leaf.star"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [
+                      {
+                        "Method": {
+                          "name": "tick",
+                          "parameters": [],
+                          "result": "Unit"
+                        }
+                      }
+                    ],
+                    "name": "Advance"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 11
+                          }
+                        }
+                      }
+                    },
+                    "name": "dependency_value",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "Module": {
+          "id": "entry.star",
+          "imports": {
+            "./dependency.star": "dependency.star"
+          },
+          "program": {
+            "Definitions": {
+              "definitions": [
+                "Contract",
+                {
+                  "PathDependency": {
+                    "path": "./dependency.star",
+                    "target": "dependency.star"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Tail": {
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 7
+                          }
+                        }
+                      }
+                    },
+                    "name": "entry",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

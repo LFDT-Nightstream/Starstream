@@ -1,0 +1,6 @@
+provenance = { found_by = "while.star#while-test", reason = "Compare actual Starstream and KRS application events in source order." }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/match-values-while-0-pgm.json" }
+ENTRY = "while.star"
+ACTIONS = [{ RunTest = { module = "while.star", index = 0 } }]

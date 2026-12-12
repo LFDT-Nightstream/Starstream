@@ -1,0 +1,14 @@
+[inputs]
+PGM = { "$data-file" = "swapped-lineage.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-output-lineage-mismatch" } }
+
+[provenance]
+found_by = "Frozen pre-proof ledger bridge and KRS client handoff"
+reason = "Change only the recorded previous input while retaining the original native statement"

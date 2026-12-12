@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Evaluate a scalar match in the checked source interpret/kink/fixtures/execution/scalar-pattern-binding.star"
+reason = "Compare interpret/kink/fixtures/execution/scalar-pattern-binding.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-scalar-pattern-binding-pgm.json" }
+ACTIONS = [{ CallScript = { name = "match_integer", arguments = [38] } }]
+HOST_REPLIES = []

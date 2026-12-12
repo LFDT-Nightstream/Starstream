@@ -1,0 +1,2460 @@
+[[pattern]]
+id = "provider-publishes-owned-result-for-linked-call"
+programs = ["cases/owned-token-result__coordination-result.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedScript("mint_owned", .List, # checkedConcreteTokenResult(# declared("provider.star", # declToken, "MyToken")),
+      # typedTail(# typedCallExpr(# callTokenMint(# declared("provider.star", # declTokenMint, "MyToken::my_mint")), .List,
+        # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), # sourceUnlocated)))) _:List
+    ), _:Map))
+    ListItem(# linkedTypedModule("caller.star", # typedProgram(
+      _:List ListItem(# typedScript("mint_then_burn", .List, u64,
+      # typedLetValue("t", 0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), false,
+        # typedCallExpr(# callLocalTarget(# declared("provider.star", # declCoordinator, "mint_owned")), .List,
+          # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), # sourceUnlocated),
+        # typedTail(# typedMethodCallExpr(
+          # typedValueLocal(0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken"))),
+          # callTokenBurn(# declared("provider.star", # declTokenBurn, "MyToken::my_burn")), .List, u64, # sourceUnlocated))))) _:List
+    ), _:Map, ListItem(# checkedImport(# sourceUnlocated, "mint_owned",
+      # callLocalTarget(# declared("provider.star", # declCoordinator, "mint_owned")), .List,
+      # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), .List)))),
+    ListItem("caller.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "direct-named-import-retains-provider-mint-and-burn"
+programs = ["cases/owned-token-result__named-import.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("caller.star", # typedProgram(
+      _:List ListItem(# typedScript("mint_then_burn", .List, u64,
+      # typedLetValue("t", 0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), false,
+        # typedCallExpr(# callTokenMint(# declared("provider.star", # declTokenMint, "MyToken::my_mint")), .List,
+          # concreteTokenType(# declared("provider.star", # declToken, "MyToken")), # sourceUnlocated),
+        # typedTail(# typedMethodCallExpr(
+          # typedValueLocal(0, # concreteTokenType(# declared("provider.star", # declToken, "MyToken"))),
+          # callTokenBurn(# declared("provider.star", # declTokenBurn, "MyToken::my_burn")), .List, u64, # sourceUnlocated))))) _:List
+    ), _:Map)),
+    ListItem("caller.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "repeated-first-read-reuses-one-slot"
+programs = ["cases/handler-capture__coverage-witnesses__repeated-first.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("repeated-first.star", # typedProgram(
+    _:List ListItem(# typedTest(# namedTest("Capture slots"),
+      # checkedLet("first", 0, i64, false, _:TypedExpression,
+        # checkedLet("second", 1, i64, false, _:TypedExpression,
+          # typedTryWith(_:TypedBody,
+            ListItem(# typedCapturingHandlerClause(
+              # effectOfAbi(# declaredAbiEffect("repeated-first.star", "Effects", "Ask"), "effects", "ask"),
+              ListItem(# typedParameter("input", 0, i64)), i64,
+              ListItem(# captureLocal(0, i64)),
+              # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64),
+                # typedBinary(# typedAdd, i64, # typedCaptureRead(1, i64), # typedCaptureRead(1, i64)))))), _:TypedBody))))
+    ) _:List), _:Map)), ListItem("repeated-first.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "repeated-later-origin-reuses-second-slot"
+programs = ["cases/handler-capture__coverage-witnesses__repeated-second.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("repeated-second.star", # typedProgram(
+    _:List ListItem(# typedTest(# namedTest("Capture slots"),
+      # checkedLet("first", 0, i64, false, _:TypedExpression,
+        # checkedLet("second", 1, i64, false, _:TypedExpression,
+          # typedTryWith(_:TypedBody,
+            ListItem(# typedCapturingHandlerClause(
+              # effectOfAbi(# declaredAbiEffect("repeated-second.star", "Effects", "Ask"), "effects", "ask"),
+              ListItem(# typedParameter("input", 0, i64)), i64,
+              ListItem(# captureLocal(0, i64)) ListItem(# captureLocal(1, i64)),
+              # typedTail(# typedBinary(# typedAdd, i64, # typedArgument(0, i64),
+                # typedBinary(# typedAdd, i64, # typedCaptureRead(1, i64),
+                  # typedBinary(# typedAdd, i64, # typedCaptureRead(2, i64), # typedCaptureRead(2, i64))))))), _:TypedBody))))
+    ) _:List), _:Map)), ListItem("repeated-second.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "tuple-capture-preserves-ordered-member-types"
+programs = ["cases/handler-capture__joined-artifact-replay__aggregate-capture.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+# typedModuleGraph(
+  ListItem(
+    # typedModule(
+      "aggregate-capture.star",
+      # typedProgram(_:List ListItem(
+        # typedScript(
+          "run",
+          .List,
+          # checkedUnitType,
+          # typedLetValue(
+            "payload",
+            0,
+            tupleType(memberType(i64, memberType(bool, noMemberTypes))),
+            false,
+            _:TypedExpression,
+            # typedTryWith(
+              _:TypedBody,
+              ListItem(
+                # typedCapturingHandlerClause(
+                  # effectOfAbi(# declaredAbiEffect("aggregate-capture.star", "Effects", "Get"), "effects", "get"),
+                  .List,
+                  i64,
+                  ListItem(# captureLocal(0, tupleType(memberType(i64, memberType(bool, noMemberTypes))))),
+                  # typedLetValue(
+                    "_copy",
+                    0,
+                    tupleType(memberType(i64, memberType(bool, noMemberTypes))),
+                    false,
+                    # typedCaptureRead(0, tupleType(memberType(i64, memberType(bool, noMemberTypes)))),
+                    _:TypedBody
+                  )
+                )
+              ),
+              _:TypedBody
+            )
+          )
+        )
+      ) _:List),
+      .Map
+    )
+  ),
+  ListItem("aggregate-capture.star")
+)
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "nested-record-capture-forwards-fields-and-slots"
+programs = ["cases/handler-capture__joined-artifact-replay__nested-record-capture.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+# typedModuleGraph(
+  ListItem(
+    # typedModule(
+      "nested-record-capture.star",
+      # typedProgram(_:List ListItem(
+        # typedScript(
+          "run",
+          .List,
+          i64,
+          # typedLetValue(
+            "payload",
+            0,
+            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
+            false,
+            _:TypedExpression,
+            # checkedLet(
+              "result",
+              1,
+              i64,
+              true,
+              _:TypedExpression,
+              # typedTryWith(
+                _:TypedBody,
+                ListItem(
+                  # typedCapturingHandlerClause(
+                    # effectOfAbi(
+                      # declaredAbiEffect("nested-record-capture.star", "Effects", "Outer"),
+                      "effects",
+                      "outer"
+                    ),
+                    .List,
+                    i64,
+                    ListItem(
+                      # captureLocal(
+                        0,
+                        # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
+                      )
+                    ),
+                    # checkedLet(
+                      "inner",
+                      0,
+                      i64,
+                      true,
+                      _:TypedExpression,
+                      # typedTryWith(
+                        _:TypedBody,
+                        ListItem(
+                          # typedCapturingHandlerClause(
+                            # effectOfAbi(
+                              # declaredAbiEffect("nested-record-capture.star", "Effects", "Inner"),
+                              "effects",
+                              "inner"
+                            ),
+                            .List,
+                            i64,
+                            ListItem(
+                              # captureInheritedArgument(
+                                0,
+                                # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
+                              )
+                            ),
+                            # checkedLet(
+                              "enabled",
+                              0,
+                              bool,
+                              false,
+                              # typedRecordField(
+                                # typedCaptureRead(
+                                  0,
+                                  # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
+                                ),
+                                1,
+                                bool
+                              ),
+                              # typedIf(
+                                _:TypedExpression,
+                                # typedTail(
+                                  # typedRecordField(
+                                    # typedCaptureRead(
+                                      0,
+                                      # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))
+                                    ),
+                                    0,
+                                    i64
+                                  )
+                                ),
+                                _:TypedBody
+                              )
+                            )
+                          )
+                        ),
+                        _:TypedBody
+                      )
+                    )
+                  )
+                ),
+                _:TypedBody
+              )
+            )
+          )
+        )
+      ) _:List),
+      .Map
+    )
+  ),
+  ListItem("nested-record-capture.star")
+)
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "narrowed-resource-remains-outside-checked-captures"
+programs = ["cases/handler-capture__joined-artifact-replay__narrowed-receiver-capture.toml"]
+pattern = """
+<outcome> "unsupported" </outcome>
+<reason> "handler-capture" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "immutable-place-write-remains-rejected"
+programs = ["cases/handler-capture__joined-artifact-replay__immutable-outer-write.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "immutable-assignment" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "nested-mutable-place-retains-record-type-and-shared-slot"
+programs = ["cases/handler-capture__mutable-graph-continuity__nested-mutable-record.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("nested-mutable-record.star",
+      # typedProgram(_:List ListItem(
+        # typedScript("run", .List, i64,
+          # typedLetValue("payload", 0,
+            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
+            true, _:TypedExpression,
+            # checkedLet("result", 1, i64, true, _:TypedExpression,
+              # typedTryWith(_:TypedBody,
+                ListItem(# typedCapturingHandlerClause(
+                  # effectOfAbi(# declaredAbiEffect("nested-mutable-record.star", "Effects", "Outer"), "effects", "outer"),
+                  .List, i64,
+                  ListItem(# captureLocalPlace(0,
+                    # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))))),
+                  # checkedLet("inner", 0, i64, true, _:TypedExpression,
+                    # typedTryWith(_:TypedBody,
+                      ListItem(# typedCapturingHandlerClause(
+                        # effectOfAbi(# declaredAbiEffect("nested-mutable-record.star", "Effects", "Inner"), "effects", "inner"),
+                        .List, i64,
+                        ListItem(# captureInheritedPlace(0,
+                          # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))))),
+                        # typedLetValue("before", 0,
+                          # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool))),
+                          false,
+                          # typedCaptureRead(0,
+                            # recordShape(ListItem(# recordField("count", i64)) ListItem(# recordField("enabled", bool)))),
+                          # checkedAssignCapture(0, _:TypedExpression, _:TypedBody)))),
+                      _:TypedBody)))),
+                _:TypedBody))))
+      ) _:List), .Map)),
+    ListItem("nested-mutable-record.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "mismatched-captured-write-does-not-publish"
+programs = ["cases/handler-capture__mutable-graph-continuity__nested-mutable-record-wrong-s.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "assignment-mismatch" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "helper-arguments-preserve-distinct-narrowed-receivers"
+programs = ["cases/abi-values__argument-sites__distinct-receivers-in-arguments.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("distinct-receivers-in-arguments.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # typedIf(# typedAbiProbe(# typedValueArgument(1, # anyUtxoType), _:List),
+            # checkedDiscard(# typedCallExpr(# callLocalTarget(# declared("distinct-receivers-in-arguments.star", # declHelper, "take_two")),
+              ListItem(# typedMethodCallExpr(
+                # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read")),
+                # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin))
+              ListItem(# typedMethodCallExpr(
+                # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType), # declared("distinct-receivers-in-arguments.star", # declAbi, "Read")),
+                # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin)),
+              unitType, _:SourceOrigin), _:TypedBody),
+            _:TypedBody),
+          _:TypedBody))) _:List), .Map)),
+    ListItem("distinct-receivers-in-arguments.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "fresh-probe-keeps-same-receiver-after-argument-use"
+programs = ["cases/abi-values__argument-sites__recheck-after-argument.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("recheck-after-argument.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # checkedDiscard(# typedCallExpr(# callLocalTarget(# declared("recheck-after-argument.star", # declHelper, "take")),
+            ListItem(# typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read")),
+              # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin)),
+            unitType, _:SourceOrigin), _:TypedBody),
+          _:TypedBody,
+          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+            # checkedDiscard(# typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("recheck-after-argument.star", # declAbi, "Read")),
+              # callAbiMethodTarget("read"), .List, i64, _:SourceOrigin), _:TypedBody),
+            _:TypedBody)))) _:List), .Map)),
+    ListItem("recheck-after-argument.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "repeated-narrowed-site-refuses-without-publication"
+programs = ["cases/abi-values__argument-sites__second-after-argument.toml","cases/abi-values__argument-sites__second-in-arguments.toml","cases/abi-values__argument-sites__wrong-arity-after-argument.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "linear-abi-method-use" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "two-aliases-share-one-narrowed-argument"
+programs = ["cases/abi-values__site-boundaries__aliased-transition.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("aliased-transition.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # typedLetValue("before", 0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
+            # typedLetValue("after", 1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A")), false,
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("aliased-transition.star", # declAbi, "A")),
+              # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(0, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("advance"), .List, unitType, _:SourceOrigin),
+                # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(1, # abiValueType(# declared("aliased-transition.star", # declAbi, "A"))), # callAbiMethodTarget("peek"), .List, i64, _:SourceOrigin), _:TypedBody)))), _:TypedBody))) _:List), .Map)),
+    ListItem("aliased-transition.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "alias-after-preserves-receiver"
+programs = ["cases/abi-values__usage-policy__alias-after.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("alias-after.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("view", Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-after.star", # declAbi, "A")),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-after.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+    ListItem("alias-after.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "alias-same-spelling-preserves-receiver"
+programs = ["cases/abi-values__usage-policy__alias-same-spelling.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("alias-same-spelling.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+          # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), # typedLetValue("x", Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A")), false,
+            # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("alias-same-spelling.star", # declAbi, "A")),
+            # checkedDiscard(# typedMethodCallExpr(# typedValueLocal(Slot:Int, # abiValueType(# declared("alias-same-spelling.star", # declAbi, "A"))), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody))), _:TypedBody))) _:List), .Map)),
+    ListItem("alias-same-spelling.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "one-probe-outside-loop"
+programs = ["cases/abi-values__usage-policy__loop-one-site.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("loop-one-site.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # checkedLet("i", _:Int, i64, true, _:TypedExpression,
+          # typedIf(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List),
+            # typedWhile(_:TypedExpression, # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-one-site.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody),
+            _:TypedBody)))) _:List), .Map)),
+    ListItem("loop-one-site.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "fresh-probe-inside-loop"
+programs = ["cases/abi-values__usage-policy__loop-rechecked.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("loop-rechecked.star",
+      # typedProgram(_:List ListItem(# typedHelper("probe", _:List, # checkedUnitType,
+        # checkedLet("i", _:Int, i64, true, _:TypedExpression,
+          # typedWhile(_:TypedExpression,
+            # typedIfThen(# typedAbiProbe(# typedValueArgument(0, # anyUtxoType), _:List), # checkedDiscard(# typedMethodCallExpr(# typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType), # declared("loop-rechecked.star", # declAbi, "A")), # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody), _:TypedBody, _:TypedBody),
+            _:TypedBody)))) _:List), .Map)),
+    ListItem("loop-rechecked.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "same-text-keeps-distinct-abi-receivers"
+programs = ["cases/abi-values__shadowing__same-spelling-alias.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("same-spelling-alias.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("same-spelling-alias.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedIf(_:TypedExpression,
+                # typedLetValue("x", Alias:Int,
+                  # abiValueType(# declared("same-spelling-alias.star", # declAbi, "A")), false,
+                  # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                    # declared("same-spelling-alias.star", # declAbi, "A")),
+                  # checkedDiscard(# typedMethodCallExpr(
+                    # typedValueLocal(Alias:Int, # abiValueType(# declared("same-spelling-alias.star", # declAbi, "A"))),
+                    # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
+                _:TypedBody), _:TypedBody)),
+          _:TypedBody))) _:List), .Map)),
+    ListItem("same-spelling-alias.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "shadow-keeps-other-abi-and-receiver"
+programs = ["cases/abi-values__shadowing__different-abi-shadow-debits-outer.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("different-abi-shadow-debits-outer.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("different-abi-shadow-debits-outer.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedLetValue("x", Alias:Int,
+                # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B")), false,
+                # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                  # declared("different-abi-shadow-debits-outer.star", # declAbi, "B")),
+                # checkedDiscard(# typedMethodCallExpr(
+                  # typedValueLocal(Alias:Int, # abiValueType(# declared("different-abi-shadow-debits-outer.star", # declAbi, "B"))),
+                  # callAbiMethodTarget("baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
+              _:TypedBody)), _:TypedBody))) _:List), .Map)),
+    ListItem("different-abi-shadow-debits-outer.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "rename-keeps-distinct-abi-receivers"
+programs = ["cases/abi-values__shadowing__same-spelling-alias-renamed.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("same-spelling-alias-renamed.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("same-spelling-alias-renamed.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedIf(_:TypedExpression,
+                # typedLetValue("view", Alias:Int,
+                  # abiValueType(# declared("same-spelling-alias-renamed.star", # declAbi, "A")), false,
+                  # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                    # declared("same-spelling-alias-renamed.star", # declAbi, "A")),
+                  # checkedDiscard(# typedMethodCallExpr(
+                    # typedValueLocal(Alias:Int, # abiValueType(# declared("same-spelling-alias-renamed.star", # declAbi, "A"))),
+                    # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin), _:TypedBody)),
+                _:TypedBody), _:TypedBody)),
+          _:TypedBody))) _:List), .Map)),
+    ListItem("same-spelling-alias-renamed.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "rename-keeps-other-abi-and-receiver"
+programs = ["cases/abi-values__shadowing__different-abi-shadow-debits-outer-renamed.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("different-abi-shadow-debits-outer-renamed.star",
+      # typedProgram(_:List ListItem(# typedHelper("test", _:List, # checkedUnitType,
+        # typedIf(_:TypedExpression,
+          # checkedDiscard(
+            # typedMethodCallExpr(
+              # typedNarrowedAbi(# typedValueArgument(0, # anyUtxoType),
+                # declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "A")),
+              # callAbiMethodTarget("foo"), .List, i64, _:SourceOrigin),
+            # typedIf(_:TypedExpression,
+              # typedLetValue("view", Alias:Int,
+                # abiValueType(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B")), false,
+                # typedNarrowedAbi(# typedValueArgument(1, # anyUtxoType),
+                  # declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B")),
+                # checkedDiscard(# typedMethodCallExpr(
+                  # typedValueLocal(Alias:Int, # abiValueType(# declared("different-abi-shadow-debits-outer-renamed.star", # declAbi, "B"))),
+                  # callAbiMethodTarget("baz"), .List, unitType, _:SourceOrigin), _:TypedBody)),
+              _:TypedBody)), _:TypedBody))) _:List), .Map)),
+    ListItem("different-abi-shadow-debits-outer-renamed.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "empty-members-publish-complete-token"
+programs = ["cases/member-lexical-scope__hill-climb__empty-control.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("empty-control.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      ListItem(# checkedTokenMember(# tokenMintMember, "issue", .List, _:CheckedResult, _:TypedBody))
+      ListItem(# checkedTokenMember(# tokenAttachMember, "attach",
+        ListItem(# typedValueParameter("to", 0, # anyUtxoType)), # checkedUnitType, # typedTail(# checkedUnit)))
+      ListItem(# checkedTokenMember(# tokenDetachMember, "detach",
+        ListItem(# typedValueParameter("source", 0, # anyUtxoType)), # checkedUnitType, # typedTail(# checkedUnit)))
+    )) _:List), _:Map)), ListItem("empty-control.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "callback-can-use-own-token-member-slot"
+programs = ["cases/member-lexical-scope__hill-climb__self-attach.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("self-attach.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenAttachMember, "attach",
+        ListItem(# typedValueParameter("to", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# tokenMemberDeclaration(# declared("self-attach.star", # declToken, "Coin"), 1)),
+          ListItem(# typedValueArgument(0, # anyUtxoType)), unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("self-attach.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "detach-resolves-earlier-attach"
+programs = ["cases/member-lexical-scope__hill-climb__earlier-attach.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("earlier-attach.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenDetachMember, "detach",
+        ListItem(# typedValueParameter("source", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# tokenMemberDeclaration(# declared("earlier-attach.star", # declToken, "Coin"), 1)),
+          ListItem(# typedValueArgument(0, # anyUtxoType)), unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("earlier-attach.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "attach-cannot-resolve-later-detach"
+programs = ["cases/member-lexical-scope__hill-climb__later-detach.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("later-detach.star", "unbound-name"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "attach-resolves-detach-when-declared-first"
+programs = ["cases/member-lexical-scope__hill-climb__reversed-earlier-detach.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("reversed-earlier-detach.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenAttachMember, "attach",
+        ListItem(# typedValueParameter("to", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# tokenMemberDeclaration(# declared("reversed-earlier-detach.star", # declToken, "Coin"), 1)),
+          ListItem(# typedValueArgument(0, # anyUtxoType)), unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("reversed-earlier-detach.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "callback-resolves-earlier-helper"
+programs = ["cases/member-lexical-scope__hill-climb__earlier-helper.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("earlier-helper.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenAttachMember, "attach",
+        ListItem(# typedValueParameter("to", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# tokenMemberDeclaration(# declared("earlier-helper.star", # declToken, "Coin"), 1)),
+          ListItem(# typedValueArgument(0, # anyUtxoType)), unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("earlier-helper.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "callback-cannot-resolve-later-helper"
+programs = ["cases/member-lexical-scope__hill-climb__later-helper.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("later-helper.star", "unbound-name"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "helper-resolves-earlier-callback"
+programs = ["cases/member-lexical-scope__hill-climb__earlier-callback-in-helper.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("earlier-callback-in-helper.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenHelperMember, "helper",
+        ListItem(# typedValueParameter("value", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# tokenMemberDeclaration(# declared("earlier-callback-in-helper.star", # declToken, "Coin"), 1)),
+          ListItem(# typedValueArgument(0, # anyUtxoType)), unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("earlier-callback-in-helper.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "helper-cannot-resolve-later-callback"
+programs = ["cases/member-lexical-scope__hill-climb__later-callback-in-helper.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("later-callback-in-helper.star", "unbound-name"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "outer-helper-is-visible-before-callback-binding"
+programs = ["cases/member-lexical-scope__hill-climb__outer-detach-before-local.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("outer-detach-before-local.star", # typedProgram(
+    _:List ListItem(# typedToken("Coin", .List,
+      _:List ListItem(# checkedTokenMember(# tokenAttachMember, "attach",
+        ListItem(# typedValueParameter("to", 0, # anyUtxoType)), # checkedUnitType,
+        # checkedDiscard(# typedCallExpr(
+          # callLocalTarget(# declared("outer-detach-before-local.star", # declHelper, "detach")),
+          .List, unitType, _:SourceOrigin), # typedTail(# checkedUnit))
+      )) _:List
+    )) _:List), _:Map)), ListItem("outer-detach-before-local.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "earlier-callback-shadows-outer-helper"
+programs = ["cases/member-lexical-scope__hill-climb__inner-detach-shadows-outer.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-count" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("inner-detach-shadows-outer.star", "call-argument-count"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "callback-binding-does-not-escape-token"
+programs = ["cases/member-lexical-scope__hill-climb__callback-does-not-escape.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("callback-does-not-escape.star", "unbound-name"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "formal-shadows-callback-self-binding"
+programs = ["cases/member-lexical-scope__hill-climb__parameter-shadows-self.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "not-callable" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("parameter-shadows-self.star", "not-callable"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "failed-implementation-keeps-storage-local"
+programs = ["cases/utxo-abi-recovery__scope-isolation__storage-scope-after-failed-conforman.toml"]
+pattern = """
+<k> .K </k>
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-failed-conformance.star", "abi-method-not-found"))
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-failed-conformance.star", "unbound-name"))
+</moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "valid-implementation-keeps-storage-local"
+programs = ["cases/utxo-abi-recovery__scope-isolation__storage-scope-after-valid-conformanc.toml"]
+pattern = """
+<k> .K </k>
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("storage-scope-after-valid-conformance.star", "unbound-name"))
+</moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "original-admitted-sources-publish-one-checked-module"
+programs = ["cases/checked-facts__wasm-original-graph__add.toml","cases/checked-facts__wasm-original-graph__blockheight.toml","cases/checked-facts__wasm-original-graph__effect_early_return.toml","cases/checked-facts__wasm-original-graph__effect_outer_handler.toml","cases/checked-facts__wasm-original-graph__effect_raise.toml","cases/checked-facts__wasm-original-graph__effect_raise_params.toml","cases/checked-facts__wasm-original-graph__effect_recursion.toml","cases/checked-facts__wasm-original-graph__empty.toml","cases/checked-facts__wasm-original-graph__enum.toml","cases/checked-facts__wasm-original-graph__enum_simple.toml","cases/checked-facts__wasm-original-graph__error.toml","cases/checked-facts__wasm-original-graph__events.toml","cases/checked-facts__wasm-original-graph__if_abi.toml","cases/checked-facts__wasm-original-graph__if_elseif_else.toml","cases/checked-facts__wasm-original-graph__if_expression.toml","cases/checked-facts__wasm-original-graph__import_public_key.toml","cases/checked-facts__wasm-original-graph__integer_radix.toml","cases/checked-facts__wasm-original-graph__let_else.toml","cases/checked-facts__wasm-original-graph__match_expression.toml","cases/checked-facts__wasm-original-graph__multiple_functions.toml","cases/checked-facts__wasm-original-graph__option_result.toml","cases/checked-facts__wasm-original-graph__score.toml","cases/checked-facts__wasm-original-graph__struct_definition.toml","cases/checked-facts__wasm-original-graph__struct_param.toml","cases/checked-facts__wasm-original-graph__token_attach.toml","cases/checked-facts__wasm-original-graph__token_mint.toml","cases/checked-facts__wasm-original-graph__token_mint_burn.toml","cases/checked-facts__wasm-original-graph__tuple.toml","cases/checked-facts__wasm-original-graph__utxo_fn.toml","cases/checked-facts__wasm-original-graph__utxo_impl_abi.toml","cases/checked-facts__wasm-original-graph__utxo_main_fn.toml","cases/checked-facts__wasm-original-graph__utxo_nothing.toml","cases/checked-facts__wasm-original-graph__utxo_public.toml","cases/checked-facts__wasm-original-graph__utxo_storage.toml","cases/checked-facts__wasm-original-graph__utxo_types.toml","cases/checked-facts__wasm-original-graph__while_simple.toml","cases/checked-facts__wasm-original-graph__yield.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(ListItem(# typedModule(Module:String, _:TypedProgram, _:Map)), ListItem(Module:String)) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "blockheight-publishes-cardano-runtime-signature"
+programs = ["cases/checked-facts__wasm-original-graph__blockheight.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("blockheight.star", # typedProgram(
+      _:List ListItem(# typedHostImports(
+        ListItem(# typedHostImport("blockHeight",
+          # runtimeSignature(witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))
+      )) _:List
+    ), _:Map)),
+    ListItem("blockheight.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "public-key-publishes-ledger-type-signature"
+programs = ["cases/checked-facts__wasm-original-graph__import_public_key.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("import_public_key.star", # typedProgram(
+      _:List ListItem(# typedHostImports(
+        ListItem(# typedHostImport("PublicKey",
+          # witTypeSignature("starstream:std/ledger", "public-key", # recordShape(ListItem(# recordField("dummy", u64))))))
+      )) _:List
+    ), _:Map)),
+    ListItem("import_public_key.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "original-invalid-abi-member-rejects"
+programs = ["cases/checked-facts__wasm-original-graph__utxo_impl_abi_err.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+"""
+
+[[pattern]]
+id = "original-unbound-storage-name-rejects"
+programs = ["cases/checked-facts__wasm-original-graph__utxo_storage_err.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "local-effect-result-keeps-record-carrier"
+programs = ["cases/declaration-scope__hill-climb__nominal-result.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("nominal-result.star", # typedProgram(
+      ListItem(# typedEffect(# effectOfAbi(_:DeclarationId, "observer", "read"), .List,
+        # recordShape(ListItem(# recordField("amount", i64)))))
+      _:List
+    ), _:Map)),
+    ListItem("nominal-result.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "late-imports-provide-effect-formal-and-result-carriers"
+programs = ["cases/declaration-scope__hill-climb__late-imports.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("reading.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("late-imports.star", # typedProgram(
+      ListItem(# typedEffect(# effectOfAbi(_:DeclarationId, "observer", "read"),
+        ListItem(# typedValueParameter("input", 0, # recordShape(ListItem(# recordField("amount", i64))))),
+        # recordShape(ListItem(# recordField("amount", i64)))))
+      _:List
+    ), _:Map)),
+    ListItem("late-imports.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "unknown-formal-precedes-invalid-result"
+programs = ["cases/declaration-scope__hill-climb__forward-formal.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("forward-formal.star", "Observer", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "resolved-formal-exposes-invalid-result"
+programs = ["cases/declaration-scope__hill-climb__prior-formal.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "generic-arity" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("prior-formal.star", "Observer", "generic-arity"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "provider-keeps-ready-effect-in-export-prefix"
+programs = ["cases/declaration-scope__hill-climb__admitted-prefix.toml","cases/declaration-scope__hill-climb__failed-member.toml"]
+pattern = """
+<moduleDeclarations>
+  ("broken.star" |-> # moduleDeclarations(
+    ("Ready" |-> # bound(# effectPlace(# effectOfAbi(_:DeclarationId, "observer", "ready"), .List), # fixed(unitType), false))
+    _:Map, _:List, _:Map)) _:Map
+</moduleDeclarations>
+"""
+
+[[pattern]]
+id = "importing-ready-adds-no-import-error"
+programs = ["cases/declaration-scope__hill-climb__admitted-prefix.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("broken.star", "Observer", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "failed-member-import-adds-ordered-error"
+programs = ["cases/declaration-scope__hill-climb__failed-member.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("broken.star", "Observer", "unknown-parameter-type"))
+  ListItem(# moduleDiagnostic("failed-member.star", # missingModuleExport("Broken")))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "same-spelling-providers-publish-separate-effect-declarations"
+programs = ["cases/imported-effect-identity__hill-climb__same.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("left.star", # typedProgram(
+      ListItem(# typedEffect(# effectOfAbi(# declaredAbiEffect("left.star", "Effects", "Ask"), "effects", "ask"), .List, i64))
+      _:List
+    ), _:Map))
+    ListItem(# typedModule("right.star", # typedProgram(
+      ListItem(# typedEffect(# effectOfAbi(# declaredAbiEffect("right.star", "Effects", "Ask"), "effects", "ask"), .List, i64))
+      _:List
+    ), _:Map))
+    ListItem(# typedModule("main.star", _:TypedProgram, _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "same-spelling-raises-and-handlers-keep-provider-identities"
+programs = ["cases/imported-effect-identity__hill-climb__same.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("left.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("right.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("main.star", # typedProgram(
+      _:List
+      ListItem(# typedTest(# namedTest("Distinguish imported effects"),
+        # typedTryWith(
+          # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("main.star", "Observations", "Value"),
+            ListItem(# typedRaiseExpr(# effectOfAbi(# declaredAbiEffect("left.star", "Effects", "Ask"), "effects", "ask"), .List, i64))),
+            # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("main.star", "Observations", "Value"),
+              ListItem(# typedRaiseExpr(# effectOfAbi(# declaredAbiEffect("right.star", "Effects", "Ask"), "effects", "ask"), .List, i64))),
+              _:TypedBody)),
+          ListItem(# typedHandlerClause(# effectOfAbi(# declaredAbiEffect("left.star", "Effects", "Ask"), "effects", "ask"), .List, i64,
+            # typedTail(# typedInteger(11, i64))))
+          ListItem(# typedHandlerClause(# effectOfAbi(# declaredAbiEffect("right.star", "Effects", "Ask"), "effects", "ask"), .List, i64,
+            # typedTail(# typedInteger(22, i64)))),
+          _:TypedBody)
+      ))
+    ), _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "distinct-spelling-and-single-import-controls-complete"
+programs = ["cases/imported-effect-identity__hill-climb__distinct.toml","cases/imported-effect-identity__hill-climb__single.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(ListItem(_:TypedModule) _:List, ListItem("main.star")) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "event-before-failed-effect-remains-exported"
+programs = ["cases/abi-event-prefix__hill-climb__before-failed-effect.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("provider.star", "Observer", "unknown-parameter-type"))
+</moduleDiagnostics>
+<moduleDeclarations>
+  ("provider.star" |-> # moduleDeclarations(
+    (# eventName("Before") |-> # bound(# eventPlace(# declaredAbiEvent("provider.star", "Observer", "Before"), ListItem(_:ValueType)), # fixed(unitType), false))
+    _:Map, _:List, _:Map)) _:Map
+</moduleDeclarations>
+"""
+
+[[pattern]]
+id = "event-after-failed-effect-adds-ordered-import-error"
+programs = ["cases/abi-event-prefix__hill-climb__after-failed-effect.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("provider.star", "Observer", "unknown-parameter-type"))
+  ListItem(# moduleDiagnostic("after.star", # missingModuleExport("After")))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "event-after-successful-effect-publishes"
+programs = ["cases/abi-event-prefix__hill-climb__after-successful-effect.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      ListItem(# typedEvent(# declaredAbiEvent("provider.star", "Observer", "Before"),
+        ListItem(# typedParameter("value", 0, i64))))
+      ListItem(# typedEvent(# declaredAbiEvent("provider.star", "Observer", "After"), .List))
+      _:List
+    ), _:Map))
+    ListItem(# typedModule("after.star", _:TypedProgram, _:Map)),
+    ListItem("after.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "checked-resume-marks-checked-remainder-unreachable"
+programs = ["cases/body-sequencing__resume-then-binding.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("resume-then-binding.star",
+    # typedProgram(ListItem(# typedUtxo("Counter", .List,
+      ListItem(# typedPublicMethod(# typedResourceMethod("advance", .List, # checkedUnitType,
+        # typedUnreachableSuffix(# typedResume, # checkedLet("after", 0, Ty:PrimitiveType, false, Value:TypedExpression, Tail:TypedBody)))))))), .Map)),
+    ListItem("resume-then-binding.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "bad-resume-remainder-is-still-checked"
+programs = ["cases/body-sequencing__resume-checks-bad-initializer.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "assignment-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "terminal-tuple-validates-scrutinee-shape"
+programs = ["cases/body-sequencing__mutable-tuple-terminal-scalar.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "tuple-pattern-shape" </reason>
+"""
+
+[[pattern]]
+id = "nested-block-retains-contextual-u8"
+programs = ["cases/checker-return-suffix-native__written-block-result__nested-u8-value.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("nested-u8-value.star", # typedProgram(
+    ListItem(# typedHelper("value", .List, u8,
+      # typedUnreachableSuffix(# typedReturn(# typedInteger(1, u8)), # typedTail(# typedInteger(255, u8)))))
+  ), _:Map)), ListItem("nested-u8-value.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "diverging-block-keeps-its-checked-written-boolean"
+programs = ["cases/checker-return-suffix-native__written-block-result__diverging-block-bool.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("diverging-block-boolean-tail.star", # typedProgram(
+    ListItem(# typedHelper("value", .List, u8,
+      # typedUnreachableSuffix(# typedReturn(# typedInteger(1, u8)),
+        # typedUnreachableSuffix(# typedReturn(# typedInteger(7, u8)), # typedTail(# typedBoolean(true))))))
+  ), _:Map)), ListItem("diverging-block-boolean-tail.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "written-empty-block-is-a-return-type-mismatch"
+programs = ["refused/checker-return-suffix-native__written-block-result__written-empty-block.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "some-no-arguments-reports-call-argument-count"
+programs = ["refused/checker-graph-prelude-invocation-frontier__hill-climb__some-no-arguments.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-count" </reason>
+"""
+
+[[pattern]]
+id = "none-with-argument-reports-not-callable"
+programs = ["refused/checker-graph-prelude-invocation-frontier__hill-climb__none-with-argumen.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "not-callable" </reason>
+"""
+
+[[pattern]]
+id = "unknown-no-arguments-reports-unbound-name"
+programs = ["refused/checker-graph-prelude-invocation-frontier__hill-climb__unknown-no-argume.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "empty-body-omits-a-required-result"
+programs = ["refused/checker-graph-declaration-variant-frontier__empty-helper-result.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "missing-return" </reason>
+"""
+
+[[pattern]]
+id = "written-unit-body-has-a-result-type-mismatch"
+programs = ["refused/checker-graph-declaration-variant-frontier__corrected__written-unit-resu.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "structural-return-preserves-builtin-and-user-representations"
+programs = ["cases/nested-sum-representations__nested-cross-representation.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("nested-cross-representation.star", # typedProgram(
+      _:List
+      ListItem(# typedScript("convert",
+        ListItem(# typedValueParameter("input", 0, # recordShape(
+          ListItem(# recordField("contents", tupleType(
+            memberType(# enumShape(# optionRepresentation, OptionCases:List),
+            memberType(# enumShape(# resultRepresentation, ResultCases:List), noMemberTypes)))))))),
+        # checkedRecordResult(ListItem(# recordField("contents", tupleType(
+          memberType(# enumShape(# variantRepresentation, OptionCases:List),
+          memberType(# enumShape(# variantRepresentation, ResultCases:List), noMemberTypes)))))),
+        _:TypedBody))
+    ), _:Map)),
+    ListItem("nested-cross-representation.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "capture-grounded-declaration-keeps-call-typed-refusal"
+programs = ["refused/checker-graph-lexical-capture-classification__capture-grounded-declarati.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "not-callable" </reason>
+"""
+
+[[pattern]]
+id = "unconstrained-lexical-read-rejects-as-noncallable"
+programs = ["refused/checker-graph-lexical-capture-classification__successor-replay__unconstr.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "not-callable" </reason>
+"""
+
+[[pattern]]
+id = "nested-grouped-trap-rejects-as-noncallable"
+programs = ["refused/checker-graph-lexical-capture-classification__successor-replay__nested-g.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "not-callable" </reason>
+"""
+
+[[pattern]]
+id = "lowercase-radix-variant-field-compares-u8-42"
+programs = ["cases/written-block-result__tier-one__integer-cover-tail.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("integer-cover-tail.star", # typedProgram(
+    ListItem(# typedAggregate("Choice", _:ValueType))
+    ListItem(# typedHelper("choose", _:List, i64,
+      # checkedAssign(Subject:Int, _:TypedExpression,
+        # typedIf(
+          # typedBlockValue(
+            # typedMatchVariants(# typedValueLocal(Subject:Int, _:ValueType),
+              ListItem(# typedVariantCase(0,
+                ListItem(# typedVariantFieldBinding(0, Payload:Int,
+                  tupleType(memberType(u8, memberType(bool, noMemberTypes))))),
+                # typedTail(# typedBinary(# typedEqual, bool,
+                  # typedTupleElement(# typedValueLocal(Payload:Int,
+                    tupleType(memberType(u8, memberType(bool, noMemberTypes)))), 0, u8),
+                  # typedInteger(42, u8)))))
+              ListItem(# typedVariantDefault(_:TypedBody))),
+            bool),
+          # typedTail(# typedInteger(1, i64)), _:TypedBody))))), _:Map)), _:List)
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "original-helper-literal-operand"
+programs = ["cases/source-origins__original-located.toml"]
+pattern = """
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("helpers/negate.star", "unsigned-negation"),
+    # sourceSpan("helpers/negate.star", 28, 29)))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "repeated-literal-keeps-its-occurrence"
+programs = ["cases/source-origins__repeated-located.toml"]
+pattern = """
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("repeated.star", "unsigned-negation"),
+    # sourceSpan("repeated.star", 63, 64)))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "already-unsigned-variable-operand"
+programs = ["cases/source-origins__early-located.toml"]
+pattern = """
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleBodyDiagnostic("early.star", "unsigned-negation"),
+    # sourceSpan("early.star", 28, 33)))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "unlocated-input-retains-ordinary-diagnostic"
+programs = ["cases/source-origins__original-unlocated.toml"]
+pattern = """
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("helpers/negate.star", "unsigned-negation")) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "located-signed-negation-checks"
+programs = ["cases/source-origins__healthy-located.toml","cases/source-origins__healthy-unlocated.toml"]
+pattern = """
+<outcome> "completed" </outcome> <moduleDiagnostics> .List </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "imported-argument-mismatch-keeps-position-and-target"
+programs = ["cases/source-origins__cross-file-argument.toml"]
+pattern = """
+<moduleDiagnostics>
+  ListItem(# moduleDiagnosticAt(
+    # moduleArgumentMismatch("main.star",
+      # callLocalTarget(# declared("helpers/flags.star", # declHelper, "takes_bool")), 1),
+    # sourceSpan("main.star", 103, 104)))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "bare-function-publishes-a-signature-and-target"
+programs = ["cases/checked-function-signatures__hill-climb__inferred-bare.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("inferred-bare.star", # typedProgram(
+    _:List ListItem(# typedHelper("f", .List, i64,
+      # typedLetValue("chosen", 0, # checkedFunctionSignature(# checkedNormalFunctionKind, .List, i64), false,
+        # typedFunctionReference(# callLocalTarget(# declared("inferred-bare.star", # declCoordinator, "seed")),
+          # checkedFunctionSignature(# checkedNormalFunctionKind, .List, i64), _:SourceOrigin), _:TypedBody)))
+  ), _:Map)), ListItem("inferred-bare.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "explicit-call-publishes-a-scalar-result"
+programs = ["cases/checked-function-signatures__graph__inferred-called.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("inferred-called.star", # typedProgram(
+    _:List ListItem(# typedHelper("f", .List, i64,
+      # checkedLet("chosen", 0, i64, false,
+        # typedCallExpr(# callLocalTarget(# declared("inferred-called.star", # declCoordinator, "seed")),
+          .List, i64, _:SourceOrigin), _:TypedBody)))
+  ), _:Map)), ListItem("inferred-called.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "interface-alias-publishes-and-resolves-runtime-function"
+programs = ["cases/checker-graph-wit-interface-namespace__namespace_import_runtime_call.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("namespace_import_runtime_call.star", # typedProgram(
+      ListItem(# typedHostImports(ListItem(# typedHostImport("cardano::blockHeight",
+        # runtimeSignature(witFunction("starstream", "std", "cardano", "block-height"), .List, i64)))))
+      ListItem(# typedHelper("main", .List, # checkedUnitType,
+        # checkedLet("x", 0, i64, false,
+          # typedCallExpr(# callHostTarget(witFunction("starstream", "std", "cardano", "block-height")), .List, i64, _:SourceOrigin),
+          # typedTail(# checkedUnit))))
+    ), _:Map)),
+    ListItem("namespace_import_runtime_call.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "namespace-and-enum-alias-collisions-refuse"
+programs = ["refused/checker-graph-wit-interface-namespace__duplicate_namespace_import_error.toml","refused/checker-graph-wit-interface-namespace__enum_cannot_collide_with_namespac.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-module-namespace" </reason>
+"""
+
+[[pattern]]
+id = "unknown-wit-interface-refuses"
+programs = ["refused/checker-graph-wit-interface-namespace__unknown_import_interface_error.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-import-interface" </reason>
+"""
+
+[[pattern]]
+id = "bare-and-short-prelude-annotations-report-generic-arity"
+programs = ["refused/checker-graph-prelude-annotations__bare-result-formal.toml","refused/checker-graph-prelude-annotations__original-bare-option-local.toml","refused/checker-graph-prelude-annotations__short-result-formal.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "generic-arity" </reason>
+"""
+
+[[pattern]]
+id = "trailing-result-formal-completes"
+programs = ["cases/checker-graph-prelude-annotations__trailing-result-formal.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "scalar-head-rejects-before-the-outer-argument"
+programs = ["refused/checker-graph-computed-head-payload-prefix-replay__scalar-before-argumen.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "not-callable" </reason>
+"""
+
+[[pattern]]
+id = "computed-head-preserves-the-inner-argument-error"
+programs = ["refused/checker-graph-computed-head-payload-prefix-replay__call-inner-argument.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "call-argument-type" </reason>
+"""
+
+[[pattern]]
+id = "public-slot-one-reaches-storage-write"
+programs = ["cases/checker-graph-archived-candidate-triage__public-trailing.toml","cases/trailing-public-formal__public-unpunctuated.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule(Entry:String, # typedProgram(
+      _:List ListItem(# typedUtxo("Counter", _:List,
+        ListItem(# typedConstructor("open",
+          ListItem(# typedParameter("gate", 0, bool))
+          ListItem(# typedParameter("initial", 1, i64)),
+          # typedStorageWrite("count", # typedArgument(1, i64), _:TypedBody))))) _:List
+    ), _:Map)),
+    ListItem(Entry:String))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "private-slot-one-requires-disclosure"
+programs = ["cases/checker-graph-archived-candidate-triage__private-trailing.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "explicit-disclosure-required" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("private-trailing.star", "explicit-disclosure-required")) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "empty-constructor-body-completes"
+programs = ["cases/checker-graph-constructor-archive-replay__empty-public-parameters.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "unknown-formal-type-precedes-written-result"
+programs = ["cases/checker-graph-constructor-archive-replay__explicit-result-unknown-parame.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("explicit-result-unknown-parameter.star", "start", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "written-unit-precedes-duplicate-formal"
+programs = ["cases/checker-graph-constructor-archive-replay__duplicate-formal-written-unit.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "constructor-explicit-result" </reason>
+"""
+
+[[pattern]]
+id = "unknown-result-precedes-duplicate-formal"
+programs = ["cases/checker-graph-constructor-archive-replay__duplicate-formal-unknown-resul.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("duplicate-formal-unknown-result.star", "start", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "empty-body-requires-nominal-return"
+programs = ["cases/empty-bodies__hill-climb__empty-nominal-return.toml","cases/empty-bodies__hill-climb__parameterized-empty-nominal-return.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "missing-return" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic(_:String, "missing-return")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "explicit-unit-tail-has-a-type-mismatch"
+programs = ["cases/empty-bodies__hill-climb__explicit-unit-tail.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("explicit-unit-tail.star", "return-mismatch")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "unit-resource-body-can-be-empty"
+programs = ["cases/checker-graph-constructor-archive-replay__erased-unit-parameter.toml","cases/empty-bodies__hill-climb__empty-unit-method.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<moduleDiagnostics> .List </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "imported-exposure-has-checked-artifact"
+programs = ["cases/exposure__hill-climb__imported-empty-marker.toml","cases/exposure__hill-climb__ordered-same-spelling.toml","cases/exposure__hill-climb__two-aliases-same-declaration.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<reason> "" </reason>
+<moduleDiagnostics> .List </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "unimplemented-other-owner-has-no-artifact"
+programs = ["cases/exposure__hill-climb__known-unimplemented-other-owner.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unavailable-yield-abi" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("main.star", "unavailable-yield-abi")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "empty-enum-storage-currently-refused"
+programs = ["refused/enum-resource-storage__empty-enum-guard__empty-enum.toml"]
+pattern = """
+<outcome> "unsupported" </outcome> <reason> "storage-field-type" </reason>
+"""
+
+[[pattern]]
+id = "wrong-projectable-shape-precedes-field-lookup"
+programs = ["refused/checker-graph-nested-record-selection-frontier__wrong-record-shape-befor.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "type-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "missing-projected-constructor-has-a-source-diagnostic"
+programs = ["refused/checker-graph-nested-record-selection-frontier__unknown-record.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "unknown-record-constructor" </reason>
+"""
+
+[[pattern]]
+id = "known-empty-nested-pattern-still-requires-fields"
+programs = ["refused/checker-graph-nested-record-selection-frontier__missing-nested-field.toml"]
+pattern = """
+<outcome> "rejected" </outcome> <reason> "missing-record-field" </reason>
+"""
+
+[[pattern]]
+id = "missing-namespace"
+programs = ["refused/checker-graph-next-coverage__unknown-outer-enum-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+"""
+
+[[pattern]]
+id = "missing-tag-of-known-enum"
+programs = ["refused/written-block-result__tier-one-residual__unknown-qualified-enum-tag.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unbound-name" </reason>
+"""
+
+[[pattern]]
+id = "wrong-option-pattern-arity"
+programs = ["refused/written-block-result__tier-one-residual__prelude-arity-first.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-payload-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "positional-option-pattern-written-bare"
+programs = ["refused/checker-graph-variant-diagnostics__bare-option-some.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "enum-scrutinee-mismatch" </reason>
+"""
+
+[[pattern]]
+id = "bare-tuple-constructor-publishes-its-enum-target"
+programs = ["cases/qualified-tuple-constructor-reference__tier-one__bare-inferred-local.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(_:List ListItem(# linkedTypedModule("main.star", # typedProgram(
+    _:List ListItem(# typedScript("run", .List, # checkedUnitType,
+      # typedLetValue("selected", 0, # checkedFunctionSignature(# checkedNormalFunctionKind, ListItem((i64):IntegerType), Result:ValueType), false,
+        # typedFunctionReference(# callEnumVariantConstructor(# declared("defs.star", # declEnum, "Color"), 1),
+          # checkedFunctionSignature(# checkedNormalFunctionKind, ListItem((i64):IntegerType), Result:ValueType), _:SourceOrigin), _:TypedBody)))
+  ), _:Map, _:List)), ListItem("main.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "called-tuple-constructor-publishes-its-payload"
+programs = ["cases/qualified-tuple-constructor-reference__tier-one__ordinary-tuple.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(_:List ListItem(# linkedTypedModule("main.star", # typedProgram(
+    _:List ListItem(# typedScript("run", .List, # checkedUnitType,
+      # checkedDiscard(# typedVariant(1, ListItem(# typedInteger(3, i64)), _:ValueType), _:TypedBody)))
+  ), _:Map, _:List)), ListItem("main.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "accepted-formal-retains-ordered-abi-tuple"
+programs = ["cases/checker-graph-declaration-registration-frontier__empty-tuple-abi-formal.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("empty-tuple-abi-formal.star", # typedProgram(
+    ListItem(_:TypedDefinition)
+    ListItem(# typedHelper("tuple", ListItem(# typedValueParameter("value", 0,
+      tupleType(memberType(# abiValueType(# declared("empty-tuple-abi-formal.star", # declAbi, "Step")),
+        memberType(i64, noMemberTypes))))), # checkedUnitType, # typedTail(# checkedUnit)))
+  ), _:Map)), ListItem("empty-tuple-abi-formal.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "resource-namespace-collision-is-order-independent"
+programs = ["cases/checker-return-suffix-native__tier-one__namespace-then-resource.toml","cases/checker-return-suffix-native__tier-one__resource-then-namespace.toml","cases/checker-return-suffix-native__tier-one__token-then-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleNamespaceAlreadyDefined("Port"))) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "record-does-not-publish-a-constructor-namespace"
+programs = ["cases/resource-namespace-collisions__hill-climb__namespace-shares-record-type.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+"""
+
+[[pattern]]
+id = "constructor-namespace-collision-retains-type-only"
+programs = ["cases/checker-return-suffix-native__tier-one__local-collision-does-not-publish.toml","cases/resource-namespace-collisions__hill-climb__local-token-collision-does-no.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("resource.star", "Counter", "duplicate-module-namespace"))
+  ListItem(# moduleUnknownNamespace("main.star", "Kept"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "result-already-owns-its-namespace"
+programs = ["cases/qualified-tuple-constructor-reference__tier-one-fourth-followups__result.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleNamespaceAlreadyDefined("Result"))) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "enum-recovery-keeps-the-type-for-annotations"
+programs = ["cases/resource-namespace-collisions__hill-climb__named-import-retains-enum-typ.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("shade.star", "Shade", "duplicate-module-namespace"))
+  ListItem(# moduleBodyDiagnostic("main.star", "unbound-name"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "enum-recovery-withholds-variant-lookup"
+programs = ["cases/resource-namespace-collisions__hill-climb__retained-type-has-no-variant-.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("shade.star", "Shade", "duplicate-module-namespace"))
+  ListItem(# moduleUnknownNamespace("main.star", "Kept"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "published-enum-namespace-resolves-variants"
+programs = ["cases/resource-namespace-collisions__hill-climb__successful-publication-has-va.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(# typedPathDependency("./shade.star", "shade.star"))
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedLetValue("value", 0, _:ValueType, false,
+          # typedVariant(0, .List, # enumShape(# variantRepresentation,
+            ListItem(# enumVariant("Light", # unitVariantPayload))
+            ListItem(# enumVariant("Dark", # unitVariantPayload)))), _:TypedBody)))
+    ), _:Map, _:List))
+    _:List,
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "qualified-emit-keeps-provider-event"
+programs = ["cases/qualified-events-effects__hill-climb__qualified-emit.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("defs.star", "Events", "Ping"), _:List), _:TypedBody)
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "qualified-raise-keeps-effect"
+programs = ["cases/qualified-events-effects__hill-climb__qualified-raise.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedTail(# typedRaiseExpr(# effectOfAbi(_:DeclarationId, "events", "ask"), .List, _:ValueType))
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "qualified-handler-keeps-effect"
+programs = ["cases/qualified-events-effects__hill-climb__qualified-handler.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# linkedTypedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedTryWith(_:TypedBody,
+          ListItem(# typedHandlerClause(# effectOfAbi(_:DeclarationId, "events", "ask"), .List, _:ValueType, _:TypedBody)),
+          _:TypedBody)
+      ))
+    ), _:Map, _:List)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "published-enum-type-retains-formal-and-result"
+programs = ["cases/nested__hill-climb__published-type.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("points.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("shapes.star", # typedProgram(
+      _:List ListItem(# typedAggregate("PrivateLookupControl",
+        # recordShape(ListItem(# recordField("point", # recordShape(ListItem(# recordField("x", i64)))))))) _:List
+    ), _:Map))
+    ListItem(# typedModule("published-type.star", # typedProgram(
+      _:List ListItem(# typedHelper("identity",
+        ListItem(# typedValueParameter("paint", 0,
+          # enumShape(# variantRepresentation, ListItem(# enumVariant("Red", # unitVariantPayload))))),
+        # checkedEnumResult(# variantRepresentation, ListItem(# enumVariant("Red", # unitVariantPayload))),
+        # typedTail(# typedValueArgument(0,
+          # enumShape(# variantRepresentation, ListItem(# enumVariant("Red", # unitVariantPayload)))))
+      )) _:List
+    ), _:Map)),
+    ListItem("published-type.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "enum-variant-does-not-resolve-as-type"
+programs = ["cases/nested__hill-climb__variant-is-value.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("variant-is-value.star", "check", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "private-import-is-missing-from-published-namespace"
+programs = ["cases/nested__hill-climb__hidden-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("hidden-namespace.star", "check", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "missing-first-namespace-rejects"
+programs = ["cases/nested__hill-climb__missing-root-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("missing-root-namespace.star", "check", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "missing-nested-prefix-below-enum-rejects"
+programs = ["cases/nested__hill-climb__missing-below-enum.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("missing-below-enum.star", "check", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "published-constructor-values-do-not-resolve-as-types"
+programs = ["cases/nested__hill-climb__option-variant-type.toml","cases/nested__hill-climb__result-variant-type.toml","cases/nested__hill-climb__token-mint-type.toml","cases/nested__hill-climb__utxo-constructor-type.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic(_:String, "check", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "trailing-qualified-tuple-member-keeps-source-record-name"
+programs = ["cases/checker-graph-qualified-capture__qualified-tuple-field.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<moduleDeclarations>
+  ("qualified-tuple-field.star" |-> # moduleDeclarations(
+    (# typeName("Holder") |-> # bound(# recordDeclarationPlace("Holder", # noWitTypeOrigin),
+      # namedRecordType("Holder", ListItem(# tupleSourceRecordField("values",
+        # typeMember(# fixed(bool), # typeMember(
+          # namedRecordType("Point", ListItem(# recordField("x", i64))), # endTypeMembers)),
+        memberType(bool, memberType(# recordShape(ListItem(# recordField("x", i64))), noMemberTypes))))),
+      false)) _:Map,
+    _:List, _:Map)) _:Map
+</moduleDeclarations>
+"""
+
+[[pattern]]
+id = "qualified-tuple-field-publishes-ordered-structural-carrier"
+programs = ["cases/checker-graph-qualified-capture__qualified-tuple-field.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("shapes.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("qualified-tuple-field.star", # typedProgram(
+      _:List ListItem(# typedAggregate("Holder", # recordShape(ListItem(# recordField("values",
+        tupleType(memberType(bool, memberType(# recordShape(ListItem(# recordField("x", i64))), noMemberTypes))))))))
+    ), _:Map)),
+    ListItem("qualified-tuple-field.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "valid-first-member-preserves-missing-tail-error"
+programs = ["cases/checker-graph-qualified-capture__qualified-tuple-missing-tail.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("qualified-tuple-missing-tail.star", "Holder", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "missing-qualified-member-precedes-unknown-namespace"
+programs = ["cases/checker-graph-qualified-capture__qualified-tuple-member-first.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("qualified-tuple-member-first.star", "Holder", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "unknown-namespace-precedes-missing-qualified-member"
+programs = ["cases/checker-graph-qualified-capture__qualified-tuple-namespace-first.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("qualified-tuple-namespace-first.star", "Holder", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "empty-generic-list-publishes-checked-formal"
+programs = ["cases/generics__hill-climb__empty-arguments.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("points.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("shapes.star", _:TypedProgram, _:Map))
+    ListItem(# typedModule("empty-arguments.star", # typedProgram(
+      _:List ListItem(# typedHelper("check",
+        ListItem(# typedValueParameter("value", 0,
+          # enumShape(# variantRepresentation, ListItem(# enumVariant("Red", # unitVariantPayload))))),
+        # checkedUnitType,
+        # typedTail(# checkedUnit)
+      )) _:List
+    ), _:Map)),
+    ListItem("empty-arguments.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "valid-argument-leaves-missing-terminal"
+programs = ["cases/generics__hill-climb__missing-terminal.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("missing-terminal.star", "check", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "valid-argument-leaves-missing-prefix"
+programs = ["cases/generics__hill-climb__missing-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("missing-namespace.star", "check", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "resolved-zero-arity-type-rejects-supplied-argument"
+programs = ["cases/generics__hill-climb__wrong-arity.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "generic-arity" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("wrong-arity.star", "check", "generic-arity"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "missing-argument-type-precedes-outer-namespace"
+programs = ["cases/generics__hill-climb__argument-before-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-parameter-type" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("argument-before-namespace.star", "check", "unknown-parameter-type"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "missing-argument-namespace-precedes-outer-type"
+programs = ["cases/generics__hill-climb__argument-before-terminal.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("argument-before-terminal.star", "check", "unknown-namespace"))
+</moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "kept-export-survives-signature-error"
+programs = ["cases/module-signatures__panic__retained-record-panic.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDeclarations>
+  ("helper.star" |-> # moduleDeclarations((# typeName("Kept") |-> _:Binding), .List, _:Map)) _:Map
+</moduleDeclarations>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("helper.star", "broken", "unknown-parameter-type"))
+</moduleDiagnostics>
+<modules> ListItem(_:TypedModule) </modules>
+"""
+
+[[pattern]]
+id = "kept-export-survives-signature-error-1"
+programs = ["cases/module-signatures__panic__retained-record-panic.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<moduleDeclarations>
+  ("helper.star" |-> # moduleDeclarations((# typeName("Kept") |-> _:Binding), .List, _:Map)) _:Map
+</moduleDeclarations>
+<moduleDiagnostics>
+  ListItem(# moduleSignatureDiagnostic("helper.star", "broken", "unknown-parameter-type"))
+</moduleDiagnostics>
+<modules> ListItem(# typedModule("main.star", _:TypedProgram, _:Map)) </modules>
+"""
+
+[[pattern]]
+id = "published-constructor-keeps-resolved-signature"
+programs = ["cases/checker-return-suffix-native__tier-one__constructor-named.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDeclarations>
+  ("constructor-named/provider.star" |-> # moduleDeclarations(
+    (# constructorNamespace(# declared("constructor-named/provider.star", # declUtxo, "Counter"))
+      |-> # namespaceBinding(("new" |-> # bound(# functionPlace(
+        # callConstructorTarget(# declared("constructor-named/provider.star", # declConstructor, "Counter::new")),
+        ListItem(# recordShape(ListItem(# recordField("value", i64))))),
+        # fixed(# resourceType(# declared("constructor-named/provider.star", # declUtxo, "Counter"))),
+        false)))) _:Map,
+    _:List, _:Map)) _:Map
+</moduleDeclarations>
+"""
+
+[[pattern]]
+id = "relative-spelling-resolves-to-the-provider-module-id"
+programs = ["cases/name-resolution__module-identity-recovery__importer-relative.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("helpers/math.star",
+      # typedProgram(_:List ListItem(# typedHelper("add", _:List, i64, _:TypedBody)) _:List), _:Map))
+    ListItem(# linkedTypedModule("sub/nested.star",
+      # typedProgram(_:List ListItem(# typedScript("run", .List, i64, _:TypedBody)) _:List), _:Map,
+      ListItem(# checkedImport(# sourceUnlocated, "add",
+        # callLocalTarget(# declared("helpers/math.star", # declHelper, "add")),
+        ListItem(Ty:IntegerType) ListItem(Ty:IntegerType), (i64 #as Ty:IntegerType), .List)))),
+    ListItem("sub/nested.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "ordinary-callable-has-one-provider-through-both-imports"
+programs = ["cases/written-block-result__tier-one-followup__all-local-definition-kinds.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("defs.star",
+      # typedProgram(_:List ListItem(# typedAbi("Events", _:List)) _:List), _:Map))
+    ListItem(# linkedTypedModule("main.star",
+      # typedProgram(_:List ListItem(# typedScript("run", .List, i64, _:TypedBody)) _:List), _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "answer",
+        # callLocalTarget(# declared("defs.star", # declHelper, "answer")), .List, i64, .List))
+      _:List ListItem(# checkedImport(# sourceUnlocated, "defs::answer",
+        # callLocalTarget(# declared("defs.star", # declHelper, "answer")), .List, i64, .List)) _:List)),
+    ListItem("main.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "body-failure-retains-helper-signature-and-precedes-missing-import"
+programs = ["cases/name-resolution__module-identity-recovery__body-error-before-missing-imp.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "return-mismatch" </reason>
+<moduleDiagnostics>
+  ListItem(# moduleBodyDiagnostic("helper.star", "return-mismatch"))
+  ListItem(# moduleDiagnostic("main.star", # missingModuleExport("i64")))
+</moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "duplicate-namespace-belongs-to-the-importer"
+programs = ["cases/name-resolution__module-identity-recovery__duplicate-path-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-module-namespace" </reason>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleNamespaceAlreadyDefined("ns"))) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "duplicate-enum-type-belongs-to-the-importer"
+programs = ["cases/name-resolution__module-identity-recovery__duplicate-named-enum-type.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "type-already-defined" </reason>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleTypeAlreadyDefined("Color"))) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "provider-scope-does-not-export-option-namespace"
+programs = ["cases/name-resolution__module-identity-recovery__prelude-namespace-stays-local.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-namespace" </reason>
+<moduleDiagnostics> ListItem(# moduleUnknownNamespace("main.star", "Option")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-import-keeps-event-owner"
+programs = ["cases/named-enum-values__hill-climb__named-event.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# typedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # checkedDiscard(
+          # typedVariant(0, .List, # enumShape(# variantRepresentation, ListItem(# enumVariant("Plain", # unitVariantPayload)))),
+          # checkedDiscard(# typedEmitExpr(# declaredAbiEvent("defs.star", "Events", "Shape"), .List), _:TypedBody))
+      ))
+    ), _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-import-keeps-effect-identity"
+programs = ["cases/named-enum-values__hill-climb__named-effect.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(_:TypedModule)
+    ListItem(# typedModule("main.star", # typedProgram(
+      ListItem(# typedContract)
+      ListItem(_:TypedDefinition)
+      ListItem(# typedScript("run", .List, _:CheckedResult,
+        # typedLetValue("choice", 0, _:ValueType, false,
+          # typedVariant(0, .List, # enumShape(# variantRepresentation, ListItem(# enumVariant("Stop", # unitVariantPayload)))),
+          # checkedDiscard(
+            # typedRaiseExpr(# effectOfAbi(_:DeclarationId, "events", "signal"), .List, i64), _:TypedBody))
+      ))
+    ), _:Map)),
+    ListItem("main.star")
+  )
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-alias-hides-original-event"
+programs = ["refused/named-enum-values__hill-climb__hidden-old-event.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "unknown-event" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("main.star", "unknown-event")) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "value-collision-precedes-namespace-collision"
+programs = ["refused/named-enum-values__hill-climb__duplicate-value-and-namespace.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "duplicate-import-binding" </reason>
+<moduleDiagnostics> ListItem(# moduleDiagnostic("main.star", # moduleImportBindingAlreadyDefined("Alias"))) </moduleDiagnostics>
+"""
+
+[[pattern]]
+id = "named-record-import-publishes-ordered-provider-fields"
+programs = ["cases/name-resolution__callable-result-publication__named-provider.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", _:TypedProgram, _:Map))
+    ListItem(# linkedTypedModule("named-provider.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "read",
+        # callLocalTarget(# declared("provider.star", # declHelper, "produce")), .List,
+        # recordShape(ListItem(# recordField("value", i64)) ListItem(# recordField("flag", bool))), .List)) _:List)),
+    ListItem("named-provider.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "namespace-record-import-publishes-ordered-provider-fields"
+programs = ["cases/name-resolution__callable-result-publication__namespace-provider.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", _:TypedProgram, _:Map))
+    ListItem(# linkedTypedModule("namespace-provider.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "Definitions::produce",
+        # callLocalTarget(# declared("provider.star", # declHelper, "produce")), .List,
+        # recordShape(ListItem(# recordField("value", i64)) ListItem(# recordField("flag", bool))), .List)) _:List)),
+    ListItem("namespace-provider.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-enum-import-publishes-provider-result-layout"
+programs = ["cases/qualified-tuple-constructor-reference__tier-one-followups__named-import-.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedHelper("positional", .List, # checkedEnumResult(# variantRepresentation, Cases:List), _:TypedBody)) _:List), _:Map))
+    ListItem(# linkedTypedModule("named-import-positional-plain.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "read",
+        # callLocalTarget(# declared("provider.star", # declHelper, "positional")), .List,
+        # enumShape(# variantRepresentation, Cases:List), .List)) _:List)),
+    ListItem("named-import-positional-plain.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "namespace-enum-import-publishes-provider-result-layout"
+programs = ["cases/name-resolution__callable-result-publication__namespace-import-positiona.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedHelper("positional", .List, # checkedEnumResult(# variantRepresentation, Cases:List), _:TypedBody)) _:List), _:Map))
+    ListItem(# linkedTypedModule("namespace-import-positional-plain.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "Definitions::positional",
+        # callLocalTarget(# declared("provider.star", # declHelper, "positional")), .List,
+        # enumShape(# variantRepresentation, Cases:List), .List)) _:List)),
+    ListItem("namespace-import-positional-plain.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-prelude-import-publishes-provider-result-layout"
+programs = ["cases/written-block-result__tier-one-residual__bare-imported-prelude-helper.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedHelper("identity", _:List, # checkedEnumResult(# resultRepresentation, Cases:List), _:TypedBody)) _:List), _:Map))
+    ListItem(# linkedTypedModule("bare-imported-prelude-helper.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "identity",
+        # callLocalTarget(# declared("provider.star", # declHelper, "identity")), _:List,
+        # enumShape(# resultRepresentation, Cases:List), .List)) _:List)),
+    ListItem("bare-imported-prelude-helper.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "namespace-prelude-import-publishes-provider-result-layout"
+programs = ["cases/written-block-result__tier-one__namespace-qualified-prelude-helper.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("provider.star", # typedProgram(
+      _:List ListItem(# typedHelper("identity", _:List, # checkedEnumResult(# resultRepresentation, Cases:List), _:TypedBody)) _:List), _:Map))
+    ListItem(# linkedTypedModule("namespace-qualified-prelude-helper.star", _:TypedProgram, _:Map,
+      _:List ListItem(# checkedImport(# sourceUnlocated, "Provider::identity",
+        # callLocalTarget(# declared("provider.star", # declHelper, "identity")), _:List,
+        # enumShape(# resultRepresentation, Cases:List), .List)) _:List)),
+    ListItem("namespace-qualified-prelude-helper.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-record-import-rejects-foreign-pattern"
+programs = ["cases/written-block-result__tier-one-followup__named-other.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "non-exhaustive-match" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("named-other.star", "non-exhaustive-match")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "namespace-enum-import-rejects-foreign-payload-pattern"
+programs = ["cases/qualified-tuple-constructor-reference__tier-one-third-followups__namespa.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "refutable-let-pattern" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("namespace-import-positional-foreign.star", "refutable-let-pattern")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "named-prelude-import-rejects-incompatible-argument"
+programs = ["cases/name-resolution__callable-result-publication__wrong-imported-helper-argu.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "call-argument-type" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "known-consumption-rejects-reuse-of-original-binding"
+programs = ["refused/definite-resource-reuse__resume-before-same-binding.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "consumed-resource-reuse" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "storage-write-keeps-original-binding"
+programs = ["cases/definite-resource-reuse__borrow-before-same-binding.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("borrow-before-same-binding.star")) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "a-new-yield-does-not-prove-consumption"
+programs = ["cases/definite-resource-reuse__reyield-before-same-binding.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("reyield-before-same-binding.star")) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "other-allocation-may-have-the-same-declaration"
+programs = ["cases/definite-resource-reuse__resume-distinct-instance.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph> # typedModuleGraph(_:List, ListItem("resume-distinct-instance.star")) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "concrete-abi-reader-uses-one-known-local-twice"
+programs = ["cases/definite-resource-reuse__concrete-normal-receivers__concrete-abi-reader.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("concrete-abi-reader.star",
+      # typedProgram(_:List ListItem(# typedScript("probe", .List, i64,
+        # typedResourceLet("handle", 0, # declared("concrete-abi-reader.star", # declUtxo, "Counter"), _:TypedExpression,
+          # typedTail(# typedCallExpr(
+            # callLocalTarget(# declared("concrete-abi-reader.star", # declHelper, "combine")),
+            ListItem(# typedMethodCallExpr(# typedResourceLocal(0, # declared("concrete-abi-reader.star", # declUtxo, "Counter")),
+                # callMethodTarget(# utxoAbiMethodDeclaration(# declared("concrete-abi-reader.star", # declUtxo, "Counter"), # declared("concrete-abi-reader.star", # declAbi, "Read"), "read")), .List, i64, _:SourceOrigin))
+            ListItem(# typedMethodCallExpr(# typedResourceLocal(0, # declared("concrete-abi-reader.star", # declUtxo, "Counter")),
+                # callMethodTarget(# utxoAbiMethodDeclaration(# declared("concrete-abi-reader.star", # declUtxo, "Counter"), # declared("concrete-abi-reader.star", # declAbi, "Read"), "read")), .List, i64, _:SourceOrigin)),
+            i64, _:SourceOrigin))))) _:List), .Map)),
+    ListItem("concrete-abi-reader.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "concrete-public-reader-uses-one-known-local-twice"
+programs = ["cases/definite-resource-reuse__concrete-normal-receivers__concrete-public-read.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("concrete-public-reader.star",
+      # typedProgram(_:List ListItem(# typedScript("probe", .List, i64,
+        # typedResourceLet("handle", 0, # declared("concrete-public-reader.star", # declUtxo, "Counter"), _:TypedExpression,
+          # typedTail(# typedCallExpr(
+            # callLocalTarget(# declared("concrete-public-reader.star", # declHelper, "combine")),
+            ListItem(# typedMethodCallExpr(# typedResourceLocal(0, # declared("concrete-public-reader.star", # declUtxo, "Counter")),
+                # callMethodTarget(# declared("concrete-public-reader.star", # declMethod, "Counter::read_public")), .List, i64, _:SourceOrigin))
+            ListItem(# typedMethodCallExpr(# typedResourceLocal(0, # declared("concrete-public-reader.star", # declUtxo, "Counter")),
+                # callMethodTarget(# declared("concrete-public-reader.star", # declMethod, "Counter::read_public")), .List, i64, _:SourceOrigin)),
+            i64, _:SourceOrigin))))) _:List), .Map)),
+    ListItem("concrete-public-reader.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "narrowed-receiver-refuses-before-publication"
+programs = ["cases/definite-resource-reuse__concrete-normal-receivers__narrowed-abi-reader.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "linear-abi-method-use" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "final-while-keeps-the-concrete-abi-method"
+programs = ["cases/written-yield-exposure__final-while__all-written-yields.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(ListItem(# typedModule("main.star", # typedProgram(
+    _:List ListItem(# typedHelper("check", .List, # checkedUnitType,
+      # checkedDiscard(# typedMethodCallExpr(_:TypedExpression,
+        # callMethodTarget(# utxoAbiMethodDeclaration(
+          # declared("main.star", # declUtxo, "Holder"), # declared("main.star", # declAbi, "Step"), "step")),
+        .List, unitType, _:SourceOrigin), _:TypedBody))) _:List), _:Map)), ListItem("main.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "bare-yield-in-final-while-removes-the-concrete-abi-method"
+programs = ["refused/written-yield-exposure__final-while__bare-body-yield.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "abi-method-not-found" </reason>
+<moduleDiagnostics> ListItem(# moduleBodyDiagnostic("main.star", "abi-method-not-found")) </moduleDiagnostics>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "original-public-key-publishes-ledger-provider"
+programs = ["cases/checked-facts__wasm-original-graph__import_public_key.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("import_public_key.star", # typedProgram(
+      _:List ListItem(# typedScript("foo",
+        ListItem(# typedWitRecordParameter("p", 0,
+          # recordShape(ListItem(# recordField("dummy", u64))),
+          "starstream:std/ledger", "public-key")),
+        # checkedUnitType, _:TypedBody)) _:List
+    ), _:Map)),
+    ListItem("import_public_key.star"))
+</typedModuleGraph>
+"""
+
+[[pattern]]
+id = "alias-and-same-shape-local-retain-distinct-formals"
+programs = ["cases/original-wit-formal-origin__hill-climb__same-shape-local.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<moduleDiagnostics> .List </moduleDiagnostics>
+<typedModuleGraph>
+  # typedModuleGraph(
+    ListItem(# typedModule("wit-record-alias-and-local.star", # typedProgram(
+      _:List ListItem(# typedScript("pair",
+        ListItem(# typedWitRecordParameter("host", 0,
+          # recordShape(ListItem(# recordField("dummy", u64))),
+          "starstream:std/ledger", "public-key"))
+        ListItem(# typedValueParameter("local", 1,
+          # recordShape(ListItem(# recordField("dummy", u64))))),
+        # checkedUnitType, _:TypedBody)) _:List
+    ), _:Map)),
+    ListItem("wit-record-alias-and-local.star"))
+</typedModuleGraph>
+"""

@@ -1,40 +1,44 @@
 //! Check ABI effect declarations, calls, and handler scopes.
 
-use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation};
-use crate::calls::PreludeTypeBindings;
 use crate::artifact::TypedBlockOf;
 use crate::capture::{BodySlots, HandlerCaptures, HandlerSlots};
 use crate::control::{BlockResult, Diverges};
-use crate::invoke::{FindBinding, FindCallName, PlanCallArguments};
+use crate::invoke::{FindCallName, PlanCallArguments};
 use crate::names::IdentifierText;
+use crate::parameters::{AddTypedParameter, CheckedParameters, ParameterCheck, TypedParameterOf};
+use crate::plan::{
+    Binding, BindingName, BindingPlace, BodyDestination, BoundName, Child, Collect,
+    DiscardDestination, EmptyTail, HandlerDestination, Lexical, Pending, Place, Plan, PlanBody,
+    Qualified, ValueScope, WithError,
+};
 use crate::qualified::{QualifiedKeywordBinding, ResolveQualifiedNamespace};
-use crate::parameters::{AddTypedParameter, CheckResourceParameters, CheckedParameters, ParameterCheck, ParameterTypes, TypedParameterOf};
-use crate::plan::{ValueScope, Binding, BindingName, BindingPlace, Place, BodyDestination, BoundName, Child, Collect, DiscardDestination, EmptyTail, HandlerDestination, Lexical, Pending, Plan, PlanBody, WithError};
 use crate::types::{ClassifyMismatch, Equate, Expected, Solution, Substitution, TypeRef};
-use crate::validate::{Follow, PlanValidity, SupportsResult, Validate, Validity};
-use k::builtin::{Bool, Int, List, Map, list, map, set, string};
-use starstream_syntax::abi::{AbiDeclaration, AbiSignatures, Signature, SignatureList};
-use starstream_syntax::effects::{EffectHandler, Handler as SourceHandler, HandlerList, HandlerScope, Handlers, TryStatement};
+use crate::validate::{Follow, PlanValidity, Validate, Validity};
+use k::builtin::{Int, List, Map, list, map, set, string};
+use starstream_syntax::effects::{
+    EffectHandler, Handler as SourceHandler, HandlerList, HandlerScope, Handlers, TryStatement,
+};
 use starstream_syntax::pattern::{PatternArgumentList, PatternArguments};
-use starstream_syntax::{Arguments, BindingPattern, Body, Scope as SourceScope, ScopedName, SourceDeclarations, SourceIdentifier, SourceProgram, TypeAnnotation, UnitSyntax};
-use starstream_syntax::utxo::UtxoParameters;
+use starstream_syntax::{
+    Arguments, BindingPattern, Body, Scope as SourceScope, ScopedName, SourceIdentifier, UnitSyntax,
+};
 use starstream_typed_ast::aggregate::Payload;
-use starstream_typed_ast::effect::{CaptureSource, EffectFor, EffectIdentity, Handler, TypedHandler};
-use starstream_typed_ast::value_type::{AggregateType, ValueType};
-use starstream_typed_ast::{Definition, TypedBody, TypedDefinition, TypedParameter};
+use starstream_typed_ast::effect::{CaptureSource, EffectIdentity, Handler, TypedHandler};
+use starstream_typed_ast::value_type::ValueType;
+use starstream_typed_ast::{TypedBody, TypedParameter};
 
-k::sorts! { EffectDeclaration; HandlerPlan; }
-
-#[k::constructors(sort = EffectDeclaration, result = k::KResult, internal)]
-pub enum Profile {
-    #[k::syntax("#effectDeclaration({abi}, {name}, {parameters}, {result})")]
-    Declared { abi: string::String, name: string::String, parameters: List<TypedParameter>, result: ValueType },
-}
+k::sorts! { HandlerPlan; }
 
 #[k::constructors(sort = HandlerPlan, result = k::KResult, internal)]
 pub enum PlannedHandler {
     #[k::syntax("#plannedHandler({effect}, {parameters}, {result}, {body}, {site})")]
-    Ready { effect: EffectIdentity, parameters: List<TypedParameter>, result: ValueType, body: Plan, site: Int },
+    Ready {
+        effect: EffectIdentity,
+        parameters: List<TypedParameter>,
+        result: ValueType,
+        body: Plan,
+        site: Int,
+    },
     #[k::syntax("#invalidHandler({reason})")]
     Rejected { reason: string::String },
     #[k::syntax("#unsupportedHandler")]
@@ -42,121 +46,15 @@ pub enum PlannedHandler {
 }
 
 #[k::function(partial, internal)]
-pub fn EffectDeclarations(source: k::Term<SourceProgram>) -> k::Term<List<EffectDeclaration>>;
-
-#[k::function(partial, internal)]
-pub fn AbiEffectDeclarations(signatures: k::Term<AbiSignatures>, abi: k::Term<string::String>) -> k::Term<List<EffectDeclaration>>;
-
-#[k::function(partial, internal)]
-pub fn NewEffect(
-    abi: k::Term<string::String>, name: k::Term<SourceIdentifier>, parameters: k::Term<CheckedParameters>, result: k::Term<AnnotationResolution>,
-) -> k::Term<List<EffectDeclaration>>;
-
-k::equations! {
-    for EffectDeclarations;
-    more_declarations: (SourceDeclarations::More(head, rest)) =>
-        list::concat(EffectDeclarations(head), EffectDeclarations(rest));
-    effect_abi: (AbiDeclaration::Declare(abi, signatures)) => AbiEffectDeclarations(signatures, IdentifierText(abi));
-    #[k::equation(owise)]
-    no_declarations: (_) => [];
-}
-
-k::equations! {
-    for AbiEffectDeclarations;
-    more_signatures: (SignatureList::More(head, rest), abi) =>
-        list::concat(AbiEffectDeclarations(head, abi), AbiEffectDeclarations(rest, abi));
-    unit_effect: (Signature::UnitEffect(name), abi) =>
-        list::item(Profile::Declared(abi, IdentifierText(name), [], AggregateType::Unit()));
-    value_effect: (Signature::ValueEffect(name, ty), abi) =>
-        NewEffect(abi, name, ParameterCheck::Ready([], map::empty()), EffectResult(ty));
-    parameterized_unit_effect: (Signature::UnitEffectWithParameters(name, parameters), abi) =>
-        NewEffect(abi, name, EffectParameters(parameters), ResolvedAnnotation::Known(AggregateType::Unit()));
-    parameterized_value_effect: (Signature::ValueEffectWithParameters(name, parameters, ty), abi) =>
-        NewEffect(abi, name, EffectParameters(parameters), EffectResult(ty));
-    #[k::equation(owise)]
-    no_effect_declaration: (_, _) => [];
-}
-
-#[k::function(partial, internal)]
-pub fn EffectParameters(parameters: k::Term<UtxoParameters>) -> k::Term<CheckedParameters> {
-    CheckResourceParameters(parameters, PreludeTypeBindings(), ParameterCheck::Ready([], map::empty()))
-}
-
-#[k::function(partial, internal)]
-pub fn EffectResult(annotation: k::Term<TypeAnnotation>) -> k::Term<AnnotationResolution> {
-    ScopedAnnotation(annotation, PreludeTypeBindings())
-}
-
-#[k::function(total, internal)]
-pub fn SupportsEffectResult(resolved: k::Term<AnnotationResolution>) -> k::Term<Bool>;
-
-k::equations! {
-    for SupportsEffectResult;
-    known_result: (ResolvedAnnotation::Known(ty)) => SupportsResult(ty);
-    #[k::equation(owise)]
-    unavailable_result: (_) => false;
-}
-
-k::equations! {
-    for NewEffect;
-    checked_effect: (abi, name, ParameterCheck::Ready(params, _), ResolvedAnnotation::Known(result)) =>
-        list::item(Profile::Declared(abi, IdentifierText(name), params, result));
-    #[k::equation(owise)]
-    invalid_effect: (_, _, _, _) => [];
-}
-
-#[k::function(partial, internal)]
-pub fn EffectBindings(
-    declarations: k::Term<List<EffectDeclaration>>, index: k::Term<Int>, bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-#[k::function(partial, internal)]
-pub fn AddEffect(
-    declaration: k::Term<EffectDeclaration>, bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-k::equations! {
-    for EffectBindings;
-    #[k::requires(index < list::size(declarations))]
-    next_binding: (declarations, index, bindings) =>
-        EffectBindings(declarations, index + 1, AddEffect(list::get(declarations, index), bindings));
-    #[k::requires(index == list::size(declarations))]
-    done_binding: (declarations, index, bindings) => bindings;
-}
-
-k::equations! {
-    for AddEffect;
-    bind_declared_effect: (Profile::Declared(abi, name, params, result), bindings) =>
-        map::update(bindings, name, BoundName::Bound(BindingPlace::Effect(EffectFor(abi, name),
-            ParameterTypes(params, 0)), Expected::Fixed(result), false));
-}
-
-#[k::function(partial, internal)]
-pub fn EffectDefinitions(declarations: k::Term<List<EffectDeclaration>>, index: k::Term<Int>) -> k::Term<List<TypedDefinition>>;
-
-#[k::function(partial, internal)]
-pub fn TypedEffect(declaration: k::Term<EffectDeclaration>) -> k::Term<TypedDefinition>;
-
-k::equations! {
-    for EffectDefinitions;
-    #[k::requires(index < list::size(declarations))]
-    next_definition: (declarations, index) => list::concat(list::item(TypedEffect(list::get(declarations, index))),
-        EffectDefinitions(declarations, index + 1));
-    #[k::requires(index == list::size(declarations))]
-    done_definitions: (declarations, index) => [];
-}
-
-k::equations! {
-    for TypedEffect;
-    effect_artifact: (Profile::Declared(abi, name, params, result)) => Definition::Effect(EffectFor(abi, name), params, result);
-}
-
-#[k::function(partial, internal)]
-pub fn FindEffect(name: k::Term<ScopedName>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Binding>;
+pub fn FindEffect(
+    name: k::Term<ScopedName>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Binding>;
 
 #[k::equation]
 fn plain_effect_name(
-    name: SourceIdentifier, scope: Map,
+    name: SourceIdentifier,
+    scope: Map,
     k::term![FindEffect(name, scope)]: k::Term<Binding>,
 ) -> k::Term<Binding> {
     FindCallName(name, scope)
@@ -170,12 +68,18 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn PlanRaise(
-    binding: k::Term<Binding>, arguments: k::Term<Arguments>, expected: k::Term<TypeRef>,
-    scope: k::Term<ValueScope>, id: k::Term<Int>,
+    binding: k::Term<Binding>,
+    arguments: k::Term<Arguments>,
+    expected: k::Term<TypeRef>,
+    scope: k::Term<ValueScope>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
-pub fn PlanRaiseWithoutArguments(binding: k::Term<Binding>, expected: k::Term<TypeRef>) -> k::Term<Plan>;
+pub fn PlanRaiseWithoutArguments(
+    binding: k::Term<Binding>,
+    expected: k::Term<TypeRef>,
+) -> k::Term<Plan>;
 
 #[k::function(total, internal)]
 pub fn InvalidRaise(binding: k::Term<Binding>) -> k::Term<Plan>;
@@ -205,19 +109,25 @@ k::equations! {
     missing_namespace: (BoundName::MissingNamespace()) => Pending::Error("unknown-namespace");
     ordinary_function: (BoundName::Bound(BindingPlace::Function(_, _), _, _)) => Pending::Error("raise-not-required");
     tuple_constructor_raise: (BoundName::Bound(BindingPlace::Variant(_, Payload::Tuple(_)), _, _)) => Pending::Error("raise-not-required");
-    ordinary_parameterless_function: (BoundName::Bound(BindingPlace::Callable(starstream_typed_ast::call::Callee::Script(_)), _, _)) =>
-        Pending::Error("raise-not-required");
-    runtime_keyword: (BoundName::Bound(BindingPlace::Callable(starstream_typed_ast::call::Callee::Host(_)), _, _)) =>
-        Pending::Error("wrong-call-keyword");
     event_keyword: (BoundName::Bound(BindingPlace::Event(_, _), _, _)) => Pending::Error("wrong-call-keyword");
     #[k::equation(owise)]
     not_a_callable_effect: (_) => Pending::Error("not-callable");
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
+k::equations! {
+    for InvalidRaise;
+    ordinary_parameterless_function: (BoundName::Bound(BindingPlace::Callable(starstream_typed_ast::call::Callee::Script(_)), _, _)) =>
+        Pending::Error("raise-not-required");
+}
+
 #[k::function(partial, internal)]
 pub fn PlanTry(
-    statement: k::Term<TryStatement>, next: k::Term<Plan>, destination: k::Term<BodyDestination>,
-    scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    statement: k::Term<TryStatement>,
+    next: k::Term<Plan>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan>;
 
 #[k::function(partial, internal)]
@@ -228,21 +138,39 @@ k::equations! {
     #[k::requires(Diverges(subject))]
     no_fallthrough: (Pending::Try(subject, handlers, _), destination) =>
         Pending::Try(subject, handlers, EmptyTail(DiscardDestination(destination)));
-    #[k::equation(owise)]
-    ordinary_fallthrough: (plan, _) => plan;
+    #[k::requires(!Diverges(subject))]
+    ordinary_fallthrough: (plan @ Pending::Try(subject, _, _), _) => plan;
 }
 
 #[k::function(partial, internal)]
-pub fn PlanHandlers(source: k::Term<Handlers>, destination: k::Term<BodyDestination>, scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>) -> k::Term<List<HandlerPlan>>;
+pub fn PlanHandlers(
+    source: k::Term<Handlers>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
+) -> k::Term<List<HandlerPlan>>;
 
 #[k::function(partial, internal)]
-pub fn PlanHandler(source: k::Term<EffectHandler>, destination: k::Term<BodyDestination>, scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>) -> k::Term<HandlerPlan>;
+pub fn PlanHandler(
+    source: k::Term<EffectHandler>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
+) -> k::Term<HandlerPlan>;
 
 #[k::function(partial, internal)]
 pub fn TrySubject(
-    body: k::Term<Body>, destination: k::Term<BodyDestination>, scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    body: k::Term<Body>,
+    destination: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<Plan> {
-    PlanBody(body, DiscardDestination(destination), Lexical::Scope(scope, set::empty()), id)
+    PlanBody(
+        body,
+        DiscardDestination(destination),
+        Lexical::Scope(scope, set::empty()),
+        id,
+    )
 }
 
 k::equations! {
@@ -266,7 +194,10 @@ k::equations! {
 
 #[k::equation]
 fn final_handler(
-    handler: EffectHandler, function: BodyDestination, scope: Map, id: Int,
+    handler: EffectHandler,
+    function: BodyDestination,
+    scope: Map,
+    id: Int,
     k::term![PlanHandlers(handler, function, scope, id)]: k::Term<List>,
 ) -> k::Term<List> {
     list::item(PlanHandler(handler, function, scope, id))
@@ -274,14 +205,21 @@ fn final_handler(
 
 #[k::function(partial, internal)]
 pub fn HandlerWithParameters(
-    effect: k::Term<Binding>, patterns: k::Term<PatternArguments>, body: k::Term<Body>, function: k::Term<BodyDestination>,
-    scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    effect: k::Term<Binding>,
+    patterns: k::Term<PatternArguments>,
+    body: k::Term<Body>,
+    function: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<HandlerPlan>;
 
 #[k::function(partial, internal)]
 pub fn HandlerWithoutParameters(
-    effect: k::Term<Binding>, body: k::Term<Body>, function: k::Term<BodyDestination>,
-    scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    effect: k::Term<Binding>,
+    body: k::Term<Body>,
+    function: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<HandlerPlan>;
 
 #[k::function(total, internal)]
@@ -325,19 +263,31 @@ k::equations! {
     unknown_handler_namespace: (BoundName::MissingNamespace()) => PlannedHandler::Rejected("unknown-namespace");
     handler_requires_effect: (BoundName::Bound(BindingPlace::Function(_, _), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     tuple_constructor_handler: (BoundName::Bound(BindingPlace::Variant(_, Payload::Tuple(_)), _, _)) => PlannedHandler::Rejected("with-requires-effect");
-    direct_handler_requires_effect: (BoundName::Bound(BindingPlace::Callable(_), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     event_handler_requires_effect: (BoundName::Bound(BindingPlace::Event(_, _), _, _)) => PlannedHandler::Rejected("with-requires-effect");
     #[k::equation(owise)]
     handler_target_not_callable: (_) => PlannedHandler::Rejected("not-callable");
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
+k::equations! {
+    for InvalidHandler;
+    direct_handler_requires_effect: (BoundName::Bound(BindingPlace::Callable(_), _, _)) => PlannedHandler::Rejected("with-requires-effect");
+}
+
 #[k::function(partial, internal)]
 pub fn BindHandlerParameters(
-    patterns: k::Term<PatternArguments>, types: k::Term<List<ValueType>>, index: k::Term<Int>, bindings: k::Term<CheckedParameters>,
+    patterns: k::Term<PatternArguments>,
+    types: k::Term<List<ValueType>>,
+    index: k::Term<Int>,
+    bindings: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters>;
 
 #[k::function(partial, internal)]
-pub fn BindHandlerPattern(pattern: k::Term<BindingPattern>, ty: k::Term<ValueType>, bindings: k::Term<CheckedParameters>) -> k::Term<CheckedParameters>;
+pub fn BindHandlerPattern(
+    pattern: k::Term<BindingPattern>,
+    ty: k::Term<ValueType>,
+    bindings: k::Term<CheckedParameters>,
+) -> k::Term<CheckedParameters>;
 
 k::equations! {
     for BindHandlerParameters;
@@ -354,7 +304,10 @@ k::equations! {
 #[k::equation]
 #[k::requires(index + 1 == list::size(types))]
 fn last_handler_parameter(
-    pattern: BindingPattern, types: List, index: Int, bindings: CheckedParameters,
+    pattern: BindingPattern,
+    types: List,
+    index: Int,
+    bindings: CheckedParameters,
     k::term![BindHandlerParameters(pattern, types, index, bindings)]: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
     BindHandlerPattern(pattern, list::get(types, index), bindings)
@@ -363,7 +316,9 @@ fn last_handler_parameter(
 #[k::equation]
 #[k::requires(string::ne(IdentifierText(name), "_"))]
 fn named_pattern_parameter(
-    name: SourceIdentifier, ty: ValueType, bindings: CheckedParameters,
+    name: SourceIdentifier,
+    ty: ValueType,
+    bindings: CheckedParameters,
     k::term![BindHandlerPattern(name, ty, bindings)]: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
     AddTypedParameter(name, ty, false, bindings)
@@ -372,10 +327,23 @@ fn named_pattern_parameter(
 #[k::equation]
 #[k::requires(string::eq(IdentifierText(name), "_"))]
 fn ignored_pattern_parameter(
-    name: SourceIdentifier, ty: ValueType, params: List, bindings: Map,
-    k::term![BindHandlerPattern(name, ty, ParameterCheck::Ready(params, bindings))]: k::Term<CheckedParameters>,
+    name: SourceIdentifier,
+    ty: ValueType,
+    params: List,
+    bindings: Map,
+    k::term![BindHandlerPattern(
+        name,
+        ty,
+        ParameterCheck::Ready(params, bindings)
+    )]: k::Term<CheckedParameters>,
 ) -> k::Term<CheckedParameters> {
-    ParameterCheck::Ready(list::concat(params, list::item(TypedParameterOf("_", list::size(params), ty))), bindings)
+    ParameterCheck::Ready(
+        list::concat(
+            params,
+            list::item(TypedParameterOf("_", list::size(params), ty)),
+        ),
+        bindings,
+    )
 }
 
 k::equations! {
@@ -386,14 +354,14 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn CheckedHandler(
-    effect: k::Term<EffectIdentity>, result: k::Term<ValueType>, params: k::Term<CheckedParameters>,
-    body: k::Term<Body>, function: k::Term<BodyDestination>, scope: k::Term<Map<BindingName, Binding>>, id: k::Term<Int>,
+    effect: k::Term<EffectIdentity>,
+    result: k::Term<ValueType>,
+    params: k::Term<CheckedParameters>,
+    body: k::Term<Body>,
+    function: k::Term<BodyDestination>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    id: k::Term<Int>,
 ) -> k::Term<HandlerPlan>;
-
-#[k::function(partial, internal)]
-pub fn HandlerScopeBindings(
-    keys: k::Term<List<BindingName>>, index: k::Term<Int>, scope: k::Term<Map<BindingName, Binding>>, site: k::Term<Int>,
-) -> k::Term<Map<BindingName, Binding>>;
 
 #[k::function(total, internal)]
 pub fn HandlerBinding(binding: k::Term<Binding>, site: k::Term<Int>) -> k::Term<Binding>;
@@ -403,19 +371,9 @@ k::equations! {
     checked_handler_body: (effect, result, ParameterCheck::Ready(params, local), body, function, scope, id) =>
         PlannedHandler::Ready(effect, params, result,
             PlanBody(body, HandlerDestination(function, result),
-                Lexical::Scope(map::update_all(HandlerScopeBindings(map::keys_list(scope), 0, scope, id), local), set::empty()), id), id);
+                Lexical::Scope(map::update(local, Qualified::EnclosingHandler(), BoundName::EnclosingScope(scope, id)), set::empty()), id), id);
     upstream_parameter_error: (_, _, ParameterCheck::Rejected(reason), _, _, _, _) => PlannedHandler::Rejected(reason);
     unsupported_parameters: (_, _, ParameterCheck::Unsupported(), _, _, _, _) => PlannedHandler::Unsupported();
-}
-
-k::equations! {
-    for HandlerScopeBindings;
-    #[k::requires(index < list::size(keys))]
-    scope_binding: (keys, index, scope, site) => map::update(
-        HandlerScopeBindings(keys, index + 1, scope, site), list::get(keys, index),
-        HandlerBinding(FindBinding(scope, list::get(keys, index)), site));
-    #[k::requires(index == list::size(keys))]
-    complete_handler_scope: (keys, index, scope, _) => map::empty();
 }
 
 // Keep lexical capture origins so unsupported forms still receive source diagnostics.
@@ -433,18 +391,14 @@ k::equations! {
         BoundName::Bound(BindingPlace::CaptureAt(site, place), ty, false);
     forward_immutable_capture: (BoundName::Bound(place @ BindingPlace::CaptureAt(_, _), ty, false), site) =>
         BoundName::Bound(BindingPlace::CaptureAt(site, place), ty, false);
-    mutable_parameter: (BoundName::Bound(place @ BindingPlace::Argument(_), ty, true), _) =>
-        BoundName::Bound(CapturePlace(place), ty, true);
-    mutable_public_parameter: (BoundName::Bound(place @ BindingPlace::PublicArgument(_), ty, true), _) =>
-        BoundName::Bound(CapturePlace(place), ty, true);
     mutable_local: (BoundName::Bound(place @ BindingPlace::Local(_), ty, true), site) =>
         BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
     mutable_public_local: (BoundName::Bound(place @ BindingPlace::PublicLocal(_), ty, true), site) =>
         BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
     forward_mutable_capture: (BoundName::Bound(place @ BindingPlace::MutableAt(_, _), ty, true), site) =>
         BoundName::Bound(BindingPlace::MutableAt(site, place), ty, true);
-    captured_storage: (BoundName::Bound(place @ BindingPlace::Storage(_), ty, mutable), _) =>
-        BoundName::Bound(CapturePlace(place), ty, mutable);
+    // The handler executes with its scope's receiver. Storage remains on that receiver.
+    captured_storage: (binding @ BoundName::Bound(BindingPlace::Storage(_), _, _), _) => binding;
     captured_aggregate_element: (BoundName::Bound(place @ BindingPlace::Element(_, _, _), ty, mutable), _) =>
         BoundName::Bound(CapturePlace(place), ty, mutable);
     captured_abi_receiver: (BoundName::Bound(BindingPlace::AbiView(source, source_type, narrow_site), ty, mutable), _) =>
@@ -464,10 +418,17 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn CollectHandlers(handlers: k::Term<List<HandlerPlan>>, index: k::Term<Int>, solution: k::Term<Solution>) -> k::Term<Solution>;
+pub fn CollectHandlers(
+    handlers: k::Term<List<HandlerPlan>>,
+    index: k::Term<Int>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution>;
 
 #[k::function(partial, internal)]
-pub fn CollectHandler(handler: k::Term<HandlerPlan>, solution: k::Term<Solution>) -> k::Term<Solution>;
+pub fn CollectHandler(
+    handler: k::Term<HandlerPlan>,
+    solution: k::Term<Solution>,
+) -> k::Term<Solution>;
 
 k::equations! {
     for CollectHandlers;
@@ -488,10 +449,17 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn ValidateHandlers(handlers: k::Term<List<HandlerPlan>>, index: k::Term<Int>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+pub fn ValidateHandlers(
+    handlers: k::Term<List<HandlerPlan>>,
+    index: k::Term<Int>,
+    types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
 
 #[k::function(partial, internal)]
-pub fn ValidateHandler(handler: k::Term<HandlerPlan>, types: k::Term<Substitution>) -> k::Term<PlanValidity>;
+pub fn ValidateHandler(
+    handler: k::Term<HandlerPlan>,
+    types: k::Term<Substitution>,
+) -> k::Term<PlanValidity>;
 
 k::equations! {
     for ValidateHandlers;
@@ -511,24 +479,45 @@ k::equations! {
 
 #[k::function(partial, internal)]
 pub fn TypedHandlers(
-    handlers: k::Term<List<HandlerPlan>>, index: k::Term<Int>, types: k::Term<Substitution>, parent: k::Term<BodySlots>,
+    handlers: k::Term<List<HandlerPlan>>,
+    index: k::Term<Int>,
+    types: k::Term<Substitution>,
+    parent: k::Term<BodySlots>,
 ) -> k::Term<List<TypedHandler>>;
 
 #[k::function(partial)]
-fn TypedHandlerOf(handler: k::Term<HandlerPlan>, types: k::Term<Substitution>, parent: k::Term<BodySlots>) -> k::Term<TypedHandler>;
+fn TypedHandlerOf(
+    handler: k::Term<HandlerPlan>,
+    types: k::Term<Substitution>,
+    parent: k::Term<BodySlots>,
+) -> k::Term<TypedHandler>;
 
 #[k::function(partial)]
 fn TypedHandlerIn(
-    effect: k::Term<EffectIdentity>, params: k::Term<List<TypedParameter>>, result: k::Term<ValueType>, body: k::Term<Plan>,
-    types: k::Term<Substitution>, parent: k::Term<BodySlots>, slots: k::Term<BodySlots>,
+    effect: k::Term<EffectIdentity>,
+    params: k::Term<List<TypedParameter>>,
+    result: k::Term<ValueType>,
+    body: k::Term<Plan>,
+    types: k::Term<Substitution>,
+    parent: k::Term<BodySlots>,
+    slots: k::Term<BodySlots>,
 ) -> k::Term<TypedHandler> {
-    PublishHandler(effect, params, result, HandlerCaptures(slots, types, parent), TypedBlockOf(body, types, slots))
+    PublishHandler(
+        effect,
+        params,
+        result,
+        HandlerCaptures(slots, types, parent),
+        TypedBlockOf(body, types, slots),
+    )
 }
 
 #[k::function(partial)]
 fn PublishHandler(
-    effect: k::Term<EffectIdentity>, params: k::Term<List<TypedParameter>>, result: k::Term<ValueType>,
-    captures: k::Term<List<CaptureSource>>, body: k::Term<TypedBody>,
+    effect: k::Term<EffectIdentity>,
+    params: k::Term<List<TypedParameter>>,
+    result: k::Term<ValueType>,
+    captures: k::Term<List<CaptureSource>>,
+    body: k::Term<TypedBody>,
 ) -> k::Term<TypedHandler>;
 
 k::equations! {

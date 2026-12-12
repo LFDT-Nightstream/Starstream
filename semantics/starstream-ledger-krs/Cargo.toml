@@ -7,7 +7,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "69d19e5b4ad58098c3338947be32229ab6a20e2c" }
+k = { package = "krs", git = "https://github.com/midnightntwrk/k-rust", rev = "327760732afc556608f8e5b0686902fe256b79f9" }
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-LEDGER"
@@ -16,30 +16,38 @@ k-namespace = "STARSTREAM-LEDGER"
 
 [package.metadata.krs.definitions.read]
 cfg = ["ledger_mode=read"]
+helper-modules = ["lookup", "reference", "rpc_interface"]
 
 [package.metadata.krs.definitions.client]
 cfg = ["ledger_mode=client"]
+helper-modules = ["lookup", "reference"]
 
 [package.metadata.krs.definitions.submit]
 cfg = ["ledger_mode=submit"]
+helper-modules = ["reference"]
 
 [package.metadata.krs.definitions.wire]
 cfg = ["ledger_mode=wire"]
+helper-modules = ["reference"]
 
 [package.metadata.krs.definitions.statement]
 cfg = ["ledger_mode=statement"]
+helper-modules = ["reference"]
 
 [package.metadata.krs.definitions.rpc-interface]
 cfg = ["ledger_mode=rpc_interface"]
 
 [package.metadata.krs.definitions.publication]
 cfg = ["ledger_mode=publication"]
+helper-modules = ["account", "reference", "rpc_interface"]
 
 [package.metadata.krs.definitions.funding]
 cfg = ["ledger_mode=funding"]
+helper-modules = ["account", "reference"]
 
 [package.metadata.krs.definitions.genesis]
 cfg = ["ledger_mode=genesis"]
+helper-modules = ["reference"]
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(ledger_mode, values("client", "funding", "genesis", "publication", "read", "rpc_interface", "statement", "submit", "wire"))'] }

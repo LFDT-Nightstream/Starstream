@@ -1,0 +1,1 @@
+script fn identity(pub left: bool, right: i64,) -> i64 { right }

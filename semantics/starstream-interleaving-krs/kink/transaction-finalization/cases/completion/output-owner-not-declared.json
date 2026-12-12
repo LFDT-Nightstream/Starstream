@@ -1,0 +1,1 @@
+{"Complete":{"phase":"Finished","next_token":2,"input_count":2,"input_owners":[0,1],"output_utxos":[1,4],"output_tokens":[{"Token":{"id":0,"owner":1,"storage":[-9223372034707292160,9223372034707292160,3,4]}},{"Token":{"id":1,"owner":0,"storage":[5,6,7,8]}}]}}

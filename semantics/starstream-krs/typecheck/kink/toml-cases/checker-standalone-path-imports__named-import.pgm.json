@@ -1,0 +1,1 @@
+{"More":{"head":"Contract","rest":{"More":{"head":{"ImportNames":{"items":{"Named":{"name":{"$token":{"sort":"Id","text":"leaf"}}}},"path":"./mid.star"}},"rest":{"ScriptWithoutParameters":{"body":{"CallNoArguments":{"name":{"$token":{"sort":"Id","text":"leaf"}}}},"name":{"$token":{"sort":"Id","text":"run"}},"ty":"I64"}}}}}}

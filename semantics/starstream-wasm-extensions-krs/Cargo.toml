@@ -13,7 +13,6 @@ wasm-krs = { path = "../wasm-krs" }
 
 [package.metadata.krs]
 k-namespace = "STARSTREAM-WASM"
-allow-raw-k = true
 
 [package.metadata.krs.definitions.main]
 dependencies = ["wasm-krs:main"]

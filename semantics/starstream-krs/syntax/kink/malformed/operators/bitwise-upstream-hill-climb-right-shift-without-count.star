@@ -1,0 +1,1 @@
+script fn no_count(a: i64) -> i64 { a >> }

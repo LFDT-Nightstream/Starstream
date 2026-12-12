@@ -1,0 +1,535 @@
+{
+  "Bind": {
+    "transaction": {
+      "Contents": {
+        "inputs": [
+          {
+            "Transaction": {
+              "digest": {
+                "$hex": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+              },
+              "index": 0
+            }
+          },
+          {
+            "Genesis": {
+              "index": 1
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "Snapshot": {
+              "contract": {
+                "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+              },
+              "input": {
+                "Continued": {
+                  "index": 0
+                }
+              },
+              "instance": "counter",
+              "methods": [
+                {
+                  "Hash": {
+                    "first": "18236801192180751998",
+                    "fourth": 7442122955733531148,
+                    "second": 3273890352309065231,
+                    "third": 3729828498835407705
+                  }
+                },
+                {
+                  "Hash": {
+                    "first": 6595171909506467989,
+                    "fourth": 1672720962324266900,
+                    "second": "10260866882792841094",
+                    "third": "14471280992724212094"
+                  }
+                }
+              ],
+              "modules": [],
+              "storage": {
+                "$hex": "0128011402"
+              }
+            }
+          }
+        ],
+        "events": [
+          {
+            "Event": {
+              "abi": "counter-api",
+              "name": "updated",
+              "payload": {
+                "$hex": "0a"
+              }
+            }
+          }
+        ],
+        "nonces": {
+          "$map": []
+        },
+        "required_signers": {
+          "$set": []
+        }
+      }
+    },
+    "statement": {
+      "Declared": {
+        "script": {
+          "$hex": "a735f111e9d80f77987d68f9df3054ee47b1efc1a66e63bc07056989a5d78352"
+        },
+        "arguments": {
+          "$hex": "0700000000000000000000000000000001000000000000000200000000000000"
+        },
+        "inputs": [
+          {
+            "Input": {
+              "root": {
+                "$hex": "fc5d552bc1e26eb4de3206a8188fd26bc27d53cb49270481947999701a160d53"
+              },
+              "methods": [
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "6595171909506467989"
+                    },
+                    "second": {
+                      "$int": "10260866882792841094"
+                    },
+                    "third": {
+                      "$int": "14471280992724212094"
+                    },
+                    "fourth": {
+                      "$int": "1672720962324266900"
+                    }
+                  }
+                },
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "18236801192180751998"
+                    },
+                    "second": {
+                      "$int": "3273890352309065231"
+                    },
+                    "third": {
+                      "$int": "3729828498835407705"
+                    },
+                    "fourth": {
+                      "$int": "7442122955733531148"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Input": {
+              "root": {
+                "$hex": "41e65dd79908f2b12d3c0c4832e83d9094606ac0affa8607287c33bf4c64d01c"
+              },
+              "methods": [
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "6595171909506467989"
+                    },
+                    "second": {
+                      "$int": "10260866882792841094"
+                    },
+                    "third": {
+                      "$int": "14471280992724212094"
+                    },
+                    "fourth": {
+                      "$int": "1672720962324266900"
+                    }
+                  }
+                },
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "18236801192180751998"
+                    },
+                    "second": {
+                      "$int": "3273890352309065231"
+                    },
+                    "third": {
+                      "$int": "3729828498835407705"
+                    },
+                    "fourth": {
+                      "$int": "7442122955733531148"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "Output": {
+              "id": 0,
+              "root": {
+                "$hex": "1f06f117777c80a7ef07be9832e8786e00967a0253b7ed12a9199fcc2f1da805"
+              },
+              "registrations": [
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "6595171909506467989"
+                    },
+                    "second": {
+                      "$int": "10260866882792841094"
+                    },
+                    "third": {
+                      "$int": "14471280992724212094"
+                    },
+                    "fourth": {
+                      "$int": "1672720962324266900"
+                    }
+                  }
+                },
+                {
+                  "Hash": {
+                    "first": {
+                      "$int": "18236801192180751998"
+                    },
+                    "second": {
+                      "$int": "3273890352309065231"
+                    },
+                    "third": {
+                      "$int": "3729828498835407705"
+                    },
+                    "fourth": {
+                      "$int": "7442122955733531148"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "signers": {
+          "$set": []
+        }
+      }
+    },
+    "loaded": [
+      {
+        "Input": {
+          "reference": {
+            "Transaction": {
+              "digest": {
+                "$hex": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+              },
+              "index": 0
+            }
+          },
+          "snapshot": {
+            "Snapshot": {
+              "contract": {
+                "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+              },
+              "instance": "counter",
+              "methods": {
+                "$set": [
+                  {
+                    "Hash": {
+                      "first": {
+                        "$int": "6595171909506467989"
+                      },
+                      "second": {
+                        "$int": "10260866882792841094"
+                      },
+                      "third": {
+                        "$int": "14471280992724212094"
+                      },
+                      "fourth": {
+                        "$int": "1672720962324266900"
+                      }
+                    }
+                  },
+                  {
+                    "Hash": {
+                      "first": {
+                        "$int": "18236801192180751998"
+                      },
+                      "second": {
+                        "$int": "3273890352309065231"
+                      },
+                      "third": {
+                        "$int": "3729828498835407705"
+                      },
+                      "fourth": {
+                        "$int": "7442122955733531148"
+                      }
+                    }
+                  }
+                ]
+              },
+              "storage": {
+                "$hex": "0114011402"
+              },
+              "modules": [
+                {
+                  "Snapshot": {
+                    "memories": [
+                      1
+                    ],
+                    "globals": [
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I64": {
+                          "value": 20
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I64": {
+                          "value": 20
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 2
+                        }
+                      }
+                    ],
+                    "data": [
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 8,
+                          "bytes": {
+                            "$hex": "01"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 16,
+                          "bytes": {
+                            "$hex": "14"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 24,
+                          "bytes": {
+                            "$hex": "01"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 32,
+                          "bytes": {
+                            "$hex": "14"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 40,
+                          "bytes": {
+                            "$hex": "02"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "input": "New"
+            }
+          },
+          "root": {
+            "$hex": "fc5d552bc1e26eb4de3206a8188fd26bc27d53cb49270481947999701a160d53"
+          }
+        }
+      },
+      {
+        "Input": {
+          "reference": {
+            "Genesis": {
+              "index": 1
+            }
+          },
+          "snapshot": {
+            "Snapshot": {
+              "contract": {
+                "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+              },
+              "instance": "counter",
+              "methods": {
+                "$set": [
+                  {
+                    "Hash": {
+                      "first": {
+                        "$int": "6595171909506467989"
+                      },
+                      "second": {
+                        "$int": "10260866882792841094"
+                      },
+                      "third": {
+                        "$int": "14471280992724212094"
+                      },
+                      "fourth": {
+                        "$int": "1672720962324266900"
+                      }
+                    }
+                  },
+                  {
+                    "Hash": {
+                      "first": {
+                        "$int": "18236801192180751998"
+                      },
+                      "second": {
+                        "$int": "3273890352309065231"
+                      },
+                      "third": {
+                        "$int": "3729828498835407705"
+                      },
+                      "fourth": {
+                        "$int": "7442122955733531148"
+                      }
+                    }
+                  }
+                ]
+              },
+              "storage": {
+                "$hex": "0128012802"
+              },
+              "modules": [
+                {
+                  "Snapshot": {
+                    "memories": [
+                      1
+                    ],
+                    "globals": [
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I64": {
+                          "value": 40
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 1
+                        }
+                      },
+                      {
+                        "I64": {
+                          "value": 40
+                        }
+                      },
+                      {
+                        "I32": {
+                          "value": 2
+                        }
+                      }
+                    ],
+                    "data": [
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 8,
+                          "bytes": {
+                            "$hex": "01"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 16,
+                          "bytes": {
+                            "$hex": "28"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 24,
+                          "bytes": {
+                            "$hex": "01"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 32,
+                          "bytes": {
+                            "$hex": "28"
+                          }
+                        }
+                      },
+                      {
+                        "Segment": {
+                          "memory": 0,
+                          "offset": 40,
+                          "bytes": {
+                            "$hex": "02"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "input": "New"
+            }
+          },
+          "root": {
+            "$hex": "41e65dd79908f2b12d3c0c4832e83d9094606ac0affa8607287c33bf4c64d01c"
+          }
+        }
+      }
+    ],
+    "stored": [
+      {
+        "Value": {
+          "contract": {
+            "$hex": "5302d6d4471d446c92bf6bf3d534965868dd1e8116c3c8b3eab948f908aa9c1d"
+          },
+          "instance": "counter",
+          "storage": {
+            "$hex": "0128011402"
+          },
+          "root": {
+            "$hex": "1f06f117777c80a7ef07be9832e8786e00967a0253b7ed12a9199fcc2f1da805"
+          }
+        }
+      }
+    ]
+  }
+}

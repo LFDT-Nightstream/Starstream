@@ -1,0 +1,14 @@
+[provenance]
+found_by = "authored closed-enum local control"
+reason = "Read back the assigned closed enum through pattern matching"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/mutable-enums-option-some-pgm.json" }
+ENTRY = "option.star"
+ACTIONS = [{ CallExport = { name = "read", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I64", value = 7, resources = {  } } } }

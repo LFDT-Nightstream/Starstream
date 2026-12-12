@@ -1,0 +1,1 @@
+token Coin { impl Hooks {} storage { indexed let mut value: u8; } impl Other {} }

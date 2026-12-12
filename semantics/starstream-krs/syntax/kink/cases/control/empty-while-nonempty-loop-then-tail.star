@@ -1,0 +1,1 @@
+fn test(flag: bool) -> i64 { while (flag) { let x = 1; } 7 }

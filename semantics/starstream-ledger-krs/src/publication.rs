@@ -147,3 +147,65 @@ k::rules! {
         result: Decision::Stored(digest),
     };
 }
+
+#[k::end(finished)]
+pub fn stored(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::Stored(_)), .. }: Publication,
+) {
+}
+
+#[k::end(refused)]
+pub fn rpc_unsupported_parameter(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::RpcRejected(Policy::UnsupportedParameter(_, _, _))), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "rpc-unsupported-parameter"
+}
+
+#[k::end(refused)]
+pub fn rpc_unsupported_result(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::RpcRejected(Policy::UnsupportedResult(_, _))), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "rpc-unsupported-result"
+}
+
+#[k::end(refused)]
+pub fn rpc_asynchronous(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::RpcRejected(Policy::Asynchronous(_, _))), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "rpc-asynchronous"
+}
+
+#[k::end(refused)]
+pub fn duplicate(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::Duplicate(_)), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "already-exists"
+}
+
+#[k::end(refused)]
+pub fn account_not_found(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::AccountNotFound(_)), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "account-not-found"
+}
+
+#[k::end(refused)]
+pub fn nonce_too_low(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::NonceTooLow(_, _)), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "nonce-too-low"
+}
+
+#[k::end(refused)]
+pub fn insufficient_balance(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::InsufficientBalance(_, _)), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "insufficient-balance"
+}
+
+#[k::end(refused)]
+pub fn invalid_input(
+    k::cells! { k: k::configuration::KCell(), result: k::configuration::Cell(Decision::InvalidInput()), .. }: Publication,
+) -> k::Term<k::builtin::string::String> {
+    "invalid-input"
+}

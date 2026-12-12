@@ -1,0 +1,1 @@
+fn documented(x:/* type */ i64) {}

@@ -1,43 +1,55 @@
 //! Resolve the callable names visible to a module's bodies.
 
-use crate::annotations::{AnnotationResolution, ResolvedAnnotation, ScopedAnnotation, ScopedFormalAnnotation, ScopedKnownTypeReference};
-use crate::effects::{EffectBindings, EffectDeclarations};
+#[cfg(typecheck_mode = "graph")]
+use crate::abi_constants::{AbiConstant, AbiConstantBindings};
+use crate::annotations::{
+    AnnotationResolution, ResolvedAnnotation, ScopedAnnotation, ScopedFormalAnnotation,
+    ScopedKnownTypeReference,
+};
 #[cfg(typecheck_mode = "graph")]
 use crate::invoke::FindBinding;
-#[cfg(typecheck_mode = "graph")]
-use crate::link::ExtendNominalMembers;
 use crate::names::IdentifierText;
-use crate::parameters::{CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck, ParameterTypes};
+use crate::parameters::{
+    CheckResourceParameters, CheckScopedParameters, CheckedParameters, ParameterCheck,
+    ParameterTypes,
+};
 use crate::plan::{Binding, BindingName, BindingPlace, BoundName, Qualified};
-use crate::resource_scope::ModuleEvents;
 use crate::types::{Expected, TypeRef};
-use k::builtin::{Bool, Int, List, Map, list, map, set, string};
+#[cfg(typecheck_mode = "graph")]
+use k::builtin::kequal;
+use k::builtin::{Bool, List, Map, list, map, set, string};
 use starstream_syntax::abi::{AbiDeclaration, AbiSignatures, Signature, SignatureList};
-use starstream_syntax::{Declaration, SourceDeclarations, SourceIdentifier, SourceProgram, TypeAnnotation};
+use starstream_syntax::{
+    Declaration, SourceDeclarations, SourceIdentifier, SourceProgram, TypeAnnotation,
+};
+#[cfg(typecheck_mode = "graph")]
+use starstream_syntax::{aggregate::Aggregate, token::Token, utxo::Utxo};
+#[cfg(typecheck_mode = "graph")]
+use starstream_typed_ast::call::DeclarationKind;
 use starstream_typed_ast::call::{CallTarget, Callee, DeclId, DeclKind, DeclarationId};
-use starstream_typed_ast::host::HostSignature;
 use starstream_typed_ast::value_type::{AggregateType, ValueType};
-
-#[k::function(partial, internal)]
-pub fn ModuleBodyScope(
-    source: k::Term<SourceProgram>, module: k::Term<string::String>,
-    scope: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>> {
-    ModuleEvents(source, module, EffectBindings(EffectDeclarations(source), 0, scope))
-}
 
 #[k::function(total, internal)]
 pub fn PreludeTypeBindings() -> k::Term<Map<BindingName, Binding>> {
     map::update(
-        map::update(map::empty(), crate::plan::Qualified::Type("Option"), BoundName::PreludeOption()),
-        crate::plan::Qualified::Type("Result"), BoundName::PreludeResult())
+        map::update(
+            map::empty(),
+            crate::plan::Qualified::Type("Option"),
+            BoundName::PreludeOption(),
+        ),
+        crate::plan::Qualified::Type("Result"),
+        BoundName::PreludeResult(),
+    )
 }
 
+#[cfg(typecheck_mode = "graph")]
 #[k::function(partial, internal)]
 pub fn ReserveLocalAbiConstants(
-    source: k::Term<SourceProgram>, scope: k::Term<Map<BindingName, Binding>>,
+    source: k::Term<SourceProgram>,
+    scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
+#[cfg(typecheck_mode = "graph")]
 k::equations! {
     for ReserveLocalAbiConstants;
     next_declaration: (SourceDeclarations::More(head, rest), scope) =>
@@ -48,99 +60,146 @@ k::equations! {
     no_abi_constants: (_, scope) => scope;
 }
 
+#[cfg(typecheck_mode = "graph")]
 #[k::function(partial)]
 fn ReserveConstantNames(
-    names: k::Term<List<string::String>>, scope: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>>;
-
-k::equations! {
-    for ReserveConstantNames;
-    #[k::requires(!map::in_keys(name, scope))]
-    reserve_constant: ([name, rest @ ..], scope) =>
-        ReserveConstantNames(rest, map::update(scope, name, BoundName::Missing()));
-    #[k::requires(map::in_keys(name, scope))]
-    already_reserved: ([name, rest @ ..], scope) => ReserveConstantNames(rest, scope);
-    no_more_constant_names: ([], scope) => scope;
-}
-
-#[k::function(partial, internal)]
-pub fn BindTypeNames(
-    names: k::Term<List<string::String>>, index: k::Term<Int>, types: k::Term<Map<string::String, ValueType>>,
+    names: k::Term<List<string::String>>,
     scope: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
+#[cfg(typecheck_mode = "graph")]
 k::equations! {
-    for BindTypeNames;
-    #[k::requires(index < list::size(names))]
-    bind_type: (names, index, types, scope) => BindTypeNames(names, index + 1, types,
-        map::update(scope, crate::plan::Qualified::Type(list::get(names, index)), BoundName::Bound(
-            BindingPlace::Type(), Expected::Fixed(map::get(types, list::get(names, index))), false)));
-    #[k::requires(index == list::size(names))]
-    all_types_bound: (names, index, _, scope) => scope;
+    for ReserveConstantNames;
+    reserve_constant: ([name, rest @ ..], scope) =>
+        ReserveConstantNames(rest, map::update(scope, name, BoundName::Missing()));
+    no_more_constant_names: ([], scope) => scope;
 }
 
 #[cfg(typecheck_mode = "graph")]
 #[k::function(partial, internal)]
 pub fn ModuleExports(
-    source: k::Term<SourceProgram>, module: k::Term<string::String>, separate_artifact: k::Term<Bool>,
-    scope: k::Term<Map<BindingName, Binding>>, names: k::Term<List<string::String>>,
+    source: k::Term<SourceProgram>,
+    module: k::Term<string::String>,
+    separate_artifact: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    names: k::Term<List<string::String>>,
+    constants: k::Term<List<AbiConstant>>,
+    nominal: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>> {
-    ExportCallableNames(names, module, separate_artifact, scope,
-        ExtendNominalMembers(scope, ExportAbiDeclarations(source, module, scope,
-            ExportLocalMembers(map::keys_list(scope), module, scope,
-                EffectBindings(EffectDeclarations(source), 0, map::empty())))))
+    ExportCallableNames(
+        names,
+        module,
+        separate_artifact,
+        scope,
+        map::update_all(
+            ExportAbiDeclarations(
+                source,
+                module,
+                scope,
+                ExportLocalMembers(
+                    source,
+                    module,
+                    scope,
+                    AbiConstantBindings(constants, module, map::empty()),
+                ),
+            ),
+            nominal,
+        ),
+    )
 }
 
 #[cfg(typecheck_mode = "graph")]
 #[k::function(partial)]
 fn ExportLocalMembers(
-    keys: k::Term<List<BindingName>>, module: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>,
+    source: k::Term<SourceProgram>,
+    module: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
     exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[cfg(typecheck_mode = "graph")]
 k::equations! {
     for ExportLocalMembers;
-    scoped_member: ([key, rest @ ..], module, scope, exports) =>
-        ExportLocalMembers(rest, module, scope, ExportLocalMember(key, map::get(scope, key), module, exports));
-    all_scoped_members: ([], _, _, exports) => exports;
+    next_local_export_declaration: (SourceDeclarations::More(head, rest), module, scope, exports) =>
+        ExportLocalMembers(rest, module, scope, ExportLocalMembers(head, module, scope, exports));
+    utxo_declaration: (Utxo::Declaration(name, _), module, scope, exports) =>
+        ExportLocalResource(IdentifierText(name), DeclKind::Utxo(), module, scope, exports);
+    empty_utxo_declaration: (Utxo::EmptyUtxo(name), module, scope, exports) =>
+        ExportLocalResource(IdentifierText(name), DeclKind::Utxo(), module, scope, exports);
+    token_declaration: (Token::Token(_, name, _), module, scope, exports) =>
+        ExportLocalResource(IdentifierText(name), DeclKind::Token(), module, scope, exports);
+    enum_declaration: (Aggregate::Enum(name, _), module, scope, exports) =>
+        ExportLocalConstructorNamespace(DeclId::Declared(module, DeclKind::Enum(), IdentifierText(name)), scope, exports);
+    empty_enum_declaration: (Aggregate::EmptyEnum(name), module, scope, exports) =>
+        ExportLocalConstructorNamespace(DeclId::Declared(module, DeclKind::Enum(), IdentifierText(name)), scope, exports);
+    #[k::equation(owise)]
+    other_local_export_declaration: (_, _, _, exports) => exports;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial)]
+fn ExportLocalResource(
+    name: k::Term<string::String>,
+    kind: k::Term<DeclarationKind>,
+    module: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    let owner = DeclId::Declared(module, kind, name);
+    let key = Qualified::Type(name);
+    ExportLocalConstructorNamespace(
+        owner,
+        scope,
+        ExportLocalResourceType(owner, key, FindBinding(scope, key), exports),
+    )
 }
 
 #[cfg(typecheck_mode = "graph")]
 #[k::function(total)]
-fn ExportLocalMember(
-    key: k::Term<BindingName>, binding: k::Term<Binding>, module: k::Term<string::String>,
+fn ExportLocalResourceType(
+    owner: k::Term<DeclarationId>,
+    key: k::Term<BindingName>,
+    binding: k::Term<Binding>,
     exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[cfg(typecheck_mode = "graph")]
 k::equations! {
-    for ExportLocalMember;
-    #[k::requires(string::eq(owner, module))]
-    local_utxo: (key @ Qualified::Type(_), binding @ BoundName::Bound(BindingPlace::Type(),
-        Expected::Fixed(AggregateType::Resource(DeclId::Declared(owner, DeclKind::Utxo(), _))), _), module, exports) =>
+    for ExportLocalResourceType;
+    #[k::requires(kequal::eq(candidate, owner))]
+    local_utxo: (owner, key, binding @ BoundName::Bound(BindingPlace::Type(),
+        Expected::Fixed(AggregateType::Resource(candidate)), _), exports) =>
         map::update(exports, key, binding);
-    #[k::requires(string::eq(owner, module))]
-    local_token: (key @ Qualified::Type(_), binding @ BoundName::Bound(BindingPlace::Type(),
-        Expected::Fixed(AggregateType::ConcreteToken(DeclId::Declared(owner, DeclKind::Token(), _))), _), module, exports) =>
-        map::update(exports, key, binding);
-    #[k::requires(string::eq(owner, module))]
-    local_constructor_namespace: (key @ Qualified::ConstructorNamespace(DeclId::Declared(owner, _, _)), binding, module, exports) =>
-        map::update(exports, key, binding);
-    #[k::requires(string::eq(owner, module))]
-    local_constructor: (key @ Qualified::Constructor(DeclId::Declared(owner, _, _), _), binding, module, exports) =>
-        map::update(exports, key, binding);
-    #[k::requires(string::eq(owner, module))]
-    local_event: (key @ Qualified::Event(_), binding @ BoundName::Bound(BindingPlace::Event(DeclId::AbiEvent(owner, _, _), _), _, _), module, exports) =>
+    #[k::requires(kequal::eq(candidate, owner))]
+    local_token: (owner, key, binding @ BoundName::Bound(BindingPlace::Type(),
+        Expected::Fixed(AggregateType::ConcreteToken(candidate)), _), exports) =>
         map::update(exports, key, binding);
     #[k::equation(owise)]
-    other_member: (_, _, _, exports) => exports;
+    other_resource_type: (_, _, _, exports) => exports;
+}
+
+#[cfg(typecheck_mode = "graph")]
+#[k::function(partial)]
+fn ExportLocalConstructorNamespace(
+    owner: k::Term<DeclarationId>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    exports: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Map<BindingName, Binding>> {
+    if map::in_keys(Qualified::ConstructorNamespace(owner), scope) {
+        let key = Qualified::ConstructorNamespace(owner);
+        map::update(exports, key, map::get(scope, key))
+    } else {
+        exports
+    }
 }
 
 #[cfg(typecheck_mode = "graph")]
 #[k::function(partial)]
 fn ExportAbiDeclarations(
-    source: k::Term<SourceProgram>, module: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>, exports: k::Term<Map<BindingName, Binding>>,
+    source: k::Term<SourceProgram>,
+    module: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[cfg(typecheck_mode = "graph")]
@@ -159,7 +218,10 @@ k::equations! {
 #[cfg(typecheck_mode = "graph")]
 #[k::function(total)]
 fn ExportAbiBinding(
-    name: k::Term<string::String>, module: k::Term<string::String>, binding: k::Term<Binding>, exports: k::Term<Map<BindingName, Binding>>,
+    name: k::Term<string::String>,
+    module: k::Term<string::String>,
+    binding: k::Term<Binding>,
+    exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[cfg(typecheck_mode = "graph")]
@@ -176,8 +238,11 @@ k::equations! {
 #[cfg(typecheck_mode = "graph")]
 #[k::function(partial, internal)]
 pub fn ExportCallableNames(
-    names: k::Term<List<string::String>>, module: k::Term<string::String>, external: k::Term<Bool>,
-    scope: k::Term<Map<BindingName, Binding>>, exports: k::Term<Map<BindingName, Binding>>,
+    names: k::Term<List<string::String>>,
+    module: k::Term<string::String>,
+    external: k::Term<Bool>,
+    scope: k::Term<Map<BindingName, Binding>>,
+    exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
 #[cfg(typecheck_mode = "graph")]
@@ -191,7 +256,10 @@ k::equations! {
 #[cfg(typecheck_mode = "graph")]
 #[k::function(partial, internal)]
 pub fn ExportCallable(
-    name: k::Term<string::String>, module: k::Term<string::String>, external: k::Term<Bool>, binding: k::Term<Binding>,
+    name: k::Term<string::String>,
+    module: k::Term<string::String>,
+    external: k::Term<Bool>,
+    binding: k::Term<Binding>,
     exports: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
@@ -210,26 +278,43 @@ k::equations! {
 }
 
 #[k::function(total, internal)]
-pub fn ScriptTarget(module: k::Term<string::String>, name: k::Term<SourceIdentifier>, external: k::Term<Bool>) -> k::Term<CallTarget> {
-    CoordinatorTarget(DeclId::Declared(module, DeclKind::Coordinator(), IdentifierText(name)), external)
+pub fn ScriptTarget(
+    module: k::Term<string::String>,
+    name: k::Term<SourceIdentifier>,
+    external: k::Term<Bool>,
+) -> k::Term<CallTarget> {
+    CoordinatorTarget(
+        DeclId::Declared(module, DeclKind::Coordinator(), IdentifierText(name)),
+        external,
+    )
 }
 
 #[k::function(total)]
-fn CoordinatorTarget(declaration: k::Term<DeclarationId>, external: k::Term<Bool>) -> k::Term<CallTarget> {
-    if external { Callee::Coordinator(declaration) } else { Callee::Local(declaration) }
+fn CoordinatorTarget(
+    declaration: k::Term<DeclarationId>,
+    external: k::Term<Bool>,
+) -> k::Term<CallTarget> {
+    if external {
+        Callee::Coordinator(declaration)
+    } else {
+        Callee::Local(declaration)
+    }
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(total, internal)]
 pub fn UniqueFunctionNames(source: k::Term<SourceProgram>) -> k::Term<Bool> {
     set::size(set::from_list(FunctionNames(source))) == list::size(FunctionNames(source))
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(total, internal)]
 pub fn FunctionNames(source: k::Term<SourceProgram>) -> k::Term<List<string::String>>;
 
 #[k::function(total, internal)]
 pub fn AbiConstantNames(signatures: k::Term<AbiSignatures>) -> k::Term<List<string::String>>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for FunctionNames;
     declaration_names: (SourceDeclarations::More(head, rest)) => list::concat(FunctionNames(head), FunctionNames(rest));
@@ -278,22 +363,33 @@ k::sorts! { CallableRegistration; SignatureIssue; }
 #[k::constructors(sort = CallableRegistration, result = k::KResult, internal)]
 pub enum Callables {
     #[k::syntax("#registeredCallables({scope}, {names}, {issues})")]
-    Registered { scope: Map<BindingName, Binding>, names: List<string::String>, issues: List<SignatureIssue> },
+    Registered {
+        scope: Map<BindingName, Binding>,
+        names: List<string::String>,
+        issues: List<SignatureIssue>,
+    },
 }
 
 #[k::constructors(sort = SignatureIssue, result = k::KResult, internal)]
 pub enum SignatureError {
     #[k::syntax("#callableSignatureError({name}, {reason})")]
-    Rejected { name: string::String, reason: string::String },
+    Rejected {
+        name: string::String,
+        reason: string::String,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn RegisterModuleCallables(
-    source: k::Term<SourceProgram>, module: k::Term<string::String>, registration: k::Term<CallableRegistration>,
+    source: k::Term<SourceProgram>,
+    module: k::Term<string::String>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 #[k::function(total)]
-fn RegisteredScope(registration: k::Term<CallableRegistration>) -> k::Term<Map<BindingName, Binding>>;
+fn RegisteredScope(
+    registration: k::Term<CallableRegistration>,
+) -> k::Term<Map<BindingName, Binding>>;
 
 k::equations! {
     for RegisteredScope;
@@ -302,17 +398,30 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterAnnotatedHelper(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, annotation: k::Term<TypeAnnotation>,
-    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    annotation: k::Term<TypeAnnotation>,
+    parameters: k::Term<CheckedParameters>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration> {
-    RegisterHelperResult(name, target, annotation, ScopedFormalAnnotation(annotation, RegisteredScope(registration)),
-        parameters, registration)
+    RegisterHelperResult(
+        name,
+        target,
+        annotation,
+        ScopedFormalAnnotation(annotation, RegisteredScope(registration)),
+        parameters,
+        registration,
+    )
 }
 
 #[k::function(partial)]
 fn RegisterHelperResult(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, annotation: k::Term<TypeAnnotation>,
-    result: k::Term<AnnotationResolution>, parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    annotation: k::Term<TypeAnnotation>,
+    result: k::Term<AnnotationResolution>,
+    parameters: k::Term<CheckedParameters>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -327,8 +436,11 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterAnnotatedFunction(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<AnnotationResolution>,
-    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    result: k::Term<AnnotationResolution>,
+    parameters: k::Term<CheckedParameters>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 k::equations! {
@@ -340,7 +452,7 @@ k::equations! {
         Callables::Registered(scope, names, list::concat(issues, list::item(SignatureError::Rejected(name, reason))));
     typed_function_signature: (name, target, ResolvedAnnotation::Known(ty), params @ ParameterCheck::Ready(_, _), registration) =>
         PublishCallableSignature(name, target, Expected::Fixed(ty), params, registration);
-    named_record_result_signature: (name, target, ResolvedAnnotation::NamedRecord(record, fields),
+    named_record_result_signature: (name, target, ResolvedAnnotation::NamedRecord(record, fields, _),
             params @ ParameterCheck::Ready(_, _), registration) =>
         PublishCallableSignature(name, target, Expected::NamedRecord(record, fields), params, registration);
     declared_enum_result_signature: (name, target, ResolvedAnnotation::DeclaredEnum(reference, _),
@@ -353,12 +465,18 @@ k::equations! {
 
 #[k::function(partial)]
 fn PublishCallableSignature(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<TypeRef>,
-    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    result: k::Term<TypeRef>,
+    parameters: k::Term<CheckedParameters>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration>;
 
 #[k::function(total, internal)]
-pub fn ValueNameOccupied(name: k::Term<string::String>, scope: k::Term<Map<BindingName, Binding>>) -> k::Term<Bool> {
+pub fn ValueNameOccupied(
+    name: k::Term<string::String>,
+    scope: k::Term<Map<BindingName, Binding>>,
+) -> k::Term<Bool> {
     map::in_keys(name, scope) || map::in_keys(Qualified::Event(name), scope)
 }
 
@@ -376,18 +494,35 @@ k::equations! {
 
 #[k::function(partial)]
 fn RegisterFunction(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<ValueType>,
-    parameters: k::Term<CheckedParameters>, registration: k::Term<CallableRegistration>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    result: k::Term<ValueType>,
+    parameters: k::Term<CheckedParameters>,
+    registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration> {
-    RegisterAnnotatedFunction(name, target, ResolvedAnnotation::Known(result), parameters, registration)
+    RegisterAnnotatedFunction(
+        name,
+        target,
+        ResolvedAnnotation::Known(result),
+        parameters,
+        registration,
+    )
 }
 
 #[k::function(partial)]
 fn RegisterZeroArguments(
-    name: k::Term<string::String>, target: k::Term<CallTarget>, result: k::Term<AnnotationResolution>,
+    name: k::Term<string::String>,
+    target: k::Term<CallTarget>,
+    result: k::Term<AnnotationResolution>,
     registration: k::Term<CallableRegistration>,
 ) -> k::Term<CallableRegistration> {
-    RegisterAnnotatedFunction(name, target, result, ParameterCheck::Ready([], map::empty()), registration)
+    RegisterAnnotatedFunction(
+        name,
+        target,
+        result,
+        ParameterCheck::Ready([], map::empty()),
+        registration,
+    )
 }
 
 #[k::function(partial, internal)]
@@ -410,37 +545,16 @@ fn BindFunctionResult(
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
-#[k::function(total, internal)]
-pub fn BindZeroArgumentFunction(
-    name: k::Term<BindingName>,
-    target: k::Term<CallTarget>,
-    result: k::Term<ValueType>,
-    bindings: k::Term<Map<BindingName, Binding>>,
-) -> k::Term<Map<BindingName, Binding>> {
-    map::update(
-        bindings,
-        name,
-        BoundName::Bound(
-            BindingPlace::Function(target, []),
-            Expected::Fixed(result),
-            false,
-        ),
-    )
-}
-
 k::equations! {
     for BindFunctionResult;
     function_signature: (name, target, result, ParameterCheck::Ready(parameters, _), bindings) =>
         map::update(bindings, name,
             BoundName::Bound(BindingPlace::Function(target, ParameterTypes(parameters, 0)), result, false));
     invalid_parameters: (_, _, _, ParameterCheck::Rejected(_), bindings) => bindings;
-    unsupported_parameters: (_, _, _, ParameterCheck::Unsupported(), bindings) => bindings;
 }
 
 k::equations! {
     for RegisterModuleCallables;
-    declarations: (SourceDeclarations::More(head, rest), module, registration) =>
-        RegisterModuleCallables(rest, module, RegisterModuleCallables(head, module, registration));
     public_parameter_coordinator: (Declaration::ScriptWithPublicParameters(name, params, result, _), module, registration @ Callables::Registered(bindings, _, _)) =>
         RegisterAnnotatedFunction(IdentifierText(name), ScriptTarget(module, name, false), ScopedAnnotation(result, bindings),
             CheckResourceParameters(params, bindings, ParameterCheck::Ready([], map::empty())), registration);
@@ -499,12 +613,14 @@ k::equations! {
     non_callable_declaration: (_, _, registration) => registration;
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(partial, internal)]
 pub fn ScriptBindings(
     source: k::Term<SourceProgram>,
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(partial, internal)]
 pub fn ScriptBinding(name: k::Term<SourceIdentifier>, ty: k::Term<ValueType>) -> k::Term<Binding> {
     BoundName::Bound(
@@ -514,12 +630,15 @@ pub fn ScriptBinding(name: k::Term<SourceIdentifier>, ty: k::Term<ValueType>) ->
     )
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 #[k::function(partial, internal)]
 pub fn BindScriptAnnotation(
-    name: k::Term<SourceIdentifier>, result: k::Term<AnnotationResolution>,
+    name: k::Term<SourceIdentifier>,
+    result: k::Term<AnnotationResolution>,
     bindings: k::Term<Map<BindingName, Binding>>,
 ) -> k::Term<Map<BindingName, Binding>>;
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for BindScriptAnnotation;
     resolved_script_binding: (name, ResolvedAnnotation::Known(ty), bindings) =>
@@ -528,6 +647,7 @@ k::equations! {
     unresolved_script_binding: (_, _, bindings) => bindings;
 }
 
+#[cfg(not(typecheck_mode = "graph"))]
 k::equations! {
     for ScriptBindings;
     declare_scripts: (SourceDeclarations::More(head, rest), bindings) =>

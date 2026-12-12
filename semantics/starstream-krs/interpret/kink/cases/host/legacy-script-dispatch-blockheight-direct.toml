@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/blockheight.star"
+reason = "Execute the original standalone typed script with its existing ordered host replies."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/generated-blockheight-pgm.json" }
+ACTIONS = [{ CallScript = { name = "reexport", arguments = [] } }]
+HOST_REPLIES = [{ Result = { id = 0, value = 8 } }, { Result = { id = 1, value = 13 } }]

@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "dispatch-other-owner.step.json" }
+CHECKPOINT = { "$data-file" = "dispatch-other-owner.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the dispatch-other-owner variation to its frozen neighboring checkpoint."

@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "not-an-entry.star"
+ACTIONS = []
+PGM = { "$data-file" = "../cases/artifacts/checked-function-capability-graph-bare-pgm.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "guest_outcome", "observations"]
+
+[expect.cells]
+outcome = "refused"
+reason = "unknown-module-entry"
+observations = []
+guest_outcome = { Refused = { reason = "unknown-module-entry" } }

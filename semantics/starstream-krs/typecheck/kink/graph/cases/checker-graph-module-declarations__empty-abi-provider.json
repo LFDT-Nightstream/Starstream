@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"marker.star"}],"modules":[{"Module":{"id":"marker.star","source":{"EmptyAbi":{"name":{"$token":{"sort":"Id","text":"Marker"}}}},"imports":{"$map":[]}}}]}}

@@ -30,7 +30,7 @@ struct WastJsonVal {
     value: Option<String>,
 }
 
-pub fn run(source: &str) -> Answer {
+pub fn run(source: &str, refused_end: &str) -> Answer {
     if !tool_available("wast2json") || !tool_available("spectest-interp") {
         return Answer::unavailable(
             "WABT tools (`wast2json`, `spectest-interp`) not found on PATH",
@@ -80,7 +80,7 @@ pub fn run(source: &str) -> Answer {
 
     let out_msg = combine_output(&interp.stdout, &interp.stderr);
     if !interp.status.success() {
-        return Answer::refused(format!("spectest-interp failed: {out_msg}"));
+        return Answer::refused(refused_end, format!("spectest-interp failed: {out_msg}"));
     }
 
     let json_text = match fs::read_to_string(&json_path) {
@@ -164,6 +164,8 @@ fn json_val_to_k(v: &WastJsonVal) -> Option<KCoreVal> {
     match v.ty.as_str() {
         "i32" => Some(KCoreVal::I32(v.value.as_deref()?.parse::<u32>().ok()?)),
         "i64" => Some(KCoreVal::I64(v.value.as_deref()?.parse::<u64>().ok()?)),
+        // `wasm-krs` normalizes all non-null core references in `<results>` to
+        // `0` and null references to `-1` via `NormalizeCoreResultVal`.
         "funcref" => match v.value.as_deref() {
             Some("null") => Some(KCoreVal::FuncRef(-1)),
             _ => Some(KCoreVal::FuncRef(0)),
@@ -192,4 +194,41 @@ fn combine_output(stdout: &[u8], stderr: &[u8]) -> String {
         (o, e) => format!("{o} | {e}"),
     };
     combined.replace('\n', " ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn json_val_to_k_normalizes_refs() {
+        assert_eq!(
+            json_val_to_k(&WastJsonVal {
+                ty: "funcref".to_owned(),
+                value: Some("null".to_owned()),
+            }),
+            Some(KCoreVal::FuncRef(-1))
+        );
+        assert_eq!(
+            json_val_to_k(&WastJsonVal {
+                ty: "funcref".to_owned(),
+                value: None,
+            }),
+            Some(KCoreVal::FuncRef(0))
+        );
+        assert_eq!(
+            json_val_to_k(&WastJsonVal {
+                ty: "externref".to_owned(),
+                value: Some("null".to_owned()),
+            }),
+            Some(KCoreVal::ExternRef(-1))
+        );
+        assert_eq!(
+            json_val_to_k(&WastJsonVal {
+                ty: "externref".to_owned(),
+                value: Some("42".to_owned()),
+            }),
+            Some(KCoreVal::ExternRef(0))
+        );
+    }
 }

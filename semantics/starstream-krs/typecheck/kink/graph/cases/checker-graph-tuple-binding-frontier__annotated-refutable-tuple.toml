@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-tuple-binding-frontier__annotated-refutable-tuple.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

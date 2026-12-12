@@ -3,9 +3,12 @@
 use super::utxo::ReadField;
 use super::{DestinationKind, Environment, Step, Target};
 use crate::guest::Guest;
-use crate::image::{Application, Arguments, EvaluatedValue, Evaluation, Expression, IntegerType, RuntimeValue, ValueData};
-use crate::integer::{EvaluateInteger, IntegerOperator};
-use k::builtin::{Bool, kequal, list, map};
+use crate::image::{
+    Application, Arguments, EvaluatedValue, Evaluation, Expression, IntegerType, RuntimeValue,
+    ValueData,
+};
+use crate::integer::{ApplyInteger, IntegerOperator};
+use k::builtin::{Bool, Int, kequal, list, map};
 use starstream_typed_ast::{Operation, TypedOperator};
 
 k::sorts! { BinaryOperation; }
@@ -17,16 +20,26 @@ pub enum Binary {
     #[k::syntax("#booleanOrderPair({operator})")]
     BooleanOrder { operator: TypedOperator },
     #[k::syntax("#integerPair({operator}, {width})")]
-    Integer { operator: IntegerOperator, width: IntegerType },
+    Integer {
+        operator: IntegerOperator,
+        width: IntegerType,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn EvaluatePair(
-    op: k::Term<BinaryOperation>, lhs: k::Term<RuntimeValue>, rhs: k::Term<RuntimeValue>, checked: k::Term<Bool>,
+    op: k::Term<BinaryOperation>,
+    lhs: k::Term<RuntimeValue>,
+    rhs: k::Term<RuntimeValue>,
+    checked: k::Term<Bool>,
 ) -> k::Term<Evaluation>;
 
 #[k::function(partial)]
-fn OrderBooleans(operator: k::Term<TypedOperator>, lhs: k::Term<Bool>, rhs: k::Term<Bool>) -> k::Term<Bool>;
+fn OrderBooleans(
+    operator: k::Term<TypedOperator>,
+    lhs: k::Term<Bool>,
+    rhs: k::Term<Bool>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for OrderBooleans;
@@ -39,13 +52,30 @@ k::equations! {
 k::equations! {
     for EvaluatePair;
     equality: (Binary::Equal(), lhs, rhs, _) => EvaluatedValue::Value(kequal::eq(lhs, rhs));
-    integer: (Binary::Integer(operator, width), lhs, rhs, checked) =>
-        EvaluateInteger(operator, width, checked, EvaluatedValue::Value(lhs), EvaluatedValue::Value(rhs));
+}
+
+#[k::equation]
+fn evaluate_integer_op(
+    operator: IntegerOperator,
+    width: IntegerType,
+    lhs: Int,
+    rhs: Int,
+    checked: Bool,
+    k::term![EvaluatePair(
+        Binary::Integer(operator, width),
+        lhs,
+        rhs,
+        checked
+    )]: k::Term<Evaluation>,
+) -> k::Term<Evaluation> {
+    ApplyInteger(operator, width, checked, lhs, rhs)
 }
 
 #[k::equation]
 fn evaluate_boolean_order(
-    operator: TypedOperator, lhs: Bool, rhs: Bool,
+    operator: TypedOperator,
+    lhs: Bool,
+    rhs: Bool,
     k::term![EvaluatePair(Binary::BooleanOrder(operator), lhs, rhs, _)]: k::Term<Evaluation>,
 ) -> k::Term<Evaluation> {
     EvaluatedValue::Value(OrderBooleans(operator, lhs, rhs))
@@ -102,9 +132,6 @@ k::rules! {
     get_element: {
         k: [Evaluate(receiver, Value(ValueData::Tuple(values)), ExtractElement(index, destination), activation), ..],
     } => { k: [Evaluate(receiver, Value(list::get(values, index)), destination, activation), ..] };
-    resolve_tuple: {
-        k: [Resolve(receiver, Expression::Tuple(members), destination, activation), ..],
-    } => { k: [Apply(receiver, Application::Tuple(), members, list::empty(), destination, activation), ..] };
     resolve_application: {
         k: [Resolve(receiver, Expression::Apply(operation, operands), destination, activation), ..],
     } => { k: [Apply(receiver, operation, operands, list::empty(), destination, activation), ..] };

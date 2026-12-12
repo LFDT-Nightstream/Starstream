@@ -1,0 +1,12 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/entry-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/entry-actions.json" }
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "observations"]
+
+[expect.cells]
+outcome = "completed"
+observations = ["script:entry:i64:7", "script:dependency_value:i64:11", "script:leaf_value:i64:13"]

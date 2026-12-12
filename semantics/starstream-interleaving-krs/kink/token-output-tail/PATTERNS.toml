@@ -12,3 +12,18 @@ pattern = '<result> # readTokenOutput(0, ListItem(1) ListItem(0) ListItem(0) Lis
 id = "singleton-return-is-not-the-token-getter"
 programs = ["cases/isolated-non-getter.toml"]
 pattern = '<result> # missingTokenStorageRead(3, 1) </result>'
+
+[[pattern]]
+id = "empty-tail-has-no-getter"
+programs = ["cases/empty-tail.toml"]
+pattern = '<result> # missingTokenStorageRead(3, 0) </result>'
+
+[[pattern]]
+id = "two-getters-do-not-form-a-single-read"
+programs = ["cases/duplicate-getter.toml"]
+pattern = '<result> # missingTokenStorageRead(3, 2) </result>'
+
+[[pattern]]
+id = "singleton-return-uses-missing-read-fallback"
+programs = ["cases/isolated-non-getter.toml"]
+pattern = '<result> # missingTokenStorageRead(3, 1) </result>'

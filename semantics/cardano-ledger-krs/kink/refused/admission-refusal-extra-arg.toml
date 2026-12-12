@@ -1,0 +1,19 @@
+[provenance]
+found_by = "Cardano context.star pre-entry admission guard"
+reason = "An extra argument to zero-argument height_value is refused before guest entry, retaining follow-up invocation and reply."
+
+[inputs]
+PGM = { "$data-file" = "../cases/context.typed.json" }
+ACTIONS = [{ CallExport = { name = "height_value", arguments = [0] } }, { CallExport = { name = "height_value", arguments = [] } }]
+HOST_REPLIES = [
+  { Result = { id = 0, value = 17 } },
+]
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason"]
+
+[expect.cells]
+outcome = "refused"
+reason = "invalid-export-arguments"

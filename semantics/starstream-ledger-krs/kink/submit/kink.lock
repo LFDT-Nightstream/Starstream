@@ -9,7 +9,9 @@ definition = "starstream-ledger-krs:submit"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -21,26 +23,110 @@ outcome = "admitted"
 # program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
 # or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
 # decided neither way, and at any other reason the mutation's author must fix it).
-# A killed row's `killed_by`, where it has one, is every program whose comparison
-# distinguished the mutant in a run that compared every program on it (`run --full`), sorted;
-# its `killer` is one of them. A row without `killed_by` is not attested: the run that wrote
-# it did not compare every program (a first-kill run), so it says nothing of the others.
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
 [[run.mutation]]
 id = "allow-reused-signer-nonce"
 status = "killed"
 killer = "cases/http-reused-signer-nonce.toml"
-killed_by = [
-  "cases/http-reused-signer-nonce.toml",
-  "cases/rejected-application-events.toml",
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/http-reused-signer-nonce.toml" },
+  { name = "published-application-event-state", status = "killed", killer = "cases/rejected-application-events.toml" },
 ]
 
 [[run.mutation]]
 id = "allow-duplicate-output-continuation"
 status = "killed"
 killer = "cases/duplicate-output-continuation.toml"
-killed_by = [
-  "cases/duplicate-output-continuation.toml",
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/duplicate-output-continuation.toml" },
+  { name = "published-application-event-state", status = "survived" },
 ]
+
+[[run.mutation]]
+id = "duplicate-error-as-stale-nonce"
+status = "killed"
+killer = "cases/duplicate-original-submission.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/duplicate-original-submission.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "continuation-checks-instance-only"
+status = "killed"
+killer = "cases/continuation-contract-mismatch.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/continuation-contract-mismatch.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "continuation-checks-contract-only"
+status = "killed"
+killer = "cases/bad-continuation.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/bad-continuation.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "allow-non-admin-genesis-spend"
+status = "killed"
+killer = "cases/non-admin-existing-genesis.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/non-admin-existing-genesis.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "classify-missing-signer-nonce-as-stale"
+status = "killed"
+killer = "cases/http-missing-signer-nonce.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/http-missing-signer-nonce.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "classify-unsigned-signer-nonce-as-missing"
+status = "killed"
+killer = "cases/nonce-for-unsigned-key.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/nonce-for-unsigned-key.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "classify-required-signers-as-duplicate-input"
+status = "killed"
+killer = "cases/required-signers-unavailable.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/required-signers-unavailable.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+[[run.mutation]]
+id = "classify-duplicate-input-as-missing"
+status = "killed"
+killer = "cases/http-duplicate-input.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/http-duplicate-input.toml" },
+  { name = "published-application-event-state", status = "survived" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "submit-result"
+killed = 10
+survivors = 0
+
+[[run.projection]]
+name = "published-application-event-state"
+killed = 1
+survivors = 9
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -56,7 +142,15 @@ id = "cases/bad-continuation.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/continuation-contract-mismatch.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/continue.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/duplicate-original-submission.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -100,7 +194,47 @@ id = "cases/http-spent-input.toml"
 expectation = "holds"
 
 [[run.program]]
+id = "cases/invalid-genesis-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-input-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-output-contract.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-output-lineage.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-signer-key.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-submit-digest.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/invalid-transaction-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/max-signer-nonce-native-peer.toml"
+expectation = "holds"
+
+[[run.program]]
 id = "cases/max-signer-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/non-admin-existing-genesis.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/non-admin-missing-genesis.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -127,11 +261,1042 @@ expectation = "holds"
 id = "cases/signer-nonce-overflow.toml"
 expectation = "holds"
 
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::block::Action::Funded",
+  "syntax:crate::block::Action::Published",
+  "syntax:crate::snapshot::Data::Segment",
+  "syntax:crate::transaction::Event::Event",
+  "syntax:crate::snapshot::Global::F32",
+  "syntax:crate::snapshot::Global::F64",
+  "syntax:crate::snapshot::Global::I32",
+  "syntax:crate::snapshot::Global::I64",
+  "syntax:crate::snapshot::Global::V128",
+  "syntax:crate::snapshot::Method::Hash",
+  "syntax:crate::snapshot::Module::Snapshot",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--check_fresh_nonce_1+check_fresh_nonce_2--IntLessEqual"
+negates = "map::get(nonces, signer) <= map::get_or_default(previous, signer, 0)"
+rules = [
+  "rule:crate::nonce::check_fresh_nonce_1",
+  "rule:crate::nonce::check_fresh_nonce_2",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--check_nonce_width_1+check_nonce_width_2+check_nonce_width_3--ValidDigest"
+negates = "ValidDigest(signer)"
+rules = [
+  "rule:crate::nonce::check_nonce_width_1",
+  "rule:crate::nonce::check_nonce_width_2",
+  "rule:crate::nonce::check_nonce_width_3",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--check_nonce_width_2+check_nonce_width_3--ValidNonce"
+negates = "ValidNonce(map::get(nonces, signer))"
+rules = [
+  "rule:crate::nonce::check_nonce_width_2",
+  "rule:crate::nonce::check_nonce_width_3",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--nonce_coverage_1+nonce_coverage_2+nonce_coverage_3--IntNotEqual"
+negates = "set::size(set::difference(map::keys(nonces), set::from_list(signers))) != 0"
+rules = [
+  "rule:crate::nonce::nonce_coverage_1",
+  "rule:crate::nonce::nonce_coverage_2",
+  "rule:crate::nonce::nonce_coverage_3",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--nonce_coverage_2+nonce_coverage_3--IntNotEqual"
+negates = "set::size(set::difference(set::from_list(signers), map::keys(nonces))) != 0"
+rules = [
+  "rule:crate::nonce::nonce_coverage_2",
+  "rule:crate::nonce::nonce_coverage_3",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_contract+invalid_lineage+valid_snapshot--ValidDigest"
+negates = "ValidDigest(contract)"
+rules = [
+  "rule:crate::reference::invalid_contract",
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_lineage+valid_snapshot--ValidOrigin"
+negates = "ValidOrigin(input)"
+rules = [
+  "rule:crate::reference::invalid_lineage",
+  "rule:crate::reference::valid_snapshot",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_genesis_index+valid_genesis--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_genesis_index",
+  "rule:crate::reference::valid_genesis",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_digest+invalid_transaction_index+valid_transaction--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::reference::invalid_transaction_digest",
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--invalid_transaction_index+valid_transaction--ValidIndex"
+negates = "ValidIndex(index)"
+rules = [
+  "rule:crate::reference::invalid_transaction_index",
+  "rule:crate::reference::valid_transaction",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--absent_input+live_input+unauthorized_input--atom"
+negates = "map::in_keys(reference, live)"
+rules = [
+  "rule:crate::submit::absent_input",
+  "rule:crate::submit::live_input",
+  "rule:crate::submit::unauthorized_input",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--live_input+unauthorized_input--Authorized"
+negates = "Authorized(reference, admin)"
+rules = [
+  "rule:crate::submit::live_input",
+  "rule:crate::submit::unauthorized_input",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--continue_coroutine--IntLess"
+negates = "input < list::size(spent)"
+rules = [
+  "rule:crate::submit::continue_coroutine",
+]
+status = "distinguished"
+killer = "cases/http-missing-continuation-input.toml"
+
+[[coverage.flip]]
+id = "flip--continued_identity--KEqualEq"
+negates = "kequal::eq(contract, prior_contract)"
+rules = [
+  "rule:crate::submit::continued_identity",
+]
+status = "distinguished"
+killer = "cases/continue.toml"
+
+[[coverage.flip]]
+id = "flip--continued_identity--StringEqual"
+negates = "string::eq(instance, prior_instance)"
+rules = [
+  "rule:crate::submit::continued_identity",
+]
+status = "distinguished"
+killer = "cases/continue.toml"
+
+[[coverage.flip]]
+id = "flip--duplicate_input+unique_input--atom"
+negates = "set::contains(input, seen)"
+rules = [
+  "rule:crate::submit::duplicate_input",
+  "rule:crate::submit::unique_input",
+]
+status = "distinguished"
+killer = "cases/bad-continuation.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_1+9--ValidDigest"
+negates = "ValidDigest(digest)"
+rules = [
+  "rule:crate::submit::plan_submission_1",
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_2",
+  "rule:crate::submit::plan_submission_3",
+  "rule:crate::submit::plan_submission_4",
+  "rule:crate::submit::plan_submission_5",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+8--IntNotEqual"
+negates = "set::size(required_signers) != 0"
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_2",
+  "rule:crate::submit::plan_submission_3",
+  "rule:crate::submit::plan_submission_4",
+  "rule:crate::submit::plan_submission_5",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+7--NonceCoverage"
+negates = 'string::eq(NonceCoverage(signers, nonces), "")'
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_3",
+  "rule:crate::submit::plan_submission_4",
+  "rule:crate::submit::plan_submission_5",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+6--InputWidths"
+negates = 'string::eq(InputWidths(inputs, 0), "")'
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_4",
+  "rule:crate::submit::plan_submission_5",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+5--OutputWidths"
+negates = 'string::eq(OutputWidths(outputs, 0), "")'
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_5",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+4--IntNotEqual"
+negates = "set::size(set::from_list(inputs)) != list::size(inputs)"
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_6",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+3--UniqueContinuations"
+negates = "UniqueContinuations(outputs, 0, set::empty"
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_7",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+plan_submission_8+plan_submission_9--atom"
+negates = "map::in_keys(digest, published)"
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_8",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+plan_submission_9--NonceFreshness"
+negates = 'string::eq(NonceFreshness(signers, nonces, account_nonces, 0), "")'
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--reference_width_1+reference_width_2--StringEqual"
+negates = 'string::eq(error, "")'
+rules = [
+  "rule:crate::submit::reference_width_1",
+  "rule:crate::submit::reference_width_2",
+]
+status = "distinguished"
+killer = "cases/invalid-genesis-index.toml"
+
+[[coverage.flip]]
+id = "flip--snapshot_width_1+snapshot_width_2--StringEqual"
+negates = 'string::eq(error, "")'
+rules = [
+  "rule:crate::submit::snapshot_width_1",
+  "rule:crate::submit::snapshot_width_2",
+]
+status = "distinguished"
+killer = "cases/invalid-output-contract.toml"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/authorized-amount-spend.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/authorized-amount-spend.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/bad-continuation.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-mismatch"}'
+outcome = "rejected"
+request_sha256 = "cf9ba416f423b379fe7e41d69cf4e03e881ca117c78bfc463719dee4688e2cb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/bad-continuation.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "cf9ba416f423b379fe7e41d69cf4e03e881ca117c78bfc463719dee4688e2cb4"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/continuation-contract-mismatch.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-mismatch"}'
+outcome = "rejected"
+request_sha256 = "ebc3db4a535b96ac9a49e4e4cbdb1971498c7cc674ee2340eb67a50e88fab86b"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/continuation-contract-mismatch.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "ebc3db4a535b96ac9a49e4e4cbdb1971498c7cc674ee2340eb67a50e88fab86b"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/continue.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b7522dbb79c56e1e01993ed7bb3041b625deb6b5455a2bf341472165db01710c"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/continue.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "b7522dbb79c56e1e01993ed7bb3041b625deb6b5455a2bf341472165db01710c"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/duplicate-original-submission.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"already-exists"}'
+outcome = "rejected"
+request_sha256 = "6b3411b355774ea8771772911ba2c671d967b0174b367d7570c39cad67c461ed"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/duplicate-original-submission.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6b3411b355774ea8771772911ba2c671d967b0174b367d7570c39cad67c461ed"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/duplicate-output-continuation.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-input-duplicate"}'
+outcome = "rejected"
+request_sha256 = "46557864d93c9626b43898253eda65bdbe0474ca4abd367f3a04d28c036daf46"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/duplicate-output-continuation.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "46557864d93c9626b43898253eda65bdbe0474ca4abd367f3a04d28c036daf46"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-continued-output.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1aaf899e05454cd2d541a9674e201cb429b0675b9751429e9a630ed1a2986393"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-continued-output.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "1aaf899e05454cd2d541a9674e201cb429b0675b9751429e9a630ed1a2986393"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-different-continuation-instance.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-mismatch"}'
+outcome = "rejected"
+request_sha256 = "7cd1d525b6ad595366beedc588e353efe43b83cbb58bc35ab076092c45dc92b2"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-different-continuation-instance.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "7cd1d525b6ad595366beedc588e353efe43b83cbb58bc35ab076092c45dc92b2"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-duplicate-input.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"input-duplicate"}'
+outcome = "rejected"
+request_sha256 = "e20787125bb96229f526abb0a2a875b94a4eac4b5fffac7a9a2e535d84d3d9b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-duplicate-input.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e20787125bb96229f526abb0a2a875b94a4eac4b5fffac7a9a2e535d84d3d9b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-empty-inputs.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "bf2167248c8935b7d9907b60c8f93edfee955fb4a9ef7b0ff91996aa406919ee"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-empty-inputs.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "bf2167248c8935b7d9907b60c8f93edfee955fb4a9ef7b0ff91996aa406919ee"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-missing-continuation-input.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-input-not-found"}'
+outcome = "rejected"
+request_sha256 = "137652d8ddfcfdb63275ab00c593d6a81f1a62d19cf564de52d5a150af6b13b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-missing-continuation-input.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "137652d8ddfcfdb63275ab00c593d6a81f1a62d19cf564de52d5a150af6b13b6"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-missing-signer-nonce.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"nonce-missing"}'
+outcome = "rejected"
+request_sha256 = "39c7c218cdd52ec222fddd69cbead51ef48b8b03ddc3627245a35d7701ab41be"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-missing-signer-nonce.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "39c7c218cdd52ec222fddd69cbead51ef48b8b03ddc3627245a35d7701ab41be"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-new-output.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a591deba7db85eedd6b6ecd93d8c7368cf8c5cbd9c3968f47992dac328aee53a"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-new-output.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a591deba7db85eedd6b6ecd93d8c7368cf8c5cbd9c3968f47992dac328aee53a"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-reused-signer-nonce.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"nonce-too-low"}'
+outcome = "rejected"
+request_sha256 = "98cf55b0006067a40446ddd3916fffe680b512a62cd62595b8470ca6e695ed39"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-reused-signer-nonce.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "98cf55b0006067a40446ddd3916fffe680b512a62cd62595b8470ca6e695ed39"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-spent-input.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"input-not-found"}'
+outcome = "rejected"
+request_sha256 = "e12d67e94ec51d8cc1ee36f23127e90664cab6f152a6bc5fbf045ca00800f7f7"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/http-spent-input.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "e12d67e94ec51d8cc1ee36f23127e90664cab6f152a6bc5fbf045ca00800f7f7"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-genesis-index.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-genesis-index.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-input-digest.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-input-digest.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-output-contract.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-output-contract.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-output-lineage.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-output-lineage.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-signer-key.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"invalid-signer-key"}'
+outcome = "rejected"
+request_sha256 = "1dd044a422a7520d3a47b30983930416f77efd357158f0023910a09e84838633"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-signer-key.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1dd044a422a7520d3a47b30983930416f77efd357158f0023910a09e84838633"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-submit-digest.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-submit-digest.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-transaction-index.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/invalid-transaction-index.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/max-signer-nonce-native-peer.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "65cbbbe7864be3d43b6d9d87441f7719e54dba42773b11b585049531c3ff2e14"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/max-signer-nonce-native-peer.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "65cbbbe7864be3d43b6d9d87441f7719e54dba42773b11b585049531c3ff2e14"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/max-signer-nonce.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a2255d9cd1bf1639e5c122fa427e99ea96235450f330944820a32932f77057d8"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/max-signer-nonce.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "a2255d9cd1bf1639e5c122fa427e99ea96235450f330944820a32932f77057d8"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/non-admin-existing-genesis.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"input-unauthorized"}'
+outcome = "rejected"
+request_sha256 = "043986bdd348d9662b769362f3832068d6902f9c541e4a85ce09cfdb8526caa1"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/non-admin-existing-genesis.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "043986bdd348d9662b769362f3832068d6902f9c541e4a85ce09cfdb8526caa1"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/non-admin-missing-genesis.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"input-not-found"}'
+outcome = "rejected"
+request_sha256 = "6548158a199f3ae1cb51648fb36ea35b7ac4595fbb4ba8e3ac6ef7a15096797b"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/non-admin-missing-genesis.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6548158a199f3ae1cb51648fb36ea35b7ac4595fbb4ba8e3ac6ef7a15096797b"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/nonce-for-unsigned-key.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"nonce-unsigned"}'
+outcome = "rejected"
+request_sha256 = "13fea836e9035ba1d2b646a54482fbe03c0c5781f1ce7f56afcdc43d44f7547e"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/nonce-for-unsigned-key.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "13fea836e9035ba1d2b646a54482fbe03c0c5781f1ce7f56afcdc43d44f7547e"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/ordered-input-continuations.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "9a6afb1607c98188be193185f3fe4428aa219dce0f180fae4965816bf2d97966"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/ordered-input-continuations.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "9a6afb1607c98188be193185f3fe4428aa219dce0f180fae4965816bf2d97966"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/publish-ordered-application-events.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d912ef3c8271bb6d23bc90a6f99df11451ea74908c37bfbce367050d268bf0d"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/publish-ordered-application-events.toml"
+view = "published-application-event-state"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0d912ef3c8271bb6d23bc90a6f99df11451ea74908c37bfbce367050d268bf0d"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/rejected-application-events.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"nonce-too-low"}'
+outcome = "rejected"
+request_sha256 = "b3aea5d32795f6beccc05470c9a38b32eba8aba535067939979ece26edba1866"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/rejected-application-events.toml"
+view = "published-application-event-state"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"nonce-too-low"}'
+outcome = "rejected"
+request_sha256 = "b3aea5d32795f6beccc05470c9a38b32eba8aba535067939979ece26edba1866"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/required-signers-unavailable.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"input-unauthorized"}'
+outcome = "rejected"
+request_sha256 = "3a4a7a1d7a4dfa5b2acb2f3319e40bc3c09d70e8315ce5829872c764dcc3e17f"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/required-signers-unavailable.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "3a4a7a1d7a4dfa5b2acb2f3319e40bc3c09d70e8315ce5829872c764dcc3e17f"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/signer-nonce-overflow.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/signer-nonce-overflow.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "native-starstream-submit"
+view = "native-submit"
+required = true
+compared = 24
+agreeing = 24
+
+[[compare.view]]
+implementation = "native-starstream-submit"
+view = "published-application-event-state"
+required = true
+compared = 2
+agreeing = 2
+
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -139,103 +1304,204 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "admission-publishes-ordered-application-events-with-the-transaction"
 status = "hit"
 witness = "cases/publish-ordered-application-events.toml"
+claims = [
+  { program = "cases/publish-ordered-application-events.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "rejected-application-events-preserve-the-existing-transaction"
 status = "hit"
 witness = "cases/rejected-application-events.toml"
+claims = [
+  { program = "cases/rejected-application-events.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "continued-output-keeps-its-coroutine-identity"
 status = "hit"
 witness = "cases/continue.toml"
+claims = [
+  { program = "cases/continue.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "continued-outputs-resolve-the-reversed-input-positions"
 status = "hit"
 witness = "cases/ordered-input-continuations.toml"
+claims = [
+  { program = "cases/ordered-input-continuations.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "duplicate-continuation-preserves-both-inputs-and-the-signer-nonce"
 status = "hit"
 witness = "cases/duplicate-output-continuation.toml"
+claims = [
+  { program = "cases/duplicate-output-continuation.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "invalid-continuation-leaves-published-and-live-state-intact"
 status = "hit"
 witness = "cases/bad-continuation.toml"
+claims = [
+  { program = "cases/bad-continuation.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "http-new-output-establishes-its-own-coroutine"
 status = "hit"
 witness = "cases/http-new-output.toml"
+claims = [
+  { program = "cases/http-new-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "http-continued-output-updates-the-existing-genesis-tip"
 status = "hit"
 witness = "cases/http-continued-output.toml"
+claims = [
+  { program = "cases/http-continued-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "http-rejected-initial-submission-preserves-both-genesis-outputs"
 status = "hit"
 witness = "cases/http-duplicate-input.toml"
+claims = [
+  { program = "cases/http-duplicate-input.toml", verdict = "holds" },
+  { program = "cases/http-missing-signer-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "http-rejected-submission-preserves-the-preceding-transaction"
 status = "hit"
 witness = "cases/http-different-continuation-instance.toml"
+claims = [
+  { program = "cases/http-different-continuation-instance.toml", verdict = "holds" },
+  { program = "cases/http-missing-continuation-input.toml", verdict = "holds" },
+  { program = "cases/http-reused-signer-nonce.toml", verdict = "holds" },
+  { program = "cases/http-spent-input.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "accepted-submission-commits-the-fresh-nonce"
 status = "hit"
 witness = "cases/continue.toml"
+claims = [
+  { program = "cases/continue.toml", verdict = "holds" },
+  { program = "cases/http-empty-inputs.toml", verdict = "holds" },
+  { program = "cases/http-new-output.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "creation-without-inputs-preserves-existing-outputs"
 status = "hit"
 witness = "cases/http-empty-inputs.toml"
+claims = [
+  { program = "cases/http-empty-inputs.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "unsigned-nonce-records-no-account-update"
 status = "hit"
 witness = "cases/nonce-for-unsigned-key.toml"
+claims = [
+  { program = "cases/nonce-for-unsigned-key.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "missing-nonce-rejected-without-account-update"
 status = "hit"
 witness = "cases/http-missing-signer-nonce.toml"
+claims = [
+  { program = "cases/http-missing-signer-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "reused-nonce-rejected-before-spending"
 status = "hit"
 witness = "cases/http-reused-signer-nonce.toml"
+claims = [
+  { program = "cases/http-reused-signer-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "spent-input-rejects-without-consuming-the-fresh-nonce"
 status = "hit"
 witness = "cases/http-spent-input.toml"
+claims = [
+  { program = "cases/http-spent-input.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "valid-nonce-committed-at-full-width"
 status = "hit"
-witness = "cases/max-signer-nonce.toml"
+witness = "cases/max-signer-nonce-native-peer.toml"
+claims = [
+  { program = "cases/max-signer-nonce-native-peer.toml", verdict = "holds" },
+  { program = "cases/max-signer-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "nonce-overflow-refused-without-account-update"
 status = "hit"
 witness = "cases/signer-nonce-overflow.toml"
+claims = [
+  { program = "cases/signer-nonce-overflow.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "proof-signer-disclosure-rejected-at-admission"
 status = "hit"
 witness = "cases/required-signers-unavailable.toml"
+claims = [
+  { program = "cases/required-signers-unavailable.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "authorized-amount-spend-consumes-the-only-output-without-continuing-it"
 status = "hit"
 witness = "cases/authorized-amount-spend.toml"
+claims = [
+  { program = "cases/authorized-amount-spend.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "identical-submission-preserves-the-accepted-row-and-tips"
+status = "hit"
+witness = "cases/duplicate-original-submission.toml"
+claims = [
+  { program = "cases/duplicate-original-submission.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "non-admin-existing-genesis-preserves-genesis-state"
+status = "hit"
+witness = "cases/non-admin-existing-genesis.toml"
+claims = [
+  { program = "cases/non-admin-existing-genesis.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "non-admin-missing-genesis-preserves-genesis-state"
+status = "hit"
+witness = "cases/non-admin-missing-genesis.toml"
+claims = [
+  { program = "cases/non-admin-missing-genesis.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "continuation-contract-mismatch-preserves-genesis-state"
+status = "hit"
+witness = "cases/continuation-contract-mismatch.toml"
+claims = [
+  { program = "cases/continuation-contract-mismatch.toml", verdict = "holds" },
+]

@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-binding-value-frontier__scalar-let-else-value.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

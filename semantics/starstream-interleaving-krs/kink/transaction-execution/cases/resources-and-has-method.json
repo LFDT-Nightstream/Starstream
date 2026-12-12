@@ -1,0 +1,5207 @@
+{
+  "case": [
+    {
+      "name": "has-method-present-true",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 7,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": true
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod succeeds with present=true when method is enabled on UTXO."
+      }
+    },
+    {
+      "name": "has-method-present-false",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 7,
+            "method": [
+              2,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": false
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod succeeds with present=false when method is not enabled on UTXO."
+      }
+    },
+    {
+      "name": "has-method-token-actor-allowed",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 1,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": true
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Token": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Token": {
+                      "id": 0
+                    }
+                  },
+                  "handle": 1,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "Token handlers are permitted to execute HasMethod on a UTXO handle."
+      }
+    },
+    {
+      "name": "has-method-wrong-present",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 7,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": false
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod rejects false when the method is enabled."
+      }
+    },
+    {
+      "name": "has-method-rejects-token-target",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 8,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": false
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod requires the resolved target to be a UTXO, not a token."
+      }
+    },
+    {
+      "name": "has-method-rejects-unbound-handle",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 99,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": false
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod rejects an unbound handle."
+      }
+    },
+    {
+      "name": "has-method-rejects-pending-phase",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 7,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": true
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod requires guest_executing."
+      }
+    },
+    {
+      "name": "has-method-rejects-empty-frames",
+      "inputs": {
+        "PGM": {
+          "HasMethod": {
+            "resource": 7,
+            "method": [
+              1,
+              0,
+              2,
+              0,
+              3,
+              0,
+              4,
+              0
+            ],
+            "present": true
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#391)",
+        "reason": "HasMethod requires a non-empty call stack."
+      }
+    },
+    {
+      "name": "begin-with-utxo-and-token-resources",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              1,
+              2,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": {
+              "Declared": {
+                "resource_ids": [
+                  1,
+                  2,
+                  0,
+                  0
+                ],
+                "script": [
+                  9,
+                  0,
+                  10,
+                  0,
+                  11,
+                  0,
+                  12,
+                  0
+                ],
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 1,
+                "declared_utxos": 1,
+                "last_input_has_abi": true,
+                "next_token_id": 1,
+                "declared_tokens": 1
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin accepts loaded UTXO and token resource_ids."
+      }
+    },
+    {
+      "name": "begin-rejects-wrong-entry-resource-ids",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": {
+              "Declared": {
+                "resource_ids": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "script": [
+                  9,
+                  0,
+                  10,
+                  0,
+                  11,
+                  0,
+                  12,
+                  0
+                ],
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 1,
+                "declared_utxos": 1,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects resource_ids differing from entry.resource_ids."
+      }
+    },
+    {
+      "name": "begin-rejects-non-trailing-zero",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 1,
+                "declared_utxos": 1,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects non-trailing zero padding in resource_ids."
+      }
+    },
+    {
+      "name": "begin-rejects-short-resource-ids",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 0,
+                "declared_utxos": 0,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects resource_ids with length != 4."
+      }
+    },
+    {
+      "name": "begin-rejects-negative-resource-id",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              -1,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 0,
+                "declared_utxos": 0,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects negative resource_id."
+      }
+    },
+    {
+      "name": "begin-rejects-overflow-resource-id",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              4294967296,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 0,
+                "declared_utxos": 0,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects resource_id above u32::MAX."
+      }
+    },
+    {
+      "name": "begin-rejects-invalid-tag",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 1,
+                "declared_utxos": 1,
+                "last_input_has_abi": true,
+                "next_token_id": 1,
+                "declared_tokens": 1
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects coordinator/reserved resource_id tag."
+      }
+    },
+    {
+      "name": "begin-rejects-unloaded-utxo-id",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 0,
+                "declared_utxos": 0,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects unloaded UTXO slot."
+      }
+    },
+    {
+      "name": "begin-rejects-unloaded-token-id",
+      "inputs": {
+        "PGM": {
+          "Begin": {
+            "resource_ids": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "entry": "Absent",
+            "loaded": {
+              "Loaded": {
+                "next_utxo_id": 0,
+                "declared_utxos": 0,
+                "last_input_has_abi": true,
+                "next_token_id": 0,
+                "declared_tokens": 0
+              }
+            }
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Loading",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 0
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [],
+            "frames": [],
+            "resolver": [],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 1
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Begin rejects unloaded token slot."
+      }
+    },
+    {
+      "name": "call-coordinator-with-utxo-and-token",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 9,
+                "handles": [
+                  7,
+                  8,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "CallCoordinator resolves UTXO and token handles into pending_resources."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-wrong-kind-for-handle",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 2,
+                "handles": [
+                  7,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "CallCoordinator rejects token kind for UTXO handle."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-nonzero-unused-handle",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 0,
+                "handles": [
+                  7,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Unused lane (kind 0) must have handle 0."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-non-trailing-zero-kind",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 4,
+                "handles": [
+                  0,
+                  7,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Resource argument padding must be trailing."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-reserved-kind",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 3,
+                "handles": [
+                  7,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Kind 3 is invalid in ResourceArguments."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-negative-handle",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 1,
+                "handles": [
+                  -1,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Negative handle is invalid in ResourceArguments."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-overflow-handle",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 1,
+                "handles": [
+                  4294967296,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Handle above u32::MAX is invalid in ResourceArguments."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-invalid-kinds-range-low",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": -1,
+                "handles": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Negative kinds is invalid."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-invalid-kinds-range-high",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 256,
+                "handles": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Kinds >= 256 is invalid."
+      }
+    },
+    {
+      "name": "call-coordinator-rejects-short-handles",
+      "inputs": {
+        "PGM": {
+          "CallCoordinator": {
+            "resources": {
+              "Args": {
+                "kinds": 0,
+                "handles": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "script": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "Executing",
+            "current": {
+              "Coord": {
+                "id": 1
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 7,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              },
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 1
+                    }
+                  },
+                  "handle": 8,
+                  "target": {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "NEXT_COORDINATOR_ID": 2
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Handles list must have length 4."
+      }
+    },
+    {
+      "name": "enter-binds-utxo-and-token-handles",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 9,
+                "handles": [
+                  11,
+                  12,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter binds pending UTXO and token resources to fresh callee-local handles."
+      }
+    },
+    {
+      "name": "enter-rejects-duplicate-handle-across-lanes",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 9,
+                "handles": [
+                  11,
+                  11,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          1,
+          2,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Two lanes in Enter cannot bind the same callee-local handle."
+      }
+    },
+    {
+      "name": "enter-rejects-occupied-handle",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 1,
+                "handles": [
+                  50,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects a handle already occupied in the callee resolver."
+      }
+    },
+    {
+      "name": "enter-rejects-kind-mismatch-utxo",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 1,
+                "handles": [
+                  11,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          2,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects UTXO kind when pending slot holds a token."
+      }
+    },
+    {
+      "name": "enter-rejects-kind-mismatch-token",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 2,
+                "handles": [
+                  12,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects token kind when pending slot holds a UTXO."
+      }
+    },
+    {
+      "name": "enter-rejects-zero-pending-utxo",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 1,
+                "handles": [
+                  11,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects UTXO kind when pending slot is empty."
+      }
+    },
+    {
+      "name": "enter-rejects-zero-pending-token",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 2,
+                "handles": [
+                  12,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects token kind when pending slot is empty."
+      }
+    },
+    {
+      "name": "enter-rejects-mismatched-pending-length",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 0,
+                "handles": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects pending_resources with wrong length."
+      }
+    },
+    {
+      "name": "enter-rejects-invalid-resources",
+      "inputs": {
+        "PGM": {
+          "Enter": {
+            "resources": {
+              "Args": {
+                "kinds": 3,
+                "handles": [
+                  11,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "identity": [
+              9,
+              0,
+              10,
+              0,
+              11,
+              0,
+              12,
+              0
+            ],
+            "arguments": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "CHECKPOINT": {
+          "State": {
+            "phase": "Running",
+            "invocation": "CallEnterPending",
+            "current": {
+              "Coord": {
+                "id": 2
+              }
+            },
+            "effect_head": [],
+            "effect_depth": 0,
+            "instances": [
+              {
+                "Coord": {
+                  "id": 1
+                }
+              },
+              {
+                "Coord": {
+                  "id": 2
+                }
+              }
+            ],
+            "frames": [
+              {
+                "Call": {
+                  "kind": "ProgramCall",
+                  "caller": {
+                    "Coord": {
+                      "id": 0
+                    }
+                  },
+                  "expected_arguments": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_result": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "expected_identity": [
+                    [
+                      9,
+                      0,
+                      10,
+                      0,
+                      11,
+                      0,
+                      12,
+                      0
+                    ]
+                  ],
+                  "saved_phase": "Executing",
+                  "saved_effect_head": [],
+                  "saved_effect_depth": 0
+                }
+              }
+            ],
+            "resolver": [
+              {
+                "Bound": {
+                  "holder": {
+                    "Coord": {
+                      "id": 2
+                    }
+                  },
+                  "handle": 50,
+                  "target": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                }
+              }
+            ],
+            "enabled": [
+              {
+                "Enabled": {
+                  "instance": {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  "methods": [
+                    [
+                      1,
+                      0,
+                      2,
+                      0,
+                      3,
+                      0,
+                      4,
+                      0
+                    ]
+                  ]
+                }
+              }
+            ],
+            "live": {
+              "$map": [
+                [
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  },
+                  true
+                ]
+              ]
+            }
+          }
+        },
+        "PENDING_RESOURCES": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-spec (#367)",
+        "reason": "Enter rejects invalid resource arguments (reserved kind 3)."
+      }
+    }
+  ]
+}

@@ -110,6 +110,8 @@ pub enum ScriptValSyntax {
     #[k::syntax("(i64.const {value})")] I64Const { value: IntVal },
     #[k::syntax("(ref.null {hty})")] RefNull { hty: HeapType },
     #[k::syntax("(ref.func)")] RefFuncAny(),
+    #[k::syntax("(ref.extern)")] RefExternAny(),
+    #[k::syntax("(ref.extern {n})")] RefExtern { n: NatLit },
 
     // -- Component Model values --
     #[k::syntax("({val})")] CompVal { val: CompScriptVal },

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "storage-word-underflow.json" }
+
+[provenance]
+found_by = "Frozen Quint token-loading replay"
+reason = "Isolated frozen Quint action storage-word-underflow"

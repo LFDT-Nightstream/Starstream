@@ -1,0 +1,60 @@
+# Canonical kink-flow corpus for starstream-typed-ast component interface planning.
+
+[spec]
+krs = { package = "starstream-typed-ast", definition = "component-interface" }
+
+[[program]]
+id = "cases/unique-coordinator-exports"
+text = "plan-exports"
+inputs = { source = { "$file" = "cases/unique-coordinator-exports.star" }, module_id = "unique-coordinator-exports.star", checked = { "$data-file" = "cases/unique-coordinator-exports.json" } }
+
+[[program]]
+id = "cases/source-name-digits"
+text = "plan-exports"
+inputs = { source = { "$file" = "cases/source-name-digits.star" }, module_id = "digits.star", checked = { "$data-file" = "cases/source-name-digits.json" } }
+
+[[program]]
+id = "cases/source-name-characters"
+text = "plan-exports"
+inputs = { source = { "$file" = "cases/source-name-characters.star" }, module_id = "name-characters.star", checked = { "$data-file" = "cases/source-name-characters.json" } }
+
+[[program]]
+id = "cases/wit-formal-and-separators"
+text = "plan-exports"
+inputs = { source = { "$file" = "cases/wit-formal-and-separators.star" }, module_id = "wit-formal-and-separators.star", checked = { "$data-file" = "cases/wit-formal-and-separators.json" } }
+
+[[program]]
+id = "refused/duplicate-export-name"
+text = "plan-exports"
+inputs = { source = { "$file" = "refused/duplicate-export-name.star" }, module_id = "duplicate-export-name.star", checked = { "$data-file" = "refused/duplicate-export-name.json" } }
+
+[[program]]
+id = "refused/export-collision-groups"
+text = "plan-exports"
+inputs = { source = { "$file" = "refused/export-collision-groups.star" }, module_id = "collision-groups.star", checked = { "$data-file" = "refused/export-collision-groups.json" } }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "component-export-rejection"
+kind = "end"
+compare = ["outcome", "collision_spellings"]
+domain = ["refused/duplicate-export-name", "refused/export-collision-groups"]
+
+[[projection]]
+name = "checked-export-plan-identities"
+kind = "end"
+compare = ["plan"]
+
+[[projection]]
+name = "export-plan-outcome"
+kind = "end"
+compare = ["outcome"]
+
+[[implementation]]
+name = "native-component-interface"
+command = ["bun", "./observe-native.ts"]
+given = "inputs"
+omits = ["k", "source", "module_id", "checked", "plan", "wit_formal_uses", "collision_spellings"]
+views = [{ projection = "export-plan-outcome", required = true }]

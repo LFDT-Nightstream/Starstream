@@ -1,0 +1,91 @@
+[[pattern]]
+id = "unique-spellings-produce-a-coordinator-interface"
+programs = ["cases/unique-coordinator-exports"]
+pattern = '''
+<outcome> "completed" </outcome>
+<plan>
+  # coordinatorInterface(
+    ListItem(# coordinatorExportCandidate(# declared("unique-coordinator-exports.star", # declCoordinator, "fooBar"), "foo-bar"))
+    ListItem(# coordinatorExportCandidate(# declared("unique-coordinator-exports.star", # declCoordinator, "other"), "other"))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "digit-prefix-and-ordinary-digit"
+programs = ["cases/source-name-digits"]
+pattern = '''
+<outcome> "completed" </outcome>
+<plan>
+  # coordinatorInterface(
+    ListItem(# coordinatorExportCandidate(# declared("digits.star", # declCoordinator, "_7worker"), "x7worker"))
+    ListItem(# coordinatorExportCandidate(# declared("digits.star", # declCoordinator, "worker2"), "worker2"))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "prefix-leading-digit-preserve-internal-digit-and-drop-non-ascii"
+programs = ["cases/source-name-characters"]
+pattern = '''
+<outcome> "completed" </outcome>
+<plan>
+  # coordinatorInterface(
+    ListItem(# coordinatorExportCandidate(# declared("name-characters.star", # declCoordinator, "_7worker"), "x7worker"))
+    ListItem(# coordinatorExportCandidate(# declared("name-characters.star", # declCoordinator, "worker2"), "worker2"))
+    ListItem(# coordinatorExportCandidate(# declared("name-characters.star", # declCoordinator, "écho"), "cho"))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "reject-duplicate-spelling-with-both-declaration-identities"
+programs = ["refused/duplicate-export-name"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<collisionSpellings> ListItem("foo-bar") </collisionSpellings>
+<plan>
+  # coordinatorInterfaceConflicts(
+    ListItem(# componentExportConflict("foo-bar",
+      ListItem(# exportAttribution(# declared("duplicate-export-name.star", # declCoordinator, "fooBar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("duplicate-export-name.star", # declCoordinator, "foo_bar"), # sourceUnlocated))
+    ))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "retain-every-declaration-in-each-collision"
+programs = ["refused/export-collision-groups"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<collisionSpellings> ListItem("foo-bar") ListItem("exact-match") </collisionSpellings>
+<plan>
+  # coordinatorInterfaceConflicts(
+    ListItem(# componentExportConflict("foo-bar",
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "fooBar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "foo_bar"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "foo__bar"), # sourceUnlocated))
+    ))
+    ListItem(# componentExportConflict("exact-match",
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "exactMatch"), # sourceUnlocated))
+      ListItem(# exportAttribution(# declared("collision-groups.star", # declCoordinator, "exact_match"), # sourceUnlocated))
+    ))
+  )
+</plan>
+'''
+
+[[pattern]]
+id = "record-wit-formals-skip-nonscripts-and-normalize-separators"
+programs = ["cases/wit-formal-and-separators"]
+pattern = '''
+<outcome> "completed" </outcome>
+<plan>
+  # coordinatorInterface(
+    ListItem(# coordinatorExportCandidate(# declared("wit-formal-and-separators.star", # declCoordinator, "alpha-beta:gamma"), "alpha-beta-gamma"))
+  )
+</plan>
+<witFormalUses>
+  ListItem(# coordinatorWitFormalUse(# declared("wit-formal-and-separators.star", # declCoordinator, "alpha-beta:gamma"), 0, "signer", "starstream:std/ledger", "PublicKey"))
+</witFormalUses>
+'''

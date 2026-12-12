@@ -1,0 +1,99 @@
+[[pattern]]
+id = "exit-restores-raisers-chain-from-inner-handler"
+programs = ["cases/effect-trace.toml#variant-00-step-11"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectCoord(1), # effectResumePending, # effectHead(2), 3), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "exhausted-search-remains-pending-without-head"
+programs = ["cases/effect-trace.toml#variant-04-step-05"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectCoord(1), # effectHandlerPending, # noEffectHead, 1), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "acceptance-restores-the-raisers-chain"
+programs = ["cases/effect-trace.toml#variant-00-step-13"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectCoord(1), # effectResumePending, # effectHead(2), 3), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "resume-drops-effect-call-and-restores-phase"
+programs = ["cases/effect-trace.toml#variant-00-step-14"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectCoord(1), # effectExecuting, # effectHead(2), 3), _:List, ListItem(# effectProgramCall))) </result>'
+
+[[pattern]]
+id = "invalid-trace-action-disabled"
+programs = [
+  "cases/effect-trace.toml#variant-01-step-05",
+  "cases/effect-trace.toml#variant-02-step-03",
+  "cases/effect-trace.toml#variant-03-step-05",
+  "cases/effect-trace.toml#variant-05-step-08",
+  "cases/effect-trace.toml#variant-06-step-05",
+  "cases/effect-trace.toml#variant-07-step-05",
+  "cases/effect-trace.toml#variant-09-step-07",
+  "cases/effect-trace.toml#variant-10-step-05",
+]
+pattern = '<result> # effectDisabled </result>'
+
+[[pattern]]
+id = "exhausted-search-cannot-request-resumption"
+expect = "no"
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(_:EffectActor, # effectResumePending, # noEffectHead, 1), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "exhausted-search-refuses-a-new-entry"
+programs = ["cases/probes.toml#enter-after-exhausted-search"]
+pattern = '<result> # effectDisabled </result>'
+
+[[pattern]]
+id = "nested-push-in-handler-allocates-fresh-frame"
+programs = ["cases/probes.toml#nested-push-in-handler"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectCoord(1), # effectHandlerExecuting, # effectHead(3), 1), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "derived-arguments-results-and-phase-refused"
+programs = [
+  "cases/probes.toml#resume-with-wrong-result",
+  "cases/probes.toml#enter-with-wrong-arguments",
+  "cases/probes.toml#enter-with-wrong-effect",
+  "cases/probes.toml#enter-nonmatching-scope",
+  "cases/probes.toml#accept-with-open-scope",
+  "cases/probes.toml#push-with-pending-search",
+]
+pattern = '<result> # effectDisabled </result>'
+
+[[pattern]]
+id = "projected-guard-controls-refused"
+programs = [
+  "cases/probes.toml#push-after-calls-complete",
+  "cases/probes.toml#push-from-token",
+  "cases/probes.toml#push-in-loading-transaction",
+  "cases/probes.toml#push-in-finished-transaction",
+  "cases/probes.toml#push-negative-frame-id",
+  "cases/probes.toml#push-oversized-frame-id",
+  "cases/probes.toml#add-with-negative-head",
+  "cases/probes.toml#add-with-dangling-head",
+  "cases/probes.toml#raise-with-short-root",
+  "cases/probes.toml#enter-with-short-root",
+  "cases/probes.toml#accept-with-short-root",
+  "cases/probes.toml#resume-with-short-root",
+]
+pattern = '<result> # effectDisabled </result>'
+
+[[pattern]]
+id = "constructor-and-handler-raise-enter-pending-search"
+programs = [
+  "cases/probes.toml#raise-in-constructor",
+  "cases/probes.toml#raise-in-handler",
+]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(_:EffectActor, # effectHandlerPending, # effectHead(0), 0), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "registering-invocation-can-push-scope"
+programs = ["cases/probes.toml#push-in-registering-phase"]
+pattern = '<result> # effectAdvanced(# effectCheckpoint(# running, # effectStatus(# effectUtxo(0), # effectRegistering, # effectHead(0), 1), _:List, _:List)) </result>'
+
+[[pattern]]
+id = "pending-add-and-registering-raise-refused"
+programs = [
+  "cases/probes.toml#add-with-pending-search",
+  "cases/probes.toml#raise-during-registration",
+]
+pattern = '<result> # effectDisabled </result>'

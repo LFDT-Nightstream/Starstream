@@ -1,0 +1,8 @@
+[provenance]
+found_by = "D14 WIT effect identity exact match"
+reason = "Raising and catching a WIT-identified effect exercises exact_effect_key in EffectMatchKey."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/wit-effect-handler-match-pgm.json" }
+ENTRY = "wit-effect-handler-match.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

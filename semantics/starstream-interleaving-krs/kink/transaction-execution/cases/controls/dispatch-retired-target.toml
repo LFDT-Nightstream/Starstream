@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "dispatch-retired-target.step.json" }
+CHECKPOINT = { "$data-file" = "dispatch-retired-target.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the dispatch-retired-target variation to its frozen neighboring checkpoint."

@@ -1,0 +1,1 @@
+utxo Foo { impl Extra { pub fn value() {} } }

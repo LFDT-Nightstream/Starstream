@@ -9,7 +9,9 @@ definition = "starstream-ledger-krs:funding"
 # The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
 # each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
 # that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 work_factor = 5
 
 [run.spec]
@@ -29,7 +31,7 @@ id = "new-account-inherits-admin-nonce"
 status = "killed"
 killer = "cases/first-funding.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/first-funding.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/first-funding.toml" },
 ]
 
 [[run.mutation]]
@@ -37,7 +39,7 @@ id = "credit-resets-existing-transaction-nonce"
 status = "killed"
 killer = "cases/top-up.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/top-up.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/top-up.toml" },
 ]
 
 [[run.mutation]]
@@ -45,7 +47,7 @@ id = "allow-equal-admin-funding-nonce"
 status = "killed"
 killer = "cases/reused-admin-nonce.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/reused-admin-nonce.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/reused-admin-nonce.toml" },
 ]
 
 [[run.mutation]]
@@ -53,7 +55,7 @@ id = "allow-balance-above-u64"
 status = "killed"
 killer = "cases/saturating-credit.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/saturating-credit.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/saturating-credit.toml" },
 ]
 
 [[run.mutation]]
@@ -61,7 +63,7 @@ id = "omit-funding-action"
 status = "killed"
 killer = "cases/first-funding.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/first-funding.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/first-funding.toml" },
 ]
 
 [[run.mutation]]
@@ -69,7 +71,7 @@ id = "allow-non-admin-funding"
 status = "killed"
 killer = "cases/authenticated-non-admin.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/authenticated-non-admin.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/authenticated-non-admin.toml" },
 ]
 
 [[run.mutation]]
@@ -77,15 +79,192 @@ id = "allow-first-of-multiple-funding-signers"
 status = "killed"
 killer = "cases/authenticated-multiple-signers.toml"
 projections = [
-  { name = "decoded-account-and-block-state", status = "killed", killer = "cases/authenticated-multiple-signers.toml" },
+  { name = "funding-state", status = "killed", killer = "cases/authenticated-multiple-signers.toml" },
+]
+
+[[run.mutation]]
+id = "classify-invalid-funding-as-unauthorized"
+status = "killed"
+killer = "cases/negative-credit.toml"
+projections = [
+  { name = "funding-state", status = "killed", killer = "cases/negative-credit.toml" },
+]
+
+[[run.mutation]]
+id = "credit-admin-instead-of-recipient"
+status = "killed"
+killer = "cases/fund-distinct-recipient.toml"
+projections = [
+  { name = "funding-state", status = "killed", killer = "cases/fund-distinct-recipient.toml" },
 ]
 
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
-name = "decoded-account-and-block-state"
-killed = 7
+name = "funding-state"
+killed = 9
 survivors = 0
+
+# Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
+# flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
+# the definition meets it: holds, does-not-hold, inconclusive (no comparable end to check), or
+# waived (it does not hold, as the flow's [[waiver]] check = "expectation" states); `waiver`,
+# where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
+[[run.program]]
+id = "cases/negative-credit.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/overflowing-admin-nonce.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/overflowing-credit.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/short-account-key.toml"
+expectation = "holds"
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+  "syntax:crate::block::Action::Published",
+  "syntax:crate::block::Action::Submitted",
+  "syntax:crate::funding::Decision::Pending",
+]
+waived = [
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--bounded_balance_1+bounded_balance_2--IntGreater"
+negates = "balance > 18_446_744_073_709_551_615"
+rules = [
+  "rule:crate::account::bounded_balance_1",
+  "rule:crate::account::bounded_balance_2",
+]
+status = "distinguished"
+killer = "cases/first-funding.toml"
+
+[[coverage.flip]]
+id = "flip--account_absent+account_found--atom"
+negates = "map::in_keys(account, accounts)"
+rules = [
+  "rule:crate::funding::account_absent",
+  "rule:crate::funding::account_found",
+]
+status = "distinguished"
+killer = "cases/post-publish-account.toml"
+
+[[coverage.flip]]
+id = "flip--commit_funding+4--IntEqual"
+negates = "list::size(signers) == 1"
+rules = [
+  "rule:crate::funding::commit_funding",
+  "rule:crate::funding::refuse_admin_nonce",
+  "rule:crate::funding::refuse_invalid_funding",
+  "rule:crate::funding::refuse_non_admin",
+  "rule:crate::funding::refuse_signer_count",
+]
+status = "distinguished"
+killer = "cases/authenticated-multiple-signers.toml"
+
+[[coverage.flip]]
+id = "flip--commit_funding+3--ValidFunding"
+negates = "ValidFunding(account, nonce, amount)"
+rules = [
+  "rule:crate::funding::commit_funding",
+  "rule:crate::funding::refuse_admin_nonce",
+  "rule:crate::funding::refuse_invalid_funding",
+  "rule:crate::funding::refuse_non_admin",
+]
+status = "distinguished"
+killer = "cases/authenticated-non-admin.toml"
+
+[[coverage.flip]]
+id = "flip--commit_funding+refuse_admin_nonce+refuse_non_admin--KEqualEq"
+negates = "kequal::eq(list::get(signers, 0), admin)"
+rules = [
+  "rule:crate::funding::commit_funding",
+  "rule:crate::funding::refuse_admin_nonce",
+  "rule:crate::funding::refuse_non_admin",
+]
+status = "distinguished"
+killer = "cases/authenticated-non-admin.toml"
+
+[[coverage.flip]]
+id = "flip--commit_funding+refuse_admin_nonce--IntGreater"
+negates = "nonce > previous"
+rules = [
+  "rule:crate::funding::commit_funding",
+  "rule:crate::funding::refuse_admin_nonce",
+]
+status = "distinguished"
+killer = "cases/first-funding.toml"
+
+[[coverage.flip]]
+id = "flip--ledger_block_1+ledger_block_2--IntGreaterEqual"
+negates = "height >= 1"
+rules = [
+  "rule:crate::funding::ledger_block_1",
+  "rule:crate::funding::ledger_block_2",
+]
+status = "distinguished"
+killer = "cases/first-score-submission.toml"
+
+[[coverage.flip]]
+id = "flip--ledger_block_1+ledger_block_2--IntLessEqual"
+negates = "height <= list::size(blocks)"
+rules = [
+  "rule:crate::funding::ledger_block_1",
+  "rule:crate::funding::ledger_block_2",
+]
+status = "distinguished"
+killer = "cases/first-score-submission.toml"
 
 [compare]
 # The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
@@ -93,7 +272,9 @@ survivors = 0
 # Each verdict is a test of one build of an implementation on this corpus's programs, up to
 # the horizon it names: it says nothing of other programs or of a longer run, and it relates
 # no two definitions.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [compare.spec]
 outcome = "admitted"
@@ -113,155 +294,437 @@ outcome = "admitted"
 # how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
 program = "cases/authenticated-multiple-signers.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::invalid_signer_count","reason":"invalid-signer-count"}'
+outcome = "rejected"
 request_sha256 = "1b033b603600d901d8b17d56c2419fbd4009ad697a358b21b252b9e860a3237c"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/authenticated-multiple-signers.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "1b033b603600d901d8b17d56c2419fbd4009ad697a358b21b252b9e860a3237c"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/authenticated-non-admin.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::not_admin","reason":"not-admin"}'
+outcome = "rejected"
 request_sha256 = "64d9239391f63c76cc920a1e7199760c451cc0ab9ba52e827067872a0144c291"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/authenticated-non-admin.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "64d9239391f63c76cc920a1e7199760c451cc0ab9ba52e827067872a0144c291"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/first-funding.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "1f0f82dba823df289fab71cded4aa71d909b7f3fb841fba74606f779e36783da"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/first-funding.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "1f0f82dba823df289fab71cded4aa71d909b7f3fb841fba74606f779e36783da"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/first-score-submission.toml"
+view = "native-funding"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/first-score-submission.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/fund-distinct-recipient.toml"
+view = "native-funding"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f397b9d8a09b20b4c967238d9b6756850b80fd69cbd2fcec4df932c11a27550d"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/fund-distinct-recipient.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "f397b9d8a09b20b4c967238d9b6756850b80fd69cbd2fcec4df932c11a27550d"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/funding-block.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "52c9eded2d76bf86838b85cb9e6e864603bd438b642113c31bfe4984d7ad6d9a"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/funding-block.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "52c9eded2d76bf86838b85cb9e6e864603bd438b642113c31bfe4984d7ad6d9a"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/initial-block-one.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::block_not_found","reason":"block-not-found"}'
+outcome = "rejected"
 request_sha256 = "809f3c5d68adfce95d8cd15064a82a2e63f5a9dbe9299c202f8e24f49c808db8"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/initial-block-one.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "809f3c5d68adfce95d8cd15064a82a2e63f5a9dbe9299c202f8e24f49c808db8"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/initial-block-zero.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::block_not_found","reason":"block-not-found"}'
+outcome = "rejected"
 request_sha256 = "c228b876b6f0f4e4001d9ec58dcc3f6b7a7a2cd3becfd4816253a3b8a4dbdb80"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/initial-block-zero.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "c228b876b6f0f4e4001d9ec58dcc3f6b7a7a2cd3becfd4816253a3b8a4dbdb80"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/initial-height.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "c84b1278954a3b7556e860b178748b543adfcb19cd571b278559f5eb899cfad8"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
-program = "cases/next-block-absent.toml"
-view = "decoded-account-and-block-state"
+implementation = "native-starstream-funding"
+program = "cases/initial-height.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "c84b1278954a3b7556e860b178748b543adfcb19cd571b278559f5eb899cfad8"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/negative-credit.toml"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "6377476727379d2764dbd365128b5c439a60e6c58a95e820a9741e44e66abcc2"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/negative-credit.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6377476727379d2764dbd365128b5c439a60e6c58a95e820a9741e44e66abcc2"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/next-block-absent.toml"
+view = "native-funding"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::funding::block_not_found","reason":"block-not-found"}'
+outcome = "rejected"
 request_sha256 = "6f501a0e6a295d1dee8e336a2ad21aaac1d470adefd085d2b38637a21d5e977f"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/next-block-absent.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "6f501a0e6a295d1dee8e336a2ad21aaac1d470adefd085d2b38637a21d5e977f"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/overflowing-admin-nonce.toml"
+view = "native-funding"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::funding::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "273c77cd308aff8e9a202968cca564a5b72383a6bdb5c6e2aebe0272ed10a6ad"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/overflowing-admin-nonce.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "273c77cd308aff8e9a202968cca564a5b72383a6bdb5c6e2aebe0272ed10a6ad"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/overflowing-credit.toml"
+view = "native-funding"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::funding::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "79f2e72f710b29229fb78e602d28e7c832680f6f5943d6cc77e4f0eae7d2dc7f"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/overflowing-credit.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "79f2e72f710b29229fb78e602d28e7c832680f6f5943d6cc77e4f0eae7d2dc7f"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/post-publish-account.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "301e114ba2c5352f885892648be3969a22ef6062f15442b898c5de19302e7d6b"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/post-publish-account.toml"
+view = "native-funding-post-publish-read"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "301e114ba2c5352f885892648be3969a22ef6062f15442b898c5de19302e7d6b"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
 program = "cases/post-publish-height.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "7c327d95686e27799f4e5ba3673861259e2596bc5dc35cef72cb40b55505c035"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/post-publish-height.toml"
+view = "native-funding-post-publish-read"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "7c327d95686e27799f4e5ba3673861259e2596bc5dc35cef72cb40b55505c035"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
 program = "cases/publication-block.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
-verdict = "equal"
-outcome = "final"
-request_sha256 = "544bbf39e0d6e75df34a7f9e66bbd9650e6cfc3bb460ded74e910a1150409cb7"
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/publication-block.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/reused-admin-nonce.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::nonce_too_low","reason":"nonce-too-low"}'
+outcome = "rejected"
 request_sha256 = "0bc66a2acc030e928cdcb6439065b1a201f25cc5bc25ac35be51b3ee662b0a1a"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/reused-admin-nonce.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "0bc66a2acc030e928cdcb6439065b1a201f25cc5bc25ac35be51b3ee662b0a1a"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/saturating-credit.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "5aa6761e051264850db4fb9ebf148658b82f1ff003fe198112802538307d54fc"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/saturating-credit.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "5aa6761e051264850db4fb9ebf148658b82f1ff003fe198112802538307d54fc"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/short-account-key.toml"
+view = "native-funding"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::funding::invalid_input","reason":"invalid-input"}'
+outcome = "rejected"
+request_sha256 = "d65c1568efb47f0008aa4761c94b453aebd0fc1dca0b15cda5477b59627cd198"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/short-account-key.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "d65c1568efb47f0008aa4761c94b453aebd0fc1dca0b15cda5477b59627cd198"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/top-up.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "6c63e3c3699c7cc2a09b8b1c684ad768298ffb4ddfdd6b91dc1ab4162f253f5e"
 
 [[compare.verdict]]
-implementation = "pinned-ledger-http-funding"
+implementation = "native-starstream-funding"
+program = "cases/top-up.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "6c63e3c3699c7cc2a09b8b1c684ad768298ffb4ddfdd6b91dc1ab4162f253f5e"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
 program = "cases/unfunded-account.toml"
-view = "decoded-account-and-block-state"
+view = "native-funding"
 required = true
 verdict = "equal"
-outcome = "final"
+refused = '{"end":"crate::funding::account_not_found","reason":"account-not-found"}'
+outcome = "rejected"
+request_sha256 = "66dbabb23848b214602d0c02be8b93d3372ade8d4df8adadbc9af16b6784638f"
+
+[[compare.verdict]]
+implementation = "native-starstream-funding"
+program = "cases/unfunded-account.toml"
+view = "native-funding-post-publish-read"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
 request_sha256 = "66dbabb23848b214602d0c02be8b93d3372ade8d4df8adadbc9af16b6784638f"
 
 # Each [[compare.view]] counts one view of one implementation over the programs above:
 # `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
 # equal (or agree-up-to with every horizon the definition's).
 [[compare.view]]
-implementation = "pinned-ledger-http-funding"
-view = "decoded-account-and-block-state"
+implementation = "native-starstream-funding"
+view = "native-funding"
 required = true
-compared = 15
-agreeing = 15
+compared = 17
+agreeing = 17
+
+[[compare.view]]
+implementation = "native-starstream-funding"
+view = "native-funding-post-publish-read"
+required = true
+compared = 2
+agreeing = 2
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
 # query tries each pattern's `witness` first, a query of the whole pattern list without
 # --locked rewrites this section, and `query --locked` checks that it is current.
-profile = "no-z3"
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
 
 [query.spec]
 outcome = "admitted"
@@ -269,43 +732,96 @@ outcome = "admitted"
 # Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
 # program's run reaches a state that matches it: hit (`witness` names one such program, kept
 # while it still hits), open (every program's run reaches none: each answered a final no) or
-# undecided (no program hits, and some program's answer is not a final no).
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
 [[query.pattern]]
 id = "unfunded-admin-has-no-transaction-account"
 status = "hit"
 witness = "cases/unfunded-account.toml"
+claims = [
+  { program = "cases/unfunded-account.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "first-funding-creates-nonce-zero-and-appends-one-action"
 status = "hit"
 witness = "cases/first-funding.toml"
+claims = [
+  { program = "cases/first-funding.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "equal-admin-nonce-leaves-account-and-log-unchanged"
 status = "hit"
 witness = "cases/reused-admin-nonce.toml"
+claims = [
+  { program = "cases/reused-admin-nonce.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "top-up-preserves-the-account-nonce-and-keeps-action-order"
 status = "hit"
 witness = "cases/top-up.toml"
+claims = [
+  { program = "cases/top-up.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "funding-saturates-the-balance-and-records-the-requested-amount"
 status = "hit"
 witness = "cases/saturating-credit.toml"
+claims = [
+  { program = "cases/saturating-credit.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "block-three-resolves-the-original-score-publication"
 status = "hit"
 witness = "cases/publication-block.toml"
+claims = [
+  { program = "cases/publication-block.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "non-admin-signer-preserves-the-funded-account"
 status = "hit"
 witness = "cases/authenticated-non-admin.toml"
+claims = [
+  { program = "cases/authenticated-non-admin.toml", verdict = "holds" },
+]
 
 [[query.pattern]]
 id = "two-authenticated-signers-preserve-the-funded-account"
 status = "hit"
 witness = "cases/authenticated-multiple-signers.toml"
+claims = [
+  { program = "cases/authenticated-multiple-signers.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-decoded-funding-preserves-account-nonce-and-blocks"
+status = "hit"
+witness = "cases/negative-credit.toml"
+claims = [
+  { program = "cases/negative-credit.toml", verdict = "holds" },
+  { program = "cases/overflowing-admin-nonce.toml", verdict = "holds" },
+  { program = "cases/overflowing-credit.toml", verdict = "holds" },
+  { program = "cases/short-account-key.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "credit-and-record-the-recipient-without-changing-the-admin-account"
+status = "hit"
+witness = "cases/fund-distinct-recipient.toml"
+claims = [
+  { program = "cases/fund-distinct-recipient.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "block-four-resolves-the-first-score-submission"
+status = "hit"
+witness = "cases/first-score-submission.toml"
+claims = [
+  { program = "cases/first-score-submission.toml", verdict = "holds" },
+]

@@ -231,11 +231,11 @@ fn OriginalIdentity(
 k::equations! {
     for MatchesLineage;
     newly_created: (id, Origin::New(), _, _, loaded) => id >= list::size(loaded);
-    #[k::requires(id == index && index >= 0 && index < list::size(loaded))]
+    #[k::requires(id == index && index < list::size(loaded))]
     continued: (id, Origin::Continued(index), contract, instance, loaded) =>
         OriginalIdentity(list::get(loaded, index), contract, instance);
-    #[k::requires(id != index || index < 0 || index >= list::size(loaded))]
-    wrong_previous_input: (id, Origin::Continued(index), _, _, loaded) => false;
+    #[k::equation(owise)]
+    wrong_previous_input: (_, Origin::Continued(_), _, _, _) => false;
 }
 
 k::equations! {

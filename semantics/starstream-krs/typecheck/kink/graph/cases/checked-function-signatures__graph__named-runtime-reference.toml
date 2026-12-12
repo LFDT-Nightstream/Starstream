@@ -1,0 +1,14 @@
+[inputs.PGM]
+"$data-file" = "checked-function-signatures__graph__named-runtime-reference.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "checked-function-signatures__graph__named-runtime-reference.wit_bindings.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

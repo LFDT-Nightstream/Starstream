@@ -1,0 +1,10 @@
+[inputs]
+ENTRY = "spent-token-detach.star"
+PGM = { "$data-file" = "../artifacts/transfer-handle-liveness-spent-token-detach-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "trap", guest_outcome = { Trapped = { kind = "invalid-token-transfer-arguments" } } }

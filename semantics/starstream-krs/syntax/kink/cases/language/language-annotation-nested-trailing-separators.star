@@ -1,0 +1,1 @@
+fn inspect(value: Pair<Box<i64,>, (bool, pkg::Item,),>) -> pkg::Result<i64, bool,> {}

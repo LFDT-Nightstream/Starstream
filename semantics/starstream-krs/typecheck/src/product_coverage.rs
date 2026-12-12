@@ -5,7 +5,9 @@ use crate::plan::{BindingPlace, Pending, Place};
 use crate::product::{ProductTest, ProductTests};
 use k::builtin::{List, kequal, list};
 
-pub use crate::pattern_coverage::{Coverage, PatternCoverage as ProductCoverage, PatternRegion as ProductRegion, Region};
+pub use crate::pattern_coverage::{
+    Coverage, PatternCoverage as ProductCoverage, PatternRegion as ProductRegion, Region,
+};
 
 #[k::function(partial)]
 fn PathOf(place: k::Term<Place>, base: k::Term<PatternPath>) -> k::Term<PatternPath>;
@@ -18,12 +20,18 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn SubtractProductTests(regions: k::Term<List<ProductRegion>>, tests: k::Term<ProductTests>) -> k::Term<ProductCoverage> {
+pub fn SubtractProductTests(
+    regions: k::Term<List<ProductRegion>>,
+    tests: k::Term<ProductTests>,
+) -> k::Term<ProductCoverage> {
     Subtract(regions, ProductDiscriminants(tests, Path::Subject()))
 }
 
 #[k::function(partial, internal)]
-pub fn ProductDiscriminants(tests: k::Term<ProductTests>, base: k::Term<PatternPath>) -> k::Term<List<Discriminant>>;
+pub fn ProductDiscriminants(
+    tests: k::Term<ProductTests>,
+    base: k::Term<PatternPath>,
+) -> k::Term<List<Discriminant>>;
 
 k::equations! {
     for ProductDiscriminants;

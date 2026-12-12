@@ -1,0 +1,7 @@
+provenance = { found_by = "inputs/require_hash_preimage.star/test-1", reason = "Inspect request 1 from Succeeds when matching." }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-pgm.json" }
+ENTRY = "inputs/require_hash_preimage.star"
+ACTIONS = [{ RunTest = { module = "inputs/require_hash_preimage.star", index = 0 } }]
+HOST_REPLIES = { "$data-file" = "../artifacts/hash-preimage-alive-host_replies.json" }

@@ -1,6 +1,0 @@
-{
-  "cells": {
-    "diagnostic": "{\"phase\":\"codegen-rejected\",\"diagnostics\":[{\"message\":\"unknown core lowering for Var(TypeVarId(3))\",\"module\":0,\"start\":20,\"end\":32},{\"message\":\"unknown core lowering for Var(TypeVarId(3))\",\"module\":0,\"start\":20,\"end\":32},{\"message\":\"unknown core lowering for Var(TypeVarId(3))\",\"module\":0,\"start\":20,\"end\":32},{\"message\":\"unknown core lowering for Var(TypeVarId(3))\",\"module\":0,\"start\":20,\"end\":32}]}"
-  },
-  "end": "final"
-}

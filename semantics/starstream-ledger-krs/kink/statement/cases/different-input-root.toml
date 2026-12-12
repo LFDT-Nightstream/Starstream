@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "different-input-root.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-input-mismatch" } }
+
+[provenance]
+found_by = "Single-field KRS statement-binding control derived from continue-a"

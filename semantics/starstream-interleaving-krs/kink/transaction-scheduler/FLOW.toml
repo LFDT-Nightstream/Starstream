@@ -1,0 +1,135 @@
+[spec]
+krs = { package = "starstream-interleaving-krs", definition = "transaction-scheduler" }
+
+[[program]]
+cases = "cases/*.toml"
+
+[[program]]
+cases = "probes/*.toml"
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[run]
+projections = ["transaction-scheduler-result"]
+
+[[projection]]
+name = "transaction-scheduler-result"
+kind = "end"
+compare = ["result"]
+
+[[implementation]]
+name = "native-transaction-scheduler"
+command = ["bun", "comparators/observe-native.ts"]
+given = "inputs"
+omits = [
+  "k",
+  "processes",
+  "cursors",
+  "current",
+  "next_process",
+  "calls",
+  "scopes",
+  "head",
+  "pending",
+  "merged",
+  "coordinators",
+  "input_owners",
+  "token_inputs_count",
+  "utxos",
+  "tokens",
+  "utxo_slots",
+  "token_slots",
+  "bindings",
+  "input_handles",
+  "constructors",
+  "attachments",
+  "destinations",
+  "registrations",
+  "entry",
+  "inputs",
+  "outputs",
+  "input_tokens",
+  "output_tokens",
+  "signers",
+  "execution_only",
+]
+views = [{ projection = "transaction-scheduler-result", required = true }]
+
+[[waiver]]
+check = "obligation"
+item = "rule:crate::coordinator_scheduler::too_many_utxos"
+cites = "cases/multiple-utxos.toml"
+reason = "FinalizeUtxos starts slot at 0 and increments by 1 bounded by list::size(utxos); reaching slot > 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "rule:crate::coordinator_scheduler::too_many_utxo_owners"
+cites = "cases/retained-loaded-token.toml"
+reason = "UTXO owner slots are bounded by list::size(utxos); reaching owner > 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "rule:crate::coordinator_scheduler::too_many_tokens"
+cites = "cases/retained-loaded-token.toml"
+reason = "FinalizeTokens starts slot at 0 and increments by 1 bounded by list::size(tokens); reaching slot > 4294967295 requires > 2^32 token traces."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::coordinator_scheduler::Failure::TooManyUtxos"
+cites = "cases/multiple-utxos.toml"
+reason = "Only constructed by the unreachable > 2^32 UTXO overflow guards."
+
+[[waiver]]
+check = "obligation"
+item = "syntax:crate::coordinator_scheduler::Failure::TooManyTokens"
+cites = "cases/retained-loaded-token.toml"
+reason = "Only constructed by the unreachable > 2^32 token overflow guard."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::store_output_utxo:refuted"
+cites = "cases/multiple-utxos.toml"
+reason = "Refuting slot <= 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::store_token_output:owner <= 4294967295:false"
+cites = "cases/retained-loaded-token.toml"
+reason = "Refuting owner <= 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::store_token_output:slot <= 4294967295:false"
+cites = "cases/retained-loaded-token.toml"
+reason = "Refuting slot <= 4294967295 requires > 2^32 token traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::too_many_utxos:held"
+cites = "cases/multiple-utxos.toml"
+reason = "Holding slot > 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::too_many_utxo_owners:held"
+cites = "cases/retained-loaded-token.toml"
+reason = "Holding owner > 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::too_many_tokens:held"
+cites = "cases/retained-loaded-token.toml"
+reason = "Holding slot > 4294967295 requires > 2^32 token traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::too_many_tokens:owner <= 4294967295:false"
+cites = "cases/retained-loaded-token.toml"
+reason = "Refuting owner <= 4294967295 requires > 2^32 UTXO traces."
+
+[[waiver]]
+check = "obligation"
+item = "requirement:crate::coordinator_scheduler::at_cursor:index >= 0:false"
+cites = "cases/call.toml"
+reason = "Process cursors initialize at 0 and only increment by 1."

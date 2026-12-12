@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "async-with-short-digest.json" }
+PUBLISHER = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { Balance = { nonce = 0, balance = 1048576 } }]] }
+BLOCKS = [{ "Funded" = { "account" = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, "nonce" = 1, "amount" = 1048576 } }]

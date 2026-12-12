@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/bitwise.rs::test_sub32_and_32bit_widths_checked_and_wrapping:199"
+reason = "Pinned 583a8b2511f3 wrapping Core shl-i8(1, -1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-bitwise-test_sub32_and_32bit_widths_checked_an.json" }
+ENTRY = "test_sub32_and_32bit_widths_checked_and_wrapping.star"
+CHECK_OVERFLOWS = false
+ACTIONS = [{ CallExport = { name = "shl_i8", arguments = [1, -1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "reason", "guest_outcome"]
+cells = { outcome = "completed", reason = "", guest_outcome = { Returned = { ty = "I8", value = -128, resources = {  } } } }

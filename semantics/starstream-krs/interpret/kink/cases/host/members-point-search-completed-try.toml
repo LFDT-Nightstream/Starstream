@@ -1,0 +1,7 @@
+[inputs]
+ENTRY = "constructor-host-checkpoint.star"
+PGM = { "$data-file" = "../artifacts/members-point-search-completed-try-pgm.json" }
+HYDRATED = { "$data-file" = "../artifacts/members-point-search-completed-try-hydrated.json" }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "constructor-host-checkpoint.star", kind = "Method", name = "Meter::finish" } } }

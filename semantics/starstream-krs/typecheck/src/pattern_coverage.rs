@@ -9,7 +9,11 @@ pub enum Path {
     #[k::syntax("#patternSubject")]
     Subject(),
     #[k::syntax("#patternVariantField({parent}, {tag}, {field})")]
-    VariantField { parent: PatternPath, tag: Int, field: Int },
+    VariantField {
+        parent: PatternPath,
+        tag: Int,
+        field: Int,
+    },
     #[k::syntax("#patternTupleField({parent}, {field})")]
     TupleField { parent: PatternPath, field: Int },
     #[k::syntax("#patternRecordField({parent}, {field})")]
@@ -19,7 +23,11 @@ pub enum Path {
 #[k::constructors(sort = Discriminant, result = k::KResult, internal)]
 pub enum Test {
     #[k::syntax("#patternTag({path}, {tag}, {count})")]
-    Tag { path: PatternPath, tag: Int, count: Int },
+    Tag {
+        path: PatternPath,
+        tag: Int,
+        count: Int,
+    },
     #[k::syntax("#patternInteger({path}, {value})")]
     Integer { path: PatternPath, value: Int },
 }
@@ -43,49 +51,78 @@ pub enum Limit {
 #[k::constructors(sort = PatternRegion, result = k::KResult, internal)]
 pub enum Region {
     #[k::syntax("#patternRegion({limits})")]
-    Region { limits: Map<PatternPath, Restriction> },
+    Region {
+        limits: Map<PatternPath, Restriction>,
+    },
 }
 
 #[k::constructors(sort = PatternCoverage, result = k::KResult, internal)]
 pub enum Coverage {
     #[k::syntax("#patternRemaining({intersects}, {regions})")]
-    Remaining { intersects: Bool, regions: List<PatternRegion> },
+    Remaining {
+        intersects: Bool,
+        regions: List<PatternRegion>,
+    },
 }
 
 #[k::function(partial, internal)]
-pub fn Subtract(regions: k::Term<List<PatternRegion>>, tests: k::Term<List<Discriminant>>) -> k::Term<PatternCoverage>;
+pub fn Subtract(
+    regions: k::Term<List<PatternRegion>>,
+    tests: k::Term<List<Discriminant>>,
+) -> k::Term<PatternCoverage>;
 
 #[k::function(partial)]
-fn SubtractRegion(limits: k::Term<Map<PatternPath, Restriction>>, tests: k::Term<List<Discriminant>>) -> k::Term<PatternCoverage>;
+fn SubtractRegion(
+    limits: k::Term<Map<PatternPath, Restriction>>,
+    tests: k::Term<List<Discriminant>>,
+) -> k::Term<PatternCoverage>;
 
 #[k::function(partial)]
 fn SubtractTag(
-    bound: k::Term<Restriction>, limits: k::Term<Map<PatternPath, Restriction>>,
-    path: k::Term<PatternPath>, tag: k::Term<Int>, domain: k::Term<DiscriminantDomain>, rest: k::Term<List<Discriminant>>,
+    bound: k::Term<Restriction>,
+    limits: k::Term<Map<PatternPath, Restriction>>,
+    path: k::Term<PatternPath>,
+    tag: k::Term<Int>,
+    domain: k::Term<DiscriminantDomain>,
+    rest: k::Term<List<Discriminant>>,
 ) -> k::Term<PatternCoverage>;
 
 #[k::function(total)]
-fn Merge(first: k::Term<PatternCoverage>, rest: k::Term<PatternCoverage>) -> k::Term<PatternCoverage>;
+fn Merge(
+    first: k::Term<PatternCoverage>,
+    rest: k::Term<PatternCoverage>,
+) -> k::Term<PatternCoverage>;
 
 #[k::function(total)]
 fn KeepComplement(
-    original: k::Term<PatternRegion>, complement: k::Term<List<PatternRegion>>, intersection: k::Term<PatternCoverage>,
+    original: k::Term<PatternRegion>,
+    complement: k::Term<List<PatternRegion>>,
+    intersection: k::Term<PatternCoverage>,
 ) -> k::Term<PatternCoverage>;
 
 #[k::function(total)]
 fn ExceptTag(
-    limits: k::Term<Map<PatternPath, Restriction>>, path: k::Term<PatternPath>,
-    omitted: k::Term<Set<Int>>, domain: k::Term<DiscriminantDomain>,
+    limits: k::Term<Map<PatternPath, Restriction>>,
+    path: k::Term<PatternPath>,
+    omitted: k::Term<Set<Int>>,
+    domain: k::Term<DiscriminantDomain>,
 ) -> k::Term<List<PatternRegion>> {
     if HasUncoveredAxisValues(omitted, domain) {
-        [Region::Region(map::update(limits, path, Limit::Except(omitted)))]
+        [Region::Region(map::update(
+            limits,
+            path,
+            Limit::Except(omitted),
+        ))]
     } else {
         []
     }
 }
 
 #[k::function(total)]
-fn HasUncoveredAxisValues(omitted: k::Term<Set<Int>>, domain: k::Term<DiscriminantDomain>) -> k::Term<Bool>;
+fn HasUncoveredAxisValues(
+    omitted: k::Term<Set<Int>>,
+    domain: k::Term<DiscriminantDomain>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for HasUncoveredAxisValues;
@@ -94,7 +131,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn AxisLimit(limits: k::Term<Map<PatternPath, Restriction>>, path: k::Term<PatternPath>) -> k::Term<Restriction>;
+fn AxisLimit(
+    limits: k::Term<Map<PatternPath, Restriction>>,
+    path: k::Term<PatternPath>,
+) -> k::Term<Restriction>;
 
 k::equations! {
     for AxisLimit;

@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "receive-resource-without-constructor.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler constructor boundary"
+reason = "receive-resource-without-constructor, exact minimal-method events reused in a confined derived trace"

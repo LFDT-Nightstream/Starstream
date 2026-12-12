@@ -22,13 +22,30 @@ pub enum DeclId {
     /// A source event belongs to the ABI that declares it.
     #[k::symbol("checkedAbiEventDeclaration")]
     #[k::syntax("#declaredAbiEvent({module}, {abi}, {name})")]
-    AbiEvent { module: string::String, abi: string::String, name: string::String },
+    AbiEvent {
+        module: string::String,
+        abi: string::String,
+        name: string::String,
+    },
+    #[k::syntax("#declaredAbiEffect({module}, {abi}, {name})")]
+    AbiEffect {
+        module: string::String,
+        abi: string::String,
+        name: string::String,
+    },
     /// Private helpers can shadow earlier helpers in the same UTXO.
     #[k::syntax("#utxoHelperDeclaration({owner}, {index})")]
     UtxoHelper { owner: DeclarationId, index: Int },
+    /// The ordinal is the member's position in the checked token declaration.
+    #[k::syntax("#tokenMemberDeclaration({owner}, {index})")]
+    TokenMember { owner: DeclarationId, index: Int },
     /// Different implemented ABIs may declare methods with the same source name.
     #[k::syntax("#utxoAbiMethodDeclaration({owner}, {abi}, {name})")]
-    UtxoAbiMethod { owner: DeclarationId, abi: DeclarationId, name: string::String },
+    UtxoAbiMethod {
+        owner: DeclarationId,
+        abi: DeclarationId,
+        name: string::String,
+    },
     /// Tests have module-local ordinal identities. The optional description is display text.
     #[k::syntax("#embeddedTest({module}, {index})")]
     EmbeddedTest { module: string::String, index: Int },
@@ -56,8 +73,6 @@ pub enum DeclKind {
     Constructor(),
     #[k::syntax("#declMethod")]
     Method(),
-    #[k::syntax("#declEvent")]
-    Event(),
 }
 
 #[k::constructors(sort = SourceOrigin, result = k::KResult, internal)]
@@ -99,5 +114,10 @@ pub enum Callee {
     Wasm {
         artifact: string::String,
         export: string::String,
+    },
+    #[k::syntax("#callEnumVariantConstructor({declaration}, {variant})")]
+    EnumVariantConstructor {
+        declaration: DeclarationId,
+        variant: Int,
     },
 }

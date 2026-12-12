@@ -1,0 +1,16 @@
+[inputs.PGM.Submit]
+digest = { "$hex" = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" }
+inputs = []
+outputs = [{ Snapshot = { contract = { "$hex" = "ab" }, instance = "first", methods = { "$set" = [] }, storage = { "$hex" = "10" }, modules = [], input = "New" } }]
+events = []
+nonces = { "$map" = [] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "invalid-contract-digest"

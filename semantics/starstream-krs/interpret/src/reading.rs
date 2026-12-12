@@ -1,7 +1,10 @@
 //! Render values at the script invocation boundary.
 
 use crate::host::{HostTarget, Target as HostTargetName};
-use crate::image::{AggregateType, Integer, IntegerType, Members, RuntimeValue, Type, ValueData, ValueType, ValueTypes};
+use crate::image::{
+    AggregateType, Integer, IntegerType, Members, RuntimeValue, Type, ValueData, ValueType,
+    ValueTypes,
+};
 use k::builtin::{Bool, Int, List, list, string};
 use starstream_typed_ast::host::Function as HostFunctionName;
 
@@ -91,16 +94,4 @@ k::equations! {
         string::concat(ValueReading(ty, list::get(values, index)),
             string::concat(",", TupleReading(Members::More(next, rest), values, index + 1)));
     empty_tuple_reading: (Members::End(), _, _) => "";
-}
-
-#[k::function(total, internal)]
-pub fn HostCallReading(function: k::Term<HostTarget>) -> k::Term<string::String>;
-
-k::equations! {
-    for HostCallReading;
-    wit_call: (HostFunctionName::Wit(namespace, package, interface, name)) =>
-        ReadingField("host", ReadingField(namespace, ReadingField(
-            string::concat(package, string::concat("/", interface)), name)));
-    component_call: (HostTargetName::ComponentExport(artifact, export)) =>
-        ReadingField("wasm", ReadingField(artifact, export));
 }

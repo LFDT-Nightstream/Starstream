@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_no_overflow_with_parameters"
+reason = "Pinned 87d5d7ad9a1d checked call no-overflow-test(100, 200)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-checked-calls-no-overflow-with-parameters-100-.json" }
+ENTRY = "no-overflow-with-parameters.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "no_overflow_test", arguments = [100, 200] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I64", value = 300, resources = {  } } } }

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Authored handler binding probe"
+reason = "Change only the effect signature's formal name while keeping the clause pattern and outer binding."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/handler-binders-renamed-parameter-shadow-pgm.json" }
+ENTRY = "renamed-parameter-shadow.star"
+ACTIONS = [{ RunTest = { module = "renamed-parameter-shadow.star", index = 0 } }]

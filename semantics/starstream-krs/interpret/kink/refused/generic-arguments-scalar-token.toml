@@ -1,0 +1,8 @@
+[inputs]
+ENTRY = "attach-from-source.star"
+PGM = { "$data-file" = "../cases/artifacts/attach-existing-pgm.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/attach-existing-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../cases/artifacts/generic-arguments-attach-token_inputs.json" }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "attach_to", arguments = [true, { Handle = { id = 7, resource = { Declared = { module = "attach-from-source.star", kind = "Utxo", name = "Holder" } } } }] }

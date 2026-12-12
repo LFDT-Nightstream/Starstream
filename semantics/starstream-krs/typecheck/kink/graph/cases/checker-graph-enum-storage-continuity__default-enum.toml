@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-enum-storage-continuity__default-enum.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

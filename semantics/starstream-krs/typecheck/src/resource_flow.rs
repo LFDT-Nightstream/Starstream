@@ -6,22 +6,48 @@ use starstream_typed_ast::utxo::{ResourceMethod, TypedUtxoPart, UtxoPart};
 use starstream_typed_ast::{Body, Definition, Expr, TypedBody, TypedDefinition, TypedExpression};
 
 #[k::function(partial, internal)]
-pub fn HasDefiniteResourceReuse(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>) -> k::Term<Bool> {
+pub fn HasDefiniteResourceReuse(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+) -> k::Term<Bool> {
     FindResourceReuse(module, definitions, definitions)
 }
 
 #[k::function(partial)]
-fn FindResourceReuse(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, remaining: k::Term<List<TypedDefinition>>) -> k::Term<Bool>;
+fn FindResourceReuse(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    remaining: k::Term<List<TypedDefinition>>,
+) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn OrRemainingDefinitions(
+    reused: k::Term<Bool>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    rest: k::Term<List<TypedDefinition>>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for OrRemainingDefinitions;
+    reused_in_definition: (true, _, _, _) => true;
+    check_remaining_definitions: (false, module, definitions, rest) =>
+        FindResourceReuse(module, definitions, rest);
+}
 
 k::equations! {
     for FindResourceReuse;
     next_definition: (module, definitions, [head, rest @ ..]) =>
-        DefinitionReusesResource(module, definitions, head) || FindResourceReuse(module, definitions, rest);
+        OrRemainingDefinitions(DefinitionReusesResource(module, definitions, head), module, definitions, rest);
     done: (_, _, []) => false;
 }
 
 #[k::function(partial)]
-fn DefinitionReusesResource(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, definition: k::Term<TypedDefinition>) -> k::Term<Bool>;
+fn DefinitionReusesResource(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    definition: k::Term<TypedDefinition>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for DefinitionReusesResource;
@@ -36,7 +62,13 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CheckResourceSequence(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, body: k::Term<TypedBody>, starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn CheckResourceSequence(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    body: k::Term<TypedBody>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for CheckResourceSequence;
@@ -51,9 +83,16 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CheckResourceBinding(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>,
-    slot: k::Term<Int>, resource: k::Term<DeclarationId>, value: k::Term<TypedExpression>, next: k::Term<TypedBody>,
-    starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn CheckResourceBinding(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    slot: k::Term<Int>,
+    resource: k::Term<DeclarationId>,
+    value: k::Term<TypedExpression>,
+    next: k::Term<TypedBody>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for CheckResourceBinding;
@@ -70,9 +109,29 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CheckResourceDiscard(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>,
-    value: k::Term<TypedExpression>, next: k::Term<TypedBody>,
-    starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn CheckResourceDiscard(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    value: k::Term<TypedExpression>,
+    next: k::Term<TypedBody>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn OrRemainingSequence(
+    reused: k::Term<Bool>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    next: k::Term<TypedBody>,
+) -> k::Term<Bool>;
+
+k::equations! {
+    for OrRemainingSequence;
+    reused_in_discard: (true, _, _, _) => true;
+    check_remaining_sequence: (false, module, definitions, next) =>
+        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+}
 
 k::equations! {
     for CheckResourceDiscard;
@@ -82,12 +141,19 @@ k::equations! {
     // Unknown evaluations may change resource state. Start a fresh analysis at later allocations.
     #[k::equation(owise)]
     other_discard: (module, definitions, value, next, _, consumed) =>
-        UsesConsumedReceiver(value, consumed) || CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        OrRemainingSequence(UsesConsumedReceiver(value, consumed), module, definitions, next);
 }
 
 #[k::function(partial)]
-fn ContinueAfterAllocation(known: k::Term<Bool>, module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>,
-    next: k::Term<TypedBody>, slot: k::Term<Int>, starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn ContinueAfterAllocation(
+    known: k::Term<Bool>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    next: k::Term<TypedBody>,
+    slot: k::Term<Int>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for ContinueAfterAllocation;
@@ -98,9 +164,18 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn CheckResourceCall(reused: k::Term<Bool>, tracked: k::Term<Bool>, module: k::Term<string::String>,
-    definitions: k::Term<List<TypedDefinition>>, resource: k::Term<DeclarationId>, target: k::Term<DeclarationId>,
-    next: k::Term<TypedBody>, slot: k::Term<Int>, starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn CheckResourceCall(
+    reused: k::Term<Bool>,
+    tracked: k::Term<Bool>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    resource: k::Term<DeclarationId>,
+    target: k::Term<DeclarationId>,
+    next: k::Term<TypedBody>,
+    slot: k::Term<Int>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for CheckResourceCall;
@@ -113,8 +188,15 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn ContinueAfterDiscard(known: k::Term<Bool>, module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>,
-    next: k::Term<TypedBody>, slot: k::Term<Int>, starts: k::Term<Set<Int>>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn ContinueAfterDiscard(
+    known: k::Term<Bool>,
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    next: k::Term<TypedBody>,
+    slot: k::Term<Int>,
+    starts: k::Term<Set<Int>>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for ContinueAfterDiscard;
@@ -126,7 +208,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn UsesConsumedReceiver(value: k::Term<TypedExpression>, consumed: k::Term<Set<Int>>) -> k::Term<Bool>;
+fn UsesConsumedReceiver(
+    value: k::Term<TypedExpression>,
+    consumed: k::Term<Set<Int>>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for UsesConsumedReceiver;
@@ -137,7 +222,12 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn KnownTerminalConstructor(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, resource: k::Term<DeclarationId>, target: k::Term<DeclarationId>) -> k::Term<Bool>;
+fn KnownTerminalConstructor(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    resource: k::Term<DeclarationId>,
+    target: k::Term<DeclarationId>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for KnownTerminalConstructor;
@@ -145,12 +235,15 @@ k::equations! {
         DeclId::Declared(target_module, DeclKind::Constructor(), target)) =>
         HasTerminalConstructor(LocalResourceParts(string::eq(module, owner) && string::eq(module, target_module),
             name, definitions), name, target);
-    #[k::equation(owise)]
-    other_constructor: (_, _, _, _) => false;
 }
 
 #[k::function(partial)]
-fn KnownResumeMethod(module: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>, resource: k::Term<DeclarationId>, target: k::Term<DeclarationId>) -> k::Term<Bool>;
+fn KnownResumeMethod(
+    module: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+    resource: k::Term<DeclarationId>,
+    target: k::Term<DeclarationId>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for KnownResumeMethod;
@@ -158,13 +251,14 @@ k::equations! {
         DeclId::Declared(target_module, DeclKind::Method(), target)) =>
         HasResumeMethod(LocalResourceParts(string::eq(module, owner) && string::eq(module, target_module),
             name, definitions), name, target);
-    #[k::equation(owise)]
-    other_method: (_, _, _, _) => false;
 }
 
 #[k::function(partial)]
-fn LocalResourceParts(local: k::Term<Bool>, name: k::Term<string::String>,
-    definitions: k::Term<List<TypedDefinition>>) -> k::Term<List<TypedUtxoPart>>;
+fn LocalResourceParts(
+    local: k::Term<Bool>,
+    name: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+) -> k::Term<List<TypedUtxoPart>>;
 
 k::equations! {
     for LocalResourceParts;
@@ -173,7 +267,10 @@ k::equations! {
 }
 
 #[k::function(partial)]
-fn ResourceParts(name: k::Term<string::String>, definitions: k::Term<List<TypedDefinition>>) -> k::Term<List<TypedUtxoPart>>;
+fn ResourceParts(
+    name: k::Term<string::String>,
+    definitions: k::Term<List<TypedDefinition>>,
+) -> k::Term<List<TypedUtxoPart>>;
 
 k::equations! {
     for ResourceParts;
@@ -184,11 +281,19 @@ k::equations! {
     absent_utxo: (_, []) => [];
 }
 
-#[k::function(partial)]
-fn HasTerminalConstructor(parts: k::Term<List<TypedUtxoPart>>, resource: k::Term<string::String>, target: k::Term<string::String>) -> k::Term<Bool>;
+#[k::function(total)]
+fn HasTerminalConstructor(
+    parts: k::Term<List<TypedUtxoPart>>,
+    resource: k::Term<string::String>,
+    target: k::Term<string::String>,
+) -> k::Term<Bool>;
 
-#[k::function(partial)]
-fn HasResumeMethod(parts: k::Term<List<TypedUtxoPart>>, resource: k::Term<string::String>, target: k::Term<string::String>) -> k::Term<Bool>;
+#[k::function(total)]
+fn HasResumeMethod(
+    parts: k::Term<List<TypedUtxoPart>>,
+    resource: k::Term<string::String>,
+    target: k::Term<string::String>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for HasTerminalConstructor;

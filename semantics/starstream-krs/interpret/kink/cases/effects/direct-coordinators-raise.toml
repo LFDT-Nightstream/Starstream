@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/inputs/effect_raise.star#main"
+reason = "Execute the coordinator directly and compare return and event order around raise and resume."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/direct-coordinators-raise-pgm.json" }
+ENTRY = "effect_raise.star"
+ACTIONS = [{ CallExport = { name = "main", arguments = [] } }]

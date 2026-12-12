@@ -1,0 +1,15 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_mul_special_case_min_times_neg_one"
+reason = "Pinned 87d5d7ad9a1d checked call test-mul(-9223372036854775808, -1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-original-checked-calls-overflow-mul-formula-product-div.json" }
+ENTRY = "overflow-mul-formula-product-division-check.star"
+CHECK_OVERFLOWS = true
+ACTIONS = [{ CallExport = { name = "test_mul", arguments = [{ "$int" = "-9223372036854775808" }, -1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "trap", guest_outcome = { Trapped = { kind = "integer-trap" } } }

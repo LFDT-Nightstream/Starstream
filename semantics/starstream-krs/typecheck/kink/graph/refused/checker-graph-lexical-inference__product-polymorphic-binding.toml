@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-lexical-inference__product-polymorphic-binding.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "unsupported"
+reason = "polymorphic-lexical-carrier"

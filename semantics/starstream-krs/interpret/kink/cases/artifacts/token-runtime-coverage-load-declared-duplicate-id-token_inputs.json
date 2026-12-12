@@ -1,0 +1,1 @@
+[{"Token":{"id":12,"interface":3,"storage":{"Record":{"fields":[42]}},"owner":"Detached","callbacks":{"Callbacks":{"attach":"Noop","detach":"Noop"}}}},{"Declared":{"id":12,"declaration":{"Declared":{"module":"token_attach.star","kind":"Token","name":"MyToken"}},"storage":{"attached":0},"owner":"Detached"}}]

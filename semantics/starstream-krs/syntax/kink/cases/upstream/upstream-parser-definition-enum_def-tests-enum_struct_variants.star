@@ -1,0 +1,1 @@
+enum Result { Ok { value: i64 }, Err { msg: i64 } }

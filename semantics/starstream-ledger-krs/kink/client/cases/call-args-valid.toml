@@ -1,0 +1,7 @@
+[inputs]
+PGM = { ValidateCallArguments = { params = ["Value", "Utxo", "Utxo"], args = ["Value", { Utxo = { reference = { Genesis = { index = 0 } } } }, { Utxo = { reference = { Genesis = { index = 1 } } } }] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "finished"

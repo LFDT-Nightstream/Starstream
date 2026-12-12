@@ -1,0 +1,1 @@
+fn check(wrapped: Option<i64>) -> i64 { let Option::Some(value) = wrapped else {}; value }

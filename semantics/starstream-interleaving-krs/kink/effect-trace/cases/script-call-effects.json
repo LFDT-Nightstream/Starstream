@@ -1,0 +1,630 @@
+{
+  "case": [
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-02",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 7
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 2, push_effect_handler_frame."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-03",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": []
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Add": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 3, add_effect_handler."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-06",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Raise": {
+                "effect": {
+                  "Digest": {
+                    "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 6, raise_effect."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-07",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "phase": "EffectHandlerPending",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 2
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "saved_depth": 0
+                    }
+                  },
+                  "ProgramCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Enter": {
+                "frame_id": 7,
+                "effect": {
+                  "Digest": {
+                    "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                  }
+                },
+                "arguments": [
+                  11,
+                  12,
+                  13,
+                  14
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 7, enter_effect_handler."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-12",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "EffectHandlerExecuting",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 2
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "saved_depth": 0
+                    }
+                  },
+                  "ProgramCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Exit": {
+                "result": [
+                  31,
+                  32,
+                  33,
+                  34
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 12, exit_effect_handler."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-13",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "phase": "EffectResumePending",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 0
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  {
+                    "EffectCall": {
+                      "caller": {
+                        "Coord": {
+                          "id": 2
+                        }
+                      },
+                      "effect": {
+                        "Digest": {
+                          "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                        }
+                      },
+                      "arguments": [
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "result": [
+                        31,
+                        32,
+                        33,
+                        34
+                      ],
+                      "saved_phase": "Executing",
+                      "saved_head": {
+                        "Some": {
+                          "index": 0
+                        }
+                      },
+                      "saved_depth": 0
+                    }
+                  },
+                  "ProgramCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Resume": {
+                "result": [
+                  31,
+                  32,
+                  33,
+                  34
+                ]
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 13, resume_effect."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-16",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": {
+                      "Some": {
+                        "index": 0
+                      }
+                    },
+                    "local_depth": 1
+                  }
+                },
+                "arena": [
+                  {
+                    "Frame": {
+                      "parent": "None",
+                      "owner": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      },
+                      "frame_id": 7,
+                      "effects": {
+                        "$set": [
+                          {
+                            "Digest": {
+                              "digest": "0000001f0000001f0000001f0000001f0000001f0000001f0000001f0000001f"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": "Pop"
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 1, step 16, pop_effect_handler_frame."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-09/effect-step-04",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 2
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall",
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 8
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 9, step 4, push_effect_handler_frame."
+      }
+    },
+    {
+      "name": "proving/script_calls_circuit_and_quint_agree/variant-10/effect-step-02",
+      "inputs": {
+        "PGM": {
+          "At": {
+            "checkpoint": {
+              "Before": {
+                "phase": "Running",
+                "status": {
+                  "Active": {
+                    "actor": {
+                      "Coord": {
+                        "id": 1
+                      }
+                    },
+                    "phase": "Executing",
+                    "head": "None",
+                    "local_depth": 0
+                  }
+                },
+                "arena": [],
+                "calls": [
+                  "ProgramCall"
+                ]
+              }
+            },
+            "action": {
+              "Push": {
+                "frame_id": 7
+              }
+            }
+          }
+        }
+      },
+      "provenance": {
+        "found_by": "starstream-interleaving-prover/quint_conformance::script_calls_circuit_and_quint_agree",
+        "reason": "Frozen original variant 10, step 2, push_effect_handler_frame."
+      }
+    }
+  ]
+}

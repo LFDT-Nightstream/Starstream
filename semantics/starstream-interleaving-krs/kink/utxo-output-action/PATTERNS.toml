@@ -1,0 +1,19 @@
+[[pattern]]
+id = "storage-getter-sets-output-and-abi-cursors"
+programs = ["cases/accepted-0-9.toml"]
+pattern = '<result> # outputActionAdvanced(1, 1, 1, 0) </result>'
+
+[[pattern]]
+id = "abi-read-advances-only-the-abi-cursor"
+programs = ["cases/accepted-0-10.toml"]
+pattern = '<result> # outputActionAdvanced(1, 1, 0, 1) </result>'
+
+[[pattern]]
+id = "consumed-slot-is-skipped-without-publishing-storage"
+programs = ["cases/accepted-2-10.toml"]
+pattern = '<result> # outputActionAdvanced(1, 0, 0, 0) </result>'
+
+[[pattern]]
+id = "abi-order-must-match-registration-and-statement"
+programs = ["cases/refused-10-10.toml", "cases/refused-12-14.toml", "cases/refused-13-14.toml"]
+pattern = '<result> # outputActionDisabled </result>'

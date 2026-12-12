@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-computed-head-payload-prefix-replay__block-trap-callee-bef.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "not-callable"

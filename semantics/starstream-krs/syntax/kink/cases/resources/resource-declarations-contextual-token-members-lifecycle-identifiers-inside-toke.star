@@ -1,0 +1,1 @@
+token Coin { impl burn { fn mint() {} fn indexed(pub storage: u8) -> u8 { storage } } }

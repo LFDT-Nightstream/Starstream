@@ -1,0 +1,1 @@
+struct _ { value: i64 } fn f(subject: _) { match (subject) { _ { value } => {} } }

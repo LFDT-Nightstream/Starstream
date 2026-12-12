@@ -1,11 +1,11 @@
 //! Run scripts and embedded tests against the shared checked artifact.
 
-use crate::guest::{Guest, Host, Resources, Trace};
 use crate::embedding::{HostTerminalCheckpoint, HostTerminalReading};
+use crate::guest::{Guest, Host, Resources, Trace};
 use crate::host::{self, HostReply, HostRequest, ReplyId};
 use crate::image::{
-    Entries, ExportDeclaration, HasDeclaration, HasExport, HasHostMember, Image, LinkedDeclaration, LinkedEntry,
-    LookupDeclaration, RuntimeValue, Script, ValueType,
+    Entries, ExportDeclaration, HasDeclaration, HasExport, HasHostMember, Image, LinkedDeclaration,
+    LinkedEntry, LookupDeclaration, RuntimeValue, Script, ValueType,
 };
 use crate::prepare::{ExecutionArtifact, Preparation, Prepare, PreparedImage};
 use crate::reading::{ScriptReading, ValueReading};
@@ -14,8 +14,10 @@ use crate::runtime::observation::{Event, InstanceEvent};
 use crate::runtime::snapshot::{
     Hydrate, HydratedInput, Hydration, Input, Loaded, NextIdentity, ResourceOutcome, ResourceViews,
 };
+use crate::runtime::token::body::{
+    BurnFrom, Frame as TokenBodyFrame, MintFrom, ValidBurnArguments,
+};
 use crate::runtime::token::{self, LoadedToken, ValidDeclaredTokenInput, ValidTokenInput};
-use crate::runtime::token::body::{BurnFrom, Frame as TokenBodyFrame, MintFrom, ValidBurnArguments};
 use crate::runtime::utxo::{Frame, Lifecycle, Resource};
 use crate::runtime::{Environment, Step, Target};
 use k::builtin::{Bool, Int, List, Map, Set, list, map, set, string};
@@ -35,17 +37,37 @@ pub enum Request {
         arguments: List<RuntimeValue>,
     },
     #[k::syntax("callExport({name}, {arguments})")]
-    CallExport { name: string::String, arguments: List<RuntimeValue> },
+    CallExport {
+        name: string::String,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("constructResource({target}, {arguments})")]
-    ConstructResource { target: DeclarationId, arguments: List<RuntimeValue> },
+    ConstructResource {
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("callResourceMethod({handle}, {target}, {arguments})")]
-    CallResourceMethod { handle: Int, target: DeclarationId, arguments: List<RuntimeValue> },
+    CallResourceMethod {
+        handle: Int,
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("restoreTerminalResource({handle}, {checkpoint})")]
-    RestoreTerminalResource { handle: Int, checkpoint: HostTerminalCheckpoint },
+    RestoreTerminalResource {
+        handle: Int,
+        checkpoint: HostTerminalCheckpoint,
+    },
     #[k::syntax("mintToken({target}, {arguments})")]
-    MintToken { target: DeclarationId, arguments: List<RuntimeValue> },
+    MintToken {
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("burnToken({id}, {target}, {arguments})")]
-    BurnToken { id: Int, target: DeclarationId, arguments: List<RuntimeValue> },
+    BurnToken {
+        id: Int,
+        target: DeclarationId,
+        arguments: List<RuntimeValue>,
+    },
     /// The index counts test declarations in source order within the checked module.
     #[k::syntax("runTest({module}, {index})")]
     RunTest { module: string::String, index: Int },
@@ -56,7 +78,11 @@ pub enum Outcome {
     #[k::syntax("#guestPending")]
     Pending(),
     #[k::syntax("#guestReturned({ty}, {value}, {resources})")]
-    Returned { ty: ValueType, value: RuntimeValue, resources: Map<Int, ResourceOutcome> },
+    Returned {
+        ty: ValueType,
+        value: RuntimeValue,
+        resources: Map<Int, ResourceOutcome>,
+    },
     #[k::syntax("#guestTrapped({kind})")]
     Trapped { kind: string::String },
     #[k::syntax("#guestAwaiting({request})")]
@@ -65,21 +91,13 @@ pub enum Outcome {
     Refused { reason: string::String },
 }
 
-/// Compare the result shared by a guest invocation and a native component call.
-#[k::function(total, internal)]
-pub fn InvocationResult(outcome: k::Term<GuestOutcome>) -> k::Term<GuestOutcome>;
-
-k::equations! {
-    for InvocationResult;
-    returned_result: (Outcome::Returned(ty, value, _)) => Outcome::Returned(ty, value, map::empty());
-    #[k::equation(owise)]
-    other_outcome: (outcome) => outcome;
-}
-
 #[k::constructors(sort = InterpreterControl, result = k::KResult, internal)]
 pub enum Control {
     #[k::syntax("#prepareInterpretation({artifact}, {entry})")]
-    Prepare { artifact: ExecutionArtifact, entry: string::String },
+    Prepare {
+        artifact: ExecutionArtifact,
+        entry: string::String,
+    },
     #[k::syntax("#loadPreparedImage({image})")]
     Load { image: PreparedImage },
     #[k::syntax("#nextHydratedInput")]
@@ -89,7 +107,11 @@ pub enum Control {
     #[k::syntax("#loadTokenInputs({inputs})")]
     LoadTokens { inputs: List<LoadedToken> },
     #[k::syntax("#invokeCheckedExport({declaration}, {entry}, {arguments})")]
-    Invoke { declaration: DeclarationId, entry: LinkedDeclaration, arguments: List<RuntimeValue> },
+    Invoke {
+        declaration: DeclarationId,
+        entry: LinkedDeclaration,
+        arguments: List<RuntimeValue>,
+    },
     #[k::syntax("#nextInvocation")]
     Next(),
 }
@@ -135,15 +157,32 @@ impl Interpret {
     ) -> Self {
         Self {
             guest: Guest {
-                k: k::k![Control::Prepare(program, entry), Control::HydrateNext(), Control::LoadTokens(token_inputs), Control::Next()],
+                k: k::k![
+                    Control::Prepare(program, entry),
+                    Control::HydrateNext(),
+                    Control::LoadTokens(token_inputs),
+                    Control::Next()
+                ],
                 image: Image::Functions(Entries::End(), Entries::End(), Image::End()),
                 checked: check_overflows,
                 effect_scopes: [],
                 live_places: map::empty(),
                 next_place: 0,
-                host: Host { host_status: host::Status::Idle(), next_request_id: 0 },
-                resources: Resources { instances: map::empty(), next_identity: 0, tokens: map::empty(), next_token_index: 0 },
-                trace: Trace { next_call_instance: 0, instance_events: [], application_events: [] },
+                host: Host {
+                    host_status: host::Status::Idle(),
+                    next_request_id: 0,
+                },
+                resources: Resources {
+                    instances: map::empty(),
+                    next_identity: 0,
+                    tokens: map::empty(),
+                    next_token_index: 0,
+                },
+                trace: Trace {
+                    next_call_instance: 0,
+                    instance_events: [],
+                    application_events: [],
+                },
             },
             hydrated_inputs: hydrated,
             invocations,
@@ -332,16 +371,16 @@ k::rules! {
     } => { k: [], outcome: "refused", reason: "invalid-export-arguments", guest_outcome: Outcome::Refused("invalid-export-arguments") };
     observe_export_result: {
         k: [Step::Returned(Target::Coordinator(id, declaration), ty, value), Control::Next()],
-        instances, instance_events, guest_outcome: _,
+        instances, next_identity, instance_events, guest_outcome: _,
     } => {
         k: [Control::Next()],
-        guest_outcome: Outcome::Returned(ty, value, ResourceViews(instances)),
+        guest_outcome: Outcome::Returned(ty, value, ResourceViews(instances, next_identity)),
         instance_events: list::concat(instance_events, list::item(Event::Return(Target::Coordinator(id, declaration), ty, value))),
     };
     observe_host_token_result: {
-        k: [Step::Returned(Target::Token(_), ty, value), Control::Next()], instances, guest_outcome: _,
+        k: [Step::Returned(Target::Token(_), ty, value), Control::Next()], instances, next_identity, guest_outcome: _,
     } => {
-        k: [Control::Next()], guest_outcome: Outcome::Returned(ty, value, ResourceViews(instances)),
+        k: [Control::Next()], guest_outcome: Outcome::Returned(ty, value, ResourceViews(instances, next_identity)),
     };
     observe_script_result: {
         k: [Step::Returned(Target::Script(name), ty, value), Control::Next()], observations,
@@ -377,23 +416,28 @@ k::rules! {
 }
 
 #[k::function(total, internal)]
-pub fn AvailableHandle(id: k::Term<Int>, instances: k::Term<Map<Int, crate::runtime::utxo::Instance>>) -> k::Term<Bool> {
+pub fn AvailableHandle(
+    id: k::Term<Int>,
+    instances: k::Term<Map<Int, crate::runtime::utxo::Instance>>,
+) -> k::Term<Bool> {
     id >= 0 && !map::in_keys(id, instances)
 }
 
-#[k::function(total, internal)]
+#[k::function(
+    total,
+    underspecified = "LastTrap only reads the trap event appended by record_trap",
+    internal
+)]
 pub fn TrapKind(event: k::Term<InstanceEvent>) -> k::Term<string::String>;
 
 k::equations! {
     for TrapKind;
     trap_kind: (Event::Trap(_, kind)) => kind;
-    #[k::equation(owise)]
-    no_kind: (_) => "trap";
 }
 
 #[k::function(partial, internal)]
 pub fn LastTrap(events: k::Term<List<InstanceEvent>>) -> k::Term<string::String> {
-    if list::size(events) == 0 { "trap" } else { TrapKind(list::get(events, list::size(events) - 1)) }
+    TrapKind(list::get(events, list::size(events) - 1))
 }
 
 #[k::end(finished)]
@@ -401,7 +445,8 @@ pub fn LastTrap(events: k::Term<List<InstanceEvent>>) -> k::Term<string::String>
 pub fn finished(
     outcome: k::Term<string::String>,
     k::cells! { outcome: k::configuration::Cell(outcome), .. }: Interpret,
-) {}
+) {
+}
 
 #[k::end(refused)]
 #[k::requires(string::eq(outcome, "refused"))]

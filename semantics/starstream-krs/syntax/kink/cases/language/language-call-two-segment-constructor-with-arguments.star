@@ -1,0 +1,1 @@
+fn use_call(value: i64) { Counter::new(value) }

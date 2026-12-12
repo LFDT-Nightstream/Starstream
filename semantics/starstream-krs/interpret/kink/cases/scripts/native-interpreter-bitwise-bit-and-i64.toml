@@ -1,0 +1,5 @@
+provenance = { found_by = "starstream-interpreter/lib::eval_bitwise/1" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/native-interpreter-bitwise-bit-and-i64-pgm.json" }
+ACTIONS = [{ CallScript = { name = "bit-and-i64", arguments = [] } }]

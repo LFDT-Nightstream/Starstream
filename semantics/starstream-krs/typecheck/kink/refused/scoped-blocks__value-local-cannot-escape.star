@@ -1,0 +1,1 @@
+fn example() -> i64 { let value = { let hidden: i64 = 1; hidden }; hidden }

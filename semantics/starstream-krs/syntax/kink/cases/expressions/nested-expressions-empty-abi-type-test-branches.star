@@ -1,0 +1,1 @@
+fn test(value: Utxo) { if value is Counter {} else {} }

@@ -1,0 +1,15 @@
+[inputs]
+ENTRY = "inferred-bare.star"
+ACTIONS = []
+PGM = { "$data-file" = "../cases/artifacts/checked-function-capability-standalone-bare-pgm.json" }
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome", "reason", "guest_outcome", "observations"]
+
+[expect.cells]
+outcome = "refused"
+reason = "entry-requires-module-graph"
+observations = []
+guest_outcome = { Refused = { reason = "entry-requires-module-graph" } }

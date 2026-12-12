@@ -1,0 +1,16 @@
+[inputs.PGM.Submit]
+digest = { "$hex" = "ab" }
+inputs = []
+outputs = []
+events = []
+nonces = { "$map" = [] }
+required_signers = []
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "invalid-transaction-digest"

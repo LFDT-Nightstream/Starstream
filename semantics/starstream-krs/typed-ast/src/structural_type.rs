@@ -1,8 +1,8 @@
 //! Strip component encoding distinctions where the language compares structural data types.
 
-use k::builtin::{List, list};
 use crate::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
 use crate::value_type::{AggregateType, Members, Representation, ValueType, ValueTypes};
+use k::builtin::{List, list};
 
 #[k::function(total, internal)]
 pub fn StructuralType(ty: k::Term<ValueType>) -> k::Term<ValueType>;

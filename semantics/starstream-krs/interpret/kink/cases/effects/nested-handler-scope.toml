@@ -1,0 +1,8 @@
+[provenance]
+found_by = "inputs/effect_recursion.star/test-1"
+reason = "Compare termination and ordered scalar event payloads for ../../starstream-to-wasm/tests/inputs/effect_recursion.star"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-handler-scope-pgm.json" }
+ENTRY = "effect_recursion.star"
+ACTIONS = [{ RunTest = { module = "effect_recursion.star", index = 0 } }]

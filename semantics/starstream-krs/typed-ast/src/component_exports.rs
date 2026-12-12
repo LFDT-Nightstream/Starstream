@@ -1,33 +1,40 @@
 //! Observe checked script identities at the component spelling boundary.
 
-use k::builtin::{Int, List, list, string};
-#[cfg(typed_ast_mode = "component_exports")]
-use k::builtin::{Bytes, KSequence, bytes};
 use crate::call::{DeclId, DeclKind, DeclarationId};
 use crate::effect::ComponentName;
 use crate::{Definition, Program, TypedDefinition, TypedProgram};
+#[cfg(typed_ast_mode = "component_exports")]
+use k::builtin::{Bytes, KSequence, bytes};
+use k::builtin::{Int, List, list, string};
 
 k::sorts! { ExportCandidate; }
 
 #[k::constructors(sort = ExportCandidate, result = k::KResult, internal)]
 pub enum Candidate {
     #[k::syntax("#coordinatorExportCandidate({declaration}, {spelling})")]
-    Export { declaration: DeclarationId, spelling: string::String },
+    Export {
+        declaration: DeclarationId,
+        spelling: string::String,
+    },
 }
 
 #[k::function(partial, internal)]
 pub fn CoordinatorCandidates(
-    module: k::Term<string::String>, program: k::Term<TypedProgram>,
+    module: k::Term<string::String>,
+    program: k::Term<TypedProgram>,
 ) -> k::Term<List<ExportCandidate>>;
 
 #[k::function(partial, internal)]
 pub fn CoordinatorCandidatesAt(
-    module: k::Term<string::String>, declarations: k::Term<List<TypedDefinition>>, index: k::Term<Int>,
+    module: k::Term<string::String>,
+    declarations: k::Term<List<TypedDefinition>>,
+    index: k::Term<Int>,
 ) -> k::Term<List<ExportCandidate>>;
 
 #[k::function(partial, internal)]
 pub fn CoordinatorCandidate(
-    module: k::Term<string::String>, declaration: k::Term<TypedDefinition>,
+    module: k::Term<string::String>,
+    declaration: k::Term<TypedDefinition>,
 ) -> k::Term<List<ExportCandidate>>;
 
 k::equations! {
@@ -69,7 +76,8 @@ pub enum Request {
 #[cfg(typed_ast_mode = "component_exports")]
 #[k::function(partial, internal)]
 pub fn CandidateSpellings(
-    candidates: k::Term<List<ExportCandidate>>, index: k::Term<Int>,
+    candidates: k::Term<List<ExportCandidate>>,
+    index: k::Term<Int>,
 ) -> k::Term<List<string::String>>;
 
 #[cfg(typed_ast_mode = "component_exports")]
@@ -120,7 +128,15 @@ impl ExportCandidates {
         #[k::config_var(name = "MODULE_ID")] module_id: string::String,
         #[k::config_var(name = "CHECKED")] checked: TypedProgram,
     ) -> Self {
-        Self { k: k::k![pgm], source, module_id, checked, candidates: [], spellings: [], outcome: "observing" }
+        Self {
+            k: k::k![pgm],
+            source,
+            module_id,
+            checked,
+            candidates: [],
+            spellings: [],
+            outcome: "observing",
+        }
     }
 }
 
@@ -145,4 +161,5 @@ k::rules! {
 pub fn observed(
     outcome: k::Term<string::String>,
     k::cells! { outcome: k::configuration::Cell(outcome), .. }: ExportCandidates,
-) {}
+) {
+}

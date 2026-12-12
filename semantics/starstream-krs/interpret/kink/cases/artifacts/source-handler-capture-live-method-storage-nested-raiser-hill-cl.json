@@ -1,0 +1,560 @@
+{
+  "Modules": {
+    "entries": [
+      "nested-storage-handler.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "nested-storage-handler.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Event": {
+                    "declaration": {
+                      "AbiEvent": {
+                        "abi": "Observations",
+                        "module": "nested-storage-handler.star",
+                        "name": "Value"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "value",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "hooks",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Hooks",
+                            "module": "nested-storage-handler.star",
+                            "name": "Adjust"
+                          }
+                        },
+                        "name": "adjust"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Hooks"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [
+                      {
+                        "Method": {
+                          "name": "patch",
+                          "parameters": [],
+                          "result": "I64"
+                        }
+                      },
+                      {
+                        "Method": {
+                          "name": "get",
+                          "parameters": [],
+                          "result": "I64"
+                        }
+                      }
+                    ],
+                    "name": "CounterApi"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Observations"
+                  }
+                },
+                {
+                  "Utxo": {
+                    "fields": [
+                      {
+                        "Field": {
+                          "name": "value",
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "name": "Raiser",
+                    "parts": [
+                      {
+                        "Constructor": {
+                          "body": {
+                            "StorageWrite": {
+                              "field": "value",
+                              "next": {
+                                "Discard": {
+                                  "next": {
+                                    "Discard": {
+                                      "next": {
+                                        "Discard": {
+                                          "next": {
+                                            "Tail": {
+                                              "value": "Unit"
+                                            }
+                                          },
+                                          "value": {
+                                            "Emit": {
+                                              "arguments": [
+                                                {
+                                                  "StorageRead": {
+                                                    "field": "value",
+                                                    "ty": "I64"
+                                                  }
+                                                }
+                                              ],
+                                              "event": {
+                                                "AbiEvent": {
+                                                  "abi": "Observations",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "Value"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "value": {
+                                        "Raise": {
+                                          "arguments": [],
+                                          "effect": {
+                                            "Abi": {
+                                              "abi": "hooks",
+                                              "declaration": {
+                                                "AbiEffect": {
+                                                  "abi": "Hooks",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "Adjust"
+                                                }
+                                              },
+                                              "name": "adjust"
+                                            }
+                                          },
+                                          "result": "Unit"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "value": {
+                                    "Emit": {
+                                      "arguments": [
+                                        {
+                                          "StorageRead": {
+                                            "field": "value",
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      ],
+                                      "event": {
+                                        "AbiEvent": {
+                                          "abi": "Observations",
+                                          "module": "nested-storage-handler.star",
+                                          "name": "Value"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "value": {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 7
+                                }
+                              }
+                            }
+                          },
+                          "name": "open",
+                          "parameters": []
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Utxo": {
+                    "fields": [
+                      {
+                        "Field": {
+                          "name": "value",
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "name": "Counter",
+                    "parts": [
+                      {
+                        "Constructor": {
+                          "body": {
+                            "StorageWrite": {
+                              "field": "value",
+                              "next": {
+                                "Yield": {
+                                  "abis": [
+                                    {
+                                      "Declared": {
+                                        "kind": "Abi",
+                                        "module": "nested-storage-handler.star",
+                                        "name": "CounterApi"
+                                      }
+                                    }
+                                  ],
+                                  "next": {
+                                    "Tail": {
+                                      "value": "Unit"
+                                    }
+                                  }
+                                }
+                              },
+                              "value": {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 7
+                                }
+                              }
+                            }
+                          },
+                          "name": "new",
+                          "parameters": []
+                        }
+                      },
+                      {
+                        "AbiImplementation": {
+                          "abi": {
+                            "Declared": {
+                              "kind": "Abi",
+                              "module": "nested-storage-handler.star",
+                              "name": "CounterApi"
+                            }
+                          },
+                          "method_order": [
+                            "patch",
+                            "get"
+                          ],
+                          "methods": [
+                            {
+                              "Method": {
+                                "body": {
+                                  "TryWith": {
+                                    "handlers": [
+                                      {
+                                        "Clause": {
+                                          "body": {
+                                            "StorageWrite": {
+                                              "field": "value",
+                                              "next": {
+                                                "Tail": {
+                                                  "value": "Unit"
+                                                }
+                                              },
+                                              "value": {
+                                                "Integer": {
+                                                  "ty": "I64",
+                                                  "value": 17
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "effect": {
+                                            "Abi": {
+                                              "abi": "hooks",
+                                              "declaration": {
+                                                "AbiEffect": {
+                                                  "abi": "Hooks",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "Adjust"
+                                                }
+                                              },
+                                              "name": "adjust"
+                                            }
+                                          },
+                                          "parameters": [],
+                                          "result": "Unit"
+                                        }
+                                      }
+                                    ],
+                                    "next": {
+                                      "Tail": {
+                                        "value": {
+                                          "StorageRead": {
+                                            "field": "value",
+                                            "ty": "I64"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "subject": {
+                                      "LetResource": {
+                                        "declaration": {
+                                          "Declared": {
+                                            "kind": "Utxo",
+                                            "module": "nested-storage-handler.star",
+                                            "name": "Raiser"
+                                          }
+                                        },
+                                        "name": "nested",
+                                        "next": {
+                                          "Tail": {
+                                            "value": "Unit"
+                                          }
+                                        },
+                                        "slot": 0,
+                                        "value": {
+                                          "Call": {
+                                            "arguments": [],
+                                            "callee": {
+                                              "Constructor": {
+                                                "declaration": {
+                                                  "Declared": {
+                                                    "kind": "Constructor",
+                                                    "module": "nested-storage-handler.star",
+                                                    "name": "Raiser::open"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "origin": "Unlocated",
+                                            "result": {
+                                              "Resource": {
+                                                "declaration": {
+                                                  "Declared": {
+                                                    "kind": "Utxo",
+                                                    "module": "nested-storage-handler.star",
+                                                    "name": "Raiser"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "name": "patch",
+                                "parameters": [],
+                                "result": "I64"
+                              }
+                            },
+                            {
+                              "Method": {
+                                "body": {
+                                  "Tail": {
+                                    "value": {
+                                      "StorageRead": {
+                                        "field": "value",
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "name": "get",
+                                "parameters": [],
+                                "result": "I64"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "Test": {
+                    "body": {
+                      "LetResource": {
+                        "declaration": {
+                          "Declared": {
+                            "kind": "Utxo",
+                            "module": "nested-storage-handler.star",
+                            "name": "Counter"
+                          }
+                        },
+                        "name": "first",
+                        "next": {
+                          "Discard": {
+                            "next": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Emit": {
+                                    "arguments": [
+                                      {
+                                        "MethodCall": {
+                                          "arguments": [],
+                                          "callee": {
+                                            "Method": {
+                                              "declaration": {
+                                                "UtxoAbiMethod": {
+                                                  "abi": {
+                                                    "Declared": {
+                                                      "kind": "Abi",
+                                                      "module": "nested-storage-handler.star",
+                                                      "name": "CounterApi"
+                                                    }
+                                                  },
+                                                  "name": "get",
+                                                  "owner": {
+                                                    "Declared": {
+                                                      "kind": "Utxo",
+                                                      "module": "nested-storage-handler.star",
+                                                      "name": "Counter"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "origin": "Unlocated",
+                                          "receiver": {
+                                            "ResourceLocal": {
+                                              "declaration": {
+                                                "Declared": {
+                                                  "kind": "Utxo",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "Counter"
+                                                }
+                                              },
+                                              "slot": 0
+                                            }
+                                          },
+                                          "result": "I64"
+                                        }
+                                      }
+                                    ],
+                                    "event": {
+                                      "AbiEvent": {
+                                        "abi": "Observations",
+                                        "module": "nested-storage-handler.star",
+                                        "name": "Value"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "value": {
+                              "Emit": {
+                                "arguments": [
+                                  {
+                                    "MethodCall": {
+                                      "arguments": [],
+                                      "callee": {
+                                        "Method": {
+                                          "declaration": {
+                                            "UtxoAbiMethod": {
+                                              "abi": {
+                                                "Declared": {
+                                                  "kind": "Abi",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "CounterApi"
+                                                }
+                                              },
+                                              "name": "patch",
+                                              "owner": {
+                                                "Declared": {
+                                                  "kind": "Utxo",
+                                                  "module": "nested-storage-handler.star",
+                                                  "name": "Counter"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "origin": "Unlocated",
+                                      "receiver": {
+                                        "ResourceLocal": {
+                                          "declaration": {
+                                            "Declared": {
+                                              "kind": "Utxo",
+                                              "module": "nested-storage-handler.star",
+                                              "name": "Counter"
+                                            }
+                                          },
+                                          "slot": 0
+                                        }
+                                      },
+                                      "result": "I64"
+                                    }
+                                  }
+                                ],
+                                "event": {
+                                  "AbiEvent": {
+                                    "abi": "Observations",
+                                    "module": "nested-storage-handler.star",
+                                    "name": "Value"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "value": {
+                          "Call": {
+                            "arguments": [],
+                            "callee": {
+                              "Constructor": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Constructor",
+                                    "module": "nested-storage-handler.star",
+                                    "name": "Counter::new"
+                                  }
+                                }
+                              }
+                            },
+                            "origin": "Unlocated",
+                            "result": {
+                              "Resource": {
+                                "declaration": {
+                                  "Declared": {
+                                    "kind": "Utxo",
+                                    "module": "nested-storage-handler.star",
+                                    "name": "Counter"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "Named": {
+                        "value": "Nested raiser leaves its storage unchanged"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

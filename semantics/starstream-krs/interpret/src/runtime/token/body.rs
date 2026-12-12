@@ -1,17 +1,24 @@
 //! Evaluate source-defined token bodies in the ordinary guest machine.
 
-use super::{Control as TransferControl, KnownLiveToken, State, TokenOwner, TokenState, Transition};
+use super::{
+    Control as TransferControl, KnownLiveToken, State, TokenOwner, TokenState, Transition,
+};
 use crate::guest::Guest;
 use crate::image::{
-    AggregateType, Application, Arguments, Code, EntryCode, EvaluatedValue, Expression, HasDeclaration, LinkedDeclaration,
-    LinkedEntry, LookupDeclaration, Members, Program, RuntimeValue, ValueData, ValueType, ValueTypes, ZeroStorage,
+    AggregateType, Application, Arguments, Code, EntryCode, EvaluatedValue, Expression,
+    HasDeclaration, LinkedDeclaration, LinkedEntry, LookupDeclaration, Members, Program,
+    RuntimeValue, ValueData, ValueType, ValueTypes, ZeroStorage,
 };
 use crate::runtime::invocation::{UsesResourceHandle, ValidInvocation};
 use crate::runtime::observation::{Event, InstanceEvent};
 use crate::runtime::utxo::Instance;
-use crate::runtime::{Activation, Destination, DestinationKind, Environment, Receiver, Step, Target};
-use k::builtin::{Bool, Int, List, Map, kequal, list, map, string};
-use starstream_typed_ast::aggregate::{EnumVariant, Field, Payload, RecordField, Variant, VariantPayload};
+use crate::runtime::{
+    Activation, Destination, DestinationKind, Environment, Receiver, Step, Target,
+};
+use k::builtin::{Bool, Int, List, Map, bool, kequal, list, map, string};
+use starstream_typed_ast::aggregate::{
+    EnumVariant, Field, Payload, RecordField, Variant, VariantPayload,
+};
 use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
 use starstream_typed_ast::token::{TokenAction, TokenOperation};
 use starstream_typed_ast::{Parameter, TypedParameter};
@@ -21,7 +28,11 @@ k::sorts! { TokenBodyStep: k::KItem; MintContext; BurnContext; }
 #[k::constructors(sort = MintContext, result = k::KResult, internal)]
 pub enum MintFrom {
     #[k::syntax("#guestMintContext({caller}, {destination}, {activation})")]
-    Guest { caller: Receiver, destination: Destination, activation: Activation },
+    Guest {
+        caller: Receiver,
+        destination: Destination,
+        activation: Activation,
+    },
     #[k::syntax("#hostMintContext")]
     Host(),
 }
@@ -29,7 +40,11 @@ pub enum MintFrom {
 #[k::constructors(sort = BurnContext, result = k::KResult, internal)]
 pub enum BurnFrom {
     #[k::syntax("#guestBurnContext({caller}, {destination}, {activation})")]
-    Guest { caller: Receiver, destination: Destination, activation: Activation },
+    Guest {
+        caller: Receiver,
+        destination: Destination,
+        activation: Activation,
+    },
     #[k::syntax("#hostBurnContext")]
     Host(),
 }
@@ -38,46 +53,104 @@ pub enum BurnFrom {
 pub enum Frame {
     #[k::syntax("#resolveTokenMint({context}, {constructor}, {entry}, {arguments})")]
     Mint {
-        context: MintContext, constructor: DeclarationId, entry: LinkedDeclaration, arguments: List<RuntimeValue>,
+        context: MintContext,
+        constructor: DeclarationId,
+        entry: LinkedDeclaration,
+        arguments: List<RuntimeValue>,
     },
     #[k::syntax("#completeTokenMint({context}, {id}, {token})")]
-    FinishMint { context: MintContext, id: Int, token: DeclarationId },
-    #[k::syntax("#resolveTokenBurn({context}, {target}, {entry}, {id}, {state}, {arguments}, {valid})")]
+    FinishMint {
+        context: MintContext,
+        id: Int,
+        token: DeclarationId,
+    },
+    #[k::syntax(
+        "#resolveTokenBurn({context}, {target}, {entry}, {id}, {state}, {arguments}, {valid})"
+    )]
     Burn {
-        context: BurnContext, target: DeclarationId, entry: LinkedDeclaration, id: Int, state: TokenState,
-        arguments: List<RuntimeValue>, valid: Bool,
+        context: BurnContext,
+        target: DeclarationId,
+        entry: LinkedDeclaration,
+        id: Int,
+        state: TokenState,
+        arguments: List<RuntimeValue>,
+        valid: Bool,
     },
     #[k::syntax("#completeTokenBurn({context}, {id}, {index}, {token})")]
-    FinishBurn { context: BurnContext, id: Int, index: Int, token: DeclarationId },
+    FinishBurn {
+        context: BurnContext,
+        id: Int,
+        index: Int,
+        token: DeclarationId,
+    },
     #[k::syntax("#returnTokenBurn({context}, {id}, {index}, {ty}, {value})")]
-    BurnResult { context: BurnContext, id: Int, index: Int, ty: ValueType, value: RuntimeValue },
-    #[k::syntax("#completeTokenTransfer({caller}, {id}, {index}, {action}, {utxo}, {owner}, {destination}, {activation})")]
+    BurnResult {
+        context: BurnContext,
+        id: Int,
+        index: Int,
+        ty: ValueType,
+        value: RuntimeValue,
+    },
+    #[k::syntax(
+        "#completeTokenTransfer({caller}, {id}, {index}, {action}, {utxo}, {owner}, {destination}, {activation})"
+    )]
     FinishTransfer {
-        caller: Receiver, id: Int, index: Int, action: TokenOperation, utxo: Int, owner: TokenOwner,
-        destination: Destination, activation: Activation,
+        caller: Receiver,
+        id: Int,
+        index: Int,
+        action: TokenOperation,
+        utxo: Int,
+        owner: TokenOwner,
+        destination: Destination,
+        activation: Activation,
     },
 }
 
 #[k::function(partial, internal)]
-pub fn FreshTokenHandle(tokens: k::Term<Map<Int, TokenState>>, candidate: k::Term<Int>) -> k::Term<Int>;
+pub fn FreshTokenHandle(
+    tokens: k::Term<Map<Int, TokenState>>,
+    candidate: k::Term<Int>,
+) -> k::Term<Int>;
 
 #[k::function(partial, internal)]
-pub fn InitialTokenState(index: k::Term<Int>, declaration: k::Term<DeclarationId>, layout: k::Term<LinkedDeclaration>) -> k::Term<TokenState>;
+pub fn InitialTokenState(
+    index: k::Term<Int>,
+    declaration: k::Term<DeclarationId>,
+    layout: k::Term<LinkedDeclaration>,
+) -> k::Term<TokenState>;
 
-#[k::function(total, internal)]
-pub fn HasCallback(layout: k::Term<LinkedDeclaration>, action: k::Term<TokenOperation>) -> k::Term<Bool>;
+#[k::function(
+    total,
+    underspecified = "only declared token layouts reach HasCallback",
+    internal
+)]
+pub fn HasCallback(
+    layout: k::Term<LinkedDeclaration>,
+    action: k::Term<TokenOperation>,
+) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
-pub fn CallbackEntry(layout: k::Term<LinkedDeclaration>, action: k::Term<TokenOperation>) -> k::Term<LinkedDeclaration>;
+pub fn CallbackEntry(
+    layout: k::Term<LinkedDeclaration>,
+    action: k::Term<TokenOperation>,
+) -> k::Term<LinkedDeclaration>;
 
 #[k::function(partial, internal)]
-pub fn ReadTokenField(token: k::Term<TokenState>, field: k::Term<string::String>) -> k::Term<RuntimeValue>;
+pub fn ReadTokenField(
+    token: k::Term<TokenState>,
+    field: k::Term<string::String>,
+) -> k::Term<RuntimeValue>;
 
 #[k::function(partial, internal)]
-pub fn WriteTokenField(token: k::Term<TokenState>, field: k::Term<string::String>, value: k::Term<RuntimeValue>) -> k::Term<TokenState>;
+pub fn WriteTokenField(
+    token: k::Term<TokenState>,
+    field: k::Term<string::String>,
+    value: k::Term<RuntimeValue>,
+) -> k::Term<TokenState>;
 
 #[k::function(partial, internal)]
-pub fn SetTokenOwner(token: k::Term<TokenState>, owner: k::Term<TokenOwner>) -> k::Term<TokenState>;
+pub fn SetTokenOwner(token: k::Term<TokenState>, owner: k::Term<TokenOwner>)
+-> k::Term<TokenState>;
 
 #[k::function(total, internal)]
 pub fn ValidBurn(entry: k::Term<LinkedDeclaration>, state: k::Term<TokenState>) -> k::Term<Bool>;
@@ -102,11 +175,19 @@ pub fn PayloadHoldsHandle(payload: k::Term<VariantPayload>) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn ValidBurnArguments(
-    parameters: k::Term<List<TypedParameter>>, body: k::Term<Code>, arguments: k::Term<List<RuntimeValue>>,
-    instances: k::Term<Map<Int, Instance>>, tokens: k::Term<Map<Int, TokenState>>,
+    parameters: k::Term<List<TypedParameter>>,
+    body: k::Term<Code>,
+    arguments: k::Term<List<RuntimeValue>>,
+    instances: k::Term<Map<Int, Instance>>,
+    tokens: k::Term<Map<Int, TokenState>>,
 ) -> k::Term<Bool> {
     if ValueParameters(parameters) {
-        ValidInvocation(LinkedEntry::Code(parameters, body), arguments, instances, tokens)
+        ValidInvocation(
+            LinkedEntry::Code(parameters, body),
+            arguments,
+            instances,
+            tokens,
+        )
     } else {
         false
     }
@@ -117,20 +198,33 @@ pub fn IsBurnTarget(target: k::Term<DeclarationId>) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn AvailableBurn(
-    image: k::Term<Program>, target: k::Term<DeclarationId>, tokens: k::Term<Map<Int, TokenState>>, id: k::Term<Int>,
+    image: k::Term<Program>,
+    target: k::Term<DeclarationId>,
+    tokens: k::Term<Map<Int, TokenState>>,
+    id: k::Term<Int>,
 ) -> k::Term<Bool> {
-    if IsBurnTarget(target) && HasDeclaration(image, target) { KnownLiveToken(tokens, id) } else { false }
+    if IsBurnTarget(target) && HasDeclaration(image, target) {
+        KnownLiveToken(tokens, id)
+    } else {
+        false
+    }
 }
 
 #[k::function(total, internal)]
 pub fn BurnEntryEvents(
-    context: k::Term<BurnContext>, id: k::Term<Int>, index: k::Term<Int>, target: k::Term<DeclarationId>,
+    context: k::Term<BurnContext>,
+    id: k::Term<Int>,
+    index: k::Term<Int>,
+    target: k::Term<DeclarationId>,
     arguments: k::Term<List<RuntimeValue>>,
 ) -> k::Term<List<InstanceEvent>>;
 
 #[k::function(total, internal)]
 pub fn MintEntryEvents(
-    context: k::Term<MintContext>, id: k::Term<Int>, index: k::Term<Int>, target: k::Term<DeclarationId>,
+    context: k::Term<MintContext>,
+    id: k::Term<Int>,
+    index: k::Term<Int>,
+    target: k::Term<DeclarationId>,
     arguments: k::Term<List<RuntimeValue>>,
 ) -> k::Term<List<InstanceEvent>>;
 
@@ -139,7 +233,11 @@ pub fn ObserveHostMint(id: k::Term<Int>, token: k::Term<TokenState>) -> k::Term<
 
 #[k::function(total, internal)]
 pub fn CompletedTransfer(
-    caller: k::Term<Receiver>, id: k::Term<Int>, index: k::Term<Int>, action: k::Term<TokenOperation>, utxo: k::Term<Int>,
+    caller: k::Term<Receiver>,
+    id: k::Term<Int>,
+    index: k::Term<Int>,
+    action: k::Term<TokenOperation>,
+    utxo: k::Term<Int>,
 ) -> k::Term<InstanceEvent>;
 
 k::equations! {
@@ -159,8 +257,6 @@ k::equations! {
 k::equations! {
     for HasCallback;
     linked_callback: (LinkedEntry::Token(_, callbacks), action) => map::in_keys(action, callbacks);
-    #[k::equation(owise)]
-    absent_callback: (_, _) => false;
 }
 
 k::equations! {
@@ -219,28 +315,22 @@ k::equations! {
 
 k::equations! {
     for MembersHoldHandle;
-    #[k::requires(HoldsHandle(head))]
-    member_holds_handle: (Members::More(head, _)) => true;
-    #[k::requires(!HoldsHandle(head))]
-    next_member: (Members::More(head, rest)) => MembersHoldHandle(rest);
+    member_holds_handle: (Members::More(head, rest)) =>
+        bool::or(HoldsHandle(head), MembersHoldHandle(rest));
     no_members: (Members::End()) => false;
 }
 
 k::equations! {
     for FieldsHoldHandle;
-    #[k::requires(HoldsHandle(ty))]
-    field_holds_handle: ([Field::Named(_, ty), _rest @ ..]) => true;
-    #[k::requires(!HoldsHandle(ty))]
-    next_field: ([Field::Named(_, ty), rest @ ..]) => FieldsHoldHandle(rest);
+    field_holds_handle: ([Field::Named(_, ty), rest @ ..]) =>
+        bool::or(HoldsHandle(ty), FieldsHoldHandle(rest));
     no_fields: ([]) => false;
 }
 
 k::equations! {
     for VariantsHoldHandle;
-    #[k::requires(PayloadHoldsHandle(payload))]
-    variant_holds_handle: ([Variant::Case(_, payload), _rest @ ..]) => true;
-    #[k::requires(!PayloadHoldsHandle(payload))]
-    next_variant: ([Variant::Case(_, payload), rest @ ..]) => VariantsHoldHandle(rest);
+    variant_holds_handle: ([Variant::Case(_, payload), rest @ ..]) =>
+        bool::or(PayloadHoldsHandle(payload), VariantsHoldHandle(rest));
     no_variants: ([]) => false;
 }
 

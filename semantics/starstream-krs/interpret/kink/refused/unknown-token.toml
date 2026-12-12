@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "../cases/artifacts/already-attached-pgm.json" }
+ENTRY = ""
+ACTIONS = { "$data-file" = "../cases/artifacts/unknown-token-actions.json" }
+HYDRATED = { "$data-file" = "../cases/artifacts/unknown-token-hydrated.json" }
+TOKEN_INPUTS = { "$data-file" = "../cases/artifacts/hash-preimage-alive-request-0-host_replies.json" }

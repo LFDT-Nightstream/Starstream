@@ -1,0 +1,15 @@
+[provenance]
+found_by = "semantics/starstream-krs/emit-wasm/kink/core/fixtures/precedence.star"
+reason = "Generated from the authored fixture through the Starstream checked graph handoff."
+
+[inputs]
+PGM = { "$data-file" = "precedence.checked.json" }
+ENTRY = "precedence.star"
+CHECK_OVERFLOWS = true
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["k"]
+[expect.cells]
+k = { "$seq" = [] }

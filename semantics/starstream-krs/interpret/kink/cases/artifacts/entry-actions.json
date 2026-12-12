@@ -1,0 +1,20 @@
+[
+  {
+    "CallScript": {
+      "name": "entry",
+      "arguments": []
+    }
+  },
+  {
+    "CallScript": {
+      "name": "dependency_value",
+      "arguments": []
+    }
+  },
+  {
+    "CallScript": {
+      "name": "leaf_value",
+      "arguments": []
+    }
+  }
+]

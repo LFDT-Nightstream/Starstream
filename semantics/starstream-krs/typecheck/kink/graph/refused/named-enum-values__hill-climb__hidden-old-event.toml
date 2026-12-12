@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "named-enum-values__hill-climb__hidden-old-event.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "unknown-event"

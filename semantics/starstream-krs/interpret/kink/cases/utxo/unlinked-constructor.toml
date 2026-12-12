@@ -1,0 +1,6 @@
+[inputs]
+ENTRY = ""
+PGM = { Definitions = { definitions = [{ Script = { name = "run", parameters = [], result = "I64", body = { Tail = { value = { Call = { callee = { Constructor = { declaration = { Declared = { module = "", kind = "Constructor", name = "Ghost::new" } } } }, arguments = [], result = "I64", origin = "Unlocated" } } } } } }] } }
+
+[[inputs.ACTIONS]]
+CallExport = { name = "run", arguments = [] }

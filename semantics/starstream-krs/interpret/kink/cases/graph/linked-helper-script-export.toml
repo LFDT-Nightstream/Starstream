@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/linked-helper-script-export-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ CallExport = { name = "from_mid", arguments = [] } }]

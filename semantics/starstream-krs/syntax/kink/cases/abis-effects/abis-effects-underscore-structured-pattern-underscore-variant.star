@@ -1,0 +1,1 @@
+enum Tag { _ } fn f(value: Tag) { match (value) { Tag::_ => {} } }

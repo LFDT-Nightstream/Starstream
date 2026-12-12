@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Observe cleanup after a script constructs, reads and resumes a locally owned UTXO"
+reason = "Compare interpret/kink/fixtures/execution/ordered-utxo-storage.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-ordered-utxo-script-cleanup-pgm.json" }
+ACTIONS = [{ CallScript = { name = "run", arguments = [] } }]
+HOST_REPLIES = []

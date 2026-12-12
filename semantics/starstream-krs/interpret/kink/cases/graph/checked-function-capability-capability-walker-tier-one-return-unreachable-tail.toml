@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Archived native-defect-return-unreachable-tail source fixture and invocation"
+reason = "Compare interpret/kink/fixtures/execution/return-unreachable-tail.star with the native compiler and Wasmtime"
+
+[inputs]
+HOST_REPLIES = []
+PGM = { "$data-file" = "../artifacts/checked-function-capability-capability-walker-tier-one-return-un.json" }
+ACTIONS = [{ CallScript = { name = "skip_remainder", arguments = [41] } }]

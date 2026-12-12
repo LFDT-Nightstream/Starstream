@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "same-token.star"
+PGM = { "$data-file" = "../artifacts/concrete-result-same-token-pgm.json" }
+ACTIONS = [{ CallExport = { name = "choose", arguments = [] } }]

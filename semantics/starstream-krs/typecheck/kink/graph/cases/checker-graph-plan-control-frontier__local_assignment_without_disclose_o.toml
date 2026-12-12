@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-plan-control-frontier__local_assignment_without_disclose_o.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

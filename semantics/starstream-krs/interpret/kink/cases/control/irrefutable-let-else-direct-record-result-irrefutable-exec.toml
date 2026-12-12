@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "irrefutable-exec.star"
+PGM = { "$data-file" = "../artifacts/irrefutable-let-else-direct-record-result-irrefutable-exec-pgm.json" }
+ACTIONS = [{ RunTest = { module = "irrefutable-exec.star", index = 0 } }]

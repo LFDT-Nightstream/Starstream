@@ -1,0 +1,157 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "version": "0.32.0",
+  "source_sha256": "69ea09a6c49c67b4fec940c2afab05b799603c35a1dca8ba06cee8e4a123eab3",
+  "observations": [
+    {
+      "id": "attach-in-handler-phase",
+      "selector": "test_attach_in_handler_phase",
+      "trace_sha256": "f0240b6e1e99e417623c6560629eff1e9799e23885c0befae30c4f8c72ffc7f2",
+      "input_sha256": "9abe1f3cbe64da6aa5ceeab5ddf8811e2d6f34e57fd6124f6ccbcb63a9c3944b",
+      "result": {
+        "Advanced": {
+          "checkpoint": {
+            "Checkpoint": {
+              "transaction": "Running",
+              "invocation": "CallEnterPending",
+              "current": {
+                "Token": {
+                  "id": 0
+                }
+              },
+              "call_depth": 2,
+              "instances": [
+                {
+                  "Coord": {
+                    "id": 1
+                  }
+                },
+                {
+                  "Token": {
+                    "id": 0
+                  }
+                }
+              ],
+              "effect_depth": 0,
+              "resolver": [
+                [
+                  {
+                    "Key": {
+                      "handle": 7,
+                      "holder": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                ],
+                [
+                  {
+                    "Key": {
+                      "handle": 8,
+                      "holder": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "Token": {
+                      "id": 0
+                    }
+                  }
+                ],
+                [
+                  {
+                    "Key": {
+                      "handle": 9,
+                      "holder": {
+                        "Coord": {
+                          "id": 1
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "Utxo": {
+                      "id": 0
+                    }
+                  }
+                ]
+              ],
+              "interfaces": {
+                "0": 3
+              },
+              "owners": {
+                "0": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "attach-rejects-pending-phase",
+      "selector": "test_attach_rejects_pending_phase",
+      "trace_sha256": "6d76dc4205f6f06ff3ed178741664f4a70e760fe0da2eac5b8aae662b098aae2",
+      "input_sha256": "9e6d57b9fe547905f42cf3eb2438c5d1d22096e3cc6971f94ba9119eb68c9f9b",
+      "result": "Disabled"
+    },
+    {
+      "id": "attach-rejects-loading",
+      "selector": "test_attach_rejects_loading",
+      "trace_sha256": "869f0aebbcd4a0ed518abe4599eeb55e769de3af732caef493f472d2ffe4ce00",
+      "input_sha256": "3e47eaff0769022fe034a3ceeafde120d12dc9e78c82757cda570ad698603dd5",
+      "result": "Disabled"
+    },
+    {
+      "id": "attach-rejects-finished",
+      "selector": "test_attach_rejects_finished",
+      "trace_sha256": "f7196fea4f1515eb076e866e31560c04a80ae5e4381f0d4e4bcf2f5c270298c2",
+      "input_sha256": "495ea52ae9267971d42d2e2b4bb0a93c502f453f0e6dc9887bbd4201e0c961d0",
+      "result": "Disabled"
+    },
+    {
+      "id": "attach-rejects-missing-local-receiver",
+      "selector": "test_attach_rejects_missing_local_receiver",
+      "trace_sha256": "391627585027fdaaa31340cd93ab1ebff4929325d2660830c228ce88d99dd79c",
+      "input_sha256": "4592028e8f7d0cbe0d5f020fa3aa14a8719403d8130acaa7c11bd76899b6be52",
+      "result": "Disabled"
+    },
+    {
+      "id": "attach-rejects-missing-local-destination",
+      "selector": "test_attach_rejects_missing_local_destination",
+      "trace_sha256": "4a2339ee9065db572eca6dd498418765f3bdf1e640d48dbf4b7593ef9b3e2d13",
+      "input_sha256": "e18eb73fec4bb6232f1a96fdda22d992616106c9c2c4aa8e7cf290cb9306a201",
+      "result": "Disabled"
+    },
+    {
+      "id": "attach-rejects-zero-call-depth",
+      "selector": "test_attach_rejects_zero_call_depth",
+      "trace_sha256": "075fbb02b8418e642495d1480e2725e0fc6999cc79b48b8edef5d8108c61b001",
+      "input_sha256": "652f7792c610cc17210da405ef83064bdc073453b74d6ba63c96d0c3157b733a",
+      "result": "Disabled"
+    },
+    {
+      "id": "enter-attach-rejects-zero-call-depth",
+      "selector": "test_enter_attach_rejects_zero_call_depth",
+      "trace_sha256": "0054442c2e1df4c6ec847116271eac4a9043ba3380de680c0462bce50106f039",
+      "input_sha256": "2bde4d9acf7be3f4e4f327bf9f53f678bc8c0b5ac746b3a08c68ae0c5d870756",
+      "result": "Disabled"
+    },
+    {
+      "id": "enter-attach-rejects-occupied-destination",
+      "selector": "test_enter_attach_rejects_occupied_destination",
+      "trace_sha256": "88db390062b2d4df18db86596edfa13b0570e10a0f4d669a0c3f53f2e56e28b3",
+      "input_sha256": "c63d30f331ae968d58e12bd0704e83941c8fe51dca95213f274bd4ade3ee0113",
+      "result": "Disabled"
+    }
+  ]
+}

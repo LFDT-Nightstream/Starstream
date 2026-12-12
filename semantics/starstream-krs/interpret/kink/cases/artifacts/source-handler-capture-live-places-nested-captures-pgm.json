@@ -1,0 +1,268 @@
+{
+  "Modules": {
+    "entries": [
+      "nested-captures.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "nested-captures.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "nested-captures.star",
+                            "name": "A"
+                          }
+                        },
+                        "name": "a"
+                      }
+                    },
+                    "parameters": [
+                      {
+                        "Parameter": {
+                          "name": "input",
+                          "slot": 0,
+                          "ty": "I64"
+                        }
+                      }
+                    ],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "nested-captures.star",
+                            "name": "B"
+                          }
+                        },
+                        "name": "b"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "TryWith": {
+                                      "handlers": [
+                                        {
+                                          "CapturingClause": {
+                                            "body": {
+                                              "AssignCapture": {
+                                                "next": {
+                                                  "Tail": {
+                                                    "value": "Unit"
+                                                  }
+                                                },
+                                                "slot": 0,
+                                                "value": {
+                                                  "CaptureRead": {
+                                                    "slot": 1,
+                                                    "ty": "I64"
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "captures": [
+                                              {
+                                                "InheritedPlace": {
+                                                  "slot": 1,
+                                                  "ty": "I64"
+                                                }
+                                              },
+                                              {
+                                                "Argument": {
+                                                  "slot": 0,
+                                                  "ty": "I64"
+                                                }
+                                              }
+                                            ],
+                                            "effect": {
+                                              "Abi": {
+                                                "abi": "effects",
+                                                "declaration": {
+                                                  "AbiEffect": {
+                                                    "abi": "Effects",
+                                                    "module": "nested-captures.star",
+                                                    "name": "B"
+                                                  }
+                                                },
+                                                "name": "b"
+                                              }
+                                            },
+                                            "parameters": [],
+                                            "result": "Unit"
+                                          }
+                                        }
+                                      ],
+                                      "next": {
+                                        "Tail": {
+                                          "value": "Unit"
+                                        }
+                                      },
+                                      "subject": {
+                                        "Discard": {
+                                          "next": {
+                                            "Tail": {
+                                              "value": "Unit"
+                                            }
+                                          },
+                                          "value": {
+                                            "Raise": {
+                                              "arguments": [],
+                                              "effect": {
+                                                "Abi": {
+                                                  "abi": "effects",
+                                                  "declaration": {
+                                                    "AbiEffect": {
+                                                      "abi": "Effects",
+                                                      "module": "nested-captures.star",
+                                                      "name": "B"
+                                                    }
+                                                  },
+                                                  "name": "b"
+                                                }
+                                              },
+                                              "result": "Unit"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "nested-captures.star",
+                                          "name": "A"
+                                        }
+                                      },
+                                      "name": "a"
+                                    }
+                                  },
+                                  "parameters": [
+                                    {
+                                      "Parameter": {
+                                        "name": "input",
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": {
+                                  "Local": {
+                                    "slot": 0,
+                                    "ty": "I64"
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [
+                                      {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 7
+                                        }
+                                      }
+                                    ],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "nested-captures.star",
+                                            "name": "A"
+                                          }
+                                        },
+                                        "name": "a"
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

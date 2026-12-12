@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/loop-exits-ordinary-return-pgm.json" }
+ENTRY = "loop-exits.star"
+ACTIONS = [{ CallExport = { name = "ordinary_trap", arguments = [true] } }]

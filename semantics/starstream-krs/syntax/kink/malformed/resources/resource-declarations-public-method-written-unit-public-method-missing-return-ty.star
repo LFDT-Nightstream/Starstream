@@ -1,0 +1,1 @@
+utxo Counter { main fn start() { yield(); } pub fn main(initial: i64, pub ready: bool,) -> {} }

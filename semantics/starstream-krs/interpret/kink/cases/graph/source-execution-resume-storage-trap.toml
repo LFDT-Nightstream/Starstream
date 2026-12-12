@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Archived KINK execution case semantics/starstream-krs/kink/cases/resume-storage-trap.star"
+reason = "Compare interpret/kink/fixtures/execution/resume-storage-trap.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-resume-storage-trap-pgm.json" }
+ACTIONS = [{ CallScript = { name = "example", arguments = [] } }]
+HOST_REPLIES = []

@@ -1,0 +1,10 @@
+[inputs]
+ENTRY = "retired-holder.star"
+PGM = { "$data-file" = "../artifacts/transfer-handle-liveness-retired-holder-pgm.json" }
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "trap", guest_outcome = { Trapped = { kind = "invalid-token-transfer-arguments" } } }

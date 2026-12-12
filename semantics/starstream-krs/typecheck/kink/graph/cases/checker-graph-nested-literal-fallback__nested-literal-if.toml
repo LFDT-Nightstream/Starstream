@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-nested-literal-fallback__nested-literal-if.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

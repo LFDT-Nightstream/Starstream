@@ -1,0 +1,1 @@
+script fn arithmetic() -> i64 { 7++2 }

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/multifile.rs::imports_are_importer_relative"
+reason = "Invoke exports of the selected checked workspace entry."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/exports-importer-relative-pgm.json" }
+ENTRY = "sub/nested.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

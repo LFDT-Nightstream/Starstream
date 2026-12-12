@@ -1,0 +1,5 @@
+[inputs.PGM]
+"$data-file" = "name-resolution__checker-graph-entry-coverage__wit-selected-list-unknown.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "name-resolution__checker-graph-entry-coverage__wit-selected-list-unknown.wit_bindings.json"

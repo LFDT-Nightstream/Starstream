@@ -1,0 +1,1 @@
+fn test() -> i64 { while (false) {} 7 }

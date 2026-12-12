@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-live-method-storage-nested-raiser-hill-cl.json" }
+ENTRY = "nested-storage-handler.star"
+ACTIONS = [{ RunTest = { module = "nested-storage-handler.star", index = 0 } }]

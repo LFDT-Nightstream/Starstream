@@ -18,7 +18,9 @@ pub mod resources;
 pub mod structure;
 pub mod types;
 
-use crate::core::{AnnotationPayload, AnnotationPayloadSort, CustomAnnotation, FuncType};
+use crate::core::{
+    AnnotationPayload, AnnotationPayloadSort, CustomAnnotation, ExportDesc, FuncType,
+};
 use crate::lexical::{Index, WasmString};
 use crate::{ScriptCmd, ScriptCmdSort};
 
@@ -82,10 +84,19 @@ k::sorts! {
     CanonOpts;
     // Canonical ABI option (`string-encoding=utf8`, `(memory idx)`, `(realloc idx)`, `(post-return idx)`).
     CanonOpt: CanonOpts;
-    // `(canon lift (core func <idx>) <opt>*)` clause.
+    // Core function reference in `canon lift`: `(core func idx)` or `(core func $inst "name")`.
+    CoreFuncRef;
+    // Component function reference in `canon lower`: `(func idx)` or `(func $inst "name")`.
+    CompFuncRef;
+    // `(canon lift <core-func-ref> <opt>*)` clause.
     CanonLiftExpr;
-    // `(canon lower (func <idx>) <opt>*)` clause.
+    // `(canon lower <comp-func-ref> <opt>*)` clause.
     CanonLowerExpr;
+
+    // Non-empty sequence of inline component export abbreviations: `(export "name")+`.
+    CompInlineExports;
+    // Single inline component export abbreviation: `(export "name")`.
+    CompInlineExport: CompInlineExports;
 
     // Target of a core alias (`(core func ...)`, `(core table ...)`, `(core memory ...)`, `(core global ...)`).
     CoreAliasTarget;
@@ -108,8 +119,10 @@ k::sorts! {
     CoreInstantiateExpr;
     // Non-empty sequence of inline core instance exports.
     CoreInstanceExports;
-    // Inline core instance export (`(export "name" <core-export-desc>)`).
+    // Inline core instance export (`(export "name" <core-instance-export-desc>)`).
     CoreInstanceExport: CoreInstanceExports;
+    // Descriptor in an inline core instance export (core `ExportDesc` or inline alias `(func|table|memory|global $inst "name")`).
+    CoreInstanceExportDesc;
     // Non-empty sequence of component instantiation arguments.
     CompInstantiateArgs;
     // Component instantiation argument (`(with "name" <comp-item-ref>)`).
@@ -139,6 +152,7 @@ k::sorts! {
     impl CompValType for Index;
     impl CompExternName for WasmString;
     impl CoreTypeDef for FuncType;
+    impl CoreInstanceExportDesc for ExportDesc;
     impl ComponentField for CustomAnnotation;
 }
 
@@ -294,6 +308,15 @@ pub enum CompStartTailSyntax {
         args: CompStartArgs,
         results: CompStartResults,
     },
+}
+
+/// Non-empty sequence of inline component export abbreviations (`CompInlineExport+`).
+#[k::constructors(sort = CompInlineExports, result = k::KResult)]
+#[k::precedence(right (Cons))]
+#[rustfmt::skip]
+pub enum CompInlineExportsSeq {
+    #[k::syntax("{head} {tail}")]
+    Cons { head: CompInlineExport, tail: CompInlineExports },
 }
 
 /// Non-empty sequence of component fields (`ComponentField+`).

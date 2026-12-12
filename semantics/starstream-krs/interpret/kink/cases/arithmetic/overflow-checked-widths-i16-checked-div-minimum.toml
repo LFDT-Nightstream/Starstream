@@ -1,0 +1,14 @@
+[provenance]
+found_by = "starstream-to-wasm/tests/overflow.rs::test_overflow_traps_for_every_width"
+reason = "Pinned 87d5d7ad9a1d i16 assertion div(-32768, 1)"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/overflow-checked-division-i16-floor-div-exact-pgm.json" }
+ENTRY = "integer-matrix-i16.star"
+ACTIONS = [{ CallExport = { name = "div", arguments = [-32768, 1] } }]
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome", "guest_outcome"]
+cells = { outcome = "completed", guest_outcome = { Returned = { ty = "I16", value = -32768, resources = {  } } } }

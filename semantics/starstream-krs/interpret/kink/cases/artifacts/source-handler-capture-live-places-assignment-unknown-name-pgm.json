@@ -1,0 +1,154 @@
+{
+  "Modules": {
+    "entries": [
+      "assignment-unknown-name.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "assignment-unknown-name.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "assignment-unknown-name.star",
+                            "name": "A"
+                          }
+                        },
+                        "name": "a"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "AssignCapture": {
+                                      "next": {
+                                        "Tail": {
+                                          "value": "Unit"
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "value": {
+                                        "Integer": {
+                                          "ty": "I64",
+                                          "value": 3
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "assignment-unknown-name.star",
+                                          "name": "A"
+                                        }
+                                      },
+                                      "name": "a"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": {
+                                  "Local": {
+                                    "slot": 0,
+                                    "ty": "I64"
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "assignment-unknown-name.star",
+                                            "name": "A"
+                                          }
+                                        },
+                                        "name": "a"
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

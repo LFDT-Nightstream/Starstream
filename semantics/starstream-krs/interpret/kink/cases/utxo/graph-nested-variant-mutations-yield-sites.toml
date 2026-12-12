@@ -1,0 +1,8 @@
+[provenance]
+found_by = "yield-sites.star"
+reason = "Reach nested row selection, or distinguish a wildcard's yield from the next source yield."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-nested-variant-mutations-yield-sites-pgm.json" }
+ENTRY = "yield-sites.star"
+ACTIONS = [{ RunTest = { module = "yield-sites.star", index = 0 } }]

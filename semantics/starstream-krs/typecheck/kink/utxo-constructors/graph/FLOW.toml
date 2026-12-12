@@ -1,8 +1,0 @@
-[spec]
-krs = { package = "starstream-typecheck", definition = "graph" }
-
-[[program]]
-cases = "generated/*.toml"
-
-[[patterns]]
-files = "PATTERNS.toml"

@@ -1,90 +1,283 @@
+# Canonical kink-flow corpus for starstream-typecheck single-file typechecking (`main`).
+
 [spec]
 krs = { package = "starstream-typecheck", definition = "main" }
 
-[corpus]
-root = "../../../.."
+[budget]
+time_ms = 120000
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/add.star"
-file = "starstream-to-wasm/tests/inputs/add.star"
+files = "cases/*.star"
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/if_expression.star"
-file = "starstream-to-wasm/tests/inputs/if_expression.star"
+files = "refused/*.star"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/upstream-i64/overflow-i64-max-plus-one.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/upstream-i64/overflow-i64-max-plus-one.star"
+files = "compare/cases/*.star"
+scope = "compare"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-u64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-u64.star"
+files = "compare/refused/*.star"
+scope = "compare"
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-matrix-i64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-matrix-i64.star"
+files = "malformed/*.star"
+expect = { rejected = "parse" }
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-min-i64.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-min-i64.star"
+cases = "toml-cases/*.toml"
 
 [[program]]
-id = "semantics/starstream-krs/kink/programs/scalar-locals.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/execution/scalar-locals.star"
+id = "catalog-cases/algorithm-upstream__builtins-block-height.star"
+file = "catalog-cases/algorithm-upstream__builtins-block-height.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/algorithm-upstream__builtins-block-height.catalog.json" } }
 
 [[program]]
-id = "semantics/starstream-krs/kink/parameterized/integer-discarded.star"
-file = "semantics/starstream-krs/interpret/kink/fixtures/arithmetic/integer-discarded.star"
+id = "catalog-cases/algorithm-upstream__builtins-block-height-argument.star"
+file = "catalog-cases/algorithm-upstream__builtins-block-height-argument.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/algorithm-upstream__builtins-block-height-argument.catalog.json" } }
 
 [[program]]
-id = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
-file = "starstream-to-wasm/tests/inputs/if_elseif_else.star"
+id = "catalog-cases/algorithm-upstream__builtins-block-height-without-runtime.star"
+file = "catalog-cases/algorithm-upstream__builtins-block-height-without-runtime.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/algorithm-upstream__builtins-block-height-without-runtime.catalog.json" } }
 
 [[program]]
-id = "native-defect-return-unreachable-tail"
-file = "semantics/starstream-krs/interpret/kink/fixtures/execution/return-unreachable-tail.star"
+id = "catalog-cases/match-prelude-closed-payload__fixed-option-tuple.star"
+file = "catalog-cases/match-prelude-closed-payload__fixed-option-tuple.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/match-prelude-closed-payload__fixed-option-tuple.catalog.json" } }
 
 [[program]]
-id = "source-utxo-continuation"
-file = "semantics/starstream-krs/interpret/kink/fixtures/resources/source-utxo-continuation.star"
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-tuple.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-tuple.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-tuple.catalog.json" } }
 
 [[program]]
-id = "abi-then-plain-yield"
-file = "semantics/starstream-krs/interpret/kink/fixtures/resources/abi-then-plain-yield.star"
+id = "catalog-cases/wit-interface-duplicate-alias.star"
+file = "catalog-cases/wit-interface-duplicate-alias.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.catalog.json" } }
 
 [[program]]
-id = "checked-test-declarations"
-file = "semantics/starstream-krs/typecheck/kink/fixtures/test-declarations.star"
+id = "catalog-cases/wit-interface-token-namespace-collision.star"
+file = "catalog-cases/wit-interface-token-namespace-collision.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.catalog.json" } }
 
 [[program]]
-id = "checked-aggregate-declarations"
-file = "semantics/starstream-krs/typecheck/kink/fixtures/aggregate-declarations.star"
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__missing-record-origin.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__missing-record-origin.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__missing-record-origin.catalog.json" } }
 
 [[program]]
-id = "checked-token-declaration"
-file = "semantics/starstream-krs/typecheck/kink/fixtures/token-declaration.star"
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result-missi.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result-missi.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-in-result-missi.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant-.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant-.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-option-shaped-variant-.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant-.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant-.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-result-shaped-variant-.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-option-missing-r.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-option-missing-r.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-option-missing-r.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__encoded-outer-option-missing.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__encoded-outer-option-missing.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__encoded-outer-option-missing.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-result-missing-r.star"
+file = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-result-missing-r.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__nested-record-wit-catalog__fixed-outer-result-missing-r.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__refutable-fixed-varian.star"
+file = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__refutable-fixed-varian.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__refutable-fixed-varian.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__irrefutable-fixed-vari.star"
+file = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__irrefutable-fixed-vari.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__irrefutable-fixed-vari.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed-prelude-ma.star"
+file = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed-prelude-ma.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed-prelude-ma.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed--62f33227.star"
+file = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed--62f33227.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__fixed-prelude-matrix-column__fixed--62f33227.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-structural-record.star"
+file = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-structural-record.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-structural-record.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-nested-structural-recor.star"
+file = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-nested-structural-recor.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-nested-structural-recor.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-fixed-outer-option-miss.star"
+file = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-fixed-outer-option-miss.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__plain-bindings__plain-fixed-outer-option-miss.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-variant-.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-variant-.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-variant-.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-9c1aa342.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-9c1aa342.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-9c1aa342.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural-named-payl.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural-named-payl.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural-named-payl.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural--acbf684e.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural--acbf684e.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__structural--acbf684e.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-enum-roo.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-enum-roo.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custom-enum-roo.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-df911c2c.star"
+file = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-df911c2c.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/nested-record-wit-catalog__custom-variant-columns__fixed-custo-df911c2c.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/wit-record-origins__hill-climb__original-imported-name.star"
+file = "catalog-cases/wit-record-origins__hill-climb__original-imported-name.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/wit-record-origins__hill-climb__original-imported-name.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/wit-record-origins__hill-climb__written-alias.star"
+file = "catalog-cases/wit-record-origins__hill-climb__written-alias.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/wit-record-origins__hill-climb__written-alias.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/wit-record-origins__hill-climb__written-nested-alias.star"
+file = "catalog-cases/wit-record-origins__hill-climb__written-nested-alias.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/wit-record-origins__hill-climb__written-nested-alias.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/wit-record-origins__hill-climb__explicit-fallback.star"
+file = "catalog-cases/wit-record-origins__hill-climb__explicit-fallback.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/wit-record-origins__hill-climb__explicit-fallback.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__catalog-standard-with-unrelated-signature.star"
+file = "catalog-cases/name-resolution__wit-packages__catalog-standard-with-unrelated-signature.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__catalog-standard-with-unrelated-signature.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__catalog-nonexistent-with-matching-prefix.star"
+file = "catalog-cases/name-resolution__wit-packages__catalog-nonexistent-with-matching-prefix.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__catalog-nonexistent-with-matching-prefix.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__calls-nested-cardano.star"
+file = "catalog-cases/name-resolution__wit-packages__calls-nested-cardano.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-nested-cardano.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__calls-nested-without-runtime.star"
+file = "catalog-cases/name-resolution__wit-packages__calls-nested-without-runtime.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-nested-without-runtime.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__calls-unknown-interface-namespace.star"
+file = "catalog-cases/name-resolution__wit-packages__calls-unknown-interface-namespace.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-unknown-interface-namespace.catalog.json" } }
+
+[[program]]
+id = "catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.star"
+file = "catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.star"
+inputs = { catalog = { "$data-file" = "catalog-cases/name-resolution__wit-packages__calls-named-cardano-and-ledger.catalog.json" } }
+
+[[patterns]]
+files = "PATTERNS.toml"
+
+[[projection]]
+name = "typecheck-result"
+kind = "end"
+compare = ["outcome", "reason", "typed_program"]
+
+[[projection]]
+name = "outcome"
+kind = "end"
+run = false
+compare = ["outcome", "reason"]
 
 [[projection]]
 name = "typed-program"
 kind = "end"
+run = false
 compare = ["outcome", "typed_program"]
 
-[[implementation]]
-name = "krs-typed-artifact"
-command = ["bun", "observe.ts"]
-given = "inputs"
-time_ms = 120000
-omits = ["k", "reason", "abis", "callable_bindings", "wit_bindings"]
-views = [{ projection = "typed-program", required = false }]
+[[projection]]
+name = "accepts"
+kind = "accepts"
+run = false
 
 [[implementation]]
 name = "native-starstream-typed-ast"
 command = ["../../target/debug/starstream-native-oracle", "--typed"]
+serve = ["../../target/debug/starstream-native-oracle", "--serve", "native-starstream-typed-ast", "--typed"]
 given = "inputs"
-omits = ["k", "reason", "abis", "callable_bindings", "wit_bindings"]
+omits = ["k", "reason", "abis", "callable_bindings", "wit_bindings", "warnings"]
 views = [{ projection = "typed-program", required = false }]
+
+[[implementation]]
+name = "native-starstream-typechecker"
+command = ["../../target/debug/starstream-native-oracle", "--check"]
+serve = ["../../target/debug/starstream-native-oracle", "--serve", "native-starstream-typechecker", "--check"]
+given = "inputs"
+omits = ["k", "reason", "abis", "callable_bindings", "wit_bindings", "typed_program", "warnings"]
+views = [{ projection = "accepts", required = false }]
 
 [[check]]
 name = "checked-artifact"
 projection = "typed-program"
-subjects = ["krs-typed-artifact", "native-starstream-typed-ast"]
+subjects = ["specification", "native-starstream-typed-ast"]
+required = false
+reason = "cross-check typed AST output against native Starstream compiler"
+
+[[check]]
+name = "source-acceptance"
+projection = "accepts"
+subjects = ["specification", "native-starstream-typechecker"]
+required = false
+reason = "cross-check acceptance/refusal parity against native Starstream compiler"

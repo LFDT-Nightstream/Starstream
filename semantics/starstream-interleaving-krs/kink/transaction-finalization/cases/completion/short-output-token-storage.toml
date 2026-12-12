@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "short-output-token-storage.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction completion"
+reason = "A declared token output carries fewer than four words."

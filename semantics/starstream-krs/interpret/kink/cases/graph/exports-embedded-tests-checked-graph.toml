@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Ordinary execution with embedded tests in the selected entry and an imported helper module"
+reason = "Invoke exports of the selected checked workspace entry."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/exports-embedded-tests-checked-graph-pgm.json" }
+ENTRY = "entry-with-test.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

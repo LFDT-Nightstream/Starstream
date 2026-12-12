@@ -1,0 +1,7 @@
+[inputs]
+PGM = { "$data-file" = "dispatch-resolves-second-binding.step.json" }
+CHECKPOINT = { "$data-file" = "dispatch-resolves-second-binding.checkpoint.json" }
+
+[provenance]
+found_by = "Isolated typed model control"
+reason = "Apply the dispatch-resolves-second-binding variation to its frozen neighboring checkpoint."

@@ -1,0 +1,118 @@
+{
+  "ScheduleExecution": {
+    "processes": [
+      {
+        "History": {
+          "events": [
+            {
+              "EnterCall": {
+                "resources": {
+                  "Args": {
+                    "kinds": 0,
+                    "handles": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                },
+                "arguments": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "method": [
+                  14,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  14
+                ]
+              }
+            },
+            {
+              "PushEffectHandlerFrame": {
+                "frame_id": 1
+              }
+            },
+            {
+              "AddEffectHandler": {
+                "effect": "0000000000000001000000000000000000000000000000000000000700000000"
+              }
+            },
+            {
+              "PushEffectHandlerFrame": {
+                "frame_id": 2
+              }
+            },
+            {
+              "AddEffectHandler": {
+                "effect": "0000000000000001000000000000000000000000000000000000000700000000"
+              }
+            },
+            {
+              "RaiseEffect": {
+                "arguments": [
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                "effect": "0000000000000001000000000000000000000000000000000000000700000000"
+              }
+            },
+            {
+              "EnterEffectHandler": {
+                "arguments": [
+                  5,
+                  0,
+                  0,
+                  0
+                ],
+                "frame_id": 2,
+                "effect": "0000000000000001000000000000000000000000000000000000000700000000"
+              }
+            },
+            {
+              "ExitEffectHandler": {
+                "result": [
+                  6,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            {
+              "ResumeEffect": {
+                "result": [
+                  6,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            },
+            "PopEffectHandlerFrame",
+            "PopEffectHandlerFrame",
+            {
+              "Return": {
+                "result": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

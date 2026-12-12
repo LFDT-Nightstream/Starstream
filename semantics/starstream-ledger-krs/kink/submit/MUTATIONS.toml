@@ -22,3 +22,83 @@ expect = "kill"
 rule = "starstream_ledger--submit--duplicate_input"
 find = ", _:List , _:Int , Seen:Set ) => false"
 replace = ", Outputs:List , Index:Int , Seen:Set ) => uniqueContinuations ( Outputs:List , Index:Int , Seen:Set )"
+
+[[mutation]]
+id = "duplicate-error-as-stale-nonce"
+misunderstanding = "Replay of an already-published transaction is reported as a stale nonce."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--plan_submission_8"
+find = '"already-exists"'
+replace = '"nonce-too-low"'
+
+[[mutation]]
+id = "continuation-checks-instance-only"
+misunderstanding = "An equal instance name suffices when continuing an output under a different contract."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--continued_identity"
+find = "(Contract:Bytes ==K PriorContract:Bytes) andThenBool "
+replace = ""
+
+[[mutation]]
+id = "continuation-checks-contract-only"
+misunderstanding = "An equal contract digest suffices when continuing an output under a different instance name."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--continued_identity"
+find = " andThenBool (Instance:String ==String PriorInstance:String)"
+replace = ""
+
+[[mutation]]
+id = "allow-non-admin-genesis-spend"
+misunderstanding = "Any authenticated signer may spend a live genesis output without administrator authority."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--genesis"
+find = "=> Admin:Bool"
+replace = "=> true"
+
+[[mutation]]
+id = "classify-missing-signer-nonce-as-stale"
+misunderstanding = "A signer missing from the nonce map can be reported as a stale nonce instead of nonce-missing."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--nonce--nonce_coverage_2"
+find = '=> "nonce-missing"'
+replace = '=> "nonce-too-low"'
+
+[[mutation]]
+id = "classify-unsigned-signer-nonce-as-missing"
+misunderstanding = "A nonce entry for an unsigned key can be reported as a missing signer nonce instead of nonce-unsigned."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--nonce--nonce_coverage_1"
+find = '=> "nonce-unsigned"'
+replace = '=> "nonce-missing"'
+
+[[mutation]]
+id = "classify-required-signers-as-duplicate-input"
+misunderstanding = "Nonempty required_signers can be reported as a duplicate input instead of input-unauthorized."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--plan_submission_2"
+find = '"input-unauthorized"'
+replace = '"input-duplicate"'
+
+[[mutation]]
+id = "classify-duplicate-input-as-missing"
+misunderstanding = "Duplicate transaction inputs can be reported as missing inputs."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_ledger--submit--plan_submission_6"
+find = '"input-duplicate"'
+replace = '"input-not-found"'

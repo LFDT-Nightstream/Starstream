@@ -3,7 +3,9 @@
 use super::observation::{Emission, Event};
 use super::{Environment, Step, Target};
 use crate::guest::Guest;
-use crate::image::{Application, Arguments, EvaluatedValue, Function, HasDeclaration, LinkedCallable, ValueData};
+use crate::image::{
+    Application, Arguments, EvaluatedValue, Function, HasDeclaration, LinkedCallable, ValueData,
+};
 use k::builtin::{list, map};
 use starstream_typed_ast::call::Callee;
 

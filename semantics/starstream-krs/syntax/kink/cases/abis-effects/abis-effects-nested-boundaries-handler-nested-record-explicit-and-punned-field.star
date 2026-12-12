@@ -1,0 +1,1 @@
+script fn run() { try {} with package::Effects::Reply(pkg::Outer { left: pkg::Inner { x, y: pkg::Tag::Ready, }, right: (x, y,), },) {} }

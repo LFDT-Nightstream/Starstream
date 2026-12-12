@@ -1,0 +1,80 @@
+{
+  "$map": [
+    [
+      {
+        "$string": "starstream:std/cardano#blockHeight"
+      },
+      {
+        "Runtime": {
+          "function": {
+            "Wit": {
+              "namespace": "starstream",
+              "package": "std",
+              "interface": "cardano",
+              "name": "block-height"
+            }
+          },
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ],
+    [
+      {
+        "$string": "starstream:std/ledger#PublicKey"
+      },
+      {
+        "$ctor": {
+          "starstream_typed_ast::host::Signature::Type": [
+            "starstream:std/ledger",
+            "public-key",
+            {
+              "Record": {
+                "fields": [
+                  {
+                    "Named": {
+                      "name": "dummy",
+                      "ty": "U64"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    [
+      {
+        "$string": "starstream:std/ledger#assert_transaction_signed_by"
+      },
+      {
+        "Runtime": {
+          "function": {
+            "Wit": {
+              "namespace": "starstream",
+              "package": "std",
+              "interface": "ledger",
+              "name": "assert-transaction-signed-by"
+            }
+          },
+          "parameters": [
+            {
+              "Record": {
+                "fields": [
+                  {
+                    "Named": {
+                      "name": "dummy",
+                      "ty": "U64"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "result": "Unit"
+        }
+      }
+    ]
+  ]
+}

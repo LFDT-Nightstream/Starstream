@@ -10,4 +10,4 @@ kind = "end"
 compare = ["k", "result"]
 
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

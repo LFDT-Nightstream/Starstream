@@ -1,0 +1,172 @@
+{
+  "Modules": {
+    "entries": [
+      "capture-public-read-warning.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "capture-public-read-warning.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "capture-public-read-warning.star",
+                            "name": "A"
+                          }
+                        },
+                        "name": "a"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "Unit"
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "Let": {
+                        "mutable": true,
+                        "name": "count",
+                        "next": {
+                          "TryWith": {
+                            "handlers": [
+                              {
+                                "CapturingClause": {
+                                  "body": {
+                                    "Let": {
+                                      "mutable": false,
+                                      "name": "_tmp",
+                                      "next": {
+                                        "AssignCapture": {
+                                          "next": {
+                                            "Tail": {
+                                              "value": "Unit"
+                                            }
+                                          },
+                                          "slot": 0,
+                                          "value": {
+                                            "Integer": {
+                                              "ty": "I64",
+                                              "value": 3
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "slot": 0,
+                                      "ty": "I64",
+                                      "value": {
+                                        "Disclose": {
+                                          "value": {
+                                            "CaptureRead": {
+                                              "slot": 0,
+                                              "ty": "I64"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "captures": [
+                                    {
+                                      "LocalPlace": {
+                                        "slot": 0,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  ],
+                                  "effect": {
+                                    "Abi": {
+                                      "abi": "effects",
+                                      "declaration": {
+                                        "AbiEffect": {
+                                          "abi": "Effects",
+                                          "module": "capture-public-read-warning.star",
+                                          "name": "A"
+                                        }
+                                      },
+                                      "name": "a"
+                                    }
+                                  },
+                                  "parameters": [],
+                                  "result": "Unit"
+                                }
+                              }
+                            ],
+                            "next": {
+                              "Tail": {
+                                "value": {
+                                  "Local": {
+                                    "slot": 0,
+                                    "ty": "I64"
+                                  }
+                                }
+                              }
+                            },
+                            "subject": {
+                              "Discard": {
+                                "next": {
+                                  "Tail": {
+                                    "value": "Unit"
+                                  }
+                                },
+                                "value": {
+                                  "Raise": {
+                                    "arguments": [],
+                                    "effect": {
+                                      "Abi": {
+                                        "abi": "effects",
+                                        "declaration": {
+                                          "AbiEffect": {
+                                            "abi": "Effects",
+                                            "module": "capture-public-read-warning.star",
+                                            "name": "A"
+                                          }
+                                        },
+                                        "name": "a"
+                                      }
+                                    },
+                                    "result": "Unit"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": "I64",
+                        "value": {
+                          "Integer": {
+                            "ty": "I64",
+                            "value": 0
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

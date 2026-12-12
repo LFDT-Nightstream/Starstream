@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "checker-standalone-path-imports__namespace-import.pgm.json"
+
+[expect]
+halt = "stuck"
+class = "none"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "unsupported"
+reason = "module-import"

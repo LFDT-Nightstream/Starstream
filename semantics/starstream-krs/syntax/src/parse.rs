@@ -7,13 +7,6 @@ mod identifier_lexicals;
 #[k::token(regex = r"{StarstreamXidStart}{StarstreamXidContinue}*")]
 pub type UnicodeId = k::builtin::Id;
 
-// Match Starstream's White_Space characters while preserving K's comment boundaries.
-k::layout! {
-    r"(\/\*([^\*]|(\*+([^\*\/])))*\*+\/)",
-    "(\\/\\/[^\\n-\\r\u{0085}\u{2028}\u{2029}]*)",
-    "[\\ \\t\\n-\\r\u{0085}\u{00A0}\u{1680}\u{2000}-\u{200A}\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}]",
-}
-
 k::sorts! {
     SourceFile;
     impl SourceFile for ParsedDeclarations;
@@ -28,7 +21,7 @@ pub enum ParsedDeclarations {
     Nil(),
 }
 
-#[k::token(regex = r"#![^\n]*\n")]
+#[k::token(regex = r"^#![^\n]*\n")]
 pub struct Shebang(pub String);
 
 #[k::constructors(sort = SourceFile, result = k::KResult)]

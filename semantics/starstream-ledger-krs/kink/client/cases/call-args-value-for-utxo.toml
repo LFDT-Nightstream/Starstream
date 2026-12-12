@@ -1,0 +1,8 @@
+[inputs]
+PGM = { ValidateCallArguments = { params = ["Utxo"], args = ["Value"] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "parameter-takes-utxo"

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Preserve the order of effectful operands and fixed-width integer comparisons"
+reason = "Compare interpret/kink/fixtures/execution/ordering-operand-order.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-ordering-current-ordering-operand-order-pgm.json" }
+ACTIONS = [{ CallScript = { name = "example", arguments = [] } }]
+HOST_REPLIES = []

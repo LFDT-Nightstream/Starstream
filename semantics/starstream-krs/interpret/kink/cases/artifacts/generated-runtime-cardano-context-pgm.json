@@ -1,0 +1,103 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "HostImports": {
+          "imports": [
+            {
+              "Import": {
+                "local": "height",
+                "signature": {
+                  "Runtime": {
+                    "function": {
+                      "Wit": {
+                        "interface": "cardano",
+                        "name": "block-height",
+                        "namespace": "starstream",
+                        "package": "std"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              }
+            },
+            {
+              "Import": {
+                "local": "currentSlot",
+                "signature": {
+                  "Runtime": {
+                    "function": {
+                      "Wit": {
+                        "interface": "cardano",
+                        "name": "current-slot",
+                        "namespace": "starstream",
+                        "package": "std"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Discard": {
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Call": {
+                      "arguments": [],
+                      "callee": {
+                        "Host": {
+                          "function": {
+                            "Wit": {
+                              "interface": "cardano",
+                              "name": "current-slot",
+                              "namespace": "starstream",
+                              "package": "std"
+                            }
+                          }
+                        }
+                      },
+                      "origin": "Unlocated",
+                      "result": "I64"
+                    }
+                  }
+                }
+              },
+              "value": {
+                "Call": {
+                  "arguments": [],
+                  "callee": {
+                    "Host": {
+                      "function": {
+                        "Wit": {
+                          "interface": "cardano",
+                          "name": "block-height",
+                          "namespace": "starstream",
+                          "package": "std"
+                        }
+                      }
+                    }
+                  },
+                  "origin": "Unlocated",
+                  "result": "I64"
+                }
+              }
+            }
+          },
+          "name": "context",
+          "parameters": [],
+          "result": "I64"
+        }
+      }
+    ]
+  }
+}

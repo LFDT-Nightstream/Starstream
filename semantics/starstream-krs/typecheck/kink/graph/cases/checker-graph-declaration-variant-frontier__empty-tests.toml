@@ -1,0 +1,10 @@
+[inputs.PGM]
+"$data-file" = "checker-graph-declaration-variant-frontier__empty-tests.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome"]
+
+[expect.cells]
+outcome = "completed"

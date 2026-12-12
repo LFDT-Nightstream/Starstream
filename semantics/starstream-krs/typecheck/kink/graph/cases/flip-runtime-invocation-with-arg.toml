@@ -1,0 +1,14 @@
+[inputs.PGM]
+"$data-file" = "flip-runtime-invocation-with-arg.json"
+
+[inputs.WIT_BINDINGS]
+"$data-file" = "flip-runtime-invocation.catalog.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

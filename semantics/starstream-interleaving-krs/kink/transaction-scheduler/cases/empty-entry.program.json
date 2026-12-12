@@ -1,0 +1,13 @@
+{
+  "ScheduleTransaction": {
+    "processes": [
+      {
+        "History": {
+          "events": []
+        }
+      }
+    ],
+    "input_methods": [],
+    "input_token_owners": []
+  }
+}

@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"integer-on-left-of-or.star"}],"modules":[{"Module":{"id":"integer-on-left-of-or.star","source":{"FunctionWithoutParameters":{"body":{"Or":{"lhs":1,"rhs":false}},"name":{"$token":{"sort":"Id","text":"check"}},"ty":"Bool"}},"imports":{"$map":[]}}}]}}

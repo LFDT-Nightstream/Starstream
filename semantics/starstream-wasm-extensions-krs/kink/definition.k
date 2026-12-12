@@ -14,35 +14,264 @@ endmodule
 module STARSTREAM-WASM-SYNTAX
   imports WASM-SYNTAX
 
-  syntax CompExternNameAttr
+  syntax CompExternNameAfterImplements
+  syntax CompExternNameAfterVersionSuffix
   syntax CompExternNameAttrs
 
-  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameAttrSyntax::ExternalId { id }
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameExternalIdSyntax::ExternalId { id }
   // Starstream / Component Model `external-id` qualifier (`(external-id "...")`).
-  syntax CompExternNameAttr ::= "(" "external" "-" "id" WasmString ")" [symbol(compExternNameAttrSyntaxExternalId), format(%1%2%3%4 %5%6)]
-  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameAttrSyntax::Implements { name }
-  // Component Model `implements` proposal (`(implements "...")`).
-  syntax CompExternNameAttr ::= "(" "implements" WasmString ")" [symbol(compExternNameAttrSyntaxImplements), format(%1%2 %3%4)]
-  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameAttrSyntax::VersionSuffix { suffix }
-  // Component Model `version-suffix` qualifier (`(version-suffix "...")`).
-  syntax CompExternNameAttr ::= "(" "version" "-" "suffix" WasmString ")" [symbol(compExternNameAttrSyntaxVersionSuffix), format(%1%2%3%4 %5%6)]
-  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameAttrsSeq::Cons { head, tail }
-  syntax CompExternNameAttrs ::= CompExternNameAttr CompExternNameAttrs [symbol(compExternNameAttrsSeqCons), group(krsgroup-858cbd76c9484808c4d9ece6), format(%1 %2)]
+  syntax CompExternNameAfterVersionSuffix ::= "(" "external" "-" "id" WasmString ")" [symbol(compExternNameExternalIdSyntaxExternalId), format(%1%2%3%4 %5%6)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameImplementsSyntax::ImplementsOnly { iface }
+  // Standalone `(implements "...")` qualifier.
+  syntax CompExternNameAttrs ::= "(" "implements" WasmString ")" [symbol(compExternNameImplementsSyntaxImplementsOnly), format(%1%2 %3%4)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameImplementsSyntax::ImplementsThen { iface, rest }
+  // `(implements "...")` followed by `(version-suffix ...)` and/or `(external-id ...)`.
+  syntax CompExternNameAttrs ::= "(" "implements" WasmString ")" CompExternNameAfterImplements [symbol(compExternNameImplementsSyntaxImplementsThen), format(%1%2 %3%4 %5)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameSyntax::ExternName { name, attrs }
   syntax CompExternName ::= WasmString CompExternNameAttrs [symbol(compExternNameSyntaxExternName), format(%1 %2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameVersionSuffixSyntax::VersionSuffixOnly { suffix }
+  // Standalone `(version-suffix "...")` qualifier.
+  syntax CompExternNameAfterImplements ::= "(" "version" "-" "suffix" WasmString ")" [symbol(compExternNameVersionSuffixSyntaxVersionSuffixOnly), format(%1%2%3%4 %5%6)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CompExternNameVersionSuffixSyntax::VersionSuffixThen { suffix, rest }
+  // `(version-suffix "...")` followed by `(external-id "...")`.
+  syntax CompExternNameAfterImplements ::= "(" "version" "-" "suffix" WasmString ")" CompExternNameAfterVersionSuffix [symbol(compExternNameVersionSuffixSyntaxVersionSuffixThen), format(%1%2%3%4 %5%6 %7)]
 
-  syntax CompExternNameAttrs ::= CompExternNameAttr
-
-  syntax right krsgroup-858cbd76c9484808c4d9ece6
+  syntax CompExternNameAttrs ::= CompExternNameAfterImplements
+  syntax CompExternNameAfterImplements ::= CompExternNameAfterVersionSuffix
 endmodule
 
 module STARSTREAM-WASM
+  imports BOOL
+  imports INT
+  imports MAP
   imports STARSTREAM-WASM-SYNTAX
-  imports STRING-SYNTAX
+  imports STRING
   imports WASM
 
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckCompTypeImplements
+  syntax String ::= "checkCompTypeImplements" "(" CompTypeDef ")" [symbol(checkCompTypeImplements), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckComponentTypeDeclsImplements
+  syntax String ::= "checkComponentTypeDeclsImplements" "(" ComponentTypeDecls ")" [symbol(checkComponentTypeDeclsImplements), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckExternDescImplements
+  syntax String ::= "checkExternDescImplements" "(" CompExternDesc ")" [symbol(checkExternDescImplements), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsAttrs
+  // Inspects qualifier list `attrs` and validates `(implements "...")` when present.
+  syntax String ::= "checkImplementsAttrs" "(" CompExternNameAttrs "," WasmString "," Bool ")" [symbol(checkImplementsAttrs), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsExternName
+  // Validates any `(implements "...")` qualifier present on `name`.
+  syntax String ::= "checkImplementsExternName" "(" CompExternName "," Bool ")" [symbol(checkImplementsExternName), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsParts
+  // Validates a `(implements "...")` qualifier against item kind, primary extern
+  // name, and interface target name. Returns `""` if valid.
+  syntax String ::= "checkImplementsParts" "(" String "," String "," Bool ")" [symbol(checkImplementsParts), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckInlineExportsImplements
+  syntax String ::= "checkInlineExportsImplements" "(" CompInstanceExports ")" [symbol(checkInlineExportsImplements), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckInstanceTypeDeclsImplements
+  syntax String ::= "checkInstanceTypeDeclsImplements" "(" InstanceTypeDecls ")" [symbol(checkInstanceTypeDeclsImplements), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: FieldImplementsErr
+  // Validates any `(implements "...")` qualifiers appearing on a `ComponentField`
+  // before `wasm_krs` executes it. Returns `""` when valid.
+  syntax String ::= "fieldImplementsErr" "(" ComponentField ")" [symbol(fieldImplementsErr), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: FirstErr
+  syntax String ::= "firstErr" "(" String "," String ")" [symbol(firstErr), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsInstanceExternDesc
+  syntax Bool ::= "isInstanceExternDesc" "(" CompExternDesc ")" [symbol(isInstanceExternDesc), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsInstanceItemRef
+  syntax Bool ::= "isInstanceItemRef" "(" CompItemRef ")" [symbol(isInstanceItemRef), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceAt
+  syntax Bool ::= "isValidInterfaceAt" "(" String "," Int "," Int "," Int ")" [symbol(isValidInterfaceAt), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceName
+  // Returns `true` iff `s` is a valid Component Model interface name of the form
+  // `namespace:package/interface` or `namespace:package/interface@version`.
+  syntax Bool ::= "isValidInterfaceName" "(" String ")" [symbol(isValidInterfaceName), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt
+  syntax Bool ::= "isValidInterfaceTailAt" "(" String "," Int "," Int "," Int ")" [symbol(isValidInterfaceTailAt), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabName
+  // Returns `true` iff `s` is a valid Component Model kebab-name (lowercase ASCII
+  // letters, digits, single internal hyphens; starts with a lowercase letter and
+  // does not end with a hyphen).
+  syntax Bool ::= "isValidKebabName" "(" String ")" [symbol(isValidKebabName), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest
+  syntax Bool ::= "isValidKebabRest" "(" String "," Int "," Int "," Bool ")" [symbol(isValidKebabRest), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabSlice
+  syntax Bool ::= "isValidKebabSlice" "(" String "," Int "," Int ")" [symbol(isValidKebabSlice), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart
+  syntax Bool ::= "isValidKebabStart" "(" String "," Int "," Int "," Int "," Int ")" [symbol(isValidKebabStart), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep
+  syntax Bool ::= "isValidKebabStep" "(" String "," Int "," Int "," Bool "," Int ")" [symbol(isValidKebabStep), function, total]
+
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: comp_field_implements_invalid
+  rule [comp-field-implements-invalid]:
+    <k> # instCompField ( _:Int , Field:ComponentField , _:CompEnv , _:Map , _:Bool ) => # trap ( fieldImplementsErr ( Field:ComponentField ) ) ... </k>
+    <status> # running </status>
+    requires fieldImplementsErr ( Field:ComponentField ) =/=String #token("\"\"","String")::String
+    [priority(20)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_exp
+  rule checkComponentTypeDeclsImplements ( ( export Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--cctd_exp)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_exp_n
+  rule checkComponentTypeDeclsImplements ( ( export _:WasmId Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--cctd_exp_n)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_imp
+  rule checkComponentTypeDeclsImplements ( ( import Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--cctd_imp)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_imp_n
+  rule checkComponentTypeDeclsImplements ( ( import _:WasmId Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--cctd_imp_n)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_other
+  rule checkComponentTypeDeclsImplements ( _:ComponentTypeDecls ) => #token("\"\"","String")::String [owise, label(starstream_wasm--cctd_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_ty
+  rule checkComponentTypeDeclsImplements ( ( type Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--cctd_ty)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctd_ty_n
+  rule checkComponentTypeDeclsImplements ( ( type _:WasmId Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--cctd_ty_n)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cctds_cons
+  rule checkComponentTypeDeclsImplements ( H:ComponentTypeDecl T:ComponentTypeDecls ) => firstErr ( checkComponentTypeDeclsImplements ( H:ComponentTypeDecl ) , checkComponentTypeDeclsImplements ( T:ComponentTypeDecls ) ) [label(starstream_wasm--cctds_cons)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: ccti_comp
+  rule checkCompTypeImplements ( ( component Decls:ComponentTypeDecls ) ) => checkComponentTypeDeclsImplements ( Decls:ComponentTypeDecls ) [label(starstream_wasm--ccti_comp)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: ccti_inst
+  rule checkCompTypeImplements ( ( instance Decls:InstanceTypeDecls ) ) => checkInstanceTypeDeclsImplements ( Decls:InstanceTypeDecls ) [label(starstream_wasm--ccti_inst)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: ccti_other
+  rule checkCompTypeImplements ( _:CompTypeDef ) => #token("\"\"","String")::String [owise, label(starstream_wasm--ccti_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cedi_ci
+  rule checkExternDescImplements ( ( component Decls:ComponentTypeDecls ) ) => checkComponentTypeDeclsImplements ( Decls:ComponentTypeDecls ) [label(starstream_wasm--cedi_ci)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cedi_cin
+  rule checkExternDescImplements ( ( component _:WasmId Decls:ComponentTypeDecls ) ) => checkComponentTypeDeclsImplements ( Decls:ComponentTypeDecls ) [label(starstream_wasm--cedi_cin)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cedi_ii
+  rule checkExternDescImplements ( ( instance Decls:InstanceTypeDecls ) ) => checkInstanceTypeDeclsImplements ( Decls:InstanceTypeDecls ) [label(starstream_wasm--cedi_ii)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cedi_iin
+  rule checkExternDescImplements ( ( instance _:WasmId Decls:InstanceTypeDecls ) ) => checkInstanceTypeDeclsImplements ( Decls:InstanceTypeDecls ) [label(starstream_wasm--cedi_iin)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cedi_other
+  rule checkExternDescImplements ( _:CompExternDesc ) => #token("\"\"","String")::String [owise, label(starstream_wasm--cedi_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsParts, branch 1
+  rule checkImplementsParts ( _:String , _:String , IsInst:Bool ) => #token("\"only instances can have an `implements`\"","String")::String
+    requires notBool IsInst:Bool [label(starstream_wasm--check_implements_parts_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsParts, branch 2
+  rule checkImplementsParts ( Primary:String , _:String , IsInst:Bool ) => #token("\"extern name is not valid with `implements`\"","String")::String
+    requires (notBool (notBool IsInst:Bool)) andThenBool (notBool isValidKebabName ( Primary:String )) [label(starstream_wasm--check_implements_parts_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsParts, branch 3
+  rule checkImplementsParts ( Primary:String , Iface:String , IsInst:Bool ) => #token("\"implements target must be a valid interface name\"","String")::String
+    requires ((notBool (notBool IsInst:Bool)) andThenBool (notBool (notBool isValidKebabName ( Primary:String )))) andThenBool (notBool isValidInterfaceName ( Iface:String )) [label(starstream_wasm--check_implements_parts_3)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: CheckImplementsParts, branch 4
+  rule checkImplementsParts ( Primary:String , Iface:String , IsInst:Bool ) => #token("\"\"","String")::String
+    requires ((notBool (notBool IsInst:Bool)) andThenBool (notBool (notBool isValidKebabName ( Primary:String )))) andThenBool (notBool (notBool isValidInterfaceName ( Iface:String ))) [label(starstream_wasm--check_implements_parts_4)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cia_eid
+  rule checkImplementsAttrs ( ( external - id _:WasmString ) , _:WasmString , _:Bool ) => #token("\"\"","String")::String [label(starstream_wasm--cia_eid)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cia_impl_only
+  rule checkImplementsAttrs ( ( implements Iface:WasmString ) , Primary:WasmString , IsInst:Bool ) => checkImplementsParts ( decodeWasmString ( Primary:WasmString ) , decodeWasmString ( Iface:WasmString ) , IsInst:Bool ) [label(starstream_wasm--cia_impl_only)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cia_impl_then
+  rule checkImplementsAttrs ( ( implements Iface:WasmString ) _:CompExternNameAfterImplements , Primary:WasmString , IsInst:Bool ) => checkImplementsParts ( decodeWasmString ( Primary:WasmString ) , decodeWasmString ( Iface:WasmString ) , IsInst:Bool ) [label(starstream_wasm--cia_impl_then)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cia_vs_only
+  rule checkImplementsAttrs ( ( version - suffix _:WasmString ) , _:WasmString , _:Bool ) => #token("\"\"","String")::String [label(starstream_wasm--cia_vs_only)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cia_vs_then
+  rule checkImplementsAttrs ( ( version - suffix _:WasmString ) _:CompExternNameAfterVersionSuffix , _:WasmString , _:Bool ) => #token("\"\"","String")::String [label(starstream_wasm--cia_vs_then)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: ciei_cons
+  rule checkInlineExportsImplements ( H:CompInstanceExport T:CompInstanceExports ) => firstErr ( checkInlineExportsImplements ( H:CompInstanceExport ) , checkInlineExportsImplements ( T:CompInstanceExports ) ) [label(starstream_wasm--ciei_cons)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: ciei_exp
+  rule checkInlineExportsImplements ( ( export Name:CompExternName Item:CompItemRef ) ) => checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) [label(starstream_wasm--ciei_exp)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cien_attr
+  rule checkImplementsExternName ( Primary:WasmString Attrs:CompExternNameAttrs , IsInst:Bool ) => checkImplementsAttrs ( Attrs:CompExternNameAttrs , Primary:WasmString , IsInst:Bool ) [label(starstream_wasm--cien_attr)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: cien_bare
+  rule checkImplementsExternName ( _:CompExternName , _:Bool ) => #token("\"\"","String")::String [owise, label(starstream_wasm--cien_bare)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citd_exp
+  rule checkInstanceTypeDeclsImplements ( ( export Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--citd_exp)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citd_exp_n
+  rule checkInstanceTypeDeclsImplements ( ( export _:WasmId Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--citd_exp_n)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citd_other
+  rule checkInstanceTypeDeclsImplements ( _:InstanceTypeDecls ) => #token("\"\"","String")::String [owise, label(starstream_wasm--citd_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citd_ty
+  rule checkInstanceTypeDeclsImplements ( ( type Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--citd_ty)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citd_ty_n
+  rule checkInstanceTypeDeclsImplements ( ( type _:WasmId Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--citd_ty_n)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: citds_cons
+  rule checkInstanceTypeDeclsImplements ( H:InstanceTypeDecl T:InstanceTypeDecls ) => firstErr ( checkInstanceTypeDeclsImplements ( H:InstanceTypeDecl ) , checkInstanceTypeDeclsImplements ( T:InstanceTypeDecls ) ) [label(starstream_wasm--citds_cons)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: dcen_attr
   rule decodeCompExternName ( S:WasmString _:CompExternNameAttrs ) => decodeWasmString ( S:WasmString ) [label(starstream_wasm--dcen_attr)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export
+  rule fieldImplementsErr ( ( export Name:CompExternName Item:CompItemRef ) ) => checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) [label(starstream_wasm--fie_export)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export_ascribed
+  rule fieldImplementsErr ( ( export Name:CompExternName Item:CompItemRef Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--fie_export_ascribed)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export_ascribed_named
+  rule fieldImplementsErr ( ( export _:WasmId Name:CompExternName Item:CompItemRef Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--fie_export_ascribed_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export_named
+  rule fieldImplementsErr ( ( export _:WasmId Name:CompExternName Item:CompItemRef ) ) => checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) [label(starstream_wasm--fie_export_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_import
+  rule fieldImplementsErr ( ( import Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--fie_import)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_inline_inst
+  rule fieldImplementsErr ( ( instance Exps:CompInstanceExports ) ) => checkInlineExportsImplements ( Exps:CompInstanceExports ) [label(starstream_wasm--fie_inline_inst)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_inline_inst_named
+  rule fieldImplementsErr ( ( instance _:WasmId Exps:CompInstanceExports ) ) => checkInlineExportsImplements ( Exps:CompInstanceExports ) [label(starstream_wasm--fie_inline_inst_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_other
+  rule fieldImplementsErr ( _:ComponentField ) => #token("\"\"","String")::String [owise, label(starstream_wasm--fie_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_type
+  rule fieldImplementsErr ( ( type Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--fie_type)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_type_named
+  rule fieldImplementsErr ( ( type _:WasmId Ty:CompTypeDef ) ) => checkCompTypeImplements ( Ty:CompTypeDef ) [label(starstream_wasm--fie_type_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: FirstErr, branch 1
+  rule firstErr ( A:String , _:String ) => A:String
+    requires A:String =/=String #token("\"\"","String")::String [label(starstream_wasm--first_err_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: FirstErr, branch 2
+  rule firstErr ( A:String , B:String ) => B:String
+    requires notBool (A:String =/=String #token("\"\"","String")::String) [label(starstream_wasm--first_err_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_i
+  rule isInstanceExternDesc ( ( instance _:InstanceTypeDecls ) ) => true [label(starstream_wasm--iied_i)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_ie
+  rule isInstanceExternDesc ( ( instance ) ) => true [label(starstream_wasm--iied_ie)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_in
+  rule isInstanceExternDesc ( ( instance _:WasmId _:InstanceTypeDecls ) ) => true [label(starstream_wasm--iied_in)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_ine
+  rule isInstanceExternDesc ( ( instance _:WasmId ) ) => true [label(starstream_wasm--iied_ine)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_other
+  rule isInstanceExternDesc ( _:CompExternDesc ) => false [owise, label(starstream_wasm--iied_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_t
+  rule isInstanceExternDesc ( ( instance ( type _:Index ) ) ) => true [label(starstream_wasm--iied_t)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iied_tn
+  rule isInstanceExternDesc ( ( instance _:WasmId ( type _:Index ) ) ) => true [label(starstream_wasm--iied_tn)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iiir_inst
+  rule isInstanceItemRef ( ( instance _:Index ) ) => true [label(starstream_wasm--iiir_inst)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: iiir_other
+  rule isInstanceItemRef ( _:CompItemRef ) => false [owise, label(starstream_wasm--iiir_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceAt, branch 1
+  rule isValidInterfaceAt ( _:String , Colon:Int , Slash:Int , _:Int ) => false
+    requires (Colon:Int <=Int 0) orElseBool (Slash:Int <=Int (Colon:Int +Int 1)) [label(starstream_wasm--is_valid_interface_at_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceAt, branch 2
+  rule isValidInterfaceAt ( S:String , Colon:Int , Slash:Int , Len:Int ) => (isValidKebabSlice ( S:String , 0 , Colon:Int ) andThenBool isValidKebabSlice ( S:String , Colon:Int +Int 1 , Slash:Int )) andThenBool isValidInterfaceTailAt ( S:String , Slash:Int +Int 1 , Len:Int , findString(S:String, #token("\"@\"","String")::String, 0) )
+    requires notBool ((Colon:Int <=Int 0) orElseBool (Slash:Int <=Int (Colon:Int +Int 1))) [label(starstream_wasm--is_valid_interface_at_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceName
+  rule isValidInterfaceName ( S:String ) => isValidInterfaceAt ( S:String , findString(S:String, #token("\":\"","String")::String, 0) , findString(S:String, #token("\"/\"","String")::String, 0) , lengthString(S:String) ) [label(starstream_wasm--is_valid_interface_name)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt, branch 1
+  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , Len:Int )
+    requires At:Int <Int 0 [label(starstream_wasm--is_valid_interface_tail_at_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt, branch 2
+  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , At:Int ) andThenBool (Len:Int >Int (At:Int +Int 1))
+    requires notBool (At:Int <Int 0) [label(starstream_wasm--is_valid_interface_tail_at_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabName
+  rule isValidKebabName ( S:String ) => isValidKebabSlice ( S:String , 0 , lengthString(S:String) ) [label(starstream_wasm--is_valid_kebab_name)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest, branch 1
+  rule isValidKebabRest ( _:String , Idx:Int , End:Int , _:Bool ) => true
+    requires Idx:Int >=Int End:Int [label(starstream_wasm--is_valid_kebab_rest_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest, branch 2
+  rule isValidKebabRest ( S:String , Idx:Int , End:Int , PrevDash:Bool ) => isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , ordChar(substrString(S:String, Idx:Int, Idx:Int +Int 1)) )
+    requires notBool (Idx:Int >=Int End:Int) [label(starstream_wasm--is_valid_kebab_rest_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabSlice, branch 1
+  rule isValidKebabSlice ( _:String , Start:Int , End:Int ) => false
+    requires End:Int <=Int Start:Int [label(starstream_wasm--is_valid_kebab_slice_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabSlice, branch 2
+  rule isValidKebabSlice ( S:String , Start:Int , End:Int ) => isValidKebabStart ( S:String , Start:Int +Int 1 , End:Int , ordChar(substrString(S:String, Start:Int, Start:Int +Int 1)) , ordChar(substrString(S:String, End:Int -Int 1, End:Int)) )
+    requires notBool (End:Int <=Int Start:Int) [label(starstream_wasm--is_valid_kebab_slice_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart, branch 1
+  rule isValidKebabStart ( S:String , Next:Int , End:Int , First:Int , Last:Int ) => isValidKebabRest ( S:String , Next:Int , End:Int , false )
+    requires ((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) andThenBool (Last:Int =/=Int 45) [label(starstream_wasm--is_valid_kebab_start_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart, branch 2
+  rule isValidKebabStart ( _:String , _:Int , _:Int , First:Int , Last:Int ) => false
+    requires notBool (((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) andThenBool (Last:Int =/=Int 45)) [label(starstream_wasm--is_valid_kebab_start_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 1.1
+  rule isValidKebabStep ( _:String , _:Int , _:Int , PrevDash:Bool , Ch:Int ) => false
+    requires (Ch:Int ==Int 45) andThenBool PrevDash:Bool [label(starstream_wasm--is_valid_kebab_step_1_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 1.2
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , true )
+    requires (Ch:Int ==Int 45) andThenBool (notBool PrevDash:Bool) [label(starstream_wasm--is_valid_kebab_step_1_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 2
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , _:Bool , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , false )
+    requires (notBool (Ch:Int ==Int 45)) andThenBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) orElseBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) [label(starstream_wasm--is_valid_kebab_step_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 3
+  rule isValidKebabStep ( _:String , _:Int , _:Int , _:Bool , Ch:Int ) => false
+    requires (notBool (Ch:Int ==Int 45)) andThenBool (notBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) orElseBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) [label(starstream_wasm--is_valid_kebab_step_3)]
 endmodule
 
 module WASM-SYNTAX
@@ -60,7 +289,6 @@ module WASM-SYNTAX
   syntax CanonOpt
   syntax CanonOptRec
   syntax CanonOpts
-  syntax CanonOptsRes
   syntax CompAlias
   syntax CompAliasTarget
   syntax CompDefRec
@@ -72,8 +300,11 @@ module WASM-SYNTAX
   syntax CompFieldVal
   syntax CompFieldValList
   syntax CompFuncInst
+  syntax CompFuncRef
   syntax CompFuncSig
   syntax CompFuncType
+  syntax CompInlineExport
+  syntax CompInlineExports
   syntax CompInst
   syntax CompInstanceExport
   syntax CompInstanceExports
@@ -106,7 +337,9 @@ module WASM-SYNTAX
   syntax ComponentTypeDecls
   syntax CoreAliasTarget
   syntax CoreCompEnv
+  syntax CoreFuncRef
   syntax CoreInstanceExport
+  syntax CoreInstanceExportDesc
   syntax CoreInstanceExports
   syntax CoreInstantiateArg
   syntax CoreInstantiateArgs
@@ -167,6 +400,7 @@ module WASM-SYNTAX
   syntax IntUnOp
   syntax IntVal
   syntax InvokeAction
+  syntax LendStack
   syntax Limits
   syntax LimitsRec
   syntax LoadStoreOp
@@ -333,21 +567,27 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/bulk_memory.rs: BulkMemoryModuleField::ElemPassiveNamed { id, list }
   syntax ModuleField ::= "(" "elem" WasmId ElemList ")" [symbol(bulkMemoryModuleFieldElemPassiveNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonLiftExprSyntax::Plain { func }
-  syntax CanonLiftExpr ::= "(" "canon" "lift" "(" "core" "func" Index ")" ")" [symbol(canonLiftExprSyntaxPlain), format(%1%2 %3 %4%5 %6 %7%8%9)]
+  syntax CanonLiftExpr ::= "(" "canon" "lift" CoreFuncRef ")" [symbol(canonLiftExprSyntaxPlain), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonLiftExprSyntax::WithOpts { func, opts }
-  syntax CanonLiftExpr ::= "(" "canon" "lift" "(" "core" "func" Index ")" CanonOpts ")" [symbol(canonLiftExprSyntaxWithOpts), format(%1%2 %3 %4%5 %6 %7%8 %9%10)]
+  syntax CanonLiftExpr ::= "(" "canon" "lift" CoreFuncRef CanonOpts ")" [symbol(canonLiftExprSyntaxWithOpts), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonLowerExprSyntax::Plain { func }
-  syntax CanonLowerExpr ::= "(" "canon" "lower" "(" "func" Index ")" ")" [symbol(canonLowerExprSyntaxPlain), format(%1%2 %3 %4%5 %6%7%8)]
+  syntax CanonLowerExpr ::= "(" "canon" "lower" CompFuncRef ")" [symbol(canonLowerExprSyntaxPlain), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonLowerExprSyntax::WithOpts { func, opts }
-  syntax CanonLowerExpr ::= "(" "canon" "lower" "(" "func" Index ")" CanonOpts ")" [symbol(canonLowerExprSyntaxWithOpts), format(%1%2 %3 %4%5 %6%7 %8%9)]
+  syntax CanonLowerExpr ::= "(" "canon" "lower" CompFuncRef CanonOpts ")" [symbol(canonLowerExprSyntaxWithOpts), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Latin1Utf16
   syntax CanonOpt ::= "string" "-" "encoding" "=" "latin1" "+" "utf16" [symbol(canonOptSyntaxLatin1Utf16), format(%1%2%3%4%5%6%7)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Memory { mem }
   syntax CanonOpt ::= "(" "memory" Index ")" [symbol(canonOptSyntaxMemory), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::MemoryAlias { inst, name }
+  syntax CanonOpt ::= "(" "memory" "(" "core" "memory" Index WasmString ")" ")" [symbol(canonOptSyntaxMemoryAlias), format(%1%2 %3%4 %5 %6 %7%8%9)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::PostReturn { func }
   syntax CanonOpt ::= "(" "post" "-" "return" Index ")" [symbol(canonOptSyntaxPostReturn), format(%1%2%3%4 %5%6)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::PostReturnAlias { inst, name }
+  syntax CanonOpt ::= "(" "post" "-" "return" "(" "core" "func" Index WasmString ")" ")" [symbol(canonOptSyntaxPostReturnAlias), format(%1%2%3%4 %5%6 %7 %8 %9%10%11)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Realloc { func }
   syntax CanonOpt ::= "(" "realloc" Index ")" [symbol(canonOptSyntaxRealloc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::ReallocAlias { inst, name }
+  syntax CanonOpt ::= "(" "realloc" "(" "core" "func" Index WasmString ")" ")" [symbol(canonOptSyntaxReallocAlias), format(%1%2 %3%4 %5 %6 %7%8%9)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Utf16
   syntax CanonOpt ::= "string" "-" "encoding" "=" "utf16" [symbol(canonOptSyntaxUtf16), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonOptSyntax::Utf8
@@ -358,14 +598,26 @@ module WASM-SYNTAX
   syntax ComponentField ::= "(" "func" CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInline), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineEmpty { lift }
   syntax ComponentField ::= "(" "func" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineEmptyExport { exports, lift }
+  syntax ComponentField ::= "(" "func" CompInlineExports CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineEmptyExport), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineExport { exports, sig, lift }
+  syntax ComponentField ::= "(" "func" CompInlineExports CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineExport), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamed { id, sig, lift }
   syntax ComponentField ::= "(" "func" WasmId CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamed), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamedEmpty { id, lift }
   syntax ComponentField ::= "(" "func" WasmId CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamedEmpty), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamedEmptyExport { id, exports, lift }
+  syntax ComponentField ::= "(" "func" WasmId CompInlineExports CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamedEmptyExport), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftInlineNamedExport { id, exports, sig, lift }
+  syntax ComponentField ::= "(" "func" WasmId CompInlineExports CompFuncSig CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftInlineNamedExport), format(%1%2 %3 %4 %5 %6%7)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftType { ty, lift }
   syntax ComponentField ::= "(" "func" "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftType), format(%1%2 %3%4 %5%6 %7%8)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftTypeExport { exports, ty, lift }
+  syntax ComponentField ::= "(" "func" CompInlineExports "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftTypeExport), format(%1%2 %3 %4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftTypeNamed { id, ty, lift }
   syntax ComponentField ::= "(" "func" WasmId "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftTypeNamed), format(%1%2 %3 %4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LiftTypeNamedExport { id, exports, ty, lift }
+  syntax ComponentField ::= "(" "func" WasmId CompInlineExports "(" "type" Index ")" CanonLiftExpr ")" [symbol(canonicalFieldSyntaxLiftTypeNamedExport), format(%1%2 %3 %4 %5%6 %7%8 %9%10)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::Lower { lower }
   syntax ComponentField ::= "(" "core" "func" CanonLowerExpr ")" [symbol(canonicalFieldSyntaxLower), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/canonicals.rs: CanonicalFieldSyntax::LowerNamed { id, lower }
@@ -478,12 +730,20 @@ module WASM-SYNTAX
   syntax CompExternDesc ::= "(" "value" CompValType ")" [symbol(compExternDescSyntaxValue), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompExternDescSyntax::ValueNamed { id, ty }
   syntax CompExternDesc ::= "(" "value" WasmId CompValType ")" [symbol(compExternDescSyntaxValueNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CompFuncRefSyntax::Export { inst, name }
+  syntax CompFuncRef ::= "(" "func" Index WasmString ")" [symbol(compFuncRefSyntaxExport), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CompFuncRefSyntax::Index { idx }
+  syntax CompFuncRef ::= "(" "func" Index ")" [symbol(compFuncRefSyntaxIndex), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/mod.rs: CompFuncSigSyntax::Both { params, results }
   syntax CompFuncSig ::= CompParams CompResults [symbol(compFuncSigSyntaxBoth), format(%1 %2)]
   // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::Func { sig }
   syntax CompFuncType ::= "(" "func" CompFuncSig ")" [symbol(compFuncTypeSyntaxFunc), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/types.rs: CompFuncTypeSyntax::FuncEmpty
   syntax CompFuncType ::= "(" "func" ")" [symbol(compFuncTypeSyntaxFuncEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/structure.rs: CompInlineExportSyntax::Export { name }
+  syntax CompInlineExport ::= "(" "export" CompExternName ")" [symbol(compInlineExportSyntaxExport), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/mod.rs: CompInlineExportsSeq::Cons { head, tail }
+  syntax CompInlineExports ::= CompInlineExport CompInlineExports [symbol(compInlineExportsSeqCons), group(krsgroup-594e77c0cdf2e7ac97d7a2e6), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: CompInstanceExportSyntax::Export { name, item }
   syntax CompInstanceExport ::= "(" "export" CompExternName CompItemRef ")" [symbol(compInstanceExportSyntaxExport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/mod.rs: CompInstanceExportsSeq::Cons { head, tail }
@@ -498,16 +758,28 @@ module WASM-SYNTAX
   syntax CompInstantiateExpr ::= "(" "instantiate" Index CompInstantiateArgs ")" [symbol(compInstantiateExprSyntaxWithArgs), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Component { idx }
   syntax CompItemRef ::= "(" "component" Index ")" [symbol(compItemRefSyntaxComponent), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::ComponentAlias { inst, name }
+  syntax CompItemRef ::= "(" "component" Index WasmString ")" [symbol(compItemRefSyntaxComponentAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::CoreModule { idx }
   syntax CompItemRef ::= "(" "core" "module" Index ")" [symbol(compItemRefSyntaxCoreModule), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::CoreModuleAlias { inst, name }
+  syntax CompItemRef ::= "(" "core" "module" Index WasmString ")" [symbol(compItemRefSyntaxCoreModuleAlias), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Func { idx }
   syntax CompItemRef ::= "(" "func" Index ")" [symbol(compItemRefSyntaxFunc), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::FuncAlias { inst, name }
+  syntax CompItemRef ::= "(" "func" Index WasmString ")" [symbol(compItemRefSyntaxFuncAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Instance { idx }
   syntax CompItemRef ::= "(" "instance" Index ")" [symbol(compItemRefSyntaxInstance), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::InstanceAlias { inst, name }
+  syntax CompItemRef ::= "(" "instance" Index WasmString ")" [symbol(compItemRefSyntaxInstanceAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Type { idx }
   syntax CompItemRef ::= "(" "type" Index ")" [symbol(compItemRefSyntaxType), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::TypeAlias { inst, name }
+  syntax CompItemRef ::= "(" "type" Index WasmString ")" [symbol(compItemRefSyntaxTypeAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::Value { idx }
   syntax CompItemRef ::= "(" "value" Index ")" [symbol(compItemRefSyntaxValue), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: CompItemRefSyntax::ValueAlias { inst, name }
+  syntax CompItemRef ::= "(" "value" Index WasmString ")" [symbol(compItemRefSyntaxValueAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/types.rs: CompParamSyntax::Param { name, ty }
   syntax CompParam ::= "(" "param" WasmString CompValType ")" [symbol(compParamSyntaxParam), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/mod.rs: CompParamsSeq::Cons { head, tail }
@@ -612,10 +884,18 @@ module WASM-SYNTAX
   syntax ComponentField ::= "(" "core" "module" WasmId "binary" WasmStrings ")" [symbol(componentFieldSyntaxCoreModuleBinaryNamed), format(%1%2 %3 %4 %5 %6%7)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleEmpty
   syntax ComponentField ::= "(" "core" "module" ")" [symbol(componentFieldSyntaxCoreModuleEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleExport { exports, fields }
+  syntax ComponentField ::= "(" "core" "module" CompInlineExports ModuleFields ")" [symbol(componentFieldSyntaxCoreModuleExport), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleExportEmpty { exports }
+  syntax ComponentField ::= "(" "core" "module" CompInlineExports ")" [symbol(componentFieldSyntaxCoreModuleExportEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamed { id, fields }
   syntax ComponentField ::= "(" "core" "module" WasmId ModuleFields ")" [symbol(componentFieldSyntaxCoreModuleNamed), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamedEmpty { id }
   syntax ComponentField ::= "(" "core" "module" WasmId ")" [symbol(componentFieldSyntaxCoreModuleNamedEmpty), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamedExport { id, exports, fields }
+  syntax ComponentField ::= "(" "core" "module" WasmId CompInlineExports ModuleFields ")" [symbol(componentFieldSyntaxCoreModuleNamedExport), format(%1%2 %3 %4 %5 %6%7)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleNamedExportEmpty { id, exports }
+  syntax ComponentField ::= "(" "core" "module" WasmId CompInlineExports ")" [symbol(componentFieldSyntaxCoreModuleNamedExportEmpty), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleQuote { strings }
   syntax ComponentField ::= "(" "core" "module" "quote" WasmStrings ")" [symbol(componentFieldSyntaxCoreModuleQuote), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::CoreModuleQuoteNamed { id, strings }
@@ -636,16 +916,28 @@ module WASM-SYNTAX
   syntax ComponentField ::= "(" "import" CompExternName CompExternDesc ")" [symbol(componentFieldSyntaxImport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceEmpty
   syntax ComponentField ::= "(" "instance" ")" [symbol(componentFieldSyntaxInstanceEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceExportEmpty { exports }
+  syntax ComponentField ::= "(" "instance" CompInlineExports ")" [symbol(componentFieldSyntaxInstanceExportEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExports { exports }
   syntax ComponentField ::= "(" "instance" CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExports), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExportsExport { exports, items }
+  syntax ComponentField ::= "(" "instance" CompInlineExports CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExportsExport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExportsNamed { id, exports }
   syntax ComponentField ::= "(" "instance" WasmId CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExportsNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceFromExportsNamedExport { id, exports, items }
+  syntax ComponentField ::= "(" "instance" WasmId CompInlineExports CompInstanceExports ")" [symbol(componentFieldSyntaxInstanceFromExportsNamedExport), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiate { inst }
   syntax ComponentField ::= "(" "instance" CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiate), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiateExport { exports, inst }
+  syntax ComponentField ::= "(" "instance" CompInlineExports CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiateExport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiateNamed { id, inst }
   syntax ComponentField ::= "(" "instance" WasmId CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiateNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceInstantiateNamedExport { id, exports, inst }
+  syntax ComponentField ::= "(" "instance" WasmId CompInlineExports CompInstantiateExpr ")" [symbol(componentFieldSyntaxInstanceInstantiateNamedExport), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceNamedEmpty { id }
   syntax ComponentField ::= "(" "instance" WasmId ")" [symbol(componentFieldSyntaxInstanceNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::InstanceNamedExportEmpty { id, exports }
+  syntax ComponentField ::= "(" "instance" WasmId CompInlineExports ")" [symbol(componentFieldSyntaxInstanceNamedExportEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponent { fields }
   syntax ComponentField ::= "(" "component" ComponentFields ")" [symbol(componentFieldSyntaxNestedComponent), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentBinary { bytes }
@@ -654,18 +946,30 @@ module WASM-SYNTAX
   syntax ComponentField ::= "(" "component" WasmId "binary" WasmStrings ")" [symbol(componentFieldSyntaxNestedComponentBinaryNamed), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentEmpty
   syntax ComponentField ::= "(" "component" ")" [symbol(componentFieldSyntaxNestedComponentEmpty), format(%1%2%3)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentExport { exports, fields }
+  syntax ComponentField ::= "(" "component" CompInlineExports ComponentFields ")" [symbol(componentFieldSyntaxNestedComponentExport), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentExportEmpty { exports }
+  syntax ComponentField ::= "(" "component" CompInlineExports ")" [symbol(componentFieldSyntaxNestedComponentExportEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamed { id, fields }
   syntax ComponentField ::= "(" "component" WasmId ComponentFields ")" [symbol(componentFieldSyntaxNestedComponentNamed), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamedEmpty { id }
   syntax ComponentField ::= "(" "component" WasmId ")" [symbol(componentFieldSyntaxNestedComponentNamedEmpty), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamedExport { id, exports, fields }
+  syntax ComponentField ::= "(" "component" WasmId CompInlineExports ComponentFields ")" [symbol(componentFieldSyntaxNestedComponentNamedExport), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::NestedComponentNamedExportEmpty { id, exports }
+  syntax ComponentField ::= "(" "component" WasmId CompInlineExports ")" [symbol(componentFieldSyntaxNestedComponentNamedExportEmpty), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Start { func, tail }
   syntax ComponentField ::= "(" "start" Index CompStartTail ")" [symbol(componentFieldSyntaxStart), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::StartEmpty { func }
   syntax ComponentField ::= "(" "start" Index ")" [symbol(componentFieldSyntaxStartEmpty), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::Type { ty }
   syntax ComponentField ::= "(" "type" CompTypeDef ")" [symbol(componentFieldSyntaxType), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::TypeExport { exports, ty }
+  syntax ComponentField ::= "(" "type" CompInlineExports CompTypeDef ")" [symbol(componentFieldSyntaxTypeExport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::TypeNamed { id, ty }
   syntax ComponentField ::= "(" "type" WasmId CompTypeDef ")" [symbol(componentFieldSyntaxTypeNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: ComponentFieldSyntax::TypeNamedExport { id, exports, ty }
+  syntax ComponentField ::= "(" "type" WasmId CompInlineExports CompTypeDef ")" [symbol(componentFieldSyntaxTypeNamedExport), format(%1%2 %3 %4 %5%6)]
   // KRS wasm-krs/src/component/mod.rs: ComponentFieldsSeq::Cons { head, tail }
   syntax ComponentFields ::= ComponentField ComponentFields [symbol(componentFieldsSeqCons), group(krsgroup-627d20baa993d714f5af7a60), format(%1 %2)]
   // KRS wasm-krs/src/component/structure.rs: ComponentSyntax::Binary { bytes }
@@ -718,10 +1022,26 @@ module WASM-SYNTAX
   syntax CoreAliasTarget ::= "(" "core" "table" ")" [symbol(coreAliasTargetSyntaxTable), format(%1%2 %3%4)]
   // KRS wasm-krs/src/component/structure.rs: CoreAliasTargetSyntax::TableNamed { id }
   syntax CoreAliasTarget ::= "(" "core" "table" WasmId ")" [symbol(coreAliasTargetSyntaxTableNamed), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/canonicals.rs: CoreFuncRefSyntax::Export { inst, name }
+  syntax CoreFuncRef ::= "(" "core" "func" Index WasmString ")" [symbol(coreFuncRefSyntaxExport), format(%1%2 %3 %4 %5%6)]
+  // KRS wasm-krs/src/component/canonicals.rs: CoreFuncRefSyntax::Index { idx }
+  syntax CoreFuncRef ::= "(" "core" "func" Index ")" [symbol(coreFuncRefSyntaxIndex), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportDescSyntax::FuncAlias { inst, name }
+  syntax CoreInstanceExportDesc ::= "(" "func" Index WasmString ")" [symbol(coreInstanceExportDescSyntaxFuncAlias), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportDescSyntax::GlobalAlias { inst, name }
+  syntax CoreInstanceExportDesc ::= "(" "global" Index WasmString ")" [symbol(coreInstanceExportDescSyntaxGlobalAlias), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportDescSyntax::MemoryAlias { inst, name }
+  syntax CoreInstanceExportDesc ::= "(" "memory" Index WasmString ")" [symbol(coreInstanceExportDescSyntaxMemoryAlias), format(%1%2 %3 %4%5)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportDescSyntax::TableAlias { inst, name }
+  syntax CoreInstanceExportDesc ::= "(" "table" Index WasmString ")" [symbol(coreInstanceExportDescSyntaxTableAlias), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/structure.rs: CoreInstanceExportSyntax::Export { name, desc }
-  syntax CoreInstanceExport ::= "(" "export" WasmString ExportDesc ")" [symbol(coreInstanceExportSyntaxExport), format(%1%2 %3 %4%5)]
+  syntax CoreInstanceExport ::= "(" "export" WasmString CoreInstanceExportDesc ")" [symbol(coreInstanceExportSyntaxExport), format(%1%2 %3 %4%5)]
   // KRS wasm-krs/src/component/mod.rs: CoreInstanceExportsSeq::Cons { head, tail }
   syntax CoreInstanceExports ::= CoreInstanceExport CoreInstanceExports [symbol(coreInstanceExportsSeqCons), group(krsgroup-da89453b7b730d38ce5724ab), format(%1 %2)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstantiateArgSyntax::WithInlineEmpty { name }
+  syntax CoreInstantiateArg ::= "(" "with" WasmString "(" "instance" ")" ")" [symbol(coreInstantiateArgSyntaxWithInlineEmpty), format(%1%2 %3 %4%5%6%7)]
+  // KRS wasm-krs/src/component/structure.rs: CoreInstantiateArgSyntax::WithInlineExports { name, exports }
+  syntax CoreInstantiateArg ::= "(" "with" WasmString "(" "instance" CoreInstanceExports ")" ")" [symbol(coreInstantiateArgSyntaxWithInlineExports), format(%1%2 %3 %4%5 %6%7%8)]
   // KRS wasm-krs/src/component/structure.rs: CoreInstantiateArgSyntax::WithInstance { name, instance }
   syntax CoreInstantiateArg ::= "(" "with" WasmString "(" "instance" Index ")" ")" [symbol(coreInstantiateArgSyntaxWithInstance), format(%1%2 %3 %4%5 %6%7%8)]
   // KRS wasm-krs/src/component/mod.rs: CoreInstantiateArgsSeq::Cons { head, tail }
@@ -968,6 +1288,9 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/mod.rs: LocalDeclSyntax::Anon { tys }
   // Anonymous local list: `(local i32 i64)`.
   syntax LocalDecl ::= "(" "local" ValTypes ")" [symbol(localDeclSyntaxAnon), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mod.rs: LocalDeclSyntax::Empty
+  // Empty anonymous local list: `(local)`.
+  syntax LocalDecl ::= "(" "local" ")" [symbol(localDeclSyntaxEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/mod.rs: LocalDeclSyntax::Named { id, ty }
   // Named single local: `(local $tmp i32)`.
   syntax LocalDecl ::= "(" "local" WasmId ValType ")" [symbol(localDeclSyntaxNamed), format(%1%2 %3 %4%5)]
@@ -1439,6 +1762,9 @@ module WASM-SYNTAX
   // KRS wasm-krs/src/core/mod.rs: ParamDeclSyntax::Anon { tys }
   // Anonymous parameter list: `(param i32 i64)`.
   syntax ParamDecl ::= "(" "param" ValTypes ")" [symbol(paramDeclSyntaxAnon), format(%1%2 %3%4)]
+  // KRS wasm-krs/src/core/mod.rs: ParamDeclSyntax::Empty
+  // Empty anonymous parameter list: `(param)`.
+  syntax ParamDecl ::= "(" "param" ")" [symbol(paramDeclSyntaxEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/mod.rs: ParamDeclSyntax::Named { id, ty }
   // Named single parameter: `(param $x i32)`.
   syntax ParamDecl ::= "(" "param" WasmId ValType ")" [symbol(paramDeclSyntaxNamed), format(%1%2 %3 %4%5)]
@@ -1540,6 +1866,9 @@ module WASM-SYNTAX
   syntax CompTypeDef ::= "(" "resource" "(" "rep" ValType ")" ")" [symbol(resourceTypeDefResource), format(%1%2 %3%4 %5%6%7)]
   // KRS wasm-krs/src/component/resources.rs: ResourceTypeDef::ResourceDtor { rep, dtor }
   syntax CompTypeDef ::= "(" "resource" "(" "rep" ValType ")" "(" "dtor" Index ")" ")" [symbol(resourceTypeDefResourceDtor), format(%1%2 %3%4 %5%6 %7%8 %9%10%11)]
+  // KRS wasm-krs/src/core/mod.rs: ResultDeclSyntax::Empty
+  // Empty result type list: `(result)`.
+  syntax ResultDecl ::= "(" "result" ")" [symbol(resultDeclSyntaxEmpty), format(%1%2%3)]
   // KRS wasm-krs/src/core/mod.rs: ResultDeclSyntax::Result { tys }
   // Result type list: `(result i32)` or `(result i32 i64)`.
   syntax ResultDecl ::= "(" "result" ValTypes ")" [symbol(resultDeclSyntaxResult), format(%1%2 %3%4)]
@@ -1586,6 +1915,10 @@ module WASM-SYNTAX
   syntax ScriptVal ::= "(" "i32" "." "const" IntVal ")" [symbol(scriptValSyntaxI32Const), format(%1%2%3%4 %5%6)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::I64Const { value }
   syntax ScriptVal ::= "(" "i64" "." "const" IntVal ")" [symbol(scriptValSyntaxI64Const), format(%1%2%3%4 %5%6)]
+  // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefExtern { n }
+  syntax ScriptVal ::= "(" "ref" "." "extern" NatLit ")" [symbol(scriptValSyntaxRefExtern), format(%1%2%3%4 %5%6)]
+  // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefExternAny
+  syntax ScriptVal ::= "(" "ref" "." "extern" ")" [symbol(scriptValSyntaxRefExternAny), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefFuncAny
   syntax ScriptVal ::= "(" "ref" "." "func" ")" [symbol(scriptValSyntaxRefFuncAny), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/script.rs: ScriptValSyntax::RefNull { hty }
@@ -1727,6 +2060,7 @@ module WASM-SYNTAX
   syntax ComponentFields ::= ComponentField
   syntax CompStartResults ::= CompStartResult
   syntax InstanceTypeDecl ::= CompAlias
+  syntax CompInlineExports ::= CompInlineExport
   syntax ComponentTypeDecl ::= CompAlias
   syntax InstanceTypeDecls ::= InstanceTypeDecl
   syntax ComponentTypeDecls ::= ComponentTypeDecl
@@ -1735,11 +2069,11 @@ module WASM-SYNTAX
   syntax CoreInstanceExports ::= CoreInstanceExport
   syntax CoreInstantiateArgs ::= CoreInstantiateArg
   syntax CoreModuleTypeDecls ::= CoreModuleTypeDecl
+  syntax CoreInstanceExportDesc ::= ExportDesc
   syntax CanonOpts ::= CanonOpt
 
-  syntax right krsgroup-d5020dfe9751866ba57e1c60
+  syntax right krsgroup-594e77c0cdf2e7ac97d7a2e6
   syntax right krsgroup-4cf95942bb0d589dfd73c4e6
-  syntax right krsgroup-739254ca57476362102db3f7
   syntax right krsgroup-87592d75abbd9c48bfab2cdd
   syntax right krsgroup-f913c32ac523c80eb00d9535
   syntax right krsgroup-a35a4acea5bcca858d976e45
@@ -1747,12 +2081,14 @@ module WASM-SYNTAX
   syntax right krsgroup-69f89c8518da61a1178c05c8
   syntax right krsgroup-e19479e531a40f66774a5439
   syntax right krsgroup-856060290f693c6705e452ca
-  syntax right krsgroup-4bcd3259bc6389051eb92a4e
+  syntax right krsgroup-739254ca57476362102db3f7
   syntax right krsgroup-081bc12da75e7ec8d3d714ab
+  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
   syntax right krsgroup-6fe857c9bbb2239f17c396b5
   syntax right krsgroup-24d0e1e65339d5bdc14021c7
   syntax right krsgroup-dbd8a595293151dcd642e6a1
   syntax right krsgroup-be6f1a1ff97085fb9c00ef12
+  syntax right krsgroup-d5020dfe9751866ba57e1c60
   syntax right krsgroup-0c59077839a5ca65a21b6b0a
   syntax right krsgroup-42bf80537c1257e57fc2b0a0
   syntax right krsgroup-da89453b7b730d38ce5724ab
@@ -1760,7 +2096,6 @@ module WASM-SYNTAX
   syntax right krsgroup-54fc4f8ae138c23459189bd3
   syntax right krsgroup-6d26c1fecdfe366b77d28297
   syntax right krsgroup-46bcc32485850ea2696cfb6a
-  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
   syntax right krsgroup-efff6b25c7e7e0018e6cef76
   syntax right krsgroup-627d20baa993d714f5af7a60
   syntax right krsgroup-36e8919bc96064a0fdf76631
@@ -1769,6 +2104,7 @@ module WASM-SYNTAX
   syntax right krsgroup-d79ec0bfcffdf150adf41e3b
   syntax right krsgroup-c21c0532ae1f46d3594f7b8e
   syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
+  syntax right krsgroup-4bcd3259bc6389051eb92a4e
 
   syntax lexical Digit = r"[0-9]"
   syntax lexical Exp = r"[eE]{Sign}?{Num}"
@@ -1777,12 +2113,14 @@ module WASM-SYNTAX
   syntax lexical HexNum = r"{HexDigit}(_?{HexDigit})*"
   syntax lexical IdChar = r"[0-9A-Za-z!#$%&'*+\\-./<=>?@\\\\\\^_`|~]"
   syntax lexical Num = r"{Digit}(_?{Digit})*"
+  syntax lexical NzHex = r"[1-9a-fA-F]"
   syntax lexical Sign = r"[+\\-]"
-  syntax lexical StringElem = r"([^\\\"\\\\\\n\\r\\t]|\\\\[tnr'\\\"\\\\]|\\\\{HexDigit}{HexDigit}|\\\\u\\{{HexNum}\\})"
+  syntax lexical StringElem = r"([^\\\"\\\\\\n\\r\\t]|\\\\[tnr'\\\"\\\\]|\\\\{HexDigit}{HexDigit}|\\\\u\\{{UnicodeScalarHex}\\})"
+  syntax lexical UnicodeScalarHex = r"(0(_?0)*|(0_?)*({NzHex}|({NzHex}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit})|([1-9a-cA-Ce-fE-F]_?{HexDigit}_?{HexDigit}_?{HexDigit})|([dD]_?[0-7]_?{HexDigit}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})|(1_?0_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})))"
 
-  syntax #Layout ::= r"(\\(;([^;]|;[^)])*;\\))" [token]
   syntax #Layout ::= r"(;;[^\\n\\r]*)" [token]
   syntax #Layout ::= r"([\\ \\n\\r\\t])" [token]
+  syntax #Layout ::= r"(\\(;([^;]|;+[^;)])*;+\\))" [token]
 endmodule
 
 module WASM
@@ -1802,13 +2140,11 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: AddElemToAcc
   syntax ModBuildAcc ::= "addElemToAcc" "(" NormElem "," ModBuildAcc ")" [symbol(addElemToAcc), function, total]
   // KRS wasm-krs/src/semantics/component.rs: AddSingleCompInlineExport
-  syntax Map ::= "addSingleCompInlineExport" "(" CompInstanceExport "," CompEnv "," Map ")" [symbol(addSingleCompInlineExport), function, total]
+  syntax Map ::= "addSingleCompInlineExport" "(" CompInstanceExport "," CompEnv "," Map "," Map ")" [symbol(addSingleCompInlineExport), function, total]
   // KRS wasm-krs/src/semantics/component.rs: AddSingleCompInstArg
-  syntax Map ::= "addSingleCompInstArg" "(" CompInstantiateArg "," CompEnv "," Map ")" [symbol(addSingleCompInstArg), function, total]
+  syntax Map ::= "addSingleCompInstArg" "(" CompInstantiateArg "," CompEnv "," Map "," Map ")" [symbol(addSingleCompInstArg), function, total]
   // KRS wasm-krs/src/semantics/component.rs: AddSingleCoreInlineExport
-  syntax Map ::= "addSingleCoreInlineExport" "(" CoreInstanceExport "," CompEnv "," Map ")" [symbol(addSingleCoreInlineExport), function, total]
-  // KRS wasm-krs/src/semantics/component.rs: AddSingleCoreInstArg
-  syntax Map ::= "addSingleCoreInstArg" "(" CoreInstantiateArg "," CompEnv "," Map ")" [symbol(addSingleCoreInstArg), function, total]
+  syntax Map ::= "addSingleCoreInlineExport" "(" CoreInstanceExport "," CompEnv "," Map "," Map ")" [symbol(addSingleCoreInlineExport), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: AlignTo
   syntax Int ::= "alignTo" "(" Int "," Int ")" [symbol(alignTo), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: AllocHandle
@@ -1859,13 +2195,11 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: BoolToI32
   syntax Int ::= "boolToI32" "(" Bool ")" [symbol(boolToI32), function, total]
   // KRS wasm-krs/src/semantics/component.rs: BuildCompInlineExports
-  syntax Map ::= "buildCompInlineExports" "(" CompInstanceExports "," CompEnv "," Map ")" [symbol(buildCompInlineExports), function, total]
+  syntax Map ::= "buildCompInlineExports" "(" CompInstanceExports "," CompEnv "," Map "," Map ")" [symbol(buildCompInlineExports), function, total]
   // KRS wasm-krs/src/semantics/component.rs: BuildCompInstArgMap
-  syntax Map ::= "buildCompInstArgMap" "(" CompInstantiateArgs "," CompEnv "," Map ")" [symbol(buildCompInstArgMap), function, total]
+  syntax Map ::= "buildCompInstArgMap" "(" CompInstantiateArgs "," CompEnv "," Map "," Map ")" [symbol(buildCompInstArgMap), function, total]
   // KRS wasm-krs/src/semantics/component.rs: BuildCoreInlineExports
-  syntax Map ::= "buildCoreInlineExports" "(" CoreInstanceExports "," CompEnv "," Map ")" [symbol(buildCoreInlineExports), function, total]
-  // KRS wasm-krs/src/semantics/component.rs: BuildCoreInstArgMap
-  syntax Map ::= "buildCoreInstArgMap" "(" CoreInstantiateArgs "," CompEnv "," Map ")" [symbol(buildCoreInstArgMap), function, total]
+  syntax Map ::= "buildCoreInlineExports" "(" CoreInstanceExports "," CompEnv "," Map "," Map ")" [symbol(buildCoreInlineExports), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildFieldsPass
   syntax ModBuildAcc ::= "buildFieldsPass" "(" ModuleFields "," ModEnv "," ModBuildAcc ")" [symbol(buildFieldsPass), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildGlobalSpecField
@@ -1873,13 +2207,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildImpMem
   syntax NormImport ::= "buildImpMem" "(" String "," String "," LimitsRec ")" [symbol(buildImpMem), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildImpTable
-  syntax NormImport ::= "buildImpTable" "(" String "," String "," LimitsRec ")" [symbol(buildImpTable), function, total]
+  syntax NormImport ::= "buildImpTable" "(" String "," String "," LimitsRec "," NormValType ")" [symbol(buildImpTable), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildImportFromFuncInner
   syntax NormImport ::= "buildImportFromFuncInner" "(" FuncInner "," ModEnv ")" [symbol(buildImportFromFuncInner), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildInlineDataMemAcc
   syntax ModBuildAcc ::= "buildInlineDataMemAcc" "(" Bytes "," MemoryInner "," ModBuildAcc ")" [symbol(buildInlineDataMemAcc), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildInlineElemTableAcc
-  syntax ModBuildAcc ::= "buildInlineElemTableAcc" "(" NormInstrList "," TableInner "," ModBuildAcc ")" [symbol(buildInlineElemTableAcc), function, total]
+  syntax ModBuildAcc ::= "buildInlineElemTableAcc" "(" NormValType "," NormInstrList "," TableInner "," ModBuildAcc ")" [symbol(buildInlineElemTableAcc), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildMemorySpecField
   syntax ModBuildAcc ::= "buildMemorySpecField" "(" MemorySpec "," MemoryInner "," ModEnv "," ModBuildAcc ")" [symbol(buildMemorySpecField), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: BuildNormExport
@@ -2023,25 +2357,23 @@ module WASM
   syntax ExecControl ::= "#" "cabiWrapVariant" "(" String ")" [symbol(canonAbiControlCabiWrapVariant), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CanonAbiControl::CallCompFunc { func_addr, args }
   syntax ExecControl ::= "#" "callCompFunc" "(" Int "," CompValList ")" [symbol(canonAbiControlCallCompFunc), format(%1%2%3%4%5 %6%7)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf
-  syntax Int ::= "canonLowerCoreParamsOf" "(" CompFuncInst ")" [symbol(canonLowerCoreParamsOf), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf
-  syntax Int ::= "canonLowerCoreResultsOf" "(" CompFuncInst ")" [symbol(canonLowerCoreResultsOf), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreBaseParams
+  syntax NormValTypeList ::= "canonLowerCoreBaseParams" "(" FlatTypeList ")" [symbol(canonLowerCoreBaseParams), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreFuncTypeOf
+  syntax NormFuncType ::= "canonLowerCoreFuncTypeOf" "(" CompFuncInst ")" [symbol(canonLowerCoreFuncTypeOf), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamTypesOf
+  syntax NormValTypeList ::= "canonLowerCoreParamTypesOf" "(" FlatTypeList "," FlatTypeList ")" [symbol(canonLowerCoreParamTypesOf), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultTypesOf
+  syntax NormValTypeList ::= "canonLowerCoreResultTypesOf" "(" FlatTypeList ")" [symbol(canonLowerCoreResultTypesOf), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: CanonOptRecCtor::Opts { mem_addr, realloc_addr, post_return_addr }
   // `mem_addr`, `realloc_addr`, `post_return_addr` are `-1` when omitted.
   syntax CanonOptRec ::= "#" "canonOpts" "(" Int "," Int "," Int ")" [symbol(canonOptRecCtorOpts), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS wasm-krs/src/semantics/component.rs: CanonOptsResCtor::Err { msg }
-  syntax CanonOptsRes ::= "#" "canonOptsErr" "(" String ")" [symbol(canonOptsResCtorErr), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/component.rs: CanonOptsResCtor::Ok { opts }
-  syntax CanonOptsRes ::= "#" "canonOptsOk" "(" CanonOptRec ")" [symbol(canonOptsResCtorOk), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/elaborate.rs: CeilPages
   syntax Int ::= "ceilPages" "(" Int ")" [symbol(ceilPages), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: Chop32
   syntax Int ::= "chop32" "(" Int ")" [symbol(chop32), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: Chop64
   syntax Int ::= "chop64" "(" Int ")" [symbol(chop64), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: ClearLendsLoop
-  syntax Map ::= "clearLendsLoop" "(" Map "," Int "," Int ")" [symbol(clearLendsLoop), function, total]
   // KRS wasm-krs/src/semantics/core.rs: ClzLoop
   syntax Int ::= "clzLoop" "(" Int "," Int "," Int ")" [symbol(clzLoop), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CoerceLiftFlat
@@ -2091,8 +2423,6 @@ module WASM
   syntax CompExternVal ::= "#" "cExtComp" "(" ComponentFields ")" [symbol(compExternValCtorCExtComp), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompExternValCtor::CExtCompEmpty
   syntax CompExternVal ::= "#" "cExtCompEmpty" [symbol(compExternValCtorCExtCompEmpty), format(%1%2)]
-  // KRS wasm-krs/src/semantics/mod.rs: CompExternValCtor::CExtCoreInst { addr }
-  syntax CompExternVal ::= "#" "cExtCoreInst" "(" Int ")" [symbol(compExternValCtorCExtCoreInst), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompExternValCtor::CExtCoreMod { module }
   syntax CompExternVal ::= "#" "cExtCoreMod" "(" NormModule ")" [symbol(compExternValCtorCExtCoreMod), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: CompExternValCtor::CExtFunc { addr }
@@ -2127,8 +2457,6 @@ module WASM
   syntax CompTypeList ::= "compFuncResultTypes" "(" CompFuncInst ")" [symbol(compFuncResultTypes), function, total]
   // KRS wasm-krs/src/semantics/component.rs: CompInstAddExport
   syntax CompInst ::= "compInstAddExport" "(" CompInst "," String "," CompExternVal ")" [symbol(compInstAddExport), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CompInstClearLends
-  syntax CompInst ::= "compInstClearLends" "(" CompInst ")" [symbol(compInstClearLends), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: CompInstCtor::CompInst { exports, handles, next_handle, may_enter, may_leave }
   syntax CompInst ::= "#" "compInst" "(" Map "," Map "," Int "," Bool "," Bool ")" [symbol(compInstCtorCompInst), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS wasm-krs/src/semantics/component.rs: CompInstGetExport
@@ -2149,6 +2477,8 @@ module WASM
   syntax Bool ::= "compInstMayEnter" "(" CompInst ")" [symbol(compInstMayEnter), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CompInstMayLeave
   syntax Bool ::= "compInstMayLeave" "(" CompInst ")" [symbol(compInstMayLeave), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CompInstReleaseLends
+  syntax CompInst ::= "compInstReleaseLends" "(" CompInst "," IntList ")" [symbol(compInstReleaseLends), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CompInstRemoveHandle
   syntax CompInst ::= "compInstRemoveHandle" "(" CompInst "," Int ")" [symbol(compInstRemoveHandle), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: CompInstSetMayEnter
@@ -2280,20 +2610,46 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::BindOuterAlias { target, src_env, idx, env }
   // Helper for `(alias outer ...)` binding target.
   syntax ExecControl ::= "#" "bindOuterAlias" "(" OuterAliasTarget "," CompEnv "," Index "," CompEnv ")" [symbol(componentControlBindOuterAlias), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::CanonOptsDone { opts, env }
+  syntax ExecControl ::= "#" "canonOptsDone" "(" CanonOptRec "," CompEnv ")" [symbol(componentControlCanonOptsDone), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::CollectCompResults
   // Collect `CompReturn(vals)` into `<results>` after top-level component `(invoke ...)`.
   syntax ExecControl ::= "#" "collectCompResults" [symbol(componentControlCollectCompResults), format(%1%2)]
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::CompEnvDone { env }
   syntax ExecControl ::= "#" "compEnvDone" "(" CompEnv ")" [symbol(componentControlCompEnvDone), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::FinishCanonLift { cid, name, func_ty, core_func, opts_res, env }
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::ContinueCanonLift { cid, name, func_ty, core_func }
   // Helper for `canon lift` after decoding `CanonOpts`.
-  syntax ExecControl ::= "#" "finishCanonLift" "(" Int "," String "," CompTypeRec "," Int "," CanonOptsRes "," CompEnv ")" [symbol(componentControlFinishCanonLift), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15)]
-  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::FinishCanonLower { cid, name, comp_func, opts_res, env }
+  syntax ExecControl ::= "#" "continueCanonLift" "(" Int "," String "," CompTypeRec "," Int ")" [symbol(componentControlContinueCanonLift), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::ContinueCanonLower { cid, name, comp_func }
   // Helper for `canon lower` after decoding `CanonOpts`.
-  syntax ExecControl ::= "#" "finishCanonLower" "(" Int "," String "," Int "," CanonOptsRes "," CompEnv ")" [symbol(componentControlFinishCanonLower), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  syntax ExecControl ::= "#" "continueCanonLower" "(" Int "," String "," Int ")" [symbol(componentControlContinueCanonLower), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::CoreInstArgsDone { arg_map, env }
+  syntax ExecControl ::= "#" "coreInstArgsDone" "(" Map "," CompEnv ")" [symbol(componentControlCoreInstArgsDone), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::EvalCanonOpts { opts, acc, env }
+  // Evaluate `CanonOpts` sequentially (supporting inline core export aliases).
+  syntax ExecControl ::= "#" "evalCanonOpts" "(" CanonOpts "," CanonOptRec "," CompEnv ")" [symbol(componentControlEvalCanonOpts), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::EvalCanonOptsNext { rest }
+  syntax ExecControl ::= "#" "evalCanonOptsNext" "(" CanonOpts ")" [symbol(componentControlEvalCanonOptsNext), format(%1%2%3%4%5)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::EvalCoreInstArgs { args, env, arg_map }
+  // Evaluate `CoreInstantiateArgs` (supporting inline anonymous `(instance (export ...)+)`).
+  syntax ExecControl ::= "#" "evalCoreInstArgs" "(" CoreInstantiateArgs "," CompEnv "," Map ")" [symbol(componentControlEvalCoreInstArgs), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::EvalCoreInstArgsNext { rest }
+  syntax ExecControl ::= "#" "evalCoreInstArgsNext" "(" CoreInstantiateArgs ")" [symbol(componentControlEvalCoreInstArgsNext), format(%1%2%3%4%5)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::ExecCanonLift { cid, name, func_ty, lift, env }
+  // Dispatch a `canon lift` expression (resolving inline core func / option aliases).
+  syntax ExecControl ::= "#" "execCanonLift" "(" Int "," String "," CompTypeRec "," CanonLiftExpr "," CompEnv ")" [symbol(componentControlExecCanonLift), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::ExecCanonLower { cid, name, lower, env }
+  // Dispatch a `canon lower` expression (resolving inline component func / option aliases).
+  syntax ExecControl ::= "#" "execCanonLower" "(" Int "," String "," CanonLowerExpr "," CompEnv ")" [symbol(componentControlExecCanonLower), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::ExportLastCompItem { cid, exports, kind }
+  // Export the most recently added item of `kind` (`0`=core mod, `1`=func, `3`=type, `4`=inst, `5`=comp)
+  // for inline `(export "name")+` abbreviations on component definitions.
+  syntax ExecControl ::= "#" "exportLastCompItem" "(" Int "," CompInlineExports "," Int ")" [symbol(componentControlExportLastCompItem), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::FinishCompStart { res_names, env }
   // Helper for `(start ...)` waiting for `CompReturn(vals)`.
   syntax ExecControl ::= "#" "finishCompStart" "(" StrList "," CompEnv ")" [symbol(componentControlFinishCompStart), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/component.rs: ComponentControl::FinishCoreInstantiate { name, norm_mod }
+  syntax ExecControl ::= "#" "finishCoreInstantiate" "(" String "," NormModule ")" [symbol(componentControlFinishCoreInstantiate), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::InstComp { def, name, imports, use_named, save_active }
   // Start instantiating a component (`def`, optional `$id`, explicit imports, `use_named`, `save_active`).
   syntax ExecControl ::= "#" "instComp" "(" CompDefRec "," String "," Map "," Bool "," Bool ")" [symbol(componentControlInstComp), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
@@ -2308,13 +2664,11 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: ComponentControl::InstCompFinish { cid, name, save_active }
   syntax ExecControl ::= "#" "instCompFinish" "(" Int "," String "," Bool ")" [symbol(componentControlInstCompFinish), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/core.rs: CopyTableElems
-  syntax Map ::= "copyTableElems" "(" Map "," Map "," Int "," Int "," Int ")" [symbol(copyTableElems), function, total]
-  // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsBwd
-  syntax Map ::= "copyTableElemsBwd" "(" Map "," Map "," Int "," Int "," Int ")" [symbol(copyTableElemsBwd), function, total]
+  syntax Map ::= "copyTableElems" "(" Map "," Map "," Val "," Int "," Int "," Int ")" [symbol(copyTableElems), function, total]
   // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsFwd
-  syntax Map ::= "copyTableElemsFwd" "(" Map "," Map "," Int "," Int "," Int ")" [symbol(copyTableElemsFwd), function, total]
-  // KRS wasm-krs/src/semantics/core.rs: CoreCallControl::CheckIndirectCall { val, p, r, is_tail }
-  syntax ExecControl ::= "#" "checkIndirectCall" "(" Val "," Int "," Int "," Bool ")" [symbol(coreCallControlCheckIndirectCall), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  syntax Map ::= "copyTableElemsFwd" "(" Map "," Map "," Val "," Int "," Int "," Int ")" [symbol(copyTableElemsFwd), function, total]
+  // KRS wasm-krs/src/semantics/core.rs: CoreCallControl::CheckIndirectCall { val, expected_ty, is_tail }
+  syntax ExecControl ::= "#" "checkIndirectCall" "(" Val "," NormFuncType "," Bool ")" [symbol(coreCallControlCheckIndirectCall), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/core.rs: CoreCallControl::EnterCoreFunc { func }
   syntax ExecControl ::= "#" "enterCoreFunc" "(" FuncInst ")" [symbol(coreCallControlEnterCoreFunc), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/core.rs: CoreCallControl::EnterTailWasmFunc { func, args }
@@ -2361,12 +2715,10 @@ module WASM
   syntax Bytes ::= "dataBytes" "(" DataInst ")" [symbol(dataBytes), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: DataInstCtor::DataInst { data, dropped }
   syntax DataInst ::= "#" "dataInst" "(" Bytes "," Bool ")" [symbol(dataInstCtorDataInst), format(%1%2%3%4%5 %6%7)]
-  // KRS wasm-krs/src/semantics/component.rs: DecodeCanonOpt
-  syntax CanonOptsRes ::= "decodeCanonOpt" "(" CanonOpt "," CompEnv "," CanonOptRec ")" [symbol(decodeCanonOpt), function, total]
-  // KRS wasm-krs/src/semantics/component.rs: DecodeCanonOpts
-  syntax CanonOptsRes ::= "decodeCanonOpts" "(" CanonOpts "," CompEnv "," CanonOptRec ")" [symbol(decodeCanonOpts), function, total]
-  // KRS wasm-krs/src/semantics/component.rs: DecodeCanonOptsChain
-  syntax CanonOptsRes ::= "decodeCanonOptsChain" "(" CanonOptsRes "," CanonOpts "," CompEnv ")" [symbol(decodeCanonOptsChain), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: DecHandleLend
+  syntax HandleEntry ::= "decHandleLend" "(" HandleEntry ")" [symbol(decHandleLend), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: DecLendCount
+  syntax Int ::= "decLendCount" "(" Int ")" [symbol(decLendCount), function, total]
   // KRS wasm-krs/src/semantics/component.rs: DecodeCompExternName
   syntax String ::= "decodeCompExternName" "(" CompExternName ")" [symbol(decodeCompExternName), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeFuncType
@@ -2393,6 +2745,8 @@ module WASM
   syntax Int ::= "decodeNat" "(" NatLit ")" [symbol(decodeNat), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeParamsResults
   syntax TypeUseInfo ::= "decodeParamsResults" "(" ParamsResults ")" [symbol(decodeParamsResults), function, total]
+  // KRS wasm-krs/src/semantics/elaborate.rs: DecodeRefType
+  syntax NormValType ::= "decodeRefType" "(" RefType ")" [symbol(decodeRefType), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeSigned
   // Decode a `SignedIntLit` token (`+...` or `-...`, decimal or hex) into an `Int`.
   syntax Int ::= "decodeSigned" "(" SignedIntLit ")" [symbol(decodeSigned), function, total]
@@ -2405,6 +2759,8 @@ module WASM
   syntax StrList ::= "decodeStrList" "(" WasmStrings ")" [symbol(decodeStrList), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeTableLimits
   syntax LimitsRec ::= "decodeTableLimits" "(" TableType ")" [symbol(decodeTableLimits), function, total]
+  // KRS wasm-krs/src/semantics/elaborate.rs: DecodeTableRefType
+  syntax NormValType ::= "decodeTableRefType" "(" TableType ")" [symbol(decodeTableRefType), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: DecodeTypeUse
   syntax TypeUseInfo ::= "decodeTypeUse" "(" TypeUse "," ModEnv ")" [symbol(decodeTypeUse), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUnsignedClean
@@ -2522,7 +2878,8 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: EncodeStoredBytes
   syntax Bytes ::= "encodeStoredBytes" "(" MemStoreKind "," Val ")" [symbol(encodeStoredBytes), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint
-  // Encode a Unicode scalar codepoint (`0 <= cp <= 0x10FFFF`) into its UTF-8 `Bytes`.
+  // Encode a Unicode scalar codepoint (`0 <= cp <= 0x10FFFF`, excluding
+  // UTF-16 surrogates `0xD800..=0xDFFF`) into its UTF-8 `Bytes`.
   syntax Bytes ::= "encodeUtf8Codepoint" "(" Int ")" [symbol(encodeUtf8Codepoint), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: EndFinished
   // Normal completion: computation queue drained and status is `#done`.
@@ -2549,6 +2906,8 @@ module WASM
   syntax CompEnv ::= "envAddCompType" "(" CompEnv "," String "," CompTypeRec ")" [symbol(envAddCompType), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvAddCompVal
   syntax CompEnv ::= "envAddCompVal" "(" CompEnv "," String "," CompVal ")" [symbol(envAddCompVal), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvAddCoreExportVal
+  syntax CompEnv ::= "envAddCoreExportVal" "(" CompEnv "," ExternVal ")" [symbol(envAddCoreExportVal), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvAddCoreFunc
   syntax CompEnv ::= "envAddCoreFunc" "(" CompEnv "," String "," Int ")" [symbol(envAddCoreFunc), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvAddCoreGlobal
@@ -2606,8 +2965,24 @@ module WASM
   syntax NormModule ::= "envGetCoreMod" "(" CompEnv "," Index ")" [symbol(envGetCoreMod), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvGetCoreTable
   syntax Int ::= "envGetCoreTable" "(" CompEnv "," Index ")" [symbol(envGetCoreTable), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvGetLastCompItem
+  syntax CompExternVal ::= "envGetLastCompItem" "(" CompEnv "," Int ")" [symbol(envGetLastCompItem), function, total]
   // KRS wasm-krs/src/semantics/component.rs: EnvGetNestedComp
   syntax CompDefRec ::= "envGetNestedComp" "(" CompEnv "," Index ")" [symbol(envGetNestedComp), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordCompInlineExportAliases
+  syntax CompEnv ::= "envRecordCompInlineExportAliases" "(" CompInstanceExports "," CompEnv "," Map ")" [symbol(envRecordCompInlineExportAliases), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordCompInstArgAliases
+  syntax CompEnv ::= "envRecordCompInstArgAliases" "(" CompInstantiateArgs "," CompEnv "," Map ")" [symbol(envRecordCompInstArgAliases), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordCoreExportAliases
+  syntax CompEnv ::= "envRecordCoreExportAliases" "(" CoreInstanceExports "," CompEnv "," Map ")" [symbol(envRecordCoreExportAliases), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordItemRefAlias
+  syntax CompEnv ::= "envRecordItemRefAlias" "(" CompItemRef "," CompExternVal "," CompEnv ")" [symbol(envRecordItemRefAlias), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordSingleCompInlineExportAlias
+  syntax CompEnv ::= "envRecordSingleCompInlineExportAlias" "(" CompInstanceExport "," CompEnv "," Map ")" [symbol(envRecordSingleCompInlineExportAlias), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordSingleCompInstArgAlias
+  syntax CompEnv ::= "envRecordSingleCompInstArgAlias" "(" CompInstantiateArg "," CompEnv "," Map ")" [symbol(envRecordSingleCompInstArgAlias), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: EnvRecordSingleCoreExportAlias
+  syntax CompEnv ::= "envRecordSingleCoreExportAlias" "(" CoreInstanceExport "," CompEnv "," Map ")" [symbol(envRecordSingleCoreExportAlias), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: EvalCompScriptVal
   syntax CompVal ::= "evalCompScriptVal" "(" CompScriptVal ")" [symbol(evalCompScriptVal), function, total]
   // KRS wasm-krs/src/semantics/core.rs: EvalI32BinOp
@@ -2699,6 +3074,10 @@ module WASM
   syntax Int ::= "extractCompInstAddr" "(" CompExternVal ")" [symbol(extractCompInstAddr), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: ExtractCompVal
   syntax CompVal ::= "extractCompVal" "(" ResultItem ")" [symbol(extractCompVal), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: ExtractCoreFuncAddr
+  syntax Int ::= "extractCoreFuncAddr" "(" ExternVal ")" [symbol(extractCoreFuncAddr), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: ExtractCoreMemAddr
+  syntax Int ::= "extractCoreMemAddr" "(" ExternVal ")" [symbol(extractCoreMemAddr), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: ExtractFuncInnerExports
   syntax NormExportList ::= "extractFuncInnerExports" "(" FuncInner "," Int ")" [symbol(extractFuncInnerExports), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: ExtractGlobalInnerExports
@@ -2735,6 +3114,10 @@ module WASM
   syntax FlatTypeList ::= "." "FlatTypeList" [symbol(flatTypeListCtorNil), group(krsgroup-43374e44e68990763d86543d), format(%1%2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: FlatTypeListLen
   syntax Int ::= "flatTypeListLen" "(" FlatTypeList ")" [symbol(flatTypeListLen), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: FlatTypeToNormValType
+  syntax NormValType ::= "flatTypeToNormValType" "(" FlatType ")" [symbol(flatTypeToNormValType), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: FlatTypesToNormValTypes
+  syntax NormValTypeList ::= "flatTypesToNormValTypes" "(" FlatTypeList ")" [symbol(flatTypesToNormValTypes), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: FlattenCompType
   syntax FlatTypeList ::= "flattenCompType" "(" CompTypeRec ")" [symbol(flattenCompType), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: FlattenCompTypeList
@@ -2745,9 +3128,9 @@ module WASM
   syntax FlatTypeList ::= "flattenOptCompType" "(" OptCompTypeRec ")" [symbol(flattenOptCompType), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: FlattenVariantPayloads
   syntax FlatTypeList ::= "flattenVariantPayloads" "(" NamedOptCompTypeList ")" [symbol(flattenVariantPayloads), function, total]
-  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonLowerFunc { comp_id, target_comp_func, opts, params, results }
+  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonLowerFunc { comp_id, target_comp_func, opts, func_ty }
   // Core function created by `canon lower`.
-  syntax FuncInst ::= "#" "canonLowerFunc" "(" Int "," Int "," CanonOptRec "," Int "," Int ")" [symbol(funcInstCtorCanonLowerFunc), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  syntax FuncInst ::= "#" "canonLowerFunc" "(" Int "," Int "," CanonOptRec "," NormFuncType ")" [symbol(funcInstCtorCanonLowerFunc), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonResourceDrop { comp_id, res_id }
   syntax FuncInst ::= "#" "canonResourceDrop" "(" Int "," Int ")" [symbol(funcInstCtorCanonResourceDrop), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonResourceNew { comp_id, res_id }
@@ -2755,19 +3138,23 @@ module WASM
   syntax FuncInst ::= "#" "canonResourceNew" "(" Int "," Int ")" [symbol(funcInstCtorCanonResourceNew), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::CanonResourceRep { comp_id, res_id }
   syntax FuncInst ::= "#" "canonResourceRep" "(" Int "," Int ")" [symbol(funcInstCtorCanonResourceRep), format(%1%2%3%4%5 %6%7)]
-  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::UnresolvedFunc { module, name }
+  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::UnresolvedFunc { module, name, func_ty }
   // Unresolved external import stub: traps when invoked.
-  syntax FuncInst ::= "#" "unresolvedFunc" "(" String "," String ")" [symbol(funcInstCtorUnresolvedFunc), format(%1%2%3%4%5 %6%7)]
-  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::WasmFunc { mod_id, param_count, result_count, local_defaults, body }
-  syntax FuncInst ::= "#" "wasmFunc" "(" Int "," Int "," Int "," ValList "," NormInstrs ")" [symbol(funcInstCtorWasmFunc), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
+  syntax FuncInst ::= "#" "unresolvedFunc" "(" String "," String "," NormFuncType ")" [symbol(funcInstCtorUnresolvedFunc), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/mod.rs: FuncInstCtor::WasmFunc { mod_id, func_ty, local_defaults, body }
+  syntax FuncInst ::= "#" "wasmFunc" "(" Int "," NormFuncType "," ValList "," NormInstrs ")" [symbol(funcInstCtorWasmFunc), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/core.rs: FuncInstType
+  syntax NormFuncType ::= "funcInstType" "(" FuncInst ")" [symbol(funcInstType), function, total]
   // KRS wasm-krs/src/semantics/core.rs: FuncParamCount
   syntax Int ::= "funcParamCount" "(" FuncInst ")" [symbol(funcParamCount), function, total]
-  // KRS wasm-krs/src/semantics/core.rs: FuncResultCount
-  syntax Int ::= "funcResultCount" "(" FuncInst ")" [symbol(funcResultCount), function, total]
   // KRS wasm-krs/src/semantics/core.rs: FuncTypeParamCount
   syntax Int ::= "funcTypeParamCount" "(" NormFuncType ")" [symbol(funcTypeParamCount), function, total]
+  // KRS wasm-krs/src/semantics/core.rs: FuncTypeParams
+  syntax NormValTypeList ::= "funcTypeParams" "(" NormFuncType ")" [symbol(funcTypeParams), function, total]
   // KRS wasm-krs/src/semantics/core.rs: FuncTypeResultCount
   syntax Int ::= "funcTypeResultCount" "(" NormFuncType ")" [symbol(funcTypeResultCount), function, total]
+  // KRS wasm-krs/src/semantics/core.rs: FuncTypeResults
+  syntax NormValTypeList ::= "funcTypeResults" "(" NormFuncType ")" [symbol(funcTypeResults), function, total]
   // KRS wasm-krs/src/semantics/component.rs: GetCompImport
   syntax CompExternVal ::= "getCompImport" "(" String "," Map "," Map ")" [symbol(getCompImport), function, total]
   // KRS wasm-krs/src/semantics/core.rs: GetGlobalVal
@@ -2794,8 +3181,8 @@ module WASM
   syntax Int ::= "handleEntryResId" "(" HandleEntry ")" [symbol(handleEntryResId), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: HandleLiftResCtor::Err { msg }
   syntax HandleLiftRes ::= "#" "hliftErr" "(" String ")" [symbol(handleLiftResCtorErr), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: HandleLiftResCtor::Ok { inst, rep }
-  syntax HandleLiftRes ::= "#" "hliftOk" "(" CompInst "," Int ")" [symbol(handleLiftResCtorOk), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: HandleLiftResCtor::Ok { inst, rep, handle }
+  syntax HandleLiftRes ::= "#" "hliftOk" "(" CompInst "," Int "," Int ")" [symbol(handleLiftResCtorOk), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop
   syntax Bool ::= "hasBorrowedHandlesLoop" "(" Map "," Int "," Int ")" [symbol(hasBorrowedHandlesLoop), function, total]
   // KRS wasm-krs/src/semantics/component.rs: HasHashSep
@@ -2804,14 +3191,19 @@ module WASM
   syntax String ::= "hashPrefix" "(" String ")" [symbol(hashPrefix), function, total]
   // KRS wasm-krs/src/semantics/component.rs: HashSuffix
   syntax String ::= "hashSuffix" "(" String ")" [symbol(hashSuffix), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: HashSuffixAt
+  syntax String ::= "hashSuffixAt" "(" String "," Int ")" [symbol(hashSuffixAt), function, total]
   // KRS wasm-krs/src/semantics/tokens.rs: IdToString
-  syntax String ::= "idToString" "(" WasmId ")" [symbol(idToString), function, total, hook(STRING.token2string)]
+  // Convert a `WasmId` token to its raw `String` text via KRS's typed `token::to_string`.
+  syntax String ::= "idToString" "(" WasmId ")" [symbol(idToString), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ImportDescId
   syntax String ::= "importDescId" "(" CompExternDesc ")" [symbol(importDescId), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ImportDescKind
   syntax Int ::= "importDescKind" "(" CompExternDesc ")" [symbol(importDescKind), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ImportTypeBoundEq
   syntax CompTypeRec ::= "importTypeBoundEq" "(" CompExternDesc "," CompEnv ")" [symbol(importTypeBoundEq), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: IndexNotInMap
+  syntax Bool ::= "indexNotInMap" "(" Index "," Map ")" [symbol(indexNotInMap), function, total]
   // KRS wasm-krs/src/semantics/core.rs: InitTableFromValList
   syntax Map ::= "initTableFromValList" "(" Map "," Int "," Int "," Int "," ValList ")" [symbol(initTableFromValList), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: IntBinOpCtor::Add
@@ -2906,10 +3298,14 @@ module WASM
   syntax Bool ::= "isLoadOp" "(" LoadStoreOp ")" [symbol(isLoadOp), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: IsMemoryInnerImport
   syntax Bool ::= "isMemoryInnerImport" "(" MemoryInner ")" [symbol(isMemoryInnerImport), function, total]
+  // KRS wasm-krs/src/semantics/elaborate.rs: IsMemoryInnerInlineData
+  syntax Bool ::= "isMemoryInnerInlineData" "(" MemoryInner ")" [symbol(isMemoryInnerInlineData), function, total]
   // KRS wasm-krs/src/semantics/component.rs: IsResourceTypeDef
   syntax Bool ::= "isResourceTypeDef" "(" CompTypeDef ")" [symbol(isResourceTypeDef), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: IsTableInnerImport
   syntax Bool ::= "isTableInnerImport" "(" TableInner ")" [symbol(isTableInnerImport), function, total]
+  // KRS wasm-krs/src/semantics/elaborate.rs: IsTableInnerInlineElem
+  syntax Bool ::= "isTableInnerInlineElem" "(" TableInner ")" [symbol(isTableInnerInlineElem), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: IsValidChar
   syntax Bool ::= "isValidChar" "(" Int ")" [symbol(isValidChar), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: IsValidUtf8
@@ -2928,6 +3324,16 @@ module WASM
   syntax FlatType ::= "joinFlatType" "(" FlatType "," FlatType ")" [symbol(joinFlatType), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: JoinFlatTypeLists
   syntax FlatTypeList ::= "joinFlatTypeLists" "(" FlatTypeList "," FlatTypeList ")" [symbol(joinFlatTypeLists), function, total]
+  syntax String ::= "krsTokenToString_1cbecb168107d4b81d7e3866" "(" NatLit ")" [symbol(krsTokenToString_1cbecb168107d4b81d7e3866), function, total, private, hook(STRING.token2string)]
+  syntax String ::= "krsTokenToString_26c3612fc5782cf73cd807da" "(" WasmId ")" [symbol(krsTokenToString_26c3612fc5782cf73cd807da), function, total, private, hook(STRING.token2string)]
+  syntax String ::= "krsTokenToString_9bb13735eb97e82edc66b141" "(" WasmString ")" [symbol(krsTokenToString_9bb13735eb97e82edc66b141), function, total, private, hook(STRING.token2string)]
+  syntax String ::= "krsTokenToString_ccc927ee6b272a8941e6ea45" "(" SignedIntLit ")" [symbol(krsTokenToString_ccc927ee6b272a8941e6ea45), function, total, private, hook(STRING.token2string)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: LendStackAddHandle
+  syntax LendStack ::= "lendStackAddHandle" "(" LendStack "," Int "," Int ")" [symbol(lendStackAddHandle), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: LendStackCtor::Empty
+  syntax LendStack ::= "." "LendStack" [symbol(lendStackCtorEmpty), group(krsgroup-81a8db0ae217554e9507344e), format(%1%2)]
+  // KRS wasm-krs/src/semantics/mod.rs: LendStackCtor::Push { comp_id, handles, tail }
+  syntax LendStack ::= "#" "lendFrame" "(" Int "," IntList "," LendStack ")" [symbol(lendStackCtorPush), group(krsgroup-81a8db0ae217554e9507344e), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandle
   syntax HandleLiftRes ::= "liftBorrowHandle" "(" CompInst "," Int "," Int ")" [symbol(liftBorrowHandle), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandleCheck
@@ -2949,7 +3355,7 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: LimitsToNormMem
   syntax NormMem ::= "limitsToNormMem" "(" LimitsRec ")" [symbol(limitsToNormMem), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: LimitsToNormTable
-  syntax NormTable ::= "limitsToNormTable" "(" LimitsRec ")" [symbol(limitsToNormTable), function, total]
+  syntax NormTable ::= "limitsToNormTable" "(" LimitsRec "," NormValType ")" [symbol(limitsToNormTable), function, total]
   // KRS wasm-krs/src/semantics/core.rs: LoadWidth
   syntax Int ::= "loadWidth" "(" MemLoadKind ")" [symbol(loadWidth), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: LocalEnvCtor::Env { ids, count, tys }
@@ -2966,6 +3372,8 @@ module WASM
   syntax Int ::= "lookupCompIfaceFuncAddr" "(" Map "," Int "," String ")" [symbol(lookupCompIfaceFuncAddr), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupCompImport
   syntax Bool ::= "lookupCompImport" "(" String "," Map "," Bool "," Map ")" [symbol(lookupCompImport), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: LookupCompInstExport
+  syntax CompExternVal ::= "lookupCompInstExport" "(" Map "," Int "," String ")" [symbol(lookupCompInstExport), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupCompType
   syntax CompTypeRec ::= "lookupCompType" "(" Map "," Int ")" [symbol(lookupCompType), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupCompVal
@@ -2982,16 +3390,14 @@ module WASM
   syntax Int ::= "lookupIntOrNeg" "(" Map "," Int ")" [symbol(lookupIntOrNeg), function, total]
   // KRS wasm-krs/src/semantics/core.rs: LookupModExport
   syntax ExternVal ::= "lookupModExport" "(" Int "," String "," Map ")" [symbol(lookupModExport), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: LookupModInstExport
+  syntax ExternVal ::= "lookupModInstExport" "(" Map "," Int "," String ")" [symbol(lookupModInstExport), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupNormMod
   syntax NormModule ::= "lookupNormMod" "(" Map "," Int ")" [symbol(lookupNormMod), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LookupRecordFieldVal
   syntax CompVal ::= "lookupRecordFieldVal" "(" CompFieldValList "," String ")" [symbol(lookupRecordFieldVal), function, total]
   // KRS wasm-krs/src/semantics/component.rs: LookupSubInstFunc
   syntax Int ::= "lookupSubInstFunc" "(" Map "," Int "," String ")" [symbol(lookupSubInstFunc), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords
-  syntax Int ::= "lowerParamWords" "(" Int ")" [symbol(lowerParamWords), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra
-  syntax Int ::= "lowerRetptrExtra" "(" Int ")" [symbol(lowerRetptrExtra), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: MakeBlockOrLoop
   // Elaborate a `BlockBody` into `NormInstr` (`kind`: `0=block`, `1=loop`).
   syntax NormInstr ::= "makeBlockOrLoop" "(" Int "," Int "," Int "," NormInstrs ")" [symbol(makeBlockOrLoop), function, total]
@@ -2999,6 +3405,10 @@ module WASM
   syntax ExternVal ::= "makeExternValFromMod" "(" ModInst "," Int "," Int ")" [symbol(makeExternValFromMod), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: MakeMemInstr
   syntax NormInstr ::= "makeMemInstr" "(" LoadStoreOp "," Int ")" [symbol(makeMemInstr), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: MatchResultItem
+  syntax Bool ::= "matchResultItem" "(" ResultItem "," ResultItem ")" [symbol(matchResultItem), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: MatchResultList
+  syntax Bool ::= "matchResultList" "(" ResultList "," ResultList ")" [symbol(matchResultList), function, total]
   // KRS wasm-krs/src/semantics/component.rs: MaybeBindNamedComp
   syntax Map ::= "maybeBindNamedComp" "(" Bool "," String "," Int "," Map ")" [symbol(maybeBindNamedComp), function, total]
   // KRS wasm-krs/src/semantics/core.rs: MaybeBindNamedCore
@@ -3077,6 +3487,8 @@ module WASM
   syntax ModEnv ::= "#" "modEnv" "(" Map "," Map "," Int "," Map "," Int "," Map "," Int "," Map "," Int "," Map "," Int "," Map "," Int "," Map "," Int ")" [symbol(modEnvCtorEnv), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15 %16%17 %18%19 %20%21 %22%23 %24%25 %26%27 %28%29 %30%31 %32%33)]
   // KRS wasm-krs/src/semantics/core.rs: ModFuncAddr
   syntax Int ::= "modFuncAddr" "(" ModInst "," Int ")" [symbol(modFuncAddr), function, total]
+  // KRS wasm-krs/src/semantics/core.rs: ModFuncType
+  syntax NormFuncType ::= "modFuncType" "(" ModInst "," Int ")" [symbol(modFuncType), function, total]
   // KRS wasm-krs/src/semantics/core.rs: ModGlobalAddr
   syntax Int ::= "modGlobalAddr" "(" ModInst "," Int ")" [symbol(modGlobalAddr), function, total]
   // KRS wasm-krs/src/semantics/core.rs: ModInstAddData
@@ -3103,10 +3515,6 @@ module WASM
   syntax Int ::= "modMemAddr" "(" ModInst "," Int ")" [symbol(modMemAddr), function, total]
   // KRS wasm-krs/src/semantics/core.rs: ModTableAddr
   syntax Int ::= "modTableAddr" "(" ModInst "," Int ")" [symbol(modTableAddr), function, total]
-  // KRS wasm-krs/src/semantics/core.rs: ModTypeParamCount
-  syntax Int ::= "modTypeParamCount" "(" ModInst "," Int ")" [symbol(modTypeParamCount), function, total]
-  // KRS wasm-krs/src/semantics/core.rs: ModTypeResultCount
-  syntax Int ::= "modTypeResultCount" "(" ModInst "," Int ")" [symbol(modTypeResultCount), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: NamedCompTypeCtor::Entry { name, ty }
   syntax NamedCompType ::= "#" "nct" "(" String "," CompTypeRec ")" [symbol(namedCompTypeCtorEntry), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/mod.rs: NamedCompTypeListCtor::Cons { head, tail }
@@ -3131,9 +3539,6 @@ module WASM
   syntax Int ::= "namedOptCompTypeListMaxAlign" "(" NamedOptCompTypeList "," Int ")" [symbol(namedOptCompTypeListMaxAlign), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: NamedOptCompTypeListMaxSize
   syntax Int ::= "namedOptCompTypeListMaxSize" "(" NamedOptCompTypeList "," Int ")" [symbol(namedOptCompTypeListMaxSize), function, total]
-  // KRS wasm-krs/src/semantics/tokens.rs: NatToRawString
-  // Native K `STRING.token2string` hooks for each closed WAT token sort.
-  syntax String ::= "natToRawString" "(" NatLit ")" [symbol(natToRawString), function, total, hook(STRING.token2string)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormDataCtor::Active { mem, offset, data }
   syntax NormData ::= "#" "nDataActive" "(" Int "," NormInstrs "," Bytes ")" [symbol(normDataCtorActive), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormDataCtor::Passive { data }
@@ -3179,8 +3584,8 @@ module WASM
   syntax NormImport ::= "#" "nImpGlobal" "(" String "," String "," Bool "," NormValType ")" [symbol(normImportCtorGlobal), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormImportCtor::Mem { module, name, min, max }
   syntax NormImport ::= "#" "nImpMem" "(" String "," String "," Int "," Int ")" [symbol(normImportCtorMem), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormImportCtor::Table { module, name, min, max }
-  syntax NormImport ::= "#" "nImpTable" "(" String "," String "," Int "," Int ")" [symbol(normImportCtorTable), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormImportCtor::Table { module, name, min, max, reftype }
+  syntax NormImport ::= "#" "nImpTable" "(" String "," String "," Int "," Int "," NormValType ")" [symbol(normImportCtorTable), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormImportListCtor::Cons { head, tail }
   syntax NormImportList ::= "#" "nimpCons" "(" NormImport "," NormImportList ")" [symbol(normImportListCtorCons), group(krsgroup-5277be3073a1345180aca3d3), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormImportListCtor::Nil
@@ -3195,8 +3600,8 @@ module WASM
   syntax NormInstr ::= "#" "niBrTable" "(" IntList "," Int ")" [symbol(normInstrCtorNBrTable), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCall { func }
   syntax NormInstr ::= "#" "niCall" "(" Int ")" [symbol(normInstrCtorNCall), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCallIndirect { table, p, r }
-  syntax NormInstr ::= "#" "niCallIndirect" "(" Int "," Int "," Int ")" [symbol(normInstrCtorNCallIndirect), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NCallIndirect { table, ty }
+  syntax NormInstr ::= "#" "niCallIndirect" "(" Int "," NormFuncType ")" [symbol(normInstrCtorNCallIndirect), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NDataDrop { data }
   syntax NormInstr ::= "#" "niDataDrop" "(" Int ")" [symbol(normInstrCtorNDataDrop), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NDrop
@@ -3263,8 +3668,8 @@ module WASM
   syntax NormInstr ::= "#" "niReturn" [symbol(normInstrCtorNReturn), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCall { func }
   syntax NormInstr ::= "#" "niReturnCall" "(" Int ")" [symbol(normInstrCtorNReturnCall), format(%1%2%3%4%5)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCallIndirect { table, p, r }
-  syntax NormInstr ::= "#" "niReturnCallIndirect" "(" Int "," Int "," Int ")" [symbol(normInstrCtorNReturnCallIndirect), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NReturnCallIndirect { table, ty }
+  syntax NormInstr ::= "#" "niReturnCallIndirect" "(" Int "," NormFuncType ")" [symbol(normInstrCtorNReturnCallIndirect), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NSelect
   syntax NormInstr ::= "#" "niSelect" [symbol(normInstrCtorNSelect), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormInstrCtor::NStore { kind, offset }
@@ -3303,22 +3708,24 @@ module WASM
   syntax NormMemList ::= "." "NormMemList" [symbol(normMemListCtorNil), group(krsgroup-429bf478cd86e2a3e1802e05), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormModuleCtor::Module { name, types, imports, funcs, tables, mems, globals, exports, start, elems, datas }
   syntax NormModule ::= "#" "nModule" "(" String "," Map "," NormImportList "," NormFuncList "," NormTableList "," NormMemList "," NormGlobalList "," NormExportList "," Int "," NormElemList "," NormDataList ")" [symbol(normModuleCtorModule), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13 %14%15 %16%17 %18%19 %20%21 %22%23 %24%25)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormTableCtor::Table { min, max }
-  syntax NormTable ::= "#" "nTable" "(" Int "," Int ")" [symbol(normTableCtorTable), format(%1%2%3%4%5 %6%7)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormTableCtor::Table { min, max, reftype }
+  syntax NormTable ::= "#" "nTable" "(" Int "," Int "," NormValType ")" [symbol(normTableCtorTable), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormTableListCtor::Cons { head, tail }
   syntax NormTableList ::= "#" "ntblCons" "(" NormTable "," NormTableList ")" [symbol(normTableListCtorCons), group(krsgroup-bf7901afd55daaf5efe73d2d), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormTableListCtor::Nil
   syntax NormTableList ::= "." "NormTableList" [symbol(normTableListCtorNil), group(krsgroup-bf7901afd55daaf5efe73d2d), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NExternRef
   syntax NormValType ::= "#" "nExternRef" [symbol(normValTypeCtorNExternRef), format(%1%2)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NF32
+  syntax NormValType ::= "#" "nF32" [symbol(normValTypeCtorNF32), format(%1%2)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NF64
+  syntax NormValType ::= "#" "nF64" [symbol(normValTypeCtorNF64), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NFuncRef
   syntax NormValType ::= "#" "nFuncRef" [symbol(normValTypeCtorNFuncRef), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NI32
   syntax NormValType ::= "#" "nI32" [symbol(normValTypeCtorNI32), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NI64
   syntax NormValType ::= "#" "nI64" [symbol(normValTypeCtorNI64), format(%1%2)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeCtor::NOther
-  syntax NormValType ::= "#" "nOtherTy" [symbol(normValTypeCtorNOther), format(%1%2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeListCtor::Cons { head, tail }
   syntax NormValTypeList ::= "#" "nvtCons" "(" NormValType "," NormValTypeList ")" [symbol(normValTypeListCtorCons), group(krsgroup-18d376f50caac2e25921e9a8), format(%1%2%3%4%5 %6%7)]
   // KRS wasm-krs/src/semantics/elaborate.rs: NormValTypeListCtor::Nil
@@ -3329,6 +3736,10 @@ module WASM
   syntax Val ::= "normalizeCoreResultVal" "(" Val ")" [symbol(normalizeCoreResultVal), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: NormalizeRefAddr
   syntax Int ::= "normalizeRefAddr" "(" Int ")" [symbol(normalizeRefAddr), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeResultItem
+  syntax ResultItem ::= "normalizeResultItem" "(" ResultItem ")" [symbol(normalizeResultItem), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: NormalizeResultList
+  syntax ResultList ::= "normalizeResultList" "(" ResultList ")" [symbol(normalizeResultList), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: NumFlagsWords
   syntax Int ::= "numFlagsWords" "(" Int ")" [symbol(numFlagsWords), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: OptCompTypeAlign
@@ -3380,6 +3791,10 @@ module WASM
   syntax CompExternVal ::= "regInstToCompExternVal" "(" RegInst ")" [symbol(regInstToCompExternVal), function, total]
   // KRS wasm-krs/src/semantics/core.rs: RegInstToCoreAddr
   syntax Int ::= "regInstToCoreAddr" "(" RegInst ")" [symbol(regInstToCoreAddr), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ReleaseLendsInMap
+  syntax Map ::= "releaseLendsInMap" "(" Map "," Int "," IntList ")" [symbol(releaseLendsInMap), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ReleaseLendsList
+  syntax Map ::= "releaseLendsList" "(" Map "," IntList ")" [symbol(releaseLendsList), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: RepeatFlatI32
   syntax FlatTypeList ::= "repeatFlatI32" "(" Int ")" [symbol(repeatFlatI32), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: ResInfoCtor::ResInfo { owner_comp, dtor_addr }
@@ -3390,14 +3805,12 @@ module WASM
   syntax Int ::= "resInfoDtor" "(" ResInfo ")" [symbol(resInfoDtor), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ResInfoOwner
   syntax Int ::= "resInfoOwner" "(" ResInfo ")" [symbol(resInfoOwner), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: ResetHandleLend
-  syntax HandleEntry ::= "resetHandleLend" "(" HandleEntry ")" [symbol(resetHandleLend), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: ResolveBrTableTargets
   syntax IntList ::= "resolveBrTableTargets" "(" Indices "," StrList ")" [symbol(resolveBrTableTargets), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ResolveCompFuncSig
   syntax CompTypeRec ::= "resolveCompFuncSig" "(" CompFuncSig "," CompEnv ")" [symbol(resolveCompFuncSig), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ResolveCompItemRef
-  syntax CompExternVal ::= "resolveCompItemRef" "(" CompItemRef "," CompEnv ")" [symbol(resolveCompItemRef), function, total]
+  syntax CompExternVal ::= "resolveCompItemRef" "(" CompItemRef "," CompEnv "," Map ")" [symbol(resolveCompItemRef), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ResolveCompParams
   syntax NamedCompTypeList ::= "resolveCompParams" "(" CompParams "," CompEnv ")" [symbol(resolveCompParams), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ResolveCompResults
@@ -3409,7 +3822,7 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: ResolveCompValTypes
   syntax CompTypeList ::= "resolveCompValTypes" "(" CompValTypes "," CompEnv ")" [symbol(resolveCompValTypes), function, total]
   // KRS wasm-krs/src/semantics/component.rs: ResolveCoreExportDesc
-  syntax ExternVal ::= "resolveCoreExportDesc" "(" ExportDesc "," CompEnv ")" [symbol(resolveCoreExportDesc), function, total]
+  syntax ExternVal ::= "resolveCoreExportDesc" "(" CoreInstanceExportDesc "," CompEnv "," Map ")" [symbol(resolveCoreExportDesc), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: ResolveIndex
   // Resolve a WAT `Index` (`NatLit` or `WasmId`) using an `$id -> Int` environment map.
   syntax Int ::= "resolveIndex" "(" Index "," Map ")" [symbol(resolveIndex), function, total]
@@ -3436,6 +3849,10 @@ module WASM
   syntax Int ::= "resourceDtorAddr" "(" CompTypeDef "," CompEnv ")" [symbol(resourceDtorAddr), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: ResultItemCtor::CompRes { val }
   syntax ResultItem ::= "#" "compRes" "(" CompVal ")" [symbol(resultItemCtorCompRes), format(%1%2%3%4%5)]
+  // KRS wasm-krs/src/semantics/mod.rs: ResultItemCtor::CoreAnyExternRef
+  syntax ResultItem ::= "#" "coreAnyExternRef" [symbol(resultItemCtorCoreAnyExternRef), format(%1%2)]
+  // KRS wasm-krs/src/semantics/mod.rs: ResultItemCtor::CoreAnyFuncRef
+  syntax ResultItem ::= "#" "coreAnyFuncRef" [symbol(resultItemCtorCoreAnyFuncRef), format(%1%2)]
   // KRS wasm-krs/src/semantics/mod.rs: ResultItemCtor::CoreRes { val }
   syntax ResultItem ::= "#" "coreRes" "(" Val ")" [symbol(resultItemCtorCoreRes), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: ResultListCtor::Cons { head, tail }
@@ -3458,10 +3875,8 @@ module WASM
   syntax Bool ::= "safeCanDropHandle" "(" Map "," Int "," Int "," Int ")" [symbol(safeCanDropHandle), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle
   syntax Bool ::= "safeCanRepHandle" "(" Map "," Int "," Int "," Int ")" [symbol(safeCanRepHandle), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams
-  syntax Int ::= "safeCanonLowerCoreParams" "(" Map "," Int ")" [symbol(safeCanonLowerCoreParams), function, total]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults
-  syntax Int ::= "safeCanonLowerCoreResults" "(" Map "," Int ")" [symbol(safeCanonLowerCoreResults), function, total]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreFuncType
+  syntax NormFuncType ::= "safeCanonLowerCoreFuncType" "(" Map "," Int ")" [symbol(safeCanonLowerCoreFuncType), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady
   syntax Bool ::= "safeCanonLowerReady" "(" Map "," Map "," Int "," Int ")" [symbol(safeCanonLowerReady), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter
@@ -3490,14 +3905,16 @@ module WASM
   syntax Bool ::= "safeMemValidStrAt" "(" Map "," Int "," Int ")" [symbol(safeMemValidStrAt), function, total]
   // KRS wasm-krs/src/semantics/component.rs: SafeModHasExport
   syntax Bool ::= "safeModHasExport" "(" Map "," Int "," String ")" [symbol(safeModHasExport), function, total]
+  // KRS wasm-krs/src/semantics/component.rs: SafeSubstr
+  syntax String ::= "safeSubstr" "(" String "," Int "," Int ")" [symbol(safeSubstr), function, total]
   // KRS wasm-krs/src/semantics/core.rs: SetGlobalVal
   syntax GlobalInst ::= "setGlobalVal" "(" GlobalInst "," Val ")" [symbol(setGlobalVal), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: Signed32
   syntax Int ::= "signed32" "(" Int ")" [symbol(signed32), function, total]
   // KRS wasm-krs/src/semantics/mod.rs: Signed64
   syntax Int ::= "signed64" "(" Int ")" [symbol(signed64), function, total]
-  // KRS wasm-krs/src/semantics/tokens.rs: SignedToRawString
-  syntax String ::= "signedToRawString" "(" SignedIntLit ")" [symbol(signedToRawString), function, total, hook(STRING.token2string)]
+  // KRS wasm-krs/src/semantics/tokens.rs: SimpleEscapeByte
+  syntax Int ::= "simpleEscapeByte" "(" Int ")" [symbol(simpleEscapeByte), function, total]
   // KRS wasm-krs/src/semantics/component.rs: SingleStartResultName
   syntax String ::= "singleStartResultName" "(" CompStartResult ")" [symbol(singleStartResultName), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SplitFlagsWords
@@ -3518,18 +3935,12 @@ module WASM
   syntax Int ::= "strListIndexOf" "(" StrList "," String "," Int ")" [symbol(strListIndexOf), function, total]
   // KRS wasm-krs/src/semantics/canon_abi.rs: StrListLen
   syntax Int ::= "strListLen" "(" StrList ")" [symbol(strListLen), function, total]
-  // KRS wasm-krs/src/semantics/tokens.rs: StrReplaceAll
-  // Native K `STRING.replaceAll` hook (used to strip `_` digit separators).
-  syntax String ::= "strReplaceAll" "(" String "," String "," String ")" [symbol(strReplaceAll), function, total, hook(STRING.replaceAll)]
-  // KRS wasm-krs/src/semantics/tokens.rs: StrToBase
-  // Native K `STRING.string2base` hook (used for hexadecimal literals & escapes).
-  syntax Int ::= "strToBase" "(" String "," Int ")" [symbol(strToBase), function, total, hook(STRING.string2base)]
   // KRS wasm-krs/src/semantics/core.rs: TableCanGrow
   syntax Bool ::= "tableCanGrow" "(" TableInst "," Int ")" [symbol(tableCanGrow), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableCopyFrom
   syntax TableInst ::= "tableCopyFrom" "(" TableInst "," TableInst "," Int "," Int "," Int ")" [symbol(tableCopyFrom), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableElemAt
-  syntax Val ::= "tableElemAt" "(" Map "," Int ")" [symbol(tableElemAt), function, total]
+  syntax Val ::= "tableElemAt" "(" Map "," Int "," Val ")" [symbol(tableElemAt), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableFillRange
   syntax TableInst ::= "tableFillRange" "(" TableInst "," Int "," Int "," Val ")" [symbol(tableFillRange), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableFitsRange
@@ -3538,8 +3949,8 @@ module WASM
   syntax Val ::= "tableGetVal" "(" TableInst "," Int ")" [symbol(tableGetVal), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableGrowBy
   syntax TableInst ::= "tableGrowBy" "(" TableInst "," Int "," Val ")" [symbol(tableGrowBy), function, total]
-  // KRS wasm-krs/src/semantics/mod.rs: TableInstCtor::TableInst { max, size, elems }
-  syntax TableInst ::= "#" "tableInst" "(" Int "," Int "," Map ")" [symbol(tableInstCtorTableInst), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS wasm-krs/src/semantics/mod.rs: TableInstCtor::TableInst { max, size, null_val, elems }
+  syntax TableInst ::= "#" "tableInst" "(" Int "," Int "," Val "," Map ")" [symbol(tableInstCtorTableInst), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS wasm-krs/src/semantics/core.rs: TableSetVal
   syntax TableInst ::= "tableSetVal" "(" TableInst "," Int "," Val ")" [symbol(tableSetVal), function, total]
   // KRS wasm-krs/src/semantics/core.rs: TableSizeVal
@@ -3551,6 +3962,9 @@ module WASM
   syntax ValList ::= "takeStackVals" "(" Int "," ValStack "," ValList ")" [symbol(takeStackVals), function, total]
   // KRS wasm-krs/src/semantics/component.rs: TopCompToInst
   syntax ExecControl ::= "topCompToInst" "(" Component ")" [symbol(topCompToInst), function, total]
+  // KRS wasm-krs/src/semantics/mod.rs: TrapStopCtor::LendScope { comp_id }
+  // Releases per-call resource lends when unwinding past a `canon lower` scope.
+  syntax TrapStop ::= "#" "lendScope" "(" Int ")" [symbol(trapStopCtorLendScope), format(%1%2%3%4%5)]
   // KRS wasm-krs/src/semantics/mod.rs: TrapStopCtor::ScriptDone
   // Marks the end of a top-level WAST script.
   syntax TrapStop ::= "#" "scriptDone" [symbol(trapStopCtorScriptDone), format(%1%2)]
@@ -3562,10 +3976,6 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoCtor::Info { type_idx, params, param_ids, results }
   // `type_idx == -1` when inline-only (no explicit `(type ...)`).
   syntax TypeUseInfo ::= "#" "tyUseInfo" "(" Int "," NormValTypeList "," Map "," NormValTypeList ")" [symbol(typeUseInfoCtorInfo), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoParamCount
-  syntax Int ::= "typeUseInfoParamCount" "(" TypeUseInfo ")" [symbol(typeUseInfoParamCount), function, total]
-  // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoResultCount
-  syntax Int ::= "typeUseInfoResultCount" "(" TypeUseInfo ")" [symbol(typeUseInfoResultCount), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseInfoToFuncType
   syntax NormFuncType ::= "typeUseInfoToFuncType" "(" TypeUseInfo ")" [symbol(typeUseInfoToFuncType), function, total]
   // KRS wasm-krs/src/semantics/elaborate.rs: TypeUseParamArity
@@ -3615,8 +4025,6 @@ module WASM
   syntax OptCompTypeRec ::= "variantCaseTypeAt" "(" NamedOptCompTypeList "," Int ")" [symbol(variantCaseTypeAt), function, total]
   // KRS wasm-krs/src/semantics/component.rs: WalkOuterEnv
   syntax CompEnv ::= "walkOuterEnv" "(" CompEnv "," Int ")" [symbol(walkOuterEnv), function, total]
-  // KRS wasm-krs/src/semantics/tokens.rs: WasmStrToRawString
-  syntax String ::= "wasmStrToRawString" "(" WasmString ")" [symbol(wasmStrToRawString), function, total, hook(STRING.token2string)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: WriteMemU32
   syntax MemInst ::= "writeMemU32" "(" MemInst "," Int "," Int ")" [symbol(writeMemU32), function, total]
 
@@ -3671,6 +4079,7 @@ module WASM
   syntax KResult ::= FuncInst
   syntax KResult ::= ValStack
   syntax KResult ::= ExternVal
+  syntax KResult ::= LendStack
   syntax KResult ::= TableInst
   syntax KResult ::= FlatTypeList
   syntax KResult ::= HandleLiftRes
@@ -3678,7 +4087,6 @@ module WASM
   syntax KResult ::= FlatType
   syntax KResult ::= CompDefRec
   syntax KResult ::= CoreCompEnv
-  syntax KResult ::= CanonOptsRes
   syntax KResult ::= CompScopeEnv
   syntax KResult ::= OuterCompEnvs
   syntax KResult ::= CompEnv
@@ -3733,6 +4141,7 @@ module WASM
     <compinsts> .Map </compinsts>
     <compfuncs> .Map </compfuncs>
     <compresdtors> .Map </compresdtors>
+    <lenders> . LendStack </lenders>
     <namedinsts> .Map </namedinsts>
     <activeinst> # regNone </activeinst>
     <nextaddr> 0 </nextaddr>
@@ -3910,8 +4319,9 @@ module WASM
     requires optsReallocAddr ( Opts:CanonOptRec ) >=Int 0
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_finish_handle_lift_borrow_ok
   rule [cabi-finish-handle-lift-borrow-ok]:
-    <k> # cabiFinishHandleLift ( Cid:Int , false , # hliftOk ( NewInst:CompInst , Rep:Int ) ) => # cabiVal ( # cvBorrow ( Rep:Int ) ) ... </k>
+    <k> # cabiFinishHandleLift ( Cid:Int , false , # hliftOk ( NewInst:CompInst , Rep:Int , H:Int ) ) => # cabiVal ( # cvBorrow ( Rep:Int ) ) ... </k>
     <compinsts> Cis:Map => Cis:Map [ Cid:Int <- NewInst:CompInst ] </compinsts>
+    <lenders> Ls:LendStack => lendStackAddHandle ( Ls:LendStack , Cid:Int , H:Int ) </lenders>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_finish_handle_lift_err
   rule [cabi-finish-handle-lift-err]:
@@ -3919,7 +4329,7 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_finish_handle_lift_own_ok
   rule [cabi-finish-handle-lift-own-ok]:
-    <k> # cabiFinishHandleLift ( Cid:Int , true , # hliftOk ( NewInst:CompInst , Rep:Int ) ) => # cabiVal ( # cvOwn ( Rep:Int ) ) ... </k>
+    <k> # cabiFinishHandleLift ( Cid:Int , true , # hliftOk ( NewInst:CompInst , Rep:Int , _:Int ) ) => # cabiVal ( # cvOwn ( Rep:Int ) ) ... </k>
     <compinsts> Cis:Map => Cis:Map [ Cid:Int <- NewInst:CompInst ] </compinsts>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lf_bool
@@ -4515,14 +4925,16 @@ module WASM
     requires safeMemReadLt ( Mems:Map , optsMemAddr ( Opts:CanonOptRec ) , Ptr:Int , discriminantByteSize ( namedOptCompTypeListLen ( Cases:NamedOptCompTypeList ) ) , namedOptCompTypeListLen ( Cases:NamedOptCompTypeList ) )
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lower_after_target_flat
   rule [cabi-lower-after-target-flat]:
-    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) => # cabiLowerFlatList ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , ResVals:CompValList , . ValList ) ~> # cabiLowerPushFlatResults ( Ccid:Int , SavedStack:ValStack ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Ccid:Int <- compInstSetMayLeave ( compInstClearLends ( {Cis:Map [ Ccid:Int ]}:>CompInst ) , false ) ] </compinsts>
+    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) ~> # lendScope ( _:Int ) => # cabiLowerFlatList ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , ResVals:CompValList , . ValList ) ~> # cabiLowerPushFlatResults ( Ccid:Int , SavedStack:ValStack ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Ccid:Int <- compInstSetMayLeave ( compInstReleaseLends ( {Cis:Map [ Ccid:Int ]}:>CompInst , LentHandles:IntList ) , false ) ] </compinsts>
+    <lenders> # lendFrame ( _:Int , LentHandles:IntList , RestLenders:LendStack ) => RestLenders:LendStack </lenders>
     <status> # running </status>
     requires (Ccid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Ccid:Int ])) andThenBool (Retptr:Int <Int 0)
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lower_after_target_indirect
   rule [cabi-lower-after-target-indirect]:
-    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) => # cabiStoreTuple ( Ccid:Int , Opts:CanonOptRec , Retptr:Int , Rtys:CompTypeList , ResVals:CompValList ) ~> # cabiLowerStoreResultsDone ( Ccid:Int , SavedStack:ValStack ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Ccid:Int <- compInstSetMayLeave ( compInstClearLends ( {Cis:Map [ Ccid:Int ]}:>CompInst ) , false ) ] </compinsts>
+    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) ~> # lendScope ( _:Int ) => # cabiStoreTuple ( Ccid:Int , Opts:CanonOptRec , Retptr:Int , Rtys:CompTypeList , ResVals:CompValList ) ~> # cabiLowerStoreResultsDone ( Ccid:Int , SavedStack:ValStack ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Ccid:Int <- compInstSetMayLeave ( compInstReleaseLends ( {Cis:Map [ Ccid:Int ]}:>CompInst , LentHandles:IntList ) , false ) ] </compinsts>
+    <lenders> # lendFrame ( _:Int , LentHandles:IntList , RestLenders:LendStack ) => RestLenders:LendStack </lenders>
     <status> # running </status>
     requires (Ccid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Ccid:Int ])) andThenBool (Retptr:Int >=Int 0)
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lower_dispatch_trap
@@ -4837,15 +5249,16 @@ module WASM
     requires Faddr:Int in_keys(Fs:Map) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_lower_enter
   rule [canon-lower-enter]:
-    <k> # enterCoreFunc ( # canonLowerFunc ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , _:Int , _:Int ) ) => # cabiLowerDispatch ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , compFuncParamTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , compFuncResultTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , S:ValStack ) ... </k>
+    <k> # enterCoreFunc ( # canonLowerFunc ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , _:NormFuncType ) ) => # cabiLowerDispatch ( CallerCid:Int , Tfaddr:Int , Opts:CanonOptRec , compFuncParamTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , compFuncResultTypes ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst ) , S:ValStack ) ~> # lendScope ( CallerCid:Int ) ... </k>
     <valstack> S:ValStack </valstack>
     <compinsts> Cis:Map => Cis:Map [ CallerCid:Int <- compInstSetMayLeave ( {Cis:Map [ CallerCid:Int ]}:>CompInst , false ) ] </compinsts>
     <compfuncs> Cfs:Map </compfuncs>
+    <lenders> Ls:LendStack => # lendFrame ( CallerCid:Int , . IntList , Ls:LendStack ) </lenders>
     <status> # running </status>
     requires safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int )
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_lower_enter_trap
   rule [canon-lower-enter-trap]:
-    <k> # enterCoreFunc ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , _:Int , _:Int ) ) => # trap ( #token("\"cannot leave component instance\"","String")::String ) ... </k>
+    <k> # enterCoreFunc ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , _:NormFuncType ) ) => # trap ( #token("\"cannot leave component instance\"","String")::String ) ... </k>
     <status> # running </status>
     [owise]
   // KRS wasm-krs/src/semantics/canon_abi.rs: canon_resource_drop_no_dtor
@@ -4898,37 +5311,37 @@ module WASM
     <k> # checkAssertReturn ( Expected:ResultList , _:ResultList ) => # trap ( #token("\"assert_return mismatch\"","String")::String ) ... </k>
     <results> Actual:ResultList </results>
     <status> # running </status>
-    requires Actual:ResultList =/=K Expected:ResultList
+    requires notBool matchResultList ( Actual:ResultList , Expected:ResultList )
   // KRS wasm-krs/src/semantics/mod.rs: check_assert_return_ok
   rule [check-assert-return-ok]:
     <k> # checkAssertReturn ( Expected:ResultList , Saved:ResultList ) => .K ... </k>
-    <results> Actual:ResultList => appendResultList ( Saved:ResultList , Actual:ResultList ) </results>
+    <results> Actual:ResultList => appendResultList ( Saved:ResultList , normalizeResultList ( Actual:ResultList ) ) </results>
     <status> # running </status>
-    requires Actual:ResultList ==K Expected:ResultList
+    requires matchResultList ( Actual:ResultList , Expected:ResultList )
   // KRS wasm-krs/src/semantics/core.rs: check_indirect_null
   rule [check-indirect-null]:
-    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , _:Int , _:Int , _:Bool ) => # trap ( #token("\"uninitialized element\"","String")::String ) ... </k>
+    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , _:NormFuncType , _:Bool ) => # trap ( #token("\"uninitialized element\"","String")::String ) ... </k>
     <status> # running </status>
     requires Faddr:Int <Int 0
   // KRS wasm-krs/src/semantics/core.rs: check_indirect_ok
   rule [check-indirect-ok]:
-    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , P:Int , R:Int , IsTail:Bool ) => # callCoreAddr ( Faddr:Int ) ... </k>
+    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , ExpectedTy:NormFuncType , IsTail:Bool ) => # callCoreAddr ( Faddr:Int ) ... </k>
     <funcs> Fs:Map </funcs>
     <status> # running </status>
-    requires (((((Faddr:Int >=Int 0) andThenBool (notBool IsTail:Bool)) andThenBool Faddr:Int in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])) andThenBool (funcParamCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int P:Int)) andThenBool (funcResultCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int R:Int)
+    requires (((((Faddr:Int >=Int 0) andThenBool (notBool IsTail:Bool)) andThenBool Faddr:Int in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])) andThenBool (funcTypeParams ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeParams ( ExpectedTy:NormFuncType ))) andThenBool (funcTypeResults ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeResults ( ExpectedTy:NormFuncType ))
   // KRS wasm-krs/src/semantics/core.rs: check_indirect_tail_ok
   rule [check-indirect-tail-ok]:
-    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , P:Int , R:Int , IsTail:Bool ) => # tailCall ( Faddr:Int , takeStackVals ( P:Int , S:ValStack , . ValList ) ) ... </k>
+    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , ExpectedTy:NormFuncType , IsTail:Bool ) => # tailCall ( Faddr:Int , takeStackVals ( funcTypeParamCount ( ExpectedTy:NormFuncType ) , S:ValStack , . ValList ) ) ... </k>
     <valstack> S:ValStack => . ValStack </valstack>
     <funcs> Fs:Map </funcs>
     <status> # running </status>
-    requires (((((Faddr:Int >=Int 0) andThenBool IsTail:Bool) andThenBool Faddr:Int in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])) andThenBool (funcParamCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int P:Int)) andThenBool (funcResultCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int R:Int)
+    requires (((((Faddr:Int >=Int 0) andThenBool IsTail:Bool) andThenBool Faddr:Int in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])) andThenBool (funcTypeParams ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeParams ( ExpectedTy:NormFuncType ))) andThenBool (funcTypeResults ( funcInstType ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ) ==K funcTypeResults ( ExpectedTy:NormFuncType ))
   // KRS wasm-krs/src/semantics/core.rs: check_indirect_type_mismatch
   rule [check-indirect-type-mismatch]:
-    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , P:Int , R:Int , _:Bool ) => # trap ( #token("\"indirect call type mismatch\"","String")::String ) ... </k>
+    <k> # checkIndirectCall ( # funcref ( Faddr:Int ) , _:NormFuncType , _:Bool ) => # trap ( #token("\"indirect call type mismatch\"","String")::String ) ... </k>
     <funcs> Fs:Map </funcs>
     <status> # running </status>
-    requires (Faddr:Int >=Int 0) andThenBool (Faddr:Int in_keys(Fs:Map) andThenBool (isFuncInst(Fs:Map [ Faddr:Int ]) andThenBool (notBool (((Faddr:Int in_keys(Fs:Map) andThenBool isFuncInst(Fs:Map [ Faddr:Int ])) andThenBool (funcParamCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int P:Int)) andThenBool (funcResultCount ( {Fs:Map [ Faddr:Int ]}:>FuncInst ) ==Int R:Int)))))
+    requires Faddr:Int >=Int 0
     [owise]
   // KRS wasm-krs/src/semantics/component.rs: collect_comp_results
   rule [collect-comp-results]:
@@ -4982,8 +5395,8 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_inline
   rule [comp-field-core-inst-inline]:
-    <k> # instCompField ( _:Int , ( core instance Exps:CoreInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreInst ( Env:CompEnv , #token("\"\"","String")::String , Mid:Int ) ) ... </k>
-    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , buildCoreInlineExports ( Exps:CoreInstanceExports , Env:CompEnv , .Map ) ) ] </mods>
+    <k> # instCompField ( _:Int , ( core instance Exps:CoreInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreInst ( envRecordCoreExportAliases ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map ) , #token("\"\"","String")::String , Mid:Int ) ) ... </k>
+    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , buildCoreInlineExports ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map , .Map ) ) ] </mods>
     <nextaddr> Mid:Int => Mid:Int +Int 1 </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_inline_empty
@@ -4994,8 +5407,8 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_inline_named
   rule [comp-field-core-inst-inline-named]:
-    <k> # instCompField ( _:Int , ( core instance Id:WasmId Exps:CoreInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreInst ( Env:CompEnv , idToString ( Id:WasmId ) , Mid:Int ) ) ... </k>
-    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , buildCoreInlineExports ( Exps:CoreInstanceExports , Env:CompEnv , .Map ) ) ] </mods>
+    <k> # instCompField ( _:Int , ( core instance Id:WasmId Exps:CoreInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreInst ( envRecordCoreExportAliases ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map ) , idToString ( Id:WasmId ) , Mid:Int ) ) ... </k>
+    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , buildCoreInlineExports ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map , .Map ) ) ] </mods>
     <nextaddr> Mid:Int => Mid:Int +Int 1 </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_inline_named_empty
@@ -5011,13 +5424,11 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_named_with_args
   rule [comp-field-core-inst-named-with-args]:
-    <k> # instCompField ( _:Int , ( core instance Id:WasmId ( instantiate M:Index Args:CoreInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instCoreMod ( envGetCoreMod ( Env:CompEnv , M:Index ) , buildCoreInstArgMap ( Args:CoreInstantiateArgs , Env:CompEnv , .Map ) , false , false ) ~> # compEnvDone ( envAddCoreInst ( Env:CompEnv , idToString ( Id:WasmId ) , Mid:Int ) ) ... </k>
-    <nextaddr> Mid:Int </nextaddr>
+    <k> # instCompField ( _:Int , ( core instance Id:WasmId ( instantiate M:Index Args:CoreInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # evalCoreInstArgs ( Args:CoreInstantiateArgs , Env:CompEnv , .Map ) ~> # finishCoreInstantiate ( idToString ( Id:WasmId ) , envGetCoreMod ( Env:CompEnv , M:Index ) ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_inst_with_args
   rule [comp-field-core-inst-with-args]:
-    <k> # instCompField ( _:Int , ( core instance ( instantiate M:Index Args:CoreInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instCoreMod ( envGetCoreMod ( Env:CompEnv , M:Index ) , buildCoreInstArgMap ( Args:CoreInstantiateArgs , Env:CompEnv , .Map ) , false , false ) ~> # compEnvDone ( envAddCoreInst ( Env:CompEnv , #token("\"\"","String")::String , Mid:Int ) ) ... </k>
-    <nextaddr> Mid:Int </nextaddr>
+    <k> # instCompField ( _:Int , ( core instance ( instantiate M:Index Args:CoreInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # evalCoreInstArgs ( Args:CoreInstantiateArgs , Env:CompEnv , .Map ) ~> # finishCoreInstantiate ( #token("\"\"","String")::String , envGetCoreMod ( Env:CompEnv , M:Index ) ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod
   rule [comp-field-core-mod]:
@@ -5035,6 +5446,14 @@ module WASM
   rule [comp-field-core-mod-empty]:
     <k> # instCompField ( _:Int , ( core module ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreMod ( Env:CompEnv , #token("\"\"","String")::String , elaborateModule ( ( module ) ) ) ) ... </k>
     <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_export
+  rule [comp-field-core-mod-export]:
+    <k> # instCompField ( Cid:Int , ( core module Exports:CompInlineExports Fields:ModuleFields ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( core module Fields:ModuleFields ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 0 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_export_empty
+  rule [comp-field-core-mod-export-empty]:
+    <k> # instCompField ( Cid:Int , ( core module Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( core module ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 0 ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_named
   rule [comp-field-core-mod-named]:
     <k> # instCompField ( _:Int , ( core module Id:WasmId Fields:ModuleFields ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreMod ( Env:CompEnv , idToString ( Id:WasmId ) , elaborateModule ( ( module Fields:ModuleFields ) ) ) ) ... </k>
@@ -5042,6 +5461,14 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_named_empty
   rule [comp-field-core-mod-named-empty]:
     <k> # instCompField ( _:Int , ( core module Id:WasmId ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCoreMod ( Env:CompEnv , idToString ( Id:WasmId ) , elaborateModule ( ( module ) ) ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_named_export
+  rule [comp-field-core-mod-named-export]:
+    <k> # instCompField ( Cid:Int , ( core module Id:WasmId Exports:CompInlineExports Fields:ModuleFields ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( core module Id:WasmId Fields:ModuleFields ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 0 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_named_export_empty
+  rule [comp-field-core-mod-named-export-empty]:
+    <k> # instCompField ( Cid:Int , ( core module Id:WasmId Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( core module Id:WasmId ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 0 ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_core_mod_quote
   rule [comp-field-core-mod-quote]:
@@ -5061,26 +5488,26 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_export
   rule [comp-field-export]:
-    <k> # instCompField ( Cid:Int , ( export Name:CompExternName Item:CompItemRef ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ] </compinsts>
+    <k> # instCompField ( Cid:Int , ( export Name:CompExternName Item:CompItemRef ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) , #token("\"\"","String")::String , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ] </compinsts>
     <status> # running </status>
     requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
   // KRS wasm-krs/src/semantics/component.rs: comp_field_export_ascribed
   rule [comp-field-export-ascribed]:
-    <k> # instCompField ( Cid:Int , ( export Name:CompExternName Item:CompItemRef _:CompExternDesc ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ] </compinsts>
+    <k> # instCompField ( Cid:Int , ( export Name:CompExternName Item:CompItemRef _:CompExternDesc ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) , #token("\"\"","String")::String , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ] </compinsts>
     <status> # running </status>
     requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
   // KRS wasm-krs/src/semantics/component.rs: comp_field_export_ascribed_named
   rule [comp-field-export-ascribed-named]:
-    <k> # instCompField ( Cid:Int , ( export Id:WasmId Name:CompExternName Item:CompItemRef _:CompExternDesc ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , idToString ( Id:WasmId ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ] </compinsts>
+    <k> # instCompField ( Cid:Int , ( export Id:WasmId Name:CompExternName Item:CompItemRef _:CompExternDesc ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) , idToString ( Id:WasmId ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ] </compinsts>
     <status> # running </status>
     requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
   // KRS wasm-krs/src/semantics/component.rs: comp_field_export_named
   rule [comp-field-export-named]:
-    <k> # instCompField ( Cid:Int , ( export Id:WasmId Name:CompExternName Item:CompItemRef ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , idToString ( Id:WasmId ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ) ] </compinsts>
+    <k> # instCompField ( Cid:Int , ( export Id:WasmId Name:CompExternName Item:CompItemRef ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddExportedItem ( envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) , idToString ( Id:WasmId ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ) ] </compinsts>
     <status> # running </status>
     requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
   // KRS wasm-krs/src/semantics/component.rs: comp_field_import_resolved
@@ -5110,10 +5537,26 @@ module WASM
     <k> # instCompField ( _:Int , ( instance ( instantiate C:Index ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , .Map , false , false ) ~> # compEnvDone ( envAddCompInst ( Env:CompEnv , #token("\"\"","String")::String , ChildCid:Int ) ) ... </k>
     <nextaddr> ChildCid:Int </nextaddr>
     <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_export
+  rule [comp-field-inst-export]:
+    <k> # instCompField ( Cid:Int , ( instance Exports:CompInlineExports Inst:CompInstantiateExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance Inst:CompInstantiateExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_export_empty
+  rule [comp-field-inst-export-empty]:
+    <k> # instCompField ( Cid:Int , ( instance Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_from_exports_export
+  rule [comp-field-inst-from-exports-export]:
+    <k> # instCompField ( Cid:Int , ( instance Exports:CompInlineExports Items:CompInstanceExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance Items:CompInstanceExports ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_from_exports_named_export
+  rule [comp-field-inst-from-exports-named-export]:
+    <k> # instCompField ( Cid:Int , ( instance Id:WasmId Exports:CompInlineExports Items:CompInstanceExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance Id:WasmId Items:CompInstanceExports ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_inline
   rule [comp-field-inst-inline]:
-    <k> # instCompField ( _:Int , ( instance Exps:CompInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCompInst ( Env:CompEnv , #token("\"\"","String")::String , ChildCid:Int ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ ChildCid:Int <- # compInst ( buildCompInlineExports ( Exps:CompInstanceExports , Env:CompEnv , .Map ) , .Map , 1 , true , true ) ] </compinsts>
+    <k> # instCompField ( _:Int , ( instance Exps:CompInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCompInst ( envRecordCompInlineExportAliases ( Exps:CompInstanceExports , Env:CompEnv , Cis:Map ) , #token("\"\"","String")::String , ChildCid:Int ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ ChildCid:Int <- # compInst ( buildCompInlineExports ( Exps:CompInstanceExports , Env:CompEnv , Cis:Map , .Map ) , .Map , 1 , true , true ) ] </compinsts>
     <nextaddr> ChildCid:Int => ChildCid:Int +Int 1 </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_inline_empty
@@ -5124,8 +5567,8 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_inline_named
   rule [comp-field-inst-inline-named]:
-    <k> # instCompField ( _:Int , ( instance Id:WasmId Exps:CompInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCompInst ( Env:CompEnv , idToString ( Id:WasmId ) , ChildCid:Int ) ) ... </k>
-    <compinsts> Cis:Map => Cis:Map [ ChildCid:Int <- # compInst ( buildCompInlineExports ( Exps:CompInstanceExports , Env:CompEnv , .Map ) , .Map , 1 , true , true ) ] </compinsts>
+    <k> # instCompField ( _:Int , ( instance Id:WasmId Exps:CompInstanceExports ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCompInst ( envRecordCompInlineExportAliases ( Exps:CompInstanceExports , Env:CompEnv , Cis:Map ) , idToString ( Id:WasmId ) , ChildCid:Int ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ ChildCid:Int <- # compInst ( buildCompInlineExports ( Exps:CompInstanceExports , Env:CompEnv , Cis:Map , .Map ) , .Map , 1 , true , true ) ] </compinsts>
     <nextaddr> ChildCid:Int => ChildCid:Int +Int 1 </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_inline_named_empty
@@ -5139,79 +5582,81 @@ module WASM
     <k> # instCompField ( _:Int , ( instance Id:WasmId ( instantiate C:Index ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , .Map , false , false ) ~> # compEnvDone ( envAddCompInst ( Env:CompEnv , idToString ( Id:WasmId ) , ChildCid:Int ) ) ... </k>
     <nextaddr> ChildCid:Int </nextaddr>
     <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_named_export
+  rule [comp-field-inst-named-export]:
+    <k> # instCompField ( Cid:Int , ( instance Id:WasmId Exports:CompInlineExports Inst:CompInstantiateExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance Id:WasmId Inst:CompInstantiateExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_named_export_empty
+  rule [comp-field-inst-named-export-empty]:
+    <k> # instCompField ( Cid:Int , ( instance Id:WasmId Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( instance Id:WasmId ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 4 ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_named_with_args
   rule [comp-field-inst-named-with-args]:
-    <k> # instCompField ( _:Int , ( instance Id:WasmId ( instantiate C:Index Args:CompInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , buildCompInstArgMap ( Args:CompInstantiateArgs , Env:CompEnv , .Map ) , false , false ) ~> # compEnvDone ( envAddCompInst ( Env:CompEnv , idToString ( Id:WasmId ) , ChildCid:Int ) ) ... </k>
+    <k> # instCompField ( _:Int , ( instance Id:WasmId ( instantiate C:Index Args:CompInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , buildCompInstArgMap ( Args:CompInstantiateArgs , Env:CompEnv , Cis:Map , .Map ) , false , false ) ~> # compEnvDone ( envAddCompInst ( envRecordCompInstArgAliases ( Args:CompInstantiateArgs , Env:CompEnv , Cis:Map ) , idToString ( Id:WasmId ) , ChildCid:Int ) ) ... </k>
+    <compinsts> Cis:Map </compinsts>
     <nextaddr> ChildCid:Int </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_inst_with_args
   rule [comp-field-inst-with-args]:
-    <k> # instCompField ( _:Int , ( instance ( instantiate C:Index Args:CompInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , buildCompInstArgMap ( Args:CompInstantiateArgs , Env:CompEnv , .Map ) , false , false ) ~> # compEnvDone ( envAddCompInst ( Env:CompEnv , #token("\"\"","String")::String , ChildCid:Int ) ) ... </k>
+    <k> # instCompField ( _:Int , ( instance ( instantiate C:Index Args:CompInstantiateArgs ) ) , Env:CompEnv , _:Map , _:Bool ) => # instComp ( envGetNestedComp ( Env:CompEnv , C:Index ) , #token("\"\"","String")::String , buildCompInstArgMap ( Args:CompInstantiateArgs , Env:CompEnv , Cis:Map , .Map ) , false , false ) ~> # compEnvDone ( envAddCompInst ( envRecordCompInstArgAliases ( Args:CompInstantiateArgs , Env:CompEnv , Cis:Map ) , #token("\"\"","String")::String , ChildCid:Int ) ) ... </k>
+    <compinsts> Cis:Map </compinsts>
     <nextaddr> ChildCid:Int </nextaddr>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_empty_opts
-  rule [comp-field-lift-inline-empty-opts]:
-    <k> # instCompField ( Cid:Int , ( func ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline
+  rule [comp-field-lift-inline]:
+    <k> # instCompField ( Cid:Int , ( func Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , #token("\"\"","String")::String , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_empty_plain
-  rule [comp-field-lift-inline-empty-plain]:
-    <k> # instCompField ( Cid:Int , ( func ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_empty
+  rule [comp-field-lift-inline-empty]:
+    <k> # instCompField ( Cid:Int , ( func Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , #token("\"\"","String")::String , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_empty_opts
-  rule [comp-field-lift-inline-named-empty-opts]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_empty_export
+  rule [comp-field-lift-inline-empty-export]:
+    <k> # instCompField ( Cid:Int , ( func Exports:CompInlineExports Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_empty_plain
-  rule [comp-field-lift-inline-named-empty-plain]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_export
+  rule [comp-field-lift-inline-export]:
+    <k> # instCompField ( Cid:Int , ( func Exports:CompInlineExports Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_opts
-  rule [comp-field-lift-inline-named-opts]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId Sig:CompFuncSig ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named
+  rule [comp-field-lift-inline-named]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , idToString ( Id:WasmId ) , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_plain
-  rule [comp-field-lift-inline-named-plain]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId Sig:CompFuncSig ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_empty
+  rule [comp-field-lift-inline-named-empty]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , idToString ( Id:WasmId ) , # ctFunc ( . NamedCompTypeList , . CompTypeList ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_opts
-  rule [comp-field-lift-inline-opts]:
-    <k> # instCompField ( Cid:Int , ( func Sig:CompFuncSig ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_empty_export
+  rule [comp-field-lift-inline-named-empty-export]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId Exports:CompInlineExports Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func Id:WasmId Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_plain
-  rule [comp-field-lift-inline-plain]:
-    <k> # instCompField ( Cid:Int , ( func Sig:CompFuncSig ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , resolveCompFuncSig ( Sig:CompFuncSig , Env:CompEnv ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_inline_named_export
+  rule [comp-field-lift-inline-named-export]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId Exports:CompInlineExports Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func Id:WasmId Sig:CompFuncSig Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_named_opts
-  rule [comp-field-lift-type-named-opts]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId ( type Ty:Index ) ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , envGetCompType ( Env:CompEnv , Ty:Index ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type
+  rule [comp-field-lift-type]:
+    <k> # instCompField ( Cid:Int , ( func ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , #token("\"\"","String")::String , envGetCompType ( Env:CompEnv , Ty:Index ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_named_plain
-  rule [comp-field-lift-type-named-plain]:
-    <k> # instCompField ( Cid:Int , ( func Id:WasmId ( type Ty:Index ) ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , idToString ( Id:WasmId ) , envGetCompType ( Env:CompEnv , Ty:Index ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_export
+  rule [comp-field-lift-type-export]:
+    <k> # instCompField ( Cid:Int , ( func Exports:CompInlineExports ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_opts
-  rule [comp-field-lift-type-opts]:
-    <k> # instCompField ( Cid:Int , ( func ( type Ty:Index ) ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , envGetCompType ( Env:CompEnv , Ty:Index ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_named
+  rule [comp-field-lift-type-named]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLift ( Cid:Int , idToString ( Id:WasmId ) , envGetCompType ( Env:CompEnv , Ty:Index ) , Lift:CanonLiftExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_plain
-  rule [comp-field-lift-type-plain]:
-    <k> # instCompField ( Cid:Int , ( func ( type Ty:Index ) ( canon lift ( core func Cf:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLift ( Cid:Int , #token("\"\"","String")::String , envGetCompType ( Env:CompEnv , Ty:Index ) , envGetCoreFunc ( Env:CompEnv , Cf:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lift_type_named_export
+  rule [comp-field-lift-type-named-export]:
+    <k> # instCompField ( Cid:Int , ( func Id:WasmId Exports:CompInlineExports ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( func Id:WasmId ( type Ty:Index ) Lift:CanonLiftExpr ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 1 ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower_named_opts
-  rule [comp-field-lower-named-opts]:
-    <k> # instCompField ( Cid:Int , ( core func Id:WasmId ( canon lower ( func F:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLower ( Cid:Int , idToString ( Id:WasmId ) , envGetCompFunc ( Env:CompEnv , F:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower
+  rule [comp-field-lower]:
+    <k> # instCompField ( Cid:Int , ( core func Lower:CanonLowerExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLower ( Cid:Int , #token("\"\"","String")::String , Lower:CanonLowerExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower_named_plain
-  rule [comp-field-lower-named-plain]:
-    <k> # instCompField ( Cid:Int , ( core func Id:WasmId ( canon lower ( func F:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLower ( Cid:Int , idToString ( Id:WasmId ) , envGetCompFunc ( Env:CompEnv , F:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
-    <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower_opts
-  rule [comp-field-lower-opts]:
-    <k> # instCompField ( Cid:Int , ( core func ( canon lower ( func F:Index ) Opts:CanonOpts ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLower ( Cid:Int , #token("\"\"","String")::String , envGetCompFunc ( Env:CompEnv , F:Index ) , decodeCanonOpts ( Opts:CanonOpts , Env:CompEnv , # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
-    <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower_plain
-  rule [comp-field-lower-plain]:
-    <k> # instCompField ( Cid:Int , ( core func ( canon lower ( func F:Index ) ) ) , Env:CompEnv , _:Map , _:Bool ) => # finishCanonLower ( Cid:Int , #token("\"\"","String")::String , envGetCompFunc ( Env:CompEnv , F:Index ) , # canonOptsOk ( # canonOpts ( -1 , -1 , -1 ) ) , Env:CompEnv ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_lower_named
+  rule [comp-field-lower-named]:
+    <k> # instCompField ( Cid:Int , ( core func Id:WasmId Lower:CanonLowerExpr ) , Env:CompEnv , _:Map , _:Bool ) => # execCanonLower ( Cid:Int , idToString ( Id:WasmId ) , Lower:CanonLowerExpr , Env:CompEnv ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_nested
   rule [comp-field-nested]:
@@ -5229,6 +5674,14 @@ module WASM
   rule [comp-field-nested-empty]:
     <k> # instCompField ( _:Int , ( component ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddNestedComp ( Env:CompEnv , #token("\"\"","String")::String , # compDefEmpty ( compEnvPushOuter ( Env:CompEnv ) ) ) ) ... </k>
     <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_export
+  rule [comp-field-nested-export]:
+    <k> # instCompField ( Cid:Int , ( component Exports:CompInlineExports Fs:ComponentFields ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( component Fs:ComponentFields ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 5 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_export_empty
+  rule [comp-field-nested-export-empty]:
+    <k> # instCompField ( Cid:Int , ( component Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( component ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 5 ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_named
   rule [comp-field-nested-named]:
     <k> # instCompField ( _:Int , ( component Id:WasmId Fs:ComponentFields ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddNestedComp ( Env:CompEnv , idToString ( Id:WasmId ) , # compDef ( Fs:ComponentFields , compEnvPushOuter ( Env:CompEnv ) ) ) ) ... </k>
@@ -5236,6 +5689,14 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_named_empty
   rule [comp-field-nested-named-empty]:
     <k> # instCompField ( _:Int , ( component Id:WasmId ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddNestedComp ( Env:CompEnv , idToString ( Id:WasmId ) , # compDefEmpty ( compEnvPushOuter ( Env:CompEnv ) ) ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_named_export
+  rule [comp-field-nested-named-export]:
+    <k> # instCompField ( Cid:Int , ( component Id:WasmId Exports:CompInlineExports Fs:ComponentFields ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( component Id:WasmId Fs:ComponentFields ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 5 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_nested_named_export_empty
+  rule [comp-field-nested-named-export-empty]:
+    <k> # instCompField ( Cid:Int , ( component Id:WasmId Exports:CompInlineExports ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( component Id:WasmId ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 5 ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_res_drop
   rule [comp-field-res-drop]:
@@ -5290,6 +5751,14 @@ module WASM
   rule [comp-field-start-res]:
     <k> # instCompField ( _:Int , ( start F:Index Res:CompStartResults ) , Env:CompEnv , _:Map , _:Bool ) => # callCompFunc ( envGetCompFunc ( Env:CompEnv , F:Index ) , . CompValList ) ~> # finishCompStart ( startResultNames ( Res:CompStartResults ) , Env:CompEnv ) ... </k>
     <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_type_export
+  rule [comp-field-type-export]:
+    <k> # instCompField ( Cid:Int , ( type Exports:CompInlineExports Ty:CompTypeDef ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( type Ty:CompTypeDef ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 3 ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: comp_field_type_named_export
+  rule [comp-field-type-named-export]:
+    <k> # instCompField ( Cid:Int , ( type Id:WasmId Exports:CompInlineExports Ty:CompTypeDef ) , Env:CompEnv , Imps:Map , Un:Bool ) => # instCompField ( Cid:Int , ( type Id:WasmId Ty:CompTypeDef ) , Env:CompEnv , Imps:Map , Un:Bool ) ~> # exportLastCompItem ( Cid:Int , Exports:CompInlineExports , 3 ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/component.rs: comp_field_type_named_regular
   rule [comp-field-type-named-regular]:
     <k> # instCompField ( _:Int , ( type Id:WasmId Ty:CompTypeDef ) , Env:CompEnv , _:Map , _:Bool ) => # compEnvDone ( envAddCompType ( Env:CompEnv , idToString ( Id:WasmId ) , resolveCompTypeDef ( Ty:CompTypeDef , Env:CompEnv ) ) ) ... </k>
@@ -5314,9 +5783,22 @@ module WASM
     <nextaddr> Rid:Int => Rid:Int +Int 1 </nextaddr>
     <status> # running </status>
     requires isResourceTypeDef ( Ty:CompTypeDef )
+  // KRS wasm-krs/src/semantics/component.rs: continue_canon_lift
+  rule [continue-canon-lift]:
+    <k> # canonOptsDone ( Opts:CanonOptRec , Env:CompEnv ) ~> # continueCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , Cf:Int ) => # compEnvDone ( envAddCompFunc ( Env:CompEnv , Name:String , Addr:Int ) ) ... </k>
+    <compfuncs> Cfs:Map => Cfs:Map [ Addr:Int <- # canonLiftFunc ( Cid:Int , Fty:CompTypeRec , Cf:Int , Opts:CanonOptRec ) ] </compfuncs>
+    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: continue_canon_lower
+  rule [continue-canon-lower]:
+    <k> # canonOptsDone ( Opts:CanonOptRec , Env:CompEnv ) ~> # continueCanonLower ( Cid:Int , Name:String , Cf:Int ) => # compEnvDone ( envAddCoreFunc ( Env:CompEnv , Name:String , Addr:Int ) ) ... </k>
+    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # canonLowerFunc ( Cid:Int , Cf:Int , Opts:CanonOptRec , safeCanonLowerCoreFuncType ( Cfs:Map , Cf:Int ) ) ] </funcs>
+    <compfuncs> Cfs:Map </compfuncs>
+    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: enter_tail_canon_lower
   rule [enter-tail-canon-lower]:
-    <k> # enterTailWasmFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , P:Int , R:Int ) , Args:ValList ) => # enterCoreFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , P:Int , R:Int ) ) ... </k>
+    <k> # enterTailWasmFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , Ft:NormFuncType ) , Args:ValList ) => # enterCoreFunc ( # canonLowerFunc ( Cid:Int , Tf:Int , Opts:CanonOptRec , Ft:NormFuncType ) ) ... </k>
     <valstack> S:ValStack => pushValList ( Args:ValList , S:ValStack ) </valstack>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: enter_tail_canon_res_drop
@@ -5336,24 +5818,105 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: enter_tail_unresolved_func
   rule [enter-tail-unresolved-func]:
-    <k> # enterTailWasmFunc ( # unresolvedFunc ( _:String , _:String ) , _:ValList ) => # trap ( #token("\"unresolved import\"","String")::String ) ... </k>
+    <k> # enterTailWasmFunc ( # unresolvedFunc ( _:String , _:String , _:NormFuncType ) , _:ValList ) => # trap ( #token("\"unresolved import\"","String")::String ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: enter_tail_wasm_func
   rule [enter-tail-wasm-func]:
-    <k> # enterTailWasmFunc ( # wasmFunc ( Fmod:Int , _:Int , _:Int , Ldefs:ValList , Body:NormInstrs ) , Args:ValList ) => # execInstrs ( Body:NormInstrs ) ... </k>
+    <k> # enterTailWasmFunc ( # wasmFunc ( Fmod:Int , _:NormFuncType , Ldefs:ValList , Body:NormInstrs ) , Args:ValList ) => # execInstrs ( Body:NormInstrs ) ... </k>
     <locals> _:Map => bindLocals ( 0 , appendValList ( Args:ValList , Ldefs:ValList ) , .Map ) </locals>
     <curmod> _:Int => Fmod:Int </curmod>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: enter_unresolved_func
   rule [enter-unresolved-func]:
-    <k> # enterCoreFunc ( # unresolvedFunc ( _:String , _:String ) ) => # trap ( #token("\"unresolved import\"","String")::String ) ... </k>
+    <k> # enterCoreFunc ( # unresolvedFunc ( _:String , _:String , _:NormFuncType ) ) => # trap ( #token("\"unresolved import\"","String")::String ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: enter_wasm_func
   rule [enter-wasm-func]:
-    <k> # enterCoreFunc ( # wasmFunc ( Fmod:Int , P:Int , R:Int , Ldefs:ValList , Body:NormInstrs ) ) => # execInstrs ( Body:NormInstrs ) ~> # frame ( R:Int , SavedLocals:Map , SavedMod:Int , dropStackVals ( P:Int , S:ValStack ) ) ... </k>
+    <k> # enterCoreFunc ( # wasmFunc ( Fmod:Int , Ft:NormFuncType , Ldefs:ValList , Body:NormInstrs ) ) => # execInstrs ( Body:NormInstrs ) ~> # frame ( funcTypeResultCount ( Ft:NormFuncType ) , SavedLocals:Map , SavedMod:Int , dropStackVals ( funcTypeParamCount ( Ft:NormFuncType ) , S:ValStack ) ) ... </k>
     <valstack> S:ValStack => . ValStack </valstack>
-    <locals> SavedLocals:Map => bindLocals ( 0 , appendValList ( takeStackVals ( P:Int , S:ValStack , . ValList ) , Ldefs:ValList ) , .Map ) </locals>
+    <locals> SavedLocals:Map => bindLocals ( 0 , appendValList ( takeStackVals ( funcTypeParamCount ( Ft:NormFuncType ) , S:ValStack , . ValList ) , Ldefs:ValList ) , .Map ) </locals>
     <curmod> SavedMod:Int => Fmod:Int </curmod>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_alias_missing
+  rule [eval-canon-opt-alias-missing]:
+    <k> # evalCanonOpts ( _:CanonOpts , _:CanonOptRec , _:CompEnv ) => # trap ( #token("\"core export alias not found\"","String")::String ) ... </k>
+    <status> # running </status>
+    [owise]
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_latin1
+  rule [eval-canon-opt-latin1]:
+    <k> # evalCanonOpts ( string - encoding = latin1 + utf16 , _:CanonOptRec , _:CompEnv ) => # trap ( #token("\"only UTF-8 string encoding is supported\"","String")::String ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_mem
+  rule [eval-canon-opt-mem]:
+    <k> # evalCanonOpts ( ( memory M:Index ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( envGetCoreMem ( Env:CompEnv , M:Index ) , optsReallocAddr ( Acc:CanonOptRec ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_mem_alias
+  rule [eval-canon-opt-mem-alias]:
+    <k> # evalCanonOpts ( ( memory ( core memory Inst:Index Ename:WasmString ) ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( extractCoreMemAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) , optsReallocAddr ( Acc:CanonOptRec ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) , envAddCoreMem ( Env:CompEnv , #token("\"\"","String")::String , extractCoreMemAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ... </k>
+    <mods> Ms:Map </mods>
+    <status> # running </status>
+    requires safeModHasExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_post_return
+  rule [eval-canon-opt-post-return]:
+    <k> # evalCanonOpts ( ( post - return F:Index ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , optsReallocAddr ( Acc:CanonOptRec ) , envGetCoreFunc ( Env:CompEnv , F:Index ) ) , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_post_return_alias
+  rule [eval-canon-opt-post-return-alias]:
+    <k> # evalCanonOpts ( ( post - return ( core func Inst:Index Ename:WasmString ) ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , optsReallocAddr ( Acc:CanonOptRec ) , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) , envAddCoreFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ... </k>
+    <mods> Ms:Map </mods>
+    <status> # running </status>
+    requires safeModHasExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_realloc
+  rule [eval-canon-opt-realloc]:
+    <k> # evalCanonOpts ( ( realloc F:Index ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , envGetCoreFunc ( Env:CompEnv , F:Index ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_realloc_alias
+  rule [eval-canon-opt-realloc-alias]:
+    <k> # evalCanonOpts ( ( realloc ( core func Inst:Index Ename:WasmString ) ) , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) , envAddCoreFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ... </k>
+    <mods> Ms:Map </mods>
+    <status> # running </status>
+    requires safeModHasExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_utf8
+  rule [eval-canon-opt-utf8]:
+    <k> # evalCanonOpts ( string - encoding = utf8 , Acc:CanonOptRec , Env:CompEnv ) => # canonOptsDone ( Acc:CanonOptRec , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opt_utf16
+  rule [eval-canon-opt-utf16]:
+    <k> # evalCanonOpts ( string - encoding = utf16 , _:CanonOptRec , _:CompEnv ) => # trap ( #token("\"only UTF-8 string encoding is supported\"","String")::String ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opts_cons
+  rule [eval-canon-opts-cons]:
+    <k> # evalCanonOpts ( H:CanonOpt T:CanonOpts , Acc:CanonOptRec , Env:CompEnv ) => # evalCanonOpts ( H:CanonOpt , Acc:CanonOptRec , Env:CompEnv ) ~> # evalCanonOptsNext ( T:CanonOpts ) ... </k>
+    <status> # running </status>
+    [priority(45)]
+  // KRS wasm-krs/src/semantics/component.rs: eval_canon_opts_next
+  rule [eval-canon-opts-next]:
+    <k> # canonOptsDone ( Acc:CanonOptRec , Env:CompEnv ) ~> # evalCanonOptsNext ( Rest:CanonOpts ) => # evalCanonOpts ( Rest:CanonOpts , Acc:CanonOptRec , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_core_inst_arg_inline_empty
+  rule [eval-core-inst-arg-inline-empty]:
+    <k> # evalCoreInstArgs ( ( with N:WasmString ( instance ) ) , Env:CompEnv , ArgMap:Map ) => # coreInstArgsDone ( ArgMap:Map [ decodeWasmString ( N:WasmString ) <- Mid:Int ] , envAddCoreInst ( Env:CompEnv , #token("\"\"","String")::String , Mid:Int ) ) ... </k>
+    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , .Map ) ] </mods>
+    <nextaddr> Mid:Int => Mid:Int +Int 1 </nextaddr>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_core_inst_arg_inline_exports
+  rule [eval-core-inst-arg-inline-exports]:
+    <k> # evalCoreInstArgs ( ( with N:WasmString ( instance Exps:CoreInstanceExports ) ) , Env:CompEnv , ArgMap:Map ) => # coreInstArgsDone ( ArgMap:Map [ decodeWasmString ( N:WasmString ) <- Mid:Int ] , envAddCoreInst ( envRecordCoreExportAliases ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map ) , #token("\"\"","String")::String , Mid:Int ) ) ... </k>
+    <mods> Ms:Map => Ms:Map [ Mid:Int <- # modInst ( .Map , .Map , .Map , .Map , .Map , .Map , .Map , buildCoreInlineExports ( Exps:CoreInstanceExports , Env:CompEnv , Ms:Map , .Map ) ) ] </mods>
+    <nextaddr> Mid:Int => Mid:Int +Int 1 </nextaddr>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_core_inst_arg_instance
+  rule [eval-core-inst-arg-instance]:
+    <k> # evalCoreInstArgs ( ( with N:WasmString ( instance I:Index ) ) , Env:CompEnv , ArgMap:Map ) => # coreInstArgsDone ( ArgMap:Map [ decodeWasmString ( N:WasmString ) <- envGetCoreInst ( Env:CompEnv , I:Index ) ] , Env:CompEnv ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: eval_core_inst_args_cons
+  rule [eval-core-inst-args-cons]:
+    <k> # evalCoreInstArgs ( H:CoreInstantiateArg T:CoreInstantiateArgs , Env:CompEnv , ArgMap:Map ) => # evalCoreInstArgs ( H:CoreInstantiateArg , Env:CompEnv , ArgMap:Map ) ~> # evalCoreInstArgsNext ( T:CoreInstantiateArgs ) ... </k>
+    <status> # running </status>
+    [priority(45)]
+  // KRS wasm-krs/src/semantics/component.rs: eval_core_inst_args_next
+  rule [eval-core-inst-args-next]:
+    <k> # coreInstArgsDone ( ArgMap:Map , Env:CompEnv ) ~> # evalCoreInstArgsNext ( Rest:CoreInstantiateArgs ) => # evalCoreInstArgs ( Rest:CoreInstantiateArgs , Env:CompEnv , ArgMap:Map ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: eval_elem_items_active_done
   rule [eval-elem-items-active-done]:
@@ -5404,7 +5967,7 @@ module WASM
     requires Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])
   // KRS wasm-krs/src/semantics/core.rs: exec_call_indirect_lookup
   rule [exec-call-indirect-lookup]:
-    <k> # execInstr ( # niCallIndirect ( Tbl:Int , P:Int , R:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , P:Int , R:Int , false ) ... </k>
+    <k> # execInstr ( # niCallIndirect ( Tbl:Int , ExpectedTy:NormFuncType ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , ExpectedTy:NormFuncType , false ) ... </k>
     <valstack> # i32 ( ElemIdx:Int ) : Rest:ValStack => Rest:ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
@@ -5413,13 +5976,72 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_call_indirect_oob
   rule [exec-call-indirect-oob]:
-    <k> # execInstr ( # niCallIndirect ( _Tbl:Int , _:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
+    <k> # execInstr ( # niCallIndirect ( _Tbl:Int , _:NormFuncType ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
     <valstack> # i32 ( _ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
     <mods> Ms:Map </mods>
     <status> # running </status>
     [owise]
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lift_alias_missing
+  rule [exec-canon-lift-alias-missing]:
+    <k> # execCanonLift ( _:Int , _:String , _:CompTypeRec , _:CanonLiftExpr , _:CompEnv ) => # trap ( #token("\"core export alias not found\"","String")::String ) ... </k>
+    <status> # running </status>
+    [owise]
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lift_opts_alias
+  rule [exec-canon-lift-opts-alias]:
+    <k> # execCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , ( canon lift ( core func Inst:Index Ename:WasmString ) Opts:CanonOpts ) , Env:CompEnv ) => # evalCanonOpts ( Opts:CanonOpts , # canonOpts ( -1 , -1 , -1 ) , envAddCoreFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ~> # continueCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ... </k>
+    <mods> Ms:Map </mods>
+    <status> # running </status>
+    requires safeModHasExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lift_opts_idx
+  rule [exec-canon-lift-opts-idx]:
+    <k> # execCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , ( canon lift ( core func Cf:Index ) Opts:CanonOpts ) , Env:CompEnv ) => # evalCanonOpts ( Opts:CanonOpts , # canonOpts ( -1 , -1 , -1 ) , Env:CompEnv ) ~> # continueCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , envGetCoreFunc ( Env:CompEnv , Cf:Index ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lift_plain_alias
+  rule [exec-canon-lift-plain-alias]:
+    <k> # execCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , ( canon lift ( core func Inst:Index Ename:WasmString ) ) , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( -1 , -1 , -1 ) , envAddCoreFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ~> # continueCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , extractCoreFuncAddr ( lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ... </k>
+    <mods> Ms:Map </mods>
+    <status> # running </status>
+    requires safeModHasExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lift_plain_idx
+  rule [exec-canon-lift-plain-idx]:
+    <k> # execCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , ( canon lift ( core func Cf:Index ) ) , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( -1 , -1 , -1 ) , Env:CompEnv ) ~> # continueCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , envGetCoreFunc ( Env:CompEnv , Cf:Index ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_opts_alias
+  rule [exec-canon-lower-opts-alias]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func Inst:Index Ename:WasmString ) Opts:CanonOpts ) , Env:CompEnv ) => # evalCanonOpts ( Opts:CanonOpts , # canonOpts ( -1 , -1 , -1 ) , envAddCompFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCompFuncAddr ( lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ~> # continueCanonLower ( Cid:Int , Name:String , extractCompFuncAddr ( lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ... </k>
+    <compinsts> Cis:Map </compinsts>
+    <status> # running </status>
+    requires safeCompHasExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_opts_alias_stub
+  rule [exec-canon-lower-opts-alias-stub]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func _:Index Ename:WasmString ) Opts:CanonOpts ) , Env:CompEnv ) => # evalCanonOpts ( Opts:CanonOpts , # canonOpts ( -1 , -1 , -1 ) , envAddCompFunc ( Env:CompEnv , #token("\"\"","String")::String , Addr:Int ) ) ~> # continueCanonLower ( Cid:Int , Name:String , Addr:Int ) ... </k>
+    <compfuncs> Cfs:Map => Cfs:Map [ Addr:Int <- # unresolvedCompFunc ( decodeWasmString ( Ename:WasmString ) ) ] </compfuncs>
+    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
+    <status> # running </status>
+    [owise]
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_opts_idx
+  rule [exec-canon-lower-opts-idx]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func F:Index ) Opts:CanonOpts ) , Env:CompEnv ) => # evalCanonOpts ( Opts:CanonOpts , # canonOpts ( -1 , -1 , -1 ) , Env:CompEnv ) ~> # continueCanonLower ( Cid:Int , Name:String , envGetCompFunc ( Env:CompEnv , F:Index ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_plain_alias
+  rule [exec-canon-lower-plain-alias]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func Inst:Index Ename:WasmString ) ) , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( -1 , -1 , -1 ) , envAddCompFunc ( Env:CompEnv , #token("\"\"","String")::String , extractCompFuncAddr ( lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ) ~> # continueCanonLower ( Cid:Int , Name:String , extractCompFuncAddr ( lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) ) ... </k>
+    <compinsts> Cis:Map </compinsts>
+    <status> # running </status>
+    requires safeCompHasExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) )
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_plain_alias_stub
+  rule [exec-canon-lower-plain-alias-stub]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func _:Index Ename:WasmString ) ) , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( -1 , -1 , -1 ) , envAddCompFunc ( Env:CompEnv , #token("\"\"","String")::String , Addr:Int ) ) ~> # continueCanonLower ( Cid:Int , Name:String , Addr:Int ) ... </k>
+    <compfuncs> Cfs:Map => Cfs:Map [ Addr:Int <- # unresolvedCompFunc ( decodeWasmString ( Ename:WasmString ) ) ] </compfuncs>
+    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
+    <status> # running </status>
+    [owise]
+  // KRS wasm-krs/src/semantics/component.rs: exec_canon_lower_plain_idx
+  rule [exec-canon-lower-plain-idx]:
+    <k> # execCanonLower ( Cid:Int , Name:String , ( canon lower ( func F:Index ) ) , Env:CompEnv ) => # canonOptsDone ( # canonOpts ( -1 , -1 , -1 ) , Env:CompEnv ) ~> # continueCanonLower ( Cid:Int , Name:String , envGetCompFunc ( Env:CompEnv , F:Index ) ) ... </k>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: exec_data_drop
   rule [exec-data-drop]:
     <k> # execInstr ( # niDataDrop ( Didx:Int ) ) => .K ... </k>
@@ -5720,7 +6342,7 @@ module WASM
     requires ((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modFuncAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Fidx:Int ) in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ modFuncAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Fidx:Int ) ])
   // KRS wasm-krs/src/semantics/core.rs: exec_return_call_indirect_lookup
   rule [exec-return-call-indirect-lookup]:
-    <k> # execInstr ( # niReturnCallIndirect ( Tbl:Int , P:Int , R:Int ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , P:Int , R:Int , true ) ... </k>
+    <k> # execInstr ( # niReturnCallIndirect ( Tbl:Int , ExpectedTy:NormFuncType ) ) => # checkIndirectCall ( tableGetVal ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int ) , ExpectedTy:NormFuncType , true ) ... </k>
     <valstack> # i32 ( ElemIdx:Int ) : Rest:ValStack => Rest:ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
@@ -5729,7 +6351,7 @@ module WASM
     requires (((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) in_keys(Ts:Map)) andThenBool isTableInst(Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ])) andThenBool tableFitsRange ( {Ts:Map [ modTableAddr ( {Ms:Map [ Mid:Int ]}:>ModInst , Tbl:Int ) ]}:>TableInst , ElemIdx:Int , 1 )
   // KRS wasm-krs/src/semantics/core.rs: exec_return_call_indirect_oob
   rule [exec-return-call-indirect-oob]:
-    <k> # execInstr ( # niReturnCallIndirect ( _Tbl:Int , _:Int , _:Int ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
+    <k> # execInstr ( # niReturnCallIndirect ( _Tbl:Int , _:NormFuncType ) ) => # trap ( #token("\"undefined element\"","String")::String ) ... </k>
     <valstack> # i32 ( _ElemIdx:Int ) : _Rest:ValStack => . ValStack </valstack>
     <curmod> Mid:Int </curmod>
     <tables> Ts:Map </tables>
@@ -5903,30 +6525,27 @@ module WASM
   rule [exec-unreachable]:
     <k> # execInstr ( # niUnreachable ) => # trap ( #token("\"unreachable\"","String")::String ) ... </k>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: finish_canon_lift_err
-  rule [finish-canon-lift-err]:
-    <k> # finishCanonLift ( _:Int , _:String , _:CompTypeRec , _:Int , # canonOptsErr ( Msg:String ) , _:CompEnv ) => # trap ( Msg:String ) ... </k>
+  // KRS wasm-krs/src/semantics/component.rs: export_last_comp_item_cons
+  rule [export-last-comp-item-cons]:
+    <k> # compEnvDone ( Env:CompEnv ) ~> # exportLastCompItem ( Cid:Int , ( export Name:CompExternName ) Rest:CompInlineExports , Kind:Int ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , envGetLastCompItem ( Env:CompEnv , Kind:Int ) ) ) ~> # exportLastCompItem ( Cid:Int , Rest:CompInlineExports , Kind:Int ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , envGetLastCompItem ( Env:CompEnv , Kind:Int ) ) ] </compinsts>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: finish_canon_lift_ok
-  rule [finish-canon-lift-ok]:
-    <k> # finishCanonLift ( Cid:Int , Name:String , Fty:CompTypeRec , Cf:Int , # canonOptsOk ( Opts:CanonOptRec ) , Env:CompEnv ) => # compEnvDone ( envAddCompFunc ( Env:CompEnv , Name:String , Addr:Int ) ) ... </k>
-    <compfuncs> Cfs:Map => Cfs:Map [ Addr:Int <- # canonLiftFunc ( Cid:Int , Fty:CompTypeRec , Cf:Int , Opts:CanonOptRec ) ] </compfuncs>
-    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
+    [priority(45)]
+  // KRS wasm-krs/src/semantics/component.rs: export_last_comp_item_one
+  rule [export-last-comp-item-one]:
+    <k> # compEnvDone ( Env:CompEnv ) ~> # exportLastCompItem ( Cid:Int , ( export Name:CompExternName ) , Kind:Int ) => # compEnvDone ( envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , envGetLastCompItem ( Env:CompEnv , Kind:Int ) ) ) ... </k>
+    <compinsts> Cis:Map => Cis:Map [ Cid:Int <- compInstAddExport ( {Cis:Map [ Cid:Int ]}:>CompInst , decodeCompExternName ( Name:CompExternName ) , envGetLastCompItem ( Env:CompEnv , Kind:Int ) ) ] </compinsts>
     <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: finish_canon_lower_err
-  rule [finish-canon-lower-err]:
-    <k> # finishCanonLower ( _:Int , _:String , _:Int , # canonOptsErr ( Msg:String ) , _:CompEnv ) => # trap ( Msg:String ) ... </k>
-    <status> # running </status>
-  // KRS wasm-krs/src/semantics/component.rs: finish_canon_lower_ok
-  rule [finish-canon-lower-ok]:
-    <k> # finishCanonLower ( Cid:Int , Name:String , Cf:Int , # canonOptsOk ( Opts:CanonOptRec ) , Env:CompEnv ) => # compEnvDone ( envAddCoreFunc ( Env:CompEnv , Name:String , Addr:Int ) ) ... </k>
-    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # canonLowerFunc ( Cid:Int , Cf:Int , Opts:CanonOptRec , safeCanonLowerCoreParams ( Cfs:Map , Cf:Int ) , safeCanonLowerCoreResults ( Cfs:Map , Cf:Int ) ) ] </funcs>
-    <compfuncs> Cfs:Map </compfuncs>
-    <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
-    <status> # running </status>
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])
   // KRS wasm-krs/src/semantics/component.rs: finish_comp_start
   rule [finish-comp-start]:
     <k> # compReturn ( Vals:CompValList ) ~> # finishCompStart ( ResNames:StrList , Env:CompEnv ) => # compEnvDone ( bindStartResults ( ResNames:StrList , Vals:CompValList , Env:CompEnv ) ) ... </k>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/component.rs: finish_core_instantiate
+  rule [finish-core-instantiate]:
+    <k> # coreInstArgsDone ( ArgMap:Map , Env:CompEnv ) ~> # finishCoreInstantiate ( Name:String , NormMod:NormModule ) => # instCoreMod ( NormMod:NormModule , ArgMap:Map , false , false ) ~> # compEnvDone ( envAddCoreInst ( Env:CompEnv , Name:String , Mid:Int ) ) ... </k>
+    <nextaddr> Mid:Int </nextaddr>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: finish_data_active_ok
   rule [finish-data-active-ok]:
@@ -6106,7 +6725,7 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: inst_funcs_step
   rule [inst-funcs-step]:
     <k> # instFuncs ( Mid:Int , # nfnCons ( # nFunc ( TyIdx:Int , LocalTys:NormValTypeList , Body:NormInstrs ) , Rest:NormFuncList ) , Idx:Int ) => # instFuncs ( Mid:Int , Rest:NormFuncList , Idx:Int +Int 1 ) ... </k>
-    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # wasmFunc ( Mid:Int , modTypeParamCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , modTypeResultCount ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , defaultValsForTypes ( LocalTys:NormValTypeList ) , Body:NormInstrs ) ] </funcs>
+    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # wasmFunc ( Mid:Int , modFuncType ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) , defaultValsForTypes ( LocalTys:NormValTypeList ) , Body:NormInstrs ) ] </funcs>
     <mods> Ms:Map => Ms:Map [ Mid:Int <- modInstAddFunc ( {Ms:Map [ Mid:Int ]}:>ModInst , Idx:Int , Addr:Int ) ] </mods>
     <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
     <status> # running </status>
@@ -6133,8 +6752,8 @@ module WASM
     requires ((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool (lookupImportModId ( Mname:String , Imap:Map , UseNamed:Bool , Named:Map ) >=Int 0)) andThenBool (externValAddr ( lookupModExport ( lookupImportModId ( Mname:String , Imap:Map , UseNamed:Bool , Named:Map ) , Ename:String , Ms:Map ) ) >=Int 0)
   // KRS wasm-krs/src/semantics/core.rs: inst_import_func_stub
   rule [inst-import-func-stub]:
-    <k> # instImports ( Mid:Int , # nimpCons ( # nImpFunc ( Mname:String , Ename:String , _:Int ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int +Int 1 , Itb:Int , Imm:Int , Igl:Int ) ... </k>
-    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # unresolvedFunc ( Mname:String , Ename:String ) ] </funcs>
+    <k> # instImports ( Mid:Int , # nimpCons ( # nImpFunc ( Mname:String , Ename:String , TyIdx:Int ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int +Int 1 , Itb:Int , Imm:Int , Igl:Int ) ... </k>
+    <funcs> Fs:Map => Fs:Map [ Addr:Int <- # unresolvedFunc ( Mname:String , Ename:String , modFuncType ( {Ms:Map [ Mid:Int ]}:>ModInst , TyIdx:Int ) ) ] </funcs>
     <mods> Ms:Map => Ms:Map [ Mid:Int <- modInstAddFunc ( {Ms:Map [ Mid:Int ]}:>ModInst , Ifn:Int , Addr:Int ) ] </mods>
     <namedinsts> Named:Map </namedinsts>
     <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
@@ -6177,15 +6796,15 @@ module WASM
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: inst_import_table_resolved
   rule [inst-import-table-resolved]:
-    <k> # instImports ( Mid:Int , # nimpCons ( # nImpTable ( Mname:String , Ename:String , _:Int , _:Int ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int ) ... </k>
+    <k> # instImports ( Mid:Int , # nimpCons ( # nImpTable ( Mname:String , Ename:String , _:Int , _:Int , _:NormValType ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int ) ... </k>
     <mods> Ms:Map => Ms:Map [ Mid:Int <- modInstAddTable ( {Ms:Map [ Mid:Int ]}:>ModInst , Itb:Int , externValAddr ( lookupModExport ( lookupImportModId ( Mname:String , Imap:Map , UseNamed:Bool , Named:Map ) , Ename:String , Ms:Map ) ) ) ] </mods>
     <namedinsts> Named:Map </namedinsts>
     <status> # running </status>
     requires ((Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ])) andThenBool (lookupImportModId ( Mname:String , Imap:Map , UseNamed:Bool , Named:Map ) >=Int 0)) andThenBool (externValAddr ( lookupModExport ( lookupImportModId ( Mname:String , Imap:Map , UseNamed:Bool , Named:Map ) , Ename:String , Ms:Map ) ) >=Int 0)
   // KRS wasm-krs/src/semantics/core.rs: inst_import_table_stub
   rule [inst-import-table-stub]:
-    <k> # instImports ( Mid:Int , # nimpCons ( # nImpTable ( Mname:String , Ename:String , Lo:Int , Hi:Int ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int ) ... </k>
-    <tables> Ts:Map => Ts:Map [ Addr:Int <- # tableInst ( Hi:Int , Lo:Int , .Map ) ] </tables>
+    <k> # instImports ( Mid:Int , # nimpCons ( # nImpTable ( Mname:String , Ename:String , Lo:Int , Hi:Int , Rt:NormValType ) , Rest:NormImportList ) , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int , Imm:Int , Igl:Int ) => # instImports ( Mid:Int , Rest:NormImportList , Imap:Map , UseNamed:Bool , Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int ) ... </k>
+    <tables> Ts:Map => Ts:Map [ Addr:Int <- # tableInst ( Hi:Int , Lo:Int , defaultValForType ( Rt:NormValType ) , .Map ) ] </tables>
     <mods> Ms:Map => Ms:Map [ Mid:Int <- modInstAddTable ( {Ms:Map [ Mid:Int ]}:>ModInst , Itb:Int , Addr:Int ) ] </mods>
     <namedinsts> Named:Map </namedinsts>
     <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
@@ -6214,8 +6833,8 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/core.rs: inst_tables_step
   rule [inst-tables-step]:
-    <k> # instTables ( Mid:Int , # ntblCons ( # nTable ( Lo:Int , Hi:Int ) , Rest:NormTableList ) , Idx:Int ) => # instTables ( Mid:Int , Rest:NormTableList , Idx:Int +Int 1 ) ... </k>
-    <tables> Ts:Map => Ts:Map [ Addr:Int <- # tableInst ( Hi:Int , Lo:Int , .Map ) ] </tables>
+    <k> # instTables ( Mid:Int , # ntblCons ( # nTable ( Lo:Int , Hi:Int , Rt:NormValType ) , Rest:NormTableList ) , Idx:Int ) => # instTables ( Mid:Int , Rest:NormTableList , Idx:Int +Int 1 ) ... </k>
+    <tables> Ts:Map => Ts:Map [ Addr:Int <- # tableInst ( Hi:Int , Lo:Int , defaultValForType ( Rt:NormValType ) , .Map ) ] </tables>
     <mods> Ms:Map => Ms:Map [ Mid:Int <- modInstAddTable ( {Ms:Map [ Mid:Int ]}:>ModInst , Idx:Int , Addr:Int ) ] </mods>
     <nextaddr> Addr:Int => Addr:Int +Int 1 </nextaddr>
     <status> # running </status>
@@ -6233,7 +6852,7 @@ module WASM
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: invoke_core_export
   rule [invoke-core-export]:
-    <k> # invokeInst ( # regCore ( Mid:Int ) , Name:String , Args:ResultList ) => # callCoreAddr ( externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) ) ~> # collectCoreResults ( funcResultCount ( {Fs:Map [ externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) ]}:>FuncInst ) , SavedStack:ValStack ) ... </k>
+    <k> # invokeInst ( # regCore ( Mid:Int ) , Name:String , Args:ResultList ) => # callCoreAddr ( externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) ) ~> # collectCoreResults ( funcTypeResultCount ( funcInstType ( {Fs:Map [ externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) ]}:>FuncInst ) ) , SavedStack:ValStack ) ... </k>
     <valstack> SavedStack:ValStack => pushValList ( resultsToValList ( Args:ResultList ) , . ValStack ) </valstack>
     <funcs> Fs:Map </funcs>
     <mods> Ms:Map </mods>
@@ -6291,6 +6910,7 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: script_done
   rule [script-done]:
     <k> # scriptDone => .K ... </k>
+    <results> R:ResultList => normalizeResultList ( R:ResultList ) </results>
     <status> # running => # done </status>
   // KRS wasm-krs/src/semantics/mod.rs: script_invoke
   rule [script-invoke]:
@@ -6361,6 +6981,17 @@ module WASM
     <status> # running </status>
     requires notBool isTrapStop(Next:KItem)
     [owise]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: trap_unwind_lend_scope
+  rule [trap-unwind-lend-scope]:
+    <k> # trap ( Msg:String ) ~> # lendScope ( Ccid:Int ) => # trap ( Msg:String ) ... </k>
+    <compinsts> Cis:Map => releaseLendsInMap ( Cis:Map , Ccid:Int , LentHandles:IntList ) </compinsts>
+    <lenders> # lendFrame ( _:Int , LentHandles:IntList , RestLenders:LendStack ) => RestLenders:LendStack </lenders>
+    <status> # running </status>
+  // KRS wasm-krs/src/semantics/canon_abi.rs: trap_unwind_lend_scope_empty
+  rule [trap-unwind-lend-scope-empty]:
+    <k> # trap ( Msg:String ) ~> # lendScope ( _:Int ) => # trap ( Msg:String ) ... </k>
+    <lenders> . LendStack </lenders>
+    <status> # running </status>
   // KRS wasm-krs/src/semantics/mod.rs: append_rl_cons
   rule appendResultList ( # rcons ( H:ResultItem , T:ResultList ) , B:ResultList ) => # rcons ( H:ResultItem , appendResultList ( T:ResultList , B:ResultList ) ) [label(wasm--semantics--append_rl_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: append_rl_nil
@@ -6399,39 +7030,59 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: AlignTo, branch 2
   rule alignTo ( Ptr:Int , Alignment:Int ) => (((Ptr:Int +Int Alignment:Int) -Int 1) divInt Alignment:Int) *Int Alignment:Int
     requires notBool (Alignment:Int <=Int 1) [label(wasm--semantics--canon_abi--align_to_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf, branch 1
-  rule canonLowerCoreParamsOf ( Cf:CompFuncInst ) => lowerParamWords ( flatTypeListLen ( flattenCompTypeList ( compFuncParamTypes ( Cf:CompFuncInst ) ) ) ) +Int lowerRetptrExtra ( flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) )
-    requires compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_params_of_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamsOf, branch 2
-  rule canonLowerCoreParamsOf ( Cf:CompFuncInst ) => 0
-    requires notBool compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_params_of_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 1.1
-  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) )
-    requires compFuncIsValid ( Cf:CompFuncInst ) andThenBool (flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) <=Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 1.2
-  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => 0
-    requires compFuncIsValid ( Cf:CompFuncInst ) andThenBool (notBool (flatTypeListLen ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) <=Int 1 /* MAX_FLAT_RESULTS */)) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultsOf, branch 2
-  rule canonLowerCoreResultsOf ( Cf:CompFuncInst ) => 0
-    requires notBool compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_results_of_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreBaseParams, branch 1
+  rule canonLowerCoreBaseParams ( Fps:FlatTypeList ) => flatTypesToNormValTypes ( Fps:FlatTypeList )
+    requires flatTypeListLen ( Fps:FlatTypeList ) <=Int 16 /* MAX_FLAT_PARAMS */ [label(wasm--semantics--canon_abi--canon_lower_core_base_params_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreBaseParams, branch 2
+  rule canonLowerCoreBaseParams ( Fps:FlatTypeList ) => # nvtCons ( # nI32 , . NormValTypeList )
+    requires notBool (flatTypeListLen ( Fps:FlatTypeList ) <=Int 16 /* MAX_FLAT_PARAMS */) [label(wasm--semantics--canon_abi--canon_lower_core_base_params_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreFuncTypeOf, branch 1
+  rule canonLowerCoreFuncTypeOf ( Cf:CompFuncInst ) => # nFuncTy ( canonLowerCoreParamTypesOf ( flattenCompTypeList ( compFuncParamTypes ( Cf:CompFuncInst ) ) , flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) , canonLowerCoreResultTypesOf ( flattenCompTypeList ( compFuncResultTypes ( Cf:CompFuncInst ) ) ) )
+    requires compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_func_type_of_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreFuncTypeOf, branch 2
+  rule canonLowerCoreFuncTypeOf ( Cf:CompFuncInst ) => # nFuncTy ( . NormValTypeList , . NormValTypeList )
+    requires notBool compFuncIsValid ( Cf:CompFuncInst ) [label(wasm--semantics--canon_abi--canon_lower_core_func_type_of_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamTypesOf, branch 1
+  rule canonLowerCoreParamTypesOf ( Fps:FlatTypeList , Frs:FlatTypeList ) => appendNormValTypes ( canonLowerCoreBaseParams ( Fps:FlatTypeList ) , # nvtCons ( # nI32 , . NormValTypeList ) )
+    requires flatTypeListLen ( Frs:FlatTypeList ) >Int 1 /* MAX_FLAT_RESULTS */ [label(wasm--semantics--canon_abi--canon_lower_core_param_types_of_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreParamTypesOf, branch 2
+  rule canonLowerCoreParamTypesOf ( Fps:FlatTypeList , Frs:FlatTypeList ) => canonLowerCoreBaseParams ( Fps:FlatTypeList )
+    requires notBool (flatTypeListLen ( Frs:FlatTypeList ) >Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--canon_lower_core_param_types_of_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultTypesOf, branch 1
+  rule canonLowerCoreResultTypesOf ( Frs:FlatTypeList ) => flatTypesToNormValTypes ( Frs:FlatTypeList )
+    requires flatTypeListLen ( Frs:FlatTypeList ) <=Int 1 /* MAX_FLAT_RESULTS */ [label(wasm--semantics--canon_abi--canon_lower_core_result_types_of_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: CanonLowerCoreResultTypesOf, branch 2
+  rule canonLowerCoreResultTypesOf ( Frs:FlatTypeList ) => . NormValTypeList
+    requires notBool (flatTypeListLen ( Frs:FlatTypeList ) <=Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--canon_lower_core_result_types_of_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfca
   rule compFuncCoreAddr ( # canonLiftFunc ( _:Int , _:CompTypeRec , CoreAddr:Int , _:CanonOptRec ) ) => CoreAddr:Int [label(wasm--semantics--canon_abi--cfca)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cfca_other
+  rule compFuncCoreAddr ( _:CompFuncInst ) => -1 [owise, label(wasm--semantics--canon_abi--cfca_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfcid
   rule compFuncCompId ( # canonLiftFunc ( Cid:Int , _:CompTypeRec , _:Int , _:CanonOptRec ) ) => Cid:Int [label(wasm--semantics--canon_abi--cfcid)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cfcid_other
+  rule compFuncCompId ( _:CompFuncInst ) => -1 [owise, label(wasm--semantics--canon_abi--cfcid_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfiv_lift
   rule compFuncIsValid ( # canonLiftFunc ( _:Int , _:CompTypeRec , _:Int , _:CanonOptRec ) ) => true [label(wasm--semantics--canon_abi--cfiv_lift)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfiv_other
   rule compFuncIsValid ( _:CompFuncInst ) => false [owise, label(wasm--semantics--canon_abi--cfiv_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfo
   rule compFuncOpts ( # canonLiftFunc ( _:Int , _:CompTypeRec , _:Int , Opts:CanonOptRec ) ) => Opts:CanonOptRec [label(wasm--semantics--canon_abi--cfo)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cfo_other
+  rule compFuncOpts ( _:CompFuncInst ) => # canonOpts ( -1 , -1 , -1 ) [owise, label(wasm--semantics--canon_abi--cfo_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfpt
   rule compFuncParamTypes ( # canonLiftFunc ( _:Int , # ctFunc ( Params:NamedCompTypeList , _:CompTypeList ) , _:Int , _:CanonOptRec ) ) => namedCompTypesToList ( Params:NamedCompTypeList ) [label(wasm--semantics--canon_abi--cfpt)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cfpt_other
+  rule compFuncParamTypes ( _:CompFuncInst ) => . CompTypeList [owise, label(wasm--semantics--canon_abi--cfpt_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cfrt
   rule compFuncResultTypes ( # canonLiftFunc ( _:Int , # ctFunc ( _:NamedCompTypeList , Results:CompTypeList ) , _:Int , _:CanonOptRec ) ) => Results:CompTypeList [label(wasm--semantics--canon_abi--cfrt)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: cicl
-  rule compInstClearLends ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) ) => # compInst ( Ex:Map , clearLendsLoop ( Hs:Map , 1 , Nh:Int ) , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--canon_abi--cicl)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cfrt_other
+  rule compFuncResultTypes ( _:CompFuncInst ) => . CompTypeList [owise, label(wasm--semantics--canon_abi--cfrt_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cigh
-  rule compInstGetHandle ( # compInst ( _:Map , Hs:Map , _:Int , _:Bool , _:Bool ) , H:Int ) => {Hs:Map [ H:Int ]}:>HandleEntry [label(wasm--semantics--canon_abi--cigh)]
+  rule compInstGetHandle ( # compInst ( _:Map , Hs:Map , _:Int , _:Bool , _:Bool ) , H:Int ) => {Hs:Map [ H:Int ]}:>HandleEntry
+    requires H:Int in_keys(Hs:Map) andThenBool isHandleEntry(Hs:Map [ H:Int ]) [label(wasm--semantics--canon_abi--cigh)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cigh_miss
+  rule compInstGetHandle ( _:CompInst , _:Int ) => # handleEntry ( 0 , false , 0 , -1 ) [owise, label(wasm--semantics--canon_abi--cigh_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cihbh
   rule compInstHasBorrowedHandles ( # compInst ( _:Map , Hs:Map , Nh:Int , _:Bool , _:Bool ) ) => hasBorrowedHandlesLoop ( Hs:Map , 1 , Nh:Int ) [label(wasm--semantics--canon_abi--cihbh)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cihh
@@ -6442,19 +7093,12 @@ module WASM
   rule compInstMayLeave ( # compInst ( _:Map , _:Map , _:Int , _:Bool , Ml:Bool ) ) => Ml:Bool [label(wasm--semantics--canon_abi--ciml)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cirh
   rule compInstRemoveHandle ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , H:Int ) => # compInst ( Ex:Map , Hs:Map [ H:Int <- undef ] , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--canon_abi--cirh)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cirl
+  rule compInstReleaseLends ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , Lenders:IntList ) => # compInst ( Ex:Map , releaseLendsList ( Hs:Map , Lenders:IntList ) , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--canon_abi--cirl)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cisme
   rule compInstSetMayEnter ( # compInst ( Ex:Map , Hs:Map , Nh:Int , _:Bool , Ml:Bool ) , Me:Bool ) => # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--canon_abi--cisme)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cisml
   rule compInstSetMayLeave ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , _:Bool ) , Ml:Bool ) => # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--canon_abi--cisml)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: ClearLendsLoop, branch 1
-  rule clearLendsLoop ( Hs:Map , H:Int , Nh:Int ) => Hs:Map
-    requires H:Int >=Int Nh:Int [label(wasm--semantics--canon_abi--clear_lends_loop_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: ClearLendsLoop, branch 2
-  rule clearLendsLoop ( Hs:Map , H:Int , Nh:Int ) => clearLendsLoop ( Hs:Map [ H:Int <- resetHandleLend ( {Hs:Map [ H:Int ]}:>HandleEntry ) ] , H:Int +Int 1 , Nh:Int )
-    requires (notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map) [label(wasm--semantics--canon_abi--clear_lends_loop_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: ClearLendsLoop, branch 3
-  rule clearLendsLoop ( Hs:Map , H:Int , Nh:Int ) => clearLendsLoop ( Hs:Map , H:Int +Int 1 , Nh:Int )
-    requires (notBool (H:Int >=Int Nh:Int)) andThenBool (notBool H:Int in_keys(Hs:Map)) [label(wasm--semantics--canon_abi--clear_lends_loop_3)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: clf_32_to_64
   rule coerceLowerFlat ( # vcons ( # i32 ( X:Int ) , Vt:ValList ) , # ftcons ( # flatI64 , Tt:FlatTypeList ) ) => # vcons ( # i64 ( chop32 ( X:Int ) ) , coerceLowerFlat ( Vt:ValList , Tt:FlatTypeList ) ) [label(wasm--semantics--canon_abi--clf_32_to_64)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: clf_done
@@ -6471,6 +7115,8 @@ module WASM
   rule coerceLiftFlat ( _:ValList , . FlatTypeList ) => . ValList [label(wasm--semantics--canon_abi--clif_done)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: clif_keep
   rule coerceLiftFlat ( # vcons ( V:Val , Vt:ValList ) , # ftcons ( _:FlatType , Tt:FlatTypeList ) ) => # vcons ( V:Val , coerceLiftFlat ( Vt:ValList , Tt:FlatTypeList ) ) [owise, label(wasm--semantics--canon_abi--clif_keep)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: clif_nil
+  rule coerceLiftFlat ( . ValList , # ftcons ( _:FlatType , _:FlatTypeList ) ) => . ValList [label(wasm--semantics--canon_abi--clif_nil)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cta_bool
   rule compTypeAlign ( # ctBool ) => 1 [label(wasm--semantics--canon_abi--cta_bool)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cta_borrow
@@ -6485,6 +7131,8 @@ module WASM
   rule compTypeAlign ( # ctList ( _:CompTypeRec ) ) => 4 [label(wasm--semantics--canon_abi--cta_list)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cta_opt
   rule compTypeAlign ( # ctOption ( Inner:CompTypeRec ) ) => maxInt(1, compTypeAlign ( Inner:CompTypeRec )) [label(wasm--semantics--canon_abi--cta_opt)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cta_other
+  rule compTypeAlign ( _:CompTypeRec ) => 1 [owise, label(wasm--semantics--canon_abi--cta_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cta_own
   rule compTypeAlign ( # ctOwn ( _:Int ) ) => 4 [label(wasm--semantics--canon_abi--cta_own)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cta_rec
@@ -6535,6 +7183,8 @@ module WASM
   rule compTypeSize ( # ctList ( _:CompTypeRec ) ) => 8 [label(wasm--semantics--canon_abi--cts_list)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cts_opt
   rule compTypeSize ( # ctOption ( Inner:CompTypeRec ) ) => alignTo ( alignTo ( 1 , compTypeAlign ( Inner:CompTypeRec ) ) +Int compTypeSize ( Inner:CompTypeRec ) , compTypeAlign ( # ctOption ( Inner:CompTypeRec ) ) ) [label(wasm--semantics--canon_abi--cts_opt)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: cts_other
+  rule compTypeSize ( _:CompTypeRec ) => 0 [owise, label(wasm--semantics--canon_abi--cts_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cts_own
   rule compTypeSize ( # ctOwn ( _:Int ) ) => 4 [label(wasm--semantics--canon_abi--cts_own)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cts_rec
@@ -6567,10 +7217,18 @@ module WASM
   rule compValListLen ( # cvcons ( _:CompVal , T:CompValList ) ) => 1 +Int compValListLen ( T:CompValList ) [label(wasm--semantics--canon_abi--cvll_cons)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: cvll_nil
   rule compValListLen ( . CompValList ) => 0 [label(wasm--semantics--canon_abi--cvll_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: DecLendCount, branch 1
+  rule decLendCount ( Lc:Int ) => Lc:Int -Int 1
+    requires Lc:Int >Int 0 [label(wasm--semantics--canon_abi--dec_lend_count_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: DecLendCount, branch 2
+  rule decLendCount ( Lc:Int ) => 0
+    requires notBool (Lc:Int >Int 0) [label(wasm--semantics--canon_abi--dec_lend_count_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: DecodeLES
   rule decodeLES ( Bs:Bytes ) => Bytes2Int(Bs:Bytes, LE, Signed) [label(wasm--semantics--canon_abi--decode_les)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: DecodeLEU
   rule decodeLEU ( Bs:Bytes ) => Bytes2Int(Bs:Bytes, LE, Unsigned) [label(wasm--semantics--canon_abi--decode_leu)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: dhl
+  rule decHandleLend ( # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int ) ) => # handleEntry ( Rep:Int , IsOwn:Bool , decLendCount ( Lc:Int ) , Rid:Int ) [label(wasm--semantics--canon_abi--dhl)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: DiscriminantByteSize, branch 1
   rule discriminantByteSize ( NumCases:Int ) => 1
     requires NumCases:Int <=Int 256 [label(wasm--semantics--canon_abi--discriminant_byte_size_1)]
@@ -6600,6 +7258,8 @@ module WASM
   rule flattenCompType ( # ctList ( _:CompTypeRec ) ) => # ftcons ( # flatI32 , # ftcons ( # flatI32 , . FlatTypeList ) ) [label(wasm--semantics--canon_abi--fct_list)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: fct_opt
   rule flattenCompType ( # ctOption ( Inner:CompTypeRec ) ) => # ftcons ( # flatI32 , flattenCompType ( Inner:CompTypeRec ) ) [label(wasm--semantics--canon_abi--fct_opt)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: fct_other
+  rule flattenCompType ( _:CompTypeRec ) => . FlatTypeList [owise, label(wasm--semantics--canon_abi--fct_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: fct_own
   rule flattenCompType ( # ctOwn ( _:Int ) ) => # ftcons ( # flatI32 , . FlatTypeList ) [label(wasm--semantics--canon_abi--fct_own)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: fct_rec
@@ -6665,6 +7325,14 @@ module WASM
   rule flatTypeListLen ( # ftcons ( _:FlatType , T:FlatTypeList ) ) => 1 +Int flatTypeListLen ( T:FlatTypeList ) [label(wasm--semantics--canon_abi--ftll_cons)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ftll_nil
   rule flatTypeListLen ( . FlatTypeList ) => 0 [label(wasm--semantics--canon_abi--ftll_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ftnv_i32
+  rule flatTypeToNormValType ( # flatI32 ) => # nI32 [label(wasm--semantics--canon_abi--ftnv_i32)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ftnv_i64
+  rule flatTypeToNormValType ( # flatI64 ) => # nI64 [label(wasm--semantics--canon_abi--ftnv_i64)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ftsnv_cons
+  rule flatTypesToNormValTypes ( # ftcons ( H:FlatType , T:FlatTypeList ) ) => # nvtCons ( flatTypeToNormValType ( H:FlatType ) , flatTypesToNormValTypes ( T:FlatTypeList ) ) [label(wasm--semantics--canon_abi--ftsnv_cons)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ftsnv_nil
+  rule flatTypesToNormValTypes ( . FlatTypeList ) => . NormValTypeList [label(wasm--semantics--canon_abi--ftsnv_nil)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: fvp_cons
   rule flattenVariantPayloads ( # noctcons ( # noct ( _:String , Ot:OptCompTypeRec ) , Rest:NamedOptCompTypeList ) ) => joinFlatTypeLists ( flattenOptCompType ( Ot:OptCompTypeRec ) , flattenVariantPayloads ( Rest:NamedOptCompTypeList ) ) [label(wasm--semantics--canon_abi--fvp_cons)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: fvp_nil
@@ -6676,12 +7344,15 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 1
   rule hasBorrowedHandlesLoop ( _:Map , H:Int , Nh:Int ) => false
     requires H:Int >=Int Nh:Int [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 2.1
+  // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 2.1.1
   rule hasBorrowedHandlesLoop ( Hs:Map , H:Int , Nh:Int ) => true
-    requires ((notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map)) andThenBool (isHandleEntry(Hs:Map [ H:Int ]) andThenBool (notBool handleEntryIsOwn ( {Hs:Map [ H:Int ]}:>HandleEntry ))) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_2_1)]
+    requires (((notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map)) andThenBool isHandleEntry(Hs:Map [ H:Int ])) andThenBool (notBool handleEntryIsOwn ( {Hs:Map [ H:Int ]}:>HandleEntry )) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_2_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 2.1.2
+  rule hasBorrowedHandlesLoop ( Hs:Map , H:Int , Nh:Int ) => hasBorrowedHandlesLoop ( Hs:Map , H:Int +Int 1 , Nh:Int )
+    requires (((notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map)) andThenBool isHandleEntry(Hs:Map [ H:Int ])) andThenBool (notBool (notBool handleEntryIsOwn ( {Hs:Map [ H:Int ]}:>HandleEntry ))) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_2_1_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 2.2
   rule hasBorrowedHandlesLoop ( Hs:Map , H:Int , Nh:Int ) => hasBorrowedHandlesLoop ( Hs:Map , H:Int +Int 1 , Nh:Int )
-    requires ((notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map)) andThenBool (isHandleEntry(Hs:Map [ H:Int ]) andThenBool (notBool (notBool handleEntryIsOwn ( {Hs:Map [ H:Int ]}:>HandleEntry )))) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_2_2)]
+    requires ((notBool (H:Int >=Int Nh:Int)) andThenBool H:Int in_keys(Hs:Map)) andThenBool (notBool isHandleEntry(Hs:Map [ H:Int ])) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_2_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: HasBorrowedHandlesLoop, branch 3
   rule hasBorrowedHandlesLoop ( Hs:Map , H:Int , Nh:Int ) => hasBorrowedHandlesLoop ( Hs:Map , H:Int +Int 1 , Nh:Int )
     requires (notBool (H:Int >=Int Nh:Int)) andThenBool (notBool H:Int in_keys(Hs:Map)) [label(wasm--semantics--canon_abi--has_borrowed_handles_loop_3)]
@@ -6785,25 +7456,26 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: jfw_done
   rule joinFlagsWords ( _:ValList , NWords:Int , _:Int , Acc:Int ) => Acc:Int
     requires NWords:Int <=Int 0 [label(wasm--semantics--canon_abi--jfw_done)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: jfw_other
+  rule joinFlagsWords ( _:ValList , _:Int , _:Int , Acc:Int ) => Acc:Int [owise, label(wasm--semantics--canon_abi--jfw_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: jfw_step
   rule joinFlagsWords ( # vcons ( # i32 ( W:Int ) , Rest:ValList ) , NWords:Int , Shift:Int , Acc:Int ) => joinFlagsWords ( Rest:ValList , NWords:Int -Int 1 , Shift:Int +Int 32 , Acc:Int |Int (chop32 ( W:Int ) <<Int Shift:Int) )
-    requires NWords:Int >Int 0 [label(wasm--semantics--canon_abi--jfw_step)]
+    requires (NWords:Int >Int 0) andThenBool (Shift:Int >=Int 0) [label(wasm--semantics--canon_abi--jfw_step)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lbh
   rule liftBorrowHandle ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , H:Int , ExpectedRes:Int ) => liftBorrowHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--lbh)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lbhe
   rule liftBorrowHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int ) , ExpectedRes:Int ) => liftBorrowHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--lbhe)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lbhl_hit
+  rule liftBorrowHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) => liftBorrowHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , {Hs:Map [ H:Int ]}:>HandleEntry , ExpectedRes:Int )
+    requires H:Int in_keys(Hs:Map) andThenBool isHandleEntry(Hs:Map [ H:Int ]) [label(wasm--semantics--canon_abi--lbhl_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lbhl_miss
+  rule liftBorrowHandleLookup ( _:Map , _:Map , _:Int , _:Bool , _:Bool , _:Int , _:Int ) => # hliftErr ( #token("\"unknown resource handle\"","String")::String ) [owise, label(wasm--semantics--canon_abi--lbhl_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandleCheck, branch 1
   rule liftBorrowHandleCheck ( _:Map , _:Map , _:Int , _:Bool , _:Bool , _:Int , _:Int , _:Bool , _:Int , Rid:Int , ExpectedRes:Int ) => # hliftErr ( #token("\"resource type mismatch\"","String")::String )
     requires Rid:Int =/=Int ExpectedRes:Int [label(wasm--semantics--canon_abi--lift_borrow_handle_check_1)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandleCheck, branch 2
-  rule liftBorrowHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) => # hliftOk ( # compInst ( Ex:Map , Hs:Map [ H:Int <- # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int +Int 1 , Rid:Int ) ] , Nh:Int , Me:Bool , Ml:Bool ) , Rep:Int )
+  rule liftBorrowHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) => # hliftOk ( # compInst ( Ex:Map , Hs:Map [ H:Int <- # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int +Int 1 , Rid:Int ) ] , Nh:Int , Me:Bool , Ml:Bool ) , Rep:Int , H:Int )
     requires notBool (Rid:Int =/=Int ExpectedRes:Int) [label(wasm--semantics--canon_abi--lift_borrow_handle_check_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandleLookup, branch 1
-  rule liftBorrowHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) => liftBorrowHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , {Hs:Map [ H:Int ]}:>HandleEntry , ExpectedRes:Int )
-    requires H:Int in_keys(Hs:Map) [label(wasm--semantics--canon_abi--lift_borrow_handle_lookup_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LiftBorrowHandleLookup, branch 2
-  rule liftBorrowHandleLookup ( _:Map , Hs:Map , _:Int , _:Bool , _:Bool , H:Int , _:Int ) => # hliftErr ( #token("\"unknown resource handle\"","String")::String )
-    requires notBool H:Int in_keys(Hs:Map) [label(wasm--semantics--canon_abi--lift_borrow_handle_lookup_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftOwnHandleCheck, branch 1
   rule liftOwnHandleCheck ( _:Map , _:Map , _:Int , _:Bool , _:Bool , _:Int , _:Int , _:Bool , _:Int , Rid:Int , ExpectedRes:Int ) => # hliftErr ( #token("\"resource type mismatch\"","String")::String )
     requires Rid:Int =/=Int ExpectedRes:Int [label(wasm--semantics--canon_abi--lift_own_handle_check_1)]
@@ -6814,30 +7486,17 @@ module WASM
   rule liftOwnHandleCheck ( _:Map , _:Map , _:Int , _:Bool , _:Bool , _:Int , _:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) => # hliftErr ( #token("\"cannot lift own while handle is lent\"","String")::String )
     requires ((notBool (Rid:Int =/=Int ExpectedRes:Int)) andThenBool (notBool (notBool IsOwn:Bool))) andThenBool (Lc:Int =/=Int 0) [label(wasm--semantics--canon_abi--lift_own_handle_check_3)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: LiftOwnHandleCheck, branch 4
-  rule liftOwnHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) => # hliftOk ( # compInst ( Ex:Map , Hs:Map [ H:Int <- undef ] , Nh:Int , Me:Bool , Ml:Bool ) , Rep:Int )
+  rule liftOwnHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) => # hliftOk ( # compInst ( Ex:Map , Hs:Map [ H:Int <- undef ] , Nh:Int , Me:Bool , Ml:Bool ) , Rep:Int , H:Int )
     requires ((notBool (Rid:Int =/=Int ExpectedRes:Int)) andThenBool (notBool (notBool IsOwn:Bool))) andThenBool (notBool (Lc:Int =/=Int 0)) [label(wasm--semantics--canon_abi--lift_own_handle_check_4)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LiftOwnHandleLookup, branch 1
-  rule liftOwnHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) => liftOwnHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , {Hs:Map [ H:Int ]}:>HandleEntry , ExpectedRes:Int )
-    requires H:Int in_keys(Hs:Map) [label(wasm--semantics--canon_abi--lift_own_handle_lookup_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LiftOwnHandleLookup, branch 2
-  rule liftOwnHandleLookup ( _:Map , Hs:Map , _:Int , _:Bool , _:Bool , H:Int , _:Int ) => # hliftErr ( #token("\"unknown resource handle\"","String")::String )
-    requires notBool H:Int in_keys(Hs:Map) [label(wasm--semantics--canon_abi--lift_own_handle_lookup_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: loh
   rule liftOwnHandle ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , H:Int , ExpectedRes:Int ) => liftOwnHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--loh)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lohe
   rule liftOwnHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , # handleEntry ( Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int ) , ExpectedRes:Int ) => liftOwnHandleCheck ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , Rep:Int , IsOwn:Bool , Lc:Int , Rid:Int , ExpectedRes:Int ) [label(wasm--semantics--canon_abi--lohe)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords, branch 1
-  rule lowerParamWords ( Fp:Int ) => Fp:Int
-    requires Fp:Int <=Int 16 /* MAX_FLAT_PARAMS */ [label(wasm--semantics--canon_abi--lower_param_words_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerParamWords, branch 2
-  rule lowerParamWords ( Fp:Int ) => 1
-    requires notBool (Fp:Int <=Int 16 /* MAX_FLAT_PARAMS */) [label(wasm--semantics--canon_abi--lower_param_words_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra, branch 1
-  rule lowerRetptrExtra ( Fr:Int ) => 1
-    requires Fr:Int >Int 1 /* MAX_FLAT_RESULTS */ [label(wasm--semantics--canon_abi--lower_retptr_extra_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: LowerRetptrExtra, branch 2
-  rule lowerRetptrExtra ( Fr:Int ) => 0
-    requires notBool (Fr:Int >Int 1 /* MAX_FLAT_RESULTS */) [label(wasm--semantics--canon_abi--lower_retptr_extra_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lohl_hit
+  rule liftOwnHandleLookup ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , ExpectedRes:Int ) => liftOwnHandleEntry ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool , H:Int , {Hs:Map [ H:Int ]}:>HandleEntry , ExpectedRes:Int )
+    requires H:Int in_keys(Hs:Map) andThenBool isHandleEntry(Hs:Map [ H:Int ]) [label(wasm--semantics--canon_abi--lohl_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lohl_miss
+  rule liftOwnHandleLookup ( _:Map , _:Map , _:Int , _:Bool , _:Bool , _:Int , _:Int ) => # hliftErr ( #token("\"unknown resource handle\"","String")::String ) [owise, label(wasm--semantics--canon_abi--lohl_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lrfv_hit
   rule lookupRecordFieldVal ( # cfcons ( # cfield ( N:String , V:CompVal ) , _:CompFieldValList ) , Name:String ) => V:CompVal
     requires N:String ==String Name:String [label(wasm--semantics--canon_abi--lrfv_hit)]
@@ -6846,6 +7505,11 @@ module WASM
     requires N:String =/=String Name:String [label(wasm--semantics--canon_abi--lrfv_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: lrfv_nil
   rule lookupRecordFieldVal ( _:CompFieldValList , _:String ) => # cvU32 ( 0 ) [owise, label(wasm--semantics--canon_abi--lrfv_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lsah_hit
+  rule lendStackAddHandle ( # lendFrame ( Ccid:Int , Hs:IntList , Tail:LendStack ) , Cid:Int , H:Int ) => # lendFrame ( Ccid:Int , # icons ( H:Int , Hs:IntList ) , Tail:LendStack )
+    requires Ccid:Int ==Int Cid:Int [label(wasm--semantics--canon_abi--lsah_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: lsah_other
+  rule lendStackAddHandle ( Ls:LendStack , _:Int , _:Int ) => Ls:LendStack [owise, label(wasm--semantics--canon_abi--lsah_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: nctlma_cons
   rule namedCompTypeListMaxAlign ( # nctcons ( # nct ( _:String , T:CompTypeRec ) , Rest:NamedCompTypeList ) , Acc:Int ) => namedCompTypeListMaxAlign ( Rest:NamedCompTypeList , maxInt(Acc:Int, compTypeAlign ( T:CompTypeRec )) ) [label(wasm--semantics--canon_abi--nctlma_cons)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: nctlma_nil
@@ -6896,148 +7560,112 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: pfb_nil
   rule packFlagsBits ( . StrList , _:StrList , _:Int , Acc:Int ) => Acc:Int [label(wasm--semantics--canon_abi--pfb_nil)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: pfb_set
-  rule packFlagsBits ( # scons ( H:String , T:StrList ) , SetNames:StrList , BitIdx:Int , Acc:Int ) => packFlagsBits ( T:StrList , SetNames:StrList , BitIdx:Int +Int 1 , Acc:Int |Int (1 <<Int BitIdx:Int) )
+  rule packFlagsBits ( # scons ( H:String , T:StrList ) , SetNames:StrList , BitIdx:Int , Acc:Int ) => packFlagsBits ( T:StrList , SetNames:StrList , BitIdx:Int +Int 1 , Acc:Int |Int (1 <<Int (maxInt(BitIdx:Int, 0))) )
     requires strListContains ( SetNames:StrList , H:String ) [label(wasm--semantics--canon_abi--pfb_set)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ReadMemU32
   rule readMemU32 ( M:MemInst , Ptr:Int ) => decodeLEU ( memReadSlice ( M:MemInst , Ptr:Int , 4 ) ) [label(wasm--semantics--canon_abi--read_mem_u32)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ReleaseLendsInMap, branch 1.1
+  rule releaseLendsInMap ( Cis:Map , Cid:Int , Lenders:IntList ) => Cis:Map [ Cid:Int <- compInstReleaseLends ( {Cis:Map [ Cid:Int ]}:>CompInst , Lenders:IntList ) ]
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ]) [label(wasm--semantics--canon_abi--release_lends_in_map_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ReleaseLendsInMap, branch 1.2
+  rule releaseLendsInMap ( Cis:Map , Cid:Int , _:IntList ) => Cis:Map
+    requires Cid:Int in_keys(Cis:Map) andThenBool (notBool isCompInst(Cis:Map [ Cid:Int ])) [label(wasm--semantics--canon_abi--release_lends_in_map_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ReleaseLendsInMap, branch 2
+  rule releaseLendsInMap ( Cis:Map , Cid:Int , _:IntList ) => Cis:Map
+    requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--release_lends_in_map_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: RepeatFlatI32, branch 1
   rule repeatFlatI32 ( N:Int ) => . FlatTypeList
     requires N:Int <=Int 0 [label(wasm--semantics--canon_abi--repeat_flat_i32_1)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: RepeatFlatI32, branch 2
   rule repeatFlatI32 ( N:Int ) => # ftcons ( # flatI32 , repeatFlatI32 ( N:Int -Int 1 ) )
     requires notBool (N:Int <=Int 0) [label(wasm--semantics--canon_abi--repeat_flat_i32_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: rhl
-  rule resetHandleLend ( # handleEntry ( Rep:Int , IsOwn:Bool , _:Int , Rid:Int ) ) => # handleEntry ( Rep:Int , IsOwn:Bool , 0 , Rid:Int ) [label(wasm--semantics--canon_abi--rhl)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: rid
   rule resInfoDtor ( # resInfo ( _:Int , Dtor:Int ) ) => Dtor:Int [label(wasm--semantics--canon_abi--rid)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: rio
   rule resInfoOwner ( # resInfo ( Owner:Int , _:Int ) ) => Owner:Int [label(wasm--semantics--canon_abi--rio)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.1.1
+  // KRS wasm-krs/src/semantics/canon_abi.rs: rll_cons_hit
+  rule releaseLendsList ( Hs:Map , # icons ( H:Int , Rest:IntList ) ) => releaseLendsList ( Hs:Map [ H:Int <- decHandleLend ( {Hs:Map [ H:Int ]}:>HandleEntry ) ] , Rest:IntList )
+    requires H:Int in_keys(Hs:Map) andThenBool isHandleEntry(Hs:Map [ H:Int ]) [label(wasm--semantics--canon_abi--rll_cons_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: rll_cons_miss
+  rule releaseLendsList ( Hs:Map , # icons ( _:Int , Rest:IntList ) ) => releaseLendsList ( Hs:Map , Rest:IntList ) [owise, label(wasm--semantics--canon_abi--rll_cons_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: rll_nil
+  rule releaseLendsList ( Hs:Map , . IntList ) => Hs:Map [label(wasm--semantics--canon_abi--rll_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.1.1.1
   rule safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) => (handleEntryResId ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) ) ==Int ResId:Int) andThenBool (handleEntryLendCount ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) ) ==Int 0)
-    requires (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst ))) andThenBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.1.2
+    requires ((Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst )) andThenBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_1_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.1.1.2
   rule safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , _:Int ) => false
-    requires (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst ))) andThenBool (notBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int )) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_1_2)]
+    requires ((Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst )) andThenBool (notBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int )) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_1_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.1.2
+  rule safeCanDropHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
+    requires (Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool (notBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst )) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_1_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 1.2
   rule safeCanDropHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
-    requires Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (notBool compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst ))) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_2)]
+    requires Cid:Int in_keys(Cis:Map) andThenBool (notBool isCompInst(Cis:Map [ Cid:Int ])) [label(wasm--semantics--canon_abi--safe_can_drop_handle_1_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanDropHandle, branch 2
   rule safeCanDropHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
     requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_can_drop_handle_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 1.1
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 1.1.1
   rule safeCanRepHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) => handleEntryResId ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) ) ==Int ResId:Int
-    requires Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int )) [label(wasm--semantics--canon_abi--safe_can_rep_handle_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 1.2
+    requires (Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) [label(wasm--semantics--canon_abi--safe_can_rep_handle_1_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 1.1.2
   rule safeCanRepHandle ( Cis:Map , Cid:Int , H:Int , _:Int ) => false
-    requires Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (notBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ))) [label(wasm--semantics--canon_abi--safe_can_rep_handle_1_2)]
+    requires (Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool (notBool compInstHasHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int )) [label(wasm--semantics--canon_abi--safe_can_rep_handle_1_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 1.2
+  rule safeCanRepHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
+    requires Cid:Int in_keys(Cis:Map) andThenBool (notBool isCompInst(Cis:Map [ Cid:Int ])) [label(wasm--semantics--canon_abi--safe_can_rep_handle_1_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanRepHandle, branch 2
   rule safeCanRepHandle ( Cis:Map , Cid:Int , _:Int , _:Int ) => false
     requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_can_rep_handle_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams, branch 1
-  rule safeCanonLowerCoreParams ( Cfs:Map , Faddr:Int ) => canonLowerCoreParamsOf ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )
-    requires Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_params_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreParams, branch 2
-  rule safeCanonLowerCoreParams ( Cfs:Map , Faddr:Int ) => 0
-    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_params_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults, branch 1
-  rule safeCanonLowerCoreResults ( Cfs:Map , Faddr:Int ) => canonLowerCoreResultsOf ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )
-    requires Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_results_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreResults, branch 2
-  rule safeCanonLowerCoreResults ( Cfs:Map , Faddr:Int ) => 0
-    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_results_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady, branch 1.1
-  rule safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int ) => compFuncIsValid ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst )
-    requires safeCompMayLeave ( Cis:Map , CallerCid:Int ) andThenBool Tfaddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_ready_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady, branch 1.2
-  rule safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int ) => false
-    requires safeCompMayLeave ( Cis:Map , CallerCid:Int ) andThenBool (notBool Tfaddr:Int in_keys(Cfs:Map)) [label(wasm--semantics--canon_abi--safe_canon_lower_ready_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerReady, branch 2
-  rule safeCanonLowerReady ( Cis:Map , _:Map , CallerCid:Int , _:Int ) => false
-    requires notBool safeCompMayLeave ( Cis:Map , CallerCid:Int ) [label(wasm--semantics--canon_abi--safe_canon_lower_ready_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter, branch 1.1.1
-  rule safeCompFuncCanEnter ( Cfs:Map , Cis:Map , Faddr:Int ) => compInstMayEnter ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst )
-    requires (Faddr:Int in_keys(Cfs:Map) andThenBool (isCompFuncInst(Cfs:Map [ Faddr:Int ]) andThenBool compFuncIsValid ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ))) andThenBool compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_comp_func_can_enter_1_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter, branch 1.1.2
-  rule safeCompFuncCanEnter ( Cfs:Map , Cis:Map , Faddr:Int ) => false
-    requires (Faddr:Int in_keys(Cfs:Map) andThenBool (isCompFuncInst(Cfs:Map [ Faddr:Int ]) andThenBool compFuncIsValid ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ))) andThenBool (notBool compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) in_keys(Cis:Map)) [label(wasm--semantics--canon_abi--safe_comp_func_can_enter_1_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter, branch 1.2
-  rule safeCompFuncCanEnter ( Cfs:Map , _:Map , Faddr:Int ) => false
-    requires Faddr:Int in_keys(Cfs:Map) andThenBool (isCompFuncInst(Cfs:Map [ Faddr:Int ]) andThenBool (notBool compFuncIsValid ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ))) [label(wasm--semantics--canon_abi--safe_comp_func_can_enter_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompFuncCanEnter, branch 2
-  rule safeCompFuncCanEnter ( Cfs:Map , _:Map , Faddr:Int ) => false
-    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_comp_func_can_enter_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompMayLeave, branch 1
-  rule safeCompMayLeave ( Cis:Map , Cid:Int ) => compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst )
-    requires Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_comp_may_leave_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCompMayLeave, branch 2
-  rule safeCompMayLeave ( Cis:Map , Cid:Int ) => false
-    requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--canon_abi--safe_comp_may_leave_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeDropNeedsDtor, branch 1.1.1
-  rule safeDropNeedsDtor ( Cis:Map , Dtors:Map , Cid:Int , H:Int , ResId:Int ) => resInfoDtor ( {Dtors:Map [ ResId:Int ]}:>ResInfo ) >=Int 0
-    requires (safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) andThenBool (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool handleEntryIsOwn ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) )))) andThenBool ResId:Int in_keys(Dtors:Map) [label(wasm--semantics--canon_abi--safe_drop_needs_dtor_1_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeDropNeedsDtor, branch 1.1.2
-  rule safeDropNeedsDtor ( Cis:Map , Dtors:Map , Cid:Int , H:Int , ResId:Int ) => false
-    requires (safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) andThenBool (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool handleEntryIsOwn ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) )))) andThenBool (notBool ResId:Int in_keys(Dtors:Map)) [label(wasm--semantics--canon_abi--safe_drop_needs_dtor_1_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeDropNeedsDtor, branch 1.2
-  rule safeDropNeedsDtor ( Cis:Map , _:Map , Cid:Int , H:Int , ResId:Int ) => false
-    requires safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) andThenBool (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (notBool handleEntryIsOwn ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) )))) [label(wasm--semantics--canon_abi--safe_drop_needs_dtor_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeDropNeedsDtor, branch 2
-  rule safeDropNeedsDtor ( Cis:Map , _:Map , Cid:Int , H:Int , ResId:Int ) => false
-    requires notBool safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) [label(wasm--semantics--canon_abi--safe_drop_needs_dtor_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeIsResOwner, branch 1
-  rule safeIsResOwner ( Dtors:Map , ResId:Int , Cid:Int ) => resInfoOwner ( {Dtors:Map [ ResId:Int ]}:>ResInfo ) ==Int Cid:Int
-    requires ResId:Int in_keys(Dtors:Map) [label(wasm--semantics--canon_abi--safe_is_res_owner_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeIsResOwner, branch 2
-  rule safeIsResOwner ( Dtors:Map , ResId:Int , _:Int ) => false
-    requires notBool ResId:Int in_keys(Dtors:Map) [label(wasm--semantics--canon_abi--safe_is_res_owner_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemFits, branch 1
-  rule safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) => memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Len:Int )
-    requires MemAddr:Int in_keys(Mems:Map) [label(wasm--semantics--canon_abi--safe_mem_fits_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemFits, branch 2
-  rule safeMemFits ( Mems:Map , MemAddr:Int , _:Int , _:Int ) => false
-    requires notBool MemAddr:Int in_keys(Mems:Map) [label(wasm--semantics--canon_abi--safe_mem_fits_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemReadByte, branch 1
-  rule safeMemReadByte ( Mems:Map , MemAddr:Int , Ptr:Int ) => decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 1 ) )
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 1 ) [label(wasm--semantics--canon_abi--safe_mem_read_byte_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemReadByte, branch 2
-  rule safeMemReadByte ( Mems:Map , MemAddr:Int , Ptr:Int ) => -1
-    requires notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 1 ) [label(wasm--semantics--canon_abi--safe_mem_read_byte_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemReadLt, branch 1
-  rule safeMemReadLt ( Mems:Map , MemAddr:Int , Ptr:Int , Width:Int , Bound:Int ) => decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Width:Int ) ) <Int Bound:Int
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Width:Int ) [label(wasm--semantics--canon_abi--safe_mem_read_lt_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemReadLt, branch 2
-  rule safeMemReadLt ( Mems:Map , MemAddr:Int , Ptr:Int , Width:Int , _:Int ) => false
-    requires notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Width:Int ) [label(wasm--semantics--canon_abi--safe_mem_read_lt_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidChar, branch 1
-  rule safeMemValidChar ( Mems:Map , MemAddr:Int , Ptr:Int ) => isValidChar ( decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 4 ) ) )
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 4 ) [label(wasm--semantics--canon_abi--safe_mem_valid_char_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidChar, branch 2
-  rule safeMemValidChar ( Mems:Map , MemAddr:Int , Ptr:Int ) => false
-    requires notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 4 ) [label(wasm--semantics--canon_abi--safe_mem_valid_char_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidFlatStr, branch 1.1
-  rule safeMemValidFlatStr ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) => isValidUtf8 ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Len:Int ) )
-    requires (Len:Int <Int 2147483648 /* MAX_STRING_BYTE_LENGTH */) andThenBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) [label(wasm--semantics--canon_abi--safe_mem_valid_flat_str_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidFlatStr, branch 1.2
-  rule safeMemValidFlatStr ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) => false
-    requires (Len:Int <Int 2147483648 /* MAX_STRING_BYTE_LENGTH */) andThenBool (notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int )) [label(wasm--semantics--canon_abi--safe_mem_valid_flat_str_1_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidFlatStr, branch 2
-  rule safeMemValidFlatStr ( _:Map , _:Int , _:Int , Len:Int ) => false
-    requires notBool (Len:Int <Int 2147483648 /* MAX_STRING_BYTE_LENGTH */) [label(wasm--semantics--canon_abi--safe_mem_valid_flat_str_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.1
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreFuncType, branch 1.1
+  rule safeCanonLowerCoreFuncType ( Cfs:Map , Faddr:Int ) => canonLowerCoreFuncTypeOf ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )
+    requires Faddr:Int in_keys(Cfs:Map) andThenBool isCompFuncInst(Cfs:Map [ Faddr:Int ]) [label(wasm--semantics--canon_abi--safe_canon_lower_core_func_type_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreFuncType, branch 1.2
+  rule safeCanonLowerCoreFuncType ( Cfs:Map , Faddr:Int ) => # nFuncTy ( . NormValTypeList , . NormValTypeList )
+    requires Faddr:Int in_keys(Cfs:Map) andThenBool (notBool isCompFuncInst(Cfs:Map [ Faddr:Int ])) [label(wasm--semantics--canon_abi--safe_canon_lower_core_func_type_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeCanonLowerCoreFuncType, branch 2
+  rule safeCanonLowerCoreFuncType ( Cfs:Map , Faddr:Int ) => # nFuncTy ( . NormValTypeList , . NormValTypeList )
+    requires notBool Faddr:Int in_keys(Cfs:Map) [label(wasm--semantics--canon_abi--safe_canon_lower_core_func_type_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.1.1.1
   rule safeMemValidListAt ( Mems:Map , MemAddr:Int , Ptr:Int , Ety:CompTypeRec ) => safeMemFits ( Mems:Map , MemAddr:Int , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int +Int 4 ) *Int compTypeSize ( Ety:CompTypeRec ) )
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool (MemAddr:Int in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ MemAddr:Int ]) andThenBool ((compTypeAlign ( Ety:CompTypeRec ) =/=Int 0) andThenBool ((readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) modInt compTypeAlign ( Ety:CompTypeRec )) ==Int 0)))) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.2
+    requires ((safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool MemAddr:Int in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool ((compTypeAlign ( Ety:CompTypeRec ) =/=Int 0) andThenBool ((readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) modInt compTypeAlign ( Ety:CompTypeRec )) ==Int 0)) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_1_1_1)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.1.1.2
   rule safeMemValidListAt ( Mems:Map , MemAddr:Int , Ptr:Int , Ety:CompTypeRec ) => false
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool (MemAddr:Int in_keys(Mems:Map) andThenBool (isMemInst(Mems:Map [ MemAddr:Int ]) andThenBool ((compTypeAlign ( Ety:CompTypeRec ) =/=Int 0) andThenBool (notBool ((readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) modInt compTypeAlign ( Ety:CompTypeRec )) ==Int 0))))) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_2)]
+    requires ((safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool MemAddr:Int in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool ((compTypeAlign ( Ety:CompTypeRec ) =/=Int 0) andThenBool (notBool ((readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) modInt compTypeAlign ( Ety:CompTypeRec )) ==Int 0))) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_1_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.1.2
+  rule safeMemValidListAt ( Mems:Map , MemAddr:Int , Ptr:Int , _:CompTypeRec ) => false
+    requires (safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool MemAddr:Int in_keys(Mems:Map)) andThenBool (notBool isMemInst(Mems:Map [ MemAddr:Int ])) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_1_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 1.2
+  rule safeMemValidListAt ( Mems:Map , MemAddr:Int , Ptr:Int , _:CompTypeRec ) => false
+    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) andThenBool (notBool MemAddr:Int in_keys(Mems:Map)) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_1_2)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidListAt, branch 2
   rule safeMemValidListAt ( Mems:Map , MemAddr:Int , Ptr:Int , _:CompTypeRec ) => false
     requires notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) [label(wasm--semantics--canon_abi--safe_mem_valid_list_at_2)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidStrAt, branch 1
-  rule safeMemValidStrAt ( Mems:Map , MemAddr:Int , Ptr:Int ) => safeMemValidFlatStr ( Mems:Map , MemAddr:Int , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int +Int 4 ) )
-    requires safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) [label(wasm--semantics--canon_abi--safe_mem_valid_str_at_1)]
-  // KRS wasm-krs/src/semantics/canon_abi.rs: SafeMemValidStrAt, branch 2
-  rule safeMemValidStrAt ( Mems:Map , MemAddr:Int , Ptr:Int ) => false
-    requires notBool safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , 8 ) [label(wasm--semantics--canon_abi--safe_mem_valid_str_at_2)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: scfce_hit
+  rule safeCompFuncCanEnter ( Cfs:Map , Cis:Map , Faddr:Int ) => compInstMayEnter ( {Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]}:>CompInst )
+    requires (((Faddr:Int in_keys(Cfs:Map) andThenBool isCompFuncInst(Cfs:Map [ Faddr:Int ])) andThenBool compFuncIsValid ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst )) andThenBool compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) in_keys(Cis:Map)) andThenBool isCompInst(Cis:Map [ compFuncCompId ( {Cfs:Map [ Faddr:Int ]}:>CompFuncInst ) ]) [label(wasm--semantics--canon_abi--scfce_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: scfce_miss
+  rule safeCompFuncCanEnter ( _:Map , _:Map , _:Int ) => false [owise, label(wasm--semantics--canon_abi--scfce_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: sclr_hit
+  rule safeCanonLowerReady ( Cis:Map , Cfs:Map , CallerCid:Int , Tfaddr:Int ) => compFuncIsValid ( {Cfs:Map [ Tfaddr:Int ]}:>CompFuncInst )
+    requires (safeCompMayLeave ( Cis:Map , CallerCid:Int ) andThenBool Tfaddr:Int in_keys(Cfs:Map)) andThenBool isCompFuncInst(Cfs:Map [ Tfaddr:Int ]) [label(wasm--semantics--canon_abi--sclr_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: sclr_miss
+  rule safeCanonLowerReady ( _:Map , _:Map , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--sclr_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: scml_hit
+  rule safeCompMayLeave ( Cis:Map , Cid:Int ) => compInstMayLeave ( {Cis:Map [ Cid:Int ]}:>CompInst )
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ]) [label(wasm--semantics--canon_abi--scml_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: scml_miss
+  rule safeCompMayLeave ( _:Map , _:Int ) => false [owise, label(wasm--semantics--canon_abi--scml_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: sdnd_hit
+  rule safeDropNeedsDtor ( Cis:Map , Dtors:Map , Cid:Int , H:Int , ResId:Int ) => resInfoDtor ( {Dtors:Map [ ResId:Int ]}:>ResInfo ) >=Int 0
+    requires ((((safeCanDropHandle ( Cis:Map , Cid:Int , H:Int , ResId:Int ) andThenBool Cid:Int in_keys(Cis:Map)) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool handleEntryIsOwn ( compInstGetHandle ( {Cis:Map [ Cid:Int ]}:>CompInst , H:Int ) )) andThenBool ResId:Int in_keys(Dtors:Map)) andThenBool isResInfo(Dtors:Map [ ResId:Int ]) [label(wasm--semantics--canon_abi--sdnd_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: sdnd_miss
+  rule safeDropNeedsDtor ( _:Map , _:Map , _:Int , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--sdnd_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: siro_hit
+  rule safeIsResOwner ( Dtors:Map , ResId:Int , Cid:Int ) => resInfoOwner ( {Dtors:Map [ ResId:Int ]}:>ResInfo ) ==Int Cid:Int
+    requires ResId:Int in_keys(Dtors:Map) andThenBool isResInfo(Dtors:Map [ ResId:Int ]) [label(wasm--semantics--canon_abi--siro_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: siro_miss
+  rule safeIsResOwner ( _:Map , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--siro_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: slg_oob
   rule strListGet ( _:StrList , _:Int ) => #token("\"\"","String")::String [owise, label(wasm--semantics--canon_abi--slg_oob)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: slg_succ
@@ -7057,6 +7685,36 @@ module WASM
   rule strListLen ( # scons ( _:String , T:StrList ) ) => 1 +Int strListLen ( T:StrList ) [label(wasm--semantics--canon_abi--sll_cons)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: sll_nil
   rule strListLen ( . StrList ) => 0 [label(wasm--semantics--canon_abi--sll_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smf_hit
+  rule safeMemFits ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) => memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Len:Int )
+    requires MemAddr:Int in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ MemAddr:Int ]) [label(wasm--semantics--canon_abi--smf_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smf_miss
+  rule safeMemFits ( _:Map , _:Int , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--smf_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smrb_hit
+  rule safeMemReadByte ( Mems:Map , MemAddr:Int , Ptr:Int ) => decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 1 ) )
+    requires (MemAddr:Int in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 1 ) [label(wasm--semantics--canon_abi--smrb_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smrb_miss
+  rule safeMemReadByte ( _:Map , _:Int , _:Int ) => -1 [owise, label(wasm--semantics--canon_abi--smrb_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smrl_hit
+  rule safeMemReadLt ( Mems:Map , MemAddr:Int , Ptr:Int , Width:Int , Bound:Int ) => decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Width:Int ) ) <Int Bound:Int
+    requires (MemAddr:Int in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Width:Int ) [label(wasm--semantics--canon_abi--smrl_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smrl_miss
+  rule safeMemReadLt ( _:Map , _:Int , _:Int , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--smrl_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvc_hit
+  rule safeMemValidChar ( Mems:Map , MemAddr:Int , Ptr:Int ) => isValidChar ( decodeLEU ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 4 ) ) )
+    requires (MemAddr:Int in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 4 ) [label(wasm--semantics--canon_abi--smvc_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvc_miss
+  rule safeMemValidChar ( _:Map , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--smvc_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvfs_hit
+  rule safeMemValidFlatStr ( Mems:Map , MemAddr:Int , Ptr:Int , Len:Int ) => isValidUtf8 ( memReadSlice ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Len:Int ) )
+    requires (((Len:Int <Int 2147483648 /* MAX_STRING_BYTE_LENGTH */) andThenBool MemAddr:Int in_keys(Mems:Map)) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , Len:Int ) [label(wasm--semantics--canon_abi--smvfs_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvfs_miss
+  rule safeMemValidFlatStr ( _:Map , _:Int , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--smvfs_miss)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvsa_hit
+  rule safeMemValidStrAt ( Mems:Map , MemAddr:Int , Ptr:Int ) => safeMemValidFlatStr ( Mems:Map , MemAddr:Int , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int ) , readMemU32 ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int +Int 4 ) )
+    requires (MemAddr:Int in_keys(Mems:Map) andThenBool isMemInst(Mems:Map [ MemAddr:Int ])) andThenBool memFitsRange ( {Mems:Map [ MemAddr:Int ]}:>MemInst , Ptr:Int , 8 ) [label(wasm--semantics--canon_abi--smvsa_hit)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: smvsa_miss
+  rule safeMemValidStrAt ( _:Map , _:Int , _:Int ) => false [owise, label(wasm--semantics--canon_abi--smvsa_miss)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: SplitFlagsWords, branch 1
   rule splitFlagsWords ( _:Int , NWords:Int ) => . ValList
     requires NWords:Int <=Int 0 [label(wasm--semantics--canon_abi--split_flags_words_1)]
@@ -7067,12 +7725,14 @@ module WASM
   rule strListContains ( Names:StrList , Target:String ) => strListIndexOf ( Names:StrList , Target:String , 0 ) >=Int 0 [label(wasm--semantics--canon_abi--str_list_contains)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ufb_clear
   rule unpackFlagsBits ( # scons ( _:String , T:StrList ) , Bits:Int , BitIdx:Int ) => unpackFlagsBits ( T:StrList , Bits:Int , BitIdx:Int +Int 1 )
-    requires (0 <=Int BitIdx:Int) andThenBool (((Bits:Int >>Int BitIdx:Int) &Int 1) ==Int 0) [label(wasm--semantics--canon_abi--ufb_clear)]
+    requires (BitIdx:Int >=Int 0) andThenBool (((Bits:Int >>Int BitIdx:Int) &Int 1) ==Int 0) [label(wasm--semantics--canon_abi--ufb_clear)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ufb_nil
   rule unpackFlagsBits ( . StrList , _:Int , _:Int ) => . StrList [label(wasm--semantics--canon_abi--ufb_nil)]
+  // KRS wasm-krs/src/semantics/canon_abi.rs: ufb_other
+  rule unpackFlagsBits ( _:StrList , _:Int , _:Int ) => . StrList [owise, label(wasm--semantics--canon_abi--ufb_other)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: ufb_set
   rule unpackFlagsBits ( # scons ( H:String , T:StrList ) , Bits:Int , BitIdx:Int ) => # scons ( H:String , unpackFlagsBits ( T:StrList , Bits:Int , BitIdx:Int +Int 1 ) )
-    requires (0 <=Int BitIdx:Int) andThenBool (((Bits:Int >>Int BitIdx:Int) &Int 1) =/=Int 0) [label(wasm--semantics--canon_abi--ufb_set)]
+    requires (BitIdx:Int >=Int 0) andThenBool (((Bits:Int >>Int BitIdx:Int) &Int 1) =/=Int 0) [label(wasm--semantics--canon_abi--ufb_set)]
   // KRS wasm-krs/src/semantics/canon_abi.rs: vci_hit
   rule variantCaseIndex ( # noctcons ( # noct ( N:String , _:OptCompTypeRec ) , _:NamedOptCompTypeList ) , Target:String , Idx:Int ) => Idx:Int
     requires N:String ==String Target:String [label(wasm--semantics--canon_abi--vci_hit)]
@@ -7117,34 +7777,33 @@ module WASM
   rule chop32 ( V:Int ) => V:Int modInt 4294967296 /* POW32 */ [label(wasm--semantics--chop32)]
   // KRS wasm-krs/src/semantics/mod.rs: Chop64
   rule chop64 ( V:Int ) => V:Int modInt 18446744073709551616 /* POW64 */ [label(wasm--semantics--chop64)]
-  // KRS wasm-krs/src/semantics/component.rs: ascia
-  rule addSingleCoreInstArg ( ( with N:WasmString ( instance I:Index ) ) , Env:CompEnv , Acc:Map ) => Acc:Map [ decodeWasmString ( N:WasmString ) <- envGetCoreInst ( Env:CompEnv , I:Index ) ] [label(wasm--semantics--component--ascia)]
   // KRS wasm-krs/src/semantics/component.rs: ascia_c
-  rule addSingleCompInstArg ( ( with N:WasmString Item:CompItemRef ) , Env:CompEnv , Acc:Map ) => Acc:Map [ decodeWasmString ( N:WasmString ) <- resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ] [label(wasm--semantics--component--ascia_c)]
+  rule addSingleCompInstArg ( ( with N:WasmString Item:CompItemRef ) , Env:CompEnv , Cis:Map , Acc:Map ) => Acc:Map [ decodeWasmString ( N:WasmString ) <- resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ] [label(wasm--semantics--component--ascia_c)]
   // KRS wasm-krs/src/semantics/component.rs: ascie
-  rule addSingleCoreInlineExport ( ( export N:WasmString Desc:ExportDesc ) , Env:CompEnv , Acc:Map ) => Acc:Map [ decodeWasmString ( N:WasmString ) <- resolveCoreExportDesc ( Desc:ExportDesc , Env:CompEnv ) ] [label(wasm--semantics--component--ascie)]
+  rule addSingleCoreInlineExport ( ( export N:WasmString Desc:CoreInstanceExportDesc ) , Env:CompEnv , Ms:Map , Acc:Map ) => Acc:Map [ decodeWasmString ( N:WasmString ) <- resolveCoreExportDesc ( Desc:CoreInstanceExportDesc , Env:CompEnv , Ms:Map ) ] [label(wasm--semantics--component--ascie)]
   // KRS wasm-krs/src/semantics/component.rs: ascie_c
-  rule addSingleCompInlineExport ( ( export N:CompExternName Item:CompItemRef ) , Env:CompEnv , Acc:Map ) => Acc:Map [ decodeCompExternName ( N:CompExternName ) <- resolveCompItemRef ( Item:CompItemRef , Env:CompEnv ) ] [label(wasm--semantics--component--ascie_c)]
+  rule addSingleCompInlineExport ( ( export N:CompExternName Item:CompItemRef ) , Env:CompEnv , Cis:Map , Acc:Map ) => Acc:Map [ decodeCompExternName ( N:CompExternName ) <- resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) ] [label(wasm--semantics--component--ascie_c)]
   // KRS wasm-krs/src/semantics/component.rs: bciam_1
-  rule buildCompInstArgMap ( A:CompInstantiateArg , Env:CompEnv , Acc:Map ) => addSingleCompInstArg ( A:CompInstantiateArg , Env:CompEnv , Acc:Map )
+  rule buildCompInstArgMap ( A:CompInstantiateArg , Env:CompEnv , Cis:Map , Acc:Map ) => addSingleCompInstArg ( A:CompInstantiateArg , Env:CompEnv , Cis:Map , Acc:Map )
     requires isCompInstantiateArg(A:CompInstantiateArg) [label(wasm--semantics--component--bciam_1)]
   // KRS wasm-krs/src/semantics/component.rs: bciam_c
-  rule buildCompInstArgMap ( H:CompInstantiateArg T:CompInstantiateArgs , Env:CompEnv , Acc:Map ) => buildCompInstArgMap ( T:CompInstantiateArgs , Env:CompEnv , addSingleCompInstArg ( H:CompInstantiateArg , Env:CompEnv , Acc:Map ) ) [label(wasm--semantics--component--bciam_c)]
-  // KRS wasm-krs/src/semantics/component.rs: bciam_cons
-  rule buildCoreInstArgMap ( H:CoreInstantiateArg T:CoreInstantiateArgs , Env:CompEnv , Acc:Map ) => buildCoreInstArgMap ( T:CoreInstantiateArgs , Env:CompEnv , addSingleCoreInstArg ( H:CoreInstantiateArg , Env:CompEnv , Acc:Map ) ) [label(wasm--semantics--component--bciam_cons)]
-  // KRS wasm-krs/src/semantics/component.rs: bciam_one
-  rule buildCoreInstArgMap ( A:CoreInstantiateArg , Env:CompEnv , Acc:Map ) => addSingleCoreInstArg ( A:CoreInstantiateArg , Env:CompEnv , Acc:Map )
-    requires isCoreInstantiateArg(A:CoreInstantiateArg) [label(wasm--semantics--component--bciam_one)]
+  rule buildCompInstArgMap ( H:CompInstantiateArg T:CompInstantiateArgs , Env:CompEnv , Cis:Map , Acc:Map ) => buildCompInstArgMap ( T:CompInstantiateArgs , Env:CompEnv , Cis:Map , addSingleCompInstArg ( H:CompInstantiateArg , Env:CompEnv , Cis:Map , Acc:Map ) ) [label(wasm--semantics--component--bciam_c)]
+  // KRS wasm-krs/src/semantics/component.rs: bciam_o
+  rule buildCompInstArgMap ( _:CompInstantiateArgs , _:CompEnv , _:Map , Acc:Map ) => Acc:Map [owise, label(wasm--semantics--component--bciam_o)]
   // KRS wasm-krs/src/semantics/component.rs: bcie_1
-  rule buildCompInlineExports ( E:CompInstanceExport , Env:CompEnv , Acc:Map ) => addSingleCompInlineExport ( E:CompInstanceExport , Env:CompEnv , Acc:Map )
+  rule buildCompInlineExports ( E:CompInstanceExport , Env:CompEnv , Cis:Map , Acc:Map ) => addSingleCompInlineExport ( E:CompInstanceExport , Env:CompEnv , Cis:Map , Acc:Map )
     requires isCompInstanceExport(E:CompInstanceExport) [label(wasm--semantics--component--bcie_1)]
   // KRS wasm-krs/src/semantics/component.rs: bcie_c
-  rule buildCompInlineExports ( H:CompInstanceExport T:CompInstanceExports , Env:CompEnv , Acc:Map ) => buildCompInlineExports ( T:CompInstanceExports , Env:CompEnv , addSingleCompInlineExport ( H:CompInstanceExport , Env:CompEnv , Acc:Map ) ) [label(wasm--semantics--component--bcie_c)]
+  rule buildCompInlineExports ( H:CompInstanceExport T:CompInstanceExports , Env:CompEnv , Cis:Map , Acc:Map ) => buildCompInlineExports ( T:CompInstanceExports , Env:CompEnv , Cis:Map , addSingleCompInlineExport ( H:CompInstanceExport , Env:CompEnv , Cis:Map , Acc:Map ) ) [label(wasm--semantics--component--bcie_c)]
   // KRS wasm-krs/src/semantics/component.rs: bcie_cons
-  rule buildCoreInlineExports ( H:CoreInstanceExport T:CoreInstanceExports , Env:CompEnv , Acc:Map ) => buildCoreInlineExports ( T:CoreInstanceExports , Env:CompEnv , addSingleCoreInlineExport ( H:CoreInstanceExport , Env:CompEnv , Acc:Map ) ) [label(wasm--semantics--component--bcie_cons)]
+  rule buildCoreInlineExports ( H:CoreInstanceExport T:CoreInstanceExports , Env:CompEnv , Ms:Map , Acc:Map ) => buildCoreInlineExports ( T:CoreInstanceExports , Env:CompEnv , Ms:Map , addSingleCoreInlineExport ( H:CoreInstanceExport , Env:CompEnv , Ms:Map , Acc:Map ) ) [label(wasm--semantics--component--bcie_cons)]
+  // KRS wasm-krs/src/semantics/component.rs: bcie_o
+  rule buildCompInlineExports ( _:CompInstanceExports , _:CompEnv , _:Map , Acc:Map ) => Acc:Map [owise, label(wasm--semantics--component--bcie_o)]
   // KRS wasm-krs/src/semantics/component.rs: bcie_one
-  rule buildCoreInlineExports ( E:CoreInstanceExport , Env:CompEnv , Acc:Map ) => addSingleCoreInlineExport ( E:CoreInstanceExport , Env:CompEnv , Acc:Map )
+  rule buildCoreInlineExports ( E:CoreInstanceExport , Env:CompEnv , Ms:Map , Acc:Map ) => addSingleCoreInlineExport ( E:CoreInstanceExport , Env:CompEnv , Ms:Map , Acc:Map )
     requires isCoreInstanceExport(E:CoreInstanceExport) [label(wasm--semantics--component--bcie_one)]
+  // KRS wasm-krs/src/semantics/component.rs: bcie_other
+  rule buildCoreInlineExports ( _:CoreInstanceExports , _:CompEnv , _:Map , Acc:Map ) => Acc:Map [owise, label(wasm--semantics--component--bcie_other)]
   // KRS wasm-krs/src/semantics/component.rs: BindStubImport, branch 1
   rule bindStubImport ( Desc:CompExternDesc , _:String , _:Int , Env:CompEnv ) => envAddCoreMod ( Env:CompEnv , importDescId ( Desc:CompExternDesc ) , elaborateModule ( ( module ) ) )
     requires importDescKind ( Desc:CompExternDesc ) ==Int 0 [label(wasm--semantics--component--bind_stub_import_1)]
@@ -7200,7 +7859,10 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: ciae
   rule compInstAddExport ( # compInst ( Ex:Map , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) , Name:String , Val:CompExternVal ) => # compInst ( Ex:Map [ Name:String <- Val:CompExternVal ] , Hs:Map , Nh:Int , Me:Bool , Ml:Bool ) [label(wasm--semantics--component--ciae)]
   // KRS wasm-krs/src/semantics/component.rs: cige
-  rule compInstGetExport ( # compInst ( Ex:Map , _:Map , _:Int , _:Bool , _:Bool ) , Name:String ) => {Ex:Map [ Name:String ]}:>CompExternVal [label(wasm--semantics--component--cige)]
+  rule compInstGetExport ( # compInst ( Ex:Map , _:Map , _:Int , _:Bool , _:Bool ) , Name:String ) => {Ex:Map [ Name:String ]}:>CompExternVal
+    requires Name:String in_keys(Ex:Map) andThenBool isCompExternVal(Ex:Map [ Name:String ]) [label(wasm--semantics--component--cige)]
+  // KRS wasm-krs/src/semantics/component.rs: cige_miss
+  rule compInstGetExport ( _:CompInst , _:String ) => # cExtType ( # ctOpaque ) [owise, label(wasm--semantics--component--cige_miss)]
   // KRS wasm-krs/src/semantics/component.rs: cihe
   rule compInstHasExport ( # compInst ( Ex:Map , _:Map , _:Int , _:Bool , _:Bool ) , Name:String ) => Name:String in_keys(Ex:Map) [label(wasm--semantics--component--cihe)]
   // KRS wasm-krs/src/semantics/component.rs: cilfa
@@ -7213,35 +7875,26 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: CompBindOptId, branch 2
   rule compBindOptId ( Name:String , Idx:Int , Ids:Map ) => Ids:Map [ Name:String <- Idx:Int ]
     requires notBool (Name:String ==String #token("\"\"","String")::String) [label(wasm--semantics--component--comp_bind_opt_id_2)]
+  // KRS wasm-krs/src/semantics/component.rs: dcen_other
+  rule decodeCompExternName ( _:CompExternName ) => #token("\"\"","String")::String [owise, label(wasm--semantics--component--dcen_other)]
   // KRS wasm-krs/src/semantics/component.rs: dcen_str
   rule decodeCompExternName ( S:WasmString ) => decodeWasmString ( S:WasmString )
     requires isWasmString(S:WasmString) [label(wasm--semantics--component--dcen_str)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_latin
-  rule decodeCanonOpt ( string - encoding = latin1 + utf16 , _:CompEnv , _:CanonOptRec ) => # canonOptsErr ( #token("\"only UTF-8 string encoding is supported\"","String")::String ) [label(wasm--semantics--component--dco_latin)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_mem
-  rule decodeCanonOpt ( ( memory M:Index ) , Env:CompEnv , Acc:CanonOptRec ) => # canonOptsOk ( # canonOpts ( envGetCoreMem ( Env:CompEnv , M:Index ) , optsReallocAddr ( Acc:CanonOptRec ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) ) [label(wasm--semantics--component--dco_mem)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_post
-  rule decodeCanonOpt ( ( post - return F:Index ) , Env:CompEnv , Acc:CanonOptRec ) => # canonOptsOk ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , optsReallocAddr ( Acc:CanonOptRec ) , envGetCoreFunc ( Env:CompEnv , F:Index ) ) ) [label(wasm--semantics--component--dco_post)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_reall
-  rule decodeCanonOpt ( ( realloc F:Index ) , Env:CompEnv , Acc:CanonOptRec ) => # canonOptsOk ( # canonOpts ( optsMemAddr ( Acc:CanonOptRec ) , envGetCoreFunc ( Env:CompEnv , F:Index ) , optsPostReturnAddr ( Acc:CanonOptRec ) ) ) [label(wasm--semantics--component--dco_reall)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_utf8
-  rule decodeCanonOpt ( string - encoding = utf8 , _:CompEnv , Acc:CanonOptRec ) => # canonOptsOk ( Acc:CanonOptRec ) [label(wasm--semantics--component--dco_utf8)]
-  // KRS wasm-krs/src/semantics/component.rs: dco_utf16
-  rule decodeCanonOpt ( string - encoding = utf16 , _:CompEnv , _:CanonOptRec ) => # canonOptsErr ( #token("\"only UTF-8 string encoding is supported\"","String")::String ) [label(wasm--semantics--component--dco_utf16)]
-  // KRS wasm-krs/src/semantics/component.rs: dcoc_err
-  rule decodeCanonOptsChain ( # canonOptsErr ( Msg:String ) , _:CanonOpts , _:CompEnv ) => # canonOptsErr ( Msg:String ) [label(wasm--semantics--component--dcoc_err)]
-  // KRS wasm-krs/src/semantics/component.rs: dcoc_ok
-  rule decodeCanonOptsChain ( # canonOptsOk ( Acc:CanonOptRec ) , Rest:CanonOpts , Env:CompEnv ) => decodeCanonOpts ( Rest:CanonOpts , Env:CompEnv , Acc:CanonOptRec ) [label(wasm--semantics--component--dcoc_ok)]
-  // KRS wasm-krs/src/semantics/component.rs: dcos_cons
-  rule decodeCanonOpts ( H:CanonOpt T:CanonOpts , Env:CompEnv , Acc:CanonOptRec ) => decodeCanonOptsChain ( decodeCanonOpt ( H:CanonOpt , Env:CompEnv , Acc:CanonOptRec ) , T:CanonOpts , Env:CompEnv ) [label(wasm--semantics--component--dcos_cons)]
-  // KRS wasm-krs/src/semantics/component.rs: dcos_one
-  rule decodeCanonOpts ( O:CanonOpt , Env:CompEnv , Acc:CanonOptRec ) => decodeCanonOpt ( O:CanonOpt , Env:CompEnv , Acc:CanonOptRec )
-    requires isCanonOpt(O:CanonOpt) [label(wasm--semantics--component--dcos_one)]
   // KRS wasm-krs/src/semantics/component.rs: dwstsl_cons
   rule decodeWasmStringsToStrList ( H:WasmString T:WasmStrings ) => # scons ( decodeWasmString ( H:WasmString ) , decodeWasmStringsToStrList ( T:WasmStrings ) ) [label(wasm--semantics--component--dwstsl_cons)]
   // KRS wasm-krs/src/semantics/component.rs: dwstsl_one
   rule decodeWasmStringsToStrList ( S:WasmString ) => # scons ( decodeWasmString ( S:WasmString ) , . StrList )
     requires isWasmString(S:WasmString) [label(wasm--semantics--component--dwstsl_one)]
+  // KRS wasm-krs/src/semantics/component.rs: dwstsl_other
+  rule decodeWasmStringsToStrList ( _:WasmStrings ) => . StrList [owise, label(wasm--semantics--component--dwstsl_other)]
+  // KRS wasm-krs/src/semantics/component.rs: eacev_f
+  rule envAddCoreExportVal ( Env:CompEnv , # extFunc ( A:Int ) ) => envAddCoreFunc ( Env:CompEnv , #token("\"\"","String")::String , A:Int ) [label(wasm--semantics--component--eacev_f)]
+  // KRS wasm-krs/src/semantics/component.rs: eacev_g
+  rule envAddCoreExportVal ( Env:CompEnv , # extGlobal ( A:Int ) ) => envAddCoreGlobal ( Env:CompEnv , #token("\"\"","String")::String , A:Int ) [label(wasm--semantics--component--eacev_g)]
+  // KRS wasm-krs/src/semantics/component.rs: eacev_m
+  rule envAddCoreExportVal ( Env:CompEnv , # extMem ( A:Int ) ) => envAddCoreMem ( Env:CompEnv , #token("\"\"","String")::String , A:Int ) [label(wasm--semantics--component--eacev_m)]
+  // KRS wasm-krs/src/semantics/component.rs: eacev_t
+  rule envAddCoreExportVal ( Env:CompEnv , # extTable ( A:Int ) ) => envAddCoreTable ( Env:CompEnv , #token("\"\"","String")::String , A:Int ) [label(wasm--semantics--component--eacev_t)]
   // KRS wasm-krs/src/semantics/component.rs: eacf
   rule envAddCoreFunc ( # compEnv ( # coreCompEnv ( Ms:Map , Mids:Map , Nm:Int , Is:Map , Iids:Map , Ni:Int , Fs:Map , Fids:Map , Nf:Int , Ts:Map , Tids:Map , Nt:Int , Mems:Map , Memids:Map , Nmem:Int , Gs:Map , Gids:Map , Ng:Int , Ctids:Map , Nct:Int ) , Comp:CompScopeEnv , Outers:OuterCompEnvs ) , Name:String , Addr:Int ) => # compEnv ( # coreCompEnv ( Ms:Map , Mids:Map , Nm:Int , Is:Map , Iids:Map , Ni:Int , Fs:Map [ Nf:Int <- Addr:Int ] , compBindOptId ( Name:String , Nf:Int , Fids:Map ) , Nf:Int +Int 1 , Ts:Map , Tids:Map , Nt:Int , Mems:Map , Memids:Map , Nmem:Int , Gs:Map , Gids:Map , Ng:Int , Ctids:Map , Nct:Int ) , Comp:CompScopeEnv , Outers:OuterCompEnvs ) [label(wasm--semantics--component--eacf)]
   // KRS wasm-krs/src/semantics/component.rs: eacfunc
@@ -7268,8 +7921,6 @@ module WASM
   rule envAddExportedItem ( Env:CompEnv , N:String , # cExtComp ( Fs:ComponentFields ) ) => envAddNestedComp ( Env:CompEnv , N:String , # compDef ( Fs:ComponentFields , . OuterCompEnvs ) ) [label(wasm--semantics--component--eaei_c)]
   // KRS wasm-krs/src/semantics/component.rs: eaei_ce
   rule envAddExportedItem ( Env:CompEnv , N:String , # cExtCompEmpty ) => envAddNestedComp ( Env:CompEnv , N:String , # compDefEmpty ( . OuterCompEnvs ) ) [label(wasm--semantics--component--eaei_ce)]
-  // KRS wasm-krs/src/semantics/component.rs: eaei_ci
-  rule envAddExportedItem ( Env:CompEnv , N:String , # cExtCoreInst ( A:Int ) ) => envAddCoreInst ( Env:CompEnv , N:String , A:Int ) [label(wasm--semantics--component--eaei_ci)]
   // KRS wasm-krs/src/semantics/component.rs: eaei_cm
   rule envAddExportedItem ( Env:CompEnv , N:String , # cExtCoreMod ( M:NormModule ) ) => envAddCoreMod ( Env:CompEnv , N:String , M:NormModule ) [label(wasm--semantics--component--eaei_cm)]
   // KRS wasm-krs/src/semantics/component.rs: eaei_f
@@ -7282,6 +7933,10 @@ module WASM
   rule envAddExportedItem ( Env:CompEnv , N:String , # cExtVal ( V:CompVal ) ) => envAddCompVal ( Env:CompEnv , N:String , V:CompVal ) [label(wasm--semantics--component--eaei_v)]
   // KRS wasm-krs/src/semantics/component.rs: eanc
   rule envAddNestedComp ( # compEnv ( Core:CoreCompEnv , # compScopeEnv ( Tys:Map , Tids:Map , Nty:Int , Fs:Map , Fids:Map , Nf:Int , Vs:Map , Vids:Map , Nv:Int , Is:Map , Iids:Map , Ni:Int , Cs:Map , Cids:Map , Nc:Int ) , Outers:OuterCompEnvs ) , Name:String , Def:CompDefRec ) => # compEnv ( Core:CoreCompEnv , # compScopeEnv ( Tys:Map , Tids:Map , Nty:Int , Fs:Map , Fids:Map , Nf:Int , Vs:Map , Vids:Map , Nv:Int , Is:Map , Iids:Map , Ni:Int , Cs:Map [ Nc:Int <- Def:CompDefRec ] , compBindOptId ( Name:String , Nc:Int , Cids:Map ) , Nc:Int +Int 1 ) , Outers:OuterCompEnvs ) [label(wasm--semantics--component--eanc)]
+  // KRS wasm-krs/src/semantics/component.rs: ecfa_core_f
+  rule extractCoreFuncAddr ( # extFunc ( A:Int ) ) => A:Int [label(wasm--semantics--component--ecfa_core_f)]
+  // KRS wasm-krs/src/semantics/component.rs: ecfa_core_o
+  rule extractCoreFuncAddr ( _:ExternVal ) => -1 [owise, label(wasm--semantics--component--ecfa_core_o)]
   // KRS wasm-krs/src/semantics/component.rs: ecfa_f
   rule extractCompFuncAddr ( # cExtFunc ( A:Int ) ) => A:Int [label(wasm--semantics--component--ecfa_f)]
   // KRS wasm-krs/src/semantics/component.rs: ecfa_o
@@ -7290,6 +7945,10 @@ module WASM
   rule extractCompInstAddr ( # cExtInst ( A:Int ) ) => A:Int [label(wasm--semantics--component--ecia_i)]
   // KRS wasm-krs/src/semantics/component.rs: ecia_o
   rule extractCompInstAddr ( _:CompExternVal ) => -1 [owise, label(wasm--semantics--component--ecia_o)]
+  // KRS wasm-krs/src/semantics/component.rs: ecma_m
+  rule extractCoreMemAddr ( # extMem ( A:Int ) ) => A:Int [label(wasm--semantics--component--ecma_m)]
+  // KRS wasm-krs/src/semantics/component.rs: ecma_o
+  rule extractCoreMemAddr ( _:ExternVal ) => -1 [owise, label(wasm--semantics--component--ecma_o)]
   // KRS wasm-krs/src/semantics/component.rs: egcf
   rule envGetCoreFunc ( # compEnv ( # coreCompEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Fs:Map , Fids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , Idx:Index ) => lookupIntOrNeg ( Fs:Map , resolveIndex ( Idx:Index , Fids:Map ) ) [label(wasm--semantics--component--egcf)]
   // KRS wasm-krs/src/semantics/component.rs: egcfunc
@@ -7301,45 +7960,117 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: egcinst
   rule envGetCompInst ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Is:Map , Iids:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupIntOrNeg ( Is:Map , resolveIndex ( Idx:Index , Iids:Map ) ) [label(wasm--semantics--component--egcinst)]
   // KRS wasm-krs/src/semantics/component.rs: egcm
-  rule envGetCoreMod ( # compEnv ( # coreCompEnv ( Ms:Map , Mids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , Idx:Index ) => lookupNormMod ( Ms:Map , resolveIndex ( Idx:Index , Mids:Map ) ) [label(wasm--semantics--component--egcm)]
+  rule envGetCoreMod ( # compEnv ( # coreCompEnv ( Ms:Map , Mids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , Idx:Index ) => lookupNormMod ( Ms:Map , resolveIndex ( Idx:Index , Mids:Map ) ) [owise, label(wasm--semantics--component--egcm)]
+  // KRS wasm-krs/src/semantics/component.rs: egcm_outer
+  rule envGetCoreMod ( # compEnv ( # coreCompEnv ( _:Map , Mids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , # oenvCons ( Parent:CompEnv , _:OuterCompEnvs ) ) , Idx:Index ) => envGetCoreMod ( Parent:CompEnv , Idx:Index )
+    requires indexNotInMap ( Idx:Index , Mids:Map ) [label(wasm--semantics--component--egcm_outer)]
   // KRS wasm-krs/src/semantics/component.rs: egcmem
   rule envGetCoreMem ( # compEnv ( # coreCompEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Mems:Map , Memids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , Idx:Index ) => lookupIntOrNeg ( Mems:Map , resolveIndex ( Idx:Index , Memids:Map ) ) [label(wasm--semantics--component--egcmem)]
   // KRS wasm-krs/src/semantics/component.rs: egct
   rule envGetCoreTable ( # compEnv ( # coreCompEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Ts:Map , Tids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , Idx:Index ) => lookupIntOrNeg ( Ts:Map , resolveIndex ( Idx:Index , Tids:Map ) ) [label(wasm--semantics--component--egct)]
   // KRS wasm-krs/src/semantics/component.rs: egcty
-  rule envGetCompType ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( Tys:Map , Tids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupCompType ( Tys:Map , resolveIndex ( Idx:Index , Tids:Map ) ) [label(wasm--semantics--component--egcty)]
+  rule envGetCompType ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( Tys:Map , Tids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupCompType ( Tys:Map , resolveIndex ( Idx:Index , Tids:Map ) ) [owise, label(wasm--semantics--component--egcty)]
+  // KRS wasm-krs/src/semantics/component.rs: egcty_outer
+  rule envGetCompType ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , Tids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , # oenvCons ( Parent:CompEnv , _:OuterCompEnvs ) ) , Idx:Index ) => envGetCompType ( Parent:CompEnv , Idx:Index )
+    requires indexNotInMap ( Idx:Index , Tids:Map ) [label(wasm--semantics--component--egcty_outer)]
   // KRS wasm-krs/src/semantics/component.rs: egcv
   rule envGetCompVal ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Vs:Map , Vids:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupCompVal ( Vs:Map , resolveIndex ( Idx:Index , Vids:Map ) ) [label(wasm--semantics--component--egcv)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_c
+  rule envGetLastCompItem ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Cs:Map , _:Map , Nc:Int ) , _:OuterCompEnvs ) , 5 ) => compDefToExternVal ( lookupCompDef ( Cs:Map , Nc:Int -Int 1 ) ) [label(wasm--semantics--component--eglc_c)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_cm
+  rule envGetLastCompItem ( # compEnv ( # coreCompEnv ( Ms:Map , _:Map , Nm:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Int ) , _:CompScopeEnv , _:OuterCompEnvs ) , 0 ) => # cExtCoreMod ( lookupNormMod ( Ms:Map , Nm:Int -Int 1 ) ) [label(wasm--semantics--component--eglc_cm)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_f
+  rule envGetLastCompItem ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , Fs:Map , _:Map , Nf:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , 1 ) => # cExtFunc ( lookupIntOrNeg ( Fs:Map , Nf:Int -Int 1 ) ) [label(wasm--semantics--component--eglc_f)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_i
+  rule envGetLastCompItem ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Is:Map , _:Map , Ni:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , 4 ) => # cExtInst ( lookupIntOrNeg ( Is:Map , Ni:Int -Int 1 ) ) [label(wasm--semantics--component--eglc_i)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_o
+  rule envGetLastCompItem ( _:CompEnv , _:Int ) => # cExtType ( # ctOpaque ) [owise, label(wasm--semantics--component--eglc_o)]
+  // KRS wasm-krs/src/semantics/component.rs: eglc_t
+  rule envGetLastCompItem ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( Tys:Map , _:Map , Nty:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int ) , _:OuterCompEnvs ) , 3 ) => # cExtType ( lookupCompType ( Tys:Map , Nty:Int -Int 1 ) ) [label(wasm--semantics--component--eglc_t)]
   // KRS wasm-krs/src/semantics/component.rs: egnc
-  rule envGetNestedComp ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Cs:Map , Cids:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupCompDef ( Cs:Map , resolveIndex ( Idx:Index , Cids:Map ) ) [label(wasm--semantics--component--egnc)]
+  rule envGetNestedComp ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , Cs:Map , Cids:Map , _:Int ) , _:OuterCompEnvs ) , Idx:Index ) => lookupCompDef ( Cs:Map , resolveIndex ( Idx:Index , Cids:Map ) ) [owise, label(wasm--semantics--component--egnc)]
+  // KRS wasm-krs/src/semantics/component.rs: egnc_outer
+  rule envGetNestedComp ( # compEnv ( _:CoreCompEnv , # compScopeEnv ( _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , _:Map , _:Int , _:Map , Cids:Map , _:Int ) , # oenvCons ( Parent:CompEnv , _:OuterCompEnvs ) ) , Idx:Index ) => envGetNestedComp ( Parent:CompEnv , Idx:Index )
+    requires indexNotInMap ( Idx:Index , Cids:Map ) [label(wasm--semantics--component--egnc_outer)]
   // KRS wasm-krs/src/semantics/component.rs: EmptyCompEnv
   rule emptyCompEnv ( Outers:OuterCompEnvs ) => # compEnv ( emptyCoreCompEnv ( ) , emptyCompScopeEnv ( ) , Outers:OuterCompEnvs ) [label(wasm--semantics--component--empty_comp_env)]
   // KRS wasm-krs/src/semantics/component.rs: EmptyCompScopeEnv
   rule emptyCompScopeEnv ( ) => # compScopeEnv ( .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 ) [label(wasm--semantics--component--empty_comp_scope_env)]
   // KRS wasm-krs/src/semantics/component.rs: EmptyCoreCompEnv
   rule emptyCoreCompEnv ( ) => # coreCompEnv ( .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , .Map , 0 , .Map , 0 ) [label(wasm--semantics--component--empty_core_comp_env)]
+  // KRS wasm-krs/src/semantics/component.rs: ercea_cons
+  rule envRecordCoreExportAliases ( H:CoreInstanceExport T:CoreInstanceExports , Env:CompEnv , Ms:Map ) => envRecordCoreExportAliases ( T:CoreInstanceExports , envRecordSingleCoreExportAlias ( H:CoreInstanceExport , Env:CompEnv , Ms:Map ) , Ms:Map ) [label(wasm--semantics--component--ercea_cons)]
+  // KRS wasm-krs/src/semantics/component.rs: ercea_o
+  rule envRecordCoreExportAliases ( _:CoreInstanceExports , Env:CompEnv , _:Map ) => Env:CompEnv [owise, label(wasm--semantics--component--ercea_o)]
+  // KRS wasm-krs/src/semantics/component.rs: ercea_one
+  rule envRecordCoreExportAliases ( E:CoreInstanceExport , Env:CompEnv , Ms:Map ) => envRecordSingleCoreExportAlias ( E:CoreInstanceExport , Env:CompEnv , Ms:Map )
+    requires isCoreInstanceExport(E:CoreInstanceExport) [label(wasm--semantics--component--ercea_one)]
+  // KRS wasm-krs/src/semantics/component.rs: erciaa_1
+  rule envRecordCompInstArgAliases ( A:CompInstantiateArg , Env:CompEnv , Cis:Map ) => envRecordSingleCompInstArgAlias ( A:CompInstantiateArg , Env:CompEnv , Cis:Map )
+    requires isCompInstantiateArg(A:CompInstantiateArg) [label(wasm--semantics--component--erciaa_1)]
+  // KRS wasm-krs/src/semantics/component.rs: erciaa_c
+  rule envRecordCompInstArgAliases ( H:CompInstantiateArg T:CompInstantiateArgs , Env:CompEnv , Cis:Map ) => envRecordCompInstArgAliases ( T:CompInstantiateArgs , envRecordSingleCompInstArgAlias ( H:CompInstantiateArg , Env:CompEnv , Cis:Map ) , Cis:Map ) [label(wasm--semantics--component--erciaa_c)]
+  // KRS wasm-krs/src/semantics/component.rs: erciaa_o
+  rule envRecordCompInstArgAliases ( _:CompInstantiateArgs , Env:CompEnv , _:Map ) => Env:CompEnv [owise, label(wasm--semantics--component--erciaa_o)]
+  // KRS wasm-krs/src/semantics/component.rs: erciea_1
+  rule envRecordCompInlineExportAliases ( E:CompInstanceExport , Env:CompEnv , Cis:Map ) => envRecordSingleCompInlineExportAlias ( E:CompInstanceExport , Env:CompEnv , Cis:Map )
+    requires isCompInstanceExport(E:CompInstanceExport) [label(wasm--semantics--component--erciea_1)]
+  // KRS wasm-krs/src/semantics/component.rs: erciea_c
+  rule envRecordCompInlineExportAliases ( H:CompInstanceExport T:CompInstanceExports , Env:CompEnv , Cis:Map ) => envRecordCompInlineExportAliases ( T:CompInstanceExports , envRecordSingleCompInlineExportAlias ( H:CompInstanceExport , Env:CompEnv , Cis:Map ) , Cis:Map ) [label(wasm--semantics--component--erciea_c)]
+  // KRS wasm-krs/src/semantics/component.rs: erciea_o
+  rule envRecordCompInlineExportAliases ( _:CompInstanceExports , Env:CompEnv , _:Map ) => Env:CompEnv [owise, label(wasm--semantics--component--erciea_o)]
+  // KRS wasm-krs/src/semantics/component.rs: erid_other
+  rule extractResourceId ( _:CompTypeRec ) => -1 [owise, label(wasm--semantics--component--erid_other)]
   // KRS wasm-krs/src/semantics/component.rs: erid_res
   rule extractResourceId ( # ctResource ( Id:Int ) ) => Id:Int [label(wasm--semantics--component--erid_res)]
-  // KRS wasm-krs/src/semantics/component.rs: GetCompImport, branch 1
+  // KRS wasm-krs/src/semantics/component.rs: erira_c
+  rule envRecordItemRefAlias ( ( component _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_c)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_cm
+  rule envRecordItemRefAlias ( ( core module _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_cm)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_f
+  rule envRecordItemRefAlias ( ( func _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_f)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_i
+  rule envRecordItemRefAlias ( ( instance _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_i)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_o
+  rule envRecordItemRefAlias ( _:CompItemRef , _:CompExternVal , Env:CompEnv ) => Env:CompEnv [owise, label(wasm--semantics--component--erira_o)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_t
+  rule envRecordItemRefAlias ( ( type _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_t)]
+  // KRS wasm-krs/src/semantics/component.rs: erira_v
+  rule envRecordItemRefAlias ( ( value _:Index _:WasmString ) , Val:CompExternVal , Env:CompEnv ) => envAddExportedItem ( Env:CompEnv , #token("\"\"","String")::String , Val:CompExternVal ) [label(wasm--semantics--component--erira_v)]
+  // KRS wasm-krs/src/semantics/component.rs: erscea_fa
+  rule envRecordSingleCoreExportAlias ( ( export _:WasmString ( func Inst:Index Ename:WasmString ) ) , Env:CompEnv , Ms:Map ) => envAddCoreExportVal ( Env:CompEnv , lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) [label(wasm--semantics--component--erscea_fa)]
+  // KRS wasm-krs/src/semantics/component.rs: erscea_ga
+  rule envRecordSingleCoreExportAlias ( ( export _:WasmString ( global Inst:Index Ename:WasmString ) ) , Env:CompEnv , Ms:Map ) => envAddCoreExportVal ( Env:CompEnv , lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) [label(wasm--semantics--component--erscea_ga)]
+  // KRS wasm-krs/src/semantics/component.rs: erscea_ma
+  rule envRecordSingleCoreExportAlias ( ( export _:WasmString ( memory Inst:Index Ename:WasmString ) ) , Env:CompEnv , Ms:Map ) => envAddCoreExportVal ( Env:CompEnv , lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) [label(wasm--semantics--component--erscea_ma)]
+  // KRS wasm-krs/src/semantics/component.rs: erscea_o
+  rule envRecordSingleCoreExportAlias ( _:CoreInstanceExport , Env:CompEnv , _:Map ) => Env:CompEnv [owise, label(wasm--semantics--component--erscea_o)]
+  // KRS wasm-krs/src/semantics/component.rs: erscea_ta
+  rule envRecordSingleCoreExportAlias ( ( export _:WasmString ( table Inst:Index Ename:WasmString ) ) , Env:CompEnv , Ms:Map ) => envAddCoreExportVal ( Env:CompEnv , lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) ) [label(wasm--semantics--component--erscea_ta)]
+  // KRS wasm-krs/src/semantics/component.rs: ersciaa
+  rule envRecordSingleCompInstArgAlias ( ( with _:WasmString Item:CompItemRef ) , Env:CompEnv , Cis:Map ) => envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) [label(wasm--semantics--component--ersciaa)]
+  // KRS wasm-krs/src/semantics/component.rs: ersciea
+  rule envRecordSingleCompInlineExportAlias ( ( export _:CompExternName Item:CompItemRef ) , Env:CompEnv , Cis:Map ) => envRecordItemRefAlias ( Item:CompItemRef , resolveCompItemRef ( Item:CompItemRef , Env:CompEnv , Cis:Map ) , Env:CompEnv ) [label(wasm--semantics--component--ersciea)]
+  // KRS wasm-krs/src/semantics/component.rs: gci_imp
   rule getCompImport ( Name:String , Imports:Map , _:Map ) => {Imports:Map [ Name:String ]}:>CompExternVal
-    requires Name:String in_keys(Imports:Map) [label(wasm--semantics--component--get_comp_import_1)]
-  // KRS wasm-krs/src/semantics/component.rs: GetCompImport, branch 2
+    requires Name:String in_keys(Imports:Map) andThenBool isCompExternVal(Imports:Map [ Name:String ]) [label(wasm--semantics--component--gci_imp)]
+  // KRS wasm-krs/src/semantics/component.rs: gci_miss
+  rule getCompImport ( _:String , _:Map , _:Map ) => # cExtType ( # ctOpaque ) [owise, label(wasm--semantics--component--gci_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: gci_named
   rule getCompImport ( Name:String , Imports:Map , Named:Map ) => regInstToCompExternVal ( {Named:Map [ Name:String ]}:>RegInst )
-    requires notBool Name:String in_keys(Imports:Map) [label(wasm--semantics--component--get_comp_import_2)]
+    requires ((notBool Name:String in_keys(Imports:Map)) andThenBool Name:String in_keys(Named:Map)) andThenBool isRegInst(Named:Map [ Name:String ]) [label(wasm--semantics--component--gci_named)]
   // KRS wasm-krs/src/semantics/component.rs: HasHashSep
   rule hasHashSep ( Name:String ) => (findString(Name:String, #token("\"#\"","String")::String, 0)) >=Int 0 [label(wasm--semantics--component--has_hash_sep)]
-  // KRS wasm-krs/src/semantics/component.rs: HashPrefix, branch 1
-  rule hashPrefix ( Name:String ) => substrString(Name:String, 0, findString(Name:String, #token("\"#\"","String")::String, 0))
-    requires (findString(Name:String, #token("\"#\"","String")::String, 0)) >=Int 0 [label(wasm--semantics--component--hash_prefix_1)]
-  // KRS wasm-krs/src/semantics/component.rs: HashPrefix, branch 2
-  rule hashPrefix ( Name:String ) => #token("\"\"","String")::String
-    requires notBool ((findString(Name:String, #token("\"#\"","String")::String, 0)) >=Int 0) [label(wasm--semantics--component--hash_prefix_2)]
-  // KRS wasm-krs/src/semantics/component.rs: HashSuffix, branch 1
-  rule hashSuffix ( Name:String ) => substrString(Name:String, (findString(Name:String, #token("\"#\"","String")::String, 0)) +Int 1, lengthString(Name:String))
-    requires (findString(Name:String, #token("\"#\"","String")::String, 0)) >=Int 0 [label(wasm--semantics--component--hash_suffix_1)]
-  // KRS wasm-krs/src/semantics/component.rs: HashSuffix, branch 2
-  rule hashSuffix ( Name:String ) => #token("\"\"","String")::String
-    requires notBool ((findString(Name:String, #token("\"#\"","String")::String, 0)) >=Int 0) [label(wasm--semantics--component--hash_suffix_2)]
+  // KRS wasm-krs/src/semantics/component.rs: HashPrefix
+  rule hashPrefix ( Name:String ) => safeSubstr ( Name:String , 0 , findString(Name:String, #token("\"#\"","String")::String, 0) ) [label(wasm--semantics--component--hash_prefix)]
+  // KRS wasm-krs/src/semantics/component.rs: HashSuffix
+  rule hashSuffix ( Name:String ) => hashSuffixAt ( Name:String , findString(Name:String, #token("\"#\"","String")::String, 0) ) [label(wasm--semantics--component--hash_suffix)]
+  // KRS wasm-krs/src/semantics/component.rs: HashSuffixAt, branch 1
+  rule hashSuffixAt ( Name:String , Idx:Int ) => safeSubstr ( Name:String , Idx:Int +Int 1 , lengthString(Name:String) )
+    requires Idx:Int >=Int 0 [label(wasm--semantics--component--hash_suffix_at_1)]
+  // KRS wasm-krs/src/semantics/component.rs: HashSuffixAt, branch 2
+  rule hashSuffixAt ( _:String , Idx:Int ) => #token("\"\"","String")::String
+    requires notBool (Idx:Int >=Int 0) [label(wasm--semantics--component--hash_suffix_at_2)]
   // KRS wasm-krs/src/semantics/component.rs: idi_ci
   rule importDescId ( ( component Id:WasmId _:ComponentTypeDecls ) ) => idToString ( Id:WasmId ) [label(wasm--semantics--component--idi_ci)]
   // KRS wasm-krs/src/semantics/component.rs: idi_cie
@@ -7432,6 +8163,10 @@ module WASM
   rule isImportSubResource ( ( type _:WasmId ( sub resource ) ) ) => true [label(wasm--semantics--component--iisr_2)]
   // KRS wasm-krs/src/semantics/component.rs: iisr_o
   rule isImportSubResource ( _:CompExternDesc ) => false [owise, label(wasm--semantics--component--iisr_o)]
+  // KRS wasm-krs/src/semantics/component.rs: index_not_in_map_id
+  rule indexNotInMap ( Id:WasmId , Ids:Map ) => notBool idToString ( Id:WasmId ) in_keys(Ids:Map) [label(wasm--semantics--component--index_not_in_map_id)]
+  // KRS wasm-krs/src/semantics/component.rs: index_not_in_map_other
+  rule indexNotInMap ( Idx:Index , Ids:Map ) => false [owise, label(wasm--semantics--component--index_not_in_map_other)]
   // KRS wasm-krs/src/semantics/component.rs: irtd_o
   rule isResourceTypeDef ( _:CompTypeDef ) => false [owise, label(wasm--semantics--component--irtd_o)]
   // KRS wasm-krs/src/semantics/component.rs: irtd_r
@@ -7444,33 +8179,63 @@ module WASM
   rule importTypeBoundEq ( ( type _:WasmId ( eq Idx:Index ) ) , Env:CompEnv ) => envGetCompType ( Env:CompEnv , Idx:Index ) [label(wasm--semantics--component--itbe_2)]
   // KRS wasm-krs/src/semantics/component.rs: itbe_o
   rule importTypeBoundEq ( _:CompExternDesc , _:CompEnv ) => # ctOpaque [owise, label(wasm--semantics--component--itbe_o)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompDef, branch 1
+  // KRS wasm-krs/src/semantics/component.rs: lcd_hit
   rule lookupCompDef ( Cs:Map , K:Int ) => {Cs:Map [ K:Int ]}:>CompDefRec
-    requires K:Int in_keys(Cs:Map) [label(wasm--semantics--component--lookup_comp_def_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompDef, branch 2
-  rule lookupCompDef ( Cs:Map , K:Int ) => # compDefEmpty ( . OuterCompEnvs )
-    requires notBool K:Int in_keys(Cs:Map) [label(wasm--semantics--component--lookup_comp_def_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompExternFunc, branch 1
+    requires K:Int in_keys(Cs:Map) andThenBool isCompDefRec(Cs:Map [ K:Int ]) [label(wasm--semantics--component--lcd_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lcd_miss
+  rule lookupCompDef ( _:Map , _:Int ) => # compDefEmpty ( . OuterCompEnvs ) [owise, label(wasm--semantics--component--lcd_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lcef_hit
   rule lookupCompExternFunc ( Ex:Map , Name:String ) => extractCompFuncAddr ( {Ex:Map [ Name:String ]}:>CompExternVal )
-    requires Name:String in_keys(Ex:Map) [label(wasm--semantics--component--lookup_comp_extern_func_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompExternFunc, branch 2
-  rule lookupCompExternFunc ( Ex:Map , Name:String ) => -1
-    requires notBool Name:String in_keys(Ex:Map) [label(wasm--semantics--component--lookup_comp_extern_func_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompExternInst, branch 1
+    requires Name:String in_keys(Ex:Map) andThenBool isCompExternVal(Ex:Map [ Name:String ]) [label(wasm--semantics--component--lcef_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lcef_miss
+  rule lookupCompExternFunc ( _:Map , _:String ) => -1 [owise, label(wasm--semantics--component--lcef_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lcei_hit
   rule lookupCompExternInst ( Ex:Map , Name:String ) => extractCompInstAddr ( {Ex:Map [ Name:String ]}:>CompExternVal )
-    requires Name:String in_keys(Ex:Map) [label(wasm--semantics--component--lookup_comp_extern_inst_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompExternInst, branch 2
-  rule lookupCompExternInst ( Ex:Map , Name:String ) => -1
-    requires notBool Name:String in_keys(Ex:Map) [label(wasm--semantics--component--lookup_comp_extern_inst_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.1
+    requires Name:String in_keys(Ex:Map) andThenBool isCompExternVal(Ex:Map [ Name:String ]) [label(wasm--semantics--component--lcei_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lcei_miss
+  rule lookupCompExternInst ( _:Map , _:String ) => -1 [owise, label(wasm--semantics--component--lcei_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lcie_hit
+  rule lookupCompInstExport ( Cis:Map , Cid:Int , Ename:String ) => compInstGetExport ( {Cis:Map [ Cid:Int ]}:>CompInst , Ename:String )
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ]) [label(wasm--semantics--component--lcie_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lcie_miss
+  rule lookupCompInstExport ( _:Map , _:Int , _:String ) => # cExtType ( # ctOpaque ) [owise, label(wasm--semantics--component--lcie_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lct_hit
+  rule lookupCompType ( Tys:Map , K:Int ) => {Tys:Map [ K:Int ]}:>CompTypeRec
+    requires K:Int in_keys(Tys:Map) andThenBool isCompTypeRec(Tys:Map [ K:Int ]) [label(wasm--semantics--component--lct_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lct_miss
+  rule lookupCompType ( _:Map , _:Int ) => # ctOpaque [owise, label(wasm--semantics--component--lct_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lcv_hit
+  rule lookupCompVal ( Vs:Map , K:Int ) => {Vs:Map [ K:Int ]}:>CompVal
+    requires K:Int in_keys(Vs:Map) andThenBool isCompVal(Vs:Map [ K:Int ]) [label(wasm--semantics--component--lcv_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lcv_miss
+  rule lookupCompVal ( _:Map , _:Int ) => # cvU32 ( 0 ) [owise, label(wasm--semantics--component--lcv_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lion_hit
+  rule lookupIntOrNeg ( M:Map , K:Int ) => {M:Map [ K:Int ]}:>Int
+    requires K:Int in_keys(M:Map) andThenBool isInt(M:Map [ K:Int ]) [label(wasm--semantics--component--lion_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lion_miss
+  rule lookupIntOrNeg ( _:Map , _:Int ) => -1 [owise, label(wasm--semantics--component--lion_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lmie_hit
+  rule lookupModInstExport ( Ms:Map , Mid:Int , Ename:String ) => modInstGetExport ( {Ms:Map [ Mid:Int ]}:>ModInst , Ename:String )
+    requires Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ]) [label(wasm--semantics--component--lmie_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lmie_miss
+  rule lookupModInstExport ( _:Map , _:Int , _:String ) => # extFunc ( -1 ) [owise, label(wasm--semantics--component--lmie_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: lnm_hit
+  rule lookupNormMod ( Ms:Map , K:Int ) => {Ms:Map [ K:Int ]}:>NormModule
+    requires K:Int in_keys(Ms:Map) andThenBool isNormModule(Ms:Map [ K:Int ]) [label(wasm--semantics--component--lnm_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lnm_miss
+  rule lookupNormMod ( _:Map , _:Int ) => # nModule ( #token("\"\"","String")::String , .Map , . NormImportList , . NormFuncList , . NormTableList , . NormMemList , . NormGlobalList , . NormExportList , -1 , . NormElemList , . NormDataList ) [owise, label(wasm--semantics--component--lnm_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.1.1
   rule lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , Name:String ) => compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String )
-    requires Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0)) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.2
+    requires (Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_1_1)]
+  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.1.2
   rule lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , Name:String ) => lookupSubInstFunc ( Cis:Map , compInstLookupInstAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , hashPrefix ( Name:String ) ) , hashSuffix ( Name:String ) )
-    requires (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (notBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0)))) andThenBool hasHashSep ( Name:String ) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.3
+    requires ((Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool (notBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0))) andThenBool hasHashSep ( Name:String ) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_1_2)]
+  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.1.3
   rule lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , Name:String ) => -1
-    requires (Cid:Int in_keys(Cis:Map) andThenBool (isCompInst(Cis:Map [ Cid:Int ]) andThenBool (notBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0)))) andThenBool (notBool hasHashSep ( Name:String )) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_3)]
+    requires ((Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ])) andThenBool (notBool (compInstLookupFuncAddr ( {Cis:Map [ Cid:Int ]}:>CompInst , Name:String ) >=Int 0))) andThenBool (notBool hasHashSep ( Name:String )) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_1_3)]
+  // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 1.2
+  rule lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , _:String ) => -1
+    requires Cid:Int in_keys(Cis:Map) andThenBool (notBool isCompInst(Cis:Map [ Cid:Int ])) [label(wasm--semantics--component--lookup_comp_iface_func_addr_1_2)]
   // KRS wasm-krs/src/semantics/component.rs: LookupCompIfaceFuncAddr, branch 2
   rule lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , _:String ) => -1
     requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--component--lookup_comp_iface_func_addr_2)]
@@ -7483,39 +8248,11 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: LookupCompImport, branch 3
   rule lookupCompImport ( Name:String , Imports:Map , UseNamed:Bool , _:Map ) => false
     requires (notBool Name:String in_keys(Imports:Map)) andThenBool (notBool UseNamed:Bool) [label(wasm--semantics--component--lookup_comp_import_3)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompType, branch 1
-  rule lookupCompType ( Tys:Map , K:Int ) => {Tys:Map [ K:Int ]}:>CompTypeRec
-    requires K:Int in_keys(Tys:Map) [label(wasm--semantics--component--lookup_comp_type_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompType, branch 2
-  rule lookupCompType ( Tys:Map , K:Int ) => # ctOpaque
-    requires notBool K:Int in_keys(Tys:Map) [label(wasm--semantics--component--lookup_comp_type_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompVal, branch 1
-  rule lookupCompVal ( Vs:Map , K:Int ) => {Vs:Map [ K:Int ]}:>CompVal
-    requires K:Int in_keys(Vs:Map) [label(wasm--semantics--component--lookup_comp_val_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupCompVal, branch 2
-  rule lookupCompVal ( Vs:Map , K:Int ) => # cvU32 ( 0 )
-    requires notBool K:Int in_keys(Vs:Map) [label(wasm--semantics--component--lookup_comp_val_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupIntOrNeg, branch 1
-  rule lookupIntOrNeg ( M:Map , K:Int ) => {M:Map [ K:Int ]}:>Int
-    requires K:Int in_keys(M:Map) [label(wasm--semantics--component--lookup_int_or_neg_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupIntOrNeg, branch 2
-  rule lookupIntOrNeg ( M:Map , K:Int ) => -1
-    requires notBool K:Int in_keys(M:Map) [label(wasm--semantics--component--lookup_int_or_neg_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupNormMod, branch 1
-  rule lookupNormMod ( Ms:Map , K:Int ) => {Ms:Map [ K:Int ]}:>NormModule
-    requires K:Int in_keys(Ms:Map) [label(wasm--semantics--component--lookup_norm_mod_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupNormMod, branch 2
-  rule lookupNormMod ( Ms:Map , K:Int ) => # nModule ( #token("\"\"","String")::String , .Map , . NormImportList , . NormFuncList , . NormTableList , . NormMemList , . NormGlobalList , . NormExportList , -1 , . NormElemList , . NormDataList )
-    requires notBool K:Int in_keys(Ms:Map) [label(wasm--semantics--component--lookup_norm_mod_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupSubInstFunc, branch 1.1
+  // KRS wasm-krs/src/semantics/component.rs: lsif_hit
   rule lookupSubInstFunc ( Cis:Map , SubCid:Int , FuncName:String ) => compInstLookupFuncAddr ( {Cis:Map [ SubCid:Int ]}:>CompInst , FuncName:String )
-    requires (SubCid:Int >=Int 0) andThenBool SubCid:Int in_keys(Cis:Map) [label(wasm--semantics--component--lookup_sub_inst_func_1_1)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupSubInstFunc, branch 1.2
-  rule lookupSubInstFunc ( Cis:Map , SubCid:Int , _:String ) => -1
-    requires (SubCid:Int >=Int 0) andThenBool (notBool SubCid:Int in_keys(Cis:Map)) [label(wasm--semantics--component--lookup_sub_inst_func_1_2)]
-  // KRS wasm-krs/src/semantics/component.rs: LookupSubInstFunc, branch 2
-  rule lookupSubInstFunc ( _:Map , SubCid:Int , _:String ) => -1
-    requires notBool (SubCid:Int >=Int 0) [label(wasm--semantics--component--lookup_sub_inst_func_2)]
+    requires ((SubCid:Int >=Int 0) andThenBool SubCid:Int in_keys(Cis:Map)) andThenBool isCompInst(Cis:Map [ SubCid:Int ]) [label(wasm--semantics--component--lsif_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: lsif_miss
+  rule lookupSubInstFunc ( _:Map , _:Int , _:String ) => -1 [owise, label(wasm--semantics--component--lsif_miss)]
   // KRS wasm-krs/src/semantics/component.rs: MaybeBindNamedComp, branch 1
   rule maybeBindNamedComp ( SaveActive:Bool , Name:String , Cid:Int , Named:Map ) => Named:Map [ Name:String <- # regComp ( Cid:Int ) ]
     requires SaveActive:Bool andThenBool (Name:String =/=String #token("\"\"","String")::String) [label(wasm--semantics--component--maybe_bind_named_comp_1)]
@@ -7529,7 +8266,10 @@ module WASM
   rule maybeSetActiveComp ( SaveActive:Bool , _:Int , Prev:RegInst ) => Prev:RegInst
     requires notBool SaveActive:Bool [label(wasm--semantics--component--maybe_set_active_comp_2)]
   // KRS wasm-krs/src/semantics/component.rs: mige
-  rule modInstGetExport ( # modInst ( _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , Ex:Map ) , Name:String ) => {Ex:Map [ Name:String ]}:>ExternVal [label(wasm--semantics--component--mige)]
+  rule modInstGetExport ( # modInst ( _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , Ex:Map ) , Name:String ) => {Ex:Map [ Name:String ]}:>ExternVal
+    requires Name:String in_keys(Ex:Map) andThenBool isExternVal(Ex:Map [ Name:String ]) [label(wasm--semantics--component--mige)]
+  // KRS wasm-krs/src/semantics/component.rs: mige_miss
+  rule modInstGetExport ( _:ModInst , _:String ) => # extFunc ( -1 ) [owise, label(wasm--semantics--component--mige_miss)]
   // KRS wasm-krs/src/semantics/component.rs: mihe
   rule modInstHasExport ( # modInst ( _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , Ex:Map ) , Name:String ) => Name:String in_keys(Ex:Map) [label(wasm--semantics--component--mihe)]
   // KRS wasm-krs/src/semantics/component.rs: octi_nat
@@ -7537,15 +8277,27 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: octi_other
   rule outerCountToInt ( Idx:Index ) => 1 [owise, label(wasm--semantics--component--octi_other)]
   // KRS wasm-krs/src/semantics/component.rs: rced_f
-  rule resolveCoreExportDesc ( ( func I:Index ) , Env:CompEnv ) => # extFunc ( envGetCoreFunc ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_f)]
+  rule resolveCoreExportDesc ( ( func I:Index ) , Env:CompEnv , _:Map ) => # extFunc ( envGetCoreFunc ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_f)]
+  // KRS wasm-krs/src/semantics/component.rs: rced_fa
+  rule resolveCoreExportDesc ( ( func Inst:Index Ename:WasmString ) , Env:CompEnv , Ms:Map ) => lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rced_fa)]
   // KRS wasm-krs/src/semantics/component.rs: rced_g
-  rule resolveCoreExportDesc ( ( global I:Index ) , Env:CompEnv ) => # extGlobal ( envGetCoreGlobal ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_g)]
+  rule resolveCoreExportDesc ( ( global I:Index ) , Env:CompEnv , _:Map ) => # extGlobal ( envGetCoreGlobal ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_g)]
+  // KRS wasm-krs/src/semantics/component.rs: rced_ga
+  rule resolveCoreExportDesc ( ( global Inst:Index Ename:WasmString ) , Env:CompEnv , Ms:Map ) => lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rced_ga)]
   // KRS wasm-krs/src/semantics/component.rs: rced_m
-  rule resolveCoreExportDesc ( ( memory I:Index ) , Env:CompEnv ) => # extMem ( envGetCoreMem ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_m)]
+  rule resolveCoreExportDesc ( ( memory I:Index ) , Env:CompEnv , _:Map ) => # extMem ( envGetCoreMem ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_m)]
+  // KRS wasm-krs/src/semantics/component.rs: rced_ma
+  rule resolveCoreExportDesc ( ( memory Inst:Index Ename:WasmString ) , Env:CompEnv , Ms:Map ) => lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rced_ma)]
+  // KRS wasm-krs/src/semantics/component.rs: rced_o
+  rule resolveCoreExportDesc ( _:CoreInstanceExportDesc , _:CompEnv , _:Map ) => # extFunc ( -1 ) [owise, label(wasm--semantics--component--rced_o)]
   // KRS wasm-krs/src/semantics/component.rs: rced_t
-  rule resolveCoreExportDesc ( ( table I:Index ) , Env:CompEnv ) => # extTable ( envGetCoreTable ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_t)]
+  rule resolveCoreExportDesc ( ( table I:Index ) , Env:CompEnv , _:Map ) => # extTable ( envGetCoreTable ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rced_t)]
+  // KRS wasm-krs/src/semantics/component.rs: rced_ta
+  rule resolveCoreExportDesc ( ( table Inst:Index Ename:WasmString ) , Env:CompEnv , Ms:Map ) => lookupModInstExport ( Ms:Map , envGetCoreInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rced_ta)]
   // KRS wasm-krs/src/semantics/component.rs: rcfs_both
   rule resolveCompFuncSig ( Ps:CompParams Rs:CompResults , Env:CompEnv ) => # ctFunc ( resolveCompParams ( Ps:CompParams , Env:CompEnv ) , resolveCompResults ( Rs:CompResults , Env:CompEnv ) ) [label(wasm--semantics--component--rcfs_both)]
+  // KRS wasm-krs/src/semantics/component.rs: rcfs_other
+  rule resolveCompFuncSig ( _:CompFuncSig , _:CompEnv ) => # ctFunc ( . NamedCompTypeList , . CompTypeList ) [owise, label(wasm--semantics--component--rcfs_other)]
   // KRS wasm-krs/src/semantics/component.rs: rcfs_p
   rule resolveCompFuncSig ( Ps:CompParams , Env:CompEnv ) => # ctFunc ( resolveCompParams ( Ps:CompParams , Env:CompEnv ) , . CompTypeList )
     requires isCompParams(Ps:CompParams) [label(wasm--semantics--component--rcfs_p)]
@@ -7553,27 +8305,43 @@ module WASM
   rule resolveCompFuncSig ( Rs:CompResults , Env:CompEnv ) => # ctFunc ( . NamedCompTypeList , resolveCompResults ( Rs:CompResults , Env:CompEnv ) )
     requires isCompResults(Rs:CompResults) [label(wasm--semantics--component--rcfs_r)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_c
-  rule resolveCompItemRef ( ( component I:Index ) , Env:CompEnv ) => compDefToExternVal ( envGetNestedComp ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_c)]
+  rule resolveCompItemRef ( ( component I:Index ) , Env:CompEnv , _:Map ) => compDefToExternVal ( envGetNestedComp ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_c)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_ca
+  rule resolveCompItemRef ( ( component Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_ca)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_cm
-  rule resolveCompItemRef ( ( core module I:Index ) , Env:CompEnv ) => # cExtCoreMod ( envGetCoreMod ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_cm)]
+  rule resolveCompItemRef ( ( core module I:Index ) , Env:CompEnv , _:Map ) => # cExtCoreMod ( envGetCoreMod ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_cm)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_cma
+  rule resolveCompItemRef ( ( core module Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_cma)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_f
-  rule resolveCompItemRef ( ( func I:Index ) , Env:CompEnv ) => # cExtFunc ( envGetCompFunc ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_f)]
+  rule resolveCompItemRef ( ( func I:Index ) , Env:CompEnv , _:Map ) => # cExtFunc ( envGetCompFunc ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_f)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_fa
+  rule resolveCompItemRef ( ( func Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_fa)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_i
-  rule resolveCompItemRef ( ( instance I:Index ) , Env:CompEnv ) => # cExtInst ( envGetCompInst ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_i)]
+  rule resolveCompItemRef ( ( instance I:Index ) , Env:CompEnv , _:Map ) => # cExtInst ( envGetCompInst ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_i)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_ia
+  rule resolveCompItemRef ( ( instance Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_ia)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_t
-  rule resolveCompItemRef ( ( type I:Index ) , Env:CompEnv ) => # cExtType ( envGetCompType ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_t)]
+  rule resolveCompItemRef ( ( type I:Index ) , Env:CompEnv , _:Map ) => # cExtType ( envGetCompType ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_t)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_ta
+  rule resolveCompItemRef ( ( type Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_ta)]
   // KRS wasm-krs/src/semantics/component.rs: rcir_v
-  rule resolveCompItemRef ( ( value I:Index ) , Env:CompEnv ) => # cExtVal ( envGetCompVal ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_v)]
+  rule resolveCompItemRef ( ( value I:Index ) , Env:CompEnv , _:Map ) => # cExtVal ( envGetCompVal ( Env:CompEnv , I:Index ) ) [label(wasm--semantics--component--rcir_v)]
+  // KRS wasm-krs/src/semantics/component.rs: rcir_va
+  rule resolveCompItemRef ( ( value Inst:Index Ename:WasmString ) , Env:CompEnv , Cis:Map ) => lookupCompInstExport ( Cis:Map , envGetCompInst ( Env:CompEnv , Inst:Index ) , decodeWasmString ( Ename:WasmString ) ) [label(wasm--semantics--component--rcir_va)]
   // KRS wasm-krs/src/semantics/component.rs: rcp_cons
   rule resolveCompParams ( H:CompParam T:CompParams , Env:CompEnv ) => # nctcons ( resolveSingleCompParam ( H:CompParam , Env:CompEnv ) , resolveCompParams ( T:CompParams , Env:CompEnv ) ) [label(wasm--semantics--component--rcp_cons)]
   // KRS wasm-krs/src/semantics/component.rs: rcp_one
   rule resolveCompParams ( P:CompParam , Env:CompEnv ) => # nctcons ( resolveSingleCompParam ( P:CompParam , Env:CompEnv ) , . NamedCompTypeList )
     requires isCompParam(P:CompParam) [label(wasm--semantics--component--rcp_one)]
+  // KRS wasm-krs/src/semantics/component.rs: rcp_other
+  rule resolveCompParams ( _:CompParams , _:CompEnv ) => . NamedCompTypeList [owise, label(wasm--semantics--component--rcp_other)]
   // KRS wasm-krs/src/semantics/component.rs: rcr_cons
   rule resolveCompResults ( H:CompResult T:CompResults , Env:CompEnv ) => # ctcons ( resolveSingleCompResult ( H:CompResult , Env:CompEnv ) , resolveCompResults ( T:CompResults , Env:CompEnv ) ) [label(wasm--semantics--component--rcr_cons)]
   // KRS wasm-krs/src/semantics/component.rs: rcr_one
   rule resolveCompResults ( R:CompResult , Env:CompEnv ) => # ctcons ( resolveSingleCompResult ( R:CompResult , Env:CompEnv ) , . CompTypeList )
     requires isCompResult(R:CompResult) [label(wasm--semantics--component--rcr_one)]
+  // KRS wasm-krs/src/semantics/component.rs: rcr_other
+  rule resolveCompResults ( _:CompResults , _:CompEnv ) => . CompTypeList [owise, label(wasm--semantics--component--rcr_other)]
   // KRS wasm-krs/src/semantics/component.rs: rctd_dt
   rule resolveCompTypeDef ( Dt:CompDefinedType , Env:CompEnv ) => resolveCompValType ( Dt:CompDefinedType , Env:CompEnv )
     requires isCompDefinedType(Dt:CompDefinedType) [label(wasm--semantics--component--rctd_dt)]
@@ -7641,14 +8409,14 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: rcvts_one
   rule resolveCompValTypes ( Vt:CompValType , Env:CompEnv ) => # ctcons ( resolveCompValType ( Vt:CompValType , Env:CompEnv ) , . CompTypeList )
     requires isCompValType(Vt:CompValType) [label(wasm--semantics--component--rcvts_one)]
+  // KRS wasm-krs/src/semantics/component.rs: rcvts_other
+  rule resolveCompValTypes ( _:CompValTypes , _:CompEnv ) => . CompTypeList [owise, label(wasm--semantics--component--rcvts_other)]
   // KRS wasm-krs/src/semantics/component.rs: rda_d
   rule resourceDtorAddr ( ( resource ( rep _:ValType ) ( dtor Dtor:Index ) ) , Env:CompEnv ) => envGetCoreFunc ( Env:CompEnv , Dtor:Index ) [label(wasm--semantics--component--rda_d)]
   // KRS wasm-krs/src/semantics/component.rs: rda_n
   rule resourceDtorAddr ( _:CompTypeDef , _:CompEnv ) => -1 [owise, label(wasm--semantics--component--rda_n)]
   // KRS wasm-krs/src/semantics/component.rs: ritcev_comp
   rule regInstToCompExternVal ( # regComp ( Cid:Int ) ) => # cExtInst ( Cid:Int ) [label(wasm--semantics--component--ritcev_comp)]
-  // KRS wasm-krs/src/semantics/component.rs: ritcev_core
-  rule regInstToCompExternVal ( # regCore ( Mid:Int ) ) => # cExtCoreInst ( Mid:Int ) [label(wasm--semantics--component--ritcev_core)]
   // KRS wasm-krs/src/semantics/component.rs: ritcev_none
   rule regInstToCompExternVal ( _:RegInst ) => # cExtType ( # ctOpaque ) [owise, label(wasm--semantics--component--ritcev_none)]
   // KRS wasm-krs/src/semantics/component.rs: rrf_cons
@@ -7656,6 +8424,8 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: rrf_one
   rule resolveRecordFields ( F:RecordField , Env:CompEnv ) => # nctcons ( resolveSingleRecordField ( F:RecordField , Env:CompEnv ) , . NamedCompTypeList )
     requires isRecordField(F:RecordField) [label(wasm--semantics--component--rrf_one)]
+  // KRS wasm-krs/src/semantics/component.rs: rrf_other
+  rule resolveRecordFields ( _:RecordFields , _:CompEnv ) => . NamedCompTypeList [owise, label(wasm--semantics--component--rrf_other)]
   // KRS wasm-krs/src/semantics/component.rs: rsa_cons
   rule resolveStartArgs ( H:CompStartArg T:CompStartArgs , Env:CompEnv ) => # cvcons ( resolveSingleStartArg ( H:CompStartArg , Env:CompEnv ) , resolveStartArgs ( T:CompStartArgs , Env:CompEnv ) ) [label(wasm--semantics--component--rsa_cons)]
   // KRS wasm-krs/src/semantics/component.rs: rsa_one
@@ -7682,18 +8452,18 @@ module WASM
   // KRS wasm-krs/src/semantics/component.rs: rvc_one
   rule resolveVariantCases ( C:VariantCase , Env:CompEnv ) => # noctcons ( resolveSingleVariantCase ( C:VariantCase , Env:CompEnv ) , . NamedOptCompTypeList )
     requires isVariantCase(C:VariantCase) [label(wasm--semantics--component--rvc_one)]
-  // KRS wasm-krs/src/semantics/component.rs: SafeCompHasExport, branch 1
+  // KRS wasm-krs/src/semantics/component.rs: rvc_other
+  rule resolveVariantCases ( _:VariantCases , _:CompEnv ) => . NamedOptCompTypeList [owise, label(wasm--semantics--component--rvc_other)]
+  // KRS wasm-krs/src/semantics/component.rs: sche_hit
   rule safeCompHasExport ( Cis:Map , Cid:Int , Ename:String ) => compInstHasExport ( {Cis:Map [ Cid:Int ]}:>CompInst , Ename:String )
-    requires Cid:Int in_keys(Cis:Map) [label(wasm--semantics--component--safe_comp_has_export_1)]
-  // KRS wasm-krs/src/semantics/component.rs: SafeCompHasExport, branch 2
-  rule safeCompHasExport ( Cis:Map , Cid:Int , _:String ) => false
-    requires notBool Cid:Int in_keys(Cis:Map) [label(wasm--semantics--component--safe_comp_has_export_2)]
-  // KRS wasm-krs/src/semantics/component.rs: SafeModHasExport, branch 1
+    requires Cid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Cid:Int ]) [label(wasm--semantics--component--sche_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: sche_miss
+  rule safeCompHasExport ( _:Map , _:Int , _:String ) => false [owise, label(wasm--semantics--component--sche_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: smhe_hit
   rule safeModHasExport ( Ms:Map , Mid:Int , Ename:String ) => modInstHasExport ( {Ms:Map [ Mid:Int ]}:>ModInst , Ename:String )
-    requires Mid:Int in_keys(Ms:Map) [label(wasm--semantics--component--safe_mod_has_export_1)]
-  // KRS wasm-krs/src/semantics/component.rs: SafeModHasExport, branch 2
-  rule safeModHasExport ( Ms:Map , Mid:Int , _:String ) => false
-    requires notBool Mid:Int in_keys(Ms:Map) [label(wasm--semantics--component--safe_mod_has_export_2)]
+    requires Mid:Int in_keys(Ms:Map) andThenBool isModInst(Ms:Map [ Mid:Int ]) [label(wasm--semantics--component--smhe_hit)]
+  // KRS wasm-krs/src/semantics/component.rs: smhe_miss
+  rule safeModHasExport ( _:Map , _:Int , _:String ) => false [owise, label(wasm--semantics--component--smhe_miss)]
   // KRS wasm-krs/src/semantics/component.rs: srn_cons
   rule startResultNames ( H:CompStartResult T:CompStartResults ) => # scons ( singleStartResultName ( H:CompStartResult ) , startResultNames ( T:CompStartResults ) ) [label(wasm--semantics--component--srn_cons)]
   // KRS wasm-krs/src/semantics/component.rs: srn_one
@@ -7701,6 +8471,11 @@ module WASM
     requires isCompStartResult(R:CompStartResult) [label(wasm--semantics--component--srn_one)]
   // KRS wasm-krs/src/semantics/component.rs: srn_other
   rule startResultNames ( _:CompStartResults ) => . StrList [owise, label(wasm--semantics--component--srn_other)]
+  // KRS wasm-krs/src/semantics/component.rs: ss_miss
+  rule safeSubstr ( _:String , _:Int , _:Int ) => #token("\"\"","String")::String [owise, label(wasm--semantics--component--ss_miss)]
+  // KRS wasm-krs/src/semantics/component.rs: ss_ok
+  rule safeSubstr ( S:String , Start:Int , End:Int ) => substrString(S:String, Start:Int, End:Int)
+    requires ((0 <=Int Start:Int) andThenBool (Start:Int <=Int End:Int)) andThenBool (End:Int <=Int (lengthString(S:String))) [label(wasm--semantics--component--ss_ok)]
   // KRS wasm-krs/src/semantics/component.rs: ssrn_n
   rule singleStartResultName ( ( result ( value Id:WasmId ) ) ) => idToString ( Id:WasmId ) [label(wasm--semantics--component--ssrn_n)]
   // KRS wasm-krs/src/semantics/component.rs: ssrn_u
@@ -7738,33 +8513,23 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: ClzLoop, branch 3
   rule clzLoop ( V:Int , Bit:Int , Count:Int ) => clzLoop ( V:Int , Bit:Int -Int 1 , Count:Int +Int 1 )
     requires (notBool (Bit:Int <Int 0)) andThenBool (notBool ((bitRangeInt(V:Int, Bit:Int, 1)) =/=Int 0)) [label(wasm--semantics--core--clz_loop_3)]
-  // KRS wasm-krs/src/semantics/core.rs: CopyTableElems, branch 1
-  rule copyTableElems ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int ) => copyTableElemsFwd ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int )
-    requires D:Int <=Int S:Int [label(wasm--semantics--core--copy_table_elems_1)]
-  // KRS wasm-krs/src/semantics/core.rs: CopyTableElems, branch 2
-  rule copyTableElems ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int ) => copyTableElemsBwd ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int )
-    requires notBool (D:Int <=Int S:Int) [label(wasm--semantics--core--copy_table_elems_2)]
-  // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsBwd, branch 1
-  rule copyTableElemsBwd ( DstElems:Map , _:Map , _:Int , _:Int , N:Int ) => DstElems:Map
-    requires N:Int <=Int 0 [label(wasm--semantics--core--copy_table_elems_bwd_1)]
-  // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsBwd, branch 2
-  rule copyTableElemsBwd ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int ) => copyTableElemsBwd ( DstElems:Map [ (D:Int +Int N:Int) -Int 1 <- tableElemAt ( SrcElems:Map , (S:Int +Int N:Int) -Int 1 ) ] , SrcElems:Map , D:Int , S:Int , N:Int -Int 1 )
-    requires notBool (N:Int <=Int 0) [label(wasm--semantics--core--copy_table_elems_bwd_2)]
+  // KRS wasm-krs/src/semantics/core.rs: CopyTableElems
+  rule copyTableElems ( DstElems:Map , SrcElems:Map , SrcNull:Val , D:Int , S:Int , N:Int ) => copyTableElemsFwd ( DstElems:Map , SrcElems:Map , SrcNull:Val , D:Int , S:Int , N:Int ) [label(wasm--semantics--core--copy_table_elems)]
   // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsFwd, branch 1
-  rule copyTableElemsFwd ( DstElems:Map , _:Map , _:Int , _:Int , N:Int ) => DstElems:Map
+  rule copyTableElemsFwd ( DstElems:Map , _:Map , _:Val , _:Int , _:Int , N:Int ) => DstElems:Map
     requires N:Int <=Int 0 [label(wasm--semantics--core--copy_table_elems_fwd_1)]
   // KRS wasm-krs/src/semantics/core.rs: CopyTableElemsFwd, branch 2
-  rule copyTableElemsFwd ( DstElems:Map , SrcElems:Map , D:Int , S:Int , N:Int ) => copyTableElemsFwd ( DstElems:Map [ D:Int <- tableElemAt ( SrcElems:Map , S:Int ) ] , SrcElems:Map , D:Int +Int 1 , S:Int +Int 1 , N:Int -Int 1 )
+  rule copyTableElemsFwd ( DstElems:Map , SrcElems:Map , SrcNull:Val , D:Int , S:Int , N:Int ) => copyTableElemsFwd ( DstElems:Map [ D:Int <- tableElemAt ( SrcElems:Map , S:Int , SrcNull:Val ) ] , SrcElems:Map , SrcNull:Val , D:Int +Int 1 , S:Int +Int 1 , N:Int -Int 1 )
     requires notBool (N:Int <=Int 0) [label(wasm--semantics--core--copy_table_elems_fwd_2)]
   // KRS wasm-krs/src/semantics/core.rs: CtzLoop, branch 1
   rule ctzLoop ( _:Int , Bit:Int , Width:Int , Count:Int ) => Count:Int
-    requires Bit:Int >=Int Width:Int [label(wasm--semantics--core--ctz_loop_1)]
+    requires (Bit:Int <Int 0) orElseBool (Bit:Int >=Int Width:Int) [label(wasm--semantics--core--ctz_loop_1)]
   // KRS wasm-krs/src/semantics/core.rs: CtzLoop, branch 2
   rule ctzLoop ( V:Int , Bit:Int , Width:Int , Count:Int ) => Count:Int
-    requires (notBool (Bit:Int >=Int Width:Int)) andThenBool ((0 <=Int Bit:Int) andThenBool ((bitRangeInt(V:Int, Bit:Int, 1)) =/=Int 0)) [label(wasm--semantics--core--ctz_loop_2)]
+    requires (notBool ((Bit:Int <Int 0) orElseBool (Bit:Int >=Int Width:Int))) andThenBool ((0 <=Int Bit:Int) andThenBool ((bitRangeInt(V:Int, Bit:Int, 1)) =/=Int 0)) [label(wasm--semantics--core--ctz_loop_2)]
   // KRS wasm-krs/src/semantics/core.rs: CtzLoop, branch 3
   rule ctzLoop ( V:Int , Bit:Int , Width:Int , Count:Int ) => ctzLoop ( V:Int , Bit:Int +Int 1 , Width:Int , Count:Int +Int 1 )
-    requires (notBool (Bit:Int >=Int Width:Int)) andThenBool ((0 <=Int Bit:Int) andThenBool (notBool ((bitRangeInt(V:Int, Bit:Int, 1)) =/=Int 0))) [label(wasm--semantics--core--ctz_loop_3)]
+    requires (notBool ((Bit:Int <Int 0) orElseBool (Bit:Int >=Int Width:Int))) andThenBool ((0 <=Int Bit:Int) andThenBool (notBool ((bitRangeInt(V:Int, Bit:Int, 1)) =/=Int 0))) [label(wasm--semantics--core--ctz_loop_3)]
   // KRS wasm-krs/src/semantics/core.rs: db_get
   rule dataBytes ( # dataInst ( Data:Bytes , _:Bool ) ) => Data:Bytes [label(wasm--semantics--core--db_get)]
   // KRS wasm-krs/src/semantics/core.rs: dlb_i32
@@ -7791,6 +8556,8 @@ module WASM
   rule decodeLoadedBytes ( # ldI64_32S , S:Bytes ) => # i64 ( chop64 ( Bytes2Int(S:Bytes, LE, Signed) ) ) [label(wasm--semantics--core--dlb_i64_32s)]
   // KRS wasm-krs/src/semantics/core.rs: dlb_i64_32u
   rule decodeLoadedBytes ( # ldI64_32U , S:Bytes ) => # i64 ( Bytes2Int(S:Bytes, LE, Unsigned) ) [label(wasm--semantics--core--dlb_i64_32u)]
+  // KRS wasm-krs/src/semantics/core.rs: dlb_other
+  rule decodeLoadedBytes ( _:MemLoadKind , _:Bytes ) => # i32 ( 0 ) [owise, label(wasm--semantics--core--dlb_other)]
   // KRS wasm-krs/src/semantics/core.rs: dvft_er
   rule defaultValForType ( # nExternRef ) => # externref ( -1 ) [label(wasm--semantics--core--dvft_er)]
   // KRS wasm-krs/src/semantics/core.rs: dvft_fr
@@ -7809,9 +8576,11 @@ module WASM
   rule evalI32BinOp ( # bAdd , A:Int , B:Int ) => chop32 ( A:Int +Int B:Int ) [label(wasm--semantics--core--e32_add)]
   // KRS wasm-krs/src/semantics/core.rs: e32_and
   rule evalI32BinOp ( # bAnd , A:Int , B:Int ) => A:Int &Int B:Int [label(wasm--semantics--core--e32_and)]
+  // KRS wasm-krs/src/semantics/core.rs: e32_div_zero
+  rule evalI32BinOp ( _:IntBinOp , _:Int , _:Int ) => 0 [owise, label(wasm--semantics--core--e32_div_zero)]
   // KRS wasm-krs/src/semantics/core.rs: e32_divs
   rule evalI32BinOp ( # bDivS , A:Int , B:Int ) => chop32 ( signed32 ( A:Int ) /Int signed32 ( B:Int ) )
-    requires B:Int =/=Int 0 [label(wasm--semantics--core--e32_divs)]
+    requires signed32 ( B:Int ) =/=Int 0 [label(wasm--semantics--core--e32_divs)]
   // KRS wasm-krs/src/semantics/core.rs: e32_divu
   rule evalI32BinOp ( # bDivU , A:Int , B:Int ) => A:Int /Int B:Int
     requires B:Int =/=Int 0 [label(wasm--semantics--core--e32_divu)]
@@ -7841,10 +8610,10 @@ module WASM
   rule evalI32BinOp ( # bOr , A:Int , B:Int ) => A:Int |Int B:Int [label(wasm--semantics--core--e32_or)]
   // KRS wasm-krs/src/semantics/core.rs: e32_rems
   rule evalI32BinOp ( # bRemS , A:Int , B:Int ) => chop32 ( signed32 ( A:Int ) %Int signed32 ( B:Int ) )
-    requires (B:Int =/=Int 0) andThenBool (notBool ((signed32 ( A:Int ) ==Int (0 -Int 2147483648 /* POW31 */)) andThenBool (signed32 ( B:Int ) ==Int -1))) [label(wasm--semantics--core--e32_rems)]
+    requires (signed32 ( B:Int ) =/=Int 0) andThenBool (notBool ((signed32 ( A:Int ) ==Int (0 -Int 2147483648 /* POW31 */)) andThenBool (signed32 ( B:Int ) ==Int -1))) [label(wasm--semantics--core--e32_rems)]
   // KRS wasm-krs/src/semantics/core.rs: e32_rems_min
   rule evalI32BinOp ( # bRemS , A:Int , B:Int ) => 0
-    requires ((B:Int =/=Int 0) andThenBool (signed32 ( A:Int ) ==Int (0 -Int 2147483648 /* POW31 */))) andThenBool (signed32 ( B:Int ) ==Int -1) [label(wasm--semantics--core--e32_rems_min)]
+    requires ((signed32 ( B:Int ) =/=Int 0) andThenBool (signed32 ( A:Int ) ==Int (0 -Int 2147483648 /* POW31 */))) andThenBool (signed32 ( B:Int ) ==Int -1) [label(wasm--semantics--core--e32_rems_min)]
   // KRS wasm-krs/src/semantics/core.rs: e32_remu
   rule evalI32BinOp ( # bRemU , A:Int , B:Int ) => A:Int %Int B:Int
     requires B:Int =/=Int 0 [label(wasm--semantics--core--e32_remu)]
@@ -7872,15 +8641,19 @@ module WASM
   rule evalI32UnOp ( # uExt16S , V:Int ) => chop32 ( signExtendBitRangeInt(V:Int, 0, 16) ) [label(wasm--semantics--core--e32u_e16s)]
   // KRS wasm-krs/src/semantics/core.rs: e32u_eqz
   rule evalI32UnOp ( # uEqz , V:Int ) => boolToI32 ( V:Int ==Int 0 ) [label(wasm--semantics--core--e32u_eqz)]
+  // KRS wasm-krs/src/semantics/core.rs: e32u_other
+  rule evalI32UnOp ( _:IntUnOp , V:Int ) => V:Int [owise, label(wasm--semantics--core--e32u_other)]
   // KRS wasm-krs/src/semantics/core.rs: e32u_popcnt
   rule evalI32UnOp ( # uPopcnt , V:Int ) => popcntLoop ( V:Int , 0 , 32 , 0 ) [label(wasm--semantics--core--e32u_popcnt)]
   // KRS wasm-krs/src/semantics/core.rs: e64_add
   rule evalI64BinOp ( # bAdd , A:Int , B:Int ) => # i64 ( chop64 ( A:Int +Int B:Int ) ) [label(wasm--semantics--core--e64_add)]
   // KRS wasm-krs/src/semantics/core.rs: e64_and
   rule evalI64BinOp ( # bAnd , A:Int , B:Int ) => # i64 ( A:Int &Int B:Int ) [label(wasm--semantics--core--e64_and)]
+  // KRS wasm-krs/src/semantics/core.rs: e64_div_zero
+  rule evalI64BinOp ( _:IntBinOp , _:Int , _:Int ) => # i64 ( 0 ) [owise, label(wasm--semantics--core--e64_div_zero)]
   // KRS wasm-krs/src/semantics/core.rs: e64_divs
   rule evalI64BinOp ( # bDivS , A:Int , B:Int ) => # i64 ( chop64 ( signed64 ( A:Int ) /Int signed64 ( B:Int ) ) )
-    requires B:Int =/=Int 0 [label(wasm--semantics--core--e64_divs)]
+    requires signed64 ( B:Int ) =/=Int 0 [label(wasm--semantics--core--e64_divs)]
   // KRS wasm-krs/src/semantics/core.rs: e64_divu
   rule evalI64BinOp ( # bDivU , A:Int , B:Int ) => # i64 ( A:Int /Int B:Int )
     requires B:Int =/=Int 0 [label(wasm--semantics--core--e64_divu)]
@@ -7910,10 +8683,10 @@ module WASM
   rule evalI64BinOp ( # bOr , A:Int , B:Int ) => # i64 ( A:Int |Int B:Int ) [label(wasm--semantics--core--e64_or)]
   // KRS wasm-krs/src/semantics/core.rs: e64_rems
   rule evalI64BinOp ( # bRemS , A:Int , B:Int ) => # i64 ( chop64 ( signed64 ( A:Int ) %Int signed64 ( B:Int ) ) )
-    requires (B:Int =/=Int 0) andThenBool (notBool ((signed64 ( A:Int ) ==Int (0 -Int 9223372036854775808 /* POW63 */)) andThenBool (signed64 ( B:Int ) ==Int -1))) [label(wasm--semantics--core--e64_rems)]
+    requires (signed64 ( B:Int ) =/=Int 0) andThenBool (notBool ((signed64 ( A:Int ) ==Int (0 -Int 9223372036854775808 /* POW63 */)) andThenBool (signed64 ( B:Int ) ==Int -1))) [label(wasm--semantics--core--e64_rems)]
   // KRS wasm-krs/src/semantics/core.rs: e64_rems_min
   rule evalI64BinOp ( # bRemS , A:Int , B:Int ) => # i64 ( 0 )
-    requires ((B:Int =/=Int 0) andThenBool (signed64 ( A:Int ) ==Int (0 -Int 9223372036854775808 /* POW63 */))) andThenBool (signed64 ( B:Int ) ==Int -1) [label(wasm--semantics--core--e64_rems_min)]
+    requires ((signed64 ( B:Int ) =/=Int 0) andThenBool (signed64 ( A:Int ) ==Int (0 -Int 9223372036854775808 /* POW63 */))) andThenBool (signed64 ( B:Int ) ==Int -1) [label(wasm--semantics--core--e64_rems_min)]
   // KRS wasm-krs/src/semantics/core.rs: e64_remu
   rule evalI64BinOp ( # bRemU , A:Int , B:Int ) => # i64 ( A:Int %Int B:Int )
     requires B:Int =/=Int 0 [label(wasm--semantics--core--e64_remu)]
@@ -7959,6 +8732,8 @@ module WASM
   rule encodeStoredBytes ( # stI64_16 , # i64 ( X:Int ) ) => Int2Bytes(2, X:Int modInt 65536, LE) [label(wasm--semantics--core--esb_i64_16)]
   // KRS wasm-krs/src/semantics/core.rs: esb_i64_32
   rule encodeStoredBytes ( # stI64_32 , # i64 ( X:Int ) ) => Int2Bytes(4, chop32 ( X:Int ), LE) [label(wasm--semantics--core--esb_i64_32)]
+  // KRS wasm-krs/src/semantics/core.rs: esb_other
+  rule encodeStoredBytes ( _:MemStoreKind , _:Val ) => .Bytes [owise, label(wasm--semantics--core--esb_other)]
   // KRS wasm-krs/src/semantics/core.rs: ev_get
   rule elemVals ( # elemInst ( Vals:ValList , _:Bool ) ) => Vals:ValList [label(wasm--semantics--core--ev_get)]
   // KRS wasm-krs/src/semantics/core.rs: eva_f
@@ -7975,34 +8750,38 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: FillTableElems, branch 2
   rule fillTableElems ( Elems:Map , Idx:Int , N:Int , Val:Val ) => fillTableElems ( Elems:Map [ Idx:Int <- Val:Val ] , Idx:Int +Int 1 , N:Int -Int 1 , Val:Val )
     requires notBool (N:Int <=Int 0) [label(wasm--semantics--core--fill_table_elems_2)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_cl
+  rule funcInstType ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , Ft:NormFuncType ) ) => Ft:NormFuncType [label(wasm--semantics--core--fit_cl)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_rd
+  rule funcInstType ( # canonResourceDrop ( _:Int , _:Int ) ) => # nFuncTy ( # nvtCons ( # nI32 , . NormValTypeList ) , . NormValTypeList ) [label(wasm--semantics--core--fit_rd)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_rn
+  rule funcInstType ( # canonResourceNew ( _:Int , _:Int ) ) => # nFuncTy ( # nvtCons ( # nI32 , . NormValTypeList ) , # nvtCons ( # nI32 , . NormValTypeList ) ) [label(wasm--semantics--core--fit_rn)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_rr
+  rule funcInstType ( # canonResourceRep ( _:Int , _:Int ) ) => # nFuncTy ( # nvtCons ( # nI32 , . NormValTypeList ) , # nvtCons ( # nI32 , . NormValTypeList ) ) [label(wasm--semantics--core--fit_rr)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_u
+  rule funcInstType ( # unresolvedFunc ( _:String , _:String , Ft:NormFuncType ) ) => Ft:NormFuncType [label(wasm--semantics--core--fit_u)]
+  // KRS wasm-krs/src/semantics/core.rs: fit_w
+  rule funcInstType ( # wasmFunc ( _:Int , Ft:NormFuncType , _:ValList , _:NormInstrs ) ) => Ft:NormFuncType [label(wasm--semantics--core--fit_w)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_cl
-  rule funcParamCount ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , P:Int , _:Int ) ) => P:Int [label(wasm--semantics--core--fpc_cl)]
-  // KRS wasm-krs/src/semantics/core.rs: fpc_o
-  rule funcParamCount ( _:FuncInst ) => 0 [owise, label(wasm--semantics--core--fpc_o)]
+  rule funcParamCount ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , Ft:NormFuncType ) ) => funcTypeParamCount ( Ft:NormFuncType ) [label(wasm--semantics--core--fpc_cl)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_rd
   rule funcParamCount ( # canonResourceDrop ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--fpc_rd)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_rn
   rule funcParamCount ( # canonResourceNew ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--fpc_rn)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_rr
   rule funcParamCount ( # canonResourceRep ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--fpc_rr)]
+  // KRS wasm-krs/src/semantics/core.rs: fpc_u
+  rule funcParamCount ( # unresolvedFunc ( _:String , _:String , Ft:NormFuncType ) ) => funcTypeParamCount ( Ft:NormFuncType ) [label(wasm--semantics--core--fpc_u)]
   // KRS wasm-krs/src/semantics/core.rs: fpc_w
-  rule funcParamCount ( # wasmFunc ( _:Int , P:Int , _:Int , _:ValList , _:NormInstrs ) ) => P:Int [label(wasm--semantics--core--fpc_w)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_cl
-  rule funcResultCount ( # canonLowerFunc ( _:Int , _:Int , _:CanonOptRec , _:Int , R:Int ) ) => R:Int [label(wasm--semantics--core--frc_cl)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_o
-  rule funcResultCount ( _:FuncInst ) => 0 [owise, label(wasm--semantics--core--frc_o)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_rd
-  rule funcResultCount ( # canonResourceDrop ( _:Int , _:Int ) ) => 0 [label(wasm--semantics--core--frc_rd)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_rn
-  rule funcResultCount ( # canonResourceNew ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--frc_rn)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_rr
-  rule funcResultCount ( # canonResourceRep ( _:Int , _:Int ) ) => 1 [label(wasm--semantics--core--frc_rr)]
-  // KRS wasm-krs/src/semantics/core.rs: frc_w
-  rule funcResultCount ( # wasmFunc ( _:Int , _:Int , R:Int , _:ValList , _:NormInstrs ) ) => R:Int [label(wasm--semantics--core--frc_w)]
+  rule funcParamCount ( # wasmFunc ( _:Int , Ft:NormFuncType , _:ValList , _:NormInstrs ) ) => funcTypeParamCount ( Ft:NormFuncType ) [label(wasm--semantics--core--fpc_w)]
   // KRS wasm-krs/src/semantics/core.rs: ftpc
   rule funcTypeParamCount ( # nFuncTy ( Ps:NormValTypeList , _:NormValTypeList ) ) => normValTypeListLen ( Ps:NormValTypeList ) [label(wasm--semantics--core--ftpc)]
+  // KRS wasm-krs/src/semantics/core.rs: ftps
+  rule funcTypeParams ( # nFuncTy ( Ps:NormValTypeList , _:NormValTypeList ) ) => Ps:NormValTypeList [label(wasm--semantics--core--ftps)]
   // KRS wasm-krs/src/semantics/core.rs: ftrc
   rule funcTypeResultCount ( # nFuncTy ( _:NormValTypeList , Rs:NormValTypeList ) ) => normValTypeListLen ( Rs:NormValTypeList ) [label(wasm--semantics--core--ftrc)]
+  // KRS wasm-krs/src/semantics/core.rs: ftrs
+  rule funcTypeResults ( # nFuncTy ( _:NormValTypeList , Rs:NormValTypeList ) ) => Rs:NormValTypeList [label(wasm--semantics--core--ftrs)]
   // KRS wasm-krs/src/semantics/core.rs: ggv
   rule getGlobalVal ( # globalInst ( _:Bool , V:Val ) ) => V:Val [label(wasm--semantics--core--ggv)]
   // KRS wasm-krs/src/semantics/core.rs: InitTableFromValList, branch 1
@@ -8108,6 +8887,11 @@ module WASM
   rule modFuncAddr ( _:ModInst , _:Int ) => -1 [owise, label(wasm--semantics--core--mfa_miss)]
   // KRS wasm-krs/src/semantics/core.rs: mfr
   rule memFitsRange ( # memInst ( _:Int , _:Int , Data:Bytes ) , Off:Int , Len:Int ) => ((Off:Int >=Int 0) andThenBool (Len:Int >=Int 0)) andThenBool ((Off:Int +Int Len:Int) <=Int (lengthBytes(Data:Bytes))) [label(wasm--semantics--core--mfr)]
+  // KRS wasm-krs/src/semantics/core.rs: mft_hit
+  rule modFuncType ( # modInst ( Tys:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map ) , Idx:Int ) => {Tys:Map [ Idx:Int ]}:>NormFuncType
+    requires Idx:Int in_keys(Tys:Map) andThenBool isNormFuncType(Tys:Map [ Idx:Int ]) [label(wasm--semantics--core--mft_hit)]
+  // KRS wasm-krs/src/semantics/core.rs: mft_miss
+  rule modFuncType ( _:ModInst , _:Int ) => # nFuncTy ( . NormValTypeList , . NormValTypeList ) [owise, label(wasm--semantics--core--mft_miss)]
   // KRS wasm-krs/src/semantics/core.rs: mga_hit
   rule modGlobalAddr ( # modInst ( _:Map , _:Map , _:Map , _:Map , Gs:Map , _:Map , _:Map , _:Map ) , Idx:Int ) => {Gs:Map [ Idx:Int ]}:>Int
     requires Idx:Int in_keys(Gs:Map) andThenBool isInt(Gs:Map [ Idx:Int ]) [label(wasm--semantics--core--mga_hit)]
@@ -8143,16 +8927,6 @@ module WASM
     requires Idx:Int in_keys(Ts:Map) andThenBool isInt(Ts:Map [ Idx:Int ]) [label(wasm--semantics--core--mta_hit)]
   // KRS wasm-krs/src/semantics/core.rs: mta_miss
   rule modTableAddr ( _:ModInst , _:Int ) => -1 [owise, label(wasm--semantics--core--mta_miss)]
-  // KRS wasm-krs/src/semantics/core.rs: mtpc_hit
-  rule modTypeParamCount ( # modInst ( Tys:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map ) , Idx:Int ) => funcTypeParamCount ( {Tys:Map [ Idx:Int ]}:>NormFuncType )
-    requires Idx:Int in_keys(Tys:Map) andThenBool isNormFuncType(Tys:Map [ Idx:Int ]) [label(wasm--semantics--core--mtpc_hit)]
-  // KRS wasm-krs/src/semantics/core.rs: mtpc_miss
-  rule modTypeParamCount ( _:ModInst , _:Int ) => 0 [owise, label(wasm--semantics--core--mtpc_miss)]
-  // KRS wasm-krs/src/semantics/core.rs: mtrc_hit
-  rule modTypeResultCount ( # modInst ( Tys:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map , _:Map ) , Idx:Int ) => funcTypeResultCount ( {Tys:Map [ Idx:Int ]}:>NormFuncType )
-    requires Idx:Int in_keys(Tys:Map) andThenBool isNormFuncType(Tys:Map [ Idx:Int ]) [label(wasm--semantics--core--mtrc_hit)]
-  // KRS wasm-krs/src/semantics/core.rs: mtrc_miss
-  rule modTypeResultCount ( _:ModInst , _:Int ) => 0 [owise, label(wasm--semantics--core--mtrc_miss)]
   // KRS wasm-krs/src/semantics/core.rs: mws
   rule memWriteSlice ( # memInst ( Max:Int , Pages:Int , Data:Bytes ) , Off:Int , Slice:Bytes ) => # memInst ( Max:Int , Pages:Int , replaceAtBytes(Data:Bytes, Off:Int, Slice:Bytes) )
     requires (lengthBytes(Slice:Bytes)) >Int 0 [label(wasm--semantics--core--mws)]
@@ -8161,36 +8935,38 @@ module WASM
     requires (lengthBytes(Slice:Bytes)) ==Int 0 [label(wasm--semantics--core--mws_empty)]
   // KRS wasm-krs/src/semantics/core.rs: PopcntLoop, branch 1
   rule popcntLoop ( _:Int , Bit:Int , Width:Int , Count:Int ) => Count:Int
-    requires Bit:Int >=Int Width:Int [label(wasm--semantics--core--popcnt_loop_1)]
+    requires (Bit:Int <Int 0) orElseBool (Bit:Int >=Int Width:Int) [label(wasm--semantics--core--popcnt_loop_1)]
   // KRS wasm-krs/src/semantics/core.rs: PopcntLoop, branch 2
   rule popcntLoop ( V:Int , Bit:Int , Width:Int , Count:Int ) => popcntLoop ( V:Int , Bit:Int +Int 1 , Width:Int , Count:Int +Int (bitRangeInt(V:Int, Bit:Int, 1)) )
-    requires notBool (Bit:Int >=Int Width:Int) [label(wasm--semantics--core--popcnt_loop_2)]
+    requires notBool ((Bit:Int <Int 0) orElseBool (Bit:Int >=Int Width:Int)) [label(wasm--semantics--core--popcnt_loop_2)]
   // KRS wasm-krs/src/semantics/core.rs: ritca_core
   rule regInstToCoreAddr ( # regCore ( Addr:Int ) ) => Addr:Int [label(wasm--semantics--core--ritca_core)]
+  // KRS wasm-krs/src/semantics/core.rs: ritca_other
+  rule regInstToCoreAddr ( _:RegInst ) => -1 [owise, label(wasm--semantics--core--ritca_other)]
   // KRS wasm-krs/src/semantics/core.rs: Rotl32, branch 1
   rule rotl32 ( A:Int , K:Int ) => A:Int
-    requires K:Int ==Int 0 [label(wasm--semantics--core--rotl32_1)]
+    requires (K:Int <=Int 0) orElseBool (K:Int >=Int 32) [label(wasm--semantics--core--rotl32_1)]
   // KRS wasm-krs/src/semantics/core.rs: Rotl32, branch 2
   rule rotl32 ( A:Int , K:Int ) => chop32 ( (A:Int <<Int K:Int) |Int (A:Int >>Int (32 -Int K:Int)) )
-    requires notBool (K:Int ==Int 0) [label(wasm--semantics--core--rotl32_2)]
+    requires notBool ((K:Int <=Int 0) orElseBool (K:Int >=Int 32)) [label(wasm--semantics--core--rotl32_2)]
   // KRS wasm-krs/src/semantics/core.rs: Rotl64, branch 1
   rule rotl64 ( A:Int , K:Int ) => A:Int
-    requires K:Int ==Int 0 [label(wasm--semantics--core--rotl64_1)]
+    requires (K:Int <=Int 0) orElseBool (K:Int >=Int 64) [label(wasm--semantics--core--rotl64_1)]
   // KRS wasm-krs/src/semantics/core.rs: Rotl64, branch 2
   rule rotl64 ( A:Int , K:Int ) => chop64 ( (A:Int <<Int K:Int) |Int (A:Int >>Int (64 -Int K:Int)) )
-    requires notBool (K:Int ==Int 0) [label(wasm--semantics--core--rotl64_2)]
+    requires notBool ((K:Int <=Int 0) orElseBool (K:Int >=Int 64)) [label(wasm--semantics--core--rotl64_2)]
   // KRS wasm-krs/src/semantics/core.rs: Rotr32, branch 1
   rule rotr32 ( A:Int , K:Int ) => A:Int
-    requires K:Int ==Int 0 [label(wasm--semantics--core--rotr32_1)]
+    requires (K:Int <=Int 0) orElseBool (K:Int >=Int 32) [label(wasm--semantics--core--rotr32_1)]
   // KRS wasm-krs/src/semantics/core.rs: Rotr32, branch 2
   rule rotr32 ( A:Int , K:Int ) => chop32 ( (A:Int >>Int K:Int) |Int (A:Int <<Int (32 -Int K:Int)) )
-    requires notBool (K:Int ==Int 0) [label(wasm--semantics--core--rotr32_2)]
+    requires notBool ((K:Int <=Int 0) orElseBool (K:Int >=Int 32)) [label(wasm--semantics--core--rotr32_2)]
   // KRS wasm-krs/src/semantics/core.rs: Rotr64, branch 1
   rule rotr64 ( A:Int , K:Int ) => A:Int
-    requires K:Int ==Int 0 [label(wasm--semantics--core--rotr64_1)]
+    requires (K:Int <=Int 0) orElseBool (K:Int >=Int 64) [label(wasm--semantics--core--rotr64_1)]
   // KRS wasm-krs/src/semantics/core.rs: Rotr64, branch 2
   rule rotr64 ( A:Int , K:Int ) => chop64 ( (A:Int >>Int K:Int) |Int (A:Int <<Int (64 -Int K:Int)) )
-    requires notBool (K:Int ==Int 0) [label(wasm--semantics--core--rotr64_2)]
+    requires notBool ((K:Int <=Int 0) orElseBool (K:Int >=Int 64)) [label(wasm--semantics--core--rotr64_2)]
   // KRS wasm-krs/src/semantics/core.rs: sgv
   rule setGlobalVal ( # globalInst ( M:Bool , _:Val ) , V:Val ) => # globalInst ( M:Bool , V:Val ) [label(wasm--semantics--core--sgv)]
   // KRS wasm-krs/src/semantics/core.rs: sw_1
@@ -8230,28 +9006,28 @@ module WASM
   // KRS wasm-krs/src/semantics/core.rs: t64_remu
   rule isDivOrRemTrap64 ( # bRemU , _:Int , B:Int ) => B:Int ==Int 0 [label(wasm--semantics--core--t64_remu)]
   // KRS wasm-krs/src/semantics/core.rs: tcf
-  rule tableCopyFrom ( # tableInst ( Dmax:Int , Dsize:Int , Delems:Map ) , # tableInst ( _:Int , _:Int , Selems:Map ) , D:Int , S:Int , N:Int ) => # tableInst ( Dmax:Int , Dsize:Int , copyTableElems ( Delems:Map , Selems:Map , D:Int , S:Int , N:Int ) ) [label(wasm--semantics--core--tcf)]
+  rule tableCopyFrom ( # tableInst ( Dmax:Int , Dsize:Int , Dnull:Val , Delems:Map ) , # tableInst ( _:Int , _:Int , Snull:Val , Selems:Map ) , D:Int , S:Int , N:Int ) => # tableInst ( Dmax:Int , Dsize:Int , Dnull:Val , copyTableElems ( Delems:Map , Selems:Map , Snull:Val , D:Int , S:Int , N:Int ) ) [label(wasm--semantics--core--tcf)]
   // KRS wasm-krs/src/semantics/core.rs: tcg
-  rule tableCanGrow ( # tableInst ( Max:Int , Size:Int , _:Map ) , Delta:Int ) => (Delta:Int >=Int 0) andThenBool ((Max:Int <Int 0) orElseBool ((Size:Int +Int Delta:Int) <=Int Max:Int)) [label(wasm--semantics--core--tcg)]
+  rule tableCanGrow ( # tableInst ( Max:Int , Size:Int , _:Val , _:Map ) , Delta:Int ) => (Delta:Int >=Int 0) andThenBool ((Max:Int <Int 0) orElseBool ((Size:Int +Int Delta:Int) <=Int Max:Int)) [label(wasm--semantics--core--tcg)]
   // KRS wasm-krs/src/semantics/core.rs: tea_hit
-  rule tableElemAt ( Elems:Map , Idx:Int ) => {Elems:Map [ Idx:Int ]}:>Val
+  rule tableElemAt ( Elems:Map , Idx:Int , _:Val ) => {Elems:Map [ Idx:Int ]}:>Val
     requires Idx:Int in_keys(Elems:Map) andThenBool isVal(Elems:Map [ Idx:Int ]) [label(wasm--semantics--core--tea_hit)]
   // KRS wasm-krs/src/semantics/core.rs: tea_null
-  rule tableElemAt ( _:Map , _:Int ) => # funcref ( -1 ) [owise, label(wasm--semantics--core--tea_null)]
+  rule tableElemAt ( _:Map , _:Int , NullVal:Val ) => NullVal:Val [owise, label(wasm--semantics--core--tea_null)]
   // KRS wasm-krs/src/semantics/core.rs: tflr
-  rule tableFillRange ( # tableInst ( Max:Int , Size:Int , Elems:Map ) , D:Int , N:Int , V:Val ) => # tableInst ( Max:Int , Size:Int , fillTableElems ( Elems:Map , D:Int , N:Int , V:Val ) ) [label(wasm--semantics--core--tflr)]
+  rule tableFillRange ( # tableInst ( Max:Int , Size:Int , NullVal:Val , Elems:Map ) , D:Int , N:Int , V:Val ) => # tableInst ( Max:Int , Size:Int , NullVal:Val , fillTableElems ( Elems:Map , D:Int , N:Int , V:Val ) ) [label(wasm--semantics--core--tflr)]
   // KRS wasm-krs/src/semantics/core.rs: tfr
-  rule tableFitsRange ( # tableInst ( _:Int , Size:Int , _:Map ) , Off:Int , Len:Int ) => ((Off:Int >=Int 0) andThenBool (Len:Int >=Int 0)) andThenBool ((Off:Int +Int Len:Int) <=Int Size:Int) [label(wasm--semantics--core--tfr)]
+  rule tableFitsRange ( # tableInst ( _:Int , Size:Int , _:Val , _:Map ) , Off:Int , Len:Int ) => ((Off:Int >=Int 0) andThenBool (Len:Int >=Int 0)) andThenBool ((Off:Int +Int Len:Int) <=Int Size:Int) [label(wasm--semantics--core--tfr)]
   // KRS wasm-krs/src/semantics/core.rs: tgb
-  rule tableGrowBy ( # tableInst ( Max:Int , Size:Int , Elems:Map ) , Delta:Int , Init:Val ) => # tableInst ( Max:Int , Size:Int +Int Delta:Int , fillTableElems ( Elems:Map , Size:Int , Delta:Int , Init:Val ) ) [label(wasm--semantics--core--tgb)]
+  rule tableGrowBy ( # tableInst ( Max:Int , Size:Int , NullVal:Val , Elems:Map ) , Delta:Int , Init:Val ) => # tableInst ( Max:Int , Size:Int +Int Delta:Int , NullVal:Val , fillTableElems ( Elems:Map , Size:Int , Delta:Int , Init:Val ) ) [label(wasm--semantics--core--tgb)]
   // KRS wasm-krs/src/semantics/core.rs: tgv
-  rule tableGetVal ( # tableInst ( _:Int , _:Int , Elems:Map ) , Idx:Int ) => tableElemAt ( Elems:Map , Idx:Int ) [label(wasm--semantics--core--tgv)]
+  rule tableGetVal ( # tableInst ( _:Int , _:Int , NullVal:Val , Elems:Map ) , Idx:Int ) => tableElemAt ( Elems:Map , Idx:Int , NullVal:Val ) [label(wasm--semantics--core--tgv)]
   // KRS wasm-krs/src/semantics/core.rs: tsv
-  rule tableSizeVal ( # tableInst ( _:Int , Size:Int , _:Map ) ) => Size:Int [label(wasm--semantics--core--tsv)]
+  rule tableSizeVal ( # tableInst ( _:Int , Size:Int , _:Val , _:Map ) ) => Size:Int [label(wasm--semantics--core--tsv)]
   // KRS wasm-krs/src/semantics/core.rs: tsvv
-  rule tableSetVal ( # tableInst ( Max:Int , Size:Int , Elems:Map ) , Idx:Int , V:Val ) => # tableInst ( Max:Int , Size:Int , Elems:Map [ Idx:Int <- V:Val ] ) [label(wasm--semantics--core--tsvv)]
+  rule tableSetVal ( # tableInst ( Max:Int , Size:Int , NullVal:Val , Elems:Map ) , Idx:Int , V:Val ) => # tableInst ( Max:Int , Size:Int , NullVal:Val , Elems:Map [ Idx:Int <- V:Val ] ) [label(wasm--semantics--core--tsvv)]
   // KRS wasm-krs/src/semantics/core.rs: twvl
-  rule tableWriteValList ( # tableInst ( Max:Int , Size:Int , Elems:Map ) , D:Int , S:Int , N:Int , Vals:ValList ) => # tableInst ( Max:Int , Size:Int , initTableFromValList ( Elems:Map , D:Int , S:Int , N:Int , Vals:ValList ) ) [label(wasm--semantics--core--twvl)]
+  rule tableWriteValList ( # tableInst ( Max:Int , Size:Int , NullVal:Val , Elems:Map ) , D:Int , S:Int , N:Int , Vals:ValList ) => # tableInst ( Max:Int , Size:Int , NullVal:Val , initTableFromValList ( Elems:Map , D:Int , S:Int , N:Int , Vals:ValList ) ) [label(wasm--semantics--core--twvl)]
   // KRS wasm-krs/src/semantics/mod.rs: cvl_to_res_cons
   rule compValListToResults ( # cvcons ( H:CompVal , T:CompValList ) ) => # rcons ( # compRes ( H:CompVal ) , compValListToResults ( T:CompValList ) ) [label(wasm--semantics--cvl_to_res_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: cvl_to_res_nil
@@ -8261,11 +9037,15 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: decode_sl_one
   rule decodeStrList ( S:WasmString ) => # scons ( decodeWasmString ( S:WasmString ) , . StrList )
     requires isWasmString(S:WasmString) [label(wasm--semantics--decode_sl_one)]
+  // KRS wasm-krs/src/semantics/mod.rs: decode_sl_other
+  rule decodeStrList ( _:WasmStrings ) => . StrList [owise, label(wasm--semantics--decode_sl_other)]
   // KRS wasm-krs/src/semantics/mod.rs: decode_wsb_cons
   rule decodeWasmStringsBytes ( H:WasmString T:WasmStrings ) => decodeWasmBytes ( H:WasmString ) +Bytes decodeWasmStringsBytes ( T:WasmStrings ) [label(wasm--semantics--decode_wsb_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: decode_wsb_one
   rule decodeWasmStringsBytes ( S:WasmString ) => decodeWasmBytes ( S:WasmString )
     requires isWasmString(S:WasmString) [label(wasm--semantics--decode_wsb_one)]
+  // KRS wasm-krs/src/semantics/mod.rs: decode_wsb_other
+  rule decodeWasmStringsBytes ( _:WasmStrings ) => .Bytes [owise, label(wasm--semantics--decode_wsb_other)]
   // KRS wasm-krs/src/semantics/mod.rs: drop_empty
   rule dropStackVals ( _:Int , S:ValStack ) => S:ValStack [owise, label(wasm--semantics--drop_empty)]
   // KRS wasm-krs/src/semantics/mod.rs: drop_step
@@ -8379,6 +9159,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bfp_one
   rule buildFieldsPass ( F:ModuleField , Env:ModEnv , Acc:ModBuildAcc ) => buildOneField ( F:ModuleField , Env:ModEnv , Acc:ModBuildAcc )
     requires isModuleField(F:ModuleField) [label(wasm--semantics--elaborate--bfp_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: bfp_other
+  rule buildFieldsPass ( _:ModuleFields , _:ModEnv , Acc:ModBuildAcc ) => Acc:ModBuildAcc [owise, label(wasm--semantics--elaborate--bfp_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bgsf_def
   rule buildGlobalSpecField ( Gt:GlobalType Init:Instrs , Inner:GlobalInner , Env:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int +Int 1 , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , appendNormGlobals ( Glbs:NormGlobalList , # nglbCons ( # nGlobal ( isGlobalMutable ( Gt:GlobalType ) , globalValType ( Gt:GlobalType ) , elabInstrs ( Init:Instrs , Env:ModEnv , .Map , . StrList ) ) , . NormGlobalList ) ) , appendNormExports ( Exps:NormExportList , extractGlobalInnerExports ( Inner:GlobalInner , Dgl:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--bgsf_def)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bgsf_imp
@@ -8386,13 +9168,15 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bidma
   rule buildInlineDataMemAcc ( Db:Bytes , Inner:MemoryInner , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int +Int 1 , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , appendNormMems ( Mems:NormMemList , # nmemCons ( # nMem ( ceilPages ( lengthBytes(Db:Bytes) ) , ceilPages ( lengthBytes(Db:Bytes) ) ) , . NormMemList ) ) , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractMemoryInnerExports ( Inner:MemoryInner , Dmm:Int ) ) , St:Int , Elms:NormElemList , appendNormDatas ( Dats:NormDataList , # ndatCons ( # nDataActive ( Dmm:Int , # nisCons ( # niI32Const ( 0 ) , . NormInstrs ) , Db:Bytes ) , . NormDataList ) ) ) [label(wasm--semantics--elaborate--bidma)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bieta
-  rule buildInlineElemTableAcc ( Items:NormInstrList , Inner:TableInner , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int +Int 1 , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , appendNormTables ( Tbls:NormTableList , # ntblCons ( # nTable ( normInstrListLen ( Items:NormInstrList ) , normInstrListLen ( Items:NormInstrList ) ) , . NormTableList ) ) , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Dtb:Int ) ) , St:Int , appendNormElems ( Elms:NormElemList , # nelmCons ( # nElemActive ( Dtb:Int , # nisCons ( # niI32Const ( 0 ) , . NormInstrs ) , Items:NormInstrList ) , . NormElemList ) ) , Dats:NormDataList ) [label(wasm--semantics--elaborate--bieta)]
+  rule buildInlineElemTableAcc ( Rt:NormValType , Items:NormInstrList , Inner:TableInner , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int +Int 1 , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , appendNormTables ( Tbls:NormTableList , # ntblCons ( # nTable ( normInstrListLen ( Items:NormInstrList ) , normInstrListLen ( Items:NormInstrList ) , Rt:NormValType ) , . NormTableList ) ) , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Dtb:Int ) ) , St:Int , appendNormElems ( Elms:NormElemList , # nelmCons ( # nElemActive ( Dtb:Int , # nisCons ( # niI32Const ( 0 ) , . NormInstrs ) , Items:NormInstrList ) , . NormElemList ) ) , Dats:NormDataList ) [label(wasm--semantics--elaborate--bieta)]
   // KRS wasm-krs/src/semantics/elaborate.rs: biffi_e
   rule buildImportFromFuncInner ( ( import M:WasmString N:WasmString ) , Env:ModEnv ) => # nImpFunc ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--biffi_e)]
   // KRS wasm-krs/src/semantics/elaborate.rs: biffi_es
   rule buildImportFromFuncInner ( _:InlineExports ( import M:WasmString N:WasmString ) Tu:TypeUse , Env:ModEnv ) => # nImpFunc ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--biffi_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: biffi_es_e
   rule buildImportFromFuncInner ( _:InlineExports ( import M:WasmString N:WasmString ) , Env:ModEnv ) => # nImpFunc ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , finalizeTypeIdx ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--biffi_es_e)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: biffi_other
+  rule buildImportFromFuncInner ( _:FuncInner , _:ModEnv ) => # nImpFunc ( #token("\"\"","String")::String , #token("\"\"","String")::String , 0 ) [owise, label(wasm--semantics--elaborate--biffi_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: biffi_tu
   rule buildImportFromFuncInner ( ( import M:WasmString N:WasmString ) Tu:TypeUse , Env:ModEnv ) => # nImpFunc ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--biffi_tu)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bim
@@ -8404,13 +9188,13 @@ module WASM
   rule bindOptId ( Name:String , Idx:Int , M:Map ) => M:Map [ Name:String <- Idx:Int ]
     requires notBool (Name:String ==String #token("\"\"","String")::String) [label(wasm--semantics--elaborate--bind_opt_id_2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bit
-  rule buildImpTable ( M:String , N:String , # limitsRec ( Lo:Int , Hi:Int ) ) => # nImpTable ( M:String , N:String , Lo:Int , Hi:Int ) [label(wasm--semantics--elaborate--bit)]
+  rule buildImpTable ( M:String , N:String , # limitsRec ( Lo:Int , Hi:Int ) , Rt:NormValType ) => # nImpTable ( M:String , N:String , Lo:Int , Hi:Int , Rt:NormValType ) [label(wasm--semantics--elaborate--bit)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bmsf_def
   rule buildMemorySpecField ( Mt:MemType , Inner:MemoryInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int +Int 1 , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , appendNormMems ( Mems:NormMemList , # nmemCons ( limitsToNormMem ( decodeMemLimits ( Mt:MemType ) ) , . NormMemList ) ) , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractMemoryInnerExports ( Inner:MemoryInner , Dmm:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--bmsf_def)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bmsf_id
   rule buildMemorySpecField ( ( data Bs:WasmStrings ) , Inner:MemoryInner , _:ModEnv , Acc:ModBuildAcc ) => buildInlineDataMemAcc ( decodeWasmStringsBytes ( Bs:WasmStrings ) , Inner:MemoryInner , Acc:ModBuildAcc ) [label(wasm--semantics--elaborate--bmsf_id)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bmsf_id_e
-  rule buildMemorySpecField ( ( data ) , Inner:MemoryInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int +Int 1 , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , appendNormMems ( Mems:NormMemList , # nmemCons ( # nMem ( 0 , 0 ) , . NormMemList ) ) , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractMemoryInnerExports ( Inner:MemoryInner , Dmm:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--bmsf_id_e)]
+  rule buildMemorySpecField ( ( data ) , Inner:MemoryInner , _:ModEnv , Acc:ModBuildAcc ) => buildInlineDataMemAcc ( .Bytes , Inner:MemoryInner , Acc:ModBuildAcc ) [label(wasm--semantics--elaborate--bmsf_id_e)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bmsf_imp
   rule buildMemorySpecField ( ( import M:WasmString N:WasmString ) Mt:MemType , Inner:MemoryInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int +Int 1 , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , appendNormImports ( Imps:NormImportList , # nimpCons ( buildImpMem ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeMemLimits ( Mt:MemType ) ) , . NormImportList ) ) , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractMemoryInnerExports ( Inner:MemoryInner , Imm:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--bmsf_imp)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bne_f
@@ -8424,6 +9208,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bnfc_body
   rule buildNormFuncFromContent ( Body:FuncBody , Env:ModEnv ) => buildNormFuncWithInfo ( # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) , Body:FuncBody , Env:ModEnv )
     requires isFuncBody(Body:FuncBody) [label(wasm--semantics--elaborate--bnfc_body)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: bnfc_other
+  rule buildNormFuncFromContent ( _:FuncContent , _:ModEnv ) => # nFunc ( 0 , . NormValTypeList , . NormInstrs ) [owise, label(wasm--semantics--elaborate--bnfc_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bnfc_tb
   rule buildNormFuncFromContent ( Tu:TypeUse Body:FuncBody , Env:ModEnv ) => buildNormFuncWithInfo ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Body:FuncBody , Env:ModEnv ) [label(wasm--semantics--elaborate--bnfc_tb)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bnfc_tu
@@ -8441,6 +9227,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bnffs_c
   rule buildNormFuncFromSpec ( Content:FuncContent , Env:ModEnv ) => buildNormFuncFromContent ( Content:FuncContent , Env:ModEnv )
     requires isFuncContent(Content:FuncContent) [label(wasm--semantics--elaborate--bnffs_c)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: bnffs_other
+  rule buildNormFuncFromSpec ( _:FuncSpec , _:ModEnv ) => # nFunc ( 0 , . NormValTypeList , . NormInstrs ) [owise, label(wasm--semantics--elaborate--bnffs_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bnflo
   rule buildNormFuncLocalsOnly ( Ti:Int , # localEnv ( _:Map , _:Int , Ltys:NormValTypeList ) ) => # nFunc ( Ti:Int , Ltys:NormValTypeList , . NormInstrs ) [label(wasm--semantics--elaborate--bnflo)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bnfwi_ins
@@ -8451,6 +9239,8 @@ module WASM
     requires isLocals(Ls:Locals) [label(wasm--semantics--elaborate--bnfwi_l)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bnfwi_lb
   rule buildNormFuncWithInfo ( # tyUseInfo ( Ti:Int , Ps:NormValTypeList , Pids:Map , Rs:NormValTypeList ) , Ls:Locals Ins:Instrs , Env:ModEnv ) => buildNormFuncFinish ( finalizeTypeIdx ( # tyUseInfo ( Ti:Int , Ps:NormValTypeList , Pids:Map , Rs:NormValTypeList ) , Env:ModEnv ) , collectLocals ( Ls:Locals , # localEnv ( Pids:Map , normValTypeListLen ( Ps:NormValTypeList ) , . NormValTypeList ) ) , Ins:Instrs , Env:ModEnv ) [label(wasm--semantics--elaborate--bnfwi_lb)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: bnfwi_other
+  rule buildNormFuncWithInfo ( Info:TypeUseInfo , _:FuncBody , Env:ModEnv ) => # nFunc ( finalizeTypeIdx ( Info:TypeUseInfo , Env:ModEnv ) , . NormValTypeList , . NormInstrs ) [owise, label(wasm--semantics--elaborate--bnfwi_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bni_f
   rule buildNormImport ( M:WasmString , N:WasmString , ( func Tu:TypeUse ) , Env:ModEnv ) => # nImpFunc ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , finalizeTypeIdx ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) , Env:ModEnv ) ) [label(wasm--semantics--elaborate--bni_f)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bni_fe
@@ -8468,9 +9258,9 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bni_mn
   rule buildNormImport ( M:WasmString , N:WasmString , ( memory _:WasmId Mt:MemType ) , _:ModEnv ) => buildImpMem ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeMemLimits ( Mt:MemType ) ) [label(wasm--semantics--elaborate--bni_mn)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bni_t
-  rule buildNormImport ( M:WasmString , N:WasmString , ( table Tt:TableType ) , _:ModEnv ) => buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) ) [label(wasm--semantics--elaborate--bni_t)]
+  rule buildNormImport ( M:WasmString , N:WasmString , ( table Tt:TableType ) , _:ModEnv ) => buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) , decodeTableRefType ( Tt:TableType ) ) [label(wasm--semantics--elaborate--bni_t)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bni_tn
-  rule buildNormImport ( M:WasmString , N:WasmString , ( table _:WasmId Tt:TableType ) , _:ModEnv ) => buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) ) [label(wasm--semantics--elaborate--bni_tn)]
+  rule buildNormImport ( M:WasmString , N:WasmString , ( table _:WasmId Tt:TableType ) , _:ModEnv ) => buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) , decodeTableRefType ( Tt:TableType ) ) [label(wasm--semantics--elaborate--bni_tn)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bof_d1
   rule buildOneField ( ( data Off:OffsetExpr ) , Env:ModEnv , Acc:ModBuildAcc ) => addDataToAcc ( # nDataActive ( 0 , elabOffsetExpr ( Off:OffsetExpr , Env:ModEnv ) , .Bytes ) , Acc:ModBuildAcc ) [label(wasm--semantics--elaborate--bof_d1)]
   // KRS wasm-krs/src/semantics/elaborate.rs: bof_d2
@@ -8564,13 +9354,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: bof_tbln
   rule buildOneField ( ( table _:WasmId Inner:TableInner ) , Env:ModEnv , Acc:ModBuildAcc ) => buildOneField ( ( table Inner:TableInner ) , Env:ModEnv , Acc:ModBuildAcc ) [label(wasm--semantics--elaborate--bof_tbln)]
   // KRS wasm-krs/src/semantics/elaborate.rs: btsf_def
-  rule buildTableSpecField ( Tt:TableType , _:NormExportList , Inner:TableInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int +Int 1 , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , appendNormTables ( Tbls:NormTableList , # ntblCons ( limitsToNormTable ( decodeTableLimits ( Tt:TableType ) ) , . NormTableList ) ) , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Dtb:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--btsf_def)]
+  rule buildTableSpecField ( Tt:TableType , _:NormExportList , Inner:TableInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int +Int 1 , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , appendNormTables ( Tbls:NormTableList , # ntblCons ( limitsToNormTable ( decodeTableLimits ( Tt:TableType ) , decodeTableRefType ( Tt:TableType ) ) , . NormTableList ) ) , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Dtb:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--btsf_def)]
   // KRS wasm-krs/src/semantics/elaborate.rs: btsf_ie
-  rule buildTableSpecField ( _:RefType ( elem Funcs:Indices ) , _:NormExportList , Inner:TableInner , Env:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => buildInlineElemTableAcc ( elabFuncIndicesAsElemItems ( Funcs:Indices , Env:ModEnv ) , Inner:TableInner , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) [label(wasm--semantics--elaborate--btsf_ie)]
+  rule buildTableSpecField ( Rt:RefType ( elem Funcs:Indices ) , _:NormExportList , Inner:TableInner , Env:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => buildInlineElemTableAcc ( decodeRefType ( Rt:RefType ) , elabFuncIndicesAsElemItems ( Funcs:Indices , Env:ModEnv ) , Inner:TableInner , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) [label(wasm--semantics--elaborate--btsf_ie)]
   // KRS wasm-krs/src/semantics/elaborate.rs: btsf_ie_e
-  rule buildTableSpecField ( _:RefType ( elem ) , _:NormExportList , Inner:TableInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int +Int 1 , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , appendNormTables ( Tbls:NormTableList , # ntblCons ( # nTable ( 0 , 0 ) , . NormTableList ) ) , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Dtb:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--btsf_ie_e)]
+  rule buildTableSpecField ( Rt:RefType ( elem ) , _:NormExportList , Inner:TableInner , _:ModEnv , Acc:ModBuildAcc ) => buildInlineElemTableAcc ( decodeRefType ( Rt:RefType ) , . NormInstrList , Inner:TableInner , Acc:ModBuildAcc ) [label(wasm--semantics--elaborate--btsf_ie_e)]
   // KRS wasm-krs/src/semantics/elaborate.rs: btsf_imp
-  rule buildTableSpecField ( ( import M:WasmString N:WasmString ) Tt:TableType , _:NormExportList , Inner:TableInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , appendNormImports ( Imps:NormImportList , # nimpCons ( buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) ) , . NormImportList ) ) , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Itb:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--btsf_imp)]
+  rule buildTableSpecField ( ( import M:WasmString N:WasmString ) Tt:TableType , _:NormExportList , Inner:TableInner , _:ModEnv , # modAcc ( Ifn:Int , Itb:Int , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , Imps:NormImportList , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , Exps:NormExportList , St:Int , Elms:NormElemList , Dats:NormDataList ) ) => # modAcc ( Ifn:Int , Itb:Int +Int 1 , Imm:Int , Igl:Int , Dfn:Int , Dtb:Int , Dmm:Int , Dgl:Int , appendNormImports ( Imps:NormImportList , # nimpCons ( buildImpTable ( decodeWasmString ( M:WasmString ) , decodeWasmString ( N:WasmString ) , decodeTableLimits ( Tt:TableType ) , decodeTableRefType ( Tt:TableType ) ) , . NormImportList ) ) , Fns:NormFuncList , Tbls:NormTableList , Mems:NormMemList , Glbs:NormGlobalList , appendNormExports ( Exps:NormExportList , extractTableInnerExports ( Inner:TableInner , Itb:Int ) ) , St:Int , Elms:NormElemList , Dats:NormDataList ) [label(wasm--semantics--elaborate--btsf_imp)]
   // KRS wasm-krs/src/semantics/elaborate.rs: btule
   rule buildTypeUseFromLocalEnv ( Ti:Int , # localEnv ( Ids:Map , _:Int , Tys:NormValTypeList ) , Rs:NormValTypeList ) => # tyUseInfo ( Ti:Int , Tys:NormValTypeList , Ids:Map , Rs:NormValTypeList ) [label(wasm--semantics--elaborate--btule)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_d1
@@ -8647,23 +9437,37 @@ module WASM
     requires notBool isGlobalInnerImport ( Inner:GlobalInner ) [label(wasm--semantics--elaborate--cdf_gn)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_m
   rule collectDefField ( ( memory Inner:MemoryInner ) , Env:ModEnv ) => envAddMem ( #token("\"\"","String")::String , Env:ModEnv )
-    requires notBool isMemoryInnerImport ( Inner:MemoryInner ) [label(wasm--semantics--elaborate--cdf_m)]
+    requires (notBool isMemoryInnerImport ( Inner:MemoryInner )) andThenBool (notBool isMemoryInnerInlineData ( Inner:MemoryInner )) [label(wasm--semantics--elaborate--cdf_m)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cdf_m_id
+  rule collectDefField ( ( memory Inner:MemoryInner ) , Env:ModEnv ) => envAddData ( #token("\"\"","String")::String , envAddMem ( #token("\"\"","String")::String , Env:ModEnv ) )
+    requires (notBool isMemoryInnerImport ( Inner:MemoryInner )) andThenBool isMemoryInnerInlineData ( Inner:MemoryInner ) [label(wasm--semantics--elaborate--cdf_m_id)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_mn
   rule collectDefField ( ( memory Id:WasmId Inner:MemoryInner ) , Env:ModEnv ) => envAddMem ( idToString ( Id:WasmId ) , Env:ModEnv )
-    requires notBool isMemoryInnerImport ( Inner:MemoryInner ) [label(wasm--semantics--elaborate--cdf_mn)]
+    requires (notBool isMemoryInnerImport ( Inner:MemoryInner )) andThenBool (notBool isMemoryInnerInlineData ( Inner:MemoryInner )) [label(wasm--semantics--elaborate--cdf_mn)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cdf_mn_id
+  rule collectDefField ( ( memory Id:WasmId Inner:MemoryInner ) , Env:ModEnv ) => envAddData ( #token("\"\"","String")::String , envAddMem ( idToString ( Id:WasmId ) , Env:ModEnv ) )
+    requires (notBool isMemoryInnerImport ( Inner:MemoryInner )) andThenBool isMemoryInnerInlineData ( Inner:MemoryInner ) [label(wasm--semantics--elaborate--cdf_mn_id)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_other
   rule collectDefField ( _:ModuleField , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--cdf_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_t
   rule collectDefField ( ( table Inner:TableInner ) , Env:ModEnv ) => envAddTable ( #token("\"\"","String")::String , Env:ModEnv )
-    requires notBool isTableInnerImport ( Inner:TableInner ) [label(wasm--semantics--elaborate--cdf_t)]
+    requires (notBool isTableInnerImport ( Inner:TableInner )) andThenBool (notBool isTableInnerInlineElem ( Inner:TableInner )) [label(wasm--semantics--elaborate--cdf_t)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cdf_t_ie
+  rule collectDefField ( ( table Inner:TableInner ) , Env:ModEnv ) => envAddElem ( #token("\"\"","String")::String , envAddTable ( #token("\"\"","String")::String , Env:ModEnv ) )
+    requires (notBool isTableInnerImport ( Inner:TableInner )) andThenBool isTableInnerInlineElem ( Inner:TableInner ) [label(wasm--semantics--elaborate--cdf_t_ie)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdf_tn
   rule collectDefField ( ( table Id:WasmId Inner:TableInner ) , Env:ModEnv ) => envAddTable ( idToString ( Id:WasmId ) , Env:ModEnv )
-    requires notBool isTableInnerImport ( Inner:TableInner ) [label(wasm--semantics--elaborate--cdf_tn)]
+    requires (notBool isTableInnerImport ( Inner:TableInner )) andThenBool (notBool isTableInnerInlineElem ( Inner:TableInner )) [label(wasm--semantics--elaborate--cdf_tn)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cdf_tn_ie
+  rule collectDefField ( ( table Id:WasmId Inner:TableInner ) , Env:ModEnv ) => envAddElem ( #token("\"\"","String")::String , envAddTable ( idToString ( Id:WasmId ) , Env:ModEnv ) )
+    requires (notBool isTableInnerImport ( Inner:TableInner )) andThenBool isTableInnerInlineElem ( Inner:TableInner ) [label(wasm--semantics--elaborate--cdf_tn_ie)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdp_cons
   rule collectDefsPass ( H:ModuleField T:ModuleFields , Env:ModEnv ) => collectDefsPass ( T:ModuleFields , collectDefField ( H:ModuleField , Env:ModEnv ) ) [label(wasm--semantics--elaborate--cdp_cons)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cdp_one
   rule collectDefsPass ( F:ModuleField , Env:ModEnv ) => collectDefField ( F:ModuleField , Env:ModEnv )
     requires isModuleField(F:ModuleField) [label(wasm--semantics--elaborate--cdp_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cdp_other
+  rule collectDefsPass ( _:ModuleFields , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--cdp_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: CeilPages, branch 1
   rule ceilPages ( Len:Int ) => 0
     requires Len:Int <=Int 0 [label(wasm--semantics--elaborate--ceil_pages_1)]
@@ -8771,22 +9575,32 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: ciok_one
   rule countImportsOfKind ( F:ModuleField , K:Int ) => countImportFieldKind ( F:ModuleField , K:Int )
     requires isModuleField(F:ModuleField) [label(wasm--semantics--elaborate--ciok_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: ciok_other
+  rule countImportsOfKind ( _:ModuleFields , _:Int ) => 0 [owise, label(wasm--semantics--elaborate--ciok_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cip_cons
   rule collectImportsPass ( H:ModuleField T:ModuleFields , Env:ModEnv ) => collectImportsPass ( T:ModuleFields , collectImportField ( H:ModuleField , Env:ModEnv ) ) [label(wasm--semantics--elaborate--cip_cons)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cip_one
   rule collectImportsPass ( F:ModuleField , Env:ModEnv ) => collectImportField ( F:ModuleField , Env:ModEnv )
     requires isModuleField(F:ModuleField) [label(wasm--semantics--elaborate--cip_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cip_other
+  rule collectImportsPass ( _:ModuleFields , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--cip_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cl_cons
   rule collectLocals ( H:LocalDecl T:Locals , Env:LocalEnv ) => collectLocals ( T:Locals , collectOneLocal ( H:LocalDecl , Env:LocalEnv ) ) [label(wasm--semantics--elaborate--cl_cons)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cl_one
   rule collectLocals ( L:LocalDecl , Env:LocalEnv ) => collectOneLocal ( L:LocalDecl , Env:LocalEnv )
     requires isLocalDecl(L:LocalDecl) [label(wasm--semantics--elaborate--cl_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cl_other
+  rule collectLocals ( _:Locals , Env:LocalEnv ) => Env:LocalEnv [owise, label(wasm--semantics--elaborate--cl_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: col_anon
   rule collectOneLocal ( ( local Vtys:ValTypes ) , # localEnv ( Ids:Map , Count:Int , Tys:NormValTypeList ) ) => # localEnv ( Ids:Map , Count:Int +Int normValTypeListLen ( decodeValTypes ( Vtys:ValTypes ) ) , appendNormValTypes ( Tys:NormValTypeList , decodeValTypes ( Vtys:ValTypes ) ) ) [label(wasm--semantics--elaborate--col_anon)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: col_empty
+  rule collectOneLocal ( ( local ) , Env:LocalEnv ) => Env:LocalEnv [label(wasm--semantics--elaborate--col_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: col_named
   rule collectOneLocal ( ( local Id:WasmId Ty:ValType ) , # localEnv ( Ids:Map , Count:Int , Tys:NormValTypeList ) ) => # localEnv ( Ids:Map [ idToString ( Id:WasmId ) <- Count:Int ] , Count:Int +Int 1 , appendNormValTypes ( Tys:NormValTypeList , # nvtCons ( decodeValType ( Ty:ValType ) , . NormValTypeList ) ) ) [label(wasm--semantics--elaborate--col_named)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cop_anon
   rule collectOneParam ( ( param Vtys:ValTypes ) , # localEnv ( Ids:Map , Count:Int , Tys:NormValTypeList ) ) => # localEnv ( Ids:Map , Count:Int +Int normValTypeListLen ( decodeValTypes ( Vtys:ValTypes ) ) , appendNormValTypes ( Tys:NormValTypeList , decodeValTypes ( Vtys:ValTypes ) ) ) [label(wasm--semantics--elaborate--cop_anon)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cop_empty
+  rule collectOneParam ( ( param ) , Env:LocalEnv ) => Env:LocalEnv [label(wasm--semantics--elaborate--cop_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cop_named
   rule collectOneParam ( ( param Id:WasmId Ty:ValType ) , # localEnv ( Ids:Map , Count:Int , Tys:NormValTypeList ) ) => # localEnv ( Ids:Map [ idToString ( Id:WasmId ) <- Count:Int ] , Count:Int +Int 1 , appendNormValTypes ( Tys:NormValTypeList , # nvtCons ( decodeValType ( Ty:ValType ) , . NormValTypeList ) ) ) [label(wasm--semantics--elaborate--cop_named)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cp_cons
@@ -8794,10 +9608,16 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: cp_one
   rule collectParams ( P:ParamDecl , Env:LocalEnv ) => collectOneParam ( P:ParamDecl , Env:LocalEnv )
     requires isParamDecl(P:ParamDecl) [label(wasm--semantics--elaborate--cp_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cp_other
+  rule collectParams ( _:Params , Env:LocalEnv ) => Env:LocalEnv [owise, label(wasm--semantics--elaborate--cp_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cr_cons
   rule collectResults ( ( result Vtys:ValTypes ) T:Results ) => appendNormValTypes ( decodeValTypes ( Vtys:ValTypes ) , collectResults ( T:Results ) ) [label(wasm--semantics--elaborate--cr_cons)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cr_cons_empty
+  rule collectResults ( ( result ) T:Results ) => collectResults ( T:Results ) [label(wasm--semantics--elaborate--cr_cons_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: cr_one
   rule collectResults ( ( result Vtys:ValTypes ) ) => decodeValTypes ( Vtys:ValTypes ) [label(wasm--semantics--elaborate--cr_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: cr_one_empty
+  rule collectResults ( ( result ) ) => . NormValTypeList [label(wasm--semantics--elaborate--cr_one_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ctf_other
   rule collectTypeField ( _:ModuleField , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--ctf_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ctf_t
@@ -8809,6 +9629,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: ctp_one
   rule collectTypesPass ( F:ModuleField , Env:ModEnv ) => collectTypeField ( F:ModuleField , Env:ModEnv )
     requires isModuleField(F:ModuleField) [label(wasm--semantics--elaborate--ctp_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: ctp_other
+  rule collectTypesPass ( _:ModuleFields , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--ctp_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dft_empty
   rule decodeFuncType ( ( func ) ) => # nFuncTy ( . NormValTypeList , . NormValTypeList ) [label(wasm--semantics--elaborate--dft_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dft_sig
@@ -8857,12 +9679,18 @@ module WASM
   rule decodeMemLimits ( Lo:NatLit Hi:NatLit ) => # limitsRec ( decodeNat ( Lo:NatLit ) , decodeNat ( Hi:NatLit ) ) [label(wasm--semantics--elaborate--dml_minmax)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dpr_both
   rule decodeParamsResults ( Ps:Params Rs:Results ) => buildTypeUseFromLocalEnv ( -1 , collectParams ( Ps:Params , # localEnv ( .Map , 0 , . NormValTypeList ) ) , collectResults ( Rs:Results ) ) [label(wasm--semantics--elaborate--dpr_both)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: dpr_other
+  rule decodeParamsResults ( _:ParamsResults ) => # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) [owise, label(wasm--semantics--elaborate--dpr_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dpr_params
   rule decodeParamsResults ( Ps:Params ) => buildTypeUseFromLocalEnv ( -1 , collectParams ( Ps:Params , # localEnv ( .Map , 0 , . NormValTypeList ) ) , . NormValTypeList )
     requires isParams(Ps:Params) [label(wasm--semantics--elaborate--dpr_params)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dpr_results
   rule decodeParamsResults ( Rs:Results ) => # tyUseInfo ( -1 , . NormValTypeList , .Map , collectResults ( Rs:Results ) )
     requires isResults(Rs:Results) [label(wasm--semantics--elaborate--dpr_results)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: drt_externref
+  rule decodeRefType ( externref ) => # nExternRef [label(wasm--semantics--elaborate--drt_externref)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: drt_funcref
+  rule decodeRefType ( funcref ) => # nFuncRef [label(wasm--semantics--elaborate--drt_funcref)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dsk_1
   rule decodeStoreKind ( i32 . store ) => # stI32 [label(wasm--semantics--elaborate--dsk_1)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dsk_2
@@ -8881,6 +9709,8 @@ module WASM
   rule decodeStoreKind ( _:LoadStoreOp ) => # stFloat [owise, label(wasm--semantics--elaborate--dsk_f)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dtl_tbl
   rule decodeTableLimits ( L:Limits _:RefType ) => decodeLimits ( L:Limits ) [label(wasm--semantics--elaborate--dtl_tbl)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: dtrt_tbl
+  rule decodeTableRefType ( _:Limits Rt:RefType ) => decodeRefType ( Rt:RefType ) [label(wasm--semantics--elaborate--dtrt_tbl)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dtu_exp
   rule decodeTypeUse ( ( type Idx:Index ) , # modEnv ( Types:Map , TypeIds:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) ) => lookupExplicitTypeUse ( resolveIndex ( Idx:Index , TypeIds:Map ) , Types:Map ) [label(wasm--semantics--elaborate--dtu_exp)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dtu_exp_sig
@@ -8888,12 +9718,14 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: dtu_inline
   rule decodeTypeUse ( Sig:ParamsResults , _:ModEnv ) => decodeParamsResults ( Sig:ParamsResults )
     requires isParamsResults(Sig:ParamsResults) [label(wasm--semantics--elaborate--dtu_inline)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: dtu_other
+  rule decodeTypeUse ( _:TypeUse , _:ModEnv ) => # tyUseInfo ( -1 , . NormValTypeList , .Map , . NormValTypeList ) [owise, label(wasm--semantics--elaborate--dtu_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dvt_externref
   rule decodeValType ( externref ) => # nExternRef [label(wasm--semantics--elaborate--dvt_externref)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dvt_f32
-  rule decodeValType ( f32 ) => # nOtherTy [label(wasm--semantics--elaborate--dvt_f32)]
+  rule decodeValType ( f32 ) => # nF32 [label(wasm--semantics--elaborate--dvt_f32)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dvt_f64
-  rule decodeValType ( f64 ) => # nOtherTy [label(wasm--semantics--elaborate--dvt_f64)]
+  rule decodeValType ( f64 ) => # nF64 [label(wasm--semantics--elaborate--dvt_f64)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dvt_funcref
   rule decodeValType ( funcref ) => # nFuncRef [label(wasm--semantics--elaborate--dvt_funcref)]
   // KRS wasm-krs/src/semantics/elaborate.rs: dvt_i32
@@ -8905,6 +9737,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: dvts_one
   rule decodeValTypes ( Ty:ValType ) => # nvtCons ( decodeValType ( Ty:ValType ) , . NormValTypeList )
     requires isValType(Ty:ValType) [label(wasm--semantics--elaborate--dvts_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: dvts_other
+  rule decodeValTypes ( _:ValTypes ) => . NormValTypeList [owise, label(wasm--semantics--elaborate--dvts_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ead
   rule envAddData ( Name:String , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) => # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , bindOptId ( Name:String , Nd:Int , Dids:Map ) , Nd:Int +Int 1 ) [label(wasm--semantics--elaborate--ead)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eae
@@ -8922,6 +9756,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: ebb_ins_only
   rule elabBlockBody ( Kind:Int , Ins:Instrs , Env:ModEnv , Lids:Map , Labels:StrList ) => makeBlockOrLoop ( Kind:Int , 0 , 0 , elabInstrs ( Ins:Instrs , Env:ModEnv , Lids:Map , Labels:StrList ) )
     requires isInstrs(Ins:Instrs) [label(wasm--semantics--elaborate--ebb_ins_only)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: ebb_other
+  rule elabBlockBody ( Kind:Int , _:BlockBody , _:ModEnv , _:Map , _:StrList ) => makeBlockOrLoop ( Kind:Int , 0 , 0 , . NormInstrs ) [owise, label(wasm--semantics--elaborate--ebb_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ebb_ty_only
   rule elabBlockBody ( Kind:Int , Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => makeBlockOrLoop ( Kind:Int , typeUseParamArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseResultArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , . NormInstrs )
     requires isTypeUse(Tu:TypeUse) [label(wasm--semantics--elaborate--ebb_ty_only)]
@@ -8936,11 +9772,15 @@ module WASM
     requires isFoldedInstr(Fi:FoldedInstr) [label(wasm--semantics--elaborate--eei_folded)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eei_item
   rule elabElemItem ( ( item Ins:Instrs ) , Env:ModEnv ) => elabInstrs ( Ins:Instrs , Env:ModEnv , .Map , . StrList ) [label(wasm--semantics--elaborate--eei_item)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eei_other
+  rule elabElemItem ( _:ElemItem , _:ModEnv ) => . NormInstrs [owise, label(wasm--semantics--elaborate--eei_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eeis_cons
   rule elabElemItems ( H:ElemItem T:ElemItems , Env:ModEnv ) => # nilCons ( elabElemItem ( H:ElemItem , Env:ModEnv ) , elabElemItems ( T:ElemItems , Env:ModEnv ) ) [label(wasm--semantics--elaborate--eeis_cons)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eeis_one
   rule elabElemItems ( It:ElemItem , Env:ModEnv ) => # nilCons ( elabElemItem ( It:ElemItem , Env:ModEnv ) , . NormInstrList )
     requires isElemItem(It:ElemItem) [label(wasm--semantics--elaborate--eeis_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eeis_other
+  rule elabElemItems ( _:ElemItems , _:ModEnv ) => . NormInstrList [owise, label(wasm--semantics--elaborate--eeis_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eel_f
   rule elabElemList ( func Idxs:Indices , Env:ModEnv ) => elabFuncIndicesAsElemItems ( Idxs:Indices , Env:ModEnv ) [label(wasm--semantics--elaborate--eel_f)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eel_fe
@@ -8956,6 +9796,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: eetu_inline
   rule envEnsureTypeUse ( Sig:ParamsResults , Env:ModEnv ) => ensureFuncType ( typeUseInfoToFuncType ( decodeParamsResults ( Sig:ParamsResults ) ) , Env:ModEnv )
     requires isParamsResults(Sig:ParamsResults) [label(wasm--semantics--elaborate--eetu_inline)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eetu_other
+  rule envEnsureTypeUse ( _:TypeUse , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--eetu_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efe_body
   rule elabFoldedElse ( ( else Ins:Instrs ) , Env:ModEnv , Lids:Map , Labels:StrList ) => elabInstrs ( Ins:Instrs , Env:ModEnv , Lids:Map , Labels:StrList ) [label(wasm--semantics--elaborate--efe_body)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efe_empty
@@ -9007,17 +9849,23 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: efiei_one
   rule elabFuncIndicesAsElemItems ( Idx:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) ) => # nilCons ( # nisCons ( # niRefFunc ( resolveIndex ( Idx:Index , Fids:Map ) ) , . NormInstrs ) , . NormInstrList )
     requires isIndex(Idx:Index) [label(wasm--semantics--elaborate--efiei_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: efiei_other
+  rule elabFuncIndicesAsElemItems ( _:Indices , _:ModEnv ) => . NormInstrList [owise, label(wasm--semantics--elaborate--efiei_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efiit_e
   rule ensureFuncInnerImportType ( ( import _:WasmString _:WasmString ) , Env:ModEnv ) => envEnsureEmptyFuncType ( Env:ModEnv ) [label(wasm--semantics--elaborate--efiit_e)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efiit_es
   rule ensureFuncInnerImportType ( _:InlineExports ( import _:WasmString _:WasmString ) Tu:TypeUse , Env:ModEnv ) => envEnsureTypeUse ( Tu:TypeUse , Env:ModEnv ) [label(wasm--semantics--elaborate--efiit_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efiit_es_e
   rule ensureFuncInnerImportType ( _:InlineExports ( import _:WasmString _:WasmString ) , Env:ModEnv ) => envEnsureEmptyFuncType ( Env:ModEnv ) [label(wasm--semantics--elaborate--efiit_es_e)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: efiit_other
+  rule ensureFuncInnerImportType ( _:FuncInner , Env:ModEnv ) => Env:ModEnv [owise, label(wasm--semantics--elaborate--efiit_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efiit_tu
   rule ensureFuncInnerImportType ( ( import _:WasmString _:WasmString ) Tu:TypeUse , Env:ModEnv ) => envEnsureTypeUse ( Tu:TypeUse , Env:ModEnv ) [label(wasm--semantics--elaborate--efiit_tu)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efip_cond
   rule elabFoldedIfWithPrefix ( Cond:FoldedInstrs , Tail:FoldedIfTail , Env:ModEnv , Lids:Map , Ol:StrList , Il:StrList ) => appendNormInstrs ( elabFoldedInstrs ( Cond:FoldedInstrs , Env:ModEnv , Lids:Map , Ol:StrList ) , # nisCons ( elabFoldedIfTail ( 0 , 0 , Tail:FoldedIfTail , Env:ModEnv , Lids:Map , Il:StrList ) , . NormInstrs ) )
     requires isFoldedInstrs(Cond:FoldedInstrs) [label(wasm--semantics--elaborate--efip_cond)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: efip_other
+  rule elabFoldedIfWithPrefix ( _:FoldedIfPrefix , _:FoldedIfTail , _:ModEnv , _:Map , _:StrList , _:StrList ) => . NormInstrs [owise, label(wasm--semantics--elaborate--efip_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efip_tc
   rule elabFoldedIfWithPrefix ( Tu:TypeUse Cond:FoldedInstrs , Tail:FoldedIfTail , Env:ModEnv , Lids:Map , Ol:StrList , Il:StrList ) => appendNormInstrs ( elabFoldedInstrs ( Cond:FoldedInstrs , Env:ModEnv , Lids:Map , Ol:StrList ) , # nisCons ( elabFoldedIfTail ( typeUseParamArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseResultArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , Tail:FoldedIfTail , Env:ModEnv , Lids:Map , Il:StrList ) , . NormInstrs ) ) [label(wasm--semantics--elaborate--efip_tc)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efip_tu
@@ -9028,6 +9876,10 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: efis_one
   rule elabFoldedInstrs ( Fi:FoldedInstr , Env:ModEnv , Lids:Map , Labels:StrList ) => elabFoldedInstr ( Fi:FoldedInstr , Env:ModEnv , Lids:Map , Labels:StrList )
     requires isFoldedInstr(Fi:FoldedInstr) [label(wasm--semantics--elaborate--efis_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: efis_other
+  rule elabFoldedInstrs ( _:FoldedInstrs , _:ModEnv , _:Map , _:StrList ) => . NormInstrs [owise, label(wasm--semantics--elaborate--efis_other)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: efit_other
+  rule elabFoldedIfTail ( P:Int , R:Int , _:FoldedIfTail , _:ModEnv , _:Map , _:StrList ) => # niIf ( P:Int , R:Int , . NormInstrs , . NormInstrs ) [owise, label(wasm--semantics--elaborate--efit_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: efit_t
   rule elabFoldedIfTail ( P:Int , R:Int , Th:FoldedThen , Env:ModEnv , Lids:Map , Labels:StrList ) => # niIf ( P:Int , R:Int , elabFoldedThen ( Th:FoldedThen , Env:ModEnv , Lids:Map , Labels:StrList ) , . NormInstrs )
     requires isFoldedThen(Th:FoldedThen) [label(wasm--semantics--elaborate--efit_t)]
@@ -9070,12 +9922,16 @@ module WASM
   rule elabInstr ( loop Tail:BlockTail , Env:ModEnv , Lids:Map , Labels:StrList ) => # nisCons ( elabBlockTail ( 1 , Tail:BlockTail , Env:ModEnv , Lids:Map , pushOptLabel ( # noLabel , Labels:StrList ) ) , . NormInstrs ) [label(wasm--semantics--elaborate--ei_lp)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ei_lpn
   rule elabInstr ( loop Lbl:WasmId Tail:BlockTail , Env:ModEnv , Lids:Map , Labels:StrList ) => # nisCons ( elabBlockTail ( 1 , Tail:BlockTail , Env:ModEnv , Lids:Map , pushOptLabel ( # someLabel ( idToString ( Lbl:WasmId ) ) , Labels:StrList ) ) , . NormInstrs ) [label(wasm--semantics--elaborate--ei_lpn)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: ei_other
+  rule elabInstr ( _:Instr , _:ModEnv , _:Map , _:StrList ) => . NormInstrs [owise, label(wasm--semantics--elaborate--ei_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ei_plain
   rule elabInstr ( Pi:PlainInstr , Env:ModEnv , Lids:Map , Labels:StrList ) => # nisCons ( elabPlainInstr ( Pi:PlainInstr , Env:ModEnv , Lids:Map , Labels:StrList ) , . NormInstrs )
     requires isPlainInstr(Pi:PlainInstr) [label(wasm--semantics--elaborate--ei_plain)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eib_ins_only
   rule elabIfBodyWithElse ( Ins:Instrs , E:NormInstrs , Env:ModEnv , Lids:Map , Labels:StrList ) => # niIf ( 0 , 0 , elabInstrs ( Ins:Instrs , Env:ModEnv , Lids:Map , Labels:StrList ) , E:NormInstrs )
     requires isInstrs(Ins:Instrs) [label(wasm--semantics--elaborate--eib_ins_only)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eib_other
+  rule elabIfBodyWithElse ( _:BlockBody , E:NormInstrs , _:ModEnv , _:Map , _:StrList ) => # niIf ( 0 , 0 , . NormInstrs , E:NormInstrs ) [owise, label(wasm--semantics--elaborate--eib_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eib_ty_only
   rule elabIfBodyWithElse ( Tu:TypeUse , E:NormInstrs , Env:ModEnv , _:Map , _:StrList ) => # niIf ( typeUseParamArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseResultArity ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , . NormInstrs , E:NormInstrs )
     requires isTypeUse(Tu:TypeUse) [label(wasm--semantics--elaborate--eib_ty_only)]
@@ -9092,11 +9948,15 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: eis_one
   rule elabInstrs ( I:Instr , Env:ModEnv , Lids:Map , Labels:StrList ) => elabInstr ( I:Instr , Env:ModEnv , Lids:Map , Labels:StrList )
     requires isInstr(I:Instr) [label(wasm--semantics--elaborate--eis_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eis_other
+  rule elabInstrs ( _:Instrs , _:ModEnv , _:Map , _:StrList ) => . NormInstrs [owise, label(wasm--semantics--elaborate--eis_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eit_body
   rule elabIfTail ( Body:BlockBody End:IfEnd , Env:ModEnv , Lids:Map , Labels:StrList ) => elabIfBodyWithElse ( Body:BlockBody , elabIfEndElse ( End:IfEnd , Env:ModEnv , Lids:Map , Labels:StrList ) , Env:ModEnv , Lids:Map , Labels:StrList ) [label(wasm--semantics--elaborate--eit_body)]
   // KRS wasm-krs/src/semantics/elaborate.rs: eit_end_only
   rule elabIfTail ( End:IfEnd , Env:ModEnv , Lids:Map , Labels:StrList ) => # niIf ( 0 , 0 , . NormInstrs , elabIfEndElse ( End:IfEnd , Env:ModEnv , Lids:Map , Labels:StrList ) )
     requires isIfEnd(End:IfEnd) [label(wasm--semantics--elaborate--eit_end_only)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eit_other
+  rule elabIfTail ( _:IfTail , _:ModEnv , _:Map , _:StrList ) => # niIf ( 0 , 0 , . NormInstrs , . NormInstrs ) [owise, label(wasm--semantics--elaborate--eit_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ElaborateModuleFields
   rule elaborateModuleFields ( Name:String , Fs:ModuleFields ) => finalizeNormModule ( Name:String , collectDefsPass ( Fs:ModuleFields , collectImportsPass ( Fs:ModuleFields , collectTypesPass ( Fs:ModuleFields , emptyModEnv ( ) ) ) ) , Fs:ModuleFields ) [label(wasm--semantics--elaborate--elaborate_module_fields)]
   // KRS wasm-krs/src/semantics/elaborate.rs: em_bin
@@ -9130,6 +9990,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: eoe_folded
   rule elabOffsetExpr ( Fi:FoldedInstr , Env:ModEnv ) => elabFoldedInstr ( Fi:FoldedInstr , Env:ModEnv , .Map , . StrList )
     requires isFoldedInstr(Fi:FoldedInstr) [label(wasm--semantics--elaborate--eoe_folded)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: eoe_other
+  rule elabOffsetExpr ( _:OffsetExpr , _:ModEnv ) => . NormInstrs [owise, label(wasm--semantics--elaborate--eoe_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_br
   rule elabPlainInstr ( br L:Index , _:ModEnv , _:Map , Labels:StrList ) => # niBr ( resolveLabel ( L:Index , Labels:StrList ) ) [label(wasm--semantics--elaborate--epi_br)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_br_if
@@ -9139,13 +10001,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call
   rule elabPlainInstr ( call F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niCall ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_call)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind
-  rule elabPlainInstr ( call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_call_ind)]
+  rule elabPlainInstr ( call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , typeUseInfoToFuncType ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_call_ind)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_empty
-  rule elabPlainInstr ( call_indirect , _:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , 0 , 0 ) [label(wasm--semantics--elaborate--epi_call_ind_empty)]
+  rule elabPlainInstr ( call_indirect , _:ModEnv , _:Map , _:StrList ) => # niCallIndirect ( 0 , # nFuncTy ( . NormValTypeList , . NormValTypeList ) ) [label(wasm--semantics--elaborate--epi_call_ind_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_tbl
-  rule elabPlainInstr ( call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl)]
+  rule elabPlainInstr ( call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoToFuncType ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_call_ind_tbl_empty
-  rule elabPlainInstr ( call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , 0 , 0 ) [label(wasm--semantics--elaborate--epi_call_ind_tbl_empty)]
+  rule elabPlainInstr ( call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , # nFuncTy ( . NormValTypeList , . NormValTypeList ) ) [label(wasm--semantics--elaborate--epi_call_ind_tbl_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ddrop
   rule elabPlainInstr ( data . drop D:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , Dids:Map , _:Int ) , _:Map , _:StrList ) => # niDataDrop ( resolveIndex ( D:Index , Dids:Map ) ) [label(wasm--semantics--elaborate--epi_ddrop)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_drop
@@ -9325,13 +10187,13 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call
   rule elabPlainInstr ( return_call F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niReturnCall ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_ret_call)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind
-  rule elabPlainInstr ( return_call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind)]
+  rule elabPlainInstr ( return_call_indirect Tu:TypeUse , Env:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , typeUseInfoToFuncType ( decodeTypeUse ( Tu:TypeUse , Env:ModEnv ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_empty
-  rule elabPlainInstr ( return_call_indirect , _:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , 0 , 0 ) [label(wasm--semantics--elaborate--epi_ret_call_ind_empty)]
+  rule elabPlainInstr ( return_call_indirect , _:ModEnv , _:Map , _:StrList ) => # niReturnCallIndirect ( 0 , # nFuncTy ( . NormValTypeList , . NormValTypeList ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_tbl
-  rule elabPlainInstr ( return_call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoParamCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) , typeUseInfoResultCount ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl)]
+  rule elabPlainInstr ( return_call_indirect Tbl:Index Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , typeUseInfoToFuncType ( decodeTypeUse ( Tu:TypeUse , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) ) ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_ret_call_ind_tbl_empty
-  rule elabPlainInstr ( return_call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , 0 , 0 ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl_empty)]
+  rule elabPlainInstr ( return_call_indirect Tbl:Index , # modEnv ( _:Map , _:Map , _:Int , _:Map , _:Int , Tbids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niReturnCallIndirect ( resolveIndex ( Tbl:Index , Tbids:Map ) , # nFuncTy ( . NormValTypeList , . NormValTypeList ) ) [label(wasm--semantics--elaborate--epi_ret_call_ind_tbl_empty)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_rfunc
   rule elabPlainInstr ( ref . func F:Index , # modEnv ( _:Map , _:Map , _:Int , Fids:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int , _:Map , _:Int ) , _:Map , _:StrList ) => # niRefFunc ( resolveIndex ( F:Index , Fids:Map ) ) [label(wasm--semantics--elaborate--epi_rfunc)]
   // KRS wasm-krs/src/semantics/elaborate.rs: epi_risnull
@@ -9390,12 +10252,18 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 1
   rule findMatchingType ( _:NormFuncType , _:Map , I:Int , N:Int ) => -1
     requires I:Int >=Int N:Int [label(wasm--semantics--elaborate--find_matching_type_1)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 2
+  // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 2.1.1
   rule findMatchingType ( Ft:NormFuncType , Types:Map , I:Int , N:Int ) => I:Int
-    requires ((notBool (I:Int >=Int N:Int)) andThenBool I:Int in_keys(Types:Map)) andThenBool (isNormFuncType(Types:Map [ I:Int ]) andThenBool ({Types:Map [ I:Int ]}:>NormFuncType ==K Ft:NormFuncType)) [label(wasm--semantics--elaborate--find_matching_type_2)]
+    requires (((notBool (I:Int >=Int N:Int)) andThenBool I:Int in_keys(Types:Map)) andThenBool isNormFuncType(Types:Map [ I:Int ])) andThenBool ({Types:Map [ I:Int ]}:>NormFuncType ==K Ft:NormFuncType) [label(wasm--semantics--elaborate--find_matching_type_2_1_1)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 2.1.2
+  rule findMatchingType ( Ft:NormFuncType , Types:Map , I:Int , N:Int ) => findMatchingType ( Ft:NormFuncType , Types:Map , I:Int +Int 1 , N:Int )
+    requires (((notBool (I:Int >=Int N:Int)) andThenBool I:Int in_keys(Types:Map)) andThenBool isNormFuncType(Types:Map [ I:Int ])) andThenBool (notBool ({Types:Map [ I:Int ]}:>NormFuncType ==K Ft:NormFuncType)) [label(wasm--semantics--elaborate--find_matching_type_2_1_2)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 2.2
+  rule findMatchingType ( Ft:NormFuncType , Types:Map , I:Int , N:Int ) => findMatchingType ( Ft:NormFuncType , Types:Map , I:Int +Int 1 , N:Int )
+    requires ((notBool (I:Int >=Int N:Int)) andThenBool I:Int in_keys(Types:Map)) andThenBool (notBool isNormFuncType(Types:Map [ I:Int ])) [label(wasm--semantics--elaborate--find_matching_type_2_2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: FindMatchingType, branch 3
   rule findMatchingType ( Ft:NormFuncType , Types:Map , I:Int , N:Int ) => findMatchingType ( Ft:NormFuncType , Types:Map , I:Int +Int 1 , N:Int )
-    requires (notBool (I:Int >=Int N:Int)) andThenBool (I:Int in_keys(Types:Map) andThenBool (isNormFuncType(Types:Map [ I:Int ]) andThenBool (notBool (I:Int in_keys(Types:Map) andThenBool ({Types:Map [ I:Int ]}:>NormFuncType ==K Ft:NormFuncType))))) [label(wasm--semantics--elaborate--find_matching_type_3)]
+    requires (notBool (I:Int >=Int N:Int)) andThenBool (notBool I:Int in_keys(Types:Map)) [label(wasm--semantics--elaborate--find_matching_type_3)]
   // KRS wasm-krs/src/semantics/elaborate.rs: fnm
   rule finalizeNormModule ( Name:String , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , Fs:ModuleFields ) => accToNormModule ( Name:String , Types:Map , buildFieldsPass ( Fs:ModuleFields , # modEnv ( Types:Map , Tids:Map , Nt:Int , Fids:Map , Nf:Int , Tbids:Map , Ntb:Int , Mids:Map , Nm:Int , Gids:Map , Ng:Int , Eids:Map , Ne:Int , Dids:Map , Nd:Int ) , # modAcc ( 0 , 0 , 0 , 0 , countImportsOfKind ( Fs:ModuleFields , 0 ) , countImportsOfKind ( Fs:ModuleFields , 1 ) , countImportsOfKind ( Fs:ModuleFields , 2 ) , countImportsOfKind ( Fs:ModuleFields , 3 ) , . NormImportList , . NormFuncList , . NormTableList , . NormMemList , . NormGlobalList , . NormExportList , -1 , . NormElemList , . NormDataList ) ) ) [label(wasm--semantics--elaborate--fnm)]
   // KRS wasm-krs/src/semantics/elaborate.rs: fti_explicit
@@ -9408,6 +10276,8 @@ module WASM
     requires isValType(Ty:ValType) [label(wasm--semantics--elaborate--gvt_const)]
   // KRS wasm-krs/src/semantics/elaborate.rs: gvt_mut
   rule globalValType ( ( mut Ty:ValType ) ) => decodeValType ( Ty:ValType ) [label(wasm--semantics--elaborate--gvt_mut)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: gvt_other
+  rule globalValType ( _:GlobalType ) => # nI32 [owise, label(wasm--semantics--elaborate--gvt_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ifii_es
   rule isFuncInnerImport ( _:InlineExports Spec:FuncSpec ) => isFuncSpecImport ( Spec:FuncSpec ) [label(wasm--semantics--elaborate--ifii_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ifii_no
@@ -9479,12 +10349,32 @@ module WASM
   rule isMemoryInnerImport ( _:MemoryInner ) => false [owise, label(wasm--semantics--elaborate--imii_no)]
   // KRS wasm-krs/src/semantics/elaborate.rs: imii_s
   rule isMemoryInnerImport ( ( import _:WasmString _:WasmString ) _:MemType ) => true [label(wasm--semantics--elaborate--imii_s)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: imiid_es1
+  rule isMemoryInnerInlineData ( _:InlineExports ( data ) ) => true [label(wasm--semantics--elaborate--imiid_es1)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: imiid_es2
+  rule isMemoryInnerInlineData ( _:InlineExports ( data _:WasmStrings ) ) => true [label(wasm--semantics--elaborate--imiid_es2)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: imiid_no
+  rule isMemoryInnerInlineData ( _:MemoryInner ) => false [owise, label(wasm--semantics--elaborate--imiid_no)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: imiid_s1
+  rule isMemoryInnerInlineData ( ( data ) ) => true [label(wasm--semantics--elaborate--imiid_s1)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: imiid_s2
+  rule isMemoryInnerInlineData ( ( data _:WasmStrings ) ) => true [label(wasm--semantics--elaborate--imiid_s2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: itii_es
   rule isTableInnerImport ( _:InlineExports ( import _:WasmString _:WasmString ) _:TableType ) => true [label(wasm--semantics--elaborate--itii_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: itii_no
   rule isTableInnerImport ( _:TableInner ) => false [owise, label(wasm--semantics--elaborate--itii_no)]
   // KRS wasm-krs/src/semantics/elaborate.rs: itii_s
   rule isTableInnerImport ( ( import _:WasmString _:WasmString ) _:TableType ) => true [label(wasm--semantics--elaborate--itii_s)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: itiie_es1
+  rule isTableInnerInlineElem ( _:InlineExports _:RefType ( elem ) ) => true [label(wasm--semantics--elaborate--itiie_es1)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: itiie_es2
+  rule isTableInnerInlineElem ( _:InlineExports _:RefType ( elem _:Indices ) ) => true [label(wasm--semantics--elaborate--itiie_es2)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: itiie_no
+  rule isTableInnerInlineElem ( _:TableInner ) => false [owise, label(wasm--semantics--elaborate--itiie_no)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: itiie_s1
+  rule isTableInnerInlineElem ( _:RefType ( elem ) ) => true [label(wasm--semantics--elaborate--itiie_s1)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: itiie_s2
+  rule isTableInnerInlineElem ( _:RefType ( elem _:Indices ) ) => true [label(wasm--semantics--elaborate--itiie_s2)]
   // KRS wasm-krs/src/semantics/elaborate.rs: letu_found
   rule lookupExplicitTypeUse ( Idx:Int , Types:Map ) => explicitFuncTypeToInfo ( Idx:Int , {Types:Map [ Idx:Int ]}:>NormFuncType )
     requires Idx:Int in_keys(Types:Map) andThenBool isNormFuncType(Types:Map [ Idx:Int ]) [label(wasm--semantics--elaborate--letu_found)]
@@ -9498,7 +10388,7 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: ltnm
   rule limitsToNormMem ( # limitsRec ( Lo:Int , Hi:Int ) ) => # nMem ( Lo:Int , Hi:Int ) [label(wasm--semantics--elaborate--ltnm)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ltnt
-  rule limitsToNormTable ( # limitsRec ( Lo:Int , Hi:Int ) ) => # nTable ( Lo:Int , Hi:Int ) [label(wasm--semantics--elaborate--ltnt)]
+  rule limitsToNormTable ( # limitsRec ( Lo:Int , Hi:Int ) , Rt:NormValType ) => # nTable ( Lo:Int , Hi:Int , Rt:NormValType ) [label(wasm--semantics--elaborate--ltnt)]
   // KRS wasm-krs/src/semantics/elaborate.rs: MakeBlockOrLoop, branch 1
   rule makeBlockOrLoop ( Kind:Int , P:Int , R:Int , Body:NormInstrs ) => # niBlock ( P:Int , R:Int , Body:NormInstrs )
     requires Kind:Int ==Int 0 [label(wasm--semantics--elaborate--make_block_or_loop_1)]
@@ -9530,6 +10420,8 @@ module WASM
   // KRS wasm-krs/src/semantics/elaborate.rs: rbt_one
   rule resolveBrTableTargets ( Idx:Index , Labels:StrList ) => # icons ( resolveLabel ( Idx:Index , Labels:StrList ) , . IntList )
     requires isIndex(Idx:Index) [label(wasm--semantics--elaborate--rbt_one)]
+  // KRS wasm-krs/src/semantics/elaborate.rs: rbt_other
+  rule resolveBrTableTargets ( _:Indices , _:StrList ) => . IntList [owise, label(wasm--semantics--elaborate--rbt_other)]
   // KRS wasm-krs/src/semantics/elaborate.rs: res_idx_id
   rule resolveIndex ( Id:WasmId , Env:Map ) => lookupIdMap ( idToString ( Id:WasmId ) , Env:Map ) [label(wasm--semantics--elaborate--res_idx_id)]
   // KRS wasm-krs/src/semantics/elaborate.rs: res_idx_nat
@@ -9540,37 +10432,34 @@ module WASM
   rule resolveLabel ( N:NatLit , Labels:StrList ) => decodeNat ( N:NatLit ) [label(wasm--semantics--elaborate--res_lbl_nat)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tuift
   rule typeUseInfoToFuncType ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , Rs:NormValTypeList ) ) => # nFuncTy ( Ps:NormValTypeList , Rs:NormValTypeList ) [label(wasm--semantics--elaborate--tuift)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: tuipc
-  rule typeUseInfoParamCount ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , _:NormValTypeList ) ) => normValTypeListLen ( Ps:NormValTypeList ) [label(wasm--semantics--elaborate--tuipc)]
-  // KRS wasm-krs/src/semantics/elaborate.rs: tuirc
-  rule typeUseInfoResultCount ( # tyUseInfo ( _:Int , _:NormValTypeList , _:Map , Rs:NormValTypeList ) ) => normValTypeListLen ( Rs:NormValTypeList ) [label(wasm--semantics--elaborate--tuirc)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tupa
   rule typeUseParamArity ( # tyUseInfo ( _:Int , Ps:NormValTypeList , _:Map , _:NormValTypeList ) ) => normValTypeListLen ( Ps:NormValTypeList ) [label(wasm--semantics--elaborate--tupa)]
   // KRS wasm-krs/src/semantics/elaborate.rs: tura
   rule typeUseResultArity ( # tyUseInfo ( _:Int , _:NormValTypeList , _:Map , Rs:NormValTypeList ) ) => normValTypeListLen ( Rs:NormValTypeList ) [label(wasm--semantics--elaborate--tura)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ugs_es
-  rule unwrapGlobalSpec ( _:InlineExports Spec:GlobalSpec ) => Spec:GlobalSpec [label(wasm--semantics--elaborate--ugs_es)]
+  rule unwrapGlobalSpec ( Exps:InlineExports Spec:GlobalSpec ) => Spec:GlobalSpec [label(wasm--semantics--elaborate--ugs_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ugs_s
-  rule unwrapGlobalSpec ( Spec:GlobalSpec ) => Spec:GlobalSpec
-    requires isGlobalSpec(Spec:GlobalSpec) [label(wasm--semantics--elaborate--ugs_s)]
+  rule unwrapGlobalSpec ( Spec:GlobalSpec ) => Spec:GlobalSpec [label(wasm--semantics--elaborate--ugs_s)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ums_es
-  rule unwrapMemorySpec ( _:InlineExports Spec:MemorySpec ) => Spec:MemorySpec [label(wasm--semantics--elaborate--ums_es)]
+  rule unwrapMemorySpec ( Exps:InlineExports Spec:MemorySpec ) => Spec:MemorySpec [label(wasm--semantics--elaborate--ums_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: ums_s
-  rule unwrapMemorySpec ( Spec:MemorySpec ) => Spec:MemorySpec
-    requires isMemorySpec(Spec:MemorySpec) [label(wasm--semantics--elaborate--ums_s)]
+  rule unwrapMemorySpec ( Spec:MemorySpec ) => Spec:MemorySpec [label(wasm--semantics--elaborate--ums_s)]
   // KRS wasm-krs/src/semantics/elaborate.rs: uts_es
-  rule unwrapTableSpec ( _:InlineExports Spec:TableSpec ) => Spec:TableSpec [label(wasm--semantics--elaborate--uts_es)]
+  rule unwrapTableSpec ( Exps:InlineExports Spec:TableSpec ) => Spec:TableSpec [label(wasm--semantics--elaborate--uts_es)]
   // KRS wasm-krs/src/semantics/elaborate.rs: uts_s
-  rule unwrapTableSpec ( Spec:TableSpec ) => Spec:TableSpec
-    requires isTableSpec(Spec:TableSpec) [label(wasm--semantics--elaborate--uts_s)]
+  rule unwrapTableSpec ( Spec:TableSpec ) => Spec:TableSpec [label(wasm--semantics--elaborate--uts_s)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_comp
   rule evalScriptVal ( ( Cv:CompScriptVal ) ) => # compRes ( evalCompScriptVal ( Cv:CompScriptVal ) ) [label(wasm--semantics--esv_comp)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_i32
   rule evalScriptVal ( ( i32 . const N:IntVal ) ) => # coreRes ( # i32 ( chop32 ( decodeIntVal ( N:IntVal ) ) ) ) [label(wasm--semantics--esv_i32)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_i64
   rule evalScriptVal ( ( i64 . const N:IntVal ) ) => # coreRes ( # i64 ( chop64 ( decodeIntVal ( N:IntVal ) ) ) ) [label(wasm--semantics--esv_i64)]
+  // KRS wasm-krs/src/semantics/mod.rs: esv_ref_ext_any
+  rule evalScriptVal ( ( ref . extern ) ) => # coreAnyExternRef [label(wasm--semantics--esv_ref_ext_any)]
+  // KRS wasm-krs/src/semantics/mod.rs: esv_ref_extern
+  rule evalScriptVal ( ( ref . extern N:NatLit ) ) => # coreRes ( # externref ( decodeNat ( N:NatLit ) ) ) [label(wasm--semantics--esv_ref_extern)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_func_any
-  rule evalScriptVal ( ( ref . func ) ) => # coreRes ( # funcref ( 0 ) ) [label(wasm--semantics--esv_ref_func_any)]
+  rule evalScriptVal ( ( ref . func ) ) => # coreAnyFuncRef [label(wasm--semantics--esv_ref_func_any)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_ext
   rule evalScriptVal ( ( ref . null extern ) ) => # coreRes ( # externref ( -1 ) ) [label(wasm--semantics--esv_ref_null_ext)]
   // KRS wasm-krs/src/semantics/mod.rs: esv_ref_null_func
@@ -9582,19 +10471,37 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: eval_srf_one
   rule evalScriptRecordFields ( F:ScriptRecordField ) => evalSingleScriptRecordField ( F:ScriptRecordField )
     requires isScriptRecordField(F:ScriptRecordField) [label(wasm--semantics--eval_srf_one)]
+  // KRS wasm-krs/src/semantics/mod.rs: eval_srf_other
+  rule evalScriptRecordFields ( _:ScriptRecordFields ) => . CompFieldValList [owise, label(wasm--semantics--eval_srf_other)]
   // KRS wasm-krs/src/semantics/mod.rs: eval_svs_cons
   rule evalScriptVals ( H:ScriptVal T:ScriptVals ) => # rcons ( evalScriptVal ( H:ScriptVal ) , evalScriptVals ( T:ScriptVals ) ) [label(wasm--semantics--eval_svs_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: eval_svs_one
   rule evalScriptVals ( V:ScriptVal ) => # rcons ( evalScriptVal ( V:ScriptVal ) , . ResultList )
     requires isScriptVal(V:ScriptVal) [label(wasm--semantics--eval_svs_one)]
+  // KRS wasm-krs/src/semantics/mod.rs: eval_svs_other
+  rule evalScriptVals ( _:ScriptVals ) => . ResultList [owise, label(wasm--semantics--eval_svs_other)]
   // KRS wasm-krs/src/semantics/mod.rs: extract_cv_comp
   rule extractCompVal ( # compRes ( V:CompVal ) ) => V:CompVal [label(wasm--semantics--extract_cv_comp)]
+  // KRS wasm-krs/src/semantics/mod.rs: extract_cv_other
+  rule extractCompVal ( _:ResultItem ) => # cvBool ( false ) [owise, label(wasm--semantics--extract_cv_other)]
   // KRS wasm-krs/src/semantics/mod.rs: finished
   rule endFinished ( <generatedTop>
     <status> # done </status>
     ... </generatedTop> ) => true [label(wasm--semantics--finished)]
   // KRS wasm-krs/src/semantics/mod.rs: finished_otherwise
   rule endFinished ( _:GeneratedTopCell ) => false [owise, label(wasm--semantics--finished_otherwise)]
+  // KRS wasm-krs/src/semantics/mod.rs: mri_any_extern
+  rule matchResultItem ( # coreRes ( # externref ( A:Int ) ) , # coreAnyExternRef ) => A:Int >=Int 0 [label(wasm--semantics--mri_any_extern)]
+  // KRS wasm-krs/src/semantics/mod.rs: mri_any_func
+  rule matchResultItem ( # coreRes ( # funcref ( A:Int ) ) , # coreAnyFuncRef ) => A:Int >=Int 0 [label(wasm--semantics--mri_any_func)]
+  // KRS wasm-krs/src/semantics/mod.rs: mri_eq
+  rule matchResultItem ( A:ResultItem , E:ResultItem ) => A:ResultItem ==K E:ResultItem [owise, label(wasm--semantics--mri_eq)]
+  // KRS wasm-krs/src/semantics/mod.rs: mrl_cons
+  rule matchResultList ( # rcons ( Ah:ResultItem , At:ResultList ) , # rcons ( Eh:ResultItem , Et:ResultList ) ) => matchResultItem ( Ah:ResultItem , Eh:ResultItem ) andThenBool matchResultList ( At:ResultList , Et:ResultList ) [label(wasm--semantics--mrl_cons)]
+  // KRS wasm-krs/src/semantics/mod.rs: mrl_ne
+  rule matchResultList ( _:ResultList , _:ResultList ) => false [owise, label(wasm--semantics--mrl_ne)]
+  // KRS wasm-krs/src/semantics/mod.rs: mrl_nil
+  rule matchResultList ( . ResultList , . ResultList ) => true [label(wasm--semantics--mrl_nil)]
   // KRS wasm-krs/src/semantics/mod.rs: ncrv_externref
   rule normalizeCoreResultVal ( # externref ( A:Int ) ) => # externref ( normalizeRefAddr ( A:Int ) ) [label(wasm--semantics--ncrv_externref)]
   // KRS wasm-krs/src/semantics/mod.rs: ncrv_funcref
@@ -9607,6 +10514,14 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: NormalizeRefAddr, branch 2
   rule normalizeRefAddr ( A:Int ) => -1
     requires notBool (A:Int >=Int 0) [label(wasm--semantics--normalize_ref_addr_2)]
+  // KRS wasm-krs/src/semantics/mod.rs: nri_core
+  rule normalizeResultItem ( # coreRes ( V:Val ) ) => # coreRes ( normalizeCoreResultVal ( V:Val ) ) [label(wasm--semantics--nri_core)]
+  // KRS wasm-krs/src/semantics/mod.rs: nri_other
+  rule normalizeResultItem ( R:ResultItem ) => R:ResultItem [owise, label(wasm--semantics--nri_other)]
+  // KRS wasm-krs/src/semantics/mod.rs: nrl_cons
+  rule normalizeResultList ( # rcons ( H:ResultItem , T:ResultList ) ) => # rcons ( normalizeResultItem ( H:ResultItem ) , normalizeResultList ( T:ResultList ) ) [label(wasm--semantics--nrl_cons)]
+  // KRS wasm-krs/src/semantics/mod.rs: nrl_nil
+  rule normalizeResultList ( . ResultList ) => . ResultList [label(wasm--semantics--nrl_nil)]
   // KRS wasm-krs/src/semantics/mod.rs: push_vl_cons
   rule pushValList ( # vcons ( V:Val , Rest:ValList ) , S:ValStack ) => pushValList ( Rest:ValList , V:Val : S:ValStack ) [label(wasm--semantics--push_vl_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: push_vl_nil
@@ -9615,10 +10530,14 @@ module WASM
   rule resultsToCompValList ( # rcons ( # compRes ( V:CompVal ) , T:ResultList ) ) => # cvcons ( V:CompVal , resultsToCompValList ( T:ResultList ) ) [label(wasm--semantics--res_to_cvl_comp)]
   // KRS wasm-krs/src/semantics/mod.rs: res_to_cvl_nil
   rule resultsToCompValList ( . ResultList ) => . CompValList [label(wasm--semantics--res_to_cvl_nil)]
+  // KRS wasm-krs/src/semantics/mod.rs: res_to_cvl_other
+  rule resultsToCompValList ( _:ResultList ) => . CompValList [owise, label(wasm--semantics--res_to_cvl_other)]
   // KRS wasm-krs/src/semantics/mod.rs: res_to_vl_core
   rule resultsToValList ( # rcons ( # coreRes ( V:Val ) , T:ResultList ) ) => # vcons ( V:Val , resultsToValList ( T:ResultList ) ) [label(wasm--semantics--res_to_vl_core)]
   // KRS wasm-krs/src/semantics/mod.rs: res_to_vl_nil
   rule resultsToValList ( . ResultList ) => . ValList [label(wasm--semantics--res_to_vl_nil)]
+  // KRS wasm-krs/src/semantics/mod.rs: res_to_vl_other
+  rule resultsToValList ( _:ResultList ) => . ValList [owise, label(wasm--semantics--res_to_vl_other)]
   // KRS wasm-krs/src/semantics/mod.rs: Signed32, branch 1
   rule signed32 ( V:Int ) => chop32 ( V:Int ) -Int 4294967296 /* POW32 */
     requires chop32 ( V:Int ) >=Int 2147483648 /* POW31 */ [label(wasm--semantics--signed32_1)]
@@ -9644,9 +10563,9 @@ module WASM
   // KRS wasm-krs/src/semantics/tokens.rs: decode_intval_signed
   rule decodeIntVal ( V:SignedIntLit ) => decodeSigned ( V:SignedIntLit ) [label(wasm--semantics--tokens--decode_intval_signed)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeNat
-  rule decodeNat ( Tok:NatLit ) => decodeUnsignedStr ( natToRawString ( Tok:NatLit ) ) [label(wasm--semantics--tokens--decode_nat)]
+  rule decodeNat ( Tok:NatLit ) => decodeUnsignedStr ( krsTokenToString_1cbecb168107d4b81d7e3866 ( Tok:NatLit ) ) [label(wasm--semantics--tokens--decode_nat)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeSigned
-  rule decodeSigned ( Tok:SignedIntLit ) => decodeSignedStr ( signedToRawString ( Tok:SignedIntLit ) ) [label(wasm--semantics--tokens--decode_signed)]
+  rule decodeSigned ( Tok:SignedIntLit ) => decodeSignedStr ( krsTokenToString_ccc927ee6b272a8941e6ea45 ( Tok:SignedIntLit ) ) [label(wasm--semantics--tokens--decode_signed)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeSignedStr, branch 1
   rule decodeSignedStr ( Raw:String ) => 0 -Int decodeUnsignedStr ( substrString(Raw:String, 1, lengthString(Raw:String)) )
     requires (1 <=Int (lengthString(Raw:String))) andThenBool ((substrString(Raw:String, 0, 1)) ==String #token("\"-\"","String")::String) [label(wasm--semantics--tokens--decode_signed_str_1)]
@@ -9654,7 +10573,7 @@ module WASM
   rule decodeSignedStr ( Raw:String ) => decodeUnsignedStr ( substrString(Raw:String, 1, lengthString(Raw:String)) )
     requires (1 <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, 0, 1)) ==String #token("\"-\"","String")::String)) [label(wasm--semantics--tokens--decode_signed_str_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUnsignedClean, branch 1.1
-  rule decodeUnsignedClean ( Clean:String ) => strToBase ( substrString(Clean:String, 2, lengthString(Clean:String)) , 16 )
+  rule decodeUnsignedClean ( Clean:String ) => String2Base(substrString(Clean:String, 2, lengthString(Clean:String)), 16)
     requires ((lengthString(Clean:String)) >=Int 2) andThenBool ((2 <=Int (lengthString(Clean:String))) andThenBool ((substrString(Clean:String, 0, 2)) ==String #token("\"0x\"","String")::String)) [label(wasm--semantics--tokens--decode_unsigned_clean_1_1)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUnsignedClean, branch 1.2
   rule decodeUnsignedClean ( Clean:String ) => String2Int(Clean:String)
@@ -9663,7 +10582,7 @@ module WASM
   rule decodeUnsignedClean ( Clean:String ) => String2Int(Clean:String)
     requires notBool ((lengthString(Clean:String)) >=Int 2) [label(wasm--semantics--tokens--decode_unsigned_clean_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUnsignedStr
-  rule decodeUnsignedStr ( Raw:String ) => decodeUnsignedClean ( strReplaceAll ( Raw:String , #token("\"_\"","String")::String , #token("\"\"","String")::String ) ) [label(wasm--semantics--tokens--decode_unsigned_str)]
+  rule decodeUnsignedStr ( Raw:String ) => decodeUnsignedClean ( replaceAll(Raw:String, #token("\"_\"","String")::String, #token("\"\"","String")::String) ) [label(wasm--semantics--tokens--decode_unsigned_str)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeUtf8FirstCodepoint, branch 1
   rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
     requires (lengthBytes(Bs:Bytes)) ==Int 0 [label(wasm--semantics--tokens--decode_utf8_first_codepoint_1)]
@@ -9689,7 +10608,7 @@ module WASM
   rule decodeUtf8FirstCodepoint ( Bs:Bytes ) => 0
     requires ((((notBool ((lengthBytes(Bs:Bytes)) ==Int 0)) andThenBool ((0 <Int (lengthBytes(Bs:Bytes))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 128)))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 224))) andThenBool (notBool ((Bs:Bytes [ 0 ]) <Int 240))) andThenBool (notBool ((lengthBytes(Bs:Bytes)) >=Int 4)) [label(wasm--semantics--tokens--decode_utf8_first_codepoint_6)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytes
-  rule decodeWasmBytes ( Tok:WasmString ) => decodeWasmBytesRaw ( wasmStrToRawString ( Tok:WasmString ) ) [label(wasm--semantics--tokens--decode_wasm_bytes)]
+  rule decodeWasmBytes ( Tok:WasmString ) => decodeWasmBytesRaw ( krsTokenToString_9bb13735eb97e82edc66b141 ( Tok:WasmString ) ) [label(wasm--semantics--tokens--decode_wasm_bytes)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmBytesRaw, branch 1
   rule decodeWasmBytesRaw ( Raw:String ) => .Bytes
     requires (lengthString(Raw:String)) <Int 2 [label(wasm--semantics--tokens--decode_wasm_bytes_raw_1)]
@@ -9702,32 +10621,17 @@ module WASM
   rule decodeWasmStrEscape ( _:String , Idx:Int , Len:Int , Acc:Bytes ) => Acc:Bytes
     requires Idx:Int >=Int Len:Int [label(wasm--semantics--tokens--decode_wasm_str_escape_1)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 2
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 9)) )
-    requires (notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))) [label(wasm--semantics--tokens--decode_wasm_str_escape_2)]
+  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, simpleEscapeByte ( ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ))) )
+    requires (notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (simpleEscapeByte ( ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ) >=Int 0))))) [label(wasm--semantics--tokens--decode_wasm_str_escape_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 3
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 10)) )
-    requires ((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String) [label(wasm--semantics--tokens--decode_wasm_str_escape_3)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 4
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 13)) )
-    requires (((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String) [label(wasm--semantics--tokens--decode_wasm_str_escape_4)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 5
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 34)) )
-    requires ((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)) [label(wasm--semantics--tokens--decode_wasm_str_escape_5)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 6
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 39)) )
-    requires (((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"'\"","String")::String) [label(wasm--semantics--tokens--decode_wasm_str_escape_6)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 7
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 1 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, 92)) )
-    requires ((((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"'\"","String")::String))) andThenBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 92) [label(wasm--semantics--tokens--decode_wasm_str_escape_7)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 8
   rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrUnicode ( Raw:String , Idx:Int +Int 2 , Len:Int , Acc:Bytes )
-    requires (((((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"'\"","String")::String))) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 92))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String) [label(wasm--semantics--tokens--decode_wasm_str_escape_8)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 9
-  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 2 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, strToBase ( substrString(Raw:String, Idx:Int, Idx:Int +Int 2) , 16 ))) )
-    requires ((((((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"'\"","String")::String))) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 92))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String))) andThenBool ((Idx:Int +Int 2) <=Int Len:Int) [label(wasm--semantics--tokens--decode_wasm_str_escape_9)]
-  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 10
+    requires ((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool (simpleEscapeByte ( ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ) >=Int 0))))))) andThenBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String) [label(wasm--semantics--tokens--decode_wasm_str_escape_3)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 4
+  rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , Idx:Int +Int 2 , Len:Int , Acc:Bytes +Bytes (padRightBytes(.Bytes, 1, String2Base(substrString(Raw:String, Idx:Int, Idx:Int +Int 2), 16))) )
+    requires (((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool (simpleEscapeByte ( ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ) >=Int 0))))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String))) andThenBool ((Idx:Int +Int 2) <=Int Len:Int) [label(wasm--semantics--tokens--decode_wasm_str_escape_4)]
+  // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrEscape, branch 5
   rule decodeWasmStrEscape ( Raw:String , Idx:Int , Len:Int , Acc:Bytes ) => Acc:Bytes
-    requires ((((((((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"t\"","String")::String)))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"n\"","String")::String))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"r\"","String")::String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 34)))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"'\"","String")::String))) andThenBool (notBool ((ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 92))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String))) andThenBool (notBool ((Idx:Int +Int 2) <=Int Len:Int)) [label(wasm--semantics--tokens--decode_wasm_str_escape_10)]
+    requires (((notBool (Idx:Int >=Int Len:Int)) andThenBool ((0 <=Int Idx:Int) andThenBool ((Idx:Int <=Int (Idx:Int +Int 1)) andThenBool (((Idx:Int +Int 1) <=Int (lengthString(Raw:String))) andThenBool (((lengthString(substrString(Raw:String, Idx:Int, Idx:Int +Int 1))) ==Int 1) andThenBool (notBool (simpleEscapeByte ( ordChar(substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ) >=Int 0))))))) andThenBool (notBool ((substrString(Raw:String, Idx:Int, Idx:Int +Int 1)) ==String #token("\"u\"","String")::String))) andThenBool (notBool ((Idx:Int +Int 2) <=Int Len:Int)) [label(wasm--semantics--tokens--decode_wasm_str_escape_5)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrLoop, branch 1
   rule decodeWasmStrLoop ( _:String , Idx:Int , Len:Int , Acc:Bytes ) => Acc:Bytes
     requires Idx:Int >=Int Len:Int [label(wasm--semantics--tokens--decode_wasm_str_loop_1)]
@@ -9743,22 +10647,41 @@ module WASM
   rule decodeWasmStrUnicodeAt ( _:String , Start:Int , End:Int , _:Int , Acc:Bytes ) => Acc:Bytes
     requires End:Int <Int Start:Int [label(wasm--semantics--tokens--decode_wasm_str_unicode_at_1)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmStrUnicodeAt, branch 2
-  rule decodeWasmStrUnicodeAt ( Raw:String , Start:Int , End:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , End:Int +Int 1 , Len:Int , Acc:Bytes +Bytes encodeUtf8Codepoint ( strToBase ( strReplaceAll ( substrString(Raw:String, Start:Int, End:Int) , #token("\"_\"","String")::String , #token("\"\"","String")::String ) , 16 ) ) )
+  rule decodeWasmStrUnicodeAt ( Raw:String , Start:Int , End:Int , Len:Int , Acc:Bytes ) => decodeWasmStrLoop ( Raw:String , End:Int +Int 1 , Len:Int , Acc:Bytes +Bytes encodeUtf8Codepoint ( String2Base(replaceAll(substrString(Raw:String, Start:Int, End:Int), #token("\"_\"","String")::String, #token("\"\"","String")::String), 16) ) )
     requires notBool (End:Int <Int Start:Int) [label(wasm--semantics--tokens--decode_wasm_str_unicode_at_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: DecodeWasmString
   rule decodeWasmString ( Tok:WasmString ) => Bytes2String(decodeWasmBytes ( Tok:WasmString )) [label(wasm--semantics--tokens--decode_wasm_string)]
   // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint, branch 1
-  rule encodeUtf8Codepoint ( Cp:Int ) => padRightBytes(.Bytes, 1, Cp:Int)
-    requires Cp:Int <Int 128 [label(wasm--semantics--tokens--encode_utf8_codepoint_1)]
+  rule encodeUtf8Codepoint ( Cp:Int ) => .Bytes
+    requires ((Cp:Int <Int 0) orElseBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343))) orElseBool (Cp:Int >Int 1114111) [label(wasm--semantics--tokens--encode_utf8_codepoint_1)]
   // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint, branch 2
-  rule encodeUtf8Codepoint ( Cp:Int ) => (padRightBytes(.Bytes, 1, 192 +Int (Cp:Int divInt 64))) +Bytes (padRightBytes(.Bytes, 1, 128 +Int (Cp:Int modInt 64)))
-    requires (notBool (Cp:Int <Int 128)) andThenBool (Cp:Int <Int 2048) [label(wasm--semantics--tokens--encode_utf8_codepoint_2)]
+  rule encodeUtf8Codepoint ( Cp:Int ) => padRightBytes(.Bytes, 1, Cp:Int)
+    requires (notBool (((Cp:Int <Int 0) orElseBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343))) orElseBool (Cp:Int >Int 1114111))) andThenBool (Cp:Int <Int 128) [label(wasm--semantics--tokens--encode_utf8_codepoint_2)]
   // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint, branch 3
-  rule encodeUtf8Codepoint ( Cp:Int ) => (padRightBytes(.Bytes, 1, 224 +Int (Cp:Int divInt 4096))) +Bytes ((padRightBytes(.Bytes, 1, 128 +Int ((Cp:Int divInt 64) modInt 64))) +Bytes (padRightBytes(.Bytes, 1, 128 +Int (Cp:Int modInt 64))))
-    requires ((notBool (Cp:Int <Int 128)) andThenBool (notBool (Cp:Int <Int 2048))) andThenBool (Cp:Int <Int 65536) [label(wasm--semantics--tokens--encode_utf8_codepoint_3)]
+  rule encodeUtf8Codepoint ( Cp:Int ) => (padRightBytes(.Bytes, 1, 192 +Int (Cp:Int divInt 64))) +Bytes (padRightBytes(.Bytes, 1, 128 +Int (Cp:Int modInt 64)))
+    requires ((notBool (((Cp:Int <Int 0) orElseBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343))) orElseBool (Cp:Int >Int 1114111))) andThenBool (notBool (Cp:Int <Int 128))) andThenBool (Cp:Int <Int 2048) [label(wasm--semantics--tokens--encode_utf8_codepoint_3)]
   // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint, branch 4
+  rule encodeUtf8Codepoint ( Cp:Int ) => (padRightBytes(.Bytes, 1, 224 +Int (Cp:Int divInt 4096))) +Bytes ((padRightBytes(.Bytes, 1, 128 +Int ((Cp:Int divInt 64) modInt 64))) +Bytes (padRightBytes(.Bytes, 1, 128 +Int (Cp:Int modInt 64))))
+    requires (((notBool (((Cp:Int <Int 0) orElseBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343))) orElseBool (Cp:Int >Int 1114111))) andThenBool (notBool (Cp:Int <Int 128))) andThenBool (notBool (Cp:Int <Int 2048))) andThenBool (Cp:Int <Int 65536) [label(wasm--semantics--tokens--encode_utf8_codepoint_4)]
+  // KRS wasm-krs/src/semantics/tokens.rs: EncodeUtf8Codepoint, branch 5
   rule encodeUtf8Codepoint ( Cp:Int ) => (padRightBytes(.Bytes, 1, 240 +Int (Cp:Int divInt 262144))) +Bytes ((padRightBytes(.Bytes, 1, 128 +Int ((Cp:Int divInt 4096) modInt 64))) +Bytes ((padRightBytes(.Bytes, 1, 128 +Int ((Cp:Int divInt 64) modInt 64))) +Bytes (padRightBytes(.Bytes, 1, 128 +Int (Cp:Int modInt 64)))))
-    requires ((notBool (Cp:Int <Int 128)) andThenBool (notBool (Cp:Int <Int 2048))) andThenBool (notBool (Cp:Int <Int 65536)) [label(wasm--semantics--tokens--encode_utf8_codepoint_4)]
+    requires (((notBool (((Cp:Int <Int 0) orElseBool ((Cp:Int >=Int 55296) andThenBool (Cp:Int <=Int 57343))) orElseBool (Cp:Int >Int 1114111))) andThenBool (notBool (Cp:Int <Int 128))) andThenBool (notBool (Cp:Int <Int 2048))) andThenBool (notBool (Cp:Int <Int 65536)) [label(wasm--semantics--tokens--encode_utf8_codepoint_5)]
+  // KRS wasm-krs/src/semantics/tokens.rs: IdToString
+  rule idToString ( Tok:WasmId ) => krsTokenToString_26c3612fc5782cf73cd807da ( Tok:WasmId ) [label(wasm--semantics--tokens--id_to_string)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_apos
+  rule simpleEscapeByte ( 39 ) => 39 [label(wasm--semantics--tokens--seb_apos)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_bs
+  rule simpleEscapeByte ( 92 ) => 92 [label(wasm--semantics--tokens--seb_bs)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_n
+  rule simpleEscapeByte ( 110 ) => 10 [label(wasm--semantics--tokens--seb_n)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_none
+  rule simpleEscapeByte ( _:Int ) => -1 [owise, label(wasm--semantics--tokens--seb_none)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_quot
+  rule simpleEscapeByte ( 34 ) => 34 [label(wasm--semantics--tokens--seb_quot)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_r
+  rule simpleEscapeByte ( 114 ) => 13 [label(wasm--semantics--tokens--seb_r)]
+  // KRS wasm-krs/src/semantics/tokens.rs: seb_t
+  rule simpleEscapeByte ( 116 ) => 9 [label(wasm--semantics--tokens--seb_t)]
   // KRS wasm-krs/src/semantics/mod.rs: trapped
   rule endTrapped ( <generatedTop>
     <status> # trapped ( Msg:String ) </status>
@@ -9781,7 +10704,7 @@ module WASM
   // KRS wasm-krs/src/semantics/mod.rs: vl_len_nil
   rule valListLen ( . ValList ) => 0 [label(wasm--semantics--vl_len_nil)]
   // KRS wasm-krs/src/semantics/mod.rs: vl_to_res_cons
-  rule valListToResults ( # vcons ( H:Val , T:ValList ) ) => # rcons ( # coreRes ( normalizeCoreResultVal ( H:Val ) ) , valListToResults ( T:ValList ) ) [label(wasm--semantics--vl_to_res_cons)]
+  rule valListToResults ( # vcons ( H:Val , T:ValList ) ) => # rcons ( # coreRes ( H:Val ) , valListToResults ( T:ValList ) ) [label(wasm--semantics--vl_to_res_cons)]
   // KRS wasm-krs/src/semantics/mod.rs: vl_to_res_nil
   rule valListToResults ( . ValList ) => . ResultList [label(wasm--semantics--vl_to_res_nil)]
 endmodule

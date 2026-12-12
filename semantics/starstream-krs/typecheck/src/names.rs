@@ -1,17 +1,15 @@
 //! Resolve lexical identifier tokens to their textual names.
 
-use k::builtin::{Id, string};
+use k::builtin::{Id, string, token};
+#[cfg(typecheck_mode = "graph")]
+use starstream_syntax::origin::LocatedSourceIdentifier;
 use starstream_syntax::{
     ContextualIdentifier, SourceIdentifier,
-    origin::LocatedSourceIdentifier,
     test::TestKeyword,
     token::{BurnKeyword, IndexedKeyword, MintKeyword, TokenKeyword},
     utxo::MainKeyword,
 };
 use starstream_typed_ast::call::{Origin, SourceOrigin};
-
-#[k::function(total, internal, hook = "STRING.token2string")]
-pub fn IdentifierTokenText(name: k::Term<Id>) -> k::Term<string::String>;
 
 #[k::function(total, internal)]
 pub fn IdentifierText(name: k::Term<SourceIdentifier>) -> k::Term<string::String>;
@@ -21,7 +19,7 @@ fn ordinary_identifier(
     name: Id,
     k::term![IdentifierText(name)]: k::Term<string::String>,
 ) -> k::Term<string::String> {
-    IdentifierTokenText(name)
+    token::to_string(name)
 }
 
 #[k::equation]
@@ -42,6 +40,7 @@ fn contextual_test_identifier(
 
 k::equations! {
     for IdentifierText;
+    #[cfg(typecheck_mode = "graph")]
     located_identifier_text: (LocatedSourceIdentifier::At(name, _, _, _)) => IdentifierText(name);
     contextual_utxo: (ContextualIdentifier::UtxoIdentifier()) => "utxo";
     contextual_script: (ContextualIdentifier::ScriptIdentifier()) => "script";
@@ -66,6 +65,7 @@ pub fn IdentifierOrigin(name: k::Term<SourceIdentifier>) -> k::Term<SourceOrigin
 
 k::equations! {
     for IdentifierOrigin;
+    #[cfg(typecheck_mode = "graph")]
     located_identifier_origin: (LocatedSourceIdentifier::At(_, module, start, end)) =>
         Origin::Span(module, start, end);
     #[k::equation(owise)]

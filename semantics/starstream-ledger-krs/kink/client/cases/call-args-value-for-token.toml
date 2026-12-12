@@ -1,0 +1,8 @@
+[inputs]
+PGM = { ValidateCallArguments = { params = ["Token"], args = ["Value"] } }
+
+[expect]
+compare = []
+halt = "stuck"
+class = "refused"
+reason = "parameter-takes-token"

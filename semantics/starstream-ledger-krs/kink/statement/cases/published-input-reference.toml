@@ -1,0 +1,5 @@
+[inputs]
+PGM = { "$data-file" = "published-input-reference.json" }
+
+[provenance]
+found_by = "Bind the same typed published output reference in the transaction and the loaded witness"

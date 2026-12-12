@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "flip-radix-overflow-field.json"
+
+[expect]
+halt = "stuck"
+class = "refused"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "rejected"
+reason = "literal-out-of-range"

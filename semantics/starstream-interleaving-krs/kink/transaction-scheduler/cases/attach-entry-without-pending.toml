@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "attach-entry-without-pending.program.json" }
+
+[provenance]
+found_by = "Frozen native scheduler boundary batch"
+reason = "attach-entry-without-pending, derived typed local process history"

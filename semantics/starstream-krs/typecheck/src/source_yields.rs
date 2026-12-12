@@ -1,6 +1,8 @@
 //! Collect written yield operands before resource body checking.
 
 use k::builtin::{List, list};
+#[cfg(typecheck_mode = "graph")]
+use starstream_syntax::LocatedSourceExpression;
 use starstream_syntax::abi::{
     AbiImplementation, AbiImplementations, Implementation, ImplementationList, YieldAbis,
     YieldExpression,
@@ -12,8 +14,8 @@ use starstream_syntax::effects::{Handler, HandlerList, HandlerScope, Handlers};
 use starstream_syntax::utxo::{Member, UtxoMemberList, UtxoMembers};
 use starstream_syntax::{
     ActualArguments, Arguments, ArmSyntax, ArmsSyntax, Block, Body, BracedBlockSyntax, CallSuffix,
-    ConditionalSyntax, ElseBranches, Expr, GroupedExpr, Grouping, LocatedSourceExpression, MatchArms,
-    MatchSyntax, Otherwise, PostfixArguments, SourceExpr, TupleElements, TupleItems, TupleSyntax,
+    ConditionalSyntax, ElseBranches, Expr, GroupedExpr, Grouping, MatchArms, MatchSyntax,
+    Otherwise, PostfixArguments, SourceExpr, TupleElements, TupleItems, TupleSyntax,
 };
 
 k::sorts! { SourceYield; }
@@ -256,6 +258,7 @@ k::equations! {
     match_expression: (MatchSyntax::Match(value, arms), following) =>
         PrependExpressionYields(value, PrependArmYields(arms, following));
     match_without_arms: (MatchSyntax::EmptyMatch(value), following) => PrependExpressionYields(value, following);
+    #[cfg(typecheck_mode = "graph")]
     located_expression: (LocatedSourceExpression::At(expression, _, _, _), following) =>
         PrependExpressionYields(expression, following);
     tuple: (TupleSyntax::Tuple(first, rest), following) =>

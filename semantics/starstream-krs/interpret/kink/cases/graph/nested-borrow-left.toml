@@ -1,0 +1,6 @@
+provenance = { found_by = "Authored concrete UTXO borrow through nested ordinary helpers (left)" }
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-borrow-left-pgm.json" }
+ENTRY = "nested-borrow.star"
+ACTIONS = [{ RunTest = { module = "nested-borrow.star", index = 0 } }]

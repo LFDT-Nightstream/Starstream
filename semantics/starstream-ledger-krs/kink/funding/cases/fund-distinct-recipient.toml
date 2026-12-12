@@ -1,0 +1,11 @@
+[inputs]
+PGM = { Fund = { account = { "$hex" = "22fc297792f0b6ffc0bfcfdb7edb0c0aa14e025a365ec0e342e86e3829cb74b6" }, nonce = 2, amount = 1000 } }
+ADMIN = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }
+SIGNERS = [{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }]
+ADMIN_NONCE = 1
+ACCOUNTS = { "$map" = [[{ "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, { Balance = { nonce = 0, balance = 9021 } }]] }
+BLOCKS = [{ Funded = { account = { "$hex" = "2152f8d19b791d24453242e15f2eab6cb7cffa7b6a5ed30097960e069881db12" }, nonce = 1, amount = 9021 } }]
+
+[provenance]
+found_by = "Completion-target decoded funding audit of signer and recipient identity"
+reason = "The valid admin signer funds another account after seeding its own account."

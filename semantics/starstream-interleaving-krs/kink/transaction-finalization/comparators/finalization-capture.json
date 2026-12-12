@@ -1,0 +1,1975 @@
+{
+  "starstream": "583a8b2511f3ada84e9d10e2977b357e8bbc468a",
+  "original": {
+    "path": "starstream-interleaving-prover/tests/transaction_conformance.rs",
+    "positive_selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+    "negative_selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+    "quint_selector": "transaction_circuit_and_quint_agree"
+  },
+  "raw_capture_sha256": "909415e2383b566af8d8750a53e8ded6a6de489f84e5d76c005ed17205ec9e32",
+  "quint_version": "0.32.0",
+  "records": [
+    {
+      "id": "positive-00-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 0,
+      "name": "retained-handle-7",
+      "input_sha256": "204cd7727a87ca8d92f27fd0fb6e7450be68e2c3d2371f959adf38cf236d9a58",
+      "step": 11,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "91f03f26b2cc0525533a638d2bd37242e94c567cb95772a3d26fc0c7ee7dc4a3",
+      "post_state_sha256": "d92749f9b0135fdece7637a8467cfe18ed06c4bcaf970e566e03e2425ee1e942",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-00-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 0,
+      "name": "retained-handle-7",
+      "input_sha256": "204cd7727a87ca8d92f27fd0fb6e7450be68e2c3d2371f959adf38cf236d9a58",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "d92749f9b0135fdece7637a8467cfe18ed06c4bcaf970e566e03e2425ee1e942",
+      "post_state_sha256": "6f1ac45b3085707c099e78c3f993a3730adbb6fba9b45a6240fe61fe3bfc372d",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-01-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 1,
+      "name": "retained-handle-19",
+      "input_sha256": "b04665b2109eb632a23890adb6021640f54a4daf7aa9e7f782cf72f85c60235c",
+      "step": 11,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "58fdb464cc05cae1edd59e7ac9069e9d6374ed805ff3c803e50040a499c0e391",
+      "post_state_sha256": "079899b9fb75f9430020eca65323282bc4e0390ab4edad7c65284d92cecd224f",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-01-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 1,
+      "name": "retained-handle-19",
+      "input_sha256": "b04665b2109eb632a23890adb6021640f54a4daf7aa9e7f782cf72f85c60235c",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "079899b9fb75f9430020eca65323282bc4e0390ab4edad7c65284d92cecd224f",
+      "post_state_sha256": "ded9df8b405fc4e5a6474fb6de47dceb7d703713a7b3610383039e755931d5e0",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-02-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 2,
+      "name": "consumed-handle-7",
+      "input_sha256": "1faf153f1199456edeb353759350e82b0c83eb5ad43dfd61fe4021b4de53116f",
+      "step": 11,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "14b3041814d0957b32e24eb6ed11196d005220c6751aa100eb1d418f9ed9d7b2",
+      "post_state_sha256": "1fd9cc3c18efeca315fcf6e98f6174abb1efaa0a78463395adf5d307409d7652",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 0,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-02-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 2,
+      "name": "consumed-handle-7",
+      "input_sha256": "1faf153f1199456edeb353759350e82b0c83eb5ad43dfd61fe4021b4de53116f",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "1fd9cc3c18efeca315fcf6e98f6174abb1efaa0a78463395adf5d307409d7652",
+      "post_state_sha256": "319e97c00b9724f433c90b4d3e333fec724e47ddffad32a8db40ebfb2c0af33b",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 0,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-03-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 3,
+      "name": "new-methodless",
+      "input_sha256": "979bb5a1f22372262c48b690ac10c4719043ef659e006292e60438cb68e1747f",
+      "step": 14,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "27cf21d6b4a77d3eda33bfa535ea11c9786a562525217d17b8894c05fba0361e",
+      "post_state_sha256": "1f1aea7887e6a808289edc2761c671f18c4160c072bafc7ae326fa056b1fcfca",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 2,
+              "next_utxo": 2,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-03-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 3,
+      "name": "new-methodless",
+      "input_sha256": "979bb5a1f22372262c48b690ac10c4719043ef659e006292e60438cb68e1747f",
+      "step": 15,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "1f1aea7887e6a808289edc2761c671f18c4160c072bafc7ae326fa056b1fcfca",
+      "post_state_sha256": "b98754ec0614290bf5fbe13dcaf54def2c01cd2386a5a47ad48ddd9d1714c5dc",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 2,
+              "next_utxo": 2,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-04-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 4,
+      "name": "new-ordered-duplicate-abi",
+      "input_sha256": "b947f33ee1d39e0d78c09e48d9fd9f349c66cfa2db7df2b6258c661517934291",
+      "step": 20,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "cd4ad23f2bcbc4c4c04534345843306b521c0b3143419496e447af6fe0ff1d11",
+      "post_state_sha256": "09e068d1ae5cf2225fc38ea6574c8aeea26a412855b7c9a8bf067278c730dc16",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 2,
+              "next_utxo": 2,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 2,
+              "output_count": 2,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-04-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 4,
+      "name": "new-ordered-duplicate-abi",
+      "input_sha256": "b947f33ee1d39e0d78c09e48d9fd9f349c66cfa2db7df2b6258c661517934291",
+      "step": 21,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "09e068d1ae5cf2225fc38ea6574c8aeea26a412855b7c9a8bf067278c730dc16",
+      "post_state_sha256": "7ebcf05799aa1a5a43b15575ef8e18a798def101c8da5a8eb55d3379515b3ff6",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 2,
+              "next_utxo": 2,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 2,
+              "output_count": 2,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-05-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 5,
+      "name": "no-input",
+      "input_sha256": "85fb1f5daadf72ea568ceb44cfd91ebe1290ee7d4872b802a83fb33d767c61f8",
+      "step": 3,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "39059c967d2133450a3e1c50e9305cfa3d6b4a091bcfe89def01b3dc78323cad",
+      "post_state_sha256": "4cd1fea34053915c4ffe0d99192f5c7b5e1bd5f448a107a0b18d6e7a52fecdfe",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 0,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 0,
+              "loaded_methods": [],
+              "input_methods": []
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-05-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 5,
+      "name": "no-input",
+      "input_sha256": "85fb1f5daadf72ea568ceb44cfd91ebe1290ee7d4872b802a83fb33d767c61f8",
+      "step": 4,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "4cd1fea34053915c4ffe0d99192f5c7b5e1bd5f448a107a0b18d6e7a52fecdfe",
+      "post_state_sha256": "16a944e30221700eab5631bcabe370cc2f9c062edb1d5d0405ce209139a98439",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 0,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 0,
+              "loaded_methods": [],
+              "input_methods": []
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-06-coordinator",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 6,
+      "name": "replaced-ordered-duplicate-abi",
+      "input_sha256": "a8850cff3826eda399f6271fd7feeeeb8e2338506c197dd74aa783da104a9a67",
+      "step": 17,
+      "event": "finalize_coordinator",
+      "prefix_sha256": null,
+      "pre_state_sha256": "9d353582facfae7ff671fc864cb703a3684ef4644a4423c9bc3b803491b40549",
+      "post_state_sha256": "a3db5b7c782a562caa8cbbc666e883244a9a5f3a9b1b3d4538f7cb94059ca7e5",
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Running",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "positive-06-finish",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 6,
+      "name": "replaced-ordered-duplicate-abi",
+      "input_sha256": "a8850cff3826eda399f6271fd7feeeeb8e2338506c197dd74aa783da104a9a67",
+      "step": 18,
+      "event": "finish_transaction",
+      "prefix_sha256": null,
+      "pre_state_sha256": "a3db5b7c782a562caa8cbbc666e883244a9a5f3a9b1b3d4538f7cb94059ca7e5",
+      "post_state_sha256": "966b5c55363169b2aa648d74dee4de4b670ac0edb134d1348e182fbd87cf6ad4",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "Advanced": {
+          "phase": "Finished",
+          "coordinator_cursor": 2
+        }
+      }
+    },
+    {
+      "id": "negative-00-finish",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 0,
+      "name": "missing coordinator finalization",
+      "input_sha256": "556242ab14a9df1be5dc075deb30fcb5fb5a39f1266ef698ea0ccf288cd45cca",
+      "step": 11,
+      "event": "finish_transaction",
+      "prefix_sha256": "9a5da871468683a483252ac3b46c372a4ef164798d75b5f9b018d665662b2b05",
+      "pre_state_sha256": "91f03f26b2cc0525533a638d2bd37242e94c567cb95772a3d26fc0c7ee7dc4a3",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-01-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 1,
+      "name": "duplicate coordinator finalization",
+      "input_sha256": "9ea51d2e57c676ed5ef6fc59722f22ffcb356f0fd750363dd609934a43bc704b",
+      "step": 12,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "a405f097c221be4cb5508ab3b8797d3ea03d3be5487375114ec3cb4a95350a96",
+      "pre_state_sha256": "d92749f9b0135fdece7637a8467cfe18ed06c4bcaf970e566e03e2425ee1e942",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-02-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 2,
+      "name": "coordinator finalized during loading",
+      "input_sha256": "8e677720dbf780c06710748c93960c47d9122b8759a702d799d748dda17bfdc2",
+      "step": 2,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "f33bdebd25e0119f16b8d48f8786815ce9d4e438d443fafd478b1b90842cb799",
+      "pre_state_sha256": "d3ea3cb18fc2c568feca3f65175a2345e22043d00c33a3f739afcb5c775d7695",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Loading",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 1,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-03-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 3,
+      "name": "coordinator finalized before the entry event",
+      "input_sha256": "d5f52c88a655479ea523d5b7ad3d1b70cece02643bdd6cf668fd8cbb443f511a",
+      "step": 3,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "3335e0f349c570049a823fe89bf68a0019ce381708753ca40886289e2645e131",
+      "pre_state_sha256": "abca9440527d834af38662649f8835c388caf3b9474ec1f30c1404e492ee8803",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": false,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-04-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 4,
+      "name": "coordinator finalized during execution",
+      "input_sha256": "67817e6ab746433842732cf893ad50daa176725a19ada647ada927227a20dfd7",
+      "step": 5,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "2b55a10b9d2f9f2e0fc1be833379e1491cf6dbb061f4df2f601ecfb1feda7424",
+      "pre_state_sha256": "c9cd86a3fe93d50c93a9166d06d1ae12e8c975a7d9ba2ae20689015d9b6cc035",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": false,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-05-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 5,
+      "name": "coordinator finalized before outputs",
+      "input_sha256": "61a1f06c24a2afa2141a4a9b44ecd15cf2c8d397c2d49eafc0f511478b688b1a",
+      "step": 8,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "8d4b8abad856b2c7dea3e15c2c899e0cb34abcc6053602a1d84e2e810b9dd3e8",
+      "pre_state_sha256": "3d77d98d4883446e8c9aeb863620a1cac1d40e6cf30c074186fec1a9fa26d5a2",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": false,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-06-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 6,
+      "name": "coordinator finalized before ABI completion",
+      "input_sha256": "625d7dc09bc350b5ee3b1a9a5b3f4c25a571534c933ab9fd9d0f6ccaae5c371e",
+      "step": 9,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "eb384cf3734f75065a072f41191da07f099b9898fe784623c2d05294759db7b2",
+      "pre_state_sha256": "224e19451e4840bed249debc0765ca6d446a9c4380e3f83690aea9b20eea226c",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-07-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 7,
+      "name": "missing ABI read",
+      "input_sha256": "6e8b51d4a152b5829ed904c2a7a20cde10119a629e6eab12ac56052e544d1d3f",
+      "step": 10,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "810e61cd543a2c5d368df5bb264dc523eb7a726d6a5ef9578694f2b4bb2b60be",
+      "pre_state_sha256": "ea0d01e5bf91754ea151ef07ee4007b36467d0c84670f054f8a49c5fdd903201",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 1,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-19-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 19,
+      "name": "omit live output",
+      "input_sha256": "2d06f4a8dc064965470641d2e7bd289351fc0de3e77226079d8e7a072ad465dc",
+      "step": 8,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "8d4b8abad856b2c7dea3e15c2c899e0cb34abcc6053602a1d84e2e810b9dd3e8",
+      "pre_state_sha256": "3d77d98d4883446e8c9aeb863620a1cac1d40e6cf30c074186fec1a9fa26d5a2",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": false,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-21-coordinator",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 21,
+      "name": "finish during execution",
+      "input_sha256": "f6b5f72247f3a2a1f881bc7d09f0a212eea56d60803330cc7e47525fab9a146c",
+      "step": 5,
+      "event": "finalize_coordinator",
+      "prefix_sha256": "2b55a10b9d2f9f2e0fc1be833379e1491cf6dbb061f4df2f601ecfb1feda7424",
+      "pre_state_sha256": "c9cd86a3fe93d50c93a9166d06d1ae12e8c975a7d9ba2ae20689015d9b6cc035",
+      "post_state_sha256": null,
+      "program": {
+        "Coordinator": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": false,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-37-finish",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 37,
+      "name": "undeclared preload",
+      "input_sha256": "0d4696d679ead67e540fd2d9644a6300d60ae8c9dd64e39c35411ccf8d78d9e0",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": "198b5caf590024f223ab5bcfba6948ae0260e9bf5bafeff53d137eea2f50102f",
+      "pre_state_sha256": "40bbae049dbaecec2f9663ca8bdb6f749b860681824b24919303af265a04c48f",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    5,
+                    0,
+                    6,
+                    0,
+                    7,
+                    0,
+                    8,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-38-finish",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 38,
+      "name": "missing declared method",
+      "input_sha256": "1aad7959906378cecfcb3953b0ec9d0b88180282f9083a2928e8081cf534de2e",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": "7121fa38277f816b6532c1756b2619b0ad683df6a8ba806fbed9dbc17cc926f0",
+      "pre_state_sha256": "12304643f466a9f5f0c1b1685e2d8e56349f32d72af5e831ea0a970443e24db8",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0,
+                    6,
+                    0,
+                    7,
+                    0,
+                    8,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-39-finish",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 39,
+      "name": "preload sequence order",
+      "input_sha256": "45d59cbe91bbb6ea30043d63cb8086e0933ed9fb9702ccde69adeca67768647f",
+      "step": 14,
+      "event": "finish_transaction",
+      "prefix_sha256": "53a45f7812c6e025da24fe979683eccb325be31218171c327fea741cf36dcd5d",
+      "pre_state_sha256": "fab4db30dceec217fde2344a71cb527632a61a38448c7608d001342a3acdac7f",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    5,
+                    0,
+                    6,
+                    0,
+                    7,
+                    0,
+                    8,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    5,
+                    0,
+                    6,
+                    0,
+                    7,
+                    0,
+                    8,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "negative-40-finish",
+      "selector": "storage_transaction_rejects_invalid_boundaries_and_statements",
+      "ordinal": 40,
+      "name": "extra duplicate preload",
+      "input_sha256": "5842cbbcd1ab1ba8c9a49e970e661eae32a3a61a1f5aab35c6ac481856810bec",
+      "step": 14,
+      "event": "finish_transaction",
+      "prefix_sha256": "cc293aa6a28f6ebcbfb4f8d756c37964c218abef9115be7beb81d0aaee30867b",
+      "pre_state_sha256": "d3a1a78ee7a30f265210474e481f9b74f4b4953f10a7601226f9828ddc9c7ac8",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "control-finish-before-output-scan",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 0,
+      "name": "Control: request finish before scanning the output",
+      "input_sha256": "86b23d00f7673da522fc18c4e5c83644305475360912a9f5dac259941232af38",
+      "step": 9,
+      "event": "finish_transaction",
+      "prefix_sha256": "eb384cf3734f75065a072f41191da07f099b9898fe784623c2d05294759db7b2",
+      "pre_state_sha256": "224e19451e4840bed249debc0765ca6d446a9c4380e3f83690aea9b20eea226c",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 1,
+              "next_coordinator": 2,
+              "outputs_seen": 0,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "control-finish-with-extra-declared-output",
+      "selector": "storage_transaction_accepts_surviving_and_consumed_outputs",
+      "ordinal": 0,
+      "name": "Control: declare one extra output without a corresponding getter",
+      "input_sha256": "40e257b401b8ce6e2865b7b9a11ab7b88f47d70f7dc2b1eb0ce45177c6d90648",
+      "step": 12,
+      "event": "finish_transaction",
+      "prefix_sha256": "fdbf44c1a1ea08b49aaa74875eab36c6eec3863f01cbf2ba8252be60e9c2d6d0",
+      "pre_state_sha256": "1b53f3ea9c73bfa8b331c06629f13b59c0fbb4ef67c7607f5e592fbd2049cb80",
+      "post_state_sha256": null,
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 1,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 2,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    },
+    {
+      "id": "control-finish-with-inconsistent-output-cursor",
+      "name": "Quint refuses finish when only the output cursor in the completion checkpoint is rewound.",
+      "derived_from": "positive-00-finish",
+      "authored_checkpoint_sha256": "e1435e8a07eb400cb6631f4048e0df3328cf97314e543f2e6a1a4b5a206979f3",
+      "pre_state_sha256": "c9482984febbf104257b6fa6921ad7ce98aad0761cad2e3133c3f39f0590bacd",
+      "program": {
+        "Finish": {
+          "checkpoint": {
+            "End": {
+              "phase": "Running",
+              "call_stack_empty": true,
+              "abi_remaining": 0,
+              "output_cursor": 0,
+              "next_utxo": 1,
+              "next_token": 0,
+              "coordinator_cursor": 2,
+              "next_coordinator": 2,
+              "outputs_seen": 1,
+              "output_count": 1,
+              "loaded_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ],
+              "input_methods": [
+                [
+                  [
+                    1,
+                    0,
+                    2,
+                    0,
+                    3,
+                    0,
+                    4,
+                    0
+                  ]
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "result": "Disabled"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+[provenance]
+found_by = "multifile/public_utxo/test-1"
+reason = "Pass scalar arguments to both qualified construction and method dispatch."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/graph-qualified-utxo-parameterized-pgm.json" }
+ENTRY = "main.star"
+ACTIONS = [{ RunTest = { module = "main.star", index = 0 } }]

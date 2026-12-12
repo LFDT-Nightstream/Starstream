@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Read declared fields of the checked record from ../../starstream-to-wasm/tests/inputs/struct_param.star"
+reason = "Compare ../../starstream-to-wasm/tests/inputs/struct_param.star with the native compiler and Wasmtime"
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-execution-record-struct-param-pgm.json" }
+ACTIONS = { "$data-file" = "../artifacts/source-execution-record-struct-param-actions.json" }
+HOST_REPLIES = []

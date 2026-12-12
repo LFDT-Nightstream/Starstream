@@ -1,0 +1,1 @@
+enum Empty {} fn test(value: Empty) { match (value) {} }

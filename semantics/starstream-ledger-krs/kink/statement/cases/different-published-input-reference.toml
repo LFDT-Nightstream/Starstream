@@ -1,0 +1,13 @@
+[inputs]
+PGM = { "$data-file" = "different-published-input-reference.json" }
+
+[expect]
+compare = ["result"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+result = { Rejected = { reason = "statement-input-mismatch" } }
+
+[provenance]
+found_by = "Change the transaction digest in the loaded witness while preserving its output index and storage root"

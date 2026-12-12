@@ -1,0 +1,984 @@
+# kink's verdicts of a corpus, one section per command: [run] (`run` on a mutation list),
+# [coverage] (`coverage`), [compare] (`compare`) and [query] (`query` on a pattern list). As a
+# lock (`--lock FILE`; krs keeps <corpus>/kink.lock), each command reads, checks (--locked) and
+# rewrites only its own section, and keeps the others as they are.
+schema = "kink-flow-verdicts"
+definition = "starstream-interleaving-krs:effect-trace"
+
+[run]
+# The verdicts of kink's `run` command (`krs kink run`, `kink-flow run`): the next run tries
+# each `killer` first, a run without --locked rewrites this section, and `run --locked` checks
+# that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+work_factor = 5
+
+[run.spec]
+outcome = "admitted"
+
+# Each [[run.mutation]] is a mutation of the list, by its id, and its verdict: killed (a
+# program's result differs on the mutant; `killer` names it), survived (every program agreed;
+# `horizon`, those that agreed only up to an observation horizon), equivalent or unkillable (no
+# program can tell the mutant apart), timeout, unknown or error (no verdict), invalid-mutation
+# or not-admitted (no verdict; `reason` says why: at consistency-open the consistency check
+# decided neither way, and at any other reason the mutation's author must fix it).
+# Each row's `projections` gives the mutation's status under each projection `run` lists, with
+# its `killer` where it is killed there (kept while it still kills there), or undecided (`run`
+# does not judge that projection).
+[[run.mutation]]
+id = "skip-restarts-at-first-frame"
+status = "killed"
+killer = "cases/effect-trace.toml#variant-00-step-09"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/effect-trace.toml#variant-00-step-09" },
+]
+
+[[run.mutation]]
+id = "skip-can-bypass-a-match"
+status = "killed"
+killer = "cases/effect-trace.toml#variant-01-step-05"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/effect-trace.toml#variant-01-step-05" },
+]
+
+[[run.mutation]]
+id = "enter-ignores-frame-id"
+status = "killed"
+killer = "cases/effect-trace.toml#variant-03-step-05"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/effect-trace.toml#variant-03-step-05" },
+]
+
+[[run.mutation]]
+id = "accept-loses-raisers-head"
+status = "killed"
+killer = "cases/effect-trace.toml#variant-00-step-13"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/effect-trace.toml#variant-00-step-13" },
+]
+
+[[run.mutation]]
+id = "resume-stays-pending"
+status = "killed"
+killer = "cases/effect-trace.toml#variant-00-step-14"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/effect-trace.toml#variant-00-step-14" },
+]
+
+[[run.mutation]]
+id = "resume-ignores-result-identity"
+status = "killed"
+killer = "cases/probes.toml#resume-with-wrong-result"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/probes.toml#resume-with-wrong-result" },
+]
+
+[[run.mutation]]
+id = "accept-ignores-open-local-scopes"
+status = "killed"
+killer = "cases/probes.toml#accept-with-open-scope"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/probes.toml#accept-with-open-scope" },
+]
+
+[[run.mutation]]
+id = "enter-ignores-arguments"
+status = "killed"
+killer = "cases/probes.toml#enter-with-wrong-arguments"
+projections = [
+  { name = "effect-trace-result", status = "killed", killer = "cases/probes.toml#enter-with-wrong-arguments" },
+]
+
+# Each [[run.projection]] counts the mutations above under one projection: `killed`, those
+# killed under it, and `survivors`, those that survived, timed out or are unknown under it.
+[[run.projection]]
+name = "effect-trace-result"
+killed = 8
+survivors = 0
+
+[coverage]
+# The verdicts of kink's `coverage` command (`krs kink coverage`, `kink-flow coverage`): the
+# next run tries each flip's `killer` first, a run without --locked rewrites this section, and
+# `coverage --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+krs_annotation = 10
+
+[coverage.spec]
+outcome = "admitted"
+
+[coverage.settings]
+depth = 1
+mcdc = [
+]
+work_factor = 5
+
+# Each family lists its obligations by id: `open`, those no program covers; `waived`, those a
+# waiver of FLOW.toml ([[waiver]] check = "obligation") stands in for, each with the
+# `standing` it rests on (text: its text alone; connected, checked-on-runs or proved: its
+# invariant's checks hold; unchecked: a check did not decide); `undecided`, those the records
+# cannot decide.
+[coverage.rules]
+open = [
+]
+waived = [
+]
+
+[coverage.requirements]
+open = [
+]
+waived = [
+]
+
+[coverage.syntax]
+open = [
+]
+waived = [
+  { id = "syntax:crate::effect_trace::Call::ConstructorCall", standing = "text" },
+  { id = "syntax:crate::effect_trace::Call::ProgramCall", standing = "text" },
+  { id = "syntax:crate::effect_trace::Execution::CallEnterPending", standing = "text" },
+  { id = "syntax:crate::effect_trace::Execution::CallResultPending", standing = "text" },
+  { id = "syntax:crate::effect_trace::Execution::CtorEnterPending", standing = "text" },
+  { id = "syntax:crate::effect_trace::Execution::NewResourceHandlePending", standing = "text" },
+  { id = "syntax:crate::Phase::Finished", standing = "text" },
+  { id = "syntax:crate::Phase::Loading", standing = "text" },
+]
+
+# Each [[coverage.flip]] is a condition flip: a mutant kink generates from the definition by
+# negating one condition (`negates`, as the source writes it) or toggling one bit of an encoding
+# (`toggles`) in the `rules` it lists, and runs as `run` runs a mutation. Its status:
+# distinguished (a program's result differs on it; `killer` names it), undistinguished (every
+# comparable program agreed), unreached (no program reaches the condition), waived (a waiver
+# stands in for a program; its `standing`), equivalent (no program can tell it
+# apart), refused (the flipped definition is not admitted; `reason`), unknown (no verdict).
+[coverage.flips]
+run = true
+
+[[coverage.flip]]
+id = "flip--add--IsGuest"
+negates = "IsGuest(phase)"
+rules = [
+  "rule:crate::effect_trace::add",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-03"
+
+[[coverage.flip]]
+id = "flip--add--IntGreater"
+negates = "depth > 0"
+rules = [
+  "rule:crate::effect_trace::add",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-03"
+
+[[coverage.flip]]
+id = "flip--enter--IntEqual"
+negates = "frame_id == expected_id"
+rules = [
+  "rule:crate::effect_trace::enter",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-10"
+
+[[coverage.flip]]
+id = "flip--enter--ValidStorage"
+negates = "ValidStorage(arguments)"
+rules = [
+  "rule:crate::effect_trace::enter",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-10"
+
+[[coverage.flip]]
+id = "flip--enter--KEqualEq"
+negates = "kequal::eq(effect, expected_effect)"
+rules = [
+  "rule:crate::effect_trace::enter",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-10"
+
+[[coverage.flip]]
+id = "flip--enter--KEqualEq-2"
+negates = "kequal::eq(arguments, expected_arguments)"
+rules = [
+  "rule:crate::effect_trace::enter",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-10"
+
+[[coverage.flip]]
+id = "flip--enter--atom"
+negates = "set::contains(effect, effects)"
+rules = [
+  "rule:crate::effect_trace::enter",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-10"
+
+[[coverage.flip]]
+id = "flip--pop--IsGuest"
+negates = "IsGuest(phase)"
+rules = [
+  "rule:crate::effect_trace::pop",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-15"
+
+[[coverage.flip]]
+id = "flip--pop--IntGreater"
+negates = "depth > 0"
+rules = [
+  "rule:crate::effect_trace::pop",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-15"
+
+[[coverage.flip]]
+id = "flip--skip--atom"
+negates = "set::contains(effect, effects)"
+rules = [
+  "rule:crate::effect_trace::skip",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-09"
+
+[[coverage.flip]]
+id = "flip--running--IntGreater"
+negates = "list::size(calls) > 0"
+rules = [
+  "rule:crate::effect_trace::running",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-02"
+
+[[coverage.flip]]
+id = "flip--running--HasEffectOwner"
+negates = "HasEffectOwner(actor)"
+rules = [
+  "rule:crate::effect_trace::running",
+]
+status = "distinguished"
+killer = "cases/effect-trace.toml#variant-00-step-02"
+
+[compare]
+# The verdicts of kink's `compare` command (`krs kink compare`, `kink-flow compare`): a run
+# without --locked rewrites this section, and `compare --locked` checks that it is current.
+# Each verdict is a test of one build of an implementation on this corpus's programs, up to
+# the horizon it names: it says nothing of other programs or of a longer run, and it relates
+# no two definitions.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[compare.spec]
+outcome = "admitted"
+
+# Each [[compare.verdict]] is one view of one implementation on one program, and its verdict:
+# equal (its end agrees with the definition's under the view; for a trace view, both subjects
+# close every channel after the same elements), agree-up-to (a trace view: no difference up
+# to `horizon`, which names per channel the elements that agree and the subject that states no
+# more), different (`difference`, the first difference), agree-incomplete (both subjects end at
+# an end the flow declares incomplete), incomplete (one does and the other answers: a gap of
+# coverage, never a difference), could-not-apply (it declined the program, a disagreement whose
+# reason is reported, never recorded) or not-compared (`reason` says why). An acceptance view
+# compares whether each subject accepts the program (`refused`, the parts of a rejection both
+# subjects stated). A trace view is a test at equal indices: that the implementation's element
+# k is its state at the definition's point k is the implementation's claim. `outcome` is the
+# implementation's own end on the program, the end its answer states, failed (`failure` names
+# how) or not-asked. `request_sha256` names the request it was given, and `identity_sha256`
+# its build (its `identity` file); a run that gave no answer keeps its rows.
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-02"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cd1bf669e62e9ac1e1c8ec3e2262f5a312a4477b149b492c87498a25844d659a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-03"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "daeeab9c30df5bd15facecba114dabcbfb3bb76ee211c3d7aa943d4f4a2927f4"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-04"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "285e214327c1b2e9cefc4d60fb9e8e488a0e67b1979b9cf60973d4be4ddfc631"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3ad7d9583dae7e2d083d5e5f81bc00f798437f29d83da41e7c33e80789a92117"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-06"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4d100921d1134d0b77ea150d8553fc0ef197a130c345b394c57d40b3ab0715c7"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-07"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40c40194e284dde919c9185eba44c0d145894d76c8e20a0505b4656b5b409581"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-08"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a91b15dbdd62b1300e2251678935ee1da95dc38014654fa2cdad42a2b8bfb11"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-09"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "77b75d0f1d631eecaf77824f9f25df8aa6eec0b32b0f63e24ba4dd4bf3bc7cca"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-10"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "56ad6724b7258db4db7b493ff4a2fe61aa27883a57790edad40029dbf71398ec"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-11"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "746f95cafc7f1261b754ba8ad0114b74e162f9603177cea46721691396c05063"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-12"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ad6a7218b415bf4481a0a97910711884bb61bf5a19304d6643b418f3f2a2afd6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-13"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "b7564e3dd6f3960578cfe1186047cf4e7edbacdf3d31ef9ff43b2bc378f675d3"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-14"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ffc2e4ae73c68b1d49aa8c1da7fe3b7ef1918dc13f38e7bb5f3cb1a57d8d5469"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-15"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "1fbba04d8553c69732e9224bcc71717fdbb402567fda2e0fb7f030065631efed"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-16"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f5c6f1abdd9afc2894bd9441e5388a15caed1c754c35a079f889a51f54029f74"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-00-step-17"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "59004316a025ea4288a6dd5279df21408e3e8ccee5397d4173f3d7a2f1b1ce44"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-01-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "920497224499a7d718ef1cf14294515eb2d7e5d8c0a810ab7854e2b64a666159"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-02-step-03"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d5f8d7ac9cdc47ca0e9ab866d443120a345eacebc580f8b62a80f2fb32c59f23"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-03-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "32b363f3ffa9d06abb73e63f1d29938fa131431cf4eabdf4abc5fa61dc1a90de"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-04-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "559dd300581b9d480d1955e29c9905d75d6dcd00f29e71c0959e05617ae736f8"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-05-step-08"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e415c6e65a13e237e87184012db2ed30dda05b92b9c097d7bc3460ebff414ac2"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-06-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "02496679a452f2e7453ebc0c98f66f0d6f1ee43c9d45a3a75b4127e3022a7807"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-07-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "ed5cbf408237eac7192386a251ce2589894259cc3d8c3d7340cdb435ab617820"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-09-step-07"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "292dc5a295a103ab329cae01c032dbbc00ade5e2340b5ad73ef4a2af001f870e"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/effect-trace.toml#variant-10-step-05"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "40e1a6312508f033fcd83837df43dab5095f627df4611a62dac5c3a66d825958"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#enter-after-exhausted-search"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#resume-with-wrong-result"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#enter-with-wrong-arguments"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#enter-with-wrong-effect"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#enter-nonmatching-scope"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#accept-with-open-scope"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-with-pending-search"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#nested-push-in-handler"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#raise-in-constructor"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#raise-in-handler"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#add-with-pending-search"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-in-registering-phase"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#raise-during-registration"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-in-loading-transaction"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-in-finished-transaction"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-after-calls-complete"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-from-token"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-negative-frame-id"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#push-oversized-frame-id"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#add-with-negative-head"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#add-with-dangling-head"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#raise-with-short-root"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#enter-with-short-root"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#accept-with-short-root"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/probes.toml#resume-with-short-root"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effect-pop.toml#proving/script_calls_circuit_and_quint_agree/variant-10/pop-effect-handler-frame"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "4b7688ee5398a6a3cd5bc1f0c9b955e970bdc3d644099b67c2a1f6ec7f499b40"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-02"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "04fff794720d8ddcee4d86bede157b1542c15302b81f51520fd9ae747fc71683"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-03"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "cf54df4a2177406e5a21642ec6496e2782e691d786b0876e2683548c48ed19cf"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-06"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "63c7dfc308913d42a2f0c70e7a03c9e0da0d73624b3d38b3367e893eaacdaa81"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-07"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fe7271a56ab1f5f7fbd3b436eba34ae8625981979a0ac27afe6dca7d279ed8b7"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-12"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "fa97130968911a4dbe406a7ff0c034725a31d36286ce81927ec520fa81971596"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-13"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "7a26668aaea457a2d22511789fc21452ffea248fd28e8498abe9d08a0786832c"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-01/effect-step-16"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f8d1eab9a7742c884653c19f0ebdc885493c4d3f6db3c4129703c6d19ff51cc6"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-09/effect-step-04"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "e3e3afeee1f99a4305b8fbdcb8561f648554fbb85827a885d7b5b46d63c11f3a"
+
+[[compare.verdict]]
+implementation = "frozen-quint-effect-step"
+program = "cases/script-call-effects.toml#proving/script_calls_circuit_and_quint_agree/variant-10/effect-step-02"
+view = "frozen-quint-effect-trace"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "04fff794720d8ddcee4d86bede157b1542c15302b81f51520fd9ae747fc71683"
+
+# Each [[compare.view]] counts one view of one implementation over the programs above:
+# `compared`, those whose verdict is not not-compared, and `agreeing`, those of them that are
+# equal (or agree-up-to with every horizon the definition's).
+[[compare.view]]
+implementation = "frozen-quint-effect-step"
+view = "frozen-quint-effect-trace"
+required = true
+compared = 35
+agreeing = 35
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "exit-restores-raisers-chain-from-inner-handler"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-00-step-11"
+claims = [
+  { program = "cases/effect-trace.toml#variant-00-step-11", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exhausted-search-remains-pending-without-head"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-04-step-05"
+claims = [
+  { program = "cases/effect-trace.toml#variant-04-step-05", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "acceptance-restores-the-raisers-chain"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-00-step-13"
+claims = [
+  { program = "cases/effect-trace.toml#variant-00-step-13", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "resume-drops-effect-call-and-restores-phase"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-00-step-06"
+claims = [
+  { program = "cases/effect-trace.toml#variant-00-step-14", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-trace-action-disabled"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-01-step-05"
+claims = [
+  { program = "cases/effect-trace.toml#variant-01-step-05", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-02-step-03", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-03-step-05", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-05-step-08", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-06-step-05", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-07-step-05", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-09-step-07", verdict = "holds" },
+  { program = "cases/effect-trace.toml#variant-10-step-05", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exhausted-search-cannot-request-resumption"
+status = "open"
+
+[[query.pattern]]
+id = "exhausted-search-refuses-a-new-entry"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-01-step-05"
+claims = [
+  { program = "cases/probes.toml#enter-after-exhausted-search", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "nested-push-in-handler-allocates-fresh-frame"
+status = "hit"
+witness = "cases/probes.toml#nested-push-in-handler"
+claims = [
+  { program = "cases/probes.toml#nested-push-in-handler", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "derived-arguments-results-and-phase-refused"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-01-step-05"
+claims = [
+  { program = "cases/probes.toml#accept-with-open-scope", verdict = "holds" },
+  { program = "cases/probes.toml#enter-nonmatching-scope", verdict = "holds" },
+  { program = "cases/probes.toml#enter-with-wrong-arguments", verdict = "holds" },
+  { program = "cases/probes.toml#enter-with-wrong-effect", verdict = "holds" },
+  { program = "cases/probes.toml#push-with-pending-search", verdict = "holds" },
+  { program = "cases/probes.toml#resume-with-wrong-result", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "projected-guard-controls-refused"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-01-step-05"
+claims = [
+  { program = "cases/probes.toml#accept-with-short-root", verdict = "holds" },
+  { program = "cases/probes.toml#add-with-dangling-head", verdict = "holds" },
+  { program = "cases/probes.toml#add-with-negative-head", verdict = "holds" },
+  { program = "cases/probes.toml#enter-with-short-root", verdict = "holds" },
+  { program = "cases/probes.toml#push-after-calls-complete", verdict = "holds" },
+  { program = "cases/probes.toml#push-from-token", verdict = "holds" },
+  { program = "cases/probes.toml#push-in-finished-transaction", verdict = "holds" },
+  { program = "cases/probes.toml#push-in-loading-transaction", verdict = "holds" },
+  { program = "cases/probes.toml#push-negative-frame-id", verdict = "holds" },
+  { program = "cases/probes.toml#push-oversized-frame-id", verdict = "holds" },
+  { program = "cases/probes.toml#raise-with-short-root", verdict = "holds" },
+  { program = "cases/probes.toml#resume-with-short-root", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "constructor-and-handler-raise-enter-pending-search"
+status = "hit"
+witness = "cases/probes.toml#raise-in-constructor"
+claims = [
+  { program = "cases/probes.toml#raise-in-constructor", verdict = "holds" },
+  { program = "cases/probes.toml#raise-in-handler", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "registering-invocation-can-push-scope"
+status = "hit"
+witness = "cases/probes.toml#push-in-registering-phase"
+claims = [
+  { program = "cases/probes.toml#push-in-registering-phase", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "pending-add-and-registering-raise-refused"
+status = "hit"
+witness = "cases/effect-trace.toml#variant-01-step-05"
+claims = [
+  { program = "cases/probes.toml#add-with-pending-search", verdict = "holds" },
+  { program = "cases/probes.toml#raise-during-registration", verdict = "holds" },
+]

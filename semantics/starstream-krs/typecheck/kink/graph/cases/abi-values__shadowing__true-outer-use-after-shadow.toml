@@ -1,0 +1,2 @@
+[inputs.PGM]
+"$data-file" = "abi-values__shadowing__true-outer-use-after-shadow.json"

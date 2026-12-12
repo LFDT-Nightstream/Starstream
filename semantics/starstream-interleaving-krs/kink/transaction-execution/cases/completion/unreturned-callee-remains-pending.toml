@@ -1,0 +1,7 @@
+[inputs]
+PGM = "Complete"
+CHECKPOINT = { "$data-file" = "unreturned-callee-remains-pending.json" }
+
+[provenance]
+found_by = "Frozen Quint execution completion"
+reason = "script_calls_circuit_and_quint_agree original variant 7, after the final trace action"

@@ -1,0 +1,1 @@
+abi Interface { fn reset(pub value: bool,); }

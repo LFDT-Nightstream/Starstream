@@ -1,0 +1,11 @@
+[inputs.PGM]
+"$data-file" = "written-block-result__tier-one__integer-cover-tail.json"
+
+[expect]
+halt = "stuck"
+class = "finished"
+compare = ["outcome","reason"]
+
+[expect.cells]
+outcome = "completed"
+reason = ""

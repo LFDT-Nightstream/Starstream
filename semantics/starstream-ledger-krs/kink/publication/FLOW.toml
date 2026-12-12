@@ -5,16 +5,47 @@ krs = { package = "starstream-ledger-krs", definition = "publication" }
 cases = "cases/*.toml"
 
 [[projection]]
-name = "publish-validated-component"
+name = "publication-state"
 kind = "end"
+compare = ["k", "result", "contracts", "accounts", "blocks"]
+
+[[projection]]
+name = "native-publication"
+kind = "end"
+run = false
 compare = ["result", "contracts", "accounts", "blocks"]
+# Excludes 7 KRS-only synthetic malformed-boundary cases not constructible as a native Publish COSE envelope:
+#   - cases/short-digest.toml, cases/async-with-short-digest.toml, cases/pending-with-short-digest.toml
+#     (native server computes SHA-256 digest from Wasm bytes rather than taking a digest input)
+#   - cases/pending-policy.toml (internal KRS Policy::Pending sentinel)
+#   - cases/negative-fee.toml, cases/overflowing-fee.toml, cases/result-with-negative-fee.toml
+#     (native server computes fee from COSE envelope byte length rather than taking a fee input)
+domain = [
+  "cases/async-tick.toml",
+  "cases/duplicate-before-nonce.toml",
+  "cases/exact-fee-publish.toml",
+  "cases/fee-after-nonce.toml",
+  "cases/fee-refusal.toml",
+  "cases/negative-nonce.toml",
+  "cases/nonce-before-fee.toml",
+  "cases/overflowing-nonce.toml",
+  "cases/parameter-with-negative-nonce.toml",
+  "cases/publish_package_cycle.toml",
+  "cases/publish_unsupported_utxo_method.toml",
+  "cases/result.toml",
+  "cases/rpc_get_utxo_wit.toml",
+  "cases/same-nonce-retry.toml",
+  "cases/supported.toml",
+  "cases/unfunded-score.toml",
+]
 
 [[implementation]]
-name = "pinned-ledger-publication"
-command = ["bun", "observe-native.ts"]
+name = "native-starstream-publication"
+command = ["../../../../target/debug/starstream-ledger-oracle", "--publication"]
+serve = ["../../../../target/debug/starstream-ledger-oracle", "--serve", "native-starstream-publication", "--publication"]
 given = "inputs"
 omits = ["k", "publisher"]
-views = [{ projection = "publish-validated-component", required = true }]
+views = [{ projection = "native-publication", required = true }]
 
 [[patterns]]
-files = "EXPECTATIONS.toml"
+files = "PATTERNS.toml"

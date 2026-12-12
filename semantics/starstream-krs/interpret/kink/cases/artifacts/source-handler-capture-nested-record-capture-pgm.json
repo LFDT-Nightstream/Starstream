@@ -1,0 +1,451 @@
+{
+  "Modules": {
+    "entries": [
+      "nested-record-capture.star"
+    ],
+    "modules": [
+      {
+        "Module": {
+          "id": "nested-record-capture.star",
+          "imports": {},
+          "program": {
+            "Definitions": {
+              "definitions": [
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "nested-record-capture.star",
+                            "name": "Outer"
+                          }
+                        },
+                        "name": "outer"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Effect": {
+                    "effect": {
+                      "Abi": {
+                        "abi": "effects",
+                        "declaration": {
+                          "AbiEffect": {
+                            "abi": "Effects",
+                            "module": "nested-record-capture.star",
+                            "name": "Inner"
+                          }
+                        },
+                        "name": "inner"
+                      }
+                    },
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                },
+                {
+                  "Aggregate": {
+                    "name": "Payload",
+                    "shape": {
+                      "Record": {
+                        "fields": [
+                          {
+                            "Named": {
+                              "name": "count",
+                              "ty": "I64"
+                            }
+                          },
+                          {
+                            "Named": {
+                              "name": "enabled",
+                              "ty": "Bool"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "Abi": {
+                    "methods": [],
+                    "name": "Effects"
+                  }
+                },
+                {
+                  "Script": {
+                    "body": {
+                      "LetValue": {
+                        "mutable": false,
+                        "name": "payload",
+                        "next": {
+                          "Let": {
+                            "mutable": true,
+                            "name": "result",
+                            "next": {
+                              "TryWith": {
+                                "handlers": [
+                                  {
+                                    "CapturingClause": {
+                                      "body": {
+                                        "Let": {
+                                          "mutable": true,
+                                          "name": "inner",
+                                          "next": {
+                                            "TryWith": {
+                                              "handlers": [
+                                                {
+                                                  "CapturingClause": {
+                                                    "body": {
+                                                      "Let": {
+                                                        "mutable": false,
+                                                        "name": "enabled",
+                                                        "next": {
+                                                          "If": {
+                                                            "condition": {
+                                                              "Local": {
+                                                                "slot": 0,
+                                                                "ty": "Bool"
+                                                              }
+                                                            },
+                                                            "no": {
+                                                              "Tail": {
+                                                                "value": {
+                                                                  "Integer": {
+                                                                    "ty": "I64",
+                                                                    "value": 0
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "yes": {
+                                                              "Tail": {
+                                                                "value": {
+                                                                  "RecordField": {
+                                                                    "index": 0,
+                                                                    "receiver": {
+                                                                      "CaptureRead": {
+                                                                        "slot": 0,
+                                                                        "ty": {
+                                                                          "Record": {
+                                                                            "fields": [
+                                                                              {
+                                                                                "Named": {
+                                                                                  "name": "count",
+                                                                                  "ty": "I64"
+                                                                                }
+                                                                              },
+                                                                              {
+                                                                                "Named": {
+                                                                                  "name": "enabled",
+                                                                                  "ty": "Bool"
+                                                                                }
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "ty": "I64"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "slot": 0,
+                                                        "ty": "Bool",
+                                                        "value": {
+                                                          "RecordField": {
+                                                            "index": 1,
+                                                            "receiver": {
+                                                              "CaptureRead": {
+                                                                "slot": 0,
+                                                                "ty": {
+                                                                  "Record": {
+                                                                    "fields": [
+                                                                      {
+                                                                        "Named": {
+                                                                          "name": "count",
+                                                                          "ty": "I64"
+                                                                        }
+                                                                      },
+                                                                      {
+                                                                        "Named": {
+                                                                          "name": "enabled",
+                                                                          "ty": "Bool"
+                                                                        }
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "ty": "Bool"
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "captures": [
+                                                      {
+                                                        "Inherited": {
+                                                          "slot": 0,
+                                                          "ty": {
+                                                            "Record": {
+                                                              "fields": [
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "count",
+                                                                    "ty": "I64"
+                                                                  }
+                                                                },
+                                                                {
+                                                                  "Named": {
+                                                                    "name": "enabled",
+                                                                    "ty": "Bool"
+                                                                  }
+                                                                }
+                                                              ]
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ],
+                                                    "effect": {
+                                                      "Abi": {
+                                                        "abi": "effects",
+                                                        "declaration": {
+                                                          "AbiEffect": {
+                                                            "abi": "Effects",
+                                                            "module": "nested-record-capture.star",
+                                                            "name": "Inner"
+                                                          }
+                                                        },
+                                                        "name": "inner"
+                                                      }
+                                                    },
+                                                    "parameters": [],
+                                                    "result": "I64"
+                                                  }
+                                                }
+                                              ],
+                                              "next": {
+                                                "Tail": {
+                                                  "value": {
+                                                    "Local": {
+                                                      "slot": 0,
+                                                      "ty": "I64"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "subject": {
+                                                "Assign": {
+                                                  "next": {
+                                                    "Tail": {
+                                                      "value": "Unit"
+                                                    }
+                                                  },
+                                                  "slot": 0,
+                                                  "value": {
+                                                    "Raise": {
+                                                      "arguments": [],
+                                                      "effect": {
+                                                        "Abi": {
+                                                          "abi": "effects",
+                                                          "declaration": {
+                                                            "AbiEffect": {
+                                                              "abi": "Effects",
+                                                              "module": "nested-record-capture.star",
+                                                              "name": "Inner"
+                                                            }
+                                                          },
+                                                          "name": "inner"
+                                                        }
+                                                      },
+                                                      "result": "I64"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "slot": 0,
+                                          "ty": "I64",
+                                          "value": {
+                                            "Integer": {
+                                              "ty": "I64",
+                                              "value": 0
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "captures": [
+                                        {
+                                          "Local": {
+                                            "slot": 0,
+                                            "ty": {
+                                              "Record": {
+                                                "fields": [
+                                                  {
+                                                    "Named": {
+                                                      "name": "count",
+                                                      "ty": "I64"
+                                                    }
+                                                  },
+                                                  {
+                                                    "Named": {
+                                                      "name": "enabled",
+                                                      "ty": "Bool"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ],
+                                      "effect": {
+                                        "Abi": {
+                                          "abi": "effects",
+                                          "declaration": {
+                                            "AbiEffect": {
+                                              "abi": "Effects",
+                                              "module": "nested-record-capture.star",
+                                              "name": "Outer"
+                                            }
+                                          },
+                                          "name": "outer"
+                                        }
+                                      },
+                                      "parameters": [],
+                                      "result": "I64"
+                                    }
+                                  }
+                                ],
+                                "next": {
+                                  "Tail": {
+                                    "value": {
+                                      "Local": {
+                                        "slot": 1,
+                                        "ty": "I64"
+                                      }
+                                    }
+                                  }
+                                },
+                                "subject": {
+                                  "Assign": {
+                                    "next": {
+                                      "Tail": {
+                                        "value": "Unit"
+                                      }
+                                    },
+                                    "slot": 1,
+                                    "value": {
+                                      "Raise": {
+                                        "arguments": [],
+                                        "effect": {
+                                          "Abi": {
+                                            "abi": "effects",
+                                            "declaration": {
+                                              "AbiEffect": {
+                                                "abi": "Effects",
+                                                "module": "nested-record-capture.star",
+                                                "name": "Outer"
+                                              }
+                                            },
+                                            "name": "outer"
+                                          }
+                                        },
+                                        "result": "I64"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "slot": 1,
+                            "ty": "I64",
+                            "value": {
+                              "Integer": {
+                                "ty": "I64",
+                                "value": 0
+                              }
+                            }
+                          }
+                        },
+                        "slot": 0,
+                        "ty": {
+                          "Record": {
+                            "fields": [
+                              {
+                                "Named": {
+                                  "name": "count",
+                                  "ty": "I64"
+                                }
+                              },
+                              {
+                                "Named": {
+                                  "name": "enabled",
+                                  "ty": "Bool"
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        "value": {
+                          "Record": {
+                            "fields": [
+                              {
+                                "Integer": {
+                                  "ty": "I64",
+                                  "value": 7
+                                }
+                              },
+                              {
+                                "Boolean": {
+                                  "value": true
+                                }
+                              }
+                            ],
+                            "ty": {
+                              "Record": {
+                                "fields": [
+                                  {
+                                    "Named": {
+                                      "name": "count",
+                                      "ty": "I64"
+                                    }
+                                  },
+                                  {
+                                    "Named": {
+                                      "name": "enabled",
+                                      "ty": "Bool"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "name": "run",
+                    "parameters": [],
+                    "result": "I64"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}

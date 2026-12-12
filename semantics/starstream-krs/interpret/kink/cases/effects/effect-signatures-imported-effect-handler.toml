@@ -1,0 +1,8 @@
+[provenance]
+found_by = "Native diagnostic input imported-effect-handler.star"
+reason = "Observe the effect signature at the checked guest boundary."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/effect-signatures-imported-effect-handler-pgm.json" }
+ENTRY = "imported-effect-handler.star"
+ACTIONS = [{ CallExport = { name = "run", arguments = [] } }]

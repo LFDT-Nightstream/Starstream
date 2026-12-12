@@ -1,0 +1,64 @@
+[[case]]
+name = "completed-constructor"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Consumed = { slot = 0, getter = "Absent" } }] }
+provenance = { found_by = "Frozen native and live checked guest source control", reason = "The constructor completes with no registered methods. The native scan skips its only slot and the guest marks it retired." }
+
+[[case]]
+name = "methodless-on-cursor"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Live = { slot = 0, checkpoint = { count = 11 }, methods = [], getter = { Storage = { storage = { count = 11 } } } } }] }
+provenance = { found_by = "Synthetic explicit-live scan state", reason = "The getter matches storage and the slot matches the cursor. The explicit live allocation has zero methods." }
+
+[[case]]
+name = "methodless-off-cursor"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Live = { slot = 1, checkpoint = { count = 11 }, methods = [], getter = { Storage = { storage = { count = 11 } } } } }] }
+provenance = { found_by = "Synthetic explicit-live scan state", reason = "Only the methodless slot changes, so the slot-equality guard must disable the scan." }
+
+[[case]]
+name = "registered-live-wrong-slot"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Live = { slot = 1, checkpoint = { count = 11 }, methods = ["increment"], getter = { Storage = { storage = { count = 11 } } } } }] }
+provenance = { found_by = "Synthetic allocation-order guard", reason = "A callable live allocation with matching getter data still has to occupy the cursor slot." }
+
+[[case]]
+name = "registered-live-getter-mismatch"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Live = { slot = 0, checkpoint = { count = 11 }, methods = ["increment"], getter = { Storage = { storage = { count = 12 } } } } }] }
+provenance = { found_by = "Synthetic getter consistency guard", reason = "A matching slot and a nonempty ABI still require the getter to equal the separately supplied checkpoint." }
+
+[[case]]
+name = "retired-wrong-slot"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 0, next_utxo_id = 1, allocations = [{ Consumed = { slot = 1, getter = "Absent" } }] }
+provenance = { found_by = "Synthetic allocation-order guard", reason = "A consumed allocation without a getter still has to occupy the cursor slot." }
+
+[[case]]
+name = "ready-empty-suffix"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 1, next_utxo_id = 1, allocations = [] }
+provenance = { found_by = "Synthetic suffix control", reason = "At the last assigned slot the empty suffix advances with the same cursor." }
+
+[[case]]
+name = "negative-cursor-only"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = -1, next_utxo_id = 0, allocations = [{ Consumed = { slot = -1, getter = "Absent" } }] }
+provenance = { found_by = "Synthetic start guard", reason = "Cursor plus suffix length equals next ID. The negative cursor alone prevents the scan from entering the suffix." }
+
+[[case]]
+name = "next-id-mismatch-only"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 1, next_utxo_id = 2, allocations = [] }
+provenance = { found_by = "Synthetic start guard", reason = "The cursor is nonnegative, with no ABI or call work pending. The empty suffix cannot account for the next ID." }
+
+[[case]]
+name = "loading-phase"
+inputs.PGM.Scan = { phase = "Loading", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 1, next_utxo_id = 1, allocations = [] }
+provenance = { found_by = "Synthetic start shape guard", reason = "The canonical ready empty suffix is inadmissible during loading." }
+
+[[case]]
+name = "finished-phase"
+inputs.PGM.Scan = { phase = "Finished", call_stack_empty = true, abi_read_remaining = 0, output_cursor = 1, next_utxo_id = 1, allocations = [] }
+provenance = { found_by = "Synthetic start shape guard", reason = "The ready empty suffix is inadmissible after finalization." }
+
+[[case]]
+name = "nonempty-call-stack"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = false, abi_read_remaining = 0, output_cursor = 1, next_utxo_id = 1, allocations = [] }
+provenance = { found_by = "Synthetic start shape guard", reason = "Only the call stack is unfinished." }
+
+[[case]]
+name = "pending-abi-read"
+inputs.PGM.Scan = { phase = "Running", call_stack_empty = true, abi_read_remaining = 1, output_cursor = 1, next_utxo_id = 1, allocations = [] }
+provenance = { found_by = "Synthetic start shape guard", reason = "Only the ABI reader is unfinished." }

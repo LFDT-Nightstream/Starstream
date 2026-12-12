@@ -1,0 +1,8 @@
+[provenance]
+found_by = "execute_nested_original.star"
+reason = "Reach nested row selection, or distinguish a wildcard's yield from the next source yield."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/nested-variant-mutations-execute_nested_original-pgm.json" }
+ENTRY = "execute_nested_original.star"
+ACTIONS = [{ RunTest = { module = "execute_nested_original.star", index = 0 } }]

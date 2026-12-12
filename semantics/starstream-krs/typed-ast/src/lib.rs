@@ -3,13 +3,16 @@
 pub mod abi;
 pub mod aggregate;
 pub mod call;
-pub mod effect;
-#[cfg(typed_ast_mode = "event_interface")]
-mod event_interface;
-#[cfg(any(typed_ast_mode = "component_exports", typed_ast_mode = "component_interface"))]
+#[cfg(any(
+    typed_ast_mode = "component_exports",
+    typed_ast_mode = "component_interface"
+))]
 mod component_exports;
 #[cfg(typed_ast_mode = "component_interface")]
 mod component_interface;
+pub mod effect;
+#[cfg(typed_ast_mode = "event_interface")]
+mod event_interface;
 pub mod host;
 pub mod integer_bounds;
 pub mod module_graph;
@@ -54,14 +57,21 @@ pub enum ResultType {
     #[k::syntax("#checkedTupleResult({members})")]
     Tuple { members: value_type::ValueTypes },
     #[k::syntax("#checkedEnumResult({representation}, {variants})")]
-    Enum { representation: value_type::EnumRepresentation, variants: List<aggregate::EnumVariant> },
+    Enum {
+        representation: value_type::EnumRepresentation,
+        variants: List<aggregate::EnumVariant>,
+    },
 
     #[k::syntax("#checkedRecordResult({fields})")]
-    Record { fields: List<aggregate::RecordField> },
+    Record {
+        fields: List<aggregate::RecordField>,
+    },
     #[k::syntax("#checkedResourceResult({declaration})")]
     Resource { declaration: DeclarationId },
     #[k::syntax("#checkedAnyUtxoResult")]
     AnyUtxo(),
+    #[k::syntax("#checkedConcreteTokenResult({declaration})")]
+    ConcreteToken { declaration: DeclarationId },
     #[k::syntax("#checkedAbiResult({declaration})")]
     Abi { declaration: DeclarationId },
 }
@@ -73,11 +83,20 @@ pub enum Definition {
     #[k::syntax("#typedContract")]
     Contract(),
     #[k::syntax("#typedPathDependency({path}, {target})")]
-    PathDependency { path: string::String, target: string::String },
+    PathDependency {
+        path: string::String,
+        target: string::String,
+    },
     #[k::syntax("#typedAbi({name}, {methods})")]
-    Abi { name: string::String, methods: List<TypedAbiMethod> },
+    Abi {
+        name: string::String,
+        methods: List<TypedAbiMethod>,
+    },
     #[k::syntax("#typedAggregate({name}, {shape})")]
-    Aggregate { name: string::String, shape: ValueType },
+    Aggregate {
+        name: string::String,
+        shape: ValueType,
+    },
     #[k::syntax("#typedUtxo({name}, {fields}, {parts})")]
     Utxo {
         name: string::String,
@@ -85,7 +104,11 @@ pub enum Definition {
         parts: List<TypedUtxoPart>,
     },
     #[k::syntax("#typedToken({name}, {fields}, {members})")]
-    Token { name: string::String, fields: List<TypedTokenField>, members: List<TypedTokenMember> },
+    Token {
+        name: string::String,
+        fields: List<TypedTokenField>,
+        members: List<TypedTokenMember>,
+    },
     #[k::syntax("#typedScript({name}, {parameters}, {result}, {body})")]
     Script {
         name: string::String,
@@ -101,7 +124,10 @@ pub enum Definition {
         body: TypedBody,
     },
     #[k::syntax("#typedTest({description}, {body})")]
-    Test { description: TestDescription, body: TypedBody },
+    Test {
+        description: TestDescription,
+        body: TypedBody,
+    },
     #[k::syntax("#typedEvent({declaration}, {parameters})")]
     Event {
         declaration: DeclarationId,
@@ -124,7 +150,19 @@ pub enum Parameter {
         ty: PrimitiveType,
     },
     #[k::syntax("#typedValueParameter({name}, {slot}, {ty})")]
-    Value { name: string::String, slot: Int, ty: ValueType },
+    Value {
+        name: string::String,
+        slot: Int,
+        ty: ValueType,
+    },
+    #[k::syntax("#typedWitRecordParameter({name}, {slot}, {ty}, {interface}, {member})")]
+    WitRecord {
+        name: string::String,
+        slot: Int,
+        ty: ValueType,
+        interface: string::String,
+        member: string::String,
+    },
     #[k::syntax("#typedResourceParameter({name}, {slot}, {declaration})")]
     Resource {
         name: string::String,
@@ -137,8 +175,12 @@ pub enum Parameter {
 pub enum Body {
     #[k::syntax("#typedLetValue({name}, {slot}, {ty}, {mutable}, {value}, {next})")]
     LetValue {
-        name: string::String, slot: Int, ty: ValueType, mutable: Bool,
-        value: TypedExpression, next: TypedBody,
+        name: string::String,
+        slot: Int,
+        ty: ValueType,
+        mutable: Bool,
+        value: TypedExpression,
+        next: TypedBody,
     },
     #[k::syntax("#typedCall({callee}, {arguments}, {result}, {slot}, {next})")]
     Call {
@@ -149,9 +191,16 @@ pub enum Body {
         next: TypedBody,
     },
     #[k::syntax("#typedStorageWrite({field}, {value}, {next})")]
-    StorageWrite { field: string::String, value: TypedExpression, next: TypedBody },
+    StorageWrite {
+        field: string::String,
+        value: TypedExpression,
+        next: TypedBody,
+    },
     #[k::syntax("#typedYield({abis}, {next})")]
-    Yield { abis: List<DeclarationId>, next: TypedBody },
+    Yield {
+        abis: List<DeclarationId>,
+        next: TypedBody,
+    },
     #[k::syntax("#typedResume")]
     Resume(),
     #[k::syntax("#checkedLet({name}, {slot}, {ty}, {mutable}, {value}, {next})")]
@@ -172,7 +221,11 @@ pub enum Body {
         next: TypedBody,
     },
     #[k::syntax("#checkedAssignCapture({slot}, {value}, {next})")]
-    AssignCapture { slot: Int, value: TypedExpression, next: TypedBody },
+    AssignCapture {
+        slot: Int,
+        value: TypedExpression,
+        next: TypedBody,
+    },
     #[k::syntax("#checkedAssign({slot}, {value}, {next})")]
     Assign {
         slot: Int,
@@ -229,22 +282,43 @@ pub enum Body {
 pub enum Expr {
     // Capture ordinals follow the effect parameters in this handler's activation.
     #[k::syntax("#typedCaptureRead({slot}, {ty})")]
-    CaptureRead { slot: Int, ty: PrimitiveType },
+    CaptureRead { slot: Int, ty: ValueType },
     // Tail delivers a local result. Return still targets the enclosing callable.
     #[k::syntax("#typedBlockValue({body}, {ty})")]
     Block { body: TypedBody, ty: ValueType },
     #[k::syntax("#typedResourceUpcast({value}, {ty})")]
-    ResourceUpcast { value: TypedExpression, ty: ValueType },
+    ResourceUpcast {
+        value: TypedExpression,
+        ty: ValueType,
+    },
     #[k::syntax("#typedRecord({fields}, {ty})")]
-    Record { fields: List<TypedExpression>, ty: ValueType },
+    Record {
+        fields: List<TypedExpression>,
+        ty: ValueType,
+    },
     #[k::syntax("#typedRecordField({receiver}, {index}, {ty})")]
-    RecordField { receiver: TypedExpression, index: Int, ty: ValueType },
+    RecordField {
+        receiver: TypedExpression,
+        index: Int,
+        ty: ValueType,
+    },
     #[k::syntax("#typedTuple({members}, {ty})")]
-    Tuple { members: List<TypedExpression>, ty: ValueType },
+    Tuple {
+        members: List<TypedExpression>,
+        ty: ValueType,
+    },
     #[k::syntax("#typedTupleElement({tuple}, {index}, {ty})")]
-    TupleElement { tuple: TypedExpression, index: Int, ty: ValueType },
+    TupleElement {
+        tuple: TypedExpression,
+        index: Int,
+        ty: ValueType,
+    },
     #[k::syntax("#typedVariant({index}, {fields}, {ty})")]
-    Variant { index: Int, fields: List<TypedExpression>, ty: ValueType },
+    Variant {
+        index: Int,
+        fields: List<TypedExpression>,
+        ty: ValueType,
+    },
     #[k::syntax("#typedValueArgument({slot}, {ty})")]
     ValueArgument { slot: Int, ty: ValueType },
     #[k::syntax("#typedValueLocal({slot}, {ty})")]
@@ -267,9 +341,15 @@ pub enum Expr {
         origin: SourceOrigin,
     },
     #[k::syntax("#typedAbiProbe({receiver}, {methods})")]
-    HasAbi { receiver: TypedExpression, methods: List<string::String> },
+    HasAbi {
+        receiver: TypedExpression,
+        methods: List<string::String>,
+    },
     #[k::syntax("#typedNarrowedAbi({source}, {declaration})")]
-    NarrowedAbi { source: TypedExpression, declaration: DeclarationId },
+    NarrowedAbi {
+        source: TypedExpression,
+        declaration: DeclarationId,
+    },
     #[k::syntax("#typedResourceArgument({slot}, {declaration})")]
     ResourceArgument {
         slot: Int,
@@ -307,7 +387,10 @@ pub enum Expr {
     #[k::syntax("#typedDisclose({value})")]
     Disclose { value: TypedExpression },
     #[k::syntax("#typedStorageRead({field}, {ty})")]
-    StorageRead { field: string::String, ty: ValueType },
+    StorageRead {
+        field: string::String,
+        ty: ValueType,
+    },
     #[k::syntax("#checkedUnit")]
     #[k::symbol("checkedExprUnit")]
     Unit(),
@@ -332,6 +415,13 @@ pub enum Expr {
         ty: PrimitiveType,
         left: TypedExpression,
         right: TypedExpression,
+    },
+    /// A resolved function name with its checked signature.
+    #[k::syntax("#typedFunctionReference({target}, {signature}, {origin})")]
+    FunctionReference {
+        target: CallTarget,
+        signature: ValueType,
+        origin: SourceOrigin,
     },
 }
 

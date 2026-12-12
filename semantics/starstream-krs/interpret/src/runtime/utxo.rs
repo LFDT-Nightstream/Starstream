@@ -20,12 +20,6 @@ k::sorts! {
 
 #[k::constructors(sort = Instance, result = k::KResult, internal)]
 pub enum Resource {
-    #[k::syntax("#instance({resource}, {storage}, {status})")]
-    Instance {
-        resource: string::String,
-        storage: Map<string::String, Int>,
-        status: Status,
-    },
     #[k::syntax("#linkedInstance({resource}, {storage}, {status})")]
     LinkedInstance {
         resource: DeclarationId,
@@ -57,7 +51,9 @@ pub enum Frame {
 
 #[k::constructors(sort = MemberInvocation, result = k::KResult, internal)]
 pub enum Invoke {
-    #[k::syntax("#invokeMember({caller}, {member}, {target}, {handle}, {values}, {destination}, {activation})")]
+    #[k::syntax(
+        "#invokeMember({caller}, {member}, {target}, {handle}, {values}, {destination}, {activation})"
+    )]
     Method {
         caller: Receiver,
         member: LinkedDeclaration,
@@ -67,7 +63,9 @@ pub enum Invoke {
         destination: Destination,
         activation: Activation,
     },
-    #[k::syntax("#invokeConstructor({caller}, {member}, {target}, {values}, {destination}, {activation})")]
+    #[k::syntax(
+        "#invokeConstructor({caller}, {member}, {target}, {values}, {destination}, {activation})"
+    )]
     Constructor {
         caller: Receiver,
         member: LinkedDeclaration,
@@ -81,10 +79,17 @@ pub enum Invoke {
 }
 
 #[k::function(partial, internal)]
-pub fn ReadField(instance: k::Term<Instance>, field: k::Term<string::String>) -> k::Term<RuntimeValue>;
+pub fn ReadField(
+    instance: k::Term<Instance>,
+    field: k::Term<string::String>,
+) -> k::Term<RuntimeValue>;
 
 #[k::function(partial, internal)]
-pub fn WriteField(instance: k::Term<Instance>, field: k::Term<string::String>, value: k::Term<RuntimeValue>) -> k::Term<Instance>;
+pub fn WriteField(
+    instance: k::Term<Instance>,
+    field: k::Term<string::String>,
+    value: k::Term<RuntimeValue>,
+) -> k::Term<Instance>;
 
 #[k::function(total, internal)]
 pub fn SetStatus(instance: k::Term<Instance>, status: k::Term<Status>) -> k::Term<Instance>;
@@ -92,25 +97,24 @@ pub fn SetStatus(instance: k::Term<Instance>, status: k::Term<Status>) -> k::Ter
 #[k::function(partial, internal)]
 pub fn SuspendedFrame(instance: k::Term<Instance>) -> k::Term<Suspension>;
 
-#[k::function(total, internal)]
-pub fn LiveResource(instance: k::Term<Instance>) -> k::Term<Bool>;
-
 #[k::function(partial, internal)]
 pub fn KnownLiveResource(
-    instances: k::Term<Map<Int, Instance>>, id: k::Term<Int>, declared: k::Term<DeclarationId>,
+    instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
+    declared: k::Term<DeclarationId>,
 ) -> k::Term<Bool> {
-    if map::in_keys(id, instances) { MatchesLiveResource(map::get(instances, id), declared) } else { false }
+    if map::in_keys(id, instances) {
+        MatchesLiveResource(map::get(instances, id), declared)
+    } else {
+        false
+    }
 }
 
 #[k::function(total, internal)]
-pub fn MatchesLiveResource(instance: k::Term<Instance>, declared: k::Term<DeclarationId>) -> k::Term<Bool>;
-
-k::equations! {
-    for LiveResource;
-    suspended_resource: (Resource::LinkedInstance(_, _, Lifecycle::Suspended(_))) => true;
-    #[k::equation(owise)]
-    unavailable_resource: (_) => false;
-}
+pub fn MatchesLiveResource(
+    instance: k::Term<Instance>,
+    declared: k::Term<DeclarationId>,
+) -> k::Term<Bool>;
 
 k::equations! {
     for MatchesLiveResource;
@@ -121,20 +125,26 @@ k::equations! {
 
 #[k::function(total, internal)]
 pub fn MethodAvailable(
-    member: k::Term<LinkedDeclaration>, handle_type: k::Term<DeclarationId>, instance: k::Term<Instance>,
+    member: k::Term<LinkedDeclaration>,
+    handle_type: k::Term<DeclarationId>,
+    instance: k::Term<Instance>,
 ) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
 pub fn DeclaredMethod(
-    image: k::Term<crate::image::Program>, target: k::Term<DeclarationId>, values: k::Term<List<RuntimeValue>>,
+    image: k::Term<crate::image::Program>,
+    target: k::Term<DeclarationId>,
+    values: k::Term<List<RuntimeValue>>,
 ) -> k::Term<Bool> {
     HasDeclaration(image, target) && list::size(values) > 0
 }
 
 #[k::function(partial, internal)]
 pub fn AvailableResourceMethod(
-    member: k::Term<LinkedDeclaration>, resource: k::Term<DeclarationId>,
-    instances: k::Term<Map<Int, Instance>>, id: k::Term<Int>,
+    member: k::Term<LinkedDeclaration>,
+    resource: k::Term<DeclarationId>,
+    instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
 ) -> k::Term<Bool> {
     if map::in_keys(id, instances) {
         MethodAvailable(member, resource, map::get(instances, id))
@@ -145,7 +155,9 @@ pub fn AvailableResourceMethod(
 
 #[k::function(partial, internal)]
 pub fn AdvertisesAbi(
-    instances: k::Term<Map<Int, Instance>>, id: k::Term<Int>, resource: k::Term<DeclarationId>,
+    instances: k::Term<Map<Int, Instance>>,
+    id: k::Term<Int>,
+    resource: k::Term<DeclarationId>,
     required: k::Term<List<string::String>>,
 ) -> k::Term<Bool> {
     if map::in_keys(id, instances) {
@@ -157,20 +169,30 @@ pub fn AdvertisesAbi(
 
 #[k::function(partial, internal)]
 pub fn SuspendedAdvertisesAbi(
-    instance: k::Term<Instance>, resource: k::Term<DeclarationId>, required: k::Term<List<string::String>>,
+    instance: k::Term<Instance>,
+    resource: k::Term<DeclarationId>,
+    required: k::Term<List<string::String>>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn HasAbiMethods(
-    methods: k::Term<Capabilities>, required: k::Term<List<string::String>>, index: k::Term<Int>,
+    methods: k::Term<Capabilities>,
+    required: k::Term<List<string::String>>,
+    index: k::Term<Int>,
 ) -> k::Term<Bool>;
 
 #[k::function(partial, internal)]
 pub fn CheckAdvertisedMethods(
-    member_matches: k::Term<Bool>, methods: k::Term<Capabilities>,
-    required: k::Term<List<string::String>>, next: k::Term<Int>,
+    member_matches: k::Term<Bool>,
+    methods: k::Term<Capabilities>,
+    required: k::Term<List<string::String>>,
+    next: k::Term<Int>,
 ) -> k::Term<Bool> {
-    if member_matches { HasAbiMethods(methods, required, next) } else { false }
+    if member_matches {
+        HasAbiMethods(methods, required, next)
+    } else {
+        false
+    }
 }
 
 k::equations! {
@@ -191,7 +213,10 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn AbiMethodTarget(resource: k::Term<DeclarationId>, name: k::Term<string::String>) -> k::Term<DeclarationId>;
+pub fn AbiMethodTarget(
+    resource: k::Term<DeclarationId>,
+    name: k::Term<string::String>,
+) -> k::Term<DeclarationId>;
 
 k::equations! {
     for AbiMethodTarget;
@@ -200,20 +225,14 @@ k::equations! {
 }
 
 #[k::function(partial, internal)]
-pub fn FreshResource(resource: k::Term<DeclarationId>, entry: k::Term<LinkedDeclaration>) -> k::Term<Instance>;
+pub fn FreshResource(
+    resource: k::Term<DeclarationId>,
+    entry: k::Term<LinkedDeclaration>,
+) -> k::Term<Instance>;
 
 k::equations! {
     for ReadField;
-    read_legacy_field: (Resource::Instance(_, storage, _), field) => map::get(storage, field);
     read_linked_field: (Resource::LinkedInstance(_, storage, _), field) => map::get(storage, field);
-}
-
-#[k::equation]
-fn write_legacy_field(
-    resource: string::String, storage: Map, status: Status, field: string::String, value: Int,
-    k::term![WriteField(Resource::Instance(resource, storage, status), field, value)]: k::Term<Instance>,
-) -> k::Term<Instance> {
-    Resource::Instance(resource, map::update(storage, field, value), status)
 }
 
 k::equations! {
@@ -224,15 +243,12 @@ k::equations! {
 
 k::equations! {
     for SetStatus;
-    update_status: (Resource::Instance(resource, storage, _), status) =>
-        Resource::Instance(resource, storage, status);
     update_linked_status: (Resource::LinkedInstance(resource, storage, _), status) =>
         Resource::LinkedInstance(resource, storage, status);
 }
 
 k::equations! {
     for SuspendedFrame;
-    saved_frame: (Resource::Instance(_, _, Lifecycle::Suspended(frame))) => frame;
     saved_linked_frame: (Resource::LinkedInstance(_, _, Lifecycle::Suspended(frame))) => frame;
 }
 
@@ -267,7 +283,7 @@ k::rules! {
     use Environment::Activation;
     use EvaluatedValue::Value;
     use Frame::Continuation;
-    use Instruction::{Resume, Retire, Store, Suspend};
+    use Instruction::{RestorePreparedWhile, RestoreWhile, Resume, Retire, Store, Suspend};
     use Lifecycle::{Retired, Running, Suspended};
     use Step::{Evaluate, Execute, ResumeFrom};
     use Target::Utxo;
@@ -285,6 +301,20 @@ k::rules! {
         instance_events: list::concat(instance_events, list::item(Event::Write(id, field, value))),
     };
 
+    // Capture only the active loop frames above the construction or resume boundary.
+    suspend_in_while: {
+        k: [Execute(Utxo(id), Suspend(point, methods, suffix), activation),
+            Step::NextWhile(condition, body, next), ..],
+    } => {
+        k: [Execute(Utxo(id), Suspend(point, methods, RestoreWhile(suffix, condition, body, next)), activation), ..],
+    };
+    suspend_in_prepared_while: {
+        k: [Execute(Utxo(id), Suspend(point, methods, suffix), activation),
+            Step::NextPreparedWhile(test, slot, body, next), ..],
+    } => {
+        k: [Execute(Utxo(id), Suspend(point, methods, RestorePreparedWhile(suffix, test, slot, body, next)), activation), ..],
+    };
+    #[k::rule(owise)]
     suspend_instance: {
         k: [Execute(Utxo(id), Suspend(point, methods, next), activation), ..], instances, instance_events,
     } => {
@@ -306,8 +336,26 @@ k::rules! {
     restore_activation: {
         k: [ResumeFrom(id, Continuation(_, _, next, saved)), ..],
     } => { k: [Execute(Utxo(id), next, saved), ..] };
+    retire_instruction: {
+        k: [Execute(Utxo(id), Retire(), _), ..],
+    } => { k: [Step::RetiringConstructor(id), ..] };
+    retire_returned_constructor: {
+        k: [Step::Returned(Utxo(id), AggregateType::Unit(), ValueData::Unit()),
+            completion @ Step::CollectResource(_, id, _, _, _), ..],
+    } => { k: [Step::RetiringConstructor(id), completion, ..] };
+    retire_returned_continuation: {
+        k: [Step::Returned(Utxo(id), AggregateType::Unit(), ValueData::Unit()),
+            Invoke::FinishResume(id), ..],
+    } => { k: [Step::RetiringConstructor(id), Invoke::FinishResume(id), ..] };
+    retire_through_while: {
+        k: [Step::RetiringConstructor(id), Step::NextWhile(_, _, _), ..],
+    } => { k: [Step::RetiringConstructor(id), ..] };
+    retire_through_prepared_while: {
+        k: [Step::RetiringConstructor(id), Step::NextPreparedWhile(_, _, _, _), ..],
+    } => { k: [Step::RetiringConstructor(id), ..] };
+    #[k::rule(owise)]
     retire_instance: {
-        k: [Execute(Utxo(id), Retire(), _), ..], instances, instance_events,
+        k: [Step::RetiringConstructor(id), ..], instances, instance_events,
     } => {
         k: [..], instances: map::update(instances, id, SetStatus(map::get(instances, id), Retired())),
         instance_events: list::concat(instance_events, list::item(Event::Retire(id))),

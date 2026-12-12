@@ -1,0 +1,1 @@
+script fn check() { try {} try { emit Events::Done(); } }

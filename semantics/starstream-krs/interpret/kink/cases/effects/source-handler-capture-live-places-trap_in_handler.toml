@@ -1,0 +1,4 @@
+[inputs]
+PGM = { "$data-file" = "../artifacts/source-handler-capture-live-places-return_early-pgm.json" }
+ENTRY = "capture-cleanup.star"
+ACTIONS = [{ CallExport = { name = "trap_in_handler", arguments = [] } }]

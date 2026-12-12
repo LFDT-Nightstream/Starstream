@@ -1,0 +1,9 @@
+[provenance]
+found_by = "inputs/require_hash_preimage.star/test-2"
+reason = "Run the original hash-preimage embedded test Fails when not matching with the imported binary."
+
+[inputs]
+PGM = { "$data-file" = "../artifacts/hash-preimage-alive-request-0-pgm.json" }
+ENTRY = "inputs/require_hash_preimage.star"
+ACTIONS = [{ RunTest = { module = "inputs/require_hash_preimage.star", index = 1 } }]
+HOST_REPLIES = { "$data-file" = "../artifacts/hash-preimage-nonmatching-host_replies.json" }

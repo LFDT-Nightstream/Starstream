@@ -1,2 +1,7 @@
 # KINK's generated local run cache. Keep corpus inputs and kink.lock in Git.
 .kink-flow/
+
+# Root .gitignore ignores bare `artifacts`; keep interpret's committed $data-file JSON inputs tracked.
+!starstream-krs/interpret/kink/cases/artifacts
+!starstream-krs/interpret/kink/cases/artifacts/
+!starstream-krs/interpret/kink/cases/artifacts/*

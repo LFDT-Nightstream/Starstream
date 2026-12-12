@@ -1,0 +1,6 @@
+[inputs]
+PGM = { "$data-file" = "refused-45-13.json" }
+
+[provenance]
+found_by = "Pinned Quint transaction prefix replay"
+reason = "storage_transaction_rejects_invalid_boundaries_and_statements case 45 (export after finish), step 13: get_storage"

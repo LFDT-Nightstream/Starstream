@@ -1,0 +1,2 @@
+[inputs.PGM]
+"$data-file" = "member-lexical-scope__hill-climb__callback-does-not-escape.json"

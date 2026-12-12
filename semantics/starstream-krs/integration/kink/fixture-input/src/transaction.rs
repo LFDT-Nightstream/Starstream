@@ -14,13 +14,21 @@ pub enum Input {
 #[k::constructors(sort = Output, result = k::KResult, internal)]
 pub enum TransactionOutput {
     #[k::syntax("#continuedFixtureUtxo({input}, {count}, {methods})")]
-    Continued { input: Int, count: Int, methods: List<List<Int>> },
+    Continued {
+        input: Int,
+        count: Int,
+        methods: List<List<Int>>,
+    },
 }
 
 #[k::constructors(sort = ApplicationEvent, result = k::KResult, internal)]
 pub enum Event {
     #[k::syntax("#fixtureApplicationEvent({abi}, {name}, {amount})")]
-    Application { abi: string::String, name: string::String, amount: Int },
+    Application {
+        abi: string::String,
+        name: string::String,
+        amount: Int,
+    },
 }
 
 #[k::constructors(sort = GuestObservation, result = k::KResult, internal)]
@@ -28,7 +36,11 @@ pub enum Guest {
     #[k::syntax("#guestObservationPending")]
     Pending(),
     #[k::syntax("#guestObservationReturned({inputs}, {outputs}, {events})")]
-    Returned { inputs: List<Int>, outputs: List<Output>, events: List<ApplicationEvent> },
+    Returned {
+        inputs: List<Int>,
+        outputs: List<Output>,
+        events: List<ApplicationEvent>,
+    },
     #[k::syntax("#guestObservationTrapped({buffered_events}, {reloaded_inputs})")]
     Trapped {
         buffered_events: List<ApplicationEvent>,
@@ -45,7 +57,12 @@ pub enum Trace {
     #[k::syntax("#traceUnavailable({reason})")]
     Unavailable { reason: string::String },
     #[k::syntax("#traceCaptured({instances}, {coordinators}, {utxos}, {calls})")]
-    Captured { instances: List<List<string::String>>, coordinators: List<Int>, utxos: List<Int>, calls: List<CoordinatorCall> },
+    Captured {
+        instances: List<List<string::String>>,
+        coordinators: List<Int>,
+        utxos: List<Int>,
+        calls: List<CoordinatorCall>,
+    },
 }
 
 #[k::constructors(sort = CoordinatorCall, result = k::KResult, internal)]

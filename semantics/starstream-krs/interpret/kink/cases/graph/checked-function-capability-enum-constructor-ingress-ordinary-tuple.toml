@@ -1,0 +1,6 @@
+expect = { halt = "stuck", class = "finished", compare = ["outcome", "reason"], cells = { outcome = "completed", reason = "" } }
+
+[inputs]
+ENTRY = "main.star"
+PGM = { "$data-file" = "../artifacts/checked-function-capability-enum-constructor-ingress-ordinary-tu.json" }
+ACTIONS = [{ CallScript = { name = "run", arguments = [] } }]

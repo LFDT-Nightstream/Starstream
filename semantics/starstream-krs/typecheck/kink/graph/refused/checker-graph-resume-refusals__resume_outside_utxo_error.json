@@ -1,0 +1,1 @@
+{"Modules":{"entries":[{"$string":"resume_outside_utxo_error.star"}],"modules":[{"Module":{"id":"resume_outside_utxo_error.star","source":{"UnitFunctionWithoutParameters":{"body":{"Resume":[]},"name":{"$token":{"sort":"Id","text":"f"}}}},"imports":{"$map":[]}}}]}}
