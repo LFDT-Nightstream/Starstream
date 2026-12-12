@@ -43,11 +43,11 @@ projections = [
 ]
 
 [[run.mutation]]
-id = "allocate-duplicate-handler-capture"
+id = "allow-enclosing-handler-read"
 status = "killed"
-killer = "cases/checker-graph-member-record-handler-replay__handler-return-after-capture.toml"
+killer = "cases/checker-graph-public-capture-frontier__public-argument-and-local.toml"
 projections = [
-  { name = "checked-graph", status = "killed", killer = "cases/checker-graph-member-record-handler-replay__handler-return-after-capture.toml" },
+  { name = "checked-graph", status = "killed", killer = "cases/checker-graph-public-capture-frontier__public-argument-and-local.toml" },
 ]
 
 [[run.mutation]]
@@ -674,11 +674,19 @@ projections = [
   { name = "checked-graph", status = "killed", killer = "cases/checked-facts__wasm-original-graph__import_public_key.toml" },
 ]
 
+[[run.mutation]]
+id = "expose-private-helper"
+status = "killed"
+killer = "refused/artifact-boundary-private.toml"
+projections = [
+  { name = "checked-graph", status = "killed", killer = "refused/artifact-boundary-private.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "checked-graph"
-killed = 81
+killed = 82
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -688,6 +696,14 @@ survivors = 0
 # where the flow waives it, is the waiver's outcome (waived, lapsed or not-waived).
 [[run.program]]
 id = "cases/abi-digit-prefix-effect.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/artifact-boundary-script.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/artifact-boundary-shared.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -1152,6 +1168,14 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/written-yield-exposure__final-while__all-written-yields.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/artifact-boundary-namespace.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/artifact-boundary-private.toml"
 expectation = "holds"
 
 [[run.program]]
