@@ -196,22 +196,32 @@ projections = [
   { name = "results", status = "survived" },
 ]
 
+[[run.mutation]]
+id = "version-number-no-accumulation"
+status = "killed"
+killer = "refused/version-major.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/version-major.wast" },
+  { name = "accepts", status = "killed", killer = "refused/version-major.wast" },
+  { name = "results", status = "survived" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "status"
-killed = 15
+killed = 16
 survivors = 0
 
 [[run.projection]]
 name = "accepts"
-killed = 15
+killed = 16
 survivors = 0
 
 [[run.projection]]
 name = "results"
 killed = 2
-survivors = 13
+survivors = 14
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -11310,6 +11320,42 @@ request_sha256 = "3debd88ee0d28f3eb40e5f8f8013e542d354eb50d6c9dc3f6da843f5becd73
 
 [[compare.verdict]]
 implementation = "wasmtime"
+program = "exec/version-identifier.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "19cd79b81a854b64c99d0494748a1c9d33da3502068d5b1893d58c3ac3327603"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/version-identifier.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "19cd79b81a854b64c99d0494748a1c9d33da3502068d5b1893d58c3ac3327603"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/version-maximum.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "372b6af72251abc734ed0825d3ed251dbf515c7c6dde943080b845c14e8af614"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/version-maximum.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "372b6af72251abc734ed0825d3ed251dbf515c7c6dde943080b845c14e8af614"
+
+[[compare.verdict]]
+implementation = "wasmtime"
 program = "refused/01_implements_on_func_export.wast"
 view = "accepts"
 required = true
@@ -11707,6 +11753,66 @@ verdict = "equal"
 refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
 outcome = "rejected"
 request_sha256 = "7f6515e052eec065f5fd23036d29f3a5cdbf54698ad73e2b4528fd46f2f81788"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-major.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "8e886bb344330c9b89017eee4273756b1ac09756e5f0116fa4124c7bdac55357"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-major.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "8e886bb344330c9b89017eee4273756b1ac09756e5f0116fa4124c7bdac55357"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-minor.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "108707491293090f384a411ffde1f36ab515c47542805f2d11e24c1bd997729b"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-minor.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "108707491293090f384a411ffde1f36ab515c47542805f2d11e24c1bd997729b"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-patch.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "0ed80d14f8776f650c9cb1eff6b20c3eafccabe7ac8e610c8f48f9e22592d409"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/version-patch.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "0ed80d14f8776f650c9cb1eff6b20c3eafccabe7ac8e610c8f48f9e22592d409"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -11995,6 +12101,34 @@ classes = [["specification", "wasmtime"]]
 
 [[compare.check]]
 check = "exec-accepts"
+program = "exec/version-identifier.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "exec/version-identifier.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "exec/version-maximum.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "exec/version-maximum.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
 program = "refused/01_implements_on_func_export.wast"
 required = true
 verdict = "holds"
@@ -12269,6 +12403,48 @@ classes = [["specification", "wasmtime"]]
 [[compare.check]]
 check = "exec-results"
 program = "refused/truncated-version.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/version-major.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/version-major.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/version-minor.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/version-minor.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/version-patch.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/version-patch.wast"
 required = true
 verdict = "holds"
 classes = [["specification", "wasmtime"]]
@@ -12406,15 +12582,15 @@ classes = [["specification", "wasmtime"]]
 implementation = "wasmtime"
 view = "accepts"
 required = true
-compared = 36
-agreeing = 36
+compared = 41
+agreeing = 41
 
 [[compare.view]]
 implementation = "wasmtime"
 view = "results"
 required = true
-compared = 36
-agreeing = 36
+compared = 41
+agreeing = 41
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
@@ -12499,4 +12675,44 @@ status = "hit"
 witness = "exec/valid-prerelease.wast"
 claims = [
   { program = "exec/valid-prerelease.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "version-maximum"
+status = "hit"
+witness = "exec/version-maximum.wast"
+claims = [
+  { program = "exec/version-maximum.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "version-major"
+status = "hit"
+witness = "refused/version-major.wast"
+claims = [
+  { program = "refused/version-major.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "version-minor"
+status = "hit"
+witness = "refused/version-minor.wast"
+claims = [
+  { program = "refused/version-minor.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "version-patch"
+status = "hit"
+witness = "refused/version-patch.wast"
+claims = [
+  { program = "refused/version-patch.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "version-identifier"
+status = "hit"
+witness = "exec/version-identifier.wast"
+claims = [
+  { program = "exec/version-identifier.wast", verdict = "holds" },
 ]

@@ -15,7 +15,8 @@ Composed with `wasm-krs` via `[package.metadata.krs.definitions.main]` (`depende
 Validation descends into nested text component declarations even when the enclosing component never instantiates them.
 Letters in each hyphen-delimited word of a kebab name must use the same ASCII case.
 The interface version check covers the three numeric components, leading zero rules, prerelease identifiers and build metadata.
-It does not enforce the reference parser's integer width limit on version numbers.
+Major, minor and patch values must fit the pinned Wasmtime component validator’s unsigned 64-bit range.
+Prerelease and build identifiers remain strings, including digit sequences larger than that range.
 The comparison checks acceptance and results. It does not establish that the validators reject at the same stage.
 
 ## `kink` Test Corpus (`kink/`)

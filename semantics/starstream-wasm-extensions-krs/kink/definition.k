@@ -102,11 +102,13 @@ module STARSTREAM-WASM
   // Nested declarations require validation even when no instance is created.
   syntax String ::= "nestedImplementsErr" "(" ComponentFields ")" [symbol(nestedImplementsErr), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar
-  syntax Bool ::= "versionChar" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool "," Int ")" [symbol(versionChar), function, total]
+  syntax Bool ::= "versionChar" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool "," Int "," Int ")" [symbol(versionChar), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionDigitValue
+  syntax Int ::= "versionDigitValue" "(" Int "," Int "," Int ")" [symbol(versionDigitValue), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart
   // Parts 0..2 are the numeric core, 3 is prerelease, 4 is build metadata.
   // Leading zeroes are forbidden in numeric core and numeric prerelease identifiers.
-  syntax Bool ::= "versionPart" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool ")" [symbol(versionPart), function, total]
+  syntax Bool ::= "versionPart" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool "," Int ")" [symbol(versionPart), function, total]
 
   // KRS starstream-wasm-extensions-krs/src/lib.rs: comp_field_implements_invalid
   rule [comp-field-implements-invalid]:
@@ -254,7 +256,7 @@ module STARSTREAM-WASM
   rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , Len:Int )
     requires At:Int <Int 0 [label(starstream_wasm--is_valid_interface_tail_at_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt, branch 2
-  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , At:Int ) andThenBool versionPart ( S:String , At:Int +Int 1 , Len:Int , 0 , 0 , true , false )
+  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , At:Int ) andThenBool versionPart ( S:String , At:Int +Int 1 , Len:Int , 0 , 0 , true , false , 0 )
     requires notBool (At:Int <Int 0) [label(starstream_wasm--is_valid_interface_tail_at_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabName
   rule isValidKebabName ( S:String ) => isValidKebabSlice ( S:String , 0 , lengthString(S:String) ) [label(starstream_wasm--is_valid_kebab_name)]
@@ -301,34 +303,43 @@ module STARSTREAM-WASM
   // KRS starstream-wasm-extensions-krs/src/lib.rs: nested_other
   rule nestedImplementsErr ( _:ComponentFields ) => #token("\"\"","String")::String [owise, label(starstream_wasm--nested_other)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 1
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , Numeric:Bool , Zero:Bool orElseBool ((Size:Int ==Int 0) andThenBool (Ch:Int ==Int 48)) )
-    requires (Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57) [label(starstream_wasm--version_char_1)]
+  rule versionChar ( _:String , _:Int , _:Int , Part:Int , _:Int , _:Bool , _:Bool , Value:Int , Ch:Int ) => false
+    requires (((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615) [label(starstream_wasm--version_char_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 2
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , _:Bool , _:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , false , false )
-    requires ((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (Part:Int >=Int 3)) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122))) [label(starstream_wasm--version_char_2)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , Numeric:Bool , Zero:Bool orElseBool ((Size:Int ==Int 0) andThenBool (Ch:Int ==Int 48)) , versionDigitValue ( Part:Int , Value:Int , Ch:Int ) )
+    requires ((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57) [label(starstream_wasm--version_char_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 3
-  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => false
-    requires ((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))) [label(starstream_wasm--version_char_3)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , _:Bool , _:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , false , false , 0 )
+    requires (((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (Part:Int >=Int 3)) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122))) [label(starstream_wasm--version_char_3)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 4
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int +Int 1 , 0 , true , false )
-    requires ((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int <Int 2) [label(starstream_wasm--version_char_4)]
+  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => false
+    requires (((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))) [label(starstream_wasm--version_char_4)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 5
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , 0 , true , false )
-    requires (((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int >=Int 3) [label(starstream_wasm--version_char_5)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int +Int 1 , 0 , true , false , 0 )
+    requires (((((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int <Int 2) [label(starstream_wasm--version_char_5)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 6
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 3 , 0 , true , false )
-    requires ((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (Ch:Int ==Int 45)) andThenBool (Part:Int ==Int 2) [label(starstream_wasm--version_char_6)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , 0 , true , false , 0 )
+    requires ((((((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int >=Int 3) [label(starstream_wasm--version_char_6)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 7
-  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 4 , 0 , true , false )
-    requires (((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (Ch:Int ==Int 43)) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)) [label(starstream_wasm--version_char_7)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 3 , 0 , true , false , 0 )
+    requires (((((((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (Ch:Int ==Int 45)) andThenBool (Part:Int ==Int 2) [label(starstream_wasm--version_char_7)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 8
-  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => false
-    requires ((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (notBool ((Ch:Int ==Int 43) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)))) [label(starstream_wasm--version_char_8)]
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 4 , 0 , true , false , 0 )
+    requires ((((((((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (Ch:Int ==Int 43)) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)) [label(starstream_wasm--version_char_8)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 9
+  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , Ch:Int ) => false
+    requires (((((((notBool ((((Part:Int <Int 3) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57)) andThenBool ((((Value:Int *Int 10) +Int Ch:Int) -Int 48) >Int 18446744073709551615))) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (notBool ((Ch:Int ==Int 43) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)))) [label(starstream_wasm--version_char_9)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionDigitValue, branch 1
+  rule versionDigitValue ( Part:Int , Value:Int , Ch:Int ) => ((Value:Int *Int 10) +Int Ch:Int) -Int 48
+    requires Part:Int <Int 3 [label(starstream_wasm--version_digit_value_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionDigitValue, branch 2
+  rule versionDigitValue ( Part:Int , _:Int , _:Int ) => 0
+    requires notBool (Part:Int <Int 3) [label(starstream_wasm--version_digit_value_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart, branch 1
-  rule versionPart ( _:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool ) => ((Part:Int >=Int 2) andThenBool (Size:Int >Int 0)) andThenBool (notBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1)))
+  rule versionPart ( _:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , _:Int ) => ((Part:Int >=Int 2) andThenBool (Size:Int >Int 0)) andThenBool (notBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1)))
     requires Index:Int >=Int Len:Int [label(starstream_wasm--version_part_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart, branch 2
-  rule versionPart ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool ) => versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , ordChar(substrString(S:String, Index:Int, Index:Int +Int 1)) )
+  rule versionPart ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int ) => versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Value:Int , ordChar(substrString(S:String, Index:Int, Index:Int +Int 1)) )
     requires notBool (Index:Int >=Int Len:Int) [label(starstream_wasm--version_part_2)]
 endmodule
 
@@ -2130,39 +2141,39 @@ module WASM-SYNTAX
   syntax CoreInstanceExportDesc ::= ExportDesc
   syntax CanonOpts ::= CanonOpt
 
+  syntax right krsgroup-594e77c0cdf2e7ac97d7a2e6
+  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
+  syntax right krsgroup-87592d75abbd9c48bfab2cdd
+  syntax right krsgroup-f913c32ac523c80eb00d9535
+  syntax right krsgroup-a35a4acea5bcca858d976e45
   syntax right krsgroup-db6fca7f7301ace33254566f
   syntax right krsgroup-69f89c8518da61a1178c05c8
-  syntax right krsgroup-0c59077839a5ca65a21b6b0a
-  syntax right krsgroup-dbd8a595293151dcd642e6a1
-  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
-  syntax right krsgroup-42bf80537c1257e57fc2b0a0
-  syntax right krsgroup-d5020dfe9751866ba57e1c60
-  syntax right krsgroup-d6a51504f00fa7f70cd6b90d
-  syntax right krsgroup-739254ca57476362102db3f7
-  syntax right krsgroup-efff6b25c7e7e0018e6cef76
-  syntax right krsgroup-4bcd3259bc6389051eb92a4e
-  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
-  syntax right krsgroup-081bc12da75e7ec8d3d714ab
-  syntax right krsgroup-f913c32ac523c80eb00d9535
-  syntax right krsgroup-627d20baa993d714f5af7a60
-  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
-  syntax right krsgroup-54fc4f8ae138c23459189bd3
-  syntax right krsgroup-da89453b7b730d38ce5724ab
   syntax right krsgroup-e19479e531a40f66774a5439
-  syntax right krsgroup-46bcc32485850ea2696cfb6a
-  syntax right krsgroup-a35a4acea5bcca858d976e45
-  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
-  syntax right krsgroup-594e77c0cdf2e7ac97d7a2e6
-  syntax right krsgroup-6fe857c9bbb2239f17c396b5
-  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
-  syntax right krsgroup-36e8919bc96064a0fdf76631
-  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
-  syntax right krsgroup-6d26c1fecdfe366b77d28297
   syntax right krsgroup-856060290f693c6705e452ca
-  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
-  syntax right krsgroup-87592d75abbd9c48bfab2cdd
+  syntax right krsgroup-739254ca57476362102db3f7
+  syntax right krsgroup-081bc12da75e7ec8d3d714ab
+  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
+  syntax right krsgroup-6fe857c9bbb2239f17c396b5
   syntax right krsgroup-24d0e1e65339d5bdc14021c7
+  syntax right krsgroup-dbd8a595293151dcd642e6a1
+  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
+  syntax right krsgroup-d5020dfe9751866ba57e1c60
+  syntax right krsgroup-0c59077839a5ca65a21b6b0a
+  syntax right krsgroup-42bf80537c1257e57fc2b0a0
+  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-d6a51504f00fa7f70cd6b90d
+  syntax right krsgroup-54fc4f8ae138c23459189bd3
+  syntax right krsgroup-6d26c1fecdfe366b77d28297
+  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-efff6b25c7e7e0018e6cef76
+  syntax right krsgroup-627d20baa993d714f5af7a60
+  syntax right krsgroup-36e8919bc96064a0fdf76631
   syntax right krsgroup-0b46d09f4bab5a43333fa091
+  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
+  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
+  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
+  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
+  syntax right krsgroup-4bcd3259bc6389051eb92a4e
 
   syntax lexical Digit = r"[0-9]"
   syntax lexical Exp = r"[eE]{Sign}?{Num}"
@@ -2176,8 +2187,8 @@ module WASM-SYNTAX
   syntax lexical StringElem = r"([^\\\"\\\\\\n\\r\\t]|\\\\[tnr'\\\"\\\\]|\\\\{HexDigit}{HexDigit}|\\\\u\\{{UnicodeScalarHex}\\})"
   syntax lexical UnicodeScalarHex = r"(0(_?0)*|(0_?)*({NzHex}|({NzHex}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit})|([1-9a-cA-Ce-fE-F]_?{HexDigit}_?{HexDigit}_?{HexDigit})|([dD]_?[0-7]_?{HexDigit}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})|(1_?0_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})))"
 
-  syntax #Layout ::= r"([\\ \\n\\r\\t])" [token]
   syntax #Layout ::= r"(;;[^\\n\\r]*)" [token]
+  syntax #Layout ::= r"([\\ \\n\\r\\t])" [token]
   syntax #Layout ::= r"(\\(;([^;]|;+[^;)])*;+\\))" [token]
 endmodule
 

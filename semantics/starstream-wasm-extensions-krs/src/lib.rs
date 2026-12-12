@@ -248,7 +248,7 @@ pub fn IsValidInterfaceTailAt(
     if at < 0 {
         IsValidKebabSlice(s, start, len)
     } else {
-        IsValidKebabSlice(s, start, at) && VersionPart(s, at + 1, len, 0, 0, true, false)
+        IsValidKebabSlice(s, start, at) && VersionPart(s, at + 1, len, 0, 0, true, false, 0)
     }
 }
 
@@ -267,6 +267,7 @@ pub fn VersionPart(
     size: Term<Int>,
     numeric: Term<Bool>,
     zero: Term<Bool>,
+    value: Term<Int>,
 ) -> Term<Bool> {
     if index >= len {
         part >= 2 && size > 0 && !(part < 4 && numeric && zero && size > 1)
@@ -279,9 +280,15 @@ pub fn VersionPart(
             size,
             numeric,
             zero,
+            value,
             string::ord(string::substr(s, index, index + 1)),
         )
     }
+}
+
+#[k::function(total, internal)]
+pub fn VersionDigitValue(part: Term<Int>, value: Term<Int>, ch: Term<Int>) -> Term<Int> {
+    if part < 3 { value * 10 + ch - 48 } else { 0 }
 }
 
 #[k::function(total, internal)]
@@ -293,9 +300,14 @@ pub fn VersionChar(
     size: Term<Int>,
     numeric: Term<Bool>,
     zero: Term<Bool>,
+    value: Term<Int>,
     ch: Term<Int>,
 ) -> Term<Bool> {
-    if ch >= 48 && ch <= 57 {
+    // The pinned component validator represents each numeric core field
+    // as a u64. Prerelease and build identifiers are strings.
+    if part < 3 && ch >= 48 && ch <= 57 && value * 10 + ch - 48 > 18446744073709551615 {
+        false
+    } else if ch >= 48 && ch <= 57 {
         VersionPart(
             s,
             index + 1,
@@ -304,19 +316,20 @@ pub fn VersionChar(
             size + 1,
             numeric,
             zero || (size == 0 && ch == 48),
+            VersionDigitValue(part, value, ch),
         )
     } else if part >= 3 && (ch == 45 || (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) {
-        VersionPart(s, index + 1, len, part, size + 1, false, false)
+        VersionPart(s, index + 1, len, part, size + 1, false, false, 0)
     } else if size == 0 || (part < 4 && numeric && zero && size > 1) {
         false
     } else if ch == 46 && part < 2 {
-        VersionPart(s, index + 1, len, part + 1, 0, true, false)
+        VersionPart(s, index + 1, len, part + 1, 0, true, false, 0)
     } else if ch == 46 && part >= 3 {
-        VersionPart(s, index + 1, len, part, 0, true, false)
+        VersionPart(s, index + 1, len, part, 0, true, false, 0)
     } else if ch == 45 && part == 2 {
-        VersionPart(s, index + 1, len, 3, 0, true, false)
+        VersionPart(s, index + 1, len, 3, 0, true, false, 0)
     } else if ch == 43 && (part == 2 || part == 3) {
-        VersionPart(s, index + 1, len, 4, 0, true, false)
+        VersionPart(s, index + 1, len, 4, 0, true, false, 0)
     } else {
         false
     }
