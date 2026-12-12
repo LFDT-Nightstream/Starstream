@@ -35,6 +35,7 @@ async function runNativeOracle(invocations: Invocation[], replies: HostReply[]) 
           ? { Result: { id: reply.Result.id, value: exactJsonValue(reply.Result.value) } }
           : reply),
         report_cardano: true,
+        report_primary_utxos: true,
         report_trap_kind: true,
       },
     })),
@@ -45,7 +46,7 @@ async function runNativeOracle(invocations: Invocation[], replies: HostReply[]) 
   return parseExactJson(native.stdout.toString()) as {
     end: string;
     reason?: string;
-    cells?: { outcome: string; observations: string[]; consumed: HostReply[]; remaining: HostReply[]; trap_kind?: string };
+    cells?: { outcome: string; observations: string[]; consumed: HostReply[]; remaining: HostReply[]; trap_kind?: string; primary_utxos: number };
   };
 }
 
@@ -71,6 +72,7 @@ if (native.end === "could-not-apply" && native.reason?.startsWith("wrong arity f
       (cells.outcome === "trap" && cells.trap_kind === "host-failure"))) {
     throw new Error(`Unexpected native result: ${native.reason ?? cells?.outcome}`);
   }
+  if (cells.primary_utxos !== 0) throw new Error("Cardano scripts must not allocate UTXOs");
   const normalize = (reply: HostReply) => {
     if ("Failed" in reply) return reply;
     const value = exactJsonValue(reply.Result.value);

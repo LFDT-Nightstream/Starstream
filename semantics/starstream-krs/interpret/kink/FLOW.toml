@@ -94,13 +94,6 @@ run = false
 compare = ["outcome", "observations"]
 domain = { include = [
   "cases/scripts/script-readings-*.toml",
-  "cases/graph/match-values-suspend-activation-0.toml",
-  "cases/graph/nested-borrow-left.toml",
-  "cases/graph/nested-borrow-right.toml",
-  "cases/graph/nested-borrow-untaken.toml",
-  "cases/graph/original-control-flow-assert-10.toml",
-  "cases/graph/original-control-flow-assert-255.toml",
-  "cases/graph/source-execution-constructor-source-controls-nested-construction.toml",
 ], exclude = [
   "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml",
 ] }
@@ -111,6 +104,15 @@ kind = "end"
 run = false
 compare = ["outcome"]
 domain = { include = [
+  # Wasm unreachable does not identify a specific source error. RunTest
+  # has no script reading, and allocated resources need a separate observer.
+  "cases/graph/original-control-flow-assert-10.toml",
+  "cases/graph/original-control-flow-assert-255.toml",
+  "cases/graph/match-values-suspend-activation-0.toml",
+  "cases/graph/nested-borrow-left.toml",
+  "cases/graph/nested-borrow-right.toml",
+  "cases/graph/nested-borrow-untaken.toml",
+  "cases/graph/source-execution-constructor-source-controls-nested-construction.toml",
   "cases/control/loop-exits-ordinary-trap.toml",
   "cases/control/loop-exits-prepared-trap.toml",
   "cases/effects/outer-instance-handler.toml",

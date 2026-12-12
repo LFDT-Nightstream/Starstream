@@ -937,6 +937,7 @@ Explicit emit events ───────────────────�
         On the pinned runtime, an unhandled effect clears both stacks, yet a later component entry in the same store fails.
         The store reuse test executes a handled callback before failure and in a fresh store afterward.
         The <a href="../interpret/kink/observe-native.ts">guest comparison</a> requires an observed trap cause.
+        For tests and exports without hydrated inputs it reports an empty UTXO history only when the primary Store recorded zero allocations. Cases that allocate UTXOs need the resource observer or an outcome-only comparison.
         Wasm <code>unreachable</code> alone leaves the source cause unknown.
         The adapter attributes a checked Wasm trap to integer overflow only when the same actions complete with wrapping arithmetic in a fresh store.</p>
       <p>The integration crate hosts the native comparison oracle (<code>starstream-native-oracle</code>) and the end-to-end <a href="../integration/kink/handoffs/FLOW.toml">handoffs corpus</a> (<code>starstream-diagnostic-input:transaction</code>), comparing composed KRS execution against the native compiler and Wasmtime runtime.</p>

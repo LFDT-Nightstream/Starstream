@@ -23264,7 +23264,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/match-values-suspend-activation-0.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "ade6f3ab3cd3ef058e918ee3b433430310460f4315b91a912e49f2859caa2faa"
 
@@ -23273,8 +23274,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/match-values-suspend-activation-0.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "ade6f3ab3cd3ef058e918ee3b433430310460f4315b91a912e49f2859caa2faa"
 
@@ -23531,7 +23531,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-left.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "b9465f6685a3dd7060b1fb6f0e49144b95d9f7cad4f704009116cd64aac84c66"
 
@@ -23540,8 +23541,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-left.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "b9465f6685a3dd7060b1fb6f0e49144b95d9f7cad4f704009116cd64aac84c66"
 
@@ -23609,7 +23609,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-right.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "227eab02a3d5447307136e87f3bc589e052b290aa1f7ba74f73e066f69f674de"
 
@@ -23618,8 +23619,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-right.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "227eab02a3d5447307136e87f3bc589e052b290aa1f7ba74f73e066f69f674de"
 
@@ -23648,7 +23648,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-untaken.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "8b4cb318b1c342f1a2452433aa85782ff07bbff27cd11cea1b5cc888b0bc4288"
 
@@ -23657,8 +23658,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/nested-borrow-untaken.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "8b4cb318b1c342f1a2452433aa85782ff07bbff27cd11cea1b5cc888b0bc4288"
 
@@ -23921,7 +23921,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/original-control-flow-assert-10.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "f454c5098160d52ebaf64aedbae0cccdc7e9840d137045e18407ed3658945f8a"
 
@@ -23930,8 +23931,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/original-control-flow-assert-10.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "f454c5098160d52ebaf64aedbae0cccdc7e9840d137045e18407ed3658945f8a"
 
@@ -23960,7 +23960,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/original-control-flow-assert-255.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "11f9993f6f624e002abeaa77294d97fcb6926b8d2ad57c29cd56ce22a51f9341"
 
@@ -23969,8 +23970,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/original-control-flow-assert-255.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "11f9993f6f624e002abeaa77294d97fcb6926b8d2ad57c29cd56ce22a51f9341"
 
@@ -24845,7 +24845,8 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/source-execution-constructor-source-controls-nested-construction.toml"
 view = "native-scripts"
 required = true
-verdict = "equal"
+verdict = "not-compared"
+reason = "outside-domain"
 outcome = "final"
 request_sha256 = "0b74df1e766fd949b05c81437c0daaf595dff45e4b160393d7649809b1818b83"
 
@@ -24854,8 +24855,7 @@ implementation = "native-starstream-wasmtime"
 program = "cases/graph/source-execution-constructor-source-controls-nested-construction.toml"
 view = "native-outcome"
 required = true
-verdict = "not-compared"
-reason = "outside-domain"
+verdict = "equal"
 outcome = "final"
 request_sha256 = "0b74df1e766fd949b05c81437c0daaf595dff45e4b160393d7649809b1818b83"
 
@@ -36049,15 +36049,15 @@ agreeing = 425
 implementation = "native-starstream-wasmtime"
 view = "native-scripts"
 required = true
-compared = 17
-agreeing = 17
+compared = 10
+agreeing = 10
 
 [[compare.view]]
 implementation = "native-starstream-wasmtime"
 view = "native-outcome"
 required = true
-compared = 21
-agreeing = 21
+compared = 28
+agreeing = 28
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next

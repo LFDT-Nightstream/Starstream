@@ -204,6 +204,9 @@ async fn execute_component(
     };
     let outcome = driver.run(actions).await?;
     let mut cells = json!({"outcome": outcome, "observations": driver.observations});
+    if inputs["report_primary_utxos"] == true {
+        cells["primary_utxos"] = json!(driver.primary_store.data().coroutines);
+    }
     if inputs["report_cardano"] == true {
         let fixture = driver
             .primary_store

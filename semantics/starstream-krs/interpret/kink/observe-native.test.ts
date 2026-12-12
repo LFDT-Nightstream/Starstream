@@ -59,3 +59,15 @@ test("module, entry and checked body substitutions fail before native execution"
   changed.Modules.modules[0].Module.program.Definitions.definitions.pop();
   await expect(run({ program: changed })).rejects.toThrow("No native source binding");
 });
+
+test("empty returned resource history requires a measured zero allocation count", async () => {
+  const entry = "effect-handler-boundaries.star";
+  const inputs = { program, entry, invocations: [{ RunTest: { module: entry, index: 0 } }] };
+  const request = JSON.stringify({ protocol: "kink-implementation/6", inputs });
+  const observed = (primary_utxos?: number) => handleRequest(request, async () => ({
+    end: "final", cells: { outcome: "completed", observations: [], primary_utxos },
+  })).then(raw => JSON.parse(raw).cells.guest_outcome);
+  await expect(observed()).rejects.toThrow("Missing native UTXO allocation count");
+  expect(await observed(0)).toEqual({ Returned: { ty: "Unit", value: "Unit", resources: {} } });
+  expect(await observed(1)).toBe("Pending");
+});

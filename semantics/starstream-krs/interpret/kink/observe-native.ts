@@ -119,6 +119,7 @@ function oracleInputs(sourceHex: string, invocations: Invocation[], checkOverflo
       source: { $hex: sourceHex },
       check_overflows: checkOverflows,
       report_trap_kind: true,
+      report_primary_utxos: true,
       actions,
     },
   };
@@ -127,7 +128,7 @@ function oracleInputs(sourceHex: string, invocations: Invocation[], checkOverflo
 type OracleResponse = {
   end: string;
   reason?: string;
-  cells?: { outcome: string; observations: string[]; trap_kind?: string };
+  cells?: { outcome: string; observations: string[]; trap_kind?: string; primary_utxos?: number };
 };
 
 async function invokeOracleOneShot(payload: unknown): Promise<OracleResponse> {
@@ -316,6 +317,17 @@ export async function handleRequest(raw: string, askOracle: (payload: unknown) =
     });
   }
 
+  // Tests and scripts here start without hydrated inputs and run on the
+  // primary Store. A single allocation (even retired) rules out an empty
+  // resource history. Leave the detailed result unavailable in that case.
+  if (observed.cells.primary_utxos === undefined) throw new Error("Missing native UTXO allocation count");
+  if (observed.cells.primary_utxos !== 0) {
+    return JSON.stringify({
+      end: "final",
+      cells: { outcome: "completed", guest_outcome: "Pending", observations: observed.cells.observations },
+      readings: [],
+    });
+  }
   if (isRunTest) {
     return JSON.stringify({
       end: "final",
