@@ -98,8 +98,9 @@ The native snapshots keep concrete observations of the provisional reference.
 The paired projections compare ordered inputs and logical transaction effects, and compare call arguments, results, and trace ordering by instance on the successful cases.
 The KRS replay adapter labels logical values for equality within its run. The native replay uses the actual artifact commitments.
 The required peer checks compare the KRS and native observations directly. KINK also emits report-only comparisons against the typed fixture transport.
-The fixture does not submit a transaction, prove it, or verify its proof.
-Run those comparisons through their existing ledger and interleaving boundaries when those claims are in scope.
+The locked handoff corpus stops before submission.
+The [two-counter tests](#two-counter-transaction-through-submission) exercise submission separately.
+Proof generation and verification remain outside both checks.
 
 Build the transaction observer from the Starstream KRS workspace with `cargo build --locked --manifest-path integration/kink/handoffs/native-ledger-oracle/Cargo.toml`.
 The native client resolves the root's coordinator import against a map keyed by the actual emitted callee digest, so the successful transactions exercise the packaged link as well as the WIT snapshot.
@@ -120,3 +121,31 @@ bun test integration/kink/handoffs/interleave.test.ts integration/kink/handoffs/
 
 The locked run records seven agreeing native snapshots and six required peer checks.
 The peer checks cover four transaction outcomes and two survivor trace projections.
+
+## Two-counter transaction through submission
+
+The standalone [counter tests](counter-handoff.test.ts) use the two survivor inputs from FLOW.toml.
+They retain the assembled transaction, hydrated input bindings and complete instance history before KINK projection.
+The tests compare the per-process events and scheduler outputs, run Quint, then carry KRS successors from loading through execution, output scanning and finalization.
+A changed call receiver or argument must alter the observed history even when its event names are unchanged.
+
+The native capture supplies the two artifact-specific script identities and storage roots.
+The adapter checks decoded counts and input lineage before associating those roots with the interpreter snapshots.
+The native event encoder and fold derive process commitments, with coordinator numbering starting at one and UTXO numbering starting at zero.
+The native verifier and KRS encoder share the fold primitive.
+Swapping two UTXO process assignments must change the transaction commitment.
+This tests the transcript and the bindings without generating a Wasm proof.
+
+The ledger statement facet checks entry IDs derived from the guest handles against the public statement.
+It must refuse the same transaction with swapped public IDs.
+The submit facet receives the successfully bound transaction and host-supplied digest and nonce.
+The tests read the published transaction, spend its survivor, then check both the historical snapshot and the empty live set.
+The native ledger observer stops at assembly. Submission and subsequent reads here use the KRS ledger.
+
+After building the observers above, run from the Starstream KRS workspace with the configured KRS and Quint executables.
+
+```sh
+(cd ../.. && cargo build -p starstream-interleaving-oracle)
+bun test ../starstream-interleaving-krs/replay.test.ts ../starstream-interleaving-krs/finalize.test.ts
+bun test ../starstream-ledger-krs/session.test.ts integration/kink/handoffs/counter-handoff.test.ts
+```
