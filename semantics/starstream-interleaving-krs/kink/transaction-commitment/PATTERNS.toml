@@ -46,3 +46,82 @@ pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitmen
 id = "invalid-entry-resources-refuse-commitment"
 programs = ["cases/invalid-entry-resource-id.toml", "cases/out-of-range-entry-resource.toml"]
 pattern = '<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>'
+
+[[pattern]]
+id = "exact-token-and-consumed-slot"
+programs = [ "cases/token-and-consumed-slot.toml" ]
+pattern = """
+<result>
+  # transactionCommitmentBlocks(
+    ListItem(ListItem(1398013953) ListItem(1) ListItem(1) ListItem(2) ListItem(3) ListItem(4) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013954) ListItem(1) ListItem(0) ListItem(2) ListItem(0) ListItem(3) ListItem(0) ListItem(4))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013953) ListItem(5) ListItem(7) ListItem(8) ListItem(9) ListItem(10) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013953) ListItem(2) ListItem(7) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013960) ListItem(9) ListItem(0) ListItem(10) ListItem(0) ListItem(11) ListItem(0) ListItem(12))
+    ListItem(ListItem(0) ListItem(31) ListItem(32) ListItem(33) ListItem(34) ListItem(1) ListItem(2) ListItem(0))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013955) ListItem(1) ListItem(17) ListItem(18) ListItem(19) ListItem(20) ListItem(11) ListItem(12))
+    ListItem(ListItem(13) ListItem(14) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(1) ListItem(0) ListItem(1) ListItem(0) ListItem(1) ListItem(0) ListItem(1))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013957) ListItem(5) ListItem(51) ListItem(52) ListItem(53) ListItem(54) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013955) ListItem(9) ListItem(3) ListItem(0) ListItem(0) ListItem(0) ListItem(91) ListItem(92))
+    ListItem(ListItem(93) ListItem(94) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013957) ListItem(13) ListItem(131) ListItem(132) ListItem(133) ListItem(134) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013961) ListItem(2) ListItem(1) ListItem(7) ListItem(0) ListItem(0) ListItem(0) ListItem(21))
+    ListItem(ListItem(22) ListItem(23) ListItem(24) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013961) ListItem(6) ListItem(9) ListItem(13) ListItem(0) ListItem(0) ListItem(0) ListItem(61))
+    ListItem(ListItem(62) ListItem(63) ListItem(64) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013958) ListItem(4) ListItem(41) ListItem(42) ListItem(43) ListItem(44) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013958) ListItem(8) ListItem(81) ListItem(82) ListItem(83) ListItem(84) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013959) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0)) )
+</result>
+"""
+
+[[pattern]]
+id = "exact-nonpalindromic-methods"
+programs = [ "cases/nonpalindromic-methods.toml" ]
+pattern = """
+<result>
+  # transactionCommitmentBlocks(
+    ListItem(ListItem(1398013953) ListItem(1) ListItem(1) ListItem(2) ListItem(3) ListItem(4) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013954) ListItem(1) ListItem(0) ListItem(2) ListItem(0) ListItem(3) ListItem(0) ListItem(4))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013953) ListItem(5) ListItem(7) ListItem(8) ListItem(9) ListItem(10) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013953) ListItem(2) ListItem(7) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013960) ListItem(9) ListItem(0) ListItem(10) ListItem(0) ListItem(11) ListItem(0) ListItem(12))
+    ListItem(ListItem(0) ListItem(31) ListItem(32) ListItem(33) ListItem(34) ListItem(1) ListItem(2) ListItem(0))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013955) ListItem(1) ListItem(17) ListItem(18) ListItem(19) ListItem(20) ListItem(11) ListItem(12))
+    ListItem(ListItem(13) ListItem(14) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2) ListItem(0) ListItem(2))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(1) ListItem(0) ListItem(1) ListItem(0) ListItem(1) ListItem(0) ListItem(1))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013956) ListItem(3) ListItem(0) ListItem(3) ListItem(0) ListItem(3) ListItem(0) ListItem(3))
+    ListItem(ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013957) ListItem(5) ListItem(51) ListItem(52) ListItem(53) ListItem(54) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013955) ListItem(9) ListItem(3) ListItem(0) ListItem(0) ListItem(0) ListItem(91) ListItem(92))
+    ListItem(ListItem(93) ListItem(94) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013957) ListItem(13) ListItem(131) ListItem(132) ListItem(133) ListItem(134) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013961) ListItem(2) ListItem(1) ListItem(7) ListItem(0) ListItem(0) ListItem(0) ListItem(21))
+    ListItem(ListItem(22) ListItem(23) ListItem(24) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013961) ListItem(6) ListItem(9) ListItem(13) ListItem(0) ListItem(0) ListItem(0) ListItem(61))
+    ListItem(ListItem(62) ListItem(63) ListItem(64) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013958) ListItem(4) ListItem(41) ListItem(42) ListItem(43) ListItem(44) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013958) ListItem(8) ListItem(81) ListItem(82) ListItem(83) ListItem(84) ListItem(0) ListItem(0))
+    ListItem(ListItem(1398013959) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0) ListItem(0)) )
+</result>
+"""
+
+[[pattern]]
+id = "isolated-entry-errors"
+programs = [ "cases/entry-short.toml", "cases/entry-invalid-kind.toml", "cases/entry-negative.toml", "cases/entry-overflow.toml", "cases/entry-utxo-range.toml", "cases/entry-token-range.toml" ]
+pattern = """
+<result> # refusedTransactionCommitment(# invalidTransactionCommitment) </result>
+"""

@@ -106,11 +106,35 @@ projections = [
   { name = "commitment-result", status = "killed", killer = "cases/out-of-range-entry-resource.toml" },
 ]
 
+[[run.mutation]]
+id = "commit-root-before-storage"
+status = "killed"
+killer = "cases/nonpalindromic-methods.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/nonpalindromic-methods.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-entry-padding-width"
+status = "killed"
+killer = "cases/entry-short.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/entry-short.toml" },
+]
+
+[[run.mutation]]
+id = "permit-reserved-resource"
+status = "killed"
+killer = "cases/entry-invalid-kind.toml"
+projections = [
+  { name = "commitment-result", status = "killed", killer = "cases/entry-invalid-kind.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "commitment-result"
-killed = 10
+killed = 13
 survivors = 0
 
 [coverage]
@@ -459,6 +483,66 @@ request_sha256 = "9de0ec87fd36b4df27e5316168ab59022b22aa00e5fa43a40d900680b2a5aa
 
 [[compare.verdict]]
 implementation = "native-commitment"
+program = "cases/entry-invalid-kind.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "d12e01b9482b9cc4461df09dc7361d36a459c31811aaa1ac13244027a530e48a"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-negative.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "0b61b1e7573e597b26cae18fc7a82745f861448ed875b0c8960fe05838b236fb"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-overflow.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "41feb62cc3617c9259056345c3d10b14f1f05ed999bd7e40e5c1ac90114dfec9"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-short.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "643eda613c13dc1b856654d7a44618f1ce9916910687b082b1000b2e189ce881"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-token-range.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "4f45a4adff5219198c08ff5f748bfede63b9376eef801dfb0a72ce6ce177455f"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/entry-utxo-range.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionCommitment"}'
+outcome = "rejected"
+request_sha256 = "29541e7cd3c83b3ce28b5a73836945289657fd4c3dfd5b55b7e1189bfba1ee0c"
+
+[[compare.verdict]]
+implementation = "native-commitment"
 program = "cases/invalid-entry-resource-id.toml"
 view = "native-verifier-refusal"
 required = true
@@ -476,6 +560,15 @@ verdict = "equal"
 refused = '{"end":"crate::transaction_commitment::refused","reason":"TransactionStatement"}'
 outcome = "rejected"
 request_sha256 = "0cfebc8fa05df5cb8daf9c751377eb0742f1c174e495d267905834c49d4428b9"
+
+[[compare.verdict]]
+implementation = "native-commitment"
+program = "cases/max-canonical-root.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "78bcf66c9dc2de23c45a89cee8d9865ade008ffb5134ccfabed390cebc4ba9c4"
 
 [[compare.verdict]]
 implementation = "native-commitment"
@@ -549,6 +642,15 @@ request_sha256 = "9ebf4ee176e2329012ff5e7d9a8c8344f80a5d6bf242e98f6966c40350ad1a
 
 [[compare.verdict]]
 implementation = "native-commitment"
+program = "cases/nonpalindromic-methods.toml"
+view = "native-verifier-refusal"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "08c6c6e01350e2ce0efee02ce072c156f8994ebfc50a3467f86ef1e96dbe98b9"
+
+[[compare.verdict]]
+implementation = "native-commitment"
 program = "cases/out-of-range-entry-resource.toml"
 view = "native-verifier-refusal"
 required = true
@@ -603,8 +705,8 @@ request_sha256 = "b7e4d61b6f153a5d9a41c68b06fe64935b331cfcbcc6178128bb969b57b362
 implementation = "native-commitment"
 view = "native-verifier-refusal"
 required = true
-compared = 15
-agreeing = 15
+compared = 23
+agreeing = 23
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
@@ -691,4 +793,33 @@ witness = "cases/invalid-entry-resource-id.toml"
 claims = [
   { program = "cases/invalid-entry-resource-id.toml", verdict = "holds" },
   { program = "cases/out-of-range-entry-resource.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exact-token-and-consumed-slot"
+status = "hit"
+witness = "cases/token-and-consumed-slot.toml"
+claims = [
+  { program = "cases/token-and-consumed-slot.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "exact-nonpalindromic-methods"
+status = "hit"
+witness = "cases/nonpalindromic-methods.toml"
+claims = [
+  { program = "cases/nonpalindromic-methods.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "isolated-entry-errors"
+status = "hit"
+witness = "cases/entry-invalid-kind.toml"
+claims = [
+  { program = "cases/entry-invalid-kind.toml", verdict = "holds" },
+  { program = "cases/entry-negative.toml", verdict = "holds" },
+  { program = "cases/entry-overflow.toml", verdict = "holds" },
+  { program = "cases/entry-short.toml", verdict = "holds" },
+  { program = "cases/entry-token-range.toml", verdict = "holds" },
+  { program = "cases/entry-utxo-range.toml", verdict = "holds" },
 ]

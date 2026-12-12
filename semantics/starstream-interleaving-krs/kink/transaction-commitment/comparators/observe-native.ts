@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { join, resolve } from "node:path";
+import { parseExactJson, runDefinition } from "../../../../starstream-krs/krs-run";
 
 const repository = Bun.env.STARSTREAM_REPOSITORY ?? resolve(import.meta.dir, "../../../../..");
 
@@ -22,7 +23,9 @@ type NativeAnswer = { refused: "TransactionStatement" | "TransactionCommitment" 
 
 const oracle = Bun.env.STARSTREAM_DIGEST_BOUNDARY_ORACLE
   ?? join(repository, "target/debug/starstream-interleaving-oracle");
-const request = await Bun.stdin.json() as Request;
+// KINK may send integer words either as JSON numbers or as decimal strings.
+// Preserve numeric tokens before Bun can round them to a JS number.
+const request = parseExactJson(await Bun.stdin.text()) as Request;
 assert.equal(request.protocol, "kink-implementation/6");
 const { statement: { Statement: statement }, roots } = request.inputs.request.Encode;
 const traceCommitments: Record<string, WireInteger[]> = Array.isArray(roots)
@@ -39,21 +42,39 @@ const nativeInput = {
   },
   trace_commitments: traceCommitments,
 };
-const run = Bun.spawnSync([oracle, "--commitment"], {
-  stdin: Buffer.from(JSON.stringify(nativeInput, (_key, value) => {
+function words(input: unknown) {
+  return JSON.stringify(input, (_key, value) => {
     if (typeof value === "string") {
       assert.match(value, /^-?\d+$/);
       return JSON.rawJSON(value);
     }
     return value;
-  })),
-});
-assert.equal(run.exitCode, 0, run.stderr.toString());
-const answer: NativeAnswer = JSON.parse(run.stdout.toString());
+  });
+}
+
+function observe(mode: "--commitment" | "--fold", input: unknown): NativeAnswer {
+  const run = Bun.spawnSync([oracle, mode], { stdin: Buffer.from(words(input)) });
+  assert.equal(run.exitCode, 0, run.stderr.toString());
+  return parseExactJson(run.stdout.toString()) as NativeAnswer;
+}
+
+const answer = observe("--commitment", nativeInput);
 if ("refused" in answer) {
   console.log(JSON.stringify({ end: "rejected", refused: {
     end: "crate::transaction_commitment::refused", reason: answer.refused,
   }, readings: [] }));
 } else {
+  // The acceptance view alone cannot distinguish two successful encodings.
+  // Fold the model's actual blocks with the same primitive used by the verifier.
+  const pgm = { Encode: {
+    statement: { Statement: statement },
+    roots: { $map: Object.entries(traceCommitments).map(([key, value]) => [Number(key), { $list: value }]) },
+  } };
+  const model = runDefinition("starstream-interleaving-krs", "transaction-commitment",
+    "--manifest-path", join(import.meta.dir, "../../../Cargo.toml"), "--input", "PGM=" + words(pgm));
+  assert.equal(model.class, "finished", model.reason);
+  const { Transcript: { blocks } } = model.cells.result as { Transcript: { blocks: WireInteger[][] } };
+  const folded = observe("--fold", blocks);
+  assert.equal(words(folded), words(answer), "KRS transcript fold differs from native commitment");
   console.log(JSON.stringify({ end: "final", cells: {}, readings: [] }));
 }

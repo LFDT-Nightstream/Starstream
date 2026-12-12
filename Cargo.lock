@@ -3818,6 +3818,9 @@ dependencies = [
 name = "starstream-interleaving-oracle"
 version = "0.0.0"
 dependencies = [
+ "neo-application",
+ "neo-math",
+ "p3-field",
  "serde",
  "serde_json",
  "starstream-interleaving-prover",

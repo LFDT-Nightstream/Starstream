@@ -3,6 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
 
+use neo_application::event_commitment::{EventCommitmentState, fold_blocks};
+use neo_math::F;
+use p3_field::PrimeField64;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use starstream_interleaving_prover::{
@@ -217,6 +220,17 @@ fn parse_commitment_input(
     ))
 }
 
+/// Fold the model's already framed transcript without reconstructing any records.
+fn run_fold() -> Result<Value, Box<dyn std::error::Error>> {
+    let blocks: Vec<[u64; 8]> = serde_json::from_reader(io::stdin().lock())?;
+    if blocks.is_empty() || blocks.iter().flatten().any(|&word| word >= F::ORDER_U64) {
+        return Err("expected a nonempty transcript of canonical field words".into());
+    }
+    let blocks: Vec<_> = blocks.into_iter().map(|block| block.map(F::new)).collect();
+    let digest = fold_blocks(EventCommitmentState::default(), &blocks).canonical_u64();
+    Ok(json!({ "digest": digest }))
+}
+
 fn run_commitment() -> Result<Value, Box<dyn std::error::Error>> {
     let raw: RawCommitmentInput = serde_json::from_reader(io::stdin().lock())?;
     let answer = match parse_commitment_input(raw) {
@@ -366,8 +380,9 @@ fn run_schedule() -> Result<Value, Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let answer = match std::env::args().nth(1).as_deref() {
         Some("--commitment") => run_commitment()?,
+        Some("--fold") => run_fold()?,
         Some("--schedule") => run_schedule()?,
-        _ => return Err("expected --commitment or --schedule".into()),
+        _ => return Err("expected --commitment, --fold or --schedule".into()),
     };
     serde_json::to_writer(io::stdout().lock(), &answer)?;
     Ok(())
