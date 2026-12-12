@@ -29,7 +29,7 @@ misunderstanding = "Replay of an already-published transaction is reported as a 
 expect = "kill"
 
 [[mutation.edit]]
-rule = "starstream_ledger--submit--plan_submission_8"
+rule = "starstream_ledger--submit--plan_submission_9"
 find = '"already-exists"'
 replace = '"nonce-too-low"'
 
@@ -122,3 +122,30 @@ expect = "kill"
 rule = "commit-submission"
 find = "updateMap(AccountNonces:Map, Nonces:Map)"
 replace = "Nonces:Map"
+
+[[mutation]]
+id = "creation-ignores-seed"
+misunderstanding = "Fresh creation indices only need to be unique within the transaction."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--submit--check_fresh_id"
+find = "(Seed:Bytes ==K Actual:Bytes)"
+replace = "true"
+
+[[mutation]]
+id = "creation-reuses-index"
+misunderstanding = "Two new outputs can share a creation index."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--submit--check_fresh_id"
+find = "(notBool Index:Int in Created:Set)"
+replace = "true"
+
+[[mutation]]
+id = "ignore-continued-identity"
+misunderstanding = "A continuation with the same contract and instance can change its coroutine ID."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_ledger--submit--supplied_identity"
+find = "=> {Ids:List [ Index:Int ]}:>NativeId ==K Coroutine:Coroutine"
+replace = "=> true"

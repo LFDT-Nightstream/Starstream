@@ -22,6 +22,14 @@ use crate::common::{
     transaction_json, unwrap_variant, wrpc_client,
 };
 
+fn native_id(value: &Value) -> anyhow::Result<CoroutineId> {
+    let fields = unwrap_variant(value, "Id").ok_or_else(|| anyhow!("expected coroutine Id"))?;
+    Ok(CoroutineId {
+        seed: parse_bytes32(&fields["seed"])?,
+        index: u32::try_from(parse_i128(&fields["index"])?)?,
+    })
+}
+
 pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     let mut keybook = KeyBook::new();
     let admin_case = parse_bytes32(&inputs["admin"]).unwrap_or([0x42; 32]);
@@ -148,7 +156,9 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         init_published.push((d, tx));
     }
 
-    let mut init_live: Vec<(TransactionInput, TransactionInput, TransactionOutput)> = Vec::new();
+    let supplied = unwrap_variant(&inputs["identities"], "Supplied");
+    let mut genesis_ids = BTreeMap::new();
+    let mut init_live: Vec<(TransactionInput, TransactionOutput)> = Vec::new();
     let mut live_refs: BTreeSet<TransactionInput> = BTreeSet::new();
     for entry in parse_map_entries(&inputs["live"])? {
         let pair = entry
@@ -157,10 +167,23 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         let r = parse_output_ref(&pair[0])?;
         let u = unwrap_variant(&pair[1], "Unspent")
             .ok_or_else(|| anyhow!("expected Unspent: {}", pair[1]))?;
-        let coro = parse_output_ref(&u["coroutine"])?;
+        if supplied.is_some() {
+            if r.transaction.is_some() {
+                return Ok(could_not_apply(
+                    "native identity setup requires genesis inputs",
+                ));
+            }
+            let id = native_id(&u["coroutine"])?;
+            if id.seed != genesis_coroutine_id(0).seed || genesis_ids.values().any(|i| *i == id) {
+                return Ok(could_not_apply("invalid genesis identity"));
+            }
+            genesis_ids.insert(r.index, id);
+        } else {
+            parse_output_ref(&u["coroutine"])?;
+        }
         let out = parse_snapshot(&u["output"])?;
         live_refs.insert(r.clone());
-        init_live.push((r, coro, out));
+        init_live.push((r, out));
     }
 
     let mut init_nonces: Vec<([u8; 32], u64)> = Vec::new();
@@ -177,7 +200,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     // 1. Live genesis outputs (`init_live` with `transaction == None`)
     // 2. Genesis inputs spent by `init_published` transactions
     let mut max_genesis: usize = 0;
-    for (r, _, _) in &init_live {
+    for (r, _) in &init_live {
         if r.transaction.is_none() {
             max_genesis = max_genesis.max(r.index as usize + 1);
         }
@@ -207,7 +230,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
     let mut seeded_genesis = vec![placeholder_out.clone(); max_genesis];
 
     // If a genesis output is live, put its exact snapshot there.
-    for (r, _, out) in &init_live {
+    for (r, out) in &init_live {
         if r.transaction.is_none() {
             seeded_genesis[r.index as usize] = out.clone();
         }
@@ -230,7 +253,10 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     let mut output_coroutines: BTreeMap<TransactionInput, CoroutineId> = BTreeMap::new();
     for (index, out) in seeded_genesis.iter_mut().enumerate() {
-        out.coroutine = genesis_coroutine_id(index);
+        out.coroutine = genesis_ids
+            .get(&(index as u32))
+            .copied()
+            .unwrap_or_else(|| genesis_coroutine_id(index));
         output_coroutines.insert(TransactionInput::genesis(index as u32), out.coroutine);
     }
 
@@ -388,7 +414,7 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
 
     // Seed any live Transaction outputs whose tx was not in `init_published`.
     let mut extra_live_txs: BTreeMap<[u8; 32], Vec<(u32, TransactionOutput)>> = BTreeMap::new();
-    for (r, _, out) in &init_live {
+    for (r, out) in &init_live {
         if let Some(d) = r.transaction
             && !tx_digest_map.contains_key(&d)
         {
@@ -481,7 +507,25 @@ pub async fn evaluate(inputs: &Value) -> anyhow::Result<Value> {
         nonces: sub_nonces,
         required_signers,
     };
-    assign_transaction_coroutines(&mut target_tx, &output_coroutines);
+    if let Some(selected) = supplied {
+        if parse_bytes32(&selected["seed"])? != starstream_ledger::coroutine_seed(&target_tx.nonces)
+        {
+            return Ok(could_not_apply(
+                "expected seed differs from authenticated native nonces",
+            ));
+        }
+        let ids = parse_list_entries(&selected["ids"])?;
+        if ids.len() != target_tx.outputs.len() {
+            return Ok(could_not_apply(
+                "one supplied identity is required per output",
+            ));
+        }
+        for (out, id) in target_tx.outputs.iter_mut().zip(ids) {
+            out.coroutine = native_id(id)?;
+        }
+    } else {
+        assign_transaction_coroutines(&mut target_tx, &output_coroutines);
+    }
     let target_real_digest = target_tx.digest()?;
 
     // Submit the target COSE envelope to `Ledger::handle_http`!
@@ -551,6 +595,10 @@ fn classify_submit_error(status: StatusCode, body: &str) -> Value {
                 && body.ends_with(" with a different contract, instance or coroutine")
             {
                 "output-coroutine-mismatch"
+            } else if body.starts_with("output ")
+                && body.ends_with(" creates a coroutine with another seed or a duplicate index")
+            {
+                "output-coroutine-invalid"
             } else if body == "protected `kid` header must be a raw 32-byte Ed25519 public key" {
                 "invalid-signer-key"
             } else if body == "envelope must contain at least one signature" {

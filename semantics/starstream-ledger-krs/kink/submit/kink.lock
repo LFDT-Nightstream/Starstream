@@ -146,21 +146,51 @@ projections = [
   { name = "submission-state", status = "killed", killer = "cases/max-signer-nonce-native-peer.toml" },
 ]
 
+[[run.mutation]]
+id = "creation-ignores-seed"
+status = "killed"
+killer = "cases/identity-fresh-seed.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/identity-fresh-seed.toml" },
+  { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/identity-fresh-seed.toml" },
+]
+
+[[run.mutation]]
+id = "creation-reuses-index"
+status = "killed"
+killer = "cases/identity-fresh-duplicate.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/identity-fresh-duplicate.toml" },
+  { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/identity-fresh-duplicate.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-continued-identity"
+status = "killed"
+killer = "cases/identity-continued-index.toml"
+projections = [
+  { name = "submit-result", status = "killed", killer = "cases/identity-continued-index.toml" },
+  { name = "published-application-event-state", status = "survived" },
+  { name = "submission-state", status = "killed", killer = "cases/identity-continued-index.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "submit-result"
-killed = 10
+killed = 13
 survivors = 2
 
 [[run.projection]]
 name = "published-application-event-state"
 killed = 1
-survivors = 11
+survivors = 14
 
 [[run.projection]]
 name = "submission-state"
-killed = 7
+killed = 10
 survivors = 5
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -230,6 +260,30 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/http-spent-input.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-continued-index.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-continued-seed.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-fresh-duplicate.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-fresh-seed.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-missing.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/identity-mixed.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -515,6 +569,15 @@ status = "distinguished"
 killer = "cases/continue.toml"
 
 [[coverage.flip]]
+id = "flip--continued_identity--SameId"
+negates = "SameId(identities, index, coroutine)"
+rules = [
+  "rule:crate::submit::continued_identity",
+]
+status = "distinguished"
+killer = "cases/checkpoint-preserve-prefix.toml"
+
+[[coverage.flip]]
 id = "flip--duplicate_input+unique_input--atom"
 negates = "set::contains(input, seen)"
 rules = [
@@ -525,11 +588,12 @@ status = "distinguished"
 killer = "cases/bad-continuation.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_1+9--ValidDigest"
+id = "flip--plan_submission_1+10--ValidDigest"
 negates = "ValidDigest(digest)"
 rules = [
   "rule:crate::submit::plan_submission_1",
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_2",
   "rule:crate::submit::plan_submission_3",
   "rule:crate::submit::plan_submission_4",
@@ -540,13 +604,14 @@ rules = [
   "rule:crate::submit::plan_submission_9",
 ]
 status = "distinguished"
-killer = "cases/authorized-amount-spend.toml"
+killer = "cases/invalid-submit-digest.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+8--IntNotEqual"
+id = "flip--plan_submission_10+9--IntNotEqual"
 negates = "set::size(required_signers) != 0"
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_2",
   "rule:crate::submit::plan_submission_3",
   "rule:crate::submit::plan_submission_4",
@@ -557,13 +622,14 @@ rules = [
   "rule:crate::submit::plan_submission_9",
 ]
 status = "distinguished"
-killer = "cases/authorized-amount-spend.toml"
+killer = "cases/required-signers-unavailable.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+7--NonceCoverage"
+id = "flip--plan_submission_10+8--NonceCoverage"
 negates = 'string::eq(NonceCoverage(signers, nonces), "")'
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_3",
   "rule:crate::submit::plan_submission_4",
   "rule:crate::submit::plan_submission_5",
@@ -573,13 +639,14 @@ rules = [
   "rule:crate::submit::plan_submission_9",
 ]
 status = "distinguished"
-killer = "cases/authorized-amount-spend.toml"
+killer = "cases/invalid-genesis-index.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+6--InputWidths"
+id = "flip--plan_submission_10+7--InputWidths"
 negates = 'string::eq(InputWidths(inputs, 0), "")'
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_4",
   "rule:crate::submit::plan_submission_5",
   "rule:crate::submit::plan_submission_6",
@@ -588,13 +655,14 @@ rules = [
   "rule:crate::submit::plan_submission_9",
 ]
 status = "distinguished"
-killer = "cases/authorized-amount-spend.toml"
+killer = "cases/invalid-genesis-index.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+5--OutputWidths"
+id = "flip--plan_submission_10+6--OutputWidths"
 negates = 'string::eq(OutputWidths(outputs, 0), "")'
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_5",
   "rule:crate::submit::plan_submission_6",
   "rule:crate::submit::plan_submission_7",
@@ -602,13 +670,14 @@ rules = [
   "rule:crate::submit::plan_submission_9",
 ]
 status = "distinguished"
-killer = "cases/authorized-amount-spend.toml"
+killer = "cases/invalid-output-contract.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+4--IntNotEqual"
+id = "flip--plan_submission_10+5--IntNotEqual"
 negates = "set::size(set::from_list(inputs)) != list::size(inputs)"
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_6",
   "rule:crate::submit::plan_submission_7",
   "rule:crate::submit::plan_submission_8",
@@ -618,10 +687,11 @@ status = "distinguished"
 killer = "cases/authorized-amount-spend.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+3--UniqueContinuations"
+id = "flip--plan_submission_10+4--UniqueContinuations"
 negates = "UniqueContinuations(outputs, 0, set::empty"
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_7",
   "rule:crate::submit::plan_submission_8",
   "rule:crate::submit::plan_submission_9",
@@ -630,10 +700,11 @@ status = "distinguished"
 killer = "cases/authorized-amount-spend.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+plan_submission_8+plan_submission_9--atom"
-negates = "map::in_keys(digest, published)"
+id = "flip--plan_submission_10+3--ValidIdentities"
+negates = "ValidIdentities(identities, outputs)"
 rules = [
   "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
   "rule:crate::submit::plan_submission_8",
   "rule:crate::submit::plan_submission_9",
 ]
@@ -641,11 +712,22 @@ status = "distinguished"
 killer = "cases/authorized-amount-spend.toml"
 
 [[coverage.flip]]
-id = "flip--plan_submission_10+plan_submission_9--NonceFreshness"
+id = "flip--plan_submission_10+plan_submission_11+plan_submission_9--atom"
+negates = "map::in_keys(digest, published)"
+rules = [
+  "rule:crate::submit::plan_submission_10",
+  "rule:crate::submit::plan_submission_11",
+  "rule:crate::submit::plan_submission_9",
+]
+status = "distinguished"
+killer = "cases/authorized-amount-spend.toml"
+
+[[coverage.flip]]
+id = "flip--plan_submission_10+plan_submission_11--NonceFreshness"
 negates = 'string::eq(NonceFreshness(signers, nonces, account_nonces, 0), "")'
 rules = [
   "rule:crate::submit::plan_submission_10",
-  "rule:crate::submit::plan_submission_9",
+  "rule:crate::submit::plan_submission_11",
 ]
 status = "distinguished"
 killer = "cases/authorized-amount-spend.toml"
@@ -1011,6 +1093,123 @@ request_sha256 = "e12d67e94ec51d8cc1ee36f23127e90664cab6f152a6bc5fbf045ca00800f7
 
 [[compare.verdict]]
 implementation = "native-starstream-submit"
+program = "cases/identity-continued-index.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-mismatch"}'
+outcome = "rejected"
+request_sha256 = "de9b2be58f16f62364b7494050d4d2fa731103b6ae58356aaaed647a3f171727"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-continued-index.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "de9b2be58f16f62364b7494050d4d2fa731103b6ae58356aaaed647a3f171727"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-continued-seed.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-mismatch"}'
+outcome = "rejected"
+request_sha256 = "5ff203ddf35fc51973650b4c5b3df3fe4b405b67bedb401c3508b20702ba3bdd"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-continued-seed.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "5ff203ddf35fc51973650b4c5b3df3fe4b405b67bedb401c3508b20702ba3bdd"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-fresh-duplicate.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-invalid"}'
+outcome = "rejected"
+request_sha256 = "05032356bba59abb3ce2d49f044c9385be985a403ec2a97cbe3bda504cdadde1"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-fresh-duplicate.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "05032356bba59abb3ce2d49f044c9385be985a403ec2a97cbe3bda504cdadde1"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-fresh-seed.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+refused = '{"end":"crate::submit::rejected","reason":"output-coroutine-invalid"}'
+outcome = "rejected"
+request_sha256 = "2e20ecb356ca54296944659f24ec385887b75f57e040a3c6ab62526633cd9503"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-fresh-seed.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "rejected"
+request_sha256 = "2e20ecb356ca54296944659f24ec385887b75f57e040a3c6ab62526633cd9503"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-missing.toml"
+view = "native-submit"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-missing.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-mixed.toml"
+view = "native-submit"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "d2227fc256d7a764bb58fe3fec9d0a42e5529c870fb746950f1a2fec9c51e776"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
+program = "cases/identity-mixed.toml"
+view = "published-application-event-state"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "final"
+request_sha256 = "d2227fc256d7a764bb58fe3fec9d0a42e5529c870fb746950f1a2fec9c51e776"
+
+[[compare.verdict]]
+implementation = "native-starstream-submit"
 program = "cases/invalid-genesis-index.toml"
 view = "native-submit"
 required = true
@@ -1337,8 +1536,8 @@ outcome = "not-asked"
 implementation = "native-starstream-submit"
 view = "native-submit"
 required = true
-compared = 24
-agreeing = 24
+compared = 29
+agreeing = 29
 
 [[compare.view]]
 implementation = "native-starstream-submit"
@@ -1569,4 +1768,24 @@ status = "hit"
 witness = "cases/checkpoint-preserve-prefix.toml"
 claims = [
   { program = "cases/checkpoint-preserve-prefix.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "skipped-creation-index-is-independent-of-output-position"
+status = "hit"
+witness = "cases/identity-mixed.toml"
+claims = [
+  { program = "cases/identity-mixed.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "invalid-identities-preserve-the-old-tip"
+status = "hit"
+witness = "cases/identity-continued-index.toml"
+claims = [
+  { program = "cases/identity-continued-index.toml", verdict = "holds" },
+  { program = "cases/identity-continued-seed.toml", verdict = "holds" },
+  { program = "cases/identity-fresh-duplicate.toml", verdict = "holds" },
+  { program = "cases/identity-fresh-seed.toml", verdict = "holds" },
+  { program = "cases/identity-missing.toml", verdict = "holds" },
 ]

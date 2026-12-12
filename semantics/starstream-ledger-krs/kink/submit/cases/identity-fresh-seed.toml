@@ -1,0 +1,22 @@
+[inputs]
+SIGNERS = [{ "$data-file" = "admin-key.json" }]
+ADMIN = { "$data-file" = "admin-key.json" }
+PGM = { "$data-file" = "mixed-ids.json" }
+LIVE = { "$data-file" = "native-live.json" }
+TIPS = { "$data-file" = "native-tips.json" }
+
+[inputs.IDENTITIES.Supplied]
+seed = { "$hex" = "828131495aaacd0e968b0bf5e348886d09c7a95b20f4f3b010d03936a1aebe14" }
+ids = [
+  { Id = { seed = { "$hex" = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }, index = 7 } },
+  { Id = { seed = { "$hex" = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" }, index = 7 } },
+]
+
+[expect]
+compare = ["outcome", "reason"]
+halt = "stuck"
+class = "refused"
+
+[expect.cells]
+outcome = "rejected"
+reason = "output-coroutine-invalid"

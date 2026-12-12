@@ -376,3 +376,31 @@ pattern = """
 <tips> genesisOutput(0) |-> transactionOutput(D:Bytes, 0) </tips>
 <blocks> ListItem(fundAccountAction(Other, 2, 17)) ListItem(submitTransactionAction(D)) </blocks>
 """
+
+[[pattern]]
+id = "skipped-creation-index-is-independent-of-output-position"
+programs = ["cases/identity-mixed.toml"]
+pattern = '''
+<outcome> "accepted" </outcome>
+<identities> suppliedIds(F:Bytes, ListItem(coroutineId(F, 7)) ListItem(coroutineId(G:Bytes, 7))) </identities>
+<live>
+  transactionOutput(D:Bytes, 0) |-> liveOutput(coroutineId(F, 7), snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, newCoroutine))
+  transactionOutput(D, 1) |-> liveOutput(coroutineId(G, 7), snapshot(_:Bytes, "meter", .Set, _:Bytes, .List, continuedInput(0)))
+</live>
+<tips>
+  coroutineId(F, 7) |-> transactionOutput(D, 0)
+  coroutineId(G, 7) |-> transactionOutput(D, 1)
+</tips>
+'''
+
+[[pattern]]
+id = "invalid-identities-preserve-the-old-tip"
+programs = ["cases/identity-fresh-seed.toml", "cases/identity-fresh-duplicate.toml", "cases/identity-continued-index.toml", "cases/identity-continued-seed.toml", "cases/identity-missing.toml"]
+pattern = '''
+<outcome> "rejected" </outcome>
+<live> genesisOutput(0) |-> liveOutput(coroutineId(G:Bytes, 7), _:OutputSnapshot) </live>
+<tips> coroutineId(G, 7) |-> genesisOutput(0) </tips>
+<blocks> .List </blocks>
+<accountNonces> .Map </accountNonces>
+<published> .Map </published>
+'''

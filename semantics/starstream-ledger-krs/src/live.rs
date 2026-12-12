@@ -1,6 +1,6 @@
 //! The ledger's current unspent outputs shared across submission and reads.
 
-use crate::OutputRef;
+use crate::Coroutine;
 use crate::snapshot::OutputSnapshot;
 
 k::sorts! { LiveOutput; }
@@ -9,5 +9,5 @@ k::sorts! { LiveOutput; }
 pub enum Live {
     #[k::symbol("liveOutput")]
     #[k::syntax("liveOutput({coroutine}, {output})")]
-    Unspent { coroutine: OutputRef, output: OutputSnapshot },
+    Unspent { coroutine: Coroutine, output: OutputSnapshot },
 }

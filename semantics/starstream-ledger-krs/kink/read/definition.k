@@ -18,6 +18,7 @@ module STARSTREAM-LEDGER-SYNTAX
   imports STRING-SYNTAX
 
   syntax ComponentResource
+  syntax Coroutine
   syntax GlobalValue
   syntax HandleAccess
   syntax LiveOutput
@@ -25,6 +26,7 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax MethodHash
   syntax MethodParameter
   syntax ModuleSnapshot
+  syntax NativeId
   syntax OptionalType
   syntax OutputRef
   syntax OutputSnapshot
@@ -58,8 +60,10 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax GlobalValue ::= "wasmI64" "(" Int ")" [symbol(globalI64), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Global::V128 { bits }
   syntax GlobalValue ::= "wasmV128" "(" Bytes ")" [symbol(globalV128), format(%1%2%3%4)]
+  // KRS starstream-ledger-krs/src/lib.rs: Identity::Id { seed, index }
+  syntax NativeId ::= "coroutineId" "(" Bytes "," Int ")" [symbol(identityId), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/live.rs: Live::Unspent { coroutine, output }
-  syntax LiveOutput ::= "liveOutput" "(" OutputRef "," OutputSnapshot ")" [symbol(liveOutput), format(%1%2%3%4 %5%6)]
+  syntax LiveOutput ::= "liveOutput" "(" Coroutine "," OutputSnapshot ")" [symbol(liveOutput), format(%1%2%3%4 %5%6)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Method::Hash { first, second, third, fourth }
   syntax MethodHash ::= "methodHash" "(" Int "," Int "," Int "," Int ")" [symbol(methodHash), format(%1%2%3%4 %5%6 %7%8 %9%10)]
   // KRS starstream-ledger-krs/src/snapshot.rs: Origin::Continued { index }
@@ -102,6 +106,9 @@ module STARSTREAM-LEDGER-SYNTAX
   syntax ValueType ::= "componentSigned" "(" Int ")" [symbol(typeSigned), format(%1%2%3%4)]
   // KRS starstream-ledger-krs/src/rpc_interface.rs: Type::Unsigned { width }
   syntax ValueType ::= "componentUnsigned" "(" Int ")" [symbol(typeUnsigned), format(%1%2%3%4)]
+
+  syntax Coroutine ::= NativeId
+  syntax Coroutine ::= OutputRef
 endmodule
 
 module STARSTREAM-LEDGER
@@ -270,7 +277,7 @@ module STARSTREAM-LEDGER
   // KRS starstream-ledger-krs/src/lookup.rs: genesis_published_output
   rule findPublishedOutput ( genesisOutput ( Index:Int ) , Genesis:List , _:Map ) => outputAt ( Genesis:List , Index:Int ) [label(starstream_ledger--lookup--genesis_published_output)]
   // KRS starstream-ledger-krs/src/lookup.rs: live_snapshot
-  rule liveSnapshot ( liveOutput ( _:OutputRef , Output:OutputSnapshot ) ) => checkedOutput ( Output:OutputSnapshot ) [label(starstream_ledger--lookup--live_snapshot)]
+  rule liveSnapshot ( liveOutput ( _:Coroutine , Output:OutputSnapshot ) ) => checkedOutput ( Output:OutputSnapshot ) [label(starstream_ledger--lookup--live_snapshot)]
   // KRS starstream-ledger-krs/src/lookup.rs: missing_transaction
   rule findPublishedOutput ( transactionOutput ( Digest:Bytes , _:Int ) , _:List , Transactions:Map ) => # ledgerReadRejected ( "transaction-not-found" )
     requires notBool Digest:Bytes in_keys(Transactions:Map) [label(starstream_ledger--lookup--missing_transaction)]

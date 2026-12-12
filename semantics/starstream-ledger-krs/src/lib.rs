@@ -72,15 +72,23 @@ use snapshot::OutputSnapshot;
 #[cfg(any(ledger_mode = "read", ledger_mode = "client"))]
 use transaction::PublishedTransaction;
 
-#[cfg(any(
-    ledger_mode = "read",
-    ledger_mode = "client",
-    ledger_mode = "submit",
-    ledger_mode = "statement",
-    ledger_mode = "wire"
-))]
+#[cfg(any(ledger_mode = "client", ledger_mode = "statement", ledger_mode = "wire"))]
+k::sorts! { OutputRef; }
+
+// Reference-only fixtures use creation references as symbolic identities.
+// Native identities are distinct from spendable output references.
+#[cfg(any(ledger_mode = "read", ledger_mode = "submit"))]
 k::sorts! {
-    OutputRef;
+    Coroutine;
+    OutputRef: Coroutine;
+    NativeId: Coroutine;
+}
+
+#[cfg(any(ledger_mode = "read", ledger_mode = "submit"))]
+#[k::constructors(sort = NativeId, result = k::KResult)]
+pub enum Identity {
+    #[k::syntax("coroutineId({seed}, {index})")]
+    Id { seed: Bytes, index: Int },
 }
 
 #[cfg(ledger_mode = "read")]

@@ -65,9 +65,21 @@ The [read corpus](kink/read/FLOW.toml) specifies successful genesis and transact
 The [submission definition](src/submit.rs) takes a decoded transaction, the signer keys authenticated by the envelope verifier, stored account nonces, and ledger state.
 Every authenticated signer must have exactly one nonce, and each nonce must exceed the previous value for that key. An account without a stored nonce starts at zero. The definition rejects nonce entries for keys outside the authenticated signer list. [Native submission](../../starstream-ledger/src/server/http/mod.rs#L317)
 It checks input uniqueness, live input availability, genesis authorization, and continuation identity before committing. A genesis input requires the configured admin key among the authenticated signers.
-A continued output preserves the original coroutine reference while the tip moves to the new output.
+A continued output preserves the original coroutine identity while the tip moves to the new output.
+The `IDENTITIES` input defaults to `ByReference` for fixtures that abstract coroutine identities as creation references.
+For native identity checks, `Supplied` carries a trusted creation seed and one `Id { seed, index }` per output.
+Use concrete IDs in the initial live set and tip keys for that mode.
+Fresh outputs may skip creation indices and must use the current seed with distinct indices.
+Continued outputs must retain the exact seed and index of the input.
+The submit oracle verifies the expected seed against the signed nonce map and sends the supplied IDs through native validation.
+Its concrete identity setup currently covers genesis inputs.
+The historical snapshot projection omits the identity metadata. Use live outputs and tips to inspect it.
 A continuation selects an input by its position in the transaction. Each input can continue into one output.
 A rejected submission leaves account nonces, published outputs, live state, and the block log intact. An accepted submission commits the nonce updates with the transaction and appends one typed transaction action. The funding facet reads the same log to obtain block height and individual actions. [Submission corpus](kink/submit/FLOW.toml) · [Funding corpus](kink/funding/FLOW.toml)
+
+[LedgerSession](session.ts) carries the five returned submit state cells across calls, including failed submissions. It supplies the actual published and live maps to the read definition.
+Run `bun test session.test.ts` to check late rejection, retry, historical lookup and loss of spendability.
+The Rust oracle test `skipped_creation_index_survives_late_rejection_and_retry` checks native tips, height, block prefix, publication, balance and nonce using one ledger.
 
 The submission mutation batch kills alternative admission policies (including equal signer nonce acceptance and duplicate continuations of the same input). [Mutations](kink/submit/MUTATIONS.toml)
 
