@@ -1359,3 +1359,21 @@ expect = "kill"
 [[mutation.edit]]
 rule = "starstream_interpret--runtime--effect--abi_structural_key"
 delete = true
+
+[[mutation]]
+id = "suspension-forgets-handlers"
+misunderstanding = "Closing lexical scopes on yield allows the new caller to handle all resumed effects."
+expect = "kill"
+[[mutation.edit]]
+rule = "suspend-through-try"
+find = "# tryInstruction ( Suffix:Code , Handlers:List , Next:Code )"
+replace = "# tryInstruction ( Suffix:Code , .List , Next:Code )"
+
+[[mutation]]
+id = "hydration-forgets-handlers"
+misunderstanding = "A reconstructed suspension only needs the instruction suffix and the continuation after the try."
+expect = "kill"
+[[mutation.edit]]
+rule = "starstream_interpret--runtime--snapshot--restore_try_point"
+find = "# tryInstruction ( Suffix:Code , Handlers:List , Next:Code )"
+replace = "# tryInstruction ( Suffix:Code , .List , Next:Code )"

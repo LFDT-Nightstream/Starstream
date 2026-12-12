@@ -959,8 +959,8 @@ module STARSTREAM-INTERPRET
   syntax EffectStep ::= "#" "installEffectScope" "(" Receiver "," Code "," List "," Code "," Promotion ")" [symbol(controlInstallScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-interpret/src/configuration.rs: Control::Invoke { declaration, entry, arguments }
   syntax InterpreterControl ::= "#" "invokeCheckedExport" "(" DeclarationId "," LinkedDeclaration "," List ")" [symbol(controlInvoke), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interpret/src/runtime/effect.rs: Control::LeaveScope { owner, next, owned }
-  syntax EffectStep ::= "#" "leaveTryScope" "(" Receiver "," Code "," List ")" [symbol(controlLeaveScope), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-interpret/src/runtime/effect.rs: Control::LeaveScope { owner, handlers, next, owned }
+  syntax EffectStep ::= "#" "leaveTryScope" "(" Receiver "," List "," Code "," List ")" [symbol(controlLeaveScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-interpret/src/configuration.rs: Control::Load { image }
   syntax InterpreterControl ::= "#" "loadPreparedImage" "(" PreparedImage ")" [symbol(controlLoad), format(%1%2%3%4%5)]
   // KRS starstream-interpret/src/configuration.rs: Control::LoadTokens { inputs }
@@ -1482,6 +1482,8 @@ module STARSTREAM-INTERPRET
   syntax String ::= "scriptReading" "(" String "," String ")" [symbol(scriptReading), function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterPreparedWhile
   syntax SuspensionPoint ::= "searchAfterPreparedWhile" "(" SuspensionPoint "," Code "," Int "," Code "," Code "," Int ")" [symbol(searchAfterPreparedWhile), private, function]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterTry
+  syntax SuspensionPoint ::= "searchAfterTry" "(" SuspensionPoint "," List "," Code "," Int ")" [symbol(searchAfterTry), private, function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterWhile
   syntax SuspensionPoint ::= "searchAfterWhile" "(" SuspensionPoint "," Operand "," Code "," Code "," Int ")" [symbol(searchAfterWhile), private, function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchNextVariant
@@ -1961,7 +1963,7 @@ module STARSTREAM-INTERPRET
     <instanceEvents> InstanceEvents:List </instanceEvents>
   // KRS starstream-interpret/src/runtime/effect.rs: finish_try_subject
   rule [finish-try-subject]:
-    <k> # execute ( Owner:Receiver , # finishTryInstruction , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Next:Code , Owned:List ) => # execute ( Owner:Receiver , Next:Code , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
+    <k> # execute ( Owner:Receiver , # finishTryInstruction , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , _:List , Next:Code , Owned:List ) => # execute ( Owner:Receiver , Next:Code , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( Owner:Receiver )) </instanceEvents>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
@@ -2003,7 +2005,7 @@ module STARSTREAM-INTERPRET
     requires (Id:Int ==Int Handle:Int) andThenBool (notBool (structuralType ( Ty:ValueType ) ==K structuralType ( Declared:ValueType )))
   // KRS starstream-interpret/src/runtime/effect.rs: install_effect_scope
   rule [install-effect-scope]:
-    <k> # installEffectScope ( Owner:Receiver , Subject:Code , Handlers:List , Next:Code , # promotedPlaces ( Activation:Activation , Places:Map , Following:Int , Owned:List ) ) => # execute ( Owner:Receiver , Subject:Code , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Next:Code , Owned:List ) ... </k>
+    <k> # installEffectScope ( Owner:Receiver , Subject:Code , Handlers:List , Next:Code , # promotedPlaces ( Activation:Activation , Places:Map , Following:Int , Owned:List ) ) => # execute ( Owner:Receiver , Subject:Code , Activation:Activation ) ~> # leaveTryScope ( Owner:Receiver , Handlers:List , Next:Code , Owned:List ) ... </k>
     <effectScopes> EffectScopes:List => ListItem(# activeEffectScope ( Owner:Receiver , closeHandlers ( Handlers:List , Activation:Activation , 0 ) )) EffectScopes:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestOpenEffectScope ( Owner:Receiver , registeredEffects ( Handlers:List , 0 ) )) </instanceEvents>
     <livePlaces> _:Map => Places:Map </livePlaces>
@@ -2520,6 +2522,12 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_through_prepared_while
   rule [retire-through-prepared-while]:
     <k> # retiringConstructor ( Id:Int ) ~> # nextPreparedWhile ( _:Code , _:Int , _:Code , _:Code ) => # retiringConstructor ( Id:Int ) ... </k>
+  // KRS starstream-interpret/src/runtime/effect.rs: retire_through_try
+  rule [retire-through-try]:
+    <k> # retiringConstructor ( Id:Int ) ~> # leaveTryScope ( # utxo ( Id:Int ) , _:List , _:Code , Owned:List ) => # retiringConstructor ( Id:Int ) ... </k>
+    <effectScopes> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , _:List )) Parents:List => Parents:List </effectScopes>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) )) </instanceEvents>
+    <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/utxo.rs: retire_through_while
   rule [retire-through-while]:
     <k> # retiringConstructor ( Id:Int ) ~> # nextWhile ( _:Operand , _:Code , _:Code ) => # retiringConstructor ( Id:Int ) ... </k>
@@ -2538,7 +2546,7 @@ module STARSTREAM-INTERPRET
     <k> # returnTokenBurn ( # hostBurnContext , Id:Int , _:Int , Ty:ValueType , Value:RuntimeValue ) => # returned ( # token ( Id:Int ) , Ty:ValueType , Value:RuntimeValue ) ... </k>
   // KRS starstream-interpret/src/runtime/effect.rs: return_through_try
   rule [return-through-try]:
-    <k> # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ~> # leaveTryScope ( Owner:Receiver , _:Code , Owned:List ) => # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ... </k>
+    <k> # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ~> # leaveTryScope ( Owner:Receiver , _:List , _:Code , Owned:List ) => # returned ( Owner:Receiver , Ty:ValueType , Value:RuntimeValue ) ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( Owner:Receiver )) </instanceEvents>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
@@ -3003,9 +3011,6 @@ module STARSTREAM-INTERPRET
   rule afterExpression ( # lowerConstructorAt ( Parts:List , Point:Int ) , Expression:TypedExpression ) => # lowerConstructorAt ( Parts:List , Point:Int +Int expressionYields ( Expression:TypedExpression ) ) [label(starstream_interpret--lower--constructor_expression)]
   // KRS starstream-interpret/src/lower.rs: constructor_prelude
   rule afterPrelude ( # lowerConstructorAt ( Parts:List , Point:Int ) , Preparation:Preparation ) => # lowerConstructorAt ( Parts:List , Point:Int +Int preparationYields ( Preparation:Preparation ) ) [label(starstream_interpret--lower--constructor_prelude)]
-  // KRS starstream-interpret/src/lower.rs: constructor_try_statement
-  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , ( # lowerConstructorAt ( _:List , _:Int ) #as Context:LowerContext ) ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , # lowerFunction ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , Context:LowerContext ) )
-    requires bodyYields ( Subject:TypedBody ) ==Int 0 [label(starstream_interpret--lower--constructor_try_statement)]
   // KRS starstream-interpret/src/lower.rs: continue_after_tail
   rule lowerAt ( # typedTail ( Value:TypedExpression ) , Result:ValueType , # continueBlock ( Next:Code ) , Site:Int , Context:LowerContext ) => useValue ( loweringPlanValue ( Value:TypedExpression , loweringChild ( Site:Int , 1 ) ) , # discardValueThen ( Next:Code ) , Result:ValueType , Context:LowerContext ) [label(starstream_interpret--lower--continue_after_tail)]
   // KRS starstream-interpret/src/lower.rs: contract_declaration
@@ -3147,7 +3152,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower.rs: token_declaration
   rule lowerScript ( # typedToken ( _:String , _:List , _:List ) , Rest:Entrypoints ) => Rest:Entrypoints [label(starstream_interpret--lower--token_declaration)]
   // KRS starstream-interpret/src/lower.rs: try_statement
-  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , # lowerFunction ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , # lowerFunction ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , # lowerFunction ) ) [label(starstream_interpret--lower--try_statement)]
+  rule lowerAt ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Result:ValueType , Exit:BlockExit , Site:Int , Context:LowerContext ) => # tryInstruction ( lowerAt ( Subject:TypedBody , Result:ValueType , # continueBlock ( # finishTryInstruction ) , loweringChild ( Site:Int , 1 ) , Context:LowerContext ) , lowerHandlers ( Handlers:List , 0 ) , lowerAt ( Next:TypedBody , Result:ValueType , Exit:BlockExit , loweringChild ( Site:Int , 2 ) , afterBody ( Context:LowerContext , Subject:TypedBody ) ) ) [label(starstream_interpret--lower--try_statement)]
   // KRS starstream-interpret/src/lower.rs: tuple_result
   rule runtimeResult ( # checkedTupleResult ( Members:ValueTypes ) ) => tupleType ( Members:ValueTypes ) [label(starstream_interpret--lower--tuple_result)]
   // KRS starstream-interpret/src/lower.rs: unit_result
@@ -3758,6 +3763,8 @@ module STARSTREAM-INTERPRET
   rule resourceViews ( Instances:Map , NextIdentity:Int ) => collectResourceViews ( Instances:Map , 0 , NextIdentity:Int ) [label(starstream_interpret--runtime--snapshot--resource_views)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: restore_prepared_while_point
   rule searchAfterPreparedWhile ( # pointFound ( Methods:Capabilities , Suffix:Code ) , Test:Code , Slot:Int , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restorePreparedWhile ( Suffix:Code , Test:Code , Slot:Int , Body:Code , Next:Code ) ) [label(starstream_interpret--runtime--snapshot--restore_prepared_while_point)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: restore_try_point
+  rule searchAfterTry ( # pointFound ( Methods:Capabilities , Suffix:Code ) , Handlers:List , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # tryInstruction ( Suffix:Code , Handlers:List , Next:Code ) ) [label(starstream_interpret--runtime--snapshot--restore_try_point)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: restore_while_point
   rule searchAfterWhile ( # pointFound ( Methods:Capabilities , Suffix:Code ) , Condition:Operand , Body:Code , Next:Code , _:Int ) => # pointFound ( Methods:Capabilities , # restoreWhile ( Suffix:Code , Condition:Operand , Body:Code , Next:Code ) ) [label(starstream_interpret--runtime--snapshot--restore_while_point)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: retired_view
@@ -3776,12 +3783,12 @@ module STARSTREAM-INTERPRET
   rule searchNextVariant ( # pointMissing , Rest:List , Point:Int ) => searchVariantPoints ( Rest:List , Point:Int ) [label(starstream_interpret--runtime--snapshot--search_next_variant)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_prepared_while
   rule searchPoint ( # whileWithPreparedTest ( Test:Code , Slot:Int , Body:Code , Next:Code ) , Selected:Int ) => searchAfterPreparedWhile ( searchOtherBranch ( searchPoint ( Test:Code , Selected:Int ) , Body:Code , Selected:Int ) , Test:Code , Slot:Int , Body:Code , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_prepared_while)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: search_try
+  rule searchPoint ( # tryInstruction ( Subject:Code , Handlers:List , Next:Code ) , Selected:Int ) => searchAfterTry ( searchPoint ( Subject:Code , Selected:Int ) , Handlers:List , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_try)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_variant_arms
   rule searchPoint ( # matchVariant ( _:Operand , Arms:List ) , Selected:Int ) => searchVariantPoints ( Arms:List , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_variant_arms)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: search_while
   rule searchPoint ( # whileInstruction ( Condition:Operand , Body:Code , Next:Code ) , Selected:Int ) => searchAfterWhile ( searchPoint ( Body:Code , Selected:Int ) , Condition:Operand , Body:Code , Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--search_while)]
-  // KRS starstream-interpret/src/runtime/snapshot.rs: skip_completed_try
-  rule searchPoint ( # tryInstruction ( _:Code , _:List , Next:Code ) , Selected:Int ) => searchPoint ( Next:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_completed_try)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: skip_discard
   rule searchPoint ( discard ( _:Operand , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_discard)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: skip_host_call
@@ -3797,6 +3804,8 @@ module STARSTREAM-INTERPRET
   rule searchPoint ( storeI64 ( _:String , _:Operand , Body:Code ) , Selected:Int ) => searchPoint ( Body:Code , Selected:Int ) [label(starstream_interpret--runtime--snapshot--skip_store)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_prepared_while
   rule searchAfterPreparedWhile ( # pointMissing , _:Code , _:Int , _:Code , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_prepared_while)]
+  // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_scope
+  rule searchAfterTry ( # pointMissing , _:List , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_scope)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_after_while
   rule searchAfterWhile ( # pointMissing , _:Operand , _:Code , Next:Code , Point:Int ) => searchPoint ( Next:Code , Point:Int ) [label(starstream_interpret--runtime--snapshot--try_after_while)]
   // KRS starstream-interpret/src/runtime/snapshot.rs: try_other_branch
@@ -4151,6 +4160,12 @@ module STARSTREAM-INTERPRET
     <instances> Instances:Map => Instances:Map [ Id:Int <- setStatus ( {Instances:Map [ Id:Int ]}:>Instance , # suspended ( # continuation ( Point:Int , Methods:Capabilities , Next:Code , Activation:Activation ) ) ) ] </instances>
     <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestSuspend ( Id:Int , Point:Int , Methods:Capabilities )) </instanceEvents>
     [owise]
+  // KRS starstream-interpret/src/runtime/effect.rs: suspend_through_try
+  rule [suspend-through-try]:
+    <k> # execute ( # utxo ( Id:Int ) , suspend ( Point:Int , Methods:Capabilities , Suffix:Code ) , Activation:Activation ) ~> # leaveTryScope ( # utxo ( Id:Int ) , Handlers:List , Next:Code , Owned:List ) => # execute ( # utxo ( Id:Int ) , suspend ( Point:Int , Methods:Capabilities , # tryInstruction ( Suffix:Code , Handlers:List , Next:Code ) ) , restoreLocals ( Activation:Activation , Owned:List , LivePlaces:Map ) ) ... </k>
+    <effectScopes> ListItem(# activeEffectScope ( # utxo ( Id:Int ) , _:List )) Parents:List => Parents:List </effectScopes>
+    <instanceEvents> InstanceEvents:List => InstanceEvents:List ListItem(# guestCloseEffectScope ( # utxo ( Id:Int ) )) </instanceEvents>
+    <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/variant.rs: take_default_arm
   rule [take-default-arm]:
     <k> # evaluate ( Receiver:Receiver , # value ( variantValue ( _:Int , _:List ) ) , # selectVariant ( ListItem(# variantDefaultBranch ( Body:Code )) _Rest:List ) , Activation:Activation ) => # execute ( Receiver:Receiver , Body:Code , Activation:Activation ) ... </k>
@@ -4163,7 +4178,7 @@ module STARSTREAM-INTERPRET
     <effectScopes> _:List => Saved:List </effectScopes>
   // KRS starstream-interpret/src/runtime/effect.rs: trap_through_try
   rule [trap-through-try]:
-    <k> # trapped ~> # leaveTryScope ( Owner:Receiver , _:Code , Owned:List ) => # trapped ... </k>
+    <k> # trapped ~> # leaveTryScope ( Owner:Receiver , _:List , _:Code , Owned:List ) => # trapped ... </k>
     <effectScopes> ListItem(# activeEffectScope ( Owner:Receiver , _:List )) Parents:List => Parents:List </effectScopes>
     <livePlaces> LivePlaces:Map => releasePlaces ( Owned:List , LivePlaces:Map ) </livePlaces>
   // KRS starstream-interpret/src/runtime/variant.rs: try_next_variant_arm

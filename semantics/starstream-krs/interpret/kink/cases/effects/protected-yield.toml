@@ -1,0 +1,4 @@
+[inputs]
+ENTRY = "protected-yield.star"
+PGM = { "$data-file" = "../artifacts/protected-yield.json" }
+ACTIONS = [{ RunTest = { module = "protected-yield.star", index = 0 } }]

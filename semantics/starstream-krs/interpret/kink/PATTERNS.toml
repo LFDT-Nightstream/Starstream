@@ -3094,3 +3094,45 @@ pattern = '''
 <outcome> "trap" </outcome>
 <guestOutcome> # guestTrapped("invalid-token-burn-arguments") </guestOutcome>
 <tokens> 0 |-> # declaredTokenState(0, # declared("burn-handle.star", # declToken, "Payment"), _:Map, _:TokenOwner) </tokens>'''
+
+[[pattern]]
+id = "protected-yield-restores-shadowing-and-releases-caller"
+programs = ["cases/effects/protected-yield.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestSuspend(0, 1, method("next", noMethods)))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(3)))
+  ListItem(# guestEmit(C:Receiver, E:DeclarationId, ListItem(5)))
+  ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(3)))
+  ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(8)))
+  ListItem(# guestEmit(C:Receiver, E:DeclarationId, ListItem(11)))
+  ListItem(# guestEmit(C:Receiver, E:DeclarationId, ListItem(7)))
+</applicationEvents>'''
+
+[[pattern]]
+id = "hydrated-yield-restores-both-handler-scopes"
+programs = ["cases/host/protected-yield-hydrated.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<effectScopes> .List </effectScopes>
+<instanceEvents>
+  _:List
+  ListItem(# guestOpenEffectScope(# utxo(0), _:List))
+  ListItem(# guestOpenEffectScope(# utxo(0), _:List))
+  _:List
+  ListItem(# guestCloseEffectScope(# utxo(0)))
+  ListItem(# guestRetire(0))
+  _:List
+</instanceEvents>
+<applicationEvents>
+  ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(3)))
+  ListItem(# guestEmit(# utxo(0), E:DeclarationId, ListItem(8)))
+</applicationEvents>'''
