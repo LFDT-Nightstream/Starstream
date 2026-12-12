@@ -75,9 +75,10 @@ pub enum Control {
         next: Code,
         promotion: place::Promotion,
     },
-    #[k::syntax("#leaveTryScope({owner}, {next}, {owned})")]
+    #[k::syntax("#leaveTryScope({owner}, {handlers}, {next}, {owned})")]
     LeaveScope {
         owner: Receiver,
+        handlers: List<HandlerCode>,
         next: Code,
         owned: List<place::OwnedPlace>,
     },
@@ -246,13 +247,35 @@ k::rules! {
             place::Promoted::Scope(activation, places, following, owned)), ..],
         effect_scopes, instance_events, live_places: _, next_place: _,
     } => {
-        k: [Execute(owner, subject, activation), Control::LeaveScope(owner, next, owned), ..],
+        k: [Execute(owner, subject, activation), Control::LeaveScope(owner, handlers, next, owned), ..],
         effect_scopes: list::concat(list::item(Scope::Active(owner, CloseHandlers(handlers, activation, 0))), effect_scopes),
         instance_events: list::concat(instance_events, list::item(Event::OpenEffectScope(owner, RegisteredEffects(handlers, 0)))),
         live_places: places, next_place: following,
     };
+    // Only the resource's lexical frames follow the saved continuation.
+    // Reopening Try on resume installs them above the new caller's scopes.
+    suspend_through_try: {
+        k: [Execute(super::Target::Utxo(id), Instruction::Suspend(point, methods, suffix), activation),
+            Control::LeaveScope(super::Target::Utxo(id), handlers, next, owned), ..],
+        effect_scopes: [Scope::Active(super::Target::Utxo(id), _), parents @ ..], instance_events, live_places,
+    } => {
+        k: [Execute(super::Target::Utxo(id), Instruction::Suspend(point, methods, Instruction::Try(suffix, handlers, next)),
+            place::RestoreLocals(activation, owned, live_places)), ..],
+        effect_scopes: parents,
+        live_places: place::ReleasePlaces(owned, live_places),
+        instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(super::Target::Utxo(id)))),
+    };
+    retire_through_try: {
+        k: [Step::RetiringConstructor(id), Control::LeaveScope(super::Target::Utxo(id), _, _, owned), ..],
+        effect_scopes: [Scope::Active(super::Target::Utxo(id), _), parents @ ..], instance_events, live_places,
+    } => {
+        k: [Step::RetiringConstructor(id), ..],
+        effect_scopes: parents,
+        live_places: place::ReleasePlaces(owned, live_places),
+        instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(super::Target::Utxo(id)))),
+    };
     finish_try_subject: {
-        k: [Execute(owner, Instruction::FinishTry(), activation), Control::LeaveScope(owner, next, owned), ..],
+        k: [Execute(owner, Instruction::FinishTry(), activation), Control::LeaveScope(owner, _, next, owned), ..],
         effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events, live_places,
     } => {
         k: [Execute(owner, next, place::RestoreLocals(activation, owned, live_places)), ..], effect_scopes: parents,
@@ -260,7 +283,7 @@ k::rules! {
         instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(owner))),
     };
     return_through_try: {
-        k: [Returned(owner, ty, value), Control::LeaveScope(owner, _, owned), ..],
+        k: [Returned(owner, ty, value), Control::LeaveScope(owner, _, _, owned), ..],
         effect_scopes: [Scope::Active(owner, _), parents @ ..], instance_events, live_places,
     } => {
         k: [Returned(owner, ty, value), ..], effect_scopes: parents,
@@ -268,7 +291,7 @@ k::rules! {
         instance_events: list::concat(instance_events, list::item(Event::CloseEffectScope(owner))),
     };
     trap_through_try: {
-        k: [Trapped(), Control::LeaveScope(owner, _, owned), ..],
+        k: [Trapped(), Control::LeaveScope(owner, _, _, owned), ..],
         effect_scopes: [Scope::Active(owner, _), parents @ ..], live_places,
     } => { k: [Trapped(), ..], effect_scopes: parents, live_places: place::ReleasePlaces(owned, live_places) };
 

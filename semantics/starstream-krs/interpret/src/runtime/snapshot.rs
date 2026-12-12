@@ -3,9 +3,9 @@
 use super::Environment;
 use super::utxo::{Frame, Instance, Lifecycle, Resource};
 use crate::image::{
-    Capabilities, Code, CompiledVariant, Entries, Entrypoints, HasDeclaration, Instruction,
-    Integer, LinkedDeclaration, LinkedEntry, LookupDeclaration, Operand, Program, RuntimeValue,
-    Storage, StorageFields, ValueType, VariantBranch,
+    Capabilities, Code, CompiledVariant, Entries, Entrypoints, HandlerCode, HasDeclaration,
+    Instruction, Integer, LinkedDeclaration, LinkedEntry, LookupDeclaration, Operand, Program,
+    RuntimeValue, Storage, StorageFields, ValueType, VariantBranch,
 };
 use crate::value::ValueMatchesType;
 use k::builtin::{Bool, Int, List, Map, bool, map, string};
@@ -165,7 +165,8 @@ k::equations! {
     skip_local_assignment: (Instruction::SetLocal(_, _, body), selected) => SearchPoint(body, selected);
     skip_script_call: (Instruction::Call(_, _, _, body), selected) => SearchPoint(body, selected);
     skip_host_call: (Instruction::HostCall(_, _, _, _, body), selected) => SearchPoint(body, selected);
-    skip_completed_try: (Instruction::Try(_, _, next), selected) => SearchPoint(next, selected);
+    search_try: (Instruction::Try(subject, handlers, next), selected) =>
+        SearchAfterTry(SearchPoint(subject, selected), handlers, next, selected);
     search_variant_arms: (Instruction::MatchVariant(_, arms), selected) => SearchVariantPoints(arms, selected);
     search_branch: (Instruction::Branch(_, yes, no), selected) =>
         SearchOtherBranch(SearchPoint(yes, selected), no, selected);
@@ -189,6 +190,23 @@ k::equations! {
     for SearchOtherBranch;
     preserve_found_point: (found @ Point::Found(_, _), _, _) => found;
     try_other_branch: (Point::Missing(), other, point) => SearchPoint(other, point);
+}
+
+// Hydration reconstructs the same code as suspension, without retaining
+// the previous caller's dynamic effect stack.
+#[k::function(partial)]
+fn SearchAfterTry(
+    found: k::Term<SuspensionPoint>,
+    handlers: k::Term<List<HandlerCode>>,
+    next: k::Term<Code>,
+    point: k::Term<Int>,
+) -> k::Term<SuspensionPoint>;
+
+k::equations! {
+    for SearchAfterTry;
+    restore_try_point: (Point::Found(methods, suffix), handlers, next, _) =>
+        Point::Found(methods, Instruction::Try(suffix, handlers, next));
+    try_after_scope: (Point::Missing(), _, next, point) => SearchPoint(next, point);
 }
 
 // Search the suffix after the loop only if the point is missing inside it.

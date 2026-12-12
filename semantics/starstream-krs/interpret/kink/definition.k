@@ -1142,6 +1142,8 @@ module STARSTREAM-INTERPRET
   syntax Int ::= "freshTokenHandle" "(" Map "," Int ")" [symbol(freshTokenHandle), function]
   // KRS starstream-interpret/src/image.rs: Function
   syntax Code ::= "function" "(" Program "," String ")" [symbol(function), function]
+  // KRS starstream-interpret/src/prepare.rs: GuestModules
+  syntax List ::= "guestModules" "(" List "," Set ")" [symbol(guestModules), private, function, total]
   // KRS starstream-interpret/src/runtime/effect.rs: HandlerIdentity
   syntax EffectIdentity ::= "handlerIdentity" "(" HandlerCode ")" [symbol(handlerIdentity), function, total]
   // KRS starstream-interpret/src/capability.rs: HandlersNeedFunctionValues
@@ -1246,6 +1248,8 @@ module STARSTREAM-INTERPRET
   syntax Status ::= "#" "running" [symbol(lifecycleRunning), format(%1%2)]
   // KRS starstream-interpret/src/runtime/utxo.rs: Lifecycle::Suspended { frame }
   syntax Status ::= "#" "suspended" "(" Suspension ")" [symbol(lifecycleSuspended), format(%1%2%3%4%5)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules
+  syntax PreparedImage ::= "linkAvailableModules" "(" List "," List "," String ")" [symbol(linkAvailableModules), private, function]
   // KRS starstream-interpret/src/lower_graph.rs: LinkModule
   syntax PreparedImage ::= "linkModule" "(" TypedModule "," List "," Int "," String "," Set "," PreparedImage "," Bool ")" [symbol(linkModule), function]
   // KRS starstream-interpret/src/lower_graph.rs: LinkModules
@@ -1389,7 +1393,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Choice { condition, yes, no }
   syntax Preparation ::= "#" "prepareChoice" "(" Operand "," Preparation "," Preparation ")" [symbol(prepareChoice), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/prepare.rs: PrepareGraph
-  syntax PreparedImage ::= "prepareGraph" "(" List "," List "," String "," Bool ")" [symbol(prepareGraph), private, function]
+  syntax PreparedImage ::= "prepareGraph" "(" List "," List "," String ")" [symbol(prepareGraph), private, function]
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Ready
   syntax Preparation ::= "#" "valueReady" [symbol(prepareReady), format(%1%2)]
   // KRS starstream-interpret/src/lower_value.rs: Prepare::Save { slot, operand }
@@ -3478,10 +3482,12 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/prepare.rs: entry_not_exported
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "unknown-module-entry" )
     requires (Entry:String =/=String "") andThenBool (notBool Entry:String in Entries:List) [label(starstream_interpret--prepare--entry_not_exported)]
-  // KRS starstream-interpret/src/prepare.rs: graph_function_values
-  rule prepareGraph ( _:List , _:List , _:String , true ) => # refusedGuest ( "unsupported-function-value" ) [label(starstream_interpret--prepare--graph_function_values)]
-  // KRS starstream-interpret/src/prepare.rs: link_guest
-  rule prepareGraph ( Modules:List , Entries:List , Entry:String , false ) => lowerGraph ( Modules:List , Entries:List , Entry:String ) [label(starstream_interpret--prepare--link_guest)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 1
+  rule linkAvailableModules ( Available:List , _:List , _:String ) => # refusedGuest ( "unsupported-function-value" )
+    requires modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_1)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 2
+  rule linkAvailableModules ( Available:List , Entries:List , Entry:String ) => lowerGraph ( Available:List , Entries:List , Entry:String )
+    requires notBool modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_2)]
   // KRS starstream-interpret/src/prepare.rs: multiple_entries
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "ambiguous-module-entry" )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) >Int 1) [label(starstream_interpret--prepare--multiple_entries)]
@@ -3491,17 +3497,29 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/prepare.rs: no_entry
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "missing-module-entry" )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) ==Int 0) [label(starstream_interpret--prepare--no_entry)]
+  // KRS starstream-interpret/src/prepare.rs: no_modules
+  rule guestModules ( .List , _:Set ) => .List [label(starstream_interpret--prepare--no_modules)]
   // KRS starstream-interpret/src/prepare.rs: only_entry
-  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , {Entries:List [ 0 ]}:>String , modulesNeedFunctionValues ( Modules:List ) )
+  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , {Entries:List [ 0 ]}:>String )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) ==Int 1) [label(starstream_interpret--prepare--only_entry)]
+  // KRS starstream-interpret/src/prepare.rs: PrepareGraph
+  rule prepareGraph ( Modules:List , Entries:List , Entry:String ) => linkAvailableModules ( guestModules ( Modules:List , reachableFrom ( Modules:List , .List , Entry:String ) ) , Entries:List , Entry:String ) [label(starstream_interpret--prepare--prepare_graph)]
+  // KRS starstream-interpret/src/prepare.rs: retain_module
+  rule guestModules ( ListItem(Module:TypedModule) Rest:List , Required:Set ) => ListItem(Module:TypedModule) guestModules ( Rest:List , Required:Set ) [owise, label(starstream_interpret--prepare--retain_module)]
   // KRS starstream-interpret/src/prepare.rs: select_graph_entry
   rule prepare ( # typedModuleGraph ( Modules:List , Entries:List ) , Entry:String ) => selectEntry ( Modules:List , Entries:List , Entry:String ) [label(starstream_interpret--prepare--select_graph_entry)]
   // KRS starstream-interpret/src/prepare.rs: selected_entry
-  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , Entry:String , modulesNeedFunctionValues ( Modules:List ) )
+  rule selectEntry ( Modules:List , Entries:List , Entry:String ) => prepareGraph ( Modules:List , Entries:List , Entry:String )
     requires (Entry:String =/=String "") andThenBool Entry:String in Entries:List [label(starstream_interpret--prepare--selected_entry)]
   // KRS starstream-interpret/src/prepare.rs: single_program
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => lowerStandalone ( Definitions:List )
     requires (Entry:String ==String "") andThenBool (notBool definitionsNeedFunctionValues ( Definitions:List )) [label(starstream_interpret--prepare--single_program)]
+  // KRS starstream-interpret/src/prepare.rs: skip_unsupported_linked
+  rule guestModules ( ListItem(# linkedTypedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map , _:List )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
+    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_linked)]
+  // KRS starstream-interpret/src/prepare.rs: skip_unsupported_source
+  rule guestModules ( ListItem(# typedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
+    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_source)]
   // KRS starstream-interpret/src/prepare.rs: standalone_function_values
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => # refusedGuest ( "unsupported-function-value" )
     requires (Entry:String ==String "") andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--standalone_function_values)]

@@ -191,17 +191,12 @@ k::equations! {
                 AfterExpression(context, condition)),
             LowerAt(next, result, exit, Child(site, 3), AfterBody(AfterExpression(context, condition), body)),
             result, context);
-    try_statement: (Body::TryWith(subject, handlers, next), result, exit, site, Context::Function()) =>
+    // A protected constructor may suspend. Its outer continuation starts
+    // after every suspension point in the protected body.
+    try_statement: (Body::TryWith(subject, handlers, next), result, exit, site, context) =>
         Instruction::Try(
-            LowerAt(subject, result, Exit::Continue(Instruction::FinishTry()), Child(site, 1), Context::Function()),
-            LowerHandlers(handlers, 0), LowerAt(next, result, exit, Child(site, 2), Context::Function()));
-    // A return in the protected body uses the ordinary scope unwinder.
-    // Only the continuation outside the handler may suspend the constructor.
-    #[k::requires(BodyYields(subject) == 0)]
-    constructor_try_statement: (Body::TryWith(subject, handlers, next), result, exit, site, context @ Context::Constructor(_, _)) =>
-        Instruction::Try(
-            LowerAt(subject, result, Exit::Continue(Instruction::FinishTry()), Child(site, 1), Context::Function()),
-            LowerHandlers(handlers, 0), LowerAt(next, result, exit, Child(site, 2), context));
+            LowerAt(subject, result, Exit::Continue(Instruction::FinishTry()), Child(site, 1), context),
+            LowerHandlers(handlers, 0), LowerAt(next, result, exit, Child(site, 2), AfterBody(context, subject)));
 }
 
 #[k::function(partial)]
