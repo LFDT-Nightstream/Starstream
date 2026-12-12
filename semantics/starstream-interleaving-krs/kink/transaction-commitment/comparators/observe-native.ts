@@ -4,7 +4,7 @@ import { parseExactJson, runDefinition } from "../../../../starstream-krs/krs-ru
 
 const repository = Bun.env.STARSTREAM_REPOSITORY ?? resolve(import.meta.dir, "../../../../..");
 
-type WireInteger = number | string;
+type WireInteger = number | string | bigint;
 type Storage = { storage: WireInteger[] };
 type MethodStorage = Storage & { methods: WireInteger[][] };
 type TokenOwner = Storage & { owner: WireInteger };
@@ -23,27 +23,9 @@ type NativeAnswer = { refused: "TransactionStatement" | "TransactionCommitment" 
 
 const oracle = Bun.env.STARSTREAM_DIGEST_BOUNDARY_ORACLE
   ?? join(repository, "target/debug/starstream-interleaving-oracle");
-// KINK may send integer words either as JSON numbers or as decimal strings.
-// Preserve numeric tokens before Bun can round them to a JS number.
-const request = parseExactJson(await Bun.stdin.text()) as Request;
-assert.equal(request.protocol, "kink-implementation/6");
-const { statement: { Statement: statement }, roots } = request.inputs.request.Encode;
-const traceCommitments: Record<string, WireInteger[]> = Array.isArray(roots)
-  ? Object.fromEntries(roots.map(([key, value]) => [String(key), value]))
-  : roots;
-const nativeInput = {
-  statement: {
-    entry: statement.entry.Entry,
-    inputs: statement.inputs.map(({ Input }) => Input),
-    input_tokens: statement.input_tokens.map(({ Input }) => Input),
-    outputs: statement.outputs.map(({ Output }) => Output),
-    output_tokens: statement.output_tokens.map(({ Output }) => Output),
-    signers: statement.signers,
-  },
-  trace_commitments: traceCommitments,
-};
 function words(input: unknown) {
   return JSON.stringify(input, (_key, value) => {
+    if (typeof value === "bigint") return JSON.rawJSON(String(value));
     if (typeof value === "string") {
       assert.match(value, /^-?\d+$/);
       return JSON.rawJSON(value);
@@ -58,12 +40,25 @@ function observe(mode: "--commitment" | "--fold", input: unknown): NativeAnswer 
   return parseExactJson(run.stdout.toString()) as NativeAnswer;
 }
 
-const answer = observe("--commitment", nativeInput);
-if ("refused" in answer) {
-  console.log(JSON.stringify({ end: "rejected", refused: {
-    end: "crate::transaction_commitment::refused", reason: answer.refused,
-  }, readings: [] }));
-} else {
+
+export function compareCommitment(program: Program): NativeAnswer {
+  const { statement: { Statement: statement }, roots } = program.Encode;
+  const traceCommitments: Record<string, WireInteger[]> = Array.isArray(roots)
+    ? Object.fromEntries(roots.map(([key, value]) => [String(key), value]))
+    : roots;
+  const nativeInput = {
+    statement: {
+      entry: statement.entry.Entry,
+      inputs: statement.inputs.map(({ Input }) => Input),
+      input_tokens: statement.input_tokens.map(({ Input }) => Input),
+      outputs: statement.outputs.map(({ Output }) => Output),
+      output_tokens: statement.output_tokens.map(({ Output }) => Output),
+      signers: statement.signers,
+    },
+    trace_commitments: traceCommitments,
+  };
+  const answer = observe("--commitment", nativeInput);
+  if ("refused" in answer) return answer;
   // The acceptance view alone cannot distinguish two successful encodings.
   // Fold the model's actual blocks with the same primitive used by the verifier.
   const pgm = { Encode: {
@@ -76,5 +71,16 @@ if ("refused" in answer) {
   const { Transcript: { blocks } } = model.cells.result as { Transcript: { blocks: WireInteger[][] } };
   const folded = observe("--fold", blocks);
   assert.equal(words(folded), words(answer), "KRS transcript fold differs from native commitment");
-  console.log(JSON.stringify({ end: "final", cells: {}, readings: [] }));
+  return answer;
+}
+
+if (import.meta.main) {
+  // KINK may send integer words either as JSON numbers or as decimal strings.
+  // Preserve numeric tokens before Bun can round them to a JS number.
+  const request = parseExactJson(await Bun.stdin.text()) as Request;
+  assert.equal(request.protocol, "kink-implementation/6");
+  const answer = compareCommitment(request.inputs.request);
+  console.log(JSON.stringify("refused" in answer
+    ? { end: "rejected", refused: { end: "crate::transaction_commitment::refused", reason: answer.refused }, readings: [] }
+    : { end: "final", cells: {}, readings: [] }));
 }
