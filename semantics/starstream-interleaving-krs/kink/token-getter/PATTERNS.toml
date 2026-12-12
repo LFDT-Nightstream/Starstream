@@ -35,3 +35,31 @@ pattern = '<result> # tokenGetterDisabled </result>'
 id = "finished-getter-uses-disabled-fallback"
 programs = ["cases/test_token_getter_guard_finished.toml"]
 pattern = '<result> # tokenGetterDisabled </result>'
+
+[[pattern]]
+id = "checkpoint-stack"
+programs = [ "cases/checkpoint-stack.toml" ]
+pattern = """
+<result> # tokenGetterDisabled </result>
+"""
+
+[[pattern]]
+id = "checkpoint-abi"
+programs = [ "cases/checkpoint-abi.toml" ]
+pattern = """
+<result> # tokenGetterDisabled </result>
+"""
+
+[[pattern]]
+id = "checkpoint-second"
+programs = [ "cases/checkpoint-second.toml" ]
+pattern = """
+<result> # tokenGetterAdvanced(3) </result>
+"""
+
+[[pattern]]
+id = "checkpoint-offset"
+programs = [ "cases/checkpoint-offset.toml" ]
+pattern = """
+<result> # tokenGetterAdvanced(3) </result>
+"""

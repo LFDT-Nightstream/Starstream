@@ -18,7 +18,9 @@ compare = ["result"]
 [[projection]]
 name = "getter-transition"
 kind = "end"
-domain = { exclude = ["cases/test_token_getter_guard_*.toml"] }
+# The recorded Quint inputs cover one UTXO and the first token.
+# The checkpoint cases vary stack, pending reads and offsets in the KRS model.
+domain = { exclude = ["cases/test_token_getter_guard_*.toml", "cases/checkpoint-*.toml"] }
 compare = ["result"]
 
 [[projection]]

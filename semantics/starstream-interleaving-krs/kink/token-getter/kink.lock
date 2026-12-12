@@ -34,11 +34,43 @@ projections = [
   { name = "getter-result", status = "killed", killer = "cases/test_token_getter_rejects_missing_owner.toml" },
 ]
 
+[[run.mutation]]
+id = "allow-active-stack"
+status = "killed"
+killer = "cases/checkpoint-stack.toml"
+projections = [
+  { name = "getter-result", status = "killed", killer = "cases/checkpoint-stack.toml" },
+]
+
+[[run.mutation]]
+id = "ignore-pending-abi"
+status = "killed"
+killer = "cases/checkpoint-abi.toml"
+projections = [
+  { name = "getter-result", status = "killed", killer = "cases/checkpoint-abi.toml" },
+]
+
+[[run.mutation]]
+id = "assume-one-utxo"
+status = "killed"
+killer = "cases/checkpoint-offset.toml"
+projections = [
+  { name = "getter-result", status = "killed", killer = "cases/checkpoint-offset.toml" },
+]
+
+[[run.mutation]]
+id = "reset-after-first-token"
+status = "killed"
+killer = "cases/checkpoint-offset.toml"
+projections = [
+  { name = "getter-result", status = "killed", killer = "cases/checkpoint-offset.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "getter-result"
-killed = 1
+killed = 5
 survivors = 0
 
 [coverage]
@@ -200,6 +232,42 @@ outcome = "admitted"
 # its build (its `identity` file); a run that gave no answer keeps its rows.
 [[compare.verdict]]
 implementation = "native-quint-getter"
+program = "cases/checkpoint-abi.toml"
+view = "getter-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter"
+program = "cases/checkpoint-offset.toml"
+view = "getter-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter"
+program = "cases/checkpoint-second.toml"
+view = "getter-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter"
+program = "cases/checkpoint-stack.toml"
+view = "getter-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter"
 program = "cases/test_token_getter_finalizes_attached_token.toml"
 view = "getter-transition"
 required = true
@@ -305,6 +373,42 @@ required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "f583255f2883c70d2d4149153085ab6095eeb91d9e4612653fb030d4549a36ca"
+
+[[compare.verdict]]
+implementation = "native-quint-getter-guards"
+program = "cases/checkpoint-abi.toml"
+view = "getter-guard-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter-guards"
+program = "cases/checkpoint-offset.toml"
+view = "getter-guard-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter-guards"
+program = "cases/checkpoint-second.toml"
+view = "getter-guard-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-quint-getter-guards"
+program = "cases/checkpoint-stack.toml"
+view = "getter-guard-transition"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-quint-getter-guards"
@@ -495,4 +599,36 @@ status = "hit"
 witness = "cases/test_token_getter_guard_cursor_before_token_outputs.toml"
 claims = [
   { program = "cases/test_token_getter_guard_finished.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "checkpoint-stack"
+status = "hit"
+witness = "cases/checkpoint-stack.toml"
+claims = [
+  { program = "cases/checkpoint-stack.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "checkpoint-abi"
+status = "hit"
+witness = "cases/checkpoint-abi.toml"
+claims = [
+  { program = "cases/checkpoint-abi.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "checkpoint-second"
+status = "hit"
+witness = "cases/checkpoint-second.toml"
+claims = [
+  { program = "cases/checkpoint-second.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "checkpoint-offset"
+status = "hit"
+witness = "cases/checkpoint-offset.toml"
+claims = [
+  { program = "cases/checkpoint-offset.toml", verdict = "holds" },
 ]

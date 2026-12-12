@@ -17,7 +17,11 @@ Execution-only requests check the remaining local cursors after root return and 
 
 The `transaction-commitment` definition consumes the verifier's statement and packed root map.
 It checks owner allocation ranges, token references, and field words before encoding ordered records as eight-word blocks with zero padding.
-KINK can inspect the emitted blocks directly and compares their fold with the pinned native verifier output. [Canonical corpus](kink/transaction-commitment/FLOW.toml) · [Patterns](kink/transaction-commitment/PATTERNS.toml) · [Mutations](kink/transaction-commitment/MUTATIONS.toml) · [Lock](kink/transaction-commitment/kink.lock)
+The native comparator checks acceptance and runs the KRS encoder on each accepted input.
+It passes the exact eight-word blocks to the native oracle's `--fold` mode and requires equality with the verifier's digest before returning success.
+The fold primitive is shared. Exact block patterns separately check record framing.
+Build the observer with `cargo build -p starstream-interleaving-oracle` from the repository root and set `KRS` to the configured executable.
+[Canonical corpus](kink/transaction-commitment/FLOW.toml) · [Patterns](kink/transaction-commitment/PATTERNS.toml) · [Mutations](kink/transaction-commitment/MUTATIONS.toml) · [Lock](kink/transaction-commitment/kink.lock)
 
 ## UTXO output scan
 
@@ -69,6 +73,8 @@ The five cases use the pinned `test_token_getter_*` Quint selectors at Starstrea
 They begin after the UTXO storage and ABI scan.
 Each negative changes one part of this checkpoint or getter input. The cases cover a missing live owner, a wrong declared owner, a wrong presented interface, and mismatched storage.
 The native observer checks the shared checkpoint prefix, the positive cursor change, and the absence of a successor for each disabled getter through the ITF traces.
+Seven guard controls also run against Quint.
+Four additional KRS checkpoints isolate a nonempty stack, an outstanding ABI read, two UTXO slots and a second token.
 The getter arguments come from Quint's parsed test definitions. [Quint selectors](../../starstream-interleaving-spec/spec/test.qnt#L75) · [Canonical corpus](kink/token-getter/FLOW.toml) · [Mutations](kink/token-getter/MUTATIONS.toml) · [Lock](kink/token-getter/kink.lock)
 
 Run all 12 canonical corpora from `semantics/starstream-interleaving-krs/` using the configured KRS executable:
