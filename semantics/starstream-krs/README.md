@@ -18,7 +18,7 @@ Each live runnable KRS definition owns **one canonical KINK corpus** following t
 | `typecheck/` | [`typecheck/kink/FLOW.toml`](typecheck/kink/FLOW.toml), [`typecheck/kink/graph/FLOW.toml`](typecheck/kink/graph/FLOW.toml) | `starstream-typecheck:main`, `starstream-typecheck:graph` |
 | `interpret/` | [`interpret/kink/FLOW.toml`](interpret/kink/FLOW.toml) | `starstream-interpret:run` |
 | `integration/` | [`integration/kink/handoffs/FLOW.toml`](integration/kink/handoffs/FLOW.toml) | `starstream-diagnostic-input:transaction` |
-| `emit-wasm/` *(parked)* | [`emit-wasm/kink/core/FLOW.toml`](emit-wasm/kink/core/FLOW.toml), [`emit-wasm/kink/script-abi/FLOW.toml`](emit-wasm/kink/script-abi/FLOW.toml) | `starstream-emit-wasm:core`, `starstream-emit-wasm:script-abi` |
+| `emit-wasm/` (scalar Core) | [`emit-wasm/kink/core/FLOW.toml`](emit-wasm/kink/core/FLOW.toml), [`emit-wasm/kink/script-abi/FLOW.toml`](emit-wasm/kink/script-abi/FLOW.toml) | `starstream-emit-wasm:core`, `starstream-emit-wasm:script-abi` |
 | `../starstream-ledger-krs/` | `kink/{read,client,submit,wire,statement,rpc-interface,publication,funding,genesis}/FLOW.toml` | 9 ledger definitions |
 | `../starstream-interleaving-krs/` | `kink/{effect-trace,token-attach,token-getter,token-loading,token-output-tail,transaction-commitment,transaction-execution,transaction-finalization,transaction-loading,transaction-scheduler,utxo-output-action,utxo-scan}/FLOW.toml` | 12 interleaving definitions |
 | `../cardano-ledger-krs/` | [`../cardano-ledger-krs/kink/FLOW.toml`](../cardano-ledger-krs/kink/FLOW.toml) | `starstream-interpret:run` |
@@ -36,7 +36,7 @@ bun configure.ts /path/to/k-rust
 # Build the self-contained native compiler/Wasmtime differential oracle:
 cargo build -p starstream-krs --features native-oracle --bin starstream-native-oracle
 
-# Refresh docs/progress.html and the corpus index in docs/architecture.html:
+# Generate docs/progress.html from recorded corpus results:
 bun status.ts
 
 # Run the standalone pipeline on a .star file:

@@ -20,7 +20,6 @@ type BlockerBadge = {
 
 type CorpusRow = {
   path: string;
-  crateGroup: string;
   spec: string;
   cases: number;
   patterns: number;
@@ -293,9 +292,6 @@ function deriveBlockers(r: Omit<CorpusRow, "blockers">): BlockerBadge[] {
 function parseCorpus(flowPath: string): CorpusRow {
   const dir = dirname(flowPath);
   const rel = relative(semanticsDir, dir);
-  const crateGroup = rel.startsWith("starstream-krs/")
-    ? rel.split("/").slice(0, 2).join("/")
-    : rel.split("/")[0];
 
   const rawFlow = readFileSync(flowPath, "utf8");
   const flow = parseToml(rawFlow, { integersAsBigInt: true }) as Record<string, any>;
@@ -500,7 +496,6 @@ function parseCorpus(flowPath: string): CorpusRow {
 
   const base = {
     path: rel,
-    crateGroup,
     spec,
     cases,
     patterns,
@@ -964,43 +959,11 @@ function renderHtml(rows: CorpusRow[], krsPin: string, gitHead: string): string 
 `;
 }
 
-function updateArchitectureIndex(rows: CorpusRow[]) {
-  const archPath = join(workspaceDir, "docs", "architecture.html");
-  if (!existsSync(archPath)) return;
-  const startMarker = "<!-- kink-corpus-index:start -->";
-  const endMarker = "<!-- kink-corpus-index:end -->";
-  const current = readFileSync(archPath, "utf8");
-  const s = current.indexOf(startMarker);
-  const e = current.indexOf(endMarker);
-  if (s === -1 || e === -1 || e <= s) return;
-  const byGroup = new Map<string, CorpusRow[]>();
-  for (const r of rows) {
-    const list = byGroup.get(r.crateGroup) ?? [];
-    list.push(r);
-    byGroup.set(r.crateGroup, list);
-  }
-  const sections = [...byGroup.entries()].map(([group, list]) => {
-    const items = list
-      .map((r) => {
-        const href = r.path.startsWith("starstream-krs/")
-          ? `../${r.path.slice("starstream-krs/".length)}/FLOW.toml`
-          : `../../${r.path}/FLOW.toml`;
-        return `<li><a href="${esc(href)}">${esc(r.path)}</a> (<code>${esc(r.spec)}</code> · ${r.cases} cases)</li>`;
-      })
-      .join("");
-    return `<details open><summary><code>${esc(group)}</code> · ${list.length} canonical ${list.length === 1 ? "manifest" : "manifests"}</summary><ul>${items}</ul></details>`;
-  });
-  const block = `${startMarker}\n<p><strong>${rows.length} canonical KINK manifests</strong> (1 per live runnable KRS definition). <a href="progress.html">Live corpus status</a></p>\n${sections.join("\n")}\n${endMarker}`;
-  const next = current.slice(0, s) + block + current.slice(e + endMarker.length);
-  if (next !== current) writeFileSync(archPath, next);
-}
-
 const rows = findFlows(semanticsDir).map(parseCorpus);
 const krsPin = readKrsPin();
 const gitHead = readGitHead();
 const html = renderHtml(rows, krsPin, gitHead);
 writeFileSync(outHtml, html);
-updateArchitectureIndex(rows);
 
 console.log(`Starstream KRS/KINK live status (HEAD ${gitHead}, k-rust ${krsPin})`);
 console.log(

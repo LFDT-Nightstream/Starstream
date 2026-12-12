@@ -12,7 +12,7 @@ A ledger client may therefore load published state that the server later refuses
 
 The [snapshot terms](src/snapshot.rs) carry storage bytes, method hashes, module state, and any previous-input index from the [native transaction output](../../starstream-ledger/src/lib.rs#L101).
 The coordination-script host uses that state to prepare guest resource handles. [Native coordination-script call](../../starstream-ledger/src/client/runtime/mod.rs#L177)
-Starstream KRS continues to own guest interpretation, and each ledger host owns lookup and submission. [Architecture map](../starstream-krs/docs/architecture.html#transaction-mode)
+Starstream KRS continues to own guest interpretation, and each ledger host owns lookup and submission. [Architecture map](../starstream-krs/docs/architecture.html#flow-ledger-comparison)
 
 ## Transaction references on the wire
 
