@@ -11,7 +11,7 @@ use crate::runtime::invocation::ValidArguments;
 use crate::runtime::observation::Event;
 use crate::runtime::snapshot::{NextIdentity, ResourceViews, ValidStorage};
 use crate::runtime::token::TokenState;
-use crate::runtime::utxo::{FreshResource, Instance, Lifecycle, MatchesLiveResource, Resource};
+use crate::runtime::utxo::{FreshResource, Instance, Lifecycle, MethodAvailable, Resource};
 use crate::runtime::{Environment, Step, Target};
 use k::builtin::{Bool, Int, List, Map, Set, bool, kequal, list, map, set, string};
 use starstream_typed_ast::call::{DeclId, DeclKind, DeclarationId};
@@ -84,13 +84,19 @@ fn ValidMethod(
 
 #[k::function(partial)]
 fn HostReceiver(
+    member: k::Term<LinkedDeclaration>,
     id: k::Term<Int>,
     owner: k::Term<DeclarationId>,
     instances: k::Term<Map<Int, Instance>>,
     retained: k::Term<Set<Int>>,
 ) -> k::Term<Bool> {
     if map::in_keys(id, instances) {
-        HostReceiverState(map::get(instances, id), owner, set::contains(id, retained))
+        HostReceiverState(
+            member,
+            map::get(instances, id),
+            owner,
+            set::contains(id, retained),
+        )
     } else {
         false
     }
@@ -98,6 +104,7 @@ fn HostReceiver(
 
 #[k::function(total)]
 fn HostReceiverState(
+    member: k::Term<LinkedDeclaration>,
     instance: k::Term<Instance>,
     owner: k::Term<DeclarationId>,
     retained: k::Term<Bool>,
@@ -146,17 +153,19 @@ k::equations! {
 
 k::equations! {
     for ValidMethod;
-    checked_method_arguments: (LinkedEntry::Member(owner, _, parameters, _, _), handle, arguments, instances, tokens, retained) =>
-        bool::and(HostReceiver(handle, owner, instances, retained),
+    checked_method_arguments: (member @ LinkedEntry::Member(owner, _, parameters, _, _), handle, arguments, instances, tokens, retained) =>
+        bool::and(HostReceiver(member, handle, owner, instances, retained),
             ValidArguments(parameters, arguments, instances, tokens));
 }
 
 k::equations! {
     for HostReceiverState;
-    retained_terminal_type: (Resource::LinkedInstance(resource, _, Lifecycle::Retired()), owner, retained) =>
+    // Terminal inspection is explicitly privileged by retention. Live calls
+    // share the same suspended capability check as guest calls.
+    retained_terminal_type: (_, Resource::LinkedInstance(resource, _, Lifecycle::Retired()), owner, retained) =>
         bool::and(kequal::eq(resource, owner), retained);
     #[k::equation(owise)]
-    active_receiver: (instance, owner, _) => MatchesLiveResource(instance, owner);
+    active_receiver: (member, instance, owner, _) => MethodAvailable(member, owner, instance);
 }
 
 k::equations! {

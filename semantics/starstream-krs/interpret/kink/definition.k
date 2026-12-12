@@ -1166,9 +1166,9 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime/token/body.rs: HoldsHandle
   syntax Bool ::= "holdsHandle" "(" ValueType ")" [symbol(holdsHandle), function, total]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver
-  syntax Bool ::= "hostReceiver" "(" Int "," DeclarationId "," Map "," Set ")" [symbol(hostReceiver), private, function]
+  syntax Bool ::= "hostReceiver" "(" LinkedDeclaration "," Int "," DeclarationId "," Map "," Set ")" [symbol(hostReceiver), private, function]
   // KRS starstream-interpret/src/embedding.rs: HostReceiverState
-  syntax Bool ::= "hostReceiverState" "(" Instance "," DeclarationId "," Bool ")" [symbol(hostReceiverState), private, function, total]
+  syntax Bool ::= "hostReceiverState" "(" LinkedDeclaration "," Instance "," DeclarationId "," Bool ")" [symbol(hostReceiverState), private, function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: Hydrate
   syntax Hydration ::= "hydrate" "(" Program "," HydratedInput ")" [symbol(hydrate), function]
   // KRS starstream-interpret/src/image.rs: Image::Linked { callables, exports, selected }
@@ -2752,18 +2752,18 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/configuration.rs: trap_kind
   rule trapKind ( # guestTrap ( _:Receiver , Kind:String ) ) => Kind:String [label(starstream_interpret--configuration--trap_kind)]
   // KRS starstream-interpret/src/embedding.rs: active_receiver
-  rule hostReceiverState ( Instance:Instance , Owner:DeclarationId , _:Bool ) => matchesLiveResource ( Instance:Instance , Owner:DeclarationId ) [owise, label(starstream_interpret--embedding--active_receiver)]
+  rule hostReceiverState ( Member:LinkedDeclaration , Instance:Instance , Owner:DeclarationId , _:Bool ) => methodAvailable ( Member:LinkedDeclaration , Owner:DeclarationId , Instance:Instance ) [owise, label(starstream_interpret--embedding--active_receiver)]
   // KRS starstream-interpret/src/embedding.rs: CanRestoreTerminal
   rule canRestoreTerminal ( Image:Program , Modules:Set , Instances:Map , Handle:Int , Checkpoint:HostTerminalCheckpoint ) => availableHandle ( Handle:Int , Instances:Map ) andBool validTerminalRestore ( Image:Program , Modules:Set , Checkpoint:HostTerminalCheckpoint ) [label(starstream_interpret--embedding--can_restore_terminal)]
   // KRS starstream-interpret/src/embedding.rs: checked_constructor_arguments
   rule validConstructor ( # linkedMember ( _:DeclarationId , _:String , Parameters:List , _:ValueType , _:Code ) , Arguments:List , Instances:Map , Tokens:Map ) => validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_constructor_arguments)]
   // KRS starstream-interpret/src/embedding.rs: checked_method_arguments
-  rule validMethod ( # linkedMember ( Owner:DeclarationId , _:String , Parameters:List , _:ValueType , _:Code ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , Retained:Set ) => hostReceiver ( Handle:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) andBool validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_method_arguments)]
+  rule validMethod ( ( # linkedMember ( Owner:DeclarationId , _:String , Parameters:List , _:ValueType , _:Code ) #as Member:LinkedDeclaration ) , Handle:Int , Arguments:List , Instances:Map , Tokens:Map , Retained:Set ) => hostReceiver ( Member:LinkedDeclaration , Handle:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) andBool validArguments ( Parameters:List , Arguments:List , Instances:Map , Tokens:Map ) [label(starstream_interpret--embedding--checked_method_arguments)]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver, branch 1
-  rule hostReceiver ( Id:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) => hostReceiverState ( {Instances:Map [ Id:Int ]}:>Instance , Owner:DeclarationId , Id:Int in Retained:Set )
+  rule hostReceiver ( Member:LinkedDeclaration , Id:Int , Owner:DeclarationId , Instances:Map , Retained:Set ) => hostReceiverState ( Member:LinkedDeclaration , {Instances:Map [ Id:Int ]}:>Instance , Owner:DeclarationId , Id:Int in Retained:Set )
     requires Id:Int in_keys(Instances:Map) [label(starstream_interpret--embedding--host_receiver_1)]
   // KRS starstream-interpret/src/embedding.rs: HostReceiver, branch 2
-  rule hostReceiver ( Id:Int , _:DeclarationId , Instances:Map , _:Set ) => false
+  rule hostReceiver ( _:LinkedDeclaration , Id:Int , _:DeclarationId , Instances:Map , _:Set ) => false
     requires notBool Id:Int in_keys(Instances:Map) [label(starstream_interpret--embedding--host_receiver_2)]
   // KRS starstream-interpret/src/embedding.rs: inaccessible_terminal_owner
   rule validTerminalRestore ( _:Program , _:Set , _:HostTerminalCheckpoint ) => false [owise, label(starstream_interpret--embedding--inaccessible_terminal_owner)]
@@ -2775,7 +2775,7 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/embedding.rs: resource_storage
   rule validTerminalStorage ( # linkedResource ( Fields:StorageFields , _:Entrypoints ) , Storage:Map ) => validStorage ( Storage:Map , Fields:StorageFields ) [label(starstream_interpret--embedding--resource_storage)]
   // KRS starstream-interpret/src/embedding.rs: retained_terminal_type
-  rule hostReceiverState ( # linkedInstance ( Resource:DeclarationId , _:Map , # retired ) , Owner:DeclarationId , Retained:Bool ) => (Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool [label(starstream_interpret--embedding--retained_terminal_type)]
+  rule hostReceiverState ( _:LinkedDeclaration , # linkedInstance ( Resource:DeclarationId , _:Map , # retired ) , Owner:DeclarationId , Retained:Bool ) => (Resource:DeclarationId ==K Owner:DeclarationId) andBool Retained:Bool [label(starstream_interpret--embedding--retained_terminal_type)]
   // KRS starstream-interpret/src/embedding.rs: skip_active_checkpoint
   rule observeTerminal ( _:Instance , _:Int , _:Int , Previous:List ) => Previous:List [owise, label(starstream_interpret--embedding--skip_active_checkpoint)]
   // KRS starstream-interpret/src/host.rs: failure_id

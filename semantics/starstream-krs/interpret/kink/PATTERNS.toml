@@ -3145,3 +3145,17 @@ pattern = '''
 <reason> "invalid-suspension-activation" </reason>
 <instanceEvents> .List </instanceEvents>
 <applicationEvents> .List </applicationEvents>'''
+
+[[pattern]]
+id = "host-cannot-invoke-unadvertised-method"
+programs = ["refused/host-before-advertisement.toml"]
+pattern = '''
+<outcome> "refused" </outcome>
+<guestOutcome> # guestRefused("invalid-host-method") </guestOutcome>'''
+
+[[pattern]]
+id = "host-may-invoke-after-advertisement"
+programs = ["cases/host/after-advertisement.toml"]
+pattern = '''
+<outcome> "completed" </outcome>
+<guestOutcome> # guestReturned(unitType, unitValue, 0 |-> # retiredResource(# declared("advertised.star", # declUtxo, "Meter"))) </guestOutcome>'''

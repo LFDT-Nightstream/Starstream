@@ -1,0 +1,12 @@
+[inputs]
+ENTRY = "advertised.star"
+PGM = { "$data-file" = "../artifacts/advertised.json" }
+
+[[inputs.ACTIONS]]
+ConstructResource = { arguments = [], target = { Declared = { module = "advertised.star", kind = "Constructor", name = "Meter::open" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "advertised.star", kind = "Method", name = "Meter::step" } } }
+
+[[inputs.ACTIONS]]
+CallResourceMethod = { handle = 0, arguments = [], target = { Declared = { module = "advertised.star", kind = "Method", name = "Meter::next" } } }
