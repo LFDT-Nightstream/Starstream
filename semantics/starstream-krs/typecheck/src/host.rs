@@ -331,7 +331,9 @@ pub fn CollectWitInterfaceMembers(
 
 k::equations! {
     for CollectWitInterfaceMembers;
-    #[k::requires(string::find(key, prefix, 0) == 0)]
+    // Namespace and package aliases expose exactly the declared members
+    // for which the host supplied a signature, as named imports require.
+    #[k::requires(string::find(key, prefix, 0) == 0 && set::contains(key, DeclaredWitMembers()))]
     interface_member: ([key, rest @ ..], prefix, catalog, members) =>
         CollectWitInterfaceMembers(rest, prefix, catalog, map::update(members,
             string::substr(key, string::length(prefix), string::length(key)), map::get(catalog, key)));

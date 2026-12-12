@@ -682,11 +682,19 @@ projections = [
   { name = "checked-graph", status = "killed", killer = "refused/artifact-boundary-private.toml" },
 ]
 
+[[run.mutation]]
+id = "alias-is-independent-allocation"
+status = "killed"
+killer = "refused/allocation-alias-before.toml"
+projections = [
+  { name = "checked-graph", status = "killed", killer = "refused/allocation-alias-before.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "checked-graph"
-killed = 82
+killed = 83
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -1168,6 +1176,22 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/written-yield-exposure__final-while__all-written-yields.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/allocation-alias-after.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/allocation-alias-before.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/allocation-scalar-before.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/allocation-scalar-between.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -6471,4 +6495,23 @@ status = "hit"
 witness = "cases/original-wit-formal-origin__hill-climb__same-shape-local.toml"
 claims = [
   { program = "cases/original-wit-formal-origin__hill-climb__same-shape-local.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "track-terminal-allocation-across-bindings"
+status = "hit"
+witness = "refused/allocation-alias-after.toml"
+claims = [
+  { program = "refused/allocation-alias-after.toml", verdict = "holds" },
+  { program = "refused/allocation-alias-before.toml", verdict = "holds" },
+  { program = "refused/allocation-scalar-before.toml", verdict = "holds" },
+  { program = "refused/allocation-scalar-between.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "separate-allocations-remain-independent"
+status = "hit"
+witness = "cases/allocation-distinct.toml"
+claims = [
+  { program = "cases/allocation-distinct.toml", verdict = "holds" },
 ]

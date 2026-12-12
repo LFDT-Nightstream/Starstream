@@ -2252,3 +2252,19 @@ pattern = """
     ListItem("wit-record-alias-and-local.star"))
 </typedModuleGraph>
 """
+
+[[pattern]]
+id = "track-terminal-allocation-across-bindings"
+programs = ["refused/allocation-alias-before.toml","refused/allocation-alias-after.toml","refused/allocation-scalar-before.toml","refused/allocation-scalar-between.toml"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "consumed-resource-reuse" </reason>
+<typedModuleGraph> # typedModuleGraph(.List, .List) </typedModuleGraph>
+"""
+
+[[pattern]]
+id = "separate-allocations-remain-independent"
+programs = ["cases/allocation-distinct.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+"""

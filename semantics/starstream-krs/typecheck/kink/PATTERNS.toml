@@ -3129,3 +3129,19 @@ pattern = """
 <outcome> "completed" </outcome>
 <typedProgram> # typedProgram(ListItem(_:TypedDefinition) _:List) </typedProgram>
 """
+
+[[pattern]]
+id = "track-terminal-allocation-across-bindings"
+programs = ["refused/allocation-alias-before.star","refused/allocation-alias-after.star","refused/allocation-scalar-before.star","refused/allocation-scalar-between.star"]
+pattern = """
+<outcome> "rejected" </outcome>
+<reason> "consumed-resource-reuse" </reason>
+<typedProgram> # typedProgram(.List) </typedProgram>
+"""
+
+[[pattern]]
+id = "separate-allocations-remain-independent"
+programs = ["cases/allocation-distinct.star"]
+pattern = """
+<outcome> "completed" </outcome>
+"""

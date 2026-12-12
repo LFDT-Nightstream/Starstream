@@ -1,6 +1,6 @@
 //! Definite consumption of directly allocated locals on a straight-line checked body.
 
-use k::builtin::{Bool, Int, List, Set, set, string};
+use k::builtin::{Bool, Int, List, Map, Set, map, set, string};
 use starstream_typed_ast::call::{Callee, DeclId, DeclKind, DeclarationId};
 use starstream_typed_ast::utxo::{ResourceMethod, TypedUtxoPart, UtxoPart};
 use starstream_typed_ast::{Body, Definition, Expr, TypedBody, TypedDefinition, TypedExpression};
@@ -52,11 +52,11 @@ fn DefinitionReusesResource(
 k::equations! {
     for DefinitionReusesResource;
     script: (module, definitions, Definition::Script(_, _, _, body)) =>
-        CheckResourceSequence(module, definitions, body, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, body, map::empty(), set::empty());
     helper: (module, definitions, Definition::Helper(_, _, _, body)) =>
-        CheckResourceSequence(module, definitions, body, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, body, map::empty(), set::empty());
     test: (module, definitions, Definition::Test(_, body)) =>
-        CheckResourceSequence(module, definitions, body, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, body, map::empty(), set::empty());
     #[k::equation(owise)]
     other_definition: (_, _, _) => false;
 }
@@ -66,7 +66,7 @@ fn CheckResourceSequence(
     module: k::Term<string::String>,
     definitions: k::Term<List<TypedDefinition>>,
     body: k::Term<TypedBody>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
@@ -74,10 +74,14 @@ k::equations! {
     for CheckResourceSequence;
     binding: (module, definitions, Body::LetResource(_, slot, resource, value, next), starts, consumed) =>
         CheckResourceBinding(module, definitions, slot, resource, value, next, starts, consumed);
+    scalar: (module, definitions, Body::Let(_, _, _, _, value, next), starts, consumed) =>
+        CheckResourceDiscard(module, definitions, value, next, starts, consumed);
+    value_binding: (module, definitions, Body::LetValue(_, _, _, _, value, next), starts, consumed) =>
+        CheckResourceDiscard(module, definitions, value, next, starts, consumed);
     discard: (module, definitions, Body::Discard(value, next), starts, consumed) =>
         CheckResourceDiscard(module, definitions, value, next, starts, consumed);
-    tail: (_, _, Body::Tail(value), _, consumed) => UsesConsumedReceiver(value, consumed);
-    returned: (_, _, Body::Return(value), _, consumed) => UsesConsumedReceiver(value, consumed);
+    tail: (_, _, Body::Tail(value), starts, consumed) => UsesConsumedReceiver(value, starts, consumed);
+    returned: (_, _, Body::Return(value), starts, consumed) => UsesConsumedReceiver(value, starts, consumed);
     #[k::equation(owise)]
     other_body: (_, _, _, _, _) => false;
 }
@@ -90,14 +94,19 @@ fn CheckResourceBinding(
     resource: k::Term<DeclarationId>,
     value: k::Term<TypedExpression>,
     next: k::Term<TypedBody>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
     for CheckResourceBinding;
-    // A copied local adds no independently tracked binding.
-    alias: (module, definitions, _, _, Expr::ResourceLocal(_, _), next, starts, consumed) =>
+    // Map each immutable resource slot to its allocation site, including
+    // aliases created before or after consumption. Slots are frame-local.
+    #[k::requires(map::in_keys(original, starts))]
+    known_alias: (module, definitions, slot, _, Expr::ResourceLocal(original, _), next, starts, consumed) =>
+        CheckResourceSequence(module, definitions, next, map::update(starts, slot, map::get(starts, original)), consumed);
+    #[k::requires(!map::in_keys(original, starts))]
+    alias: (module, definitions, _, _, Expr::ResourceLocal(original, _), next, starts, consumed) =>
         CheckResourceSequence(module, definitions, next, starts, consumed);
     // This constructor executes no work before its first yield and takes no arguments.
     allocation: (module, definitions, slot, resource, Expr::Call(Callee::Constructor(target), [], _, _), next, starts, consumed) =>
@@ -105,7 +114,7 @@ k::equations! {
             next, slot, starts, consumed);
     #[k::equation(owise)]
     unknown_binding: (module, definitions, _, _, _, next, _, _) =>
-        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, next, map::empty(), set::empty());
 }
 
 #[k::function(partial)]
@@ -114,7 +123,7 @@ fn CheckResourceDiscard(
     definitions: k::Term<List<TypedDefinition>>,
     value: k::Term<TypedExpression>,
     next: k::Term<TypedBody>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
@@ -130,18 +139,24 @@ k::equations! {
     for OrRemainingSequence;
     reused_in_discard: (true, _, _, _) => true;
     check_remaining_sequence: (false, module, definitions, next) =>
-        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, next, map::empty(), set::empty());
 }
 
 k::equations! {
     for CheckResourceDiscard;
+    integer: (module, definitions, Expr::Integer(_, _), next, starts, consumed) =>
+        CheckResourceSequence(module, definitions, next, starts, consumed);
+    boolean: (module, definitions, Expr::Boolean(_), next, starts, consumed) =>
+        CheckResourceSequence(module, definitions, next, starts, consumed);
+    local: (module, definitions, Expr::Local(_, _), next, starts, consumed) =>
+        CheckResourceSequence(module, definitions, next, starts, consumed);
     call: (module, definitions, Expr::MethodCall(Expr::ResourceLocal(slot, resource), Callee::Method(target), [], _, _), next, starts, consumed) =>
-        CheckResourceCall(set::contains(slot, consumed), set::contains(slot, starts),
+        CheckResourceCall(set::contains(map::get_or_default(starts, slot, slot), consumed), map::in_keys(slot, starts),
             module, definitions, resource, target, next, slot, starts, consumed);
     // Unknown evaluations may change resource state. Start a fresh analysis at later allocations.
     #[k::equation(owise)]
-    other_discard: (module, definitions, value, next, _, consumed) =>
-        OrRemainingSequence(UsesConsumedReceiver(value, consumed), module, definitions, next);
+    other_discard: (module, definitions, value, next, starts, consumed) =>
+        OrRemainingSequence(UsesConsumedReceiver(value, starts, consumed), module, definitions, next);
 }
 
 #[k::function(partial)]
@@ -151,16 +166,16 @@ fn ContinueAfterAllocation(
     definitions: k::Term<List<TypedDefinition>>,
     next: k::Term<TypedBody>,
     slot: k::Term<Int>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
     for ContinueAfterAllocation;
     known_allocation: (true, module, definitions, next, slot, starts, consumed) =>
-        CheckResourceSequence(module, definitions, next, set::union(starts, set::item(slot)), consumed);
+        CheckResourceSequence(module, definitions, next, map::update(starts, slot, slot), consumed);
     unknown_allocation: (false, module, definitions, next, _, _, _) =>
-        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, next, map::empty(), set::empty());
 }
 
 #[k::function(partial)]
@@ -173,7 +188,7 @@ fn CheckResourceCall(
     target: k::Term<DeclarationId>,
     next: k::Term<TypedBody>,
     slot: k::Term<Int>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
@@ -184,7 +199,7 @@ k::equations! {
         ContinueAfterDiscard(KnownResumeMethod(module, definitions, resource, target),
             module, definitions, next, slot, starts, consumed);
     untracked_receiver: (false, false, module, definitions, _, _, next, _, _, _) =>
-        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, next, map::empty(), set::empty());
 }
 
 #[k::function(partial)]
@@ -194,31 +209,34 @@ fn ContinueAfterDiscard(
     definitions: k::Term<List<TypedDefinition>>,
     next: k::Term<TypedBody>,
     slot: k::Term<Int>,
-    starts: k::Term<Set<Int>>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
     for ContinueAfterDiscard;
     known_consumption: (true, module, definitions, next, slot, starts, consumed) =>
-        CheckResourceSequence(module, definitions, next, set::difference(starts, set::item(slot)),
-            set::union(consumed, set::item(slot)));
+        CheckResourceSequence(module, definitions, next, starts,
+            set::union(consumed, set::item(map::get(starts, slot))));
     unknown_discard: (false, module, definitions, next, _, _, _) =>
-        CheckResourceSequence(module, definitions, next, set::empty(), set::empty());
+        CheckResourceSequence(module, definitions, next, map::empty(), set::empty());
 }
 
 #[k::function(partial)]
 fn UsesConsumedReceiver(
     value: k::Term<TypedExpression>,
+    starts: k::Term<Map<Int, Int>>,
     consumed: k::Term<Set<Int>>,
 ) -> k::Term<Bool>;
 
 k::equations! {
     for UsesConsumedReceiver;
-    direct_receiver: (Expr::MethodCall(Expr::ResourceLocal(slot, _), _, _, _, _), consumed) =>
-        set::contains(slot, consumed);
+    direct_receiver: (Expr::MethodCall(Expr::ResourceLocal(slot, _), _, _, _, _), starts, consumed) =>
+        set::contains(map::get_or_default(starts, slot, slot), consumed);
+    binary: (Expr::Binary(_, _, left, right), starts, consumed) =>
+        UsesConsumedReceiver(left, starts, consumed) || UsesConsumedReceiver(right, starts, consumed);
     #[k::equation(owise)]
-    other_value: (_, _) => false;
+    other_value: (_, _, _) => false;
 }
 
 #[k::function(partial)]
@@ -251,6 +269,10 @@ k::equations! {
         DeclId::Declared(target_module, DeclKind::Method(), target)) =>
         HasResumeMethod(LocalResourceParts(string::eq(module, owner) && string::eq(module, target_module),
             name, definitions), name, target);
+    // An ABI method can share a spelling with a public resume method.
+    // This analysis has no proof of the selected implementation's body.
+    #[k::equation(owise)]
+    other_method_identity: (_, _, _, _) => false;
 }
 
 #[k::function(partial)]

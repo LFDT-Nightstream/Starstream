@@ -87445,3 +87445,22 @@ witness = "cases/nested-variant-patterns__cartesian_complete.star"
 claims = [
   { program = "cases/nested-variant-patterns__cartesian_complete.star", verdict = "holds" },
 ]
+
+[[query.pattern]]
+id = "track-terminal-allocation-across-bindings"
+status = "hit"
+witness = "refused/allocation-alias-after.star"
+claims = [
+  { program = "refused/allocation-alias-after.star", verdict = "holds" },
+  { program = "refused/allocation-alias-before.star", verdict = "holds" },
+  { program = "refused/allocation-scalar-before.star", verdict = "holds" },
+  { program = "refused/allocation-scalar-between.star", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "separate-allocations-remain-independent"
+status = "hit"
+witness = "cases/allocation-distinct.star"
+claims = [
+  { program = "cases/allocation-distinct.star", verdict = "holds" },
+]

@@ -811,3 +811,13 @@ expect = "kill"
 rule = "starstream_typecheck--calls--local_helper_export"
 find = "Name:String , Module:String , false"
 replace = "Name:String , Module:String , _:Bool"
+
+[[mutation]]
+id = "alias-is-independent-allocation"
+misunderstanding = "Copying a resource creates a second live allocation."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_typecheck--resource_flow--known_alias"
+find = "Starts:Map [ Slot:Int <- {Starts:Map [ Original:Int ]}:>Int ]"
+replace = "Starts:Map [ Slot:Int <- Slot:Int ]"

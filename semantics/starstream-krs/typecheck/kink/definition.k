@@ -2187,19 +2187,19 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/utxo.rs: CheckResolvedAbiMethod
   syntax CheckedMethods ::= "checkResolvedAbiMethod" "(" ResourceFunction "," Map ")" [symbol(checkResolvedAbiMethod), private, function]
   // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceBinding
-  syntax Bool ::= "checkResourceBinding" "(" String "," List "," Int "," DeclarationId "," TypedExpression "," TypedBody "," Set "," Set ")" [symbol(checkResourceBinding), private, function]
+  syntax Bool ::= "checkResourceBinding" "(" String "," List "," Int "," DeclarationId "," TypedExpression "," TypedBody "," Map "," Set ")" [symbol(checkResourceBinding), private, function]
   // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceCall
-  syntax Bool ::= "checkResourceCall" "(" Bool "," Bool "," String "," List "," DeclarationId "," DeclarationId "," TypedBody "," Int "," Set "," Set ")" [symbol(checkResourceCall), private, function]
+  syntax Bool ::= "checkResourceCall" "(" Bool "," Bool "," String "," List "," DeclarationId "," DeclarationId "," TypedBody "," Int "," Map "," Set ")" [symbol(checkResourceCall), private, function]
   // KRS starstream-typecheck/src/types.rs: CheckResourceCoercion
   syntax Solution ::= "checkResourceCoercion" "(" TypeRef "," ValueType "," Solution ")" [symbol(checkResourceCoercion), function]
   // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceDiscard
-  syntax Bool ::= "checkResourceDiscard" "(" String "," List "," TypedExpression "," TypedBody "," Set "," Set ")" [symbol(checkResourceDiscard), private, function]
+  syntax Bool ::= "checkResourceDiscard" "(" String "," List "," TypedExpression "," TypedBody "," Map "," Set ")" [symbol(checkResourceDiscard), private, function]
   // KRS starstream-typecheck/src/utxo.rs: CheckResourceMethod
   syntax CheckedMethods ::= "checkResourceMethod" "(" SourceIdentifier "," BracedBlock "," ValueType "," Map ")" [symbol(checkResourceMethod), function]
   // KRS starstream-typecheck/src/parameters.rs: CheckResourceParameters
   syntax CheckedParameters ::= "checkResourceParameters" "(" UtxoParameters "," Map "," CheckedParameters ")" [symbol(checkResourceParameters), function]
   // KRS starstream-typecheck/src/resource_flow.rs: CheckResourceSequence
-  syntax Bool ::= "checkResourceSequence" "(" String "," List "," TypedBody "," Set "," Set ")" [symbol(checkResourceSequence), private, function]
+  syntax Bool ::= "checkResourceSequence" "(" String "," List "," TypedBody "," Map "," Set ")" [symbol(checkResourceSequence), private, function]
   // KRS starstream-typecheck/src/parameters.rs: CheckScopedParameters
   syntax CheckedParameters ::= "checkScopedParameters" "(" Parameters "," Map "," CheckedParameters ")" [symbol(checkScopedParameters), function]
   // KRS starstream-typecheck/src/declaration.rs: CheckScript
@@ -2383,9 +2383,9 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/token.rs: Contents::Unsupported { reason }
   syntax TokenContents ::= "#" "unsupportedToken" "(" String ")" [symbol(contentsUnsupported), format(%1%2%3%4%5)]
   // KRS starstream-typecheck/src/resource_flow.rs: ContinueAfterAllocation
-  syntax Bool ::= "continueAfterAllocation" "(" Bool "," String "," List "," TypedBody "," Int "," Set "," Set ")" [symbol(continueAfterAllocation), private, function]
+  syntax Bool ::= "continueAfterAllocation" "(" Bool "," String "," List "," TypedBody "," Int "," Map "," Set ")" [symbol(continueAfterAllocation), private, function]
   // KRS starstream-typecheck/src/resource_flow.rs: ContinueAfterDiscard
-  syntax Bool ::= "continueAfterDiscard" "(" Bool "," String "," List "," TypedBody "," Int "," Set "," Set ")" [symbol(continueAfterDiscard), private, function]
+  syntax Bool ::= "continueAfterDiscard" "(" Bool "," String "," List "," TypedBody "," Int "," Map "," Set ")" [symbol(continueAfterDiscard), private, function]
   // KRS starstream-typecheck/src/plan.rs: ContinueConditional
   syntax Solution ::= "continueConditional" "(" Plan "," TypeRef "," Solution ")" [symbol(continueConditional), private, function]
   // KRS starstream-typecheck/src/variants.rs: ContinueRecordPattern
@@ -4166,7 +4166,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/record_coverage.rs: UseWildcardParts
   syntax Bool ::= "useWildcardParts" "(" List "," CoverageHead "," List "," List "," List ")" [symbol(useWildcardParts), private, function]
   // KRS starstream-typecheck/src/resource_flow.rs: UsesConsumedReceiver
-  syntax Bool ::= "usesConsumedReceiver" "(" TypedExpression "," Set ")" [symbol(usesConsumedReceiver), private, function]
+  syntax Bool ::= "usesConsumedReceiver" "(" TypedExpression "," Map "," Set ")" [symbol(usesConsumedReceiver), private, function]
   // KRS starstream-typecheck/src/capture.rs: UsesOrigin
   syntax Bool ::= "usesOrigin" "(" List "," Place ")" [symbol(usesOrigin), private, function]
   // KRS starstream-typecheck/src/utxo.rs: UtxoCheck::BodyRejected { reason }
@@ -6877,7 +6877,7 @@ module STARSTREAM-TYPECHECK
   rule linkNamedWitItem ( _:SourceIdentifier , _:SourceIdentifier , _:String , _:Map , Current:WitPackageScope ) => Current:WitPackageScope [owise, label(starstream_typecheck--host--earlier_named_wit_item_error)]
   // KRS starstream-typecheck/src/host.rs: interface_member
   rule collectWitInterfaceMembers ( ListItem(Key:String) Rest:List , Prefix:String , Catalog:Map , Members:Map ) => collectWitInterfaceMembers ( Rest:List , Prefix:String , Catalog:Map , Members:Map [ substrString(Key:String, lengthString(Prefix:String), lengthString(Key:String)) <- {Catalog:Map [ Key:String ]}:>HostSignature ] )
-    requires (findString(Key:String, Prefix:String, #token("0","Int")::Int)) ==Int #token("0","Int")::Int [label(starstream_typecheck--host--interface_member)]
+    requires ((findString(Key:String, Prefix:String, #token("0","Int")::Int)) ==Int #token("0","Int")::Int) andThenBool Key:String in declaredWitMembers ( ) [label(starstream_typecheck--host--interface_member)]
   // KRS starstream-typecheck/src/host.rs: interface_members_complete
   rule collectWitInterfaceMembers ( .List , _:String , _:Map , Members:Map ) => Members:Map [label(starstream_typecheck--host--interface_members_complete)]
   // KRS starstream-typecheck/src/host.rs: known_named_wit_interface
@@ -9414,43 +9414,55 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/resource_flow.rs: absent_utxo
   rule resourceParts ( _:String , .List ) => .List [label(starstream_typecheck--resource_flow--absent_utxo)]
   // KRS starstream-typecheck/src/resource_flow.rs: alias
-  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , # typedResourceLocal ( _:Int , _:DeclarationId ) , Next:TypedBody , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--alias)]
+  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , # typedResourceLocal ( Original:Int , _:DeclarationId ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map , Consumed:Set )
+    requires notBool Original:Int in_keys(Starts:Map) [label(starstream_typecheck--resource_flow--alias)]
   // KRS starstream-typecheck/src/resource_flow.rs: allocation
-  rule checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , # typedCallExpr ( # callConstructorTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Set , Consumed:Set ) => continueAfterAllocation ( knownTerminalConstructor ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--allocation)]
+  rule checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , # typedCallExpr ( # callConstructorTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Map , Consumed:Set ) => continueAfterAllocation ( knownTerminalConstructor ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--allocation)]
+  // KRS starstream-typecheck/src/resource_flow.rs: binary
+  rule usesConsumedReceiver ( # typedBinary ( _:TypedOperator , _:PrimitiveType , Left:TypedExpression , Right:TypedExpression ) , Starts:Map , Consumed:Set ) => usesConsumedReceiver ( Left:TypedExpression , Starts:Map , Consumed:Set ) orElseBool usesConsumedReceiver ( Right:TypedExpression , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--binary)]
   // KRS starstream-typecheck/src/resource_flow.rs: binding
-  rule checkResourceSequence ( Module:String , Definitions:List , # typedResourceLet ( _:String , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody ) , Starts:Set , Consumed:Set ) => checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--binding)]
+  rule checkResourceSequence ( Module:String , Definitions:List , # typedResourceLet ( _:String , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody ) , Starts:Map , Consumed:Set ) => checkResourceBinding ( Module:String , Definitions:List , Slot:Int , Resource:DeclarationId , Value:TypedExpression , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--binding)]
+  // KRS starstream-typecheck/src/resource_flow.rs: boolean
+  rule checkResourceDiscard ( Module:String , Definitions:List , # typedBoolean ( _:Bool ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--boolean)]
   // KRS starstream-typecheck/src/resource_flow.rs: call
-  rule checkResourceDiscard ( Module:String , Definitions:List , # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , Resource:DeclarationId ) , # callMethodTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Set , Consumed:Set ) => checkResourceCall ( Slot:Int in Consumed:Set , Slot:Int in Starts:Set , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--call)]
+  rule checkResourceDiscard ( Module:String , Definitions:List , # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , Resource:DeclarationId ) , # callMethodTarget ( Target:DeclarationId ) , .List , _:ValueType , _:SourceOrigin ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceCall ( {Starts:Map [ Slot:Int ] orDefault Slot:Int}:>Int in Consumed:Set , Slot:Int in_keys(Starts:Map) , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--call)]
   // KRS starstream-typecheck/src/resource_flow.rs: check_remaining_definitions
   rule orRemainingDefinitions ( false , Module:String , Definitions:List , Rest:List ) => findResourceReuse ( Module:String , Definitions:List , Rest:List ) [label(starstream_typecheck--resource_flow--check_remaining_definitions)]
   // KRS starstream-typecheck/src/resource_flow.rs: check_remaining_sequence
-  rule orRemainingSequence ( false , Module:String , Definitions:List , Next:TypedBody ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--check_remaining_sequence)]
+  rule orRemainingSequence ( false , Module:String , Definitions:List , Next:TypedBody ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--check_remaining_sequence)]
   // KRS starstream-typecheck/src/resource_flow.rs: consumed_receiver
-  rule checkResourceCall ( true , _:Bool , _:String , _:List , _:DeclarationId , _:DeclarationId , _:TypedBody , _:Int , _:Set , _:Set ) => true [label(starstream_typecheck--resource_flow--consumed_receiver)]
+  rule checkResourceCall ( true , _:Bool , _:String , _:List , _:DeclarationId , _:DeclarationId , _:TypedBody , _:Int , _:Map , _:Set ) => true [label(starstream_typecheck--resource_flow--consumed_receiver)]
   // KRS starstream-typecheck/src/resource_flow.rs: direct_receiver
-  rule usesConsumedReceiver ( # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , _:DeclarationId ) , _:CallTarget , _:List , _:ValueType , _:SourceOrigin ) , Consumed:Set ) => Slot:Int in Consumed:Set [label(starstream_typecheck--resource_flow--direct_receiver)]
+  rule usesConsumedReceiver ( # typedMethodCallExpr ( # typedResourceLocal ( Slot:Int , _:DeclarationId ) , _:CallTarget , _:List , _:ValueType , _:SourceOrigin ) , Starts:Map , Consumed:Set ) => {Starts:Map [ Slot:Int ] orDefault Slot:Int}:>Int in Consumed:Set [label(starstream_typecheck--resource_flow--direct_receiver)]
   // KRS starstream-typecheck/src/resource_flow.rs: direct_resume
   rule hasResumeMethod ( ListItem(# typedPublicMethod ( # typedResourceMethod ( Name:String , .List , _:CheckedResult , # typedResume ) )) Rest:List , Resource:String , Target:String ) => (Target:String ==String (Resource:String +String (#token("\"::\"","String")::String +String Name:String))) orElseBool hasResumeMethod ( Rest:List , Resource:String , Target:String ) [label(starstream_typecheck--resource_flow--direct_resume)]
   // KRS starstream-typecheck/src/resource_flow.rs: discard
-  rule checkResourceSequence ( Module:String , Definitions:List , # checkedDiscard ( Value:TypedExpression , Next:TypedBody ) , Starts:Set , Consumed:Set ) => checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--discard)]
+  rule checkResourceSequence ( Module:String , Definitions:List , # checkedDiscard ( Value:TypedExpression , Next:TypedBody ) , Starts:Map , Consumed:Set ) => checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--discard)]
   // KRS starstream-typecheck/src/resource_flow.rs: done
   rule findResourceReuse ( _:String , _:List , .List ) => false [label(starstream_typecheck--resource_flow--done)]
   // KRS starstream-typecheck/src/resource_flow.rs: HasDefiniteResourceReuse
   rule hasDefiniteResourceReuse ( Module:String , Definitions:List ) => findResourceReuse ( Module:String , Definitions:List , Definitions:List ) [label(starstream_typecheck--resource_flow--has_definite_resource_reuse)]
   // KRS starstream-typecheck/src/resource_flow.rs: helper
-  rule definitionReusesResource ( Module:String , Definitions:List , # typedHelper ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--helper)]
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedHelper ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--helper)]
   // KRS starstream-typecheck/src/resource_flow.rs: imported_parts
   rule localResourceParts ( false , _:String , _:List ) => .List [label(starstream_typecheck--resource_flow--imported_parts)]
+  // KRS starstream-typecheck/src/resource_flow.rs: integer
+  rule checkResourceDiscard ( Module:String , Definitions:List , # typedInteger ( _:Int , _:PrimitiveType ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--integer)]
+  // KRS starstream-typecheck/src/resource_flow.rs: known_alias
+  rule checkResourceBinding ( Module:String , Definitions:List , Slot:Int , _:DeclarationId , # typedResourceLocal ( Original:Int , _:DeclarationId ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map [ Slot:Int <- {Starts:Map [ Original:Int ]}:>Int ] , Consumed:Set )
+    requires Original:Int in_keys(Starts:Map) [label(starstream_typecheck--resource_flow--known_alias)]
   // KRS starstream-typecheck/src/resource_flow.rs: known_allocation
-  rule continueAfterAllocation ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set |Set SetItem(Slot:Int) , Consumed:Set ) [label(starstream_typecheck--resource_flow--known_allocation)]
+  rule continueAfterAllocation ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map [ Slot:Int <- Slot:Int ] , Consumed:Set ) [label(starstream_typecheck--resource_flow--known_allocation)]
   // KRS starstream-typecheck/src/resource_flow.rs: known_consumption
-  rule continueAfterDiscard ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Set -Set SetItem(Slot:Int) , Consumed:Set |Set SetItem(Slot:Int) ) [label(starstream_typecheck--resource_flow--known_consumption)]
+  rule continueAfterDiscard ( true , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map , Consumed:Set |Set SetItem({Starts:Map [ Slot:Int ]}:>Int) ) [label(starstream_typecheck--resource_flow--known_consumption)]
   // KRS starstream-typecheck/src/resource_flow.rs: later_constructor
   rule hasTerminalConstructor ( ListItem(_:TypedUtxoPart) Rest:List , Resource:String , Target:String ) => hasTerminalConstructor ( Rest:List , Resource:String , Target:String ) [owise, label(starstream_typecheck--resource_flow--later_constructor)]
   // KRS starstream-typecheck/src/resource_flow.rs: later_method
   rule hasResumeMethod ( ListItem(_:TypedUtxoPart) Rest:List , Resource:String , Target:String ) => hasResumeMethod ( Rest:List , Resource:String , Target:String ) [owise, label(starstream_typecheck--resource_flow--later_method)]
   // KRS starstream-typecheck/src/resource_flow.rs: later_utxo
   rule resourceParts ( Name:String , ListItem(_:TypedDefinition) Rest:List ) => resourceParts ( Name:String , Rest:List ) [owise, label(starstream_typecheck--resource_flow--later_utxo)]
+  // KRS starstream-typecheck/src/resource_flow.rs: local
+  rule checkResourceDiscard ( Module:String , Definitions:List , # checkedLocal ( _:Int , _:PrimitiveType ) , Next:TypedBody , Starts:Map , Consumed:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--local)]
   // KRS starstream-typecheck/src/resource_flow.rs: local_constructor
   rule knownTerminalConstructor ( Module:String , Definitions:List , # declared ( Owner:String , # declUtxo , Name:String ) , # declared ( TargetModule:String , # declConstructor , Target:String ) ) => hasTerminalConstructor ( localResourceParts ( (Module:String ==String Owner:String) andThenBool (Module:String ==String TargetModule:String) , Name:String , Definitions:List ) , Name:String , Target:String ) [label(starstream_typecheck--resource_flow--local_constructor)]
   // KRS starstream-typecheck/src/resource_flow.rs: local_method
@@ -9467,37 +9479,43 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/resource_flow.rs: no_method
   rule hasResumeMethod ( .List , _:String , _:String ) => false [label(starstream_typecheck--resource_flow--no_method)]
   // KRS starstream-typecheck/src/resource_flow.rs: other_body
-  rule checkResourceSequence ( _:String , _:List , _:TypedBody , _:Set , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_body)]
+  rule checkResourceSequence ( _:String , _:List , _:TypedBody , _:Map , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_body)]
   // KRS starstream-typecheck/src/resource_flow.rs: other_definition
   rule definitionReusesResource ( _:String , _:List , _:TypedDefinition ) => false [owise, label(starstream_typecheck--resource_flow--other_definition)]
   // KRS starstream-typecheck/src/resource_flow.rs: other_discard
-  rule checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , _:Set , Consumed:Set ) => orRemainingSequence ( usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) , Module:String , Definitions:List , Next:TypedBody ) [owise, label(starstream_typecheck--resource_flow--other_discard)]
+  rule checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Map , Consumed:Set ) => orRemainingSequence ( usesConsumedReceiver ( Value:TypedExpression , Starts:Map , Consumed:Set ) , Module:String , Definitions:List , Next:TypedBody ) [owise, label(starstream_typecheck--resource_flow--other_discard)]
+  // KRS starstream-typecheck/src/resource_flow.rs: other_method_identity
+  rule knownResumeMethod ( _:String , _:List , _:DeclarationId , _:DeclarationId ) => false [owise, label(starstream_typecheck--resource_flow--other_method_identity)]
   // KRS starstream-typecheck/src/resource_flow.rs: other_value
-  rule usesConsumedReceiver ( _:TypedExpression , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_value)]
+  rule usesConsumedReceiver ( _:TypedExpression , _:Map , _:Set ) => false [owise, label(starstream_typecheck--resource_flow--other_value)]
   // KRS starstream-typecheck/src/resource_flow.rs: returned
-  rule checkResourceSequence ( _:String , _:List , # typedReturn ( Value:TypedExpression ) , _:Set , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) [label(starstream_typecheck--resource_flow--returned)]
+  rule checkResourceSequence ( _:String , _:List , # typedReturn ( Value:TypedExpression ) , Starts:Map , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--returned)]
   // KRS starstream-typecheck/src/resource_flow.rs: reused_in_definition
   rule orRemainingDefinitions ( true , _:String , _:List , _:List ) => true [label(starstream_typecheck--resource_flow--reused_in_definition)]
   // KRS starstream-typecheck/src/resource_flow.rs: reused_in_discard
   rule orRemainingSequence ( true , _:String , _:List , _:TypedBody ) => true [label(starstream_typecheck--resource_flow--reused_in_discard)]
+  // KRS starstream-typecheck/src/resource_flow.rs: scalar
+  rule checkResourceSequence ( Module:String , Definitions:List , # checkedLet ( _:String , _:Int , _:PrimitiveType , _:Bool , Value:TypedExpression , Next:TypedBody ) , Starts:Map , Consumed:Set ) => checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--scalar)]
   // KRS starstream-typecheck/src/resource_flow.rs: script
-  rule definitionReusesResource ( Module:String , Definitions:List , # typedScript ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--script)]
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedScript ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--script)]
   // KRS starstream-typecheck/src/resource_flow.rs: tail
-  rule checkResourceSequence ( _:String , _:List , # typedTail ( Value:TypedExpression ) , _:Set , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Consumed:Set ) [label(starstream_typecheck--resource_flow--tail)]
+  rule checkResourceSequence ( _:String , _:List , # typedTail ( Value:TypedExpression ) , Starts:Map , Consumed:Set ) => usesConsumedReceiver ( Value:TypedExpression , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--tail)]
   // KRS starstream-typecheck/src/resource_flow.rs: terminal_continuation
   rule hasTerminalConstructor ( ListItem(# typedConstructor ( Name:String , .List , # typedYield ( _:List , # typedReturn ( # checkedUnit ) ) )) Rest:List , Resource:String , Target:String ) => (Target:String ==String (Resource:String +String (#token("\"::\"","String")::String +String Name:String))) orElseBool hasTerminalConstructor ( Rest:List , Resource:String , Target:String ) [label(starstream_typecheck--resource_flow--terminal_continuation)]
   // KRS starstream-typecheck/src/resource_flow.rs: test
-  rule definitionReusesResource ( Module:String , Definitions:List , # typedTest ( _:TestDescription , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--test)]
+  rule definitionReusesResource ( Module:String , Definitions:List , # typedTest ( _:TestDescription , Body:TypedBody ) ) => checkResourceSequence ( Module:String , Definitions:List , Body:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--test)]
   // KRS starstream-typecheck/src/resource_flow.rs: tracked_receiver
-  rule checkResourceCall ( false , true , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) => continueAfterDiscard ( knownResumeMethod ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Set , Consumed:Set ) [label(starstream_typecheck--resource_flow--tracked_receiver)]
+  rule checkResourceCall ( false , true , Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) => continueAfterDiscard ( knownResumeMethod ( Module:String , Definitions:List , Resource:DeclarationId , Target:DeclarationId ) , Module:String , Definitions:List , Next:TypedBody , Slot:Int , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--tracked_receiver)]
   // KRS starstream-typecheck/src/resource_flow.rs: unknown_allocation
-  rule continueAfterAllocation ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--unknown_allocation)]
+  rule continueAfterAllocation ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Map , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--unknown_allocation)]
   // KRS starstream-typecheck/src/resource_flow.rs: unknown_binding
-  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , _:TypedExpression , Next:TypedBody , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [owise, label(starstream_typecheck--resource_flow--unknown_binding)]
+  rule checkResourceBinding ( Module:String , Definitions:List , _:Int , _:DeclarationId , _:TypedExpression , Next:TypedBody , _:Map , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Map , .Set ) [owise, label(starstream_typecheck--resource_flow--unknown_binding)]
   // KRS starstream-typecheck/src/resource_flow.rs: unknown_discard
-  rule continueAfterDiscard ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--unknown_discard)]
+  rule continueAfterDiscard ( false , Module:String , Definitions:List , Next:TypedBody , _:Int , _:Map , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--unknown_discard)]
   // KRS starstream-typecheck/src/resource_flow.rs: untracked_receiver
-  rule checkResourceCall ( false , false , Module:String , Definitions:List , _:DeclarationId , _:DeclarationId , Next:TypedBody , _:Int , _:Set , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Set , .Set ) [label(starstream_typecheck--resource_flow--untracked_receiver)]
+  rule checkResourceCall ( false , false , Module:String , Definitions:List , _:DeclarationId , _:DeclarationId , Next:TypedBody , _:Int , _:Map , _:Set ) => checkResourceSequence ( Module:String , Definitions:List , Next:TypedBody , .Map , .Set ) [label(starstream_typecheck--resource_flow--untracked_receiver)]
+  // KRS starstream-typecheck/src/resource_flow.rs: value_binding
+  rule checkResourceSequence ( Module:String , Definitions:List , # typedLetValue ( _:String , _:Int , _:ValueType , _:Bool , Value:TypedExpression , Next:TypedBody ) , Starts:Map , Consumed:Set ) => checkResourceDiscard ( Module:String , Definitions:List , Value:TypedExpression , Next:TypedBody , Starts:Map , Consumed:Set ) [label(starstream_typecheck--resource_flow--value_binding)]
   // KRS starstream-typecheck/src/resource_scope.rs: additional_name
   rule resolveYieldNames ( Name:SourceIdentifier , Rest:YieldAbis , Scope:Map ) => resolveYieldNames ( Name:SourceIdentifier , Scope:Map ) resolveYieldNames ( Rest:YieldAbis , Scope:Map ) [label(starstream_typecheck--resource_scope--additional_name)]
   // KRS starstream-typecheck/src/resource_scope.rs: after_constructor_signature_failure
