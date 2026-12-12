@@ -3252,3 +3252,13 @@ pattern = """
 <outcome> "completed" </outcome>
 <observations> ListItem("script:caller:i64:12") </observations>
 """
+
+[[pattern]]
+id = "clause-yield-refused-before-guest-entry"
+programs = ["refused/handler-clause-single.toml", "refused/handler-clause-graph.toml"]
+pattern = """
+<outcome> "refused" </outcome>
+<reason> "unsupported-yield-in-handler-clause" </reason>
+<instanceEvents> .List </instanceEvents>
+<instances> .Map </instances>
+"""

@@ -1,6 +1,6 @@
 //! Select an entry from the checked artifact and lower it to a guest image.
 
-use crate::capability::{DefinitionsNeedFunctionValues, ModulesNeedFunctionValues};
+use crate::capability::{DefinitionsContain, ModulesContain, Probe};
 use crate::image::Program as Image;
 use crate::lower_graph::{LowerGraph, LowerStandalone};
 use k::builtin::{List, Set, list, set, string};
@@ -60,8 +60,10 @@ fn LinkAvailableModules(
     entries: k::Term<List<string::String>>,
     entry: k::Term<string::String>,
 ) -> k::Term<PreparedImage> {
-    if ModulesNeedFunctionValues(available) {
+    if ModulesContain(available, Probe::FunctionValue()) {
         Preparation::Refused("unsupported-function-value")
+    } else if ModulesContain(available, Probe::ClauseYield()) {
+        Preparation::Refused("unsupported-yield-in-handler-clause")
     } else {
         LowerGraph(available, entries, entry)
     }
@@ -78,10 +80,10 @@ fn GuestModules(
 k::equations! {
     for GuestModules;
     no_modules: ([], _) => [];
-    #[k::requires(!set::contains(id, required) && DefinitionsNeedFunctionValues(definitions))]
+    #[k::requires(!set::contains(id, required) && (DefinitionsContain(definitions, Probe::FunctionValue()) || DefinitionsContain(definitions, Probe::ClauseYield())))]
     skip_unsupported_source: ([Module::Module(id, Program::Definitions(definitions), _), rest @ ..], required) =>
         GuestModules(rest, required);
-    #[k::requires(!set::contains(id, required) && DefinitionsNeedFunctionValues(definitions))]
+    #[k::requires(!set::contains(id, required) && (DefinitionsContain(definitions, Probe::FunctionValue()) || DefinitionsContain(definitions, Probe::ClauseYield())))]
     skip_unsupported_linked: ([Module::Linked(id, Program::Definitions(definitions), _, _), rest @ ..], required) =>
         GuestModules(rest, required);
     #[k::equation(owise)]
@@ -91,12 +93,15 @@ k::equations! {
 
 k::equations! {
     for Prepare;
-    #[k::requires(string::eq(entry, "") && !DefinitionsNeedFunctionValues(definitions))]
+    #[k::requires(string::eq(entry, "") && !DefinitionsContain(definitions, Probe::FunctionValue()) && !DefinitionsContain(definitions, Probe::ClauseYield()))]
     single_program: (Program::Definitions(definitions), entry) =>
         LowerStandalone(definitions);
-    #[k::requires(string::eq(entry, "") && DefinitionsNeedFunctionValues(definitions))]
+    #[k::requires(string::eq(entry, "") && DefinitionsContain(definitions, Probe::FunctionValue()))]
     standalone_function_values: (Program::Definitions(definitions), entry) =>
         Preparation::Refused("unsupported-function-value");
+    #[k::requires(string::eq(entry, "") && !DefinitionsContain(definitions, Probe::FunctionValue()) && DefinitionsContain(definitions, Probe::ClauseYield()))]
+    standalone_clause_yield: (Program::Definitions(definitions), entry) =>
+        Preparation::Refused("unsupported-yield-in-handler-clause");
     #[k::requires(string::ne(entry, ""))]
     named_entry_needs_graph: (Program::Definitions(_), entry) =>
         Preparation::Refused("entry-requires-module-graph");

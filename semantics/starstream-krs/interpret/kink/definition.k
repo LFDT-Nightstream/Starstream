@@ -598,6 +598,7 @@ module STARSTREAM-INTERPRET-SYNTAX
   syntax Evaluation
   syntax Execution
   syntax ExecutionArtifact
+  syntax FeatureQuery
   syntax GuestOutcome
   syntax HandlerCode
   syntax HandlerSelection
@@ -865,8 +866,8 @@ module STARSTREAM-INTERPRET
   syntax Int ::= "argumentYields" "(" List ")" [symbol(argumentYields), private, function]
   // KRS starstream-interpret/src/lower.rs: ArmYields
   syntax Int ::= "armYields" "(" List ")" [symbol(armYields), private, function]
-  // KRS starstream-interpret/src/capability.rs: ArmsNeedFunctionValues
-  syntax Bool ::= "armsNeedFunctionValues" "(" List ")" [symbol(armsNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: ArmsContain
+  syntax Bool ::= "armsContain" "(" List "," FeatureQuery ")" [symbol(armsContain), private, function, total]
   // KRS starstream-interpret/src/runtime/token/body.rs: AvailableBurn
   syntax Bool ::= "availableBurn" "(" Program "," DeclarationId "," Map "," Int ")" [symbol(availableBurn), function]
   // KRS starstream-interpret/src/configuration.rs: AvailableHandle
@@ -891,8 +892,8 @@ module STARSTREAM-INTERPRET
   syntax VariantBindingMatch ::= "#" "variantBindingsMatch" "(" Map ")" [symbol(bindingResultMatched), format(%1%2%3%4%5)]
   // KRS starstream-interpret/src/runtime/variant.rs: BindingResult::Mismatch
   syntax VariantBindingMatch ::= "#" "variantBindingsMiss" [symbol(bindingResultMismatch), format(%1%2)]
-  // KRS starstream-interpret/src/capability.rs: BodyNeedsFunctionValues
-  syntax Bool ::= "bodyNeedsFunctionValues" "(" TypedBody ")" [symbol(bodyNeedsFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: BodyContains
+  syntax Bool ::= "bodyContains" "(" TypedBody "," FeatureQuery ")" [symbol(bodyContains), private, function, total]
   // KRS starstream-interpret/src/lower.rs: BodyYields
   syntax Int ::= "bodyYields" "(" TypedBody ")" [symbol(bodyYields), function]
   // KRS starstream-interpret/src/reading.rs: BoolReading
@@ -983,10 +984,10 @@ module STARSTREAM-INTERPRET
   syntax RuntimeValue ::= "currentValue" "(" RuntimeValue "," Map ")" [symbol(currentValue), function]
   // KRS starstream-interpret/src/runtime/utxo.rs: DeclaredMethod
   syntax Bool ::= "declaredMethod" "(" Program "," DeclarationId "," List ")" [symbol(declaredMethod), function, total]
-  // KRS starstream-interpret/src/capability.rs: DefinitionNeedsFunctionValues
-  syntax Bool ::= "definitionNeedsFunctionValues" "(" TypedDefinition ")" [symbol(definitionNeedsFunctionValues), private, function, total]
-  // KRS starstream-interpret/src/capability.rs: DefinitionsNeedFunctionValues
-  syntax Bool ::= "definitionsNeedFunctionValues" "(" List ")" [symbol(definitionsNeedFunctionValues), function, total]
+  // KRS starstream-interpret/src/capability.rs: DefinitionContains
+  syntax Bool ::= "definitionContains" "(" TypedDefinition "," FeatureQuery ")" [symbol(definitionContains), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: DefinitionsContain
+  syntax Bool ::= "definitionsContain" "(" List "," FeatureQuery ")" [symbol(definitionsContain), function, total]
   // KRS starstream-interpret/src/runtime.rs: DestinationKind::AppendOperand { operation, rest, values, destination }
   syntax Destination ::= "#" "appendOperand" "(" OperandApplication "," Operands "," List "," Destination ")" [symbol(destinationKindAppendOperand), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-interpret/src/runtime.rs: DestinationKind::Assign { slot, next }
@@ -1027,6 +1028,8 @@ module STARSTREAM-INTERPRET
   syntax Bool ::= "endRefused" "(" GeneratedTopCell ")" [symbol(endRefused), function, total]
   // KRS starstream-interpret/src/configuration.rs: EndRefusedReason
   syntax String ::= "endRefusedReason" "(" GeneratedTopCell ")" [symbol(endRefusedReason), function]
+  // KRS starstream-interpret/src/capability.rs: EnterClause
+  syntax FeatureQuery ::= "enterClause" "(" FeatureQuery ")" [symbol(enterClause), private, function, total]
   // KRS starstream-interpret/src/image.rs: Entries::Member { name, parameters, result, body, rest }
   syntax Entrypoints ::= "#" "memberEntry" "(" String "," List "," ValueType "," Code "," Entrypoints ")" [symbol(entriesMember), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-interpret/src/image.rs: Entry
@@ -1106,12 +1109,12 @@ module STARSTREAM-INTERPRET
   syntax BlockExit ::= "#" "storeBlockValue" "(" Int "," Code ")" [symbol(exitStore), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/image.rs: ExportDeclaration
   syntax DeclarationId ::= "exportDeclaration" "(" Program "," String ")" [symbol(exportDeclaration), function]
-  // KRS starstream-interpret/src/capability.rs: ExpressionNeedsFunctionValues
-  syntax Bool ::= "expressionNeedsFunctionValues" "(" TypedExpression ")" [symbol(expressionNeedsFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: ExpressionContains
+  syntax Bool ::= "expressionContains" "(" TypedExpression "," FeatureQuery ")" [symbol(expressionContains), private, function, total]
   // KRS starstream-interpret/src/lower.rs: ExpressionYields
   syntax Int ::= "expressionYields" "(" TypedExpression ")" [symbol(expressionYields), private, function]
-  // KRS starstream-interpret/src/capability.rs: ExpressionsNeedFunctionValues
-  syntax Bool ::= "expressionsNeedFunctionValues" "(" List ")" [symbol(expressionsNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: ExpressionsContain
+  syntax Bool ::= "expressionsContain" "(" List "," FeatureQuery ")" [symbol(expressionsContain), private, function, total]
   // KRS starstream-interpret/src/value.rs: FieldMatchesType
   syntax Bool ::= "fieldMatchesType" "(" RecordField "," RuntimeValue ")" [symbol(fieldMatchesType), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: FieldsHoldHandle
@@ -1150,8 +1153,8 @@ module STARSTREAM-INTERPRET
   syntax List ::= "guestModules" "(" List "," Set ")" [symbol(guestModules), private, function, total]
   // KRS starstream-interpret/src/runtime/effect.rs: HandlerIdentity
   syntax EffectIdentity ::= "handlerIdentity" "(" HandlerCode ")" [symbol(handlerIdentity), function, total]
-  // KRS starstream-interpret/src/capability.rs: HandlersNeedFunctionValues
-  syntax Bool ::= "handlersNeedFunctionValues" "(" List ")" [symbol(handlersNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: HandlersContain
+  syntax Bool ::= "handlersContain" "(" List "," FeatureQuery ")" [symbol(handlersContain), private, function, total]
   // KRS starstream-interpret/src/runtime/utxo.rs: HasAbiMethods
   syntax Bool ::= "hasAbiMethods" "(" Capabilities "," DeclarationId "," List ")" [symbol(hasAbiMethods), private, function]
   // KRS starstream-interpret/src/runtime/token/body.rs: HasCallback
@@ -1362,8 +1365,8 @@ module STARSTREAM-INTERPRET
   syntax MintContext ::= "#" "guestMintContext" "(" Receiver "," Destination "," Activation ")" [symbol(mintFromGuest), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/runtime/token/body.rs: MintFrom::Host
   syntax MintContext ::= "#" "hostMintContext" [symbol(mintFromHost), format(%1%2)]
-  // KRS starstream-interpret/src/capability.rs: ModulesNeedFunctionValues
-  syntax Bool ::= "modulesNeedFunctionValues" "(" List ")" [symbol(modulesNeedFunctionValues), function, total]
+  // KRS starstream-interpret/src/capability.rs: ModulesContain
+  syntax Bool ::= "modulesContain" "(" List "," FeatureQuery ")" [symbol(modulesContain), function, total]
   // KRS starstream-interpret/src/integer.rs: NativeDivisionOverflows
   syntax Bool ::= "nativeDivisionOverflows" "(" IntegerType "," Int "," Int ")" [symbol(nativeDivisionOverflows), function, total]
   // KRS starstream-interpret/src/lower_value.rs: Negate
@@ -1430,6 +1433,12 @@ module STARSTREAM-INTERPRET
   syntax Preparation ::= "#" "prepareSequence" "(" Preparation "," Preparation ")" [symbol(prepareSequence), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/lower_value.rs: Prepend
   syntax OperandPlan ::= "prepend" "(" ValueType "," ValuePlan "," OperandPlan "," Int ")" [symbol(prepend), function]
+  // KRS starstream-interpret/src/capability.rs: Probe::ClauseYield
+  syntax FeatureQuery ::= "#" "findClauseYield" [symbol(probeClauseYield), format(%1%2)]
+  // KRS starstream-interpret/src/capability.rs: Probe::FunctionValue
+  syntax FeatureQuery ::= "#" "findFunctionValue" [symbol(probeFunctionValue), format(%1%2)]
+  // KRS starstream-interpret/src/capability.rs: Probe::InsideClause
+  syntax FeatureQuery ::= "#" "insideClause" [symbol(probeInsideClause), format(%1%2)]
   // KRS starstream-interpret/src/runtime/place.rs: PromoteCaptures
   syntax Promotion ::= "promoteCaptures" "(" List "," Promotion ")" [symbol(promoteCaptures), private, function]
   // KRS starstream-interpret/src/runtime/place.rs: PromoteHandler
@@ -1496,8 +1505,8 @@ module STARSTREAM-INTERPRET
   syntax Program ::= "resourceImage" "(" String "," StorageFields "," LoweredEntries "," Program ")" [symbol(resourceImage), function, total]
   // KRS starstream-interpret/src/runtime/utxo.rs: Resource::LinkedInstance { resource, storage, status }
   syntax Instance ::= "#" "linkedInstance" "(" DeclarationId "," Map "," Status ")" [symbol(resourceLinkedInstance), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interpret/src/capability.rs: ResourceMethodsNeedFunctionValues
-  syntax Bool ::= "resourceMethodsNeedFunctionValues" "(" List ")" [symbol(resourceMethodsNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: ResourceMethodsContain
+  syntax Bool ::= "resourceMethodsContain" "(" List "," FeatureQuery ")" [symbol(resourceMethodsContain), private, function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ResourceView
   syntax ResourceOutcome ::= "resourceView" "(" Instance ")" [symbol(resourceView), function]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ResourceViews
@@ -1611,8 +1620,8 @@ module STARSTREAM-INTERPRET
   syntax HostTerminalCheckpoint ::= "#" "terminalCheckpoint" "(" DeclarationId "," Map ")" [symbol(terminalCheckpoint), format(%1%2%3%4%5 %6%7)]
   // KRS starstream-interpret/src/embedding.rs: TerminalReading::Observed { completion, handle, checkpoint }
   syntax HostTerminalReading ::= "#" "observedTerminal" "(" Int "," Int "," HostTerminalCheckpoint ")" [symbol(terminalReadingObserved), format(%1%2%3%4%5 %6%7 %8%9)]
-  // KRS starstream-interpret/src/capability.rs: TokenMembersNeedFunctionValues
-  syntax Bool ::= "tokenMembersNeedFunctionValues" "(" List ")" [symbol(tokenMembersNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: TokenMembersContain
+  syntax Bool ::= "tokenMembersContain" "(" List "," FeatureQuery ")" [symbol(tokenMembersContain), private, function, total]
   // KRS starstream-interpret/src/runtime/token.rs: TokenStorageMatches
   syntax Bool ::= "tokenStorageMatches" "(" LinkedDeclaration "," Map ")" [symbol(tokenStorageMatches), function]
   // KRS starstream-interpret/src/runtime/token.rs: TransferActor
@@ -1651,10 +1660,10 @@ module STARSTREAM-INTERPRET
   syntax Code ::= "useValue" "(" ValuePlan "," ValueUse "," ValueType "," LowerContext ")" [symbol(useValue), function]
   // KRS starstream-interpret/src/runtime/invocation.rs: UsesResourceHandle
   syntax Bool ::= "usesResourceHandle" "(" ValueType ")" [symbol(usesResourceHandle), function, total]
-  // KRS starstream-interpret/src/capability.rs: UtxoPartNeedsFunctionValues
-  syntax Bool ::= "utxoPartNeedsFunctionValues" "(" TypedUtxoPart ")" [symbol(utxoPartNeedsFunctionValues), private, function, total]
-  // KRS starstream-interpret/src/capability.rs: UtxoPartsNeedFunctionValues
-  syntax Bool ::= "utxoPartsNeedFunctionValues" "(" List ")" [symbol(utxoPartsNeedFunctionValues), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: UtxoPartContains
+  syntax Bool ::= "utxoPartContains" "(" TypedUtxoPart "," FeatureQuery ")" [symbol(utxoPartContains), private, function, total]
+  // KRS starstream-interpret/src/capability.rs: UtxoPartsContain
+  syntax Bool ::= "utxoPartsContain" "(" List "," FeatureQuery ")" [symbol(utxoPartsContain), private, function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: ValidActivation
   syntax Bool ::= "validActivation" "(" List "," List "," List "," Map ")" [symbol(validActivation), private, function]
   // KRS starstream-interpret/src/runtime/invocation.rs: ValidArguments
@@ -2650,139 +2659,145 @@ module STARSTREAM-INTERPRET
     <k> # evaluate ( Receiver:Receiver , # value ( variantValue ( Index:Int , Fields:List ) ) , # selectVariant ( ListItem(# variantBranch ( Expected:Int , _:List , _:Code )) Rest:List ) , Activation:Activation ) => # evaluate ( Receiver:Receiver , # value ( variantValue ( Index:Int , Fields:List ) ) , # selectVariant ( Rest:List ) , Activation:Activation ) ... </k>
     requires Index:Int =/=Int Expected:Int
   // KRS starstream-interpret/src/capability.rs: abi_methods
-  rule utxoPartNeedsFunctionValues ( # typedAbiImplementation ( _:DeclarationId , Methods:List , _:List ) ) => resourceMethodsNeedFunctionValues ( Methods:List ) [label(starstream_interpret--capability--abi_methods)]
+  rule utxoPartContains ( # typedAbiImplementation ( _:DeclarationId , Methods:List , _:List ) , Query:FeatureQuery ) => resourceMethodsContain ( Methods:List , Query:FeatureQuery ) [label(starstream_interpret--capability--abi_methods)]
   // KRS starstream-interpret/src/capability.rs: abi_narrowing
-  rule expressionNeedsFunctionValues ( # typedNarrowedAbi ( Source:TypedExpression , _:DeclarationId ) ) => expressionNeedsFunctionValues ( Source:TypedExpression ) [label(starstream_interpret--capability--abi_narrowing)]
+  rule expressionContains ( # typedNarrowedAbi ( Source:TypedExpression , _:DeclarationId ) , Query:FeatureQuery ) => expressionContains ( Source:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--abi_narrowing)]
   // KRS starstream-interpret/src/capability.rs: abi_probe
-  rule expressionNeedsFunctionValues ( # typedAbiProbe ( Receiver:TypedExpression , _:DeclarationId , _:List ) ) => expressionNeedsFunctionValues ( Receiver:TypedExpression ) [label(starstream_interpret--capability--abi_probe)]
+  rule expressionContains ( # typedAbiProbe ( Receiver:TypedExpression , _:DeclarationId , _:List ) , Query:FeatureQuery ) => expressionContains ( Receiver:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--abi_probe)]
   // KRS starstream-interpret/src/capability.rs: assign_capture
-  rule bodyNeedsFunctionValues ( # checkedAssignCapture ( _:Int , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--assign_capture)]
+  rule bodyContains ( # checkedAssignCapture ( _:Int , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--assign_capture)]
   // KRS starstream-interpret/src/capability.rs: assign_local
-  rule bodyNeedsFunctionValues ( # checkedAssign ( _:Int , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--assign_local)]
+  rule bodyContains ( # checkedAssign ( _:Int , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--assign_local)]
   // KRS starstream-interpret/src/capability.rs: binary
-  rule expressionNeedsFunctionValues ( # typedBinary ( _:TypedOperator , _:PrimitiveType , Left:TypedExpression , Right:TypedExpression ) ) => expressionNeedsFunctionValues ( Left:TypedExpression ) orElseBool expressionNeedsFunctionValues ( Right:TypedExpression ) [label(starstream_interpret--capability--binary)]
+  rule expressionContains ( # typedBinary ( _:TypedOperator , _:PrimitiveType , Left:TypedExpression , Right:TypedExpression ) , Query:FeatureQuery ) => expressionContains ( Left:TypedExpression , Query:FeatureQuery ) orElseBool expressionContains ( Right:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--binary)]
   // KRS starstream-interpret/src/capability.rs: bind_primitive
-  rule bodyNeedsFunctionValues ( # checkedLet ( _:String , _:Int , _:PrimitiveType , _:Bool , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--bind_primitive)]
+  rule bodyContains ( # checkedLet ( _:String , _:Int , _:PrimitiveType , _:Bool , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--bind_primitive)]
   // KRS starstream-interpret/src/capability.rs: bind_resource
-  rule bodyNeedsFunctionValues ( # typedResourceLet ( _:String , _:Int , _:DeclarationId , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--bind_resource)]
+  rule bodyContains ( # typedResourceLet ( _:String , _:Int , _:DeclarationId , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--bind_resource)]
   // KRS starstream-interpret/src/capability.rs: bind_value
-  rule bodyNeedsFunctionValues ( # typedLetValue ( _:String , _:Int , _:ValueType , _:Bool , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--bind_value)]
+  rule bodyContains ( # typedLetValue ( _:String , _:Int , _:ValueType , _:Bool , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--bind_value)]
   // KRS starstream-interpret/src/capability.rs: block_value
-  rule expressionNeedsFunctionValues ( # typedBlockValue ( Body:TypedBody , _:ValueType ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--block_value)]
+  rule expressionContains ( # typedBlockValue ( Body:TypedBody , _:ValueType ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--block_value)]
   // KRS starstream-interpret/src/capability.rs: branches
-  rule bodyNeedsFunctionValues ( # typedIf ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody ) ) => (expressionNeedsFunctionValues ( Condition:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Yes:TypedBody )) orElseBool bodyNeedsFunctionValues ( No:TypedBody ) [label(starstream_interpret--capability--branches)]
+  rule bodyContains ( # typedIf ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody ) , Query:FeatureQuery ) => (expressionContains ( Condition:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Yes:TypedBody , Query:FeatureQuery )) orElseBool bodyContains ( No:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--branches)]
   // KRS starstream-interpret/src/capability.rs: branches_and_next
-  rule bodyNeedsFunctionValues ( # typedIfThen ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody , Next:TypedBody ) ) => ((expressionNeedsFunctionValues ( Condition:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Yes:TypedBody )) orElseBool bodyNeedsFunctionValues ( No:TypedBody )) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--branches_and_next)]
+  rule bodyContains ( # typedIfThen ( Condition:TypedExpression , Yes:TypedBody , No:TypedBody , Next:TypedBody ) , Query:FeatureQuery ) => ((expressionContains ( Condition:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Yes:TypedBody , Query:FeatureQuery )) orElseBool bodyContains ( No:TypedBody , Query:FeatureQuery )) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--branches_and_next)]
   // KRS starstream-interpret/src/capability.rs: call
-  rule expressionNeedsFunctionValues ( # typedCallExpr ( _:CallTarget , Arguments:List , _:ValueType , _:SourceOrigin ) ) => expressionsNeedFunctionValues ( Arguments:List ) [label(starstream_interpret--capability--call)]
+  rule expressionContains ( # typedCallExpr ( _:CallTarget , Arguments:List , _:ValueType , _:SourceOrigin ) , Query:FeatureQuery ) => expressionsContain ( Arguments:List , Query:FeatureQuery ) [label(starstream_interpret--capability--call)]
   // KRS starstream-interpret/src/capability.rs: call_statement
-  rule bodyNeedsFunctionValues ( # typedCall ( _:CallTarget , Args:List , _:CheckedResult , _:Int , Next:TypedBody ) ) => expressionsNeedFunctionValues ( Args:List ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--call_statement)]
+  rule bodyContains ( # typedCall ( _:CallTarget , Args:List , _:CheckedResult , _:Int , Next:TypedBody ) , Query:FeatureQuery ) => expressionsContain ( Args:List , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--call_statement)]
   // KRS starstream-interpret/src/capability.rs: capturing_handler
-  rule handlersNeedFunctionValues ( ListItem(# typedCapturingHandlerClause ( _:EffectIdentity , _:List , _:ValueType , _:List , Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool handlersNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--capturing_handler)]
+  rule handlersContain ( ListItem(# typedCapturingHandlerClause ( _:EffectIdentity , _:List , _:ValueType , _:List , Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , enterClause ( Query:FeatureQuery ) ) orElseBool handlersContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--capturing_handler)]
   // KRS starstream-interpret/src/capability.rs: case_arm
-  rule armsNeedFunctionValues ( ListItem(# typedVariantCase ( _:Int , _:List , Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool armsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--case_arm)]
+  rule armsContain ( ListItem(# typedVariantCase ( _:Int , _:List , Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) orElseBool armsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--case_arm)]
   // KRS starstream-interpret/src/capability.rs: conditional
-  rule expressionNeedsFunctionValues ( # typedIfExpr ( Condition:TypedExpression , Yes:TypedExpression , No:TypedExpression , _:ValueType ) ) => (expressionNeedsFunctionValues ( Condition:TypedExpression ) orElseBool expressionNeedsFunctionValues ( Yes:TypedExpression )) orElseBool expressionNeedsFunctionValues ( No:TypedExpression ) [label(starstream_interpret--capability--conditional)]
+  rule expressionContains ( # typedIfExpr ( Condition:TypedExpression , Yes:TypedExpression , No:TypedExpression , _:ValueType ) , Query:FeatureQuery ) => (expressionContains ( Condition:TypedExpression , Query:FeatureQuery ) orElseBool expressionContains ( Yes:TypedExpression , Query:FeatureQuery )) orElseBool expressionContains ( No:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--conditional)]
   // KRS starstream-interpret/src/capability.rs: constructor_body
-  rule utxoPartNeedsFunctionValues ( # typedConstructor ( _:String , _:List , Body:TypedBody ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--constructor_body)]
+  rule utxoPartContains ( # typedConstructor ( _:String , _:List , Body:TypedBody ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--constructor_body)]
   // KRS starstream-interpret/src/capability.rs: default_arm
-  rule armsNeedFunctionValues ( ListItem(# typedVariantDefault ( Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool armsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--default_arm)]
+  rule armsContain ( ListItem(# typedVariantDefault ( Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) orElseBool armsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--default_arm)]
   // KRS starstream-interpret/src/capability.rs: discard
-  rule bodyNeedsFunctionValues ( # checkedDiscard ( Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--discard)]
+  rule bodyContains ( # checkedDiscard ( Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--discard)]
   // KRS starstream-interpret/src/capability.rs: disclose
-  rule expressionNeedsFunctionValues ( # typedDisclose ( Value:TypedExpression ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) [label(starstream_interpret--capability--disclose)]
+  rule expressionContains ( # typedDisclose ( Value:TypedExpression ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--disclose)]
   // KRS starstream-interpret/src/capability.rs: emit
-  rule expressionNeedsFunctionValues ( # typedEmitExpr ( _:DeclarationId , Arguments:List ) ) => expressionsNeedFunctionValues ( Arguments:List ) [label(starstream_interpret--capability--emit)]
+  rule expressionContains ( # typedEmitExpr ( _:DeclarationId , Arguments:List ) , Query:FeatureQuery ) => expressionsContain ( Arguments:List , Query:FeatureQuery ) [label(starstream_interpret--capability--emit)]
+  // KRS starstream-interpret/src/capability.rs: EnterClause, branch 1
+  rule enterClause ( Query:FeatureQuery ) => Query:FeatureQuery
+    requires Query:FeatureQuery ==K # findFunctionValue [label(starstream_interpret--capability--enter_clause_1)]
+  // KRS starstream-interpret/src/capability.rs: EnterClause, branch 2
+  rule enterClause ( Query:FeatureQuery ) => # insideClause
+    requires notBool (Query:FeatureQuery ==K # findFunctionValue) [label(starstream_interpret--capability--enter_clause_2)]
   // KRS starstream-interpret/src/capability.rs: function_reference
-  rule expressionNeedsFunctionValues ( # typedFunctionReference ( _:CallTarget , _:ValueType , _:SourceOrigin ) ) => true [label(starstream_interpret--capability--function_reference)]
+  rule expressionContains ( # typedFunctionReference ( _:CallTarget , _:ValueType , _:SourceOrigin ) , Query:FeatureQuery ) => Query:FeatureQuery ==K # findFunctionValue [label(starstream_interpret--capability--function_reference)]
   // KRS starstream-interpret/src/capability.rs: helper_body
-  rule definitionNeedsFunctionValues ( # typedHelper ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--helper_body)]
+  rule definitionContains ( # typedHelper ( _:String , _:List , _:CheckedResult , Body:TypedBody ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--helper_body)]
   // KRS starstream-interpret/src/capability.rs: leaf
-  rule expressionNeedsFunctionValues ( _:TypedExpression ) => false [owise, label(starstream_interpret--capability--leaf)]
+  rule expressionContains ( _:TypedExpression , _:FeatureQuery ) => false [owise, label(starstream_interpret--capability--leaf)]
   // KRS starstream-interpret/src/capability.rs: linked_module
-  rule modulesNeedFunctionValues ( ListItem(# linkedTypedModule ( _:String , # typedProgram ( Definitions:List ) , _:Map , _:List )) Rest:List ) => definitionsNeedFunctionValues ( Definitions:List ) orElseBool modulesNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--linked_module)]
+  rule modulesContain ( ListItem(# linkedTypedModule ( _:String , # typedProgram ( Definitions:List ) , _:Map , _:List )) Rest:List , Query:FeatureQuery ) => definitionsContain ( Definitions:List , Query:FeatureQuery ) orElseBool modulesContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--linked_module)]
   // KRS starstream-interpret/src/capability.rs: loop_body
-  rule bodyNeedsFunctionValues ( # typedWhile ( Condition:TypedExpression , Body:TypedBody , Next:TypedBody ) ) => (expressionNeedsFunctionValues ( Condition:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Body:TypedBody )) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--loop_body)]
+  rule bodyContains ( # typedWhile ( Condition:TypedExpression , Body:TypedBody , Next:TypedBody ) , Query:FeatureQuery ) => (expressionContains ( Condition:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Body:TypedBody , Query:FeatureQuery )) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--loop_body)]
   // KRS starstream-interpret/src/capability.rs: match_arms
-  rule bodyNeedsFunctionValues ( # typedMatchVariants ( Subject:TypedExpression , Arms:List ) ) => expressionNeedsFunctionValues ( Subject:TypedExpression ) orElseBool armsNeedFunctionValues ( Arms:List ) [label(starstream_interpret--capability--match_arms)]
+  rule bodyContains ( # typedMatchVariants ( Subject:TypedExpression , Arms:List ) , Query:FeatureQuery ) => expressionContains ( Subject:TypedExpression , Query:FeatureQuery ) orElseBool armsContain ( Arms:List , Query:FeatureQuery ) [label(starstream_interpret--capability--match_arms)]
   // KRS starstream-interpret/src/capability.rs: method_call
-  rule expressionNeedsFunctionValues ( # typedMethodCallExpr ( Receiver:TypedExpression , _:CallTarget , Arguments:List , _:ValueType , _:SourceOrigin ) ) => expressionNeedsFunctionValues ( Receiver:TypedExpression ) orElseBool expressionsNeedFunctionValues ( Arguments:List ) [label(starstream_interpret--capability--method_call)]
+  rule expressionContains ( # typedMethodCallExpr ( Receiver:TypedExpression , _:CallTarget , Arguments:List , _:ValueType , _:SourceOrigin ) , Query:FeatureQuery ) => expressionContains ( Receiver:TypedExpression , Query:FeatureQuery ) orElseBool expressionsContain ( Arguments:List , Query:FeatureQuery ) [label(starstream_interpret--capability--method_call)]
   // KRS starstream-interpret/src/capability.rs: negate
-  rule expressionNeedsFunctionValues ( # typedNegate ( _:PrimitiveType , Value:TypedExpression ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) [label(starstream_interpret--capability--negate)]
+  rule expressionContains ( # typedNegate ( _:PrimitiveType , Value:TypedExpression ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--negate)]
   // KRS starstream-interpret/src/capability.rs: next_definition
-  rule definitionsNeedFunctionValues ( ListItem(Definition:TypedDefinition) Rest:List ) => definitionNeedsFunctionValues ( Definition:TypedDefinition ) orElseBool definitionsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--next_definition)]
+  rule definitionsContain ( ListItem(Definition:TypedDefinition) Rest:List , Query:FeatureQuery ) => definitionContains ( Definition:TypedDefinition , Query:FeatureQuery ) orElseBool definitionsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--next_definition)]
   // KRS starstream-interpret/src/capability.rs: next_expression
-  rule expressionsNeedFunctionValues ( ListItem(Value:TypedExpression) Rest:List ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool expressionsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--next_expression)]
+  rule expressionsContain ( ListItem(Value:TypedExpression) Rest:List , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool expressionsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--next_expression)]
   // KRS starstream-interpret/src/capability.rs: next_resource_method
-  rule resourceMethodsNeedFunctionValues ( ListItem(# typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool resourceMethodsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--next_resource_method)]
+  rule resourceMethodsContain ( ListItem(# typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) orElseBool resourceMethodsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--next_resource_method)]
   // KRS starstream-interpret/src/capability.rs: next_token_member
-  rule tokenMembersNeedFunctionValues ( ListItem(# checkedTokenMember ( _:TokenMemberKind , _:String , _:List , _:CheckedResult , Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool tokenMembersNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--next_token_member)]
+  rule tokenMembersContain ( ListItem(# checkedTokenMember ( _:TokenMemberKind , _:String , _:List , _:CheckedResult , Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) orElseBool tokenMembersContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--next_token_member)]
   // KRS starstream-interpret/src/capability.rs: next_utxo_part
-  rule utxoPartsNeedFunctionValues ( ListItem(Part:TypedUtxoPart) Rest:List ) => utxoPartNeedsFunctionValues ( Part:TypedUtxoPart ) orElseBool utxoPartsNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--next_utxo_part)]
+  rule utxoPartsContain ( ListItem(Part:TypedUtxoPart) Rest:List , Query:FeatureQuery ) => utxoPartContains ( Part:TypedUtxoPart , Query:FeatureQuery ) orElseBool utxoPartsContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--next_utxo_part)]
   // KRS starstream-interpret/src/capability.rs: no_arms
-  rule armsNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_arms)]
+  rule armsContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_arms)]
   // KRS starstream-interpret/src/capability.rs: no_definitions
-  rule definitionsNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_definitions)]
+  rule definitionsContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_definitions)]
   // KRS starstream-interpret/src/capability.rs: no_executable_body
-  rule definitionNeedsFunctionValues ( _:TypedDefinition ) => false [owise, label(starstream_interpret--capability--no_executable_body)]
+  rule definitionContains ( _:TypedDefinition , _:FeatureQuery ) => false [owise, label(starstream_interpret--capability--no_executable_body)]
   // KRS starstream-interpret/src/capability.rs: no_expressions
-  rule expressionsNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_expressions)]
+  rule expressionsContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_expressions)]
   // KRS starstream-interpret/src/capability.rs: no_handlers
-  rule handlersNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_handlers)]
+  rule handlersContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_handlers)]
   // KRS starstream-interpret/src/capability.rs: no_modules
-  rule modulesNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_modules)]
+  rule modulesContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_modules)]
   // KRS starstream-interpret/src/capability.rs: no_resource_methods
-  rule resourceMethodsNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_resource_methods)]
+  rule resourceMethodsContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_resource_methods)]
   // KRS starstream-interpret/src/capability.rs: no_token_members
-  rule tokenMembersNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_token_members)]
+  rule tokenMembersContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_token_members)]
   // KRS starstream-interpret/src/capability.rs: no_utxo_parts
-  rule utxoPartsNeedFunctionValues ( .List ) => false [label(starstream_interpret--capability--no_utxo_parts)]
+  rule utxoPartsContain ( .List , _:FeatureQuery ) => false [label(starstream_interpret--capability--no_utxo_parts)]
   // KRS starstream-interpret/src/capability.rs: private_method
-  rule utxoPartNeedsFunctionValues ( # typedPrivateMethod ( _:DeclarationId , # typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--private_method)]
+  rule utxoPartContains ( # typedPrivateMethod ( _:DeclarationId , # typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--private_method)]
   // KRS starstream-interpret/src/capability.rs: public_method
-  rule utxoPartNeedsFunctionValues ( # typedPublicMethod ( # typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--public_method)]
+  rule utxoPartContains ( # typedPublicMethod ( # typedResourceMethod ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--public_method)]
   // KRS starstream-interpret/src/capability.rs: raise
-  rule expressionNeedsFunctionValues ( # typedRaiseExpr ( _:EffectIdentity , Arguments:List , _:ValueType ) ) => expressionsNeedFunctionValues ( Arguments:List ) [label(starstream_interpret--capability--raise)]
+  rule expressionContains ( # typedRaiseExpr ( _:EffectIdentity , Arguments:List , _:ValueType ) , Query:FeatureQuery ) => expressionsContain ( Arguments:List , Query:FeatureQuery ) [label(starstream_interpret--capability--raise)]
   // KRS starstream-interpret/src/capability.rs: record
-  rule expressionNeedsFunctionValues ( # typedRecord ( Fields:List , _:ValueType ) ) => expressionsNeedFunctionValues ( Fields:List ) [label(starstream_interpret--capability--record)]
+  rule expressionContains ( # typedRecord ( Fields:List , _:ValueType ) , Query:FeatureQuery ) => expressionsContain ( Fields:List , Query:FeatureQuery ) [label(starstream_interpret--capability--record)]
   // KRS starstream-interpret/src/capability.rs: record_field
-  rule expressionNeedsFunctionValues ( # typedRecordField ( Receiver:TypedExpression , _:Int , _:ValueType ) ) => expressionNeedsFunctionValues ( Receiver:TypedExpression ) [label(starstream_interpret--capability--record_field)]
+  rule expressionContains ( # typedRecordField ( Receiver:TypedExpression , _:Int , _:ValueType ) , Query:FeatureQuery ) => expressionContains ( Receiver:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--record_field)]
   // KRS starstream-interpret/src/capability.rs: resource_upcast
-  rule expressionNeedsFunctionValues ( # typedResourceUpcast ( Value:TypedExpression , _:ValueType ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) [label(starstream_interpret--capability--resource_upcast)]
+  rule expressionContains ( # typedResourceUpcast ( Value:TypedExpression , _:ValueType ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--resource_upcast)]
   // KRS starstream-interpret/src/capability.rs: resume
-  rule bodyNeedsFunctionValues ( # typedResume ) => false [label(starstream_interpret--capability--resume)]
+  rule bodyContains ( # typedResume , _:FeatureQuery ) => false [label(starstream_interpret--capability--resume)]
   // KRS starstream-interpret/src/capability.rs: return_value
-  rule bodyNeedsFunctionValues ( # typedReturn ( Value:TypedExpression ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) [label(starstream_interpret--capability--return_value)]
+  rule bodyContains ( # typedReturn ( Value:TypedExpression ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--return_value)]
   // KRS starstream-interpret/src/capability.rs: scoped_handler
-  rule handlersNeedFunctionValues ( ListItem(# typedHandlerClause ( _:EffectIdentity , _:List , _:ValueType , Body:TypedBody )) Rest:List ) => bodyNeedsFunctionValues ( Body:TypedBody ) orElseBool handlersNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--scoped_handler)]
+  rule handlersContain ( ListItem(# typedHandlerClause ( _:EffectIdentity , _:List , _:ValueType , Body:TypedBody )) Rest:List , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , enterClause ( Query:FeatureQuery ) ) orElseBool handlersContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--scoped_handler)]
   // KRS starstream-interpret/src/capability.rs: script_body
-  rule definitionNeedsFunctionValues ( # typedScript ( _:String , _:List , _:CheckedResult , Body:TypedBody ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--script_body)]
+  rule definitionContains ( # typedScript ( _:String , _:List , _:CheckedResult , Body:TypedBody ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--script_body)]
   // KRS starstream-interpret/src/capability.rs: source_module
-  rule modulesNeedFunctionValues ( ListItem(# typedModule ( _:String , # typedProgram ( Definitions:List ) , _:Map )) Rest:List ) => definitionsNeedFunctionValues ( Definitions:List ) orElseBool modulesNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--source_module)]
+  rule modulesContain ( ListItem(# typedModule ( _:String , # typedProgram ( Definitions:List ) , _:Map )) Rest:List , Query:FeatureQuery ) => definitionsContain ( Definitions:List , Query:FeatureQuery ) orElseBool modulesContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--source_module)]
   // KRS starstream-interpret/src/capability.rs: storage_write
-  rule bodyNeedsFunctionValues ( # typedStorageWrite ( _:String , Value:TypedExpression , Next:TypedBody ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--storage_write)]
+  rule bodyContains ( # typedStorageWrite ( _:String , Value:TypedExpression , Next:TypedBody ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--storage_write)]
   // KRS starstream-interpret/src/capability.rs: tail_value
-  rule bodyNeedsFunctionValues ( # typedTail ( Value:TypedExpression ) ) => expressionNeedsFunctionValues ( Value:TypedExpression ) [label(starstream_interpret--capability--tail_value)]
+  rule bodyContains ( # typedTail ( Value:TypedExpression ) , Query:FeatureQuery ) => expressionContains ( Value:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--tail_value)]
   // KRS starstream-interpret/src/capability.rs: terminal
-  rule bodyNeedsFunctionValues ( # typedUnreachableSuffix ( Terminal:TypedBody , _:TypedBody ) ) => bodyNeedsFunctionValues ( Terminal:TypedBody ) [label(starstream_interpret--capability--terminal)]
+  rule bodyContains ( # typedUnreachableSuffix ( Terminal:TypedBody , _:TypedBody ) , Query:FeatureQuery ) => bodyContains ( Terminal:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--terminal)]
   // KRS starstream-interpret/src/capability.rs: test_body
-  rule definitionNeedsFunctionValues ( # typedTest ( _:TestDescription , Body:TypedBody ) ) => bodyNeedsFunctionValues ( Body:TypedBody ) [label(starstream_interpret--capability--test_body)]
+  rule definitionContains ( # typedTest ( _:TestDescription , Body:TypedBody ) , Query:FeatureQuery ) => bodyContains ( Body:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--test_body)]
   // KRS starstream-interpret/src/capability.rs: token_members
-  rule definitionNeedsFunctionValues ( # typedToken ( _:String , _:List , Members:List ) ) => tokenMembersNeedFunctionValues ( Members:List ) [label(starstream_interpret--capability--token_members)]
+  rule definitionContains ( # typedToken ( _:String , _:List , Members:List ) , Query:FeatureQuery ) => tokenMembersContain ( Members:List , Query:FeatureQuery ) [label(starstream_interpret--capability--token_members)]
   // KRS starstream-interpret/src/capability.rs: try_body
-  rule bodyNeedsFunctionValues ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) ) => (bodyNeedsFunctionValues ( Subject:TypedBody ) orElseBool handlersNeedFunctionValues ( Handlers:List )) orElseBool bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--try_body)]
+  rule bodyContains ( # typedTryWith ( Subject:TypedBody , Handlers:List , Next:TypedBody ) , Query:FeatureQuery ) => (bodyContains ( Subject:TypedBody , Query:FeatureQuery ) orElseBool handlersContain ( Handlers:List , Query:FeatureQuery )) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--try_body)]
   // KRS starstream-interpret/src/capability.rs: tuple
-  rule expressionNeedsFunctionValues ( # typedTuple ( Members:List , _:ValueType ) ) => expressionsNeedFunctionValues ( Members:List ) [label(starstream_interpret--capability--tuple)]
+  rule expressionContains ( # typedTuple ( Members:List , _:ValueType ) , Query:FeatureQuery ) => expressionsContain ( Members:List , Query:FeatureQuery ) [label(starstream_interpret--capability--tuple)]
   // KRS starstream-interpret/src/capability.rs: tuple_element
-  rule expressionNeedsFunctionValues ( # typedTupleElement ( Tuple:TypedExpression , _:Int , _:ValueType ) ) => expressionNeedsFunctionValues ( Tuple:TypedExpression ) [label(starstream_interpret--capability--tuple_element)]
+  rule expressionContains ( # typedTupleElement ( Tuple:TypedExpression , _:Int , _:ValueType ) , Query:FeatureQuery ) => expressionContains ( Tuple:TypedExpression , Query:FeatureQuery ) [label(starstream_interpret--capability--tuple_element)]
   // KRS starstream-interpret/src/capability.rs: utxo_parts
-  rule definitionNeedsFunctionValues ( # typedUtxo ( _:String , _:List , Parts:List ) ) => utxoPartsNeedFunctionValues ( Parts:List ) [label(starstream_interpret--capability--utxo_parts)]
+  rule definitionContains ( # typedUtxo ( _:String , _:List , Parts:List ) , Query:FeatureQuery ) => utxoPartsContain ( Parts:List , Query:FeatureQuery ) [label(starstream_interpret--capability--utxo_parts)]
   // KRS starstream-interpret/src/capability.rs: variant
-  rule expressionNeedsFunctionValues ( # typedVariant ( _:Int , Fields:List , _:ValueType ) ) => expressionsNeedFunctionValues ( Fields:List ) [label(starstream_interpret--capability--variant)]
+  rule expressionContains ( # typedVariant ( _:Int , Fields:List , _:ValueType ) , Query:FeatureQuery ) => expressionsContain ( Fields:List , Query:FeatureQuery ) [label(starstream_interpret--capability--variant)]
   // KRS starstream-interpret/src/capability.rs: wasm_module
-  rule modulesNeedFunctionValues ( ListItem(# typedWasmModule ( _:String , _:List )) Rest:List ) => modulesNeedFunctionValues ( Rest:List ) [label(starstream_interpret--capability--wasm_module)]
+  rule modulesContain ( ListItem(# typedWasmModule ( _:String , _:List )) Rest:List , Query:FeatureQuery ) => modulesContain ( Rest:List , Query:FeatureQuery ) [label(starstream_interpret--capability--wasm_module)]
   // KRS starstream-interpret/src/capability.rs: yield_continuation
-  rule bodyNeedsFunctionValues ( # typedYield ( _:List , Next:TypedBody ) ) => bodyNeedsFunctionValues ( Next:TypedBody ) [label(starstream_interpret--capability--yield_continuation)]
+  rule bodyContains ( # typedYield ( _:List , Next:TypedBody ) , Query:FeatureQuery ) => (Query:FeatureQuery ==K # insideClause) orElseBool bodyContains ( Next:TypedBody , Query:FeatureQuery ) [label(starstream_interpret--capability--yield_continuation)]
   // KRS starstream-interpret/src/configuration.rs: AvailableHandle
   rule availableHandle ( Id:Int , Instances:Map ) => (Id:Int >=Int 0) andThenBool (notBool Id:Int in_keys(Instances:Map)) [label(starstream_interpret--configuration--available_handle)]
   // KRS starstream-interpret/src/configuration.rs: finished
@@ -3652,10 +3667,13 @@ module STARSTREAM-INTERPRET
     requires (Entry:String =/=String "") andThenBool (notBool Entry:String in Entries:List) [label(starstream_interpret--prepare--entry_not_exported)]
   // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 1
   rule linkAvailableModules ( Available:List , _:List , _:String ) => # refusedGuest ( "unsupported-function-value" )
-    requires modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_1)]
+    requires modulesContain ( Available:List , # findFunctionValue ) [label(starstream_interpret--prepare--link_available_modules_1)]
   // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 2
+  rule linkAvailableModules ( Available:List , _:List , _:String ) => # refusedGuest ( "unsupported-yield-in-handler-clause" )
+    requires (notBool modulesContain ( Available:List , # findFunctionValue )) andThenBool modulesContain ( Available:List , # findClauseYield ) [label(starstream_interpret--prepare--link_available_modules_2)]
+  // KRS starstream-interpret/src/prepare.rs: LinkAvailableModules, branch 3
   rule linkAvailableModules ( Available:List , Entries:List , Entry:String ) => lowerGraph ( Available:List , Entries:List , Entry:String )
-    requires notBool modulesNeedFunctionValues ( Available:List ) [label(starstream_interpret--prepare--link_available_modules_2)]
+    requires (notBool modulesContain ( Available:List , # findFunctionValue )) andThenBool (notBool modulesContain ( Available:List , # findClauseYield )) [label(starstream_interpret--prepare--link_available_modules_3)]
   // KRS starstream-interpret/src/prepare.rs: multiple_entries
   rule selectEntry ( _:List , Entries:List , Entry:String ) => # refusedGuest ( "ambiguous-module-entry" )
     requires (Entry:String ==String "") andThenBool (size(Entries:List) >Int 1) [label(starstream_interpret--prepare--multiple_entries)]
@@ -3681,16 +3699,19 @@ module STARSTREAM-INTERPRET
     requires (Entry:String =/=String "") andThenBool Entry:String in Entries:List [label(starstream_interpret--prepare--selected_entry)]
   // KRS starstream-interpret/src/prepare.rs: single_program
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => lowerStandalone ( Definitions:List )
-    requires (Entry:String ==String "") andThenBool (notBool definitionsNeedFunctionValues ( Definitions:List )) [label(starstream_interpret--prepare--single_program)]
+    requires ((Entry:String ==String "") andThenBool (notBool definitionsContain ( Definitions:List , # findFunctionValue ))) andThenBool (notBool definitionsContain ( Definitions:List , # findClauseYield )) [label(starstream_interpret--prepare--single_program)]
   // KRS starstream-interpret/src/prepare.rs: skip_unsupported_linked
   rule guestModules ( ListItem(# linkedTypedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map , _:List )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
-    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_linked)]
+    requires (notBool Id:String in Required:Set) andThenBool (definitionsContain ( Definitions:List , # findFunctionValue ) orElseBool definitionsContain ( Definitions:List , # findClauseYield )) [label(starstream_interpret--prepare--skip_unsupported_linked)]
   // KRS starstream-interpret/src/prepare.rs: skip_unsupported_source
   rule guestModules ( ListItem(# typedModule ( Id:String , # typedProgram ( Definitions:List ) , _:Map )) Rest:List , Required:Set ) => guestModules ( Rest:List , Required:Set )
-    requires (notBool Id:String in Required:Set) andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--skip_unsupported_source)]
+    requires (notBool Id:String in Required:Set) andThenBool (definitionsContain ( Definitions:List , # findFunctionValue ) orElseBool definitionsContain ( Definitions:List , # findClauseYield )) [label(starstream_interpret--prepare--skip_unsupported_source)]
+  // KRS starstream-interpret/src/prepare.rs: standalone_clause_yield
+  rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => # refusedGuest ( "unsupported-yield-in-handler-clause" )
+    requires ((Entry:String ==String "") andThenBool (notBool definitionsContain ( Definitions:List , # findFunctionValue ))) andThenBool definitionsContain ( Definitions:List , # findClauseYield ) [label(starstream_interpret--prepare--standalone_clause_yield)]
   // KRS starstream-interpret/src/prepare.rs: standalone_function_values
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => # refusedGuest ( "unsupported-function-value" )
-    requires (Entry:String ==String "") andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--standalone_function_values)]
+    requires (Entry:String ==String "") andThenBool definitionsContain ( Definitions:List , # findFunctionValue ) [label(starstream_interpret--prepare--standalone_function_values)]
   // KRS starstream-interpret/src/reading.rs: boolean
   rule readableResult ( bool ) => true [label(starstream_interpret--reading--boolean)]
   // KRS starstream-interpret/src/reading.rs: boolean_reading

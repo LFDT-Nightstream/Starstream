@@ -1444,3 +1444,13 @@ replace = "requires true"
 rule = "refuse-invalid-script"
 find = "requires notBool validInvocation ( Entry:LinkedDeclaration , Arguments:List , Instances:Map , Tokens:Map )"
 replace = "requires false"
+
+[[mutation]]
+id = "protected-body-is-handler-clause"
+misunderstanding = "Suspension in a protected body needs a pending raiser just like suspension in a running clause."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "starstream_interpret--capability--try_body"
+find = "bodyContains ( Subject:TypedBody , Query:FeatureQuery )"
+replace = "bodyContains ( Subject:TypedBody , enterClause ( Query:FeatureQuery ) )"

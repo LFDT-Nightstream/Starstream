@@ -1186,11 +1186,19 @@ projections = [
   { name = "execution", status = "killed", killer = "refused/script-extra.toml" },
 ]
 
+[[run.mutation]]
+id = "protected-body-is-handler-clause"
+status = "killed"
+killer = "cases/effects/protected-yield.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "cases/effects/protected-yield.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "execution"
-killed = 145
+killed = 146
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -2876,6 +2884,14 @@ expectation = "holds"
 
 [[run.program]]
 id = "refused/checked-function-capability-standalone-named-entry.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/handler-clause-graph.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "refused/handler-clause-single.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -33962,6 +33978,78 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-graph.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-graph.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-graph.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-graph.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-single.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-single.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-single.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/handler-clause-single.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "refused/host-before-advertisement.toml"
 view = "paired-standalone-token-result"
 required = true
@@ -38434,4 +38522,13 @@ status = "hit"
 witness = "cases/scripts/internal-call.toml"
 claims = [
   { program = "cases/scripts/internal-call.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "clause-yield-refused-before-guest-entry"
+status = "hit"
+witness = "refused/handler-clause-graph.toml"
+claims = [
+  { program = "refused/handler-clause-graph.toml", verdict = "holds" },
+  { program = "refused/handler-clause-single.toml", verdict = "holds" },
 ]

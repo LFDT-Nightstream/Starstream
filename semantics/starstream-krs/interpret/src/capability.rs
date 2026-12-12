@@ -1,6 +1,6 @@
-//! Check for function values before preparing executable guest bodies.
+//! Check unsupported features before lowering executable guest bodies.
 
-use k::builtin::{Bool, List};
+use k::builtin::{Bool, List, kequal};
 use starstream_typed_ast::aggregate::{Arm, TypedVariantArm};
 use starstream_typed_ast::effect::{Handler, TypedHandler};
 use starstream_typed_ast::module_graph::{Module, TypedModule};
@@ -10,179 +10,231 @@ use starstream_typed_ast::{
     Body, Definition, Expr, Program, TypedBody, TypedDefinition, TypedExpression,
 };
 
+k::sorts! { FeatureQuery; }
+
+#[k::constructors(sort = FeatureQuery, result = k::KResult, internal)]
+pub enum Probe {
+    #[k::syntax("#findFunctionValue")]
+    FunctionValue(),
+    #[k::syntax("#findClauseYield")]
+    ClauseYield(),
+    #[k::syntax("#insideClause")]
+    InsideClause(),
+}
+
+// A protected subject may suspend. A clause would also need to save the
+// pending raiser and its result destination, which snapshots cannot encode.
+#[k::function(total)]
+fn EnterClause(query: k::Term<FeatureQuery>) -> k::Term<FeatureQuery> {
+    if kequal::eq(query, Probe::FunctionValue()) {
+        query
+    } else {
+        Probe::InsideClause()
+    }
+}
+
 #[k::function(total, internal)]
-pub fn ModulesNeedFunctionValues(modules: k::Term<List<TypedModule>>) -> k::Term<Bool>;
+pub fn ModulesContain(
+    modules: k::Term<List<TypedModule>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total, internal)]
-pub fn DefinitionsNeedFunctionValues(definitions: k::Term<List<TypedDefinition>>) -> k::Term<Bool>;
+pub fn DefinitionsContain(
+    definitions: k::Term<List<TypedDefinition>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn DefinitionNeedsFunctionValues(definition: k::Term<TypedDefinition>) -> k::Term<Bool>;
+fn DefinitionContains(
+    definition: k::Term<TypedDefinition>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn UtxoPartsNeedFunctionValues(parts: k::Term<List<TypedUtxoPart>>) -> k::Term<Bool>;
+fn UtxoPartsContain(
+    parts: k::Term<List<TypedUtxoPart>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn UtxoPartNeedsFunctionValues(part: k::Term<TypedUtxoPart>) -> k::Term<Bool>;
+fn UtxoPartContains(part: k::Term<TypedUtxoPart>, query: k::Term<FeatureQuery>) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn ResourceMethodsNeedFunctionValues(methods: k::Term<List<TypedResourceMethod>>) -> k::Term<Bool>;
+fn ResourceMethodsContain(
+    methods: k::Term<List<TypedResourceMethod>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn TokenMembersNeedFunctionValues(members: k::Term<List<TypedTokenMember>>) -> k::Term<Bool>;
+fn TokenMembersContain(
+    members: k::Term<List<TypedTokenMember>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn BodyNeedsFunctionValues(body: k::Term<TypedBody>) -> k::Term<Bool>;
+fn BodyContains(body: k::Term<TypedBody>, query: k::Term<FeatureQuery>) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn ArmsNeedFunctionValues(arms: k::Term<List<TypedVariantArm>>) -> k::Term<Bool>;
+fn ArmsContain(arms: k::Term<List<TypedVariantArm>>, query: k::Term<FeatureQuery>)
+-> k::Term<Bool>;
 
 #[k::function(total)]
-fn HandlersNeedFunctionValues(handlers: k::Term<List<TypedHandler>>) -> k::Term<Bool>;
+fn HandlersContain(
+    handlers: k::Term<List<TypedHandler>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn ExpressionNeedsFunctionValues(expr: k::Term<TypedExpression>) -> k::Term<Bool>;
+fn ExpressionContains(
+    expr: k::Term<TypedExpression>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 #[k::function(total)]
-fn ExpressionsNeedFunctionValues(expressions: k::Term<List<TypedExpression>>) -> k::Term<Bool>;
+fn ExpressionsContain(
+    expressions: k::Term<List<TypedExpression>>,
+    query: k::Term<FeatureQuery>,
+) -> k::Term<Bool>;
 
 k::equations! {
-    for ModulesNeedFunctionValues;
-    no_modules: ([]) => false;
-    source_module: ([Module::Module(_, Program::Definitions(definitions), _), rest @ ..]) =>
-        DefinitionsNeedFunctionValues(definitions) || ModulesNeedFunctionValues(rest);
-    linked_module: ([Module::Linked(_, Program::Definitions(definitions), _, _), rest @ ..]) =>
-        DefinitionsNeedFunctionValues(definitions) || ModulesNeedFunctionValues(rest);
-    wasm_module: ([Module::Wasm(_, _), rest @ ..]) => ModulesNeedFunctionValues(rest);
+    for ModulesContain;
+    no_modules: ([], _) => false;
+    source_module: ([Module::Module(_, Program::Definitions(definitions), _), rest @ ..], query) =>
+        DefinitionsContain(definitions, query) || ModulesContain(rest, query);
+    linked_module: ([Module::Linked(_, Program::Definitions(definitions), _, _), rest @ ..], query) =>
+        DefinitionsContain(definitions, query) || ModulesContain(rest, query);
+    wasm_module: ([Module::Wasm(_, _), rest @ ..], query) => ModulesContain(rest, query);
 }
 
 k::equations! {
-    for DefinitionsNeedFunctionValues;
-    no_definitions: ([]) => false;
-    next_definition: ([definition, rest @ ..]) =>
-        DefinitionNeedsFunctionValues(definition) || DefinitionsNeedFunctionValues(rest);
+    for DefinitionsContain;
+    no_definitions: ([], _) => false;
+    next_definition: ([definition, rest @ ..], query) =>
+        DefinitionContains(definition, query) || DefinitionsContain(rest, query);
 }
 
 k::equations! {
-    for DefinitionNeedsFunctionValues;
-    script_body: (Definition::Script(_, _, _, body)) => BodyNeedsFunctionValues(body);
-    helper_body: (Definition::Helper(_, _, _, body)) => BodyNeedsFunctionValues(body);
-    test_body: (Definition::Test(_, body)) => BodyNeedsFunctionValues(body);
-    utxo_parts: (Definition::Utxo(_, _, parts)) => UtxoPartsNeedFunctionValues(parts);
-    token_members: (Definition::Token(_, _, members)) => TokenMembersNeedFunctionValues(members);
+    for DefinitionContains;
+    script_body: (Definition::Script(_, _, _, body), query) => BodyContains(body, query);
+    helper_body: (Definition::Helper(_, _, _, body), query) => BodyContains(body, query);
+    test_body: (Definition::Test(_, body), query) => BodyContains(body, query);
+    utxo_parts: (Definition::Utxo(_, _, parts), query) => UtxoPartsContain(parts, query);
+    token_members: (Definition::Token(_, _, members), query) => TokenMembersContain(members, query);
     #[k::equation(owise)]
-    no_executable_body: (_) => false;
+    no_executable_body: (_, _) => false;
 }
 
 k::equations! {
-    for UtxoPartsNeedFunctionValues;
-    no_utxo_parts: ([]) => false;
-    next_utxo_part: ([part, rest @ ..]) =>
-        UtxoPartNeedsFunctionValues(part) || UtxoPartsNeedFunctionValues(rest);
+    for UtxoPartsContain;
+    no_utxo_parts: ([], _) => false;
+    next_utxo_part: ([part, rest @ ..], query) =>
+        UtxoPartContains(part, query) || UtxoPartsContain(rest, query);
 }
 
 k::equations! {
-    for UtxoPartNeedsFunctionValues;
-    constructor_body: (UtxoPart::Constructor(_, _, body)) => BodyNeedsFunctionValues(body);
-    private_method: (UtxoPart::PrivateMethod(_, ResourceMethod::Method(_, _, _, body))) => BodyNeedsFunctionValues(body);
-    public_method: (UtxoPart::PublicMethod(ResourceMethod::Method(_, _, _, body))) => BodyNeedsFunctionValues(body);
-    abi_methods: (UtxoPart::AbiImplementation(_, methods, _)) => ResourceMethodsNeedFunctionValues(methods);
+    for UtxoPartContains;
+    constructor_body: (UtxoPart::Constructor(_, _, body), query) => BodyContains(body, query);
+    private_method: (UtxoPart::PrivateMethod(_, ResourceMethod::Method(_, _, _, body)), query) => BodyContains(body, query);
+    public_method: (UtxoPart::PublicMethod(ResourceMethod::Method(_, _, _, body)), query) => BodyContains(body, query);
+    abi_methods: (UtxoPart::AbiImplementation(_, methods, _), query) => ResourceMethodsContain(methods, query);
 }
 
 k::equations! {
-    for ResourceMethodsNeedFunctionValues;
-    no_resource_methods: ([]) => false;
-    next_resource_method: ([ResourceMethod::Method(_, _, _, body), rest @ ..]) =>
-        BodyNeedsFunctionValues(body) || ResourceMethodsNeedFunctionValues(rest);
+    for ResourceMethodsContain;
+    no_resource_methods: ([], _) => false;
+    next_resource_method: ([ResourceMethod::Method(_, _, _, body), rest @ ..], query) =>
+        BodyContains(body, query) || ResourceMethodsContain(rest, query);
 }
 
 k::equations! {
-    for TokenMembersNeedFunctionValues;
-    no_token_members: ([]) => false;
-    next_token_member: ([Member::Member(_, _, _, _, body), rest @ ..]) =>
-        BodyNeedsFunctionValues(body) || TokenMembersNeedFunctionValues(rest);
+    for TokenMembersContain;
+    no_token_members: ([], _) => false;
+    next_token_member: ([Member::Member(_, _, _, _, body), rest @ ..], query) =>
+        BodyContains(body, query) || TokenMembersContain(rest, query);
 }
 
 k::equations! {
-    for BodyNeedsFunctionValues;
-    bind_value: (Body::LetValue(_, _, _, _, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    bind_primitive: (Body::Let(_, _, _, _, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    bind_resource: (Body::LetResource(_, _, _, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    call_statement: (Body::Call(_, args, _, _, next)) =>
-        ExpressionsNeedFunctionValues(args) || BodyNeedsFunctionValues(next);
-    storage_write: (Body::StorageWrite(_, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    assign_capture: (Body::AssignCapture(_, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    assign_local: (Body::Assign(_, value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    discard: (Body::Discard(value, next)) =>
-        ExpressionNeedsFunctionValues(value) || BodyNeedsFunctionValues(next);
-    yield_continuation: (Body::Yield(_, next)) => BodyNeedsFunctionValues(next);
-    resume: (Body::Resume()) => false;
-    tail_value: (Body::Tail(value)) => ExpressionNeedsFunctionValues(value);
-    return_value: (Body::Return(value)) => ExpressionNeedsFunctionValues(value);
-    terminal: (Body::UnreachableSuffix(terminal, _)) => BodyNeedsFunctionValues(terminal);
-    branches: (Body::If(condition, yes, no)) =>
-        ExpressionNeedsFunctionValues(condition) || BodyNeedsFunctionValues(yes) || BodyNeedsFunctionValues(no);
-    branches_and_next: (Body::IfThen(condition, yes, no, next)) =>
-        ExpressionNeedsFunctionValues(condition) || BodyNeedsFunctionValues(yes) ||
-        BodyNeedsFunctionValues(no) || BodyNeedsFunctionValues(next);
-    match_arms: (Body::MatchVariants(subject, arms)) =>
-        ExpressionNeedsFunctionValues(subject) || ArmsNeedFunctionValues(arms);
-    loop_body: (Body::While(condition, body, next)) =>
-        ExpressionNeedsFunctionValues(condition) || BodyNeedsFunctionValues(body) || BodyNeedsFunctionValues(next);
-    try_body: (Body::TryWith(subject, handlers, next)) =>
-        BodyNeedsFunctionValues(subject) || HandlersNeedFunctionValues(handlers) || BodyNeedsFunctionValues(next);
+    for BodyContains;
+    bind_value: (Body::LetValue(_, _, _, _, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    bind_primitive: (Body::Let(_, _, _, _, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    bind_resource: (Body::LetResource(_, _, _, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    call_statement: (Body::Call(_, args, _, _, next), query) =>
+        ExpressionsContain(args, query) || BodyContains(next, query);
+    storage_write: (Body::StorageWrite(_, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    assign_capture: (Body::AssignCapture(_, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    assign_local: (Body::Assign(_, value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    discard: (Body::Discard(value, next), query) =>
+        ExpressionContains(value, query) || BodyContains(next, query);
+    yield_continuation: (Body::Yield(_, next), query) =>
+        kequal::eq(query, Probe::InsideClause()) || BodyContains(next, query);
+    resume: (Body::Resume(), _) => false;
+    tail_value: (Body::Tail(value), query) => ExpressionContains(value, query);
+    return_value: (Body::Return(value), query) => ExpressionContains(value, query);
+    terminal: (Body::UnreachableSuffix(terminal, _), query) => BodyContains(terminal, query);
+    branches: (Body::If(condition, yes, no), query) =>
+        ExpressionContains(condition, query) || BodyContains(yes, query) || BodyContains(no, query);
+    branches_and_next: (Body::IfThen(condition, yes, no, next), query) =>
+        ExpressionContains(condition, query) || BodyContains(yes, query) ||
+        BodyContains(no, query) || BodyContains(next, query);
+    match_arms: (Body::MatchVariants(subject, arms), query) =>
+        ExpressionContains(subject, query) || ArmsContain(arms, query);
+    loop_body: (Body::While(condition, body, next), query) =>
+        ExpressionContains(condition, query) || BodyContains(body, query) || BodyContains(next, query);
+    try_body: (Body::TryWith(subject, handlers, next), query) =>
+        BodyContains(subject, query) || HandlersContain(handlers, query) || BodyContains(next, query);
 }
 
 k::equations! {
-    for ArmsNeedFunctionValues;
-    no_arms: ([]) => false;
-    case_arm: ([Arm::Case(_, _, body), rest @ ..]) => BodyNeedsFunctionValues(body) || ArmsNeedFunctionValues(rest);
-    default_arm: ([Arm::Default(body), rest @ ..]) => BodyNeedsFunctionValues(body) || ArmsNeedFunctionValues(rest);
+    for ArmsContain;
+    no_arms: ([], _) => false;
+    case_arm: ([Arm::Case(_, _, body), rest @ ..], query) => BodyContains(body, query) || ArmsContain(rest, query);
+    default_arm: ([Arm::Default(body), rest @ ..], query) => BodyContains(body, query) || ArmsContain(rest, query);
 }
 
 k::equations! {
-    for HandlersNeedFunctionValues;
-    no_handlers: ([]) => false;
-    scoped_handler: ([Handler::Clause(_, _, _, body), rest @ ..]) =>
-        BodyNeedsFunctionValues(body) || HandlersNeedFunctionValues(rest);
-    capturing_handler: ([Handler::CapturingClause(_, _, _, _, body), rest @ ..]) =>
-        BodyNeedsFunctionValues(body) || HandlersNeedFunctionValues(rest);
+    for HandlersContain;
+    no_handlers: ([], _) => false;
+    scoped_handler: ([Handler::Clause(_, _, _, body), rest @ ..], query) =>
+        BodyContains(body, EnterClause(query)) || HandlersContain(rest, query);
+    capturing_handler: ([Handler::CapturingClause(_, _, _, _, body), rest @ ..], query) =>
+        BodyContains(body, EnterClause(query)) || HandlersContain(rest, query);
 }
 
 k::equations! {
-    for ExpressionNeedsFunctionValues;
-    function_reference: (Expr::FunctionReference(_, _, _)) => true;
-    block_value: (Expr::Block(body, _)) => BodyNeedsFunctionValues(body);
-    resource_upcast: (Expr::ResourceUpcast(value, _)) => ExpressionNeedsFunctionValues(value);
-    record: (Expr::Record(fields, _)) => ExpressionsNeedFunctionValues(fields);
-    record_field: (Expr::RecordField(receiver, _, _)) => ExpressionNeedsFunctionValues(receiver);
-    tuple: (Expr::Tuple(members, _)) => ExpressionsNeedFunctionValues(members);
-    tuple_element: (Expr::TupleElement(tuple, _, _)) => ExpressionNeedsFunctionValues(tuple);
-    variant: (Expr::Variant(_, fields, _)) => ExpressionsNeedFunctionValues(fields);
-    call: (Expr::Call(_, arguments, _, _)) => ExpressionsNeedFunctionValues(arguments);
-    method_call: (Expr::MethodCall(receiver, _, arguments, _, _)) =>
-        ExpressionNeedsFunctionValues(receiver) || ExpressionsNeedFunctionValues(arguments);
-    abi_probe: (Expr::HasAbi(receiver, _, _)) => ExpressionNeedsFunctionValues(receiver);
-    abi_narrowing: (Expr::NarrowedAbi(source, _)) => ExpressionNeedsFunctionValues(source);
-    conditional: (Expr::If(condition, yes, no, _)) =>
-        ExpressionNeedsFunctionValues(condition) || ExpressionNeedsFunctionValues(yes) || ExpressionNeedsFunctionValues(no);
-    emit: (Expr::Emit(_, arguments)) => ExpressionsNeedFunctionValues(arguments);
-    raise: (Expr::Raise(_, arguments, _)) => ExpressionsNeedFunctionValues(arguments);
-    disclose: (Expr::Disclose(value)) => ExpressionNeedsFunctionValues(value);
-    negate: (Expr::Negate(_, value)) => ExpressionNeedsFunctionValues(value);
-    binary: (Expr::Binary(_, _, left, right)) => ExpressionNeedsFunctionValues(left) || ExpressionNeedsFunctionValues(right);
+    for ExpressionContains;
+    function_reference: (Expr::FunctionReference(_, _, _), query) => kequal::eq(query, Probe::FunctionValue());
+    block_value: (Expr::Block(body, _), query) => BodyContains(body, query);
+    resource_upcast: (Expr::ResourceUpcast(value, _), query) => ExpressionContains(value, query);
+    record: (Expr::Record(fields, _), query) => ExpressionsContain(fields, query);
+    record_field: (Expr::RecordField(receiver, _, _), query) => ExpressionContains(receiver, query);
+    tuple: (Expr::Tuple(members, _), query) => ExpressionsContain(members, query);
+    tuple_element: (Expr::TupleElement(tuple, _, _), query) => ExpressionContains(tuple, query);
+    variant: (Expr::Variant(_, fields, _), query) => ExpressionsContain(fields, query);
+    call: (Expr::Call(_, arguments, _, _), query) => ExpressionsContain(arguments, query);
+    method_call: (Expr::MethodCall(receiver, _, arguments, _, _), query) =>
+        ExpressionContains(receiver, query) || ExpressionsContain(arguments, query);
+    abi_probe: (Expr::HasAbi(receiver, _, _), query) => ExpressionContains(receiver, query);
+    abi_narrowing: (Expr::NarrowedAbi(source, _), query) => ExpressionContains(source, query);
+    conditional: (Expr::If(condition, yes, no, _), query) =>
+        ExpressionContains(condition, query) || ExpressionContains(yes, query) || ExpressionContains(no, query);
+    emit: (Expr::Emit(_, arguments), query) => ExpressionsContain(arguments, query);
+    raise: (Expr::Raise(_, arguments, _), query) => ExpressionsContain(arguments, query);
+    disclose: (Expr::Disclose(value), query) => ExpressionContains(value, query);
+    negate: (Expr::Negate(_, value), query) => ExpressionContains(value, query);
+    binary: (Expr::Binary(_, _, left, right), query) => ExpressionContains(left, query) || ExpressionContains(right, query);
     #[k::equation(owise)]
-    leaf: (_) => false;
+    leaf: (_, _) => false;
 }
 
 k::equations! {
-    for ExpressionsNeedFunctionValues;
-    no_expressions: ([]) => false;
-    next_expression: ([value, rest @ ..]) => ExpressionNeedsFunctionValues(value) || ExpressionsNeedFunctionValues(rest);
+    for ExpressionsContain;
+    no_expressions: ([], _) => false;
+    next_expression: ([value, rest @ ..], query) => ExpressionContains(value, query) || ExpressionsContain(rest, query);
 }
