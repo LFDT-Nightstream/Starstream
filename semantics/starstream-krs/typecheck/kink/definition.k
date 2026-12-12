@@ -3356,7 +3356,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/record.rs: PlanRecordField
   syntax Plan ::= "planRecordField" "(" RecordField "," Map "," ValueScope "," Int ")" [symbol(planRecordField), function]
   // KRS starstream-typecheck/src/record.rs: PlanRecordFields
-  syntax List ::= "planRecordFields" "(" List "," Int "," Map "," ValueScope "," Int ")" [symbol(planRecordFields), function]
+  syntax List ::= "planRecordFields" "(" List "," Map "," ValueScope "," Int ")" [symbol(planRecordFields), function]
   // KRS starstream-typecheck/src/record.rs: PlanRecordInitializer
   syntax Plan ::= "planRecordInitializer" "(" List "," Initializers "," TypeRef "," TypeRef "," ValueScope "," Int ")" [symbol(planRecordInitializer), private, function]
   // KRS starstream-typecheck/src/record.rs: PlanRecordOf
@@ -5884,7 +5884,7 @@ module STARSTREAM-TYPECHECK
     <outcome> Outcome:String </outcome>
     <reason> Reason:String </reason>
     ... </generatedTop> ) => true
-    requires Outcome:String ==String #token("\"rejected\"","String")::String [label(starstream_typecheck--configuration--rejected)]
+    requires (Outcome:String ==String #token("\"rejected\"","String")::String) orElseBool (Outcome:String ==String #token("\"unsupported\"","String")::String) [label(starstream_typecheck--configuration--rejected)]
   // KRS starstream-typecheck/src/configuration.rs: rejected_otherwise
   rule endRejected ( _:GeneratedTopCell ) => false [owise, label(starstream_typecheck--configuration--rejected_otherwise)]
   // KRS starstream-typecheck/src/configuration.rs: rejected_reason
@@ -5892,7 +5892,7 @@ module STARSTREAM-TYPECHECK
     <outcome> Outcome:String </outcome>
     <reason> Reason:String </reason>
     ... </generatedTop> ) => Reason:String
-    requires Outcome:String ==String #token("\"rejected\"","String")::String [label(starstream_typecheck--configuration--rejected_reason)]
+    requires (Outcome:String ==String #token("\"rejected\"","String")::String) orElseBool (Outcome:String ==String #token("\"unsupported\"","String")::String) [label(starstream_typecheck--configuration--rejected_reason)]
   // KRS starstream-typecheck/src/control.rs: abi_branch
   rule planConditionalBody ( if Name:SourceIdentifier is Abi:SourceIdentifier Yes:BracedBlock Rest:ElseBranches , Result:BodyDestination , Visible:Map , Id:Int ) => applyConditionalResult ( Rest:ElseBranches , Result:BodyDestination , # planBranch ( probeAbi ( Name:SourceIdentifier , Abi:SourceIdentifier , Visible:Map , child ( Id:Int , #token("1","Int")::Int ) ) , planBody ( bracedContents ( Yes:BracedBlock ) , inferBranchDestination ( Result:BodyDestination ) , # scope ( narrowAbiScope ( Name:SourceIdentifier , Abi:SourceIdentifier , Visible:Map , Id:Int ) , .Set ) , child ( Id:Int , #token("2","Int")::Int ) ) , planElse ( Rest:ElseBranches , inferBranchDestination ( Result:BodyDestination ) , Visible:Map , child ( Id:Int , #token("3","Int")::Int ) ) , elseContinuation ( Rest:ElseBranches ) ) ) [label(starstream_typecheck--control--abi_branch)]
   // KRS starstream-typecheck/src/control.rs: abi_branch_value
@@ -8847,8 +8847,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/record.rs: all_field_steps
   rule productFieldSteps ( .List , _:TypeRef , _:Place , State:PatternState , _:Bool ) => State:PatternState [label(starstream_typecheck--record--all_field_steps)]
   // KRS starstream-typecheck/src/record.rs: all_fields
-  rule planRecordFields ( Fields:List , Index:Int , _:Map , _:ValueScope , _:Int ) => .List
-    requires Index:Int ==Int size(Fields:List) [label(starstream_typecheck--record--all_fields)]
+  rule planRecordFields ( .List , _:Map , _:ValueScope , _:Int ) => .List [label(starstream_typecheck--record--all_fields)]
   // KRS starstream-typecheck/src/record.rs: all_types
   rule fieldTypes ( Fields:List , Index:Int ) => .Map
     requires Index:Int ==Int size(Fields:List) [label(starstream_typecheck--record--all_types)]
@@ -8880,7 +8879,7 @@ module STARSTREAM-TYPECHECK
   rule recordBindingState ( # variantBoundFields ( Pending:Map , _:Set , Bindings:List , Scope:Scope , _:ProductPatternContext ) , Record:TypeRef , Slot:Int , ProjectedVariants:Bool ) => productFieldSteps ( Bindings:List , Record:TypeRef , # localPlace ( Slot:Int ) , # patternBound ( Scope:Scope , # noBindingSteps ) , ProjectedVariants:Bool )
     requires size(Pending:Map) ==Int #token("0","Int")::Int [label(starstream_typecheck--record--checked_record_fields)]
   // KRS starstream-typecheck/src/record.rs: complete_literal
-  rule constructRecordWithType ( Fields:List , # recordInitializers ( Values:Map ) , Actual:TypeRef , Expected:TypeRef , Scope:ValueScope , Id:Int ) => # plannedRecord ( planRecordFields ( Fields:List , #token("0","Int")::Int , Values:Map , Scope:ValueScope , Id:Int ) , Actual:TypeRef , Expected:TypeRef )
+  rule constructRecordWithType ( Fields:List , # recordInitializers ( Values:Map ) , Actual:TypeRef , Expected:TypeRef , Scope:ValueScope , Id:Int ) => # plannedRecord ( planRecordFields ( Fields:List , Values:Map , Scope:ValueScope , Id:Int ) , Actual:TypeRef , Expected:TypeRef )
     requires size(Values:Map) ==Int size(Fields:List) [label(starstream_typecheck--record--complete_literal)]
   // KRS starstream-typecheck/src/record.rs: ConstructRecord
   rule constructRecord ( Fields:List , State:RecordInitializers , Expected:TypeRef , Scope:ValueScope , Id:Int ) => constructRecordWithType ( Fields:List , State:RecordInitializers , # fixed ( # recordShape ( Fields:List ) ) , Expected:TypeRef , Scope:ValueScope , Id:Int ) [label(starstream_typecheck--record--construct_record)]
@@ -8952,8 +8951,7 @@ module STARSTREAM-TYPECHECK
   // KRS starstream-typecheck/src/record.rs: nested_record_steps
   rule productFieldSteps ( ListItem(# plannedNestedRecordField ( Index:Int , Ty:TypeRef , _:String , Children:List )) Rest:List , Owner:TypeRef , Place:Place , State:PatternState , Variants:Bool ) => productFieldSteps ( Rest:List , Owner:TypeRef , Place:Place , productFieldSteps ( Children:List , Ty:TypeRef , productFieldPlace ( Owner:TypeRef , Place:Place , Index:Int ) , State:PatternState , Variants:Bool ) , Variants:Bool ) [label(starstream_typecheck--record--nested_record_steps)]
   // KRS starstream-typecheck/src/record.rs: next_field
-  rule planRecordFields ( Fields:List , Index:Int , Values:Map , Scope:ValueScope , Id:Int ) => ListItem(planRecordField ( {Fields:List [ Index:Int ]}:>RecordField , Values:Map , Scope:ValueScope , child ( Id:Int , Index:Int +Int #token("1","Int")::Int ) )) planRecordFields ( Fields:List , Index:Int +Int #token("1","Int")::Int , Values:Map , Scope:ValueScope , Id:Int )
-    requires Index:Int <Int size(Fields:List) [label(starstream_typecheck--record--next_field)]
+  rule planRecordFields ( ListItem(Field:RecordField) Rest:List , Values:Map , Scope:ValueScope , Id:Int ) => ListItem(planRecordField ( Field:RecordField , Values:Map , Scope:ValueScope , child ( Id:Int , #token("1","Int")::Int ) )) planRecordFields ( Rest:List , Values:Map , Scope:ValueScope , child ( Id:Int , #token("2","Int")::Int ) ) [label(starstream_typecheck--record--next_field)]
   // KRS starstream-typecheck/src/record.rs: next_record_field
   rule selectNamedField ( false , _:SourceRecordField , Rest:List , Name:String , Index:Int ) => findRecordField ( Rest:List , Name:String , Index:Int +Int #token("1","Int")::Int ) [label(starstream_typecheck--record--next_record_field)]
   // KRS starstream-typecheck/src/record.rs: next_type

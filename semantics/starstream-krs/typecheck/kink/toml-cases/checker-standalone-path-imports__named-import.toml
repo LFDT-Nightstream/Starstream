@@ -3,7 +3,7 @@
 
 [expect]
 halt = "stuck"
-class = "none"
+class = "refused"
 compare = ["outcome","reason"]
 
 [expect.cells]

@@ -184,7 +184,7 @@ pub fn checked(
 }
 
 #[k::end(refused)]
-#[k::requires(string::eq(outcome, "rejected"))]
+#[k::requires(string::eq(outcome, "rejected") || string::eq(outcome, "unsupported"))]
 pub fn rejected(
     outcome: k::Term<string::String>,
     reason: k::Term<string::String>,

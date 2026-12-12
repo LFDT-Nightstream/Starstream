@@ -469,13 +469,12 @@ k::equations! {
     missing_initializers: (fields, InitializerState::Ready(values), _, _, _, _) => Pending::Error("missing-record-field");
     #[k::requires(map::size(values) == list::size(fields))]
     complete_literal: (fields, InitializerState::Ready(values), actual, expected, scope, id) =>
-        Pending::Record(PlanRecordFields(fields, 0, values, scope, id), actual, expected);
+        Pending::Record(PlanRecordFields(fields, values, scope, id), actual, expected);
 }
 
 #[k::function(partial, internal)]
 pub fn PlanRecordFields(
     fields: k::Term<List<RecordField>>,
-    index: k::Term<Int>,
     values: k::Term<Map<string::String, SourceExpr>>,
     scope: k::Term<ValueScope>,
     id: k::Term<Int>,
@@ -491,12 +490,12 @@ pub fn PlanRecordField(
 
 k::equations! {
     for PlanRecordFields;
-    #[k::requires(index < list::size(fields))]
-    next_field: (fields, index, values, scope, id) => list::concat(
-        list::item(PlanRecordField(list::get(fields, index), values, scope, Child(id, index + 1))),
-        PlanRecordFields(fields, index + 1, values, scope, id));
-    #[k::requires(index == list::size(fields))]
-    all_fields: (fields, index, _, _, _) => [];
+    // Child uses radix four. Give the tail its own subtree so a fifth field
+    // cannot share an inference variable with the following statement.
+    next_field: ([field, rest @ ..], values, scope, id) => list::concat(
+        list::item(PlanRecordField(field, values, scope, Child(id, 1))),
+        PlanRecordFields(rest, values, scope, Child(id, 2)));
+    all_fields: ([], _, _, _) => [];
 }
 
 k::equations! {
