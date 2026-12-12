@@ -305,3 +305,23 @@ expect = "kill"
 rule = "wasm--semantics--elaborate--indirect_types"
 find = "=> envEnsureTypeUse ( Tu:TypeUse , Env:ModEnv )"
 replace = "=> Env:ModEnv"
+
+[[mutation]]
+id = "load-only-active-tuple-fields"
+misunderstanding = "An indirect argument list only has to fit the fields read for the active option case."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "WASM.cabi-load-tuple"
+find = "compTypeSize ( # ctTuple ( Etys:CompTypeList ) )"
+replace = "1"
+
+[[mutation]]
+id = "store-only-active-tuple-fields"
+misunderstanding = "A lowered result only needs space for the fields actually written."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "WASM.cabi-store-tuple"
+find = "compTypeSize ( # ctTuple ( Etys:CompTypeList ) )"
+replace = "1"

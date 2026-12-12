@@ -383,22 +383,42 @@ projections = [
   { name = "results", status = "killed", killer = "exec/body-type-indices.wast" },
 ]
 
+[[run.mutation]]
+id = "load-only-active-tuple-fields"
+status = "killed"
+killer = "exec/indirect-option-read.wast"
+projections = [
+  { name = "status", status = "killed", killer = "exec/indirect-option-read.wast" },
+  { name = "accepts", status = "killed", killer = "exec/indirect-option-read.wast" },
+  { name = "results", status = "survived" },
+]
+
+[[run.mutation]]
+id = "store-only-active-tuple-fields"
+status = "killed"
+killer = "exec/indirect-option-write.wast"
+projections = [
+  { name = "status", status = "killed", killer = "exec/indirect-option-write.wast" },
+  { name = "accepts", status = "killed", killer = "exec/indirect-option-write.wast" },
+  { name = "results", status = "survived" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "status"
-killed = 34
+killed = 36
 survivors = 0
 
 [[run.projection]]
 name = "accepts"
-killed = 34
+killed = 36
 survivors = 0
 
 [[run.projection]]
 name = "results"
 killed = 30
-survivors = 4
+survivors = 6
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -8049,7 +8069,7 @@ view = "accepts"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+request_sha256 = "3bbb207d3335a94838cdd2862c0a4719c96f55d1a5ad8f7807be02e0b58ff04b"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -8058,7 +8078,7 @@ view = "results"
 required = true
 verdict = "equal"
 outcome = "final"
-request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+request_sha256 = "3bbb207d3335a94838cdd2862c0a4719c96f55d1a5ad8f7807be02e0b58ff04b"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -8077,6 +8097,42 @@ required = true
 verdict = "equal"
 outcome = "final"
 request_sha256 = "0f413f974d6d6c53aafeb51fec5a7e85efb8ce35fc55dd8e53e8a7f421ec324c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/indirect-option-read.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a7f1f049af8f8f33ecc22bfc6cded37a744bea4cde04dafe2ddb9b1bcd6d638c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/indirect-option-read.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "a7f1f049af8f8f33ecc22bfc6cded37a744bea4cde04dafe2ddb9b1bcd6d638c"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/indirect-option-write.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0f0b9601e785e57c7a0a7044c3557776283c4fed26d279f21075275db025317f"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/indirect-option-write.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "0f0b9601e785e57c7a0a7044c3557776283c4fed26d279f21075275db025317f"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -11021,7 +11077,7 @@ view = "accepts"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+request_sha256 = "3bbb207d3335a94838cdd2862c0a4719c96f55d1a5ad8f7807be02e0b58ff04b"
 
 [[compare.verdict]]
 implementation = "wabt"
@@ -11030,7 +11086,7 @@ view = "results"
 required = false
 verdict = "equal"
 outcome = "final"
-request_sha256 = "0fc4e0d04de32e005188dbd7b8c3c3228d20491a50aca9712361edf660cb780d"
+request_sha256 = "3bbb207d3335a94838cdd2862c0a4719c96f55d1a5ad8f7807be02e0b58ff04b"
 
 [[compare.verdict]]
 implementation = "wabt"
@@ -11051,6 +11107,46 @@ verdict = "could-not-apply"
 outcome = "could-not-apply"
 class = "core-only"
 request_sha256 = "0f413f974d6d6c53aafeb51fec5a7e85efb8ce35fc55dd8e53e8a7f421ec324c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/indirect-option-read.wast"
+view = "accepts"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "a7f1f049af8f8f33ecc22bfc6cded37a744bea4cde04dafe2ddb9b1bcd6d638c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/indirect-option-read.wast"
+view = "results"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "a7f1f049af8f8f33ecc22bfc6cded37a744bea4cde04dafe2ddb9b1bcd6d638c"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/indirect-option-write.wast"
+view = "accepts"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "0f0b9601e785e57c7a0a7044c3557776283c4fed26d279f21075275db025317f"
+
+[[compare.verdict]]
+implementation = "wabt"
+program = "exec/indirect-option-write.wast"
+view = "results"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+class = "core-only"
+request_sha256 = "0f0b9601e785e57c7a0a7044c3557776283c4fed26d279f21075275db025317f"
 
 [[compare.verdict]]
 implementation = "wabt"
@@ -13888,6 +13984,66 @@ reason = "too-few-answers"
 [[compare.check]]
 check = "wabt-results"
 program = "exec/indirect-option-bounds.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/indirect-option-read.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/indirect-option-read.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/indirect-option-read.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/indirect-option-read.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wasmtime-accepts"
+program = "exec/indirect-option-write.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wasmtime-results"
+program = "exec/indirect-option-write.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "wabt-accepts"
+program = "exec/indirect-option-write.wast"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "wabt-results"
+program = "exec/indirect-option-write.wast"
 required = false
 verdict = "inconclusive"
 classes = [["specification"]]
@@ -16948,28 +17104,28 @@ reason = "too-few-answers"
 implementation = "wasmtime"
 view = "accepts"
 required = true
-compared = 135
-agreeing = 135
+compared = 137
+agreeing = 137
 
 [[compare.view]]
 implementation = "wasmtime"
 view = "results"
 required = true
-compared = 135
-agreeing = 135
+compared = 137
+agreeing = 137
 
 [[compare.view]]
 implementation = "wabt"
 view = "accepts"
 required = false
-compared = 135
+compared = 137
 agreeing = 92
 
 [[compare.view]]
 implementation = "wabt"
 view = "results"
 required = false
-compared = 135
+compared = 137
 agreeing = 92
 
 [query]
@@ -17226,4 +17382,20 @@ status = "hit"
 witness = "refused/unknown-function-type.wast"
 claims = [
   { program = "refused/unknown-function-type.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "spilled-argument-checks-inactive-option-payload"
+status = "hit"
+witness = "exec/indirect-option-read.wast"
+claims = [
+  { program = "exec/indirect-option-read.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "lowered-result-checks-inactive-option-payload"
+status = "hit"
+witness = "exec/indirect-option-write.wast"
+claims = [
+  { program = "exec/indirect-option-write.wast", verdict = "holds" },
 ]

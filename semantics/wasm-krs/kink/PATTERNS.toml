@@ -288,3 +288,17 @@ pattern = '''
 id = "missing-function-type-is-not-an-empty-signature"
 programs = ["refused/unknown-function-type.wast"]
 pattern = '<status> # trapped("unknown function type") </status>'
+
+[[pattern]]
+id = "spilled-argument-checks-inactive-option-payload"
+programs = ["exec/indirect-option-read.wast"]
+pattern = """
+<status> # done </status>
+<results> # rcons(# compRes(# cvU32(42)), . ResultList) </results>
+<lenders> . LendStack </lenders>
+"""
+
+[[pattern]]
+id = "lowered-result-checks-inactive-option-payload"
+programs = ["exec/indirect-option-write.wast"]
+pattern = "<status> # done </status> <results> . ResultList </results> <lenders> . LendStack </lenders>"
