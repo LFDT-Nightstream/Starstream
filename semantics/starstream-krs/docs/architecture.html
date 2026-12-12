@@ -276,7 +276,7 @@ header a{color:white}
 <div class="flow-step" data-flow-step="c" data-flow-kind="native" data-flow-from="a" style="grid-area:2 / 2 / span 1 / span 2"><strong>Rust frontend</strong><small>Parse or typecheck</small></div>
 <div class="flow-step" data-flow-step="d" data-flow-kind="check" data-flow-from="b c" style="grid-area:1 / 4 / span 2 / span 1"><strong>Compare selected fields</strong><small>Acceptance, syntax tree or typed program</small></div>
 </div></div>
-<p class="scope">Parser and checker cases run separately. The single-module checker has optional native comparisons. Workspace graph patterns test KRS directly.</p>
+<p class="scope">Parser and checker cases run separately. The optional single-module comparison counts both unsupported inputs and type errors as refusals. Workspace graph patterns test KRS directly.</p>
 <div class="flow-links"><a target="_blank" href="../syntax/kink/FLOW.toml">syntax ↗</a><a target="_blank" href="../typecheck/kink/FLOW.toml">typecheck ↗</a><a target="_blank" href="../typecheck/kink/graph/FLOW.toml">graph ↗</a></div>
 </article>
 <article class="flow-view" id="flow-component-interface" data-flow-view>
