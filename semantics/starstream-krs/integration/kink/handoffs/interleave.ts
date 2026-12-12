@@ -82,7 +82,7 @@ export interface ReplayEncoding {
   capability(resource: Declaration, name: string): Identity;
   arguments(target: CallTarget, values: Values): Root;
   result(type: unknown, value: unknown): Root;
-  storage(resource: Declaration, fields: ReadonlyMap<string, unknown>): Root;
+  storage(resource: Declaration, fields: ReadonlyMap<string, unknown>, handle: number, phase: "load" | "output"): Root;
 }
 
 type Resource = {
@@ -254,7 +254,7 @@ export function projectInstanceObservations(
       const fields = new Map(Object.entries(storage));
       const selectors = inputCapabilities(methods(declaration, capabilities, encoding));
       const steps: Step[] = [{
-        event: "set_storage", kind: "utxo", storage: encoding.storage(declaration, fields), entry_handle: handle,
+        event: "set_storage", kind: "utxo", storage: encoding.storage(declaration, fields, handle, "load"), entry_handle: handle,
       }];
       loaded.set(handle, { declaration, fields, steps, hasMethods: selectors.length > 0 });
       inputMethods.push(selectors);
@@ -321,8 +321,8 @@ export function projectInstanceObservations(
     }
   }
 
-  for (const { declaration, fields, steps, hasMethods } of loaded.values()) {
-    if (hasMethods) steps.push({ event: "get_storage", storage: encoding.storage(declaration, fields) });
+  for (const [handle, { declaration, fields, steps, hasMethods }] of loaded) {
+    if (hasMethods) steps.push({ event: "get_storage", storage: encoding.storage(declaration, fields, handle, "output") });
   }
   return {
     instances: [root, ...[...loaded.values()].map(({ steps }) => steps), ...newInstances],

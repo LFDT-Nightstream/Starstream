@@ -9,7 +9,7 @@ import { projectInstanceObservations, runInterleaver } from "./interleave";
 import { capturedCheckpoint, checkpointOf, guestOutcome, guestTrace, logicalReplayEncoding, observeSnapshot, type ByteString, type Checkpoint, type RuntimeTrace, type Snapshot } from "./guest-transaction";
 import { runLedger } from "./ledger-client";
 
-type Input = WorkspaceFixture & {
+export type Input = WorkspaceFixture & {
   fixture_arguments: [number, number, number];
   fixture_bad_export?: boolean;
 };
@@ -86,7 +86,7 @@ function traceProjection(trace: RuntimeTrace, projected: ReturnType<typeof proje
   } };
 }
 
-async function observe(inputs: Input) {
+export async function captureGuest(inputs: Input) {
   const [seed, ...initial] = inputs.fixture_arguments;
   const artifact = elaborateGraph(await loadFixtureGraph(inputs));
   // The interpreter owns this checkpoint encoding and its artifact identity.
@@ -105,8 +105,8 @@ async function observe(inputs: Input) {
     if (!inputs.fixture_bad_export || plan.class !== "refused" || reason !== "input-resource-mismatch") {
       throw new Error(`Ledger preparation failed (${plan.reason ?? plan.class})`);
     }
-    return { loaded_inputs: loadedInputs, guest: { Rejected: { reason: "input-resource-export" } },
-      trace: { Unavailable: { reason: "input was rejected before root invocation" } } };
+    return { kind: "rejected" as const, cells: { loaded_inputs: loadedInputs, guest: { Rejected: { reason: "input-resource-export" } },
+      trace: { Unavailable: { reason: "input was rejected before root invocation" } } } };
   }
 
   const hydrated = prepared.Prepared.inputs.map(({ Loaded: { reference, snapshot } }, index) => ({
@@ -134,10 +134,10 @@ async function observe(inputs: Input) {
     const reloaded_inputs = reloaded.inputs.map(({ Loaded: { reference, snapshot } }) => ({
       Loaded: { index: reference.Genesis.index, count: countOf(checkpointOf(snapshot)) },
     }));
-    return { loaded_inputs: loadedInputs, guest: { Trapped: {
+    return { kind: "trapped" as const, trace, stock, cells: { loaded_inputs: loadedInputs, guest: { Trapped: {
       buffered_events: applicationEvents(fixtureEvents(trace)),
       reloaded_inputs,
-    } }, trace: { Unavailable: { reason: "guest trapped" } } };
+    } }, trace: { Unavailable: { reason: "guest trapped" } } } };
   }
   if (!("Returned" in outcome)) throw new Error(`Execution did not return or trap (${end.reason ?? end.class})`);
 
@@ -149,10 +149,10 @@ async function observe(inputs: Input) {
     Returned: { outputs, events: fixtureEvents(trace) },
   } } }, { requiredSigners: projected.required_signers });
   const transaction = (assembled.cells.result as { Assembled?: {
-    inputs: Reference[]; outputs: Snapshot[]; events: Event[];
+    inputs: Reference[]; outputs: Snapshot[]; events: Event[]; required_signers: unknown[];
   } })?.Assembled;
   if (!transaction) throw new Error(`Ledger assembly failed (${assembled.reason ?? assembled.class})`);
-  return { loaded_inputs: loadedInputs, trace: traceProjection(trace, projected), guest: { Returned: {
+  const returned = {
     inputs: transaction.inputs.map(({ Genesis }) => Genesis.index),
     outputs: transaction.outputs.map((snapshot) => {
       const { input, methods } = snapshot.Snapshot;
@@ -161,9 +161,16 @@ async function observe(inputs: Input) {
         methods: ledgerMethodWords(methods) } };
     }),
     events: applicationEvents(transaction.events),
-  } } };
+  };
+  return {
+    kind: "returned" as const, stock, bindings, trace, transaction,
+    cells: { loaded_inputs: loadedInputs, trace: traceProjection(trace, projected), guest: { Returned: returned } },
+  };
 }
 
-const { protocol, inputs } = await Bun.stdin.json() as { protocol: string; inputs: Input };
-if (protocol !== "kink-implementation/6") throw new Error("Unsupported KINK implementation protocol");
-console.log(JSON.stringify({ end: "final", cells: await observe(inputs), readings: [] }));
+if (import.meta.main) {
+  const { protocol, inputs } = await Bun.stdin.json() as { protocol: string; inputs: Input };
+  if (protocol !== "kink-implementation/6") throw new Error("Unsupported KINK implementation protocol");
+  const { cells } = await captureGuest(inputs);
+  console.log(JSON.stringify({ end: "final", cells, readings: [] }));
+}
