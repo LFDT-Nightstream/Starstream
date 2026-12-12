@@ -1429,3 +1429,18 @@ expect = "kill"
 rule = "starstream_interpret--runtime--snapshot--tuple"
 find = "=> portableLocals ( Values:List )"
 replace = "=> true"
+
+[[mutation]]
+id = "script-skips-argument-validation"
+misunderstanding = "A script reading can execute the body with the supplied argument list verbatim."
+expect = "kill"
+
+[[mutation.edit]]
+rule = "invoke-script"
+find = "requires validInvocation ( # linkedCode ( Parameters:List , Body:Code ) , Arguments:List , Instances:Map , Tokens:Map )"
+replace = "requires true"
+
+[[mutation.edit]]
+rule = "refuse-invalid-script"
+find = "requires notBool validInvocation ( Entry:LinkedDeclaration , Arguments:List , Instances:Map , Tokens:Map )"
+replace = "requires false"

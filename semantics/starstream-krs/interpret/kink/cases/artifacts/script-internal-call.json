@@ -1,0 +1,92 @@
+{
+  "Definitions": {
+    "definitions": [
+      {
+        "Script": {
+          "name": "caller",
+          "parameters": [],
+          "result": "I64",
+          "body": {
+            "Call": {
+              "callee": {
+                "Script": {
+                  "name": "add"
+                }
+              },
+              "arguments": [
+                {
+                  "Integer": {
+                    "ty": "I64",
+                    "value": 7
+                  }
+                },
+                {
+                  "Integer": {
+                    "ty": "I64",
+                    "value": 5
+                  }
+                }
+              ],
+              "result": "I64",
+              "slot": 0,
+              "next": {
+                "Tail": {
+                  "value": {
+                    "Local": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "Script": {
+          "body": {
+            "Tail": {
+              "value": {
+                "Binary": {
+                  "left": {
+                    "Argument": {
+                      "slot": 0,
+                      "ty": "I64"
+                    }
+                  },
+                  "op": "Add",
+                  "right": {
+                    "Argument": {
+                      "slot": 1,
+                      "ty": "I64"
+                    }
+                  },
+                  "ty": "I64"
+                }
+              }
+            }
+          },
+          "name": "add",
+          "parameters": [
+            {
+              "Parameter": {
+                "name": "x",
+                "slot": 0,
+                "ty": "I64"
+              }
+            },
+            {
+              "Parameter": {
+                "name": "y",
+                "slot": 1,
+                "ty": "I64"
+              }
+            }
+          ],
+          "result": "I64"
+        }
+      }
+    ]
+  }
+}

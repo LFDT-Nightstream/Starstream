@@ -735,7 +735,7 @@ pattern = '''
 
 [[pattern]]
 id = "second-consume-refuses-before-entering-with-the-retired-handle"
-programs = ["refused/graph-typed-export-arguments-retired-utxo-handle-retired.toml"]
+programs = ["refused/graph-typed-export-arguments-retired-utxo-handle-retired.toml", "refused/script-expired-handle.toml"]
 pattern = '''
 <outcome> "refused" </outcome>
 <reason> "invalid-export-arguments" </reason>
@@ -3217,3 +3217,38 @@ pattern = '''
 <outcome> "refused" </outcome>
 <reason> "invalid-resource-storage" </reason>
 <instanceEvents> .List </instanceEvents>'''
+
+[[pattern]]
+id = "script-invalid-export-arguments"
+programs = ["refused/script-extra.toml","refused/script-missing.toml","refused/script-wrong-type.toml","refused/script-width.toml","refused/script-absent-handle.toml"]
+pattern = """
+<outcome> "refused" </outcome>
+<reason> "invalid-export-arguments" </reason>
+<observations> .List </observations>
+"""
+
+[[pattern]]
+id = "script-unknown-export"
+programs = ["refused/script-unknown.toml"]
+pattern = """
+<outcome> "refused" </outcome>
+<reason> "unknown-export" </reason>
+<observations> .List </observations>
+"""
+
+[[pattern]]
+id = "script-unsupported-script-result"
+programs = ["refused/script-token-result.toml"]
+pattern = """
+<outcome> "refused" </outcome>
+<reason> "unsupported-script-result" </reason>
+<observations> .List </observations>
+"""
+
+[[pattern]]
+id = "internal-script-call-resolves-later-entry"
+programs = ["cases/scripts/internal-call.toml"]
+pattern = """
+<outcome> "completed" </outcome>
+<observations> ListItem("script:caller:i64:12") </observations>
+"""

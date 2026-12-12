@@ -501,9 +501,9 @@ projections = [
 [[run.mutation]]
 id = "ignore-names-after-first-script"
 status = "killed"
-killer = "cases/graph/entry.toml"
+killer = "cases/scripts/internal-call.toml"
 projections = [
-  { name = "execution", status = "killed", killer = "cases/graph/entry.toml" },
+  { name = "execution", status = "killed", killer = "cases/scripts/internal-call.toml" },
 ]
 
 [[run.mutation]]
@@ -1178,11 +1178,19 @@ projections = [
   { name = "execution", status = "killed", killer = "refused/activation-nested-handle.toml" },
 ]
 
+[[run.mutation]]
+id = "script-skips-argument-validation"
+status = "killed"
+killer = "refused/script-extra.toml"
+projections = [
+  { name = "execution", status = "killed", killer = "refused/script-extra.toml" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "execution"
-killed = 144
+killed = 145
 survivors = 0
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
@@ -2736,6 +2744,10 @@ expectation = "holds"
 
 [[run.program]]
 id = "cases/scripts/generated-scalar-locals.toml"
+expectation = "holds"
+
+[[run.program]]
+id = "cases/scripts/internal-call.toml"
 expectation = "holds"
 
 [[run.program]]
@@ -28529,6 +28541,42 @@ outcome = "not-asked"
 
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
+program = "cases/scripts/internal-call.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/scripts/internal-call.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/scripts/internal-call.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "cases/scripts/internal-call.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
 program = "cases/scripts/native-interpreter-bitwise-bit-and-i64.toml"
 view = "paired-standalone-token-result"
 required = true
@@ -34914,6 +34962,294 @@ outcome = "not-asked"
 [[compare.verdict]]
 implementation = "native-starstream-wasmtime"
 program = "refused/records-invalid-storage.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-absent-handle.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-absent-handle.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-absent-handle.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-absent-handle.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-expired-handle.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-expired-handle.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-expired-handle.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-expired-handle.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-extra.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-extra.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-extra.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-extra.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-missing.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-missing.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-missing.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-missing.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-token-result.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-token-result.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-token-result.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-token-result.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-unknown.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-unknown.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-unknown.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-unknown.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-width.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-width.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-width.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-width.toml"
+view = "native-outcome"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-wrong-type.toml"
+view = "paired-standalone-token-result"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-wrong-type.toml"
+view = "native-execution"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-wrong-type.toml"
+view = "native-scripts"
+required = true
+verdict = "not-compared"
+reason = "outside-domain"
+outcome = "not-asked"
+
+[[compare.verdict]]
+implementation = "native-starstream-wasmtime"
+program = "refused/script-wrong-type.toml"
 view = "native-outcome"
 required = true
 verdict = "not-compared"
@@ -36232,6 +36568,7 @@ status = "hit"
 witness = "refused/graph-typed-export-arguments-retired-utxo-handle-retired.toml"
 claims = [
   { program = "refused/graph-typed-export-arguments-retired-utxo-handle-retired.toml", verdict = "holds" },
+  { program = "refused/script-expired-handle.toml", verdict = "holds" },
 ]
 
 [[query.pattern]]
@@ -38061,4 +38398,40 @@ status = "hit"
 witness = "refused/storage-handle.toml"
 claims = [
   { program = "refused/storage-handle.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "script-invalid-export-arguments"
+status = "hit"
+witness = "refused/script-absent-handle.toml"
+claims = [
+  { program = "refused/script-absent-handle.toml", verdict = "holds" },
+  { program = "refused/script-extra.toml", verdict = "holds" },
+  { program = "refused/script-missing.toml", verdict = "holds" },
+  { program = "refused/script-width.toml", verdict = "holds" },
+  { program = "refused/script-wrong-type.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "script-unknown-export"
+status = "hit"
+witness = "refused/script-unknown.toml"
+claims = [
+  { program = "refused/script-unknown.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "script-unsupported-script-result"
+status = "hit"
+witness = "refused/script-token-result.toml"
+claims = [
+  { program = "refused/script-token-result.toml", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "internal-script-call-resolves-later-entry"
+status = "hit"
+witness = "cases/scripts/internal-call.toml"
+claims = [
+  { program = "cases/scripts/internal-call.toml", verdict = "holds" },
 ]

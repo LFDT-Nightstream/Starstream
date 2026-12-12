@@ -5,11 +5,11 @@ use crate::guest::{Guest, Host, Resources, Trace};
 use crate::host::{self, HostReply, HostRequest, ReplyId};
 use crate::image::{
     Entries, ExportDeclaration, HasDeclaration, HasExport, HasHostMember, Image, LinkedDeclaration,
-    LinkedEntry, LookupDeclaration, RuntimeValue, Script, ValueType,
+    LinkedEntry, LookupDeclaration, RuntimeValue, ValueType,
 };
 use crate::lower_utxo::MethodNames;
 use crate::prepare::{ExecutionArtifact, Preparation, Prepare, PreparedImage};
-use crate::reading::{ScriptReading, ValueReading};
+use crate::reading::{ReadableResult, ScriptReading, ValueReading};
 use crate::runtime::invocation::ValidInvocation;
 use crate::runtime::observation::{Event, InstanceEvent};
 use crate::runtime::snapshot::{
@@ -110,6 +110,12 @@ pub enum Control {
     #[k::syntax("#invokeCheckedExport({declaration}, {entry}, {arguments})")]
     Invoke {
         declaration: DeclarationId,
+        entry: LinkedDeclaration,
+        arguments: List<RuntimeValue>,
+    },
+    #[k::syntax("#invokeCheckedScript({name}, {entry}, {arguments})")]
+    InvokeScript {
+        name: string::String,
         entry: LinkedDeclaration,
         arguments: List<RuntimeValue>,
     },
@@ -284,14 +290,29 @@ k::rules! {
     } => {
         k: [], outcome: "refused", reason: "invalid-token-input", guest_outcome: Outcome::Refused("invalid-token-input"),
     };
-    invoke_script: {
+    #[k::requires(HasExport(image, name))]
+    prepare_script: {
         k: [Control::Next()], image,
         invocations: [Request::CallScript(name, arguments), rest @ ..],
     } => {
-        k: [Step::Execute(Target::Script(name), Script(image, name),
-            Environment::Activation(arguments, map::empty())), Control::Next()],
+        k: [Control::InvokeScript(name, LookupDeclaration(image, ExportDeclaration(image, name)), arguments), Control::Next()],
         invocations: rest,
     };
+    #[k::requires(!HasExport(image, name))]
+    refuse_missing_script: {
+        k: [Control::Next()], image,
+        invocations: [Request::CallScript(name, _), ..], outcome: _, reason: _, guest_outcome: _,
+    } => { k: [], outcome: "refused", reason: "unknown-export", guest_outcome: Outcome::Refused("unknown-export") };
+    #[k::requires(ValidInvocation(LinkedEntry::Code(parameters, body), arguments, instances, tokens))]
+    invoke_script: {
+        k: [Control::InvokeScript(name, LinkedEntry::Code(parameters, body), arguments), ..], instances, tokens,
+    } => {
+        k: [Step::Execute(Target::Script(name), body, Environment::Activation(arguments, map::empty())), ..],
+    };
+    #[k::requires(!ValidInvocation(entry, arguments, instances, tokens))]
+    refuse_invalid_script: {
+        k: [Control::InvokeScript(_, entry, arguments), Control::Next()], instances, tokens, outcome: _, reason: _, guest_outcome: _,
+    } => { k: [], outcome: "refused", reason: "invalid-export-arguments", guest_outcome: Outcome::Refused("invalid-export-arguments") };
     #[k::requires(HasExport(image, name))]
     prepare_export_call: {
         k: [Control::Next()], image,
@@ -383,6 +404,11 @@ k::rules! {
     } => {
         k: [Control::Next()], guest_outcome: Outcome::Returned(ty, value, ResourceViews(instances, next_identity)),
     };
+    #[k::requires(!ReadableResult(ty))]
+    refuse_unreadable_script_result: {
+        k: [Step::Returned(Target::Script(_), ty, _), Control::Next()], outcome: _, reason: _, guest_outcome: _,
+    } => { k: [], outcome: "refused", reason: "unsupported-script-result", guest_outcome: Outcome::Refused("unsupported-script-result") };
+    #[k::requires(ReadableResult(ty))]
     observe_script_result: {
         k: [Step::Returned(Target::Script(name), ty, value), Control::Next()], observations,
     } => {

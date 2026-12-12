@@ -959,6 +959,8 @@ module STARSTREAM-INTERPRET
   syntax EffectStep ::= "#" "installEffectScope" "(" Receiver "," Code "," List "," Code "," Promotion ")" [symbol(controlInstallScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11 %12%13)]
   // KRS starstream-interpret/src/configuration.rs: Control::Invoke { declaration, entry, arguments }
   syntax InterpreterControl ::= "#" "invokeCheckedExport" "(" DeclarationId "," LinkedDeclaration "," List ")" [symbol(controlInvoke), format(%1%2%3%4%5 %6%7 %8%9)]
+  // KRS starstream-interpret/src/configuration.rs: Control::InvokeScript { name, entry, arguments }
+  syntax InterpreterControl ::= "#" "invokeCheckedScript" "(" String "," LinkedDeclaration "," List ")" [symbol(controlInvokeScript), format(%1%2%3%4%5 %6%7 %8%9)]
   // KRS starstream-interpret/src/runtime/effect.rs: Control::LeaveScope { owner, handlers, next, owned }
   syntax EffectStep ::= "#" "leaveTryScope" "(" Receiver "," List "," Code "," List ")" [symbol(controlLeaveScope), format(%1%2%3%4%5 %6%7 %8%9 %10%11)]
   // KRS starstream-interpret/src/configuration.rs: Control::Load { image }
@@ -1448,6 +1450,10 @@ module STARSTREAM-INTERPRET
   syntax RuntimeValue ::= "readField" "(" Instance "," String ")" [symbol(readField), function]
   // KRS starstream-interpret/src/runtime/token/body.rs: ReadTokenField
   syntax RuntimeValue ::= "readTokenField" "(" TokenState "," String ")" [symbol(readTokenField), function]
+  // KRS starstream-interpret/src/reading.rs: ReadableMembers
+  syntax Bool ::= "readableMembers" "(" ValueTypes ")" [symbol(readableMembers), private, function]
+  // KRS starstream-interpret/src/reading.rs: ReadableResult
+  syntax Bool ::= "readableResult" "(" ValueType ")" [symbol(readableResult), function]
   // KRS starstream-interpret/src/reading.rs: ReadingField
   syntax String ::= "readingField" "(" String "," String ")" [symbol(readingField), function, total]
   // KRS starstream-interpret/src/value.rs: RecordMatchesType
@@ -1510,8 +1516,6 @@ module STARSTREAM-INTERPRET
   syntax ValueType ::= "savedType" "(" TypedExpression ")" [symbol(savedType), function]
   // KRS starstream-interpret/src/runtime/effect.rs: Scope::Active { owner, handlers }
   syntax EffectScope ::= "#" "activeEffectScope" "(" Receiver "," List ")" [symbol(scopeActive), format(%1%2%3%4%5 %6%7)]
-  // KRS starstream-interpret/src/image.rs: Script
-  syntax Code ::= "script" "(" Program "," String ")" [symbol(script), function]
   // KRS starstream-interpret/src/reading.rs: ScriptReading
   syntax String ::= "scriptReading" "(" String "," String ")" [symbol(scriptReading), function, total]
   // KRS starstream-interpret/src/runtime/snapshot.rs: SearchAfterPreparedWhile
@@ -2126,9 +2130,10 @@ module STARSTREAM-INTERPRET
     <invocations> ListItem(burnToken ( Id:Int , Target:DeclarationId , Arguments:List )) Rest:List => Rest:List </invocations>
   // KRS starstream-interpret/src/configuration.rs: invoke_script
   rule [invoke-script]:
-    <k> # nextInvocation => # execute ( # script ( Name:String ) , script ( Image:Program , Name:String ) , # activation ( Arguments:List , .Map ) ) ~> # nextInvocation </k>
-    <image> Image:Program </image>
-    <invocations> ListItem(callScript ( Name:String , Arguments:List )) Rest:List => Rest:List </invocations>
+    <k> # invokeCheckedScript ( Name:String , # linkedCode ( Parameters:List , Body:Code ) , Arguments:List ) => # execute ( # script ( Name:String ) , Body:Code , # activation ( Arguments:List , .Map ) ) ... </k>
+    <instances> Instances:Map </instances>
+    <tokens> Tokens:Map </tokens>
+    requires validInvocation ( # linkedCode ( Parameters:List , Body:Code ) , Arguments:List , Instances:Map , Tokens:Map )
   // KRS starstream-interpret/src/configuration.rs: invoke_selected_export
   rule [invoke-selected-export]:
     <k> # invokeCheckedExport ( Declaration:DeclarationId , # linkedCode ( Parameters:List , Body:Code ) , Arguments:List ) => # execute ( # coordinator ( Id:Int , Declaration:DeclarationId ) , Body:Code , # activation ( Arguments:List , .Map ) ) ... </k>
@@ -2215,6 +2220,7 @@ module STARSTREAM-INTERPRET
   rule [observe-script-result]:
     <k> # returned ( # script ( Name:String ) , Ty:ValueType , Value:RuntimeValue ) ~> # nextInvocation => # nextInvocation </k>
     <observations> Observations:List => Observations:List ListItem(scriptReading ( Name:String , valueReading ( Ty:ValueType , Value:RuntimeValue ) )) </observations>
+    requires readableResult ( Ty:ValueType )
   // KRS starstream-interpret/src/runtime/effect.rs: open_effect_scope
   rule [open-effect-scope]:
     <k> # execute ( Owner:Receiver , # tryInstruction ( Subject:Code , Handlers:List , Next:Code ) , Activation:Activation ) => # installEffectScope ( Owner:Receiver , Subject:Code , Handlers:List , Next:Code , promoteHandlers ( Handlers:List , 0 , # promotedPlaces ( Activation:Activation , LivePlaces:Map , NextPlace:Int , .List ) ) ) ... </k>
@@ -2239,6 +2245,12 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/runtime.rs: prepare_function_call
   rule [prepare-function-call]:
     <k> # execute ( Receiver:Receiver , callFunction ( Name:String , Operands:Operands , Slot:Int , Next:Code ) , Activation:Activation ) => # resolveOperand ( Receiver:Receiver , # applyOperand ( # applyCall ( # callScriptTarget ( Name:String ) , unitType ) , Operands:Operands ) , # assignTo ( Slot:Int , Next:Code ) , Activation:Activation ) ... </k>
+  // KRS starstream-interpret/src/configuration.rs: prepare_script
+  rule [prepare-script]:
+    <k> # nextInvocation => # invokeCheckedScript ( Name:String , lookupDeclaration ( Image:Program , exportDeclaration ( Image:Program , Name:String ) ) , Arguments:List ) ~> # nextInvocation </k>
+    <image> Image:Program </image>
+    <invocations> ListItem(callScript ( Name:String , Arguments:List )) Rest:List => Rest:List </invocations>
+    requires hasExport ( Image:Program , Name:String )
   // KRS starstream-interpret/src/configuration.rs: prepare_test
   rule [prepare-test]:
     <k> # nextInvocation => # invokeCheckedExport ( # embeddedTest ( Module:String , Index:Int ) , lookupDeclaration ( Image:Program , # embeddedTest ( Module:String , Index:Int ) ) , .List ) ~> # nextInvocation </k>
@@ -2339,6 +2351,15 @@ module STARSTREAM-INTERPRET
     <reason> _:String => "invalid-export-arguments" </reason>
     <guestOutcome> _:GuestOutcome => # guestRefused ( "invalid-export-arguments" ) </guestOutcome>
     requires notBool validInvocation ( Entry:LinkedDeclaration , Arguments:List , Instances:Map , Tokens:Map )
+  // KRS starstream-interpret/src/configuration.rs: refuse_invalid_script
+  rule [refuse-invalid-script]:
+    <k> # invokeCheckedScript ( _:String , Entry:LinkedDeclaration , Arguments:List ) ~> # nextInvocation => .K </k>
+    <instances> Instances:Map </instances>
+    <tokens> Tokens:Map </tokens>
+    <outcome> _:String => "refused" </outcome>
+    <reason> _:String => "invalid-export-arguments" </reason>
+    <guestOutcome> _:GuestOutcome => # guestRefused ( "invalid-export-arguments" ) </guestOutcome>
+    requires notBool validInvocation ( Entry:LinkedDeclaration , Arguments:List , Instances:Map , Tokens:Map )
   // KRS starstream-interpret/src/configuration.rs: refuse_mismatched_reply
   rule [refuse-mismatched-reply]:
     <k> # awaitHost ( _:Receiver , _:Int , _:Destination , _:Activation ) ... </k>
@@ -2367,6 +2388,15 @@ module STARSTREAM-INTERPRET
     <reason> _:String => "unknown-host-token-mint" </reason>
     <guestOutcome> _:GuestOutcome => # guestRefused ( "unknown-host-token-mint" ) </guestOutcome>
     requires notBool hasHostMember ( Image:Program , HostModules:Set , Target:DeclarationId , # declTokenMint )
+  // KRS starstream-interpret/src/configuration.rs: refuse_missing_script
+  rule [refuse-missing-script]:
+    <k> # nextInvocation => .K </k>
+    <image> Image:Program </image>
+    <invocations> ListItem(callScript ( Name:String , _:List )) Krs_RestInvocations:List </invocations>
+    <outcome> _:String => "refused" </outcome>
+    <reason> _:String => "unknown-export" </reason>
+    <guestOutcome> _:GuestOutcome => # guestRefused ( "unknown-export" ) </guestOutcome>
+    requires notBool hasExport ( Image:Program , Name:String )
   // KRS starstream-interpret/src/configuration.rs: refuse_missing_test
   rule [refuse-missing-test]:
     <k> # nextInvocation => .K </k>
@@ -2401,6 +2431,13 @@ module STARSTREAM-INTERPRET
     <reason> _:String => "invalid-token-input" </reason>
     <guestOutcome> _:GuestOutcome => # guestRefused ( "invalid-token-input" ) </guestOutcome>
     requires notBool validTokenInput ( Id:Int , Interface:Int , Owner:TokenOwner , Tokens:Map , Instances:Map )
+  // KRS starstream-interpret/src/configuration.rs: refuse_unreadable_script_result
+  rule [refuse-unreadable-script-result]:
+    <k> # returned ( # script ( _:String ) , Ty:ValueType , _:RuntimeValue ) ~> # nextInvocation => .K </k>
+    <outcome> _:String => "refused" </outcome>
+    <reason> _:String => "unsupported-script-result" </reason>
+    <guestOutcome> _:GuestOutcome => # guestRefused ( "unsupported-script-result" ) </guestOutcome>
+    requires notBool readableResult ( Ty:ValueType )
   // KRS starstream-interpret/src/runtime/loops.rs: repeat_prepared_while
   rule [repeat-prepared-while]:
     <k> # execute ( Receiver:Receiver , # repeatWhile , Activation:Activation ) ~> ( # nextPreparedWhile ( Test:Code , _:Int , _:Code , _:Code ) #as Frame:Execution ) => # execute ( Receiver:Receiver , Test:Code , Activation:Activation ) ~> Frame:Execution ... </k>
@@ -2810,8 +2847,6 @@ module STARSTREAM-INTERPRET
   rule entryCode ( # linkedCode ( _:List , Code:Code ) ) => Code:Code [label(starstream_interpret--image--callable_code)]
   // KRS starstream-interpret/src/image.rs: callable_script
   rule function ( functions ( Scripts:Entrypoints , _:Entrypoints , _:Program ) , Name:String ) => entry ( Scripts:Entrypoints , Name:String ) [label(starstream_interpret--image--callable_script)]
-  // KRS starstream-interpret/src/image.rs: exported_scripts
-  rule script ( functions ( Entries:Entrypoints , _:Entrypoints , _:Program ) , Name:String ) => entry ( Entries:Entrypoints , Name:String ) [label(starstream_interpret--image--exported_scripts)]
   // KRS starstream-interpret/src/image.rs: has_named_entry
   rule hasEntry ( entry ( Candidate:String , _:Code , Rest:Entrypoints ) , Name:String ) => (Candidate:String ==String Name:String) orElseBool hasEntry ( Rest:Entrypoints , Name:String ) [label(starstream_interpret--image--has_named_entry)]
   // KRS starstream-interpret/src/image.rs: host_resource_constructor
@@ -2856,8 +2891,6 @@ module STARSTREAM-INTERPRET
   rule exportDeclaration ( # linkedImage ( _:Map , Exports:Map , _:Program ) , Name:String ) => {Exports:Map [ Name:String ]}:>DeclarationId [label(starstream_interpret--image--resolve_export_name)]
   // KRS starstream-interpret/src/image.rs: selected_function
   rule function ( # linkedImage ( _:Map , _:Map , Selected:Program ) , Name:String ) => function ( Selected:Program , Name:String ) [label(starstream_interpret--image--selected_function)]
-  // KRS starstream-interpret/src/image.rs: selected_script
-  rule script ( # linkedImage ( _:Map , _:Map , Selected:Program ) , Name:String ) => script ( Selected:Program , Name:String ) [label(starstream_interpret--image--selected_script)]
   // KRS starstream-interpret/src/image.rs: skip_abi
   rule hasMethod ( # advertisedAbi ( _:DeclarationId , _:List , Rest:Capabilities ) , ( # publicMember ( _:String ) #as Key:MethodKey ) ) => hasMethod ( Rest:Capabilities , Key:MethodKey ) [label(starstream_interpret--image--skip_abi)]
   // KRS starstream-interpret/src/image.rs: skip_public
@@ -3658,10 +3691,14 @@ module STARSTREAM-INTERPRET
   // KRS starstream-interpret/src/prepare.rs: standalone_function_values
   rule prepare ( # typedProgram ( Definitions:List ) , Entry:String ) => # refusedGuest ( "unsupported-function-value" )
     requires (Entry:String ==String "") andThenBool definitionsNeedFunctionValues ( Definitions:List ) [label(starstream_interpret--prepare--standalone_function_values)]
+  // KRS starstream-interpret/src/reading.rs: boolean
+  rule readableResult ( bool ) => true [label(starstream_interpret--reading--boolean)]
   // KRS starstream-interpret/src/reading.rs: boolean_reading
   rule valueReading ( bool , Value:Bool ) => readingField ( "bool" , boolReading ( Value:Bool ) ) [label(starstream_interpret--reading--boolean_reading)]
   // KRS starstream-interpret/src/reading.rs: empty_tuple_reading
   rule tupleReading ( noMemberTypes , _:List , _:Int ) => "" [label(starstream_interpret--reading--empty_tuple_reading)]
+  // KRS starstream-interpret/src/reading.rs: end
+  rule readableMembers ( noMemberTypes ) => true [label(starstream_interpret--reading--end)]
   // KRS starstream-interpret/src/reading.rs: i8_name
   rule widthName ( i8 ) => "i8" [label(starstream_interpret--reading--i8_name)]
   // KRS starstream-interpret/src/reading.rs: i16_name
@@ -3674,14 +3711,20 @@ module STARSTREAM-INTERPRET
   rule valueReading ( Width:IntegerType , Value:Int ) => readingField ( widthName ( Width:IntegerType ) , Int2String(Value:Int) ) [label(starstream_interpret--reading--integer_reading)]
   // KRS starstream-interpret/src/reading.rs: last_tuple_reading
   rule tupleReading ( memberType ( Ty:ValueType , noMemberTypes ) , Values:List , Index:Int ) => valueReading ( Ty:ValueType , {Values:List [ Index:Int ]}:>RuntimeValue ) [label(starstream_interpret--reading--last_tuple_reading)]
+  // KRS starstream-interpret/src/reading.rs: more
+  rule readableMembers ( memberType ( Head:ValueType , Tail:ValueTypes ) ) => readableResult ( Head:ValueType ) andThenBool readableMembers ( Tail:ValueTypes ) [label(starstream_interpret--reading--more)]
   // KRS starstream-interpret/src/reading.rs: next_tuple_reading
   rule tupleReading ( memberType ( Ty:ValueType , memberType ( Next:ValueType , Rest:ValueTypes ) ) , Values:List , Index:Int ) => valueReading ( Ty:ValueType , {Values:List [ Index:Int ]}:>RuntimeValue ) +String ("," +String tupleReading ( memberType ( Next:ValueType , Rest:ValueTypes ) , Values:List , Index:Int +Int 1 )) [label(starstream_interpret--reading--next_tuple_reading)]
   // KRS starstream-interpret/src/reading.rs: no
   rule boolReading ( false ) => "false" [label(starstream_interpret--reading--no)]
+  // KRS starstream-interpret/src/reading.rs: readable_integer
+  rule readableResult ( Width:IntegerType ) => true [label(starstream_interpret--reading--readable_integer)]
   // KRS starstream-interpret/src/reading.rs: ReadingField
   rule readingField ( Name:String , Value:String ) => Name:String +String (":" +String Value:String) [label(starstream_interpret--reading--reading_field)]
   // KRS starstream-interpret/src/reading.rs: ScriptReading
   rule scriptReading ( Name:String , Value:String ) => readingField ( "script" , readingField ( Name:String , Value:String ) ) [label(starstream_interpret--reading--script_reading)]
+  // KRS starstream-interpret/src/reading.rs: tuple
+  rule readableResult ( tupleType ( Types:ValueTypes ) ) => readableMembers ( Types:ValueTypes ) [label(starstream_interpret--reading--tuple)]
   // KRS starstream-interpret/src/reading.rs: tuple_reading
   rule valueReading ( tupleType ( Types:ValueTypes ) , tupleValue ( Values:List ) ) => "tuple:[" +String (tupleReading ( Types:ValueTypes , Values:List , 0 ) +String "]") [label(starstream_interpret--reading--tuple_reading)]
   // KRS starstream-interpret/src/reading.rs: u8_name
@@ -3692,8 +3735,12 @@ module STARSTREAM-INTERPRET
   rule widthName ( u32 ) => "u32" [label(starstream_interpret--reading--u32_name)]
   // KRS starstream-interpret/src/reading.rs: u64_name
   rule widthName ( u64 ) => "u64" [label(starstream_interpret--reading--u64_name)]
+  // KRS starstream-interpret/src/reading.rs: unit
+  rule readableResult ( unitType ) => true [label(starstream_interpret--reading--unit)]
   // KRS starstream-interpret/src/reading.rs: unit_reading
   rule valueReading ( unitType , unitValue ) => "unit" [label(starstream_interpret--reading--unit_reading)]
+  // KRS starstream-interpret/src/reading.rs: unsupported
+  rule readableResult ( _:ValueType ) => false [owise, label(starstream_interpret--reading--unsupported)]
   // KRS starstream-interpret/src/reading.rs: yes
   rule boolReading ( true ) => "true" [label(starstream_interpret--reading--yes)]
   // KRS starstream-interpret/src/runtime/effect.rs: abi_structural_key

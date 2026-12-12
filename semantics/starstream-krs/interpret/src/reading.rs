@@ -34,6 +34,35 @@ pub fn ScriptReading(
 }
 
 #[k::function(partial, internal)]
+pub fn ReadableResult(ty: k::Term<ValueType>) -> k::Term<Bool>;
+
+#[k::function(partial)]
+fn ReadableMembers(types: k::Term<ValueTypes>) -> k::Term<Bool>;
+
+k::equations! {
+    for ReadableMembers;
+    end: (Members::End()) => true;
+    more: (Members::More(head, tail)) => ReadableResult(head) && ReadableMembers(tail);
+}
+
+k::equations! {
+    for ReadableResult;
+    unit: (AggregateType::Unit()) => true;
+    boolean: (Type::Bool()) => true;
+    tuple: (AggregateType::Tuple(types)) => ReadableMembers(types);
+    #[k::equation(owise)]
+    unsupported: (_) => false;
+}
+
+#[k::equation]
+fn readable_integer(
+    width: IntegerType,
+    k::term![ReadableResult(width)]: k::Term<Bool>,
+) -> k::Term<Bool> {
+    true
+}
+
+#[k::function(partial, internal)]
 pub fn ValueReading(
     ty: k::Term<ValueType>,
     value: k::Term<RuntimeValue>,

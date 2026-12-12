@@ -435,9 +435,6 @@ pub fn ExportDeclaration(
 pub fn EntryCode(entry: k::Term<LinkedDeclaration>) -> k::Term<Code>;
 
 #[k::function(partial, internal)]
-pub fn Script(image: k::Term<Program>, name: k::Term<string::String>) -> k::Term<Code>;
-
-#[k::function(partial, internal)]
 pub fn ZeroStorage(fields: k::Term<StorageFields>) -> k::Term<Map<string::String, RuntimeValue>>;
 
 #[k::function(partial, internal)]
@@ -518,12 +515,6 @@ k::equations! {
 k::equations! {
     for EntryCode;
     callable_code: (LinkedEntry::Code(_, code)) => code;
-}
-
-k::equations! {
-    for Script;
-    selected_script: (Image::Linked(_, _, selected), name) => Script(selected, name);
-    exported_scripts: (Image::Functions(entries, _, _), name) => Entry(entries, name);
 }
 
 k::equations! {
