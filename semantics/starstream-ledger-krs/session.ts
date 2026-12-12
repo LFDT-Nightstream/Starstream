@@ -19,7 +19,7 @@ type LedgerState = {
   tips: [unknown, unknown][];
 };
 
-export function runLedgerDefinition(facet: "submit" | "read" | "funding" | "publication", inputs: Record<string, unknown>) {
+function runLedgerDefinition(facet: "submit" | "read", inputs: Record<string, unknown>) {
   const args = Object.entries(inputs).flatMap(([key, value]) => ["--input", key + "=" + JSON.stringify(value)]);
   return runDefinition("starstream-ledger-krs", facet, "--manifest-path", join(import.meta.dir, "Cargo.toml"), ...args);
 }

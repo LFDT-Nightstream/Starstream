@@ -149,5 +149,5 @@ After building the observers above, run from the Starstream KRS workspace with t
 ```sh
 (cd ../.. && cargo build -p starstream-interleaving-oracle)
 bun test ../starstream-interleaving-krs/replay.test.ts ../starstream-interleaving-krs/finalize.test.ts
-bun test ../starstream-ledger-krs/session.test.ts integration/kink/handoffs/counter-handoff.test.ts
+bun test integration/kink/handoffs/counter-handoff.test.ts
 ```

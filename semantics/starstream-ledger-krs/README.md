@@ -88,8 +88,7 @@ A continuation selects an input by its position in the transaction. Each input c
 A rejected submission leaves account nonces, published outputs, live state, and the block log intact. An accepted submission commits the nonce updates with the transaction and appends one typed transaction action. The funding facet reads the same log to obtain block height and individual actions. [Submission corpus](kink/submit/FLOW.toml) · [Funding corpus](kink/funding/FLOW.toml)
 
 [LedgerSession](session.ts) carries the five returned submit state cells across calls, including failed submissions. It supplies the actual published and live maps to the read definition.
-Run `bun test session.test.ts` to check late rejection, retry, historical lookup and loss of spendability.
-The Rust oracle test `skipped_creation_index_survives_late_rejection_and_retry` checks native tips, height, block prefix, publication, balance and nonce using one ledger.
+The [Counter composition test](../starstream-krs/integration/kink/handoffs/counter-handoff.test.ts) submits the transaction produced by the guest and reads it back from the ledger.
 
 The submission mutation batch kills alternative admission policies (including equal signer nonce acceptance and duplicate continuations of the same input). [Mutations](kink/submit/MUTATIONS.toml)
 
