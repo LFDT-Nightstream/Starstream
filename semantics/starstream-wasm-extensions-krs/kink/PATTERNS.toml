@@ -1,0 +1,29 @@
+[[pattern]]
+id = "uppercase-primary"
+programs = [ "exec/uppercase-primary.wast" ]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "uppercase-interface"
+programs = [ "exec/uppercase-interface.wast" ]
+pattern = "<status> # done </status>"
+
+[[pattern]]
+id = "malformed-version"
+programs = [ "refused/malformed-version.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "truncated-version"
+programs = [ "refused/truncated-version.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "nested-uninstantiated"
+programs = [ "refused/nested-uninstantiated.wast" ]
+pattern = "<status> # trapped(_:String) </status>"
+
+[[pattern]]
+id = "valid-prerelease"
+programs = [ "exec/valid-prerelease.wast" ]
+pattern = "<status> # done </status>"

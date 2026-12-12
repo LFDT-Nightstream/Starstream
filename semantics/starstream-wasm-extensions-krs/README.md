@@ -12,6 +12,12 @@ Composed with `wasm-krs` via `[package.metadata.krs.definitions.main]` (`depende
 | Extern-name primary resolution | `DecodeCompExternName` | Resolves qualified extern names to their primary `"name"` (matching Wasmtime 51: neither `implements` nor `external-id` aliases runtime lookup) |
 | `implements` validation semantics | `WasmMachine` (`InstCompField`) | Enforces Wasmtime 51 `--component-model-implements` rules on component exports/imports, inline instance exports, and instance/component type declarations: instance-only items, plain kebab-name primary, valid interface-name target (`ns:pkg/iface[@ver]`) |
 
+Validation descends into nested text component declarations even when the enclosing component never instantiates them.
+Letters in each hyphen-delimited word of a kebab name must use the same ASCII case.
+The interface version check covers the three numeric components, leading zero rules, prerelease identifiers and build metadata.
+It does not enforce the reference parser's integer width limit on version numbers.
+The comparison checks acceptance and results. It does not establish that the validators reject at the same stage.
+
 ## `kink` Test Corpus (`kink/`)
 
 - `kink/definition.k` — composed K definition (`WASM-SYNTAX` + `WASM` + `STARSTREAM-WASM-SYNTAX` + `STARSTREAM-WASM`).

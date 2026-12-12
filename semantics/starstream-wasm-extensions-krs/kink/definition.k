@@ -87,18 +87,26 @@ module STARSTREAM-WASM
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt
   syntax Bool ::= "isValidInterfaceTailAt" "(" String "," Int "," Int "," Int ")" [symbol(isValidInterfaceTailAt), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabName
-  // Returns `true` iff `s` is a valid Component Model kebab-name (lowercase ASCII
-  // letters, digits, single internal hyphens; starts with a lowercase letter and
-  // does not end with a hyphen).
+  // A name starts with a letter. Each hyphen-delimited word uses one ASCII case.
+  // Digits do not establish case and may start a subsequent word.
   syntax Bool ::= "isValidKebabName" "(" String ")" [symbol(isValidKebabName), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest
-  syntax Bool ::= "isValidKebabRest" "(" String "," Int "," Int "," Bool ")" [symbol(isValidKebabRest), function, total]
+  syntax Bool ::= "isValidKebabRest" "(" String "," Int "," Int "," Bool "," Int ")" [symbol(isValidKebabRest), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabSlice
   syntax Bool ::= "isValidKebabSlice" "(" String "," Int "," Int ")" [symbol(isValidKebabSlice), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart
   syntax Bool ::= "isValidKebabStart" "(" String "," Int "," Int "," Int "," Int ")" [symbol(isValidKebabStart), function, total]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep
-  syntax Bool ::= "isValidKebabStep" "(" String "," Int "," Int "," Bool "," Int ")" [symbol(isValidKebabStep), function, total]
+  syntax Bool ::= "isValidKebabStep" "(" String "," Int "," Int "," Bool "," Int "," Int ")" [symbol(isValidKebabStep), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: NestedImplementsErr
+  // Nested declarations require validation even when no instance is created.
+  syntax String ::= "nestedImplementsErr" "(" ComponentFields ")" [symbol(nestedImplementsErr), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar
+  syntax Bool ::= "versionChar" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool "," Int ")" [symbol(versionChar), function, total]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart
+  // Parts 0..2 are the numeric core, 3 is prerelease, 4 is build metadata.
+  // Leading zeroes are forbidden in numeric core and numeric prerelease identifiers.
+  syntax Bool ::= "versionPart" "(" String "," Int "," Int "," Int "," Int "," Bool "," Bool ")" [symbol(versionPart), function, total]
 
   // KRS starstream-wasm-extensions-krs/src/lib.rs: comp_field_implements_invalid
   rule [comp-field-implements-invalid]:
@@ -190,12 +198,20 @@ module STARSTREAM-WASM
   rule fieldImplementsErr ( ( export _:WasmId Name:CompExternName Item:CompItemRef Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--fie_export_ascribed_named)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export_named
   rule fieldImplementsErr ( ( export _:WasmId Name:CompExternName Item:CompItemRef ) ) => checkImplementsExternName ( Name:CompExternName , isInstanceItemRef ( Item:CompItemRef ) ) [label(starstream_wasm--fie_export_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_export_nested
+  rule fieldImplementsErr ( ( component _:CompInlineExports Fields:ComponentFields ) ) => nestedImplementsErr ( Fields:ComponentFields ) [label(starstream_wasm--fie_export_nested)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_import
   rule fieldImplementsErr ( ( import Name:CompExternName Desc:CompExternDesc ) ) => firstErr ( checkImplementsExternName ( Name:CompExternName , isInstanceExternDesc ( Desc:CompExternDesc ) ) , checkExternDescImplements ( Desc:CompExternDesc ) ) [label(starstream_wasm--fie_import)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_inline_inst
   rule fieldImplementsErr ( ( instance Exps:CompInstanceExports ) ) => checkInlineExportsImplements ( Exps:CompInstanceExports ) [label(starstream_wasm--fie_inline_inst)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_inline_inst_named
   rule fieldImplementsErr ( ( instance _:WasmId Exps:CompInstanceExports ) ) => checkInlineExportsImplements ( Exps:CompInstanceExports ) [label(starstream_wasm--fie_inline_inst_named)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_named_export_nested
+  rule fieldImplementsErr ( ( component _:WasmId _:CompInlineExports Fields:ComponentFields ) ) => nestedImplementsErr ( Fields:ComponentFields ) [label(starstream_wasm--fie_named_export_nested)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_named_nested
+  rule fieldImplementsErr ( ( component _:WasmId Fields:ComponentFields ) ) => nestedImplementsErr ( Fields:ComponentFields ) [label(starstream_wasm--fie_named_nested)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_nested
+  rule fieldImplementsErr ( ( component Fields:ComponentFields ) ) => nestedImplementsErr ( Fields:ComponentFields ) [label(starstream_wasm--fie_nested)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_other
   rule fieldImplementsErr ( _:ComponentField ) => #token("\"\"","String")::String [owise, label(starstream_wasm--fie_other)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: fie_type
@@ -238,15 +254,15 @@ module STARSTREAM-WASM
   rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , Len:Int )
     requires At:Int <Int 0 [label(starstream_wasm--is_valid_interface_tail_at_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidInterfaceTailAt, branch 2
-  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , At:Int ) andThenBool (Len:Int >Int (At:Int +Int 1))
+  rule isValidInterfaceTailAt ( S:String , Start:Int , Len:Int , At:Int ) => isValidKebabSlice ( S:String , Start:Int , At:Int ) andThenBool versionPart ( S:String , At:Int +Int 1 , Len:Int , 0 , 0 , true , false )
     requires notBool (At:Int <Int 0) [label(starstream_wasm--is_valid_interface_tail_at_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabName
   rule isValidKebabName ( S:String ) => isValidKebabSlice ( S:String , 0 , lengthString(S:String) ) [label(starstream_wasm--is_valid_kebab_name)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest, branch 1
-  rule isValidKebabRest ( _:String , Idx:Int , End:Int , _:Bool ) => true
+  rule isValidKebabRest ( _:String , Idx:Int , End:Int , _:Bool , _:Int ) => true
     requires Idx:Int >=Int End:Int [label(starstream_wasm--is_valid_kebab_rest_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabRest, branch 2
-  rule isValidKebabRest ( S:String , Idx:Int , End:Int , PrevDash:Bool ) => isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , ordChar(substrString(S:String, Idx:Int, Idx:Int +Int 1)) )
+  rule isValidKebabRest ( S:String , Idx:Int , End:Int , PrevDash:Bool , Letter:Int ) => isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , Letter:Int , ordChar(substrString(S:String, Idx:Int, Idx:Int +Int 1)) )
     requires notBool (Idx:Int >=Int End:Int) [label(starstream_wasm--is_valid_kebab_rest_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabSlice, branch 1
   rule isValidKebabSlice ( _:String , Start:Int , End:Int ) => false
@@ -255,23 +271,65 @@ module STARSTREAM-WASM
   rule isValidKebabSlice ( S:String , Start:Int , End:Int ) => isValidKebabStart ( S:String , Start:Int +Int 1 , End:Int , ordChar(substrString(S:String, Start:Int, Start:Int +Int 1)) , ordChar(substrString(S:String, End:Int -Int 1, End:Int)) )
     requires notBool (End:Int <=Int Start:Int) [label(starstream_wasm--is_valid_kebab_slice_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart, branch 1
-  rule isValidKebabStart ( S:String , Next:Int , End:Int , First:Int , Last:Int ) => isValidKebabRest ( S:String , Next:Int , End:Int , false )
-    requires ((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) andThenBool (Last:Int =/=Int 45) [label(starstream_wasm--is_valid_kebab_start_1)]
+  rule isValidKebabStart ( S:String , Next:Int , End:Int , First:Int , Last:Int ) => isValidKebabRest ( S:String , Next:Int , End:Int , false , First:Int )
+    requires (((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) orElseBool ((First:Int >=Int 65) andThenBool (First:Int <=Int 90))) andThenBool (Last:Int =/=Int 45) [label(starstream_wasm--is_valid_kebab_start_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStart, branch 2
   rule isValidKebabStart ( _:String , _:Int , _:Int , First:Int , Last:Int ) => false
-    requires notBool (((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) andThenBool (Last:Int =/=Int 45)) [label(starstream_wasm--is_valid_kebab_start_2)]
+    requires notBool ((((First:Int >=Int 97) andThenBool (First:Int <=Int 122)) orElseBool ((First:Int >=Int 65) andThenBool (First:Int <=Int 90))) andThenBool (Last:Int =/=Int 45)) [label(starstream_wasm--is_valid_kebab_start_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 1.1
-  rule isValidKebabStep ( _:String , _:Int , _:Int , PrevDash:Bool , Ch:Int ) => false
+  rule isValidKebabStep ( _:String , _:Int , _:Int , PrevDash:Bool , _:Int , Ch:Int ) => false
     requires (Ch:Int ==Int 45) andThenBool PrevDash:Bool [label(starstream_wasm--is_valid_kebab_step_1_1)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 1.2
-  rule isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , true )
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , PrevDash:Bool , _:Int , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , true , 0 )
     requires (Ch:Int ==Int 45) andThenBool (notBool PrevDash:Bool) [label(starstream_wasm--is_valid_kebab_step_1_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 2
-  rule isValidKebabStep ( S:String , Idx:Int , End:Int , _:Bool , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , false )
-    requires (notBool (Ch:Int ==Int 45)) andThenBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) orElseBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) [label(starstream_wasm--is_valid_kebab_step_2)]
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , _:Bool , Letter:Int , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , false , Letter:Int )
+    requires ((notBool (Ch:Int ==Int 45)) andThenBool (Ch:Int >=Int 48)) andThenBool (Ch:Int <=Int 57) [label(starstream_wasm--is_valid_kebab_step_2)]
   // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 3
-  rule isValidKebabStep ( _:String , _:Int , _:Int , _:Bool , Ch:Int ) => false
-    requires (notBool (Ch:Int ==Int 45)) andThenBool (notBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) orElseBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) [label(starstream_wasm--is_valid_kebab_step_3)]
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , _:Bool , Letter:Int , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , false , Ch:Int )
+    requires ((((notBool (Ch:Int ==Int 45)) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (Ch:Int >=Int 97)) andThenBool (Ch:Int <=Int 122)) andThenBool (notBool ((Letter:Int >=Int 65) andThenBool (Letter:Int <=Int 90))) [label(starstream_wasm--is_valid_kebab_step_3)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 4
+  rule isValidKebabStep ( S:String , Idx:Int , End:Int , _:Bool , Letter:Int , Ch:Int ) => isValidKebabRest ( S:String , Idx:Int +Int 1 , End:Int , false , Ch:Int )
+    requires (((((notBool (Ch:Int ==Int 45)) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) andThenBool (notBool ((Letter:Int >=Int 65) andThenBool (Letter:Int <=Int 90)))))) andThenBool (Ch:Int >=Int 65)) andThenBool (Ch:Int <=Int 90)) andThenBool (notBool ((Letter:Int >=Int 97) andThenBool (Letter:Int <=Int 122))) [label(starstream_wasm--is_valid_kebab_step_4)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: IsValidKebabStep, branch 5
+  rule isValidKebabStep ( _:String , _:Int , _:Int , _:Bool , Letter:Int , Ch:Int ) => false
+    requires (((notBool (Ch:Int ==Int 45)) andThenBool (notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57)))) andThenBool (notBool (((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)) andThenBool (notBool ((Letter:Int >=Int 65) andThenBool (Letter:Int <=Int 90)))))) andThenBool (notBool (((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90)) andThenBool (notBool ((Letter:Int >=Int 97) andThenBool (Letter:Int <=Int 122))))) [label(starstream_wasm--is_valid_kebab_step_5)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: nested_cons
+  rule nestedImplementsErr ( H:ComponentField T:ComponentFields ) => firstErr ( fieldImplementsErr ( H:ComponentField ) , nestedImplementsErr ( T:ComponentFields ) ) [label(starstream_wasm--nested_cons)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: nested_one
+  rule nestedImplementsErr ( F:ComponentField ) => fieldImplementsErr ( F:ComponentField ) [label(starstream_wasm--nested_one)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: nested_other
+  rule nestedImplementsErr ( _:ComponentFields ) => #token("\"\"","String")::String [owise, label(starstream_wasm--nested_other)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 1
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , Numeric:Bool , Zero:Bool orElseBool ((Size:Int ==Int 0) andThenBool (Ch:Int ==Int 48)) )
+    requires (Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57) [label(starstream_wasm--version_char_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 2
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , _:Bool , _:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , Size:Int +Int 1 , false , false )
+    requires ((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (Part:Int >=Int 3)) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122))) [label(starstream_wasm--version_char_2)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 3
+  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => false
+    requires ((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))) [label(starstream_wasm--version_char_3)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 4
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int +Int 1 , 0 , true , false )
+    requires ((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int <Int 2) [label(starstream_wasm--version_char_4)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 5
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , Part:Int , 0 , true , false )
+    requires (((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (Ch:Int ==Int 46)) andThenBool (Part:Int >=Int 3) [label(starstream_wasm--version_char_5)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 6
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 3 , 0 , true , false )
+    requires ((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (Ch:Int ==Int 45)) andThenBool (Part:Int ==Int 2) [label(starstream_wasm--version_char_6)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 7
+  rule versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => versionPart ( S:String , Index:Int +Int 1 , Len:Int , 4 , 0 , true , false )
+    requires (((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (Ch:Int ==Int 43)) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)) [label(starstream_wasm--version_char_7)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionChar, branch 8
+  rule versionChar ( _:String , _:Int , _:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , Ch:Int ) => false
+    requires ((((((notBool ((Ch:Int >=Int 48) andThenBool (Ch:Int <=Int 57))) andThenBool (notBool ((Part:Int >=Int 3) andThenBool (((Ch:Int ==Int 45) orElseBool ((Ch:Int >=Int 65) andThenBool (Ch:Int <=Int 90))) orElseBool ((Ch:Int >=Int 97) andThenBool (Ch:Int <=Int 122)))))) andThenBool (notBool ((Size:Int ==Int 0) orElseBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1))))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int <Int 2)))) andThenBool (notBool ((Ch:Int ==Int 46) andThenBool (Part:Int >=Int 3)))) andThenBool (notBool ((Ch:Int ==Int 45) andThenBool (Part:Int ==Int 2)))) andThenBool (notBool ((Ch:Int ==Int 43) andThenBool ((Part:Int ==Int 2) orElseBool (Part:Int ==Int 3)))) [label(starstream_wasm--version_char_8)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart, branch 1
+  rule versionPart ( _:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool ) => ((Part:Int >=Int 2) andThenBool (Size:Int >Int 0)) andThenBool (notBool ((((Part:Int <Int 4) andThenBool Numeric:Bool) andThenBool Zero:Bool) andThenBool (Size:Int >Int 1)))
+    requires Index:Int >=Int Len:Int [label(starstream_wasm--version_part_1)]
+  // KRS starstream-wasm-extensions-krs/src/lib.rs: VersionPart, branch 2
+  rule versionPart ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool ) => versionChar ( S:String , Index:Int , Len:Int , Part:Int , Size:Int , Numeric:Bool , Zero:Bool , ordChar(substrString(S:String, Index:Int, Index:Int +Int 1)) )
+    requires notBool (Index:Int >=Int Len:Int) [label(starstream_wasm--version_part_2)]
 endmodule
 
 module WASM-SYNTAX
@@ -2072,39 +2130,39 @@ module WASM-SYNTAX
   syntax CoreInstanceExportDesc ::= ExportDesc
   syntax CanonOpts ::= CanonOpt
 
-  syntax right krsgroup-594e77c0cdf2e7ac97d7a2e6
-  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
-  syntax right krsgroup-87592d75abbd9c48bfab2cdd
-  syntax right krsgroup-f913c32ac523c80eb00d9535
-  syntax right krsgroup-a35a4acea5bcca858d976e45
   syntax right krsgroup-db6fca7f7301ace33254566f
   syntax right krsgroup-69f89c8518da61a1178c05c8
-  syntax right krsgroup-e19479e531a40f66774a5439
-  syntax right krsgroup-856060290f693c6705e452ca
-  syntax right krsgroup-739254ca57476362102db3f7
-  syntax right krsgroup-081bc12da75e7ec8d3d714ab
-  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
-  syntax right krsgroup-6fe857c9bbb2239f17c396b5
-  syntax right krsgroup-24d0e1e65339d5bdc14021c7
-  syntax right krsgroup-dbd8a595293151dcd642e6a1
-  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
-  syntax right krsgroup-d5020dfe9751866ba57e1c60
   syntax right krsgroup-0c59077839a5ca65a21b6b0a
+  syntax right krsgroup-dbd8a595293151dcd642e6a1
+  syntax right krsgroup-4cf95942bb0d589dfd73c4e6
   syntax right krsgroup-42bf80537c1257e57fc2b0a0
-  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-d5020dfe9751866ba57e1c60
   syntax right krsgroup-d6a51504f00fa7f70cd6b90d
-  syntax right krsgroup-54fc4f8ae138c23459189bd3
-  syntax right krsgroup-6d26c1fecdfe366b77d28297
-  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-739254ca57476362102db3f7
   syntax right krsgroup-efff6b25c7e7e0018e6cef76
-  syntax right krsgroup-627d20baa993d714f5af7a60
-  syntax right krsgroup-36e8919bc96064a0fdf76631
-  syntax right krsgroup-0b46d09f4bab5a43333fa091
-  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
-  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
-  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
-  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
   syntax right krsgroup-4bcd3259bc6389051eb92a4e
+  syntax right krsgroup-c21c0532ae1f46d3594f7b8e
+  syntax right krsgroup-081bc12da75e7ec8d3d714ab
+  syntax right krsgroup-f913c32ac523c80eb00d9535
+  syntax right krsgroup-627d20baa993d714f5af7a60
+  syntax right krsgroup-be6f1a1ff97085fb9c00ef12
+  syntax right krsgroup-54fc4f8ae138c23459189bd3
+  syntax right krsgroup-da89453b7b730d38ce5724ab
+  syntax right krsgroup-e19479e531a40f66774a5439
+  syntax right krsgroup-46bcc32485850ea2696cfb6a
+  syntax right krsgroup-a35a4acea5bcca858d976e45
+  syntax right krsgroup-ef141bb15dde1bce0ed0cbe2
+  syntax right krsgroup-594e77c0cdf2e7ac97d7a2e6
+  syntax right krsgroup-6fe857c9bbb2239f17c396b5
+  syntax right krsgroup-9d3004d37ba0ccc9fb1c1ad2
+  syntax right krsgroup-36e8919bc96064a0fdf76631
+  syntax right krsgroup-2137c8cbeedbb5d1e6b8fa3e
+  syntax right krsgroup-6d26c1fecdfe366b77d28297
+  syntax right krsgroup-856060290f693c6705e452ca
+  syntax right krsgroup-d79ec0bfcffdf150adf41e3b
+  syntax right krsgroup-87592d75abbd9c48bfab2cdd
+  syntax right krsgroup-24d0e1e65339d5bdc14021c7
+  syntax right krsgroup-0b46d09f4bab5a43333fa091
 
   syntax lexical Digit = r"[0-9]"
   syntax lexical Exp = r"[eE]{Sign}?{Num}"
@@ -2118,8 +2176,8 @@ module WASM-SYNTAX
   syntax lexical StringElem = r"([^\\\"\\\\\\n\\r\\t]|\\\\[tnr'\\\"\\\\]|\\\\{HexDigit}{HexDigit}|\\\\u\\{{UnicodeScalarHex}\\})"
   syntax lexical UnicodeScalarHex = r"(0(_?0)*|(0_?)*({NzHex}|({NzHex}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit})|([1-9a-cA-Ce-fE-F]_?{HexDigit}_?{HexDigit}_?{HexDigit})|([dD]_?[0-7]_?{HexDigit}_?{HexDigit})|({NzHex}_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})|(1_?0_?{HexDigit}_?{HexDigit}_?{HexDigit}_?{HexDigit})))"
 
-  syntax #Layout ::= r"(;;[^\\n\\r]*)" [token]
   syntax #Layout ::= r"([\\ \\n\\r\\t])" [token]
+  syntax #Layout ::= r"(;;[^\\n\\r]*)" [token]
   syntax #Layout ::= r"(\\(;([^;]|;+[^;)])*;+\\))" [token]
 endmodule
 
@@ -4670,7 +4728,7 @@ module WASM
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lift_store_params_cont
   rule [cabi-lift-store-params-cont]:
-    <k> # cabiPtr ( Ptr:Int ) ~> # cabiLiftStoreParamsCont ( Cid:Int , Cfn:Int , Ptys:CompTypeList , Args:CompValList , Rtys:CompTypeList , Opts:CanonOptRec ) => # cabiStoreTuple ( Cid:Int , Opts:CanonOptRec , Ptr:Int , Ptys:CompTypeList , Args:CompValList ) ~> # cabiLiftStoreParamsDone ( Cid:Int , Cfn:Int , Rtys:CompTypeList , Opts:CanonOptRec , Ptr:Int ) ... </k>
+    <k> # cabiPtr ( Ptr:Int ) ~> # cabiLiftStoreParamsCont ( Cid:Int , Cfn:Int , Ptys:CompTypeList , Args:CompValList , Rtys:CompTypeList , Opts:CanonOptRec ) => # cabiStore ( Cid:Int , Opts:CanonOptRec , Ptr:Int , # ctTuple ( Ptys:CompTypeList ) , # cvTuple ( Args:CompValList ) ) ~> # cabiLiftStoreParamsDone ( Cid:Int , Cfn:Int , Rtys:CompTypeList , Opts:CanonOptRec , Ptr:Int ) ... </k>
     <status> # running </status>
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lift_store_params_done
   rule [cabi-lift-store-params-done]:
@@ -4872,7 +4930,9 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_load_tuple
   rule [cabi-load-tuple]:
     <k> # cabiLoad ( Cid:Int , Opts:CanonOptRec , Ptr:Int , # ctTuple ( Etys:CompTypeList ) ) => # cabiLoadTupleElems ( Cid:Int , Opts:CanonOptRec , Ptr:Int , Etys:CompTypeList , . CompValList ) ... </k>
+    <mems> Mems:Map </mems>
     <status> # running </status>
+    requires safeMemFits ( Mems:Map , optsMemAddr ( Opts:CanonOptRec ) , Ptr:Int , compTypeSize ( # ctTuple ( Etys:CompTypeList ) ) )
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_load_tuple_done
   rule [cabi-load-tuple-done]:
     <k> # cabiLoadTupleElems ( _:Int , _:CanonOptRec , _:Int , . CompTypeList , Acc:CompValList ) => # cabiVal ( # cvTuple ( Acc:CompValList ) ) ... </k>
@@ -4932,7 +4992,7 @@ module WASM
     requires (Ccid:Int in_keys(Cis:Map) andThenBool isCompInst(Cis:Map [ Ccid:Int ])) andThenBool (Retptr:Int <Int 0)
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_lower_after_target_indirect
   rule [cabi-lower-after-target-indirect]:
-    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) ~> # lendScope ( _:Int ) => # cabiStoreTuple ( Ccid:Int , Opts:CanonOptRec , Retptr:Int , Rtys:CompTypeList , ResVals:CompValList ) ~> # cabiLowerStoreResultsDone ( Ccid:Int , SavedStack:ValStack ) ... </k>
+    <k> # compReturn ( ResVals:CompValList ) ~> # cabiLowerAfterTarget ( Ccid:Int , Opts:CanonOptRec , Rtys:CompTypeList , Retptr:Int , SavedStack:ValStack ) ~> # lendScope ( _:Int ) => # cabiStore ( Ccid:Int , Opts:CanonOptRec , Retptr:Int , # ctTuple ( Rtys:CompTypeList ) , # cvTuple ( ResVals:CompValList ) ) ~> # cabiLowerStoreResultsDone ( Ccid:Int , SavedStack:ValStack ) ... </k>
     <compinsts> Cis:Map => Cis:Map [ Ccid:Int <- compInstSetMayLeave ( compInstReleaseLends ( {Cis:Map [ Ccid:Int ]}:>CompInst , LentHandles:IntList ) , false ) ] </compinsts>
     <lenders> # lendFrame ( _:Int , LentHandles:IntList , RestLenders:LendStack ) => RestLenders:LendStack </lenders>
     <status> # running </status>
@@ -5157,7 +5217,9 @@ module WASM
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_store_tuple
   rule [cabi-store-tuple]:
     <k> # cabiStore ( Cid:Int , Opts:CanonOptRec , Ptr:Int , # ctTuple ( Etys:CompTypeList ) , # cvTuple ( Evals:CompValList ) ) => # cabiStoreTuple ( Cid:Int , Opts:CanonOptRec , Ptr:Int , Etys:CompTypeList , Evals:CompValList ) ... </k>
+    <mems> Mems:Map </mems>
     <status> # running </status>
+    requires safeMemFits ( Mems:Map , optsMemAddr ( Opts:CanonOptRec ) , Ptr:Int , compTypeSize ( # ctTuple ( Etys:CompTypeList ) ) )
   // KRS wasm-krs/src/semantics/canon_abi.rs: cabi_store_tuple_done
   rule [cabi-store-tuple-done]:
     <k> # cabiStoreTuple ( _:Int , _:CanonOptRec , _:Int , . CompTypeList , _:CompValList ) => .K ... </k>
@@ -6847,8 +6909,8 @@ module WASM
     requires lookupCompIfaceFuncAddr ( Cis:Map , Cid:Int , Name:String ) >=Int 0
   // KRS wasm-krs/src/semantics/component.rs: invoke_comp_missing
   rule [invoke-comp-missing]:
-    <k> # invokeInst ( # regComp ( _:Int ) , _:String , _:ResultList ) => # trap ( #token("\"component export not found\"","String")::String ) ... </k>
-    <status> # running </status>
+    <k> # invokeInst ( # regComp ( _:Int ) , _:String , _:ResultList ) => .K ... </k>
+    <status> # running => # trapped ( #token("\"component export not found\"","String")::String ) </status>
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: invoke_core_export
   rule [invoke-core-export]:
@@ -6860,9 +6922,9 @@ module WASM
     requires ((externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) >=Int 0) andThenBool externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) in_keys(Fs:Map)) andThenBool isFuncInst(Fs:Map [ externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) ])
   // KRS wasm-krs/src/semantics/core.rs: invoke_core_export_missing
   rule [invoke-core-export-missing]:
-    <k> # invokeInst ( # regCore ( Mid:Int ) , Name:String , _:ResultList ) => # trap ( #token("\"unknown export\"","String")::String ) ... </k>
+    <k> # invokeInst ( # regCore ( Mid:Int ) , Name:String , _:ResultList ) => .K ... </k>
     <mods> Ms:Map </mods>
-    <status> # running </status>
+    <status> # running => # trapped ( #token("\"unknown export\"","String")::String ) </status>
     requires externValAddr ( lookupModExport ( Mid:Int , Name:String , Ms:Map ) ) <Int 0
     [owise]
   // KRS wasm-krs/src/semantics/core.rs: label_normal_exit

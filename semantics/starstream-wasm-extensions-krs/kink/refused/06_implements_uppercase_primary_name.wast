@@ -1,4 +1,4 @@
-;; Non-kebab (uppercase) primary name with `(implements "...")` must be refused.
+;; Non-kebab (mixed-case) primary name with `(implements "...")` must be refused.
 (component
   (component $a)
   (instance $i (instantiate $a))

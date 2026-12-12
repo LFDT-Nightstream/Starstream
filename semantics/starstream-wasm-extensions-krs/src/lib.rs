@@ -34,8 +34,8 @@ use wasm_krs::component::types::{
 };
 use wasm_krs::component::{
     CompExternDesc, CompExternName, CompInstanceExports, CompInstanceExportsSeq, CompItemRef,
-    CompTypeDef, ComponentField, ComponentTypeDecls, ComponentTypeDeclsSeq, InstanceTypeDecls,
-    InstanceTypeDeclsSeq,
+    CompTypeDef, ComponentField, ComponentFields, ComponentFieldsSeq, ComponentTypeDecls,
+    ComponentTypeDeclsSeq, InstanceTypeDecls, InstanceTypeDeclsSeq,
 };
 use wasm_krs::lexical::WasmString;
 use wasm_krs::semantics::component::{ComponentControl, DecodeCompExternName};
@@ -117,9 +117,8 @@ pub fn FirstErr(a: Term<string::String>, b: Term<string::String>) -> Term<string
     if a != "" { a } else { b }
 }
 
-/// Returns `true` iff `s` is a valid Component Model kebab-name (lowercase ASCII
-/// letters, digits, single internal hyphens; starts with a lowercase letter and
-/// does not end with a hyphen).
+/// A name starts with a letter. Each hyphen-delimited word uses one ASCII case.
+/// Digits do not establish case and may start a subsequent word.
 #[k::function(total, internal)]
 pub fn IsValidKebabName(s: Term<string::String>) -> Term<Bool> {
     IsValidKebabSlice(s, 0, string::length(s))
@@ -152,8 +151,8 @@ pub fn IsValidKebabStart(
     first: Term<Int>,
     last: Term<Int>,
 ) -> Term<Bool> {
-    if first >= 97 && first <= 122 && last != 45 {
-        IsValidKebabRest(s, next, end, false)
+    if ((first >= 97 && first <= 122) || (first >= 65 && first <= 90)) && last != 45 {
+        IsValidKebabRest(s, next, end, false, first)
     } else {
         false
     }
@@ -169,6 +168,7 @@ pub fn IsValidKebabRest(
     idx: Term<Int>,
     end: Term<Int>,
     prev_dash: Term<Bool>,
+    letter: Term<Int>,
 ) -> Term<Bool> {
     if idx >= end {
         true
@@ -178,6 +178,7 @@ pub fn IsValidKebabRest(
             idx,
             end,
             prev_dash,
+            letter,
             string::ord(string::substr(s, idx, idx + 1)),
         )
     }
@@ -189,16 +190,21 @@ pub fn IsValidKebabStep(
     idx: Term<Int>,
     end: Term<Int>,
     prev_dash: Term<Bool>,
+    letter: Term<Int>,
     ch: Term<Int>,
 ) -> Term<Bool> {
     if ch == 45 {
         if prev_dash {
             false
         } else {
-            IsValidKebabRest(s, idx + 1, end, true)
+            IsValidKebabRest(s, idx + 1, end, true, 0)
         }
-    } else if (ch >= 97 && ch <= 122) || (ch >= 48 && ch <= 57) {
-        IsValidKebabRest(s, idx + 1, end, false)
+    } else if ch >= 48 && ch <= 57 {
+        IsValidKebabRest(s, idx + 1, end, false, letter)
+    } else if ch >= 97 && ch <= 122 && !(letter >= 65 && letter <= 90) {
+        IsValidKebabRest(s, idx + 1, end, false, ch)
+    } else if ch >= 65 && ch <= 90 && !(letter >= 97 && letter <= 122) {
+        IsValidKebabRest(s, idx + 1, end, false, ch)
     } else {
         false
     }
@@ -242,7 +248,77 @@ pub fn IsValidInterfaceTailAt(
     if at < 0 {
         IsValidKebabSlice(s, start, len)
     } else {
-        IsValidKebabSlice(s, start, at) && (len > at + 1)
+        IsValidKebabSlice(s, start, at) && VersionPart(s, at + 1, len, 0, 0, true, false)
+    }
+}
+
+/// Parts 0..2 are the numeric core, 3 is prerelease, 4 is build metadata.
+/// Leading zeroes are forbidden in numeric core and numeric prerelease identifiers.
+#[k::function(
+    total,
+    internal,
+    assumed = "index is within the decoded name or at its end"
+)]
+pub fn VersionPart(
+    s: Term<string::String>,
+    index: Term<Int>,
+    len: Term<Int>,
+    part: Term<Int>,
+    size: Term<Int>,
+    numeric: Term<Bool>,
+    zero: Term<Bool>,
+) -> Term<Bool> {
+    if index >= len {
+        part >= 2 && size > 0 && !(part < 4 && numeric && zero && size > 1)
+    } else {
+        VersionChar(
+            s,
+            index,
+            len,
+            part,
+            size,
+            numeric,
+            zero,
+            string::ord(string::substr(s, index, index + 1)),
+        )
+    }
+}
+
+#[k::function(total, internal)]
+pub fn VersionChar(
+    s: Term<string::String>,
+    index: Term<Int>,
+    len: Term<Int>,
+    part: Term<Int>,
+    size: Term<Int>,
+    numeric: Term<Bool>,
+    zero: Term<Bool>,
+    ch: Term<Int>,
+) -> Term<Bool> {
+    if ch >= 48 && ch <= 57 {
+        VersionPart(
+            s,
+            index + 1,
+            len,
+            part,
+            size + 1,
+            numeric,
+            zero || (size == 0 && ch == 48),
+        )
+    } else if part >= 3 && (ch == 45 || (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) {
+        VersionPart(s, index + 1, len, part, size + 1, false, false)
+    } else if size == 0 || (part < 4 && numeric && zero && size > 1) {
+        false
+    } else if ch == 46 && part < 2 {
+        VersionPart(s, index + 1, len, part + 1, 0, true, false)
+    } else if ch == 46 && part >= 3 {
+        VersionPart(s, index + 1, len, part, 0, true, false)
+    } else if ch == 45 && part == 2 {
+        VersionPart(s, index + 1, len, 3, 0, true, false)
+    } else if ch == 43 && (part == 2 || part == 3) {
+        VersionPart(s, index + 1, len, 4, 0, true, false)
+    } else {
+        false
     }
 }
 
@@ -428,6 +504,25 @@ k::equations! {
     ccti_other: _ => "";
 }
 
+/// Nested declarations require validation even when no instance is created.
+#[k::function(total, internal)]
+pub fn NestedImplementsErr(fields: Term<ComponentFields>) -> Term<string::String>;
+
+k::equations! {
+    for NestedImplementsErr;
+    nested_cons: ComponentFieldsSeq::Cons(h, t) => FirstErr(FieldImplementsErr(h), NestedImplementsErr(t));
+    #[k::equation(owise)]
+    nested_other: _ => "";
+}
+
+#[k::equation]
+fn nested_one(
+    f: Term<ComponentField>,
+    k::term![NestedImplementsErr(f)]: Term<string::String>,
+) -> Term<string::String> {
+    FieldImplementsErr(f)
+}
+
 /// Validates any `(implements "...")` qualifiers appearing on a `ComponentField`
 /// before `wasm_krs` executes it. Returns `""` when valid.
 #[k::function(total, internal)]
@@ -435,6 +530,10 @@ pub fn FieldImplementsErr(field: Term<ComponentField>) -> Term<string::String>;
 
 k::equations! {
     for FieldImplementsErr;
+    fie_nested: ComponentFieldSyntax::NestedComponent(fields) => NestedImplementsErr(fields);
+    fie_named_nested: ComponentFieldSyntax::NestedComponentNamed(_, fields) => NestedImplementsErr(fields);
+    fie_export_nested: ComponentFieldSyntax::NestedComponentExport(_, fields) => NestedImplementsErr(fields);
+    fie_named_export_nested: ComponentFieldSyntax::NestedComponentNamedExport(_, _, fields) => NestedImplementsErr(fields);
     fie_export: ComponentFieldSyntax::Export(name, item) =>
         CheckImplementsExternName(name, IsInstanceItemRef(item));
     fie_export_named: ComponentFieldSyntax::ExportNamed(_, name, item) =>

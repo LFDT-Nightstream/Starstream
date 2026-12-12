@@ -111,3 +111,30 @@ expect = "kill"
   rule = "starstream_wasm--cia_eid"
   find = '#token("\"\"","String")::String'
   replace = '#token("\"external-id rejected\"","String")::String'
+
+[[mutation]]
+id = "implements-unparsed-version"
+misunderstanding = "Any nonempty version suffix is sufficient for an interface name"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_interface_tail_at_2"
+  find = "versionPart ( S:String , At:Int +Int 1 , Len:Int , 0 , 0 , true , false )"
+  replace = "(Len:Int >Int (At:Int +Int 1))"
+
+[[mutation]]
+id = "implements-lazy-validation"
+misunderstanding = "A component declaration can skip qualifier validation until instantiation"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--fie_nested"
+  find = "nestedImplementsErr ( Fields:ComponentFields )"
+  replace = '#token("\"\"","String")::String'
+
+[[mutation]]
+id = "implements-lowercase-only"
+misunderstanding = "Every word in a kebab name must start with a lowercase letter"
+expect = "kill"
+  [[mutation.edit]]
+  rule = "starstream_wasm--is_valid_kebab_start_1"
+  find = "=> isValidKebabRest ( S:String , Next:Int , End:Int , false , First:Int )"
+  replace = "=> (First:Int >=Int 97) andThenBool isValidKebabRest ( S:String , Next:Int , End:Int , false , First:Int )"

@@ -22,6 +22,7 @@ outcome = "admitted"
 # by its symbol, with the reason as written: every verdict above may rest on each.
 "isValidKebabRest" = "called only with 0 <= idx <= end <= string::length(s); 1-char substr has length 1"
 "isValidKebabSlice" = "called only with 0 <= start <= end <= string::length(s); 1-char substr always has length 1"
+"versionPart" = "index is within the decoded name or at its end"
 "encodeLEBytes" = "width is positive and v is normalized"
 "isValidUtf8At" = "idx strictly increases toward len"
 "isValidUtf8Byte" = "bytes::get bounds guarded by idx + k <= len"
@@ -128,10 +129,10 @@ projections = [
 [[run.mutation]]
 id = "kebab-allows-uppercase-start"
 status = "killed"
-killer = "refused/06_implements_uppercase_primary_name.wast"
+killer = "refused/15_implements_trailing_dash_primary_name.wast"
 projections = [
-  { name = "status", status = "killed", killer = "refused/06_implements_uppercase_primary_name.wast" },
-  { name = "accepts", status = "killed", killer = "refused/06_implements_uppercase_primary_name.wast" },
+  { name = "status", status = "killed", killer = "refused/15_implements_trailing_dash_primary_name.wast" },
+  { name = "accepts", status = "killed", killer = "refused/15_implements_trailing_dash_primary_name.wast" },
   { name = "results", status = "survived" },
 ]
 
@@ -165,22 +166,52 @@ projections = [
   { name = "results", status = "killed", killer = "exec/03_external_id_and_register.wast" },
 ]
 
+[[run.mutation]]
+id = "implements-unparsed-version"
+status = "killed"
+killer = "refused/malformed-version.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/malformed-version.wast" },
+  { name = "accepts", status = "killed", killer = "refused/malformed-version.wast" },
+  { name = "results", status = "survived" },
+]
+
+[[run.mutation]]
+id = "implements-lazy-validation"
+status = "killed"
+killer = "refused/nested-uninstantiated.wast"
+projections = [
+  { name = "status", status = "killed", killer = "refused/nested-uninstantiated.wast" },
+  { name = "accepts", status = "killed", killer = "refused/nested-uninstantiated.wast" },
+  { name = "results", status = "survived" },
+]
+
+[[run.mutation]]
+id = "implements-lowercase-only"
+status = "killed"
+killer = "exec/uppercase-primary.wast"
+projections = [
+  { name = "status", status = "killed", killer = "exec/uppercase-primary.wast" },
+  { name = "accepts", status = "killed", killer = "exec/uppercase-primary.wast" },
+  { name = "results", status = "survived" },
+]
+
 # Each [[run.projection]] counts the mutations above under one projection: `killed`, those
 # killed under it, and `survivors`, those that survived, timed out or are unknown under it.
 [[run.projection]]
 name = "status"
-killed = 12
+killed = 15
 survivors = 0
 
 [[run.projection]]
 name = "accepts"
-killed = 12
+killed = 15
 survivors = 0
 
 [[run.projection]]
 name = "results"
 killed = 2
-survivors = 10
+survivors = 13
 
 # Each [[run.program]] is a program of the corpus that states an expectation (`expect`, its
 # flow's `expect_for`, or that it is rejected before it runs), by its id, sorted, and whether
@@ -11086,6 +11117,7 @@ outcome = "admitted"
 # by its symbol, with the reason as written: every verdict above may rest on each.
 "isValidKebabRest" = "called only with 0 <= idx <= end <= string::length(s); 1-char substr has length 1"
 "isValidKebabSlice" = "called only with 0 <= start <= end <= string::length(s); 1-char substr always has length 1"
+"versionPart" = "index is within the decoded name or at its end"
 "encodeLEBytes" = "width is positive and v is normalized"
 "isValidUtf8At" = "idx strictly increases toward len"
 "isValidUtf8Byte" = "bytes::get bounds guarded by idx + k <= len"
@@ -11224,6 +11256,60 @@ request_sha256 = "f7f43542d5bbd988272caf6b3b5000f91397ddba89109f2e210990694dad57
 
 [[compare.verdict]]
 implementation = "wasmtime"
+program = "exec/uppercase-interface.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "11886ca01c3e3566c66ab8750d91fef62b121c8cb7c867970a2782344edbeda8"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/uppercase-interface.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "11886ca01c3e3566c66ab8750d91fef62b121c8cb7c867970a2782344edbeda8"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/uppercase-primary.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "567be688e114279b1e1038acb2c4a1f91421b204aa07014f09ff123ece7d3f33"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/uppercase-primary.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "567be688e114279b1e1038acb2c4a1f91421b204aa07014f09ff123ece7d3f33"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/valid-prerelease.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3debd88ee0d28f3eb40e5f8f8013e542d354eb50d6c9dc3f6da843f5becd7384"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "exec/valid-prerelease.wast"
+view = "results"
+required = true
+verdict = "equal"
+outcome = "final"
+request_sha256 = "3debd88ee0d28f3eb40e5f8f8013e542d354eb50d6c9dc3f6da843f5becd7384"
+
+[[compare.verdict]]
+implementation = "wasmtime"
 program = "refused/01_implements_on_func_export.wast"
 view = "accepts"
 required = true
@@ -11330,7 +11416,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
 outcome = "rejected"
-request_sha256 = "5a54427ecca61f6ce2517d69237d1f9d3ec725473ae8caf49246579ef60d8e78"
+request_sha256 = "c343ffcf833309a0cc3e5e4b2bb135fcfd6412002687ec1fe1ec5224c41f7bdf"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -11340,7 +11426,7 @@ required = true
 verdict = "equal"
 refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
 outcome = "rejected"
-request_sha256 = "5a54427ecca61f6ce2517d69237d1f9d3ec725473ae8caf49246579ef60d8e78"
+request_sha256 = "c343ffcf833309a0cc3e5e4b2bb135fcfd6412002687ec1fe1ec5224c41f7bdf"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -11561,6 +11647,66 @@ verdict = "equal"
 refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
 outcome = "rejected"
 request_sha256 = "3f2fa9cc82bfe146d4102a4a249fd491e35e53e012ed54b38e960529c950baa9"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/malformed-version.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "9b60f283373a2cb2b47225ac2621c458519955ccadf61a3892c2f5f0f4f66357"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/malformed-version.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "9b60f283373a2cb2b47225ac2621c458519955ccadf61a3892c2f5f0f4f66357"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/nested-uninstantiated.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "8191224a4e76028f74c067ba39b86ab4164b871eed0c986f91c1cdda6c4bbb43"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/nested-uninstantiated.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "8191224a4e76028f74c067ba39b86ab4164b871eed0c986f91c1cdda6c4bbb43"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/truncated-version.wast"
+view = "accepts"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7f6515e052eec065f5fd23036d29f3a5cdbf54698ad73e2b4528fd46f2f81788"
+
+[[compare.verdict]]
+implementation = "wasmtime"
+program = "refused/truncated-version.wast"
+view = "results"
+required = true
+verdict = "equal"
+refused = '{"end":"wasm_krs::semantics::trapped","reason":null}'
+outcome = "rejected"
+request_sha256 = "7f6515e052eec065f5fd23036d29f3a5cdbf54698ad73e2b4528fd46f2f81788"
 
 [[compare.verdict]]
 implementation = "wasmtime"
@@ -11807,6 +11953,48 @@ classes = [["specification", "wasmtime"]]
 
 [[compare.check]]
 check = "exec-accepts"
+program = "exec/uppercase-interface.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "exec/uppercase-interface.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "exec/uppercase-primary.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "exec/uppercase-primary.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "exec/valid-prerelease.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "exec/valid-prerelease.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
 program = "refused/01_implements_on_func_export.wast"
 required = true
 verdict = "holds"
@@ -12039,6 +12227,48 @@ classes = [["specification", "wasmtime"]]
 [[compare.check]]
 check = "exec-results"
 program = "refused/17_implements_bang_char_primary_name.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/malformed-version.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/malformed-version.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/nested-uninstantiated.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/nested-uninstantiated.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-accepts"
+program = "refused/truncated-version.wast"
+required = true
+verdict = "holds"
+classes = [["specification", "wasmtime"]]
+
+[[compare.check]]
+check = "exec-results"
+program = "refused/truncated-version.wast"
 required = true
 verdict = "holds"
 classes = [["specification", "wasmtime"]]
@@ -12176,12 +12406,97 @@ classes = [["specification", "wasmtime"]]
 implementation = "wasmtime"
 view = "accepts"
 required = true
-compared = 30
-agreeing = 30
+compared = 36
+agreeing = 36
 
 [[compare.view]]
 implementation = "wasmtime"
 view = "results"
 required = true
-compared = 30
-agreeing = 30
+compared = 36
+agreeing = 36
+
+[query]
+# The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
+# query tries each pattern's `witness` first, a query of the whole pattern list without
+# --locked rewrites this section, and `query --locked` checks that it is current.
+profile = "z3"
+z3_version = "5.3.3.0 430d19e697e2ec9bad79ff210d41b4a7a5fcfa3e 430d19e"
+z3_library_sha256 = "38f23226e82d0d71fa7782c3a49447554e843bc3e30d494cb7aa1a3c90255466"
+
+[query.spec]
+outcome = "admitted"
+
+[query.assumed_totals]
+# The functions the definition declares total on its author's word, without a check, each
+# by its symbol, with the reason as written: every verdict above may rest on each.
+"isValidKebabRest" = "called only with 0 <= idx <= end <= string::length(s); 1-char substr has length 1"
+"isValidKebabSlice" = "called only with 0 <= start <= end <= string::length(s); 1-char substr always has length 1"
+"versionPart" = "index is within the decoded name or at its end"
+"encodeLEBytes" = "width is positive and v is normalized"
+"isValidUtf8At" = "idx strictly increases toward len"
+"isValidUtf8Byte" = "bytes::get bounds guarded by idx + k <= len"
+"memGrowBy" = "MemCanGrow checked before calling MemGrowBy"
+"memReadSlice" = "MemFitsRange checked before calling MemReadSlice"
+"memWriteSlice" = "MemFitsRange checked before calling MemWriteSlice"
+"decodeSignedStr" = "only applied to valid SignedIntLit text"
+"decodeUnsignedClean" = "only applied to cleaned WAT unsigned numeric text"
+"decodeUtf8FirstCodepoint" = "valid non-empty UTF-8 byte sequence for one char"
+"decodeWasmStrEscape" = "terminates because idx strictly increases toward len"
+"decodeWasmStrLoop" = "terminates because idx strictly increases toward len"
+"decodeWasmStrUnicode" = '''terminates on closing '}' of \u{...} escape'''
+"decodeWasmStrUnicodeAt" = "terminates because end >= start"
+
+# Each [[query.pattern]] is a pattern of the list, by its id, and its obligation, that some
+# program's run reaches a state that matches it: hit (`witness` names one such program, kept
+# while it still hits), open (every program's run reaches none: each answered a final no) or
+# undecided (no program hits, and some program's answer is not a final no). Where a pattern
+# names explicit `programs`, `claims` records each claimed program's verdict (holds,
+# does-not-hold or inconclusive), sorted by program id.
+[[query.pattern]]
+id = "uppercase-primary"
+status = "hit"
+witness = "exec/uppercase-primary.wast"
+claims = [
+  { program = "exec/uppercase-primary.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "uppercase-interface"
+status = "hit"
+witness = "exec/uppercase-interface.wast"
+claims = [
+  { program = "exec/uppercase-interface.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "malformed-version"
+status = "hit"
+witness = "refused/malformed-version.wast"
+claims = [
+  { program = "refused/malformed-version.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "truncated-version"
+status = "hit"
+witness = "refused/truncated-version.wast"
+claims = [
+  { program = "refused/truncated-version.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "nested-uninstantiated"
+status = "hit"
+witness = "refused/nested-uninstantiated.wast"
+claims = [
+  { program = "refused/nested-uninstantiated.wast", verdict = "holds" },
+]
+
+[[query.pattern]]
+id = "valid-prerelease"
+status = "hit"
+witness = "exec/valid-prerelease.wast"
+claims = [
+  { program = "exec/valid-prerelease.wast", verdict = "holds" },
+]
