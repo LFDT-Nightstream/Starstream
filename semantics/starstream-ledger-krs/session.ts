@@ -55,6 +55,11 @@ export class LedgerSession {
     if (end.class !== "finished" && end.class !== "refused") throw new Error("Incomplete submission: " + end.class);
     const cells = end.cells;
     for (const key of Object.keys(this.state)) {
+      // The end-state encoder renders an empty map as {} even for structured
+      // keys. Once populated, these maps use arrays of key/value pairs.
+      const value = cells[key];
+      if (key !== "blocks" && value && typeof value === "object" && !Array.isArray(value)
+          && Object.keys(value).length === 0) cells[key] = [];
       if (!Array.isArray(cells[key])) throw new Error("Missing ledger state cell " + key);
     }
     const next = cells as LedgerState;
