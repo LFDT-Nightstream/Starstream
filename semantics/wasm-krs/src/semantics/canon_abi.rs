@@ -2529,12 +2529,16 @@ k::rules! {
         status: Running(),
     };
 
-    // Tuple
+    // The entire tuple must fit, including padding and inactive variant payloads.
+    // Check before the first store to avoid a partial write on bounds failure.
+    #[k::requires(SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys))))]
     cabi_store_tuple: {
         k: [CabiStore(cid, opts, ptr, CTTuple(etys), CVTuple(evals)), ..],
+        mems: mems,
         status: Running(),
     } => {
         k: [CabiStoreTuple(cid, opts, ptr, etys, evals), ..],
+        mems: mems,
         status: Running(),
     };
 
@@ -3079,12 +3083,15 @@ k::rules! {
         status: Running(),
     };
 
-    // Tuple
+    // Indirect arguments and results reserve the full canonical tuple.
+    #[k::requires(SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys))))]
     cabi_load_tuple: {
         k: [CabiLoad(cid, opts, ptr, CTTuple(etys)), ..],
+        mems: mems,
         status: Running(),
     } => {
         k: [CabiLoadTupleElems(cid, opts, ptr, etys, CompValListCtor::Nil()), ..],
+        mems: mems,
         status: Running(),
     };
 
@@ -4139,7 +4146,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [
-            CabiStoreTuple(cid, opts, ptr, ptys, args),
+            CabiStore(cid, opts, ptr, CTTuple(ptys), CVTuple(args)),
             CabiLiftStoreParamsDone(cid, cfn, rtys, opts, ptr),
             ..
         ],
@@ -4511,7 +4518,7 @@ k::rules! {
         status: Running(),
     } => {
         k: [
-            CabiStoreTuple(ccid, opts, retptr, rtys, res_vals),
+            CabiStore(ccid, opts, retptr, CTTuple(rtys), CVTuple(res_vals)),
             CabiLowerStoreResultsDone(ccid, saved_stack),
             ..
         ],

@@ -70,7 +70,7 @@ fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Ve
     let engine = make_engine(component_model_implements)?;
     let mut core_store = Store::new(&engine, ());
     let mut core_linker: CoreLinker<()> = CoreLinker::new(&engine);
-    core_linker.allow_shadowing(true);
+    let mut registered_core = BTreeMap::new();
     let mut comp_linker: CompLinker<()> = CompLinker::new(&engine);
 
     let mut comp_slots: Vec<CompSlot> = Vec::new();
@@ -123,9 +123,16 @@ fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Ve
                 let target = resolve_inst(&active, &named, module.map(|id| id.name()))?;
                 match target {
                     ActiveInst::Core(inst) => {
-                        core_linker
-                            .instance(&mut core_store, name, *inst)
-                            .with_context(|| format!("failed to register core module `{name}`"))?;
+                        if registered_core.insert(name, *inst).is_some() {
+                            // A registration replaces the whole namespace, including
+                            // exports absent from the replacement instance.
+                            core_linker = CoreLinker::new(&engine);
+                            for (&key, &instance) in &registered_core {
+                                core_linker.instance(&mut core_store, key, instance)?;
+                            }
+                        } else {
+                            core_linker.instance(&mut core_store, name, *inst)?;
+                        }
                     }
                     ActiveInst::Component(slot_idx) => {
                         let slot_idx = *slot_idx;
@@ -159,7 +166,7 @@ fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Ve
             }
 
             WastDirective::Invoke(inv) => {
-                let vals = run_invoke(&active, &named, &mut core_store, &comp_slots, &inv)?;
+                let vals = run_invoke(&active, &named, &mut core_store, &comp_slots, &inv, false)?;
                 all_results.extend(vals.into_iter().map(|v| v.k));
             }
 
@@ -182,6 +189,12 @@ fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Ve
                 all_results.extend(actual.into_iter().map(|v| v.k));
             }
 
+            WastDirective::AssertTrap {
+                exec: WastExecute::Invoke(inv),
+                ..
+            } => {
+                run_invoke(&active, &named, &mut core_store, &comp_slots, &inv, true)?;
+            }
             WastDirective::AssertTrap { exec, .. } => {
                 let outcome = run_execute(
                     &engine,
@@ -193,8 +206,10 @@ fn execute_script(wast: Wast<'_>, component_model_implements: bool) -> Result<Ve
                     &comp_slots,
                     exec,
                 );
-                if outcome.is_ok() {
-                    bail!("assert_trap expected a trap, but execution succeeded");
+                match outcome {
+                    Err(e) if e.downcast_ref::<wasmtime::Trap>().is_some() => {}
+                    Err(e) => return Err(e),
+                    Ok(_) => bail!("assert_trap expected a trap, but execution succeeded"),
                 }
             }
 
@@ -336,7 +351,7 @@ fn run_execute(
     exec: WastExecute<'_>,
 ) -> Result<Vec<ActualResult>> {
     match exec {
-        WastExecute::Invoke(inv) => run_invoke(active, named, core_store, comp_slots, &inv),
+        WastExecute::Invoke(inv) => run_invoke(active, named, core_store, comp_slots, &inv, false),
         WastExecute::Wat(mut wat) => {
             let is_comp = matches!(wat, Wat::Component(_));
             let bytes = wat.encode()?;
@@ -372,6 +387,7 @@ fn run_invoke(
     core_store: &mut Store<()>,
     comp_slots: &[CompSlot],
     inv: &WastInvoke<'_>,
+    expect_trap: bool,
 ) -> Result<Vec<ActualResult>> {
     let target = resolve_inst(active, named, inv.module.map(|id| id.name()))?;
     match target {
@@ -385,7 +401,15 @@ fn run_invoke(
                 .map(|arg| wast_arg_to_core(core_store, arg))
                 .collect::<Result<_>>()?;
             let mut results = vec![CoreVal::I32(0); func.ty(&*core_store).results().len()];
-            func.call(&mut *core_store, &args, &mut results)?;
+            let call = func.call(&mut *core_store, &args, &mut results);
+            if expect_trap {
+                return match call {
+                    Err(e) if e.downcast_ref::<wasmtime::Trap>().is_some() => Ok(Vec::new()),
+                    Err(e) => Err(e),
+                    Ok(()) => bail!("assert_trap expected a trap, but execution succeeded"),
+                };
+            }
+            call?;
             results
                 .iter()
                 .map(|v| core_val_to_actual(v, &*core_store))
@@ -405,7 +429,16 @@ fn run_invoke(
                 .collect::<Result<_>>()?;
             let n_results = func.ty(&*store).results().len();
             let mut results = vec![CompVal::Bool(false); n_results];
-            func.call(&mut *store, &args, &mut results)?;
+            // Component ABI failures can be reported without a core Trap.
+            // Only errors during the call count, never lookup or argument decoding.
+            let call = func.call(&mut *store, &args, &mut results);
+            if expect_trap {
+                if call.is_ok() {
+                    bail!("assert_trap expected a trap, but execution succeeded");
+                }
+                return Ok(Vec::new());
+            }
+            call?;
             results
                 .iter()
                 .map(|v| {
@@ -960,6 +993,29 @@ mod tests {
             ans.refused.as_ref().map(|r| r.end.as_str()),
             Some("crate::semantics::trapped")
         );
+    }
+
+    #[test]
+    fn failed_lookup_is_not_a_guest_trap() {
+        for script in [
+            r#"(module) (assert_trap (invoke "missing") "unreachable")"#,
+            r#"(component) (assert_trap (invoke "missing") "unreachable")"#,
+        ] {
+            assert_eq!(run(script, false, "trap").end, "rejected");
+        }
+        let actual = r#"(module (func (export "boom") unreachable))
+                         (assert_trap (invoke "boom") "unreachable")"#;
+        assert_eq!(run(actual, false, "trap").end, "final");
+    }
+
+    #[test]
+    fn replacing_a_core_registration_removes_old_exports() {
+        let script = r#"(module (func (export "old")))
+                        (register "provider")
+                        (module (func (export "new")))
+                        (register "provider")
+                        (module (import "provider" "old" (func)))"#;
+        assert_eq!(run(script, false, "trap").end, "rejected");
     }
 
     #[test]

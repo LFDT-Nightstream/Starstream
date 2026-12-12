@@ -31,16 +31,14 @@ struct WastJsonVal {
 }
 
 pub fn run(source: &str, refused_end: &str) -> Answer {
+    // The input domain is independent of the tools installed on this host.
+    if is_component_source(source) {
+        return Answer::could_not_apply("core-only", "WABT only supports Core WebAssembly");
+    }
     if !tool_available("wast2json") || !tool_available("spectest-interp") {
         return Answer::unavailable(
             "WABT tools (`wast2json`, `spectest-interp`) not found on PATH",
         );
-    }
-
-    // Detect Component Model scripts up front so WABT cleanly reports
-    // `could-not-apply` (`core-only`) instead of a bogus parse failure.
-    if is_component_source(source) {
-        return Answer::could_not_apply("core-only", "WABT only supports Core WebAssembly");
     }
 
     let dir = match tempfile::tempdir() {
@@ -199,6 +197,20 @@ fn combine_output(stdout: &[u8], stderr: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn component_domain_does_not_depend_on_installed_tools() {
+        for source in [
+            "(component)",
+            "(module) (component)",
+            ";; comment\n(component",
+        ] {
+            let answer = run(source, "trapped");
+            assert_eq!(answer.end, "could-not-apply");
+            assert_eq!(answer.class.as_deref(), Some("core-only"));
+        }
+        assert!(!is_component_source("(module)"));
+    }
 
     #[test]
     fn json_val_to_k_normalizes_refs() {

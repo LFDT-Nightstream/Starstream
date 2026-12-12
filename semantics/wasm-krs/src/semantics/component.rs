@@ -3627,8 +3627,8 @@ k::rules! {
         k: [InvokeInst(RegInstCtor::RegComp(_), _, _), ..],
         status: Running(),
     } => {
-        k: [Trap("component export not found"), ..],
-        status: Running(),
+        k: [..],
+        status: Trapped("component export not found"),
     };
 
     collect_comp_results: {

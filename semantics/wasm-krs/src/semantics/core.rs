@@ -1849,9 +1849,10 @@ k::rules! {
         mods: ms,
         status: Running(),
     } => {
-        k: [Trap("unknown export"), ..],
+        // A failed script lookup never invokes guest code. It cannot satisfy assert_trap.
+        k: [..],
         mods: ms,
-        status: Running(),
+        status: Trapped("unknown export"),
     };
 
     collect_core_results: {

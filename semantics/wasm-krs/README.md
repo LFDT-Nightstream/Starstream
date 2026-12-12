@@ -84,14 +84,19 @@ Execution assumes valid modules/components (no static type-checking pass) and fo
 - `compare/` (`wasm-krs-compare`) & `kink/comparators/` — persistent `--serve` (`kink-adapter-serve/1` / `kink-implementation/6`) comparator adapters for **Wasmtime 51** (Core Wasm + Component Model + Canonical ABI + Resources, required) and **WABT** (`wast2json` + `spectest-interp`, Core Wasm, optional/advisory).
 - `kink/FLOW.toml` — KRS `kink` manifest (`[spec] krs = { package = "wasm-krs", definition = "main" }`, `[coverage] parser_productions = true`) using native `#[k::end(finished)]` / `#[k::end(refused)]` predicates and covering:
   - `cases/*.wat` — 25 positive syntax corpus documents (Core MVP, folded WAT, all enabled Core extensions, custom annotations, binary/quoted modules & components, empty optional forms, and Component Model types/resources/canonicals/structure/inline sugar; 728/728 `parser_productions`).
-  - `exec/*.wast` — 26 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, full-signature `call_indirect`, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, per-call-frame resource borrow lends/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/implicit outer lookups/core aliases/ascribed exports, inline sugar, and top-level component `(register ...)`.
-  - `refused/*.wast` — 17 negative runtime trap/error tests verifying `#[k::end(refused)]` (`crate::semantics::trapped`).
+  - `exec/*.wast` — 27 end-to-end execution test suites exercising Core `i32`/`i64` arithmetic/shifts/rotations/comparisons/sign-ext/traps, `extended-const`, structured multi-value control & tail calls, full-signature `call_indirect`, linear/bulk memory & tables (including overlapping copies, `externref`, and OOB traps), multi-module linking & `start`, Component Model flat + linear-memory lifting/lowering across all MVP types, cross-component indirect `canon lower` with separate memories/`cabi_realloc`, component instance `may_enter` poisoning on trap, per-call-frame resource borrow lends/destructors/borrow-leak/double-drop traps, `(alias outer ...)`/implicit outer lookups/core aliases/ascribed exports, inline sugar, and top-level component `(register ...)`.
+  - `refused/*.wast` — 18 negative runtime trap/error tests verifying `#[k::end(refused)]` (`crate::semantics::trapped`).
   - `malformed/*.wat` — 13 parse-negative documents with `expect = { rejected = "parse" }` (including invalid `\u{...}` UTF-16 surrogates & `> 0x10FFFF`).
   - `upstream/{core,component}/*.wast` (`scope = "compare"`) — 46 filtered official Core Wasm 2.0 (33) and Wasmtime Component Model (13) `.wast` parity suites imported via `scripts/import-upstream-wast.ts`.
   - `accepts` and `results` projections with required `wasmtime` and advisory `wabt` `[[implementation]]` legs and `[[check]]`s.
 - `kink/MUTATIONS.toml` — 28 authored semantic mutations (28/28 killed across `status`, `accepts`, and `results`).
 - `kink/PATTERNS.toml` — 14 structural end-state & result invariants (14/14 passing).
-- `kink/kink.lock` — locked across all four sections: `[run]` (28/28 killed), `[coverage]` (728/728 `parser_productions`, 524/564 Tier-2 flips), `[compare]` (204/204 required Wasmtime views `equal` across 102 compared programs), and `[query]` (14/14).
+- `kink/kink.lock` records run, coverage, comparison and query verdicts separately. Each command updates its own section.
+
+The optional WABT adapter searches the system PATH followed by `target/wabt/bin` at the repository root.
+Place both `wast2json` and `spectest-interp` there for a checkout-local installation.
+WABT checks Core script assertions. The adapter reconstructs results from passing assertions and cannot report the return values of bare invocations.
+Component Model scripts are outside its domain.
 
 To validate with `cargo` and `krs kink`:
 
