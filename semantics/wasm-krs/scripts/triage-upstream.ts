@@ -357,13 +357,15 @@ export class WasmtimeServeClient {
       reason?: string;
     };
     try {
-      answer = JSON.parse(parsed.row.stdout);
+      answer = parseRunnerJson(parsed.row.stdout);
     } catch (e) {
       return { kind: "error", message: `invalid answer JSON: ${String(e)}`, elapsedMs };
     }
 
     if (answer.end === "final") {
-      return { kind: "final", results: stringifyKrsCell(answer.cells?.results) ?? "", elapsedMs };
+      const results = stringifyKrsCell(answer.cells?.results);
+      if (results === null) return { kind: "error", message: "Missing Wasmtime results", elapsedMs };
+      return { kind: "final", results, elapsedMs };
     }
     if (answer.end === "rejected") {
       if (answer.refused) {
@@ -564,7 +566,7 @@ export class KrsSessionClient {
       };
     };
     try {
-      resp = JSON.parse(line);
+      resp = parseRunnerJson(line);
     } catch (e) {
       return {
         kind: "error",
@@ -662,8 +664,13 @@ function isKrsParseError(stderr: string): boolean {
   }
 }
 
-function normalizeWhitespace(s: string): string {
-  return s.replace(/\s+/g, " ").trim();
+// Runner protocols also encode wide integers as decimal strings or $int.
+// Preserve the numeric token before conversion to an IEEE-754 number.
+export function parseRunnerJson<T>(text: string): T {
+  return JSON.parse(text, (_, value, context) =>
+    typeof value === "number" && !Number.isSafeInteger(value) && /^-?\d+$/.test(context.source)
+      ? context.source
+      : value);
 }
 
 function canonicalizeJson(val: unknown): unknown {
@@ -691,7 +698,7 @@ function canonicalizeJson(val: unknown): unknown {
  * Convert a structured `krs --output end` / `krs-session/1` cell value to a
  * canonical comparable string.
  */
-function stringifyKrsCell(val: unknown): string | null {
+export function stringifyKrsCell(val: unknown): string | null {
   if (val === undefined || val === null) return null;
   if (typeof val === "string") return val;
   return JSON.stringify(canonicalizeJson(val));
@@ -760,7 +767,7 @@ async function runKrsFileOneShot(
   }
 
   try {
-    const end = JSON.parse(stdout) as {
+    const end = parseRunnerJson(stdout) as {
       class?: string;
       reason?: string;
       cells?: Record<string, unknown>;
@@ -794,14 +801,20 @@ async function runKrsFileOneShot(
   }
 }
 
-function classify(
+export function classify(
   file: string,
   wt?: WasmtimeOutcome,
   krs?: KrsOutcome,
 ): TriageEntry {
   const rel = relative(REPO_ROOT, resolve(file));
 
-  if (wt && (!krs || krs.kind === "unavailable")) {
+  if (krs?.kind === "unavailable") {
+    return { file: rel, bucket: "krs-error", wasmtime: wt, krs, detail: krs.reason };
+  }
+  if (krs?.kind === "finished" && krs.results === null) {
+    return { file: rel, bucket: "krs-error", wasmtime: wt, krs, detail: "Missing KRS results" };
+  }
+  if (wt && !krs) {
     const bucket: TriageBucket =
       wt.kind === "final"
         ? "wasmtime-only-ok"
@@ -828,7 +841,7 @@ function classify(
           : krs.kind === "parse-rejected"
             ? "krs-only-parse-rejected"
             : "krs-only-error";
-    return { file: rel, bucket, krs };
+    return { file: rel, bucket, krs, detail: krs.kind === "error" ? krs.message : undefined };
   }
 
   if (!wt || !krs) {
@@ -863,7 +876,7 @@ function classify(
   if (wt.kind === "final" && krs.kind === "finished") {
     if (
       krs.results !== null &&
-      normalizeWhitespace(wt.results) !== normalizeWhitespace(krs.results)
+      wt.results !== krs.results
     ) {
       return {
         file: rel,
@@ -998,6 +1011,7 @@ export async function triageFiles(opts: TriageOptions): Promise<TriageReport> {
       entry.bucket === "krs-parse-error" ||
       entry.bucket === "krs-timeout" ||
       entry.bucket === "krs-error" ||
+      entry.bucket === "krs-only-error" ||
       entry.bucket === "wasmtime-only-refused" ||
       entry.bucket === "wasmtime-only-parse-rejected" ||
       entry.bucket === "wasmtime-only-error"
