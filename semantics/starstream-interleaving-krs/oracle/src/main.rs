@@ -221,14 +221,35 @@ fn parse_commitment_input(
 }
 
 /// Fold the model's already framed transcript without reconstructing any records.
-fn run_fold() -> Result<Value, Box<dyn std::error::Error>> {
-    let blocks: Vec<[u64; 8]> = serde_json::from_reader(io::stdin().lock())?;
+fn digest_blocks(blocks: Vec<[u64; 8]>) -> Result<[u64; 4], Box<dyn std::error::Error>> {
     if blocks.is_empty() || blocks.iter().flatten().any(|&word| word >= F::ORDER_U64) {
         return Err("expected a nonempty transcript of canonical field words".into());
     }
     let blocks: Vec<_> = blocks.into_iter().map(|block| block.map(F::new)).collect();
     let digest = fold_blocks(EventCommitmentState::default(), &blocks).canonical_u64();
-    Ok(json!({ "digest": digest }))
+    Ok(digest)
+}
+
+// Each input is a process-local trace. Transaction-only steps belong to
+// the statement transcript and must never enter an instance commitment.
+fn trace_roots() -> Result<Value, Box<dyn std::error::Error>> {
+    let traces: BTreeMap<u32, Trace> = serde_json::from_reader(io::stdin().lock())?;
+    let mut roots = BTreeMap::new();
+    for (packed, trace) in traces {
+        if starstream_interleaving_prover::CoroutineId::from_packed(packed).is_none() {
+            return Err("reserved coroutine tag".into());
+        }
+        let mut blocks = Vec::new();
+        for step in &trace.0 {
+            let event = starstream_interleaving_spec::events::encode(step);
+            if event.is_empty() {
+                return Err("unexpected transaction step in instance trace".into());
+            }
+            blocks.extend(event);
+        }
+        roots.insert(packed, digest_blocks(blocks)?);
+    }
+    Ok(json!(roots))
 }
 
 fn run_commitment() -> Result<Value, Box<dyn std::error::Error>> {
@@ -380,9 +401,12 @@ fn run_schedule() -> Result<Value, Box<dyn std::error::Error>> {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let answer = match std::env::args().nth(1).as_deref() {
         Some("--commitment") => run_commitment()?,
-        Some("--fold") => run_fold()?,
+        Some("--fold") => {
+            json!({"digest": digest_blocks(serde_json::from_reader(io::stdin().lock())?)?})
+        }
+        Some("--trace-roots") => trace_roots()?,
         Some("--schedule") => run_schedule()?,
-        _ => return Err("expected --commitment, --fold or --schedule".into()),
+        _ => return Err("expected --commitment, --fold, --trace-roots or --schedule".into()),
     };
     serde_json::to_writer(io::stdout().lock(), &answer)?;
     Ok(())
