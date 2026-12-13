@@ -43,13 +43,15 @@ If the file was open during setup, run **Lean 4: Restart File**.
 ## What to review
 
 The public theorems are in [TraceRefinement.lean](TraceRefinement.lean):
-`traceRefinement`, `segmentRefinement`, `branchRecordsEvent` and
-`representsZeroInitialized`. Their statements are built from the definitions in
+`traceRefinement`, `segmentRefinement`, `branchRecordsEvent`,
+`wellFormedPreserved`, `wellFormedInitial`, `representsZeroInitialized` and
+`wellFormedZeroInitialized`. Their statements are built from the definitions in
 [Statement.lean](TraceRefinement/Statement.lean), which contains no proofs:
 `Represents`, `MatchingStep`, `eventSystem` and `traceEvents`.
-`Represents` in turn refers to `DispatchContext`, `CallFrames`, `ArenaLinks`,
-`LocalScopes`, `SavedFrames`, `TokenIdle` and `Preloaded`, which are defined next to their
-lemmas in `Bridge/` and `Spec/`.
+`Represents` in turn refers to `DispatchContext`, `CallFrames` and `Preloaded`,
+which are defined next to their lemmas in `Bridge/`. `WellFormed`, in
+[Invariant.lean](TraceRefinement/Spec/Invariant.lean), collects `ArenaLinks`,
+`LocalScopes`, `TokenIdle` and `SavedFrames` from `Spec/`.
 
 The rest is internal and sits under `TraceRefinement/`:
 
@@ -62,14 +64,21 @@ The rest is internal and sits under `TraceRefinement/`:
 
 - `traceRefinement` takes an accepted circuit run, an abstract starting state
   represented by its input columns and initial memory, and a signer preload
-  predicate on that memory. If every row selects one of the ten supported
+  predicate on that memory. If every row selects one of the eleven supported
   opcodes, it constructs a sequence of Quint steps and proves that
   the final abstract state is represented by the output columns and final
   memory. The signer preload predicate also holds at the end.
 - `segmentRefinement` applies the same theorem to a nonempty contiguous
   segment. Memory replay supplies its two memory boundaries. The prefix and
   suffix can contain arbitrary opcodes. The starting abstract state must
-  represent the segment's entry boundary.
+  represent the segment's entry boundary and be well formed. Both theorems
+  return `WellFormed` of the final state, so adjacent segments compose.
+- `wellFormedPreserved` proves that every step of the imported Quint system
+  keeps the state well formed. It mentions no circuit. `wellFormedInitial`
+  proves it for a transaction that has not started. The imported module has
+  only the eleven supported actions, none of which starts a transaction, so
+  `WellFormed` at a segment's entry is still an assumption; each action
+  imported later has to be added to the preservation proof.
 - `eventSystem` uses the imported Quint `Event` type for its labels. The
   [Quint bridge](lean_bridge.qnt) defines `take(event)`, which dispatches to the
   opcode action and records its input in `last_event`. The closed `step` chooses
@@ -78,7 +87,7 @@ The rest is internal and sits under `TraceRefinement/`:
   and operands against the circuit row. `branchRecordsEvent` proves that every
   branch of `take` leaves in `last_event` an event from that set with the
   branch's own constructor, so labelling a step by `last_event` loses nothing.
-  The axiom check on `segmentRefinement` covers all ten opcode proofs and
+  The axiom check on `segmentRefinement` covers all eleven opcode proofs and
   the whole-run theorem.
 
 ### Boundary representation
@@ -97,21 +106,16 @@ after-column. Consecutive rows share a boundary by `ValidRun` continuity.
 
 The representation relates the transaction phase, current coroutine and phase,
 call-stack length, effect arena length, visible head, local depth and method
-dictionary length. While a token has the turn, local depth is zero and no
-resume is pending (`TokenIdle`). Outside a pending
-search, the head must have enough ancestors to account for every locally owned
-scope. During search, skipping a candidate moves the head while preserving the
-raiser's depth.
+dictionary length.
 
 Parent cells encode the Quint parents of allocated scopes. For every valid
 method slot, a registration bit of one means the corresponding node registers
 that effect. This also covers future node IDs: their registrations start clear,
 so push can allocate an empty scope without clearing any registration cells.
 Nebula's RAM is zero-initialized and every in-range cell is readable, so
-reading a cell does not show that its scope exists. `ArenaLinks` carries that
-instead, as an invariant of the Quint arena: the visible head and every stored
-parent name an allocated node. Pop gets a nonempty head from its positive
-local depth, and skip and entry get it from the circuit's head-inverse row.
+reading a cell does not show that its scope exists. `WellFormed` carries that
+instead (see below). Pop gets a nonempty head from its positive local depth,
+and skip and entry get it from the circuit's head-inverse row.
 
 The caller supplies the entry representation and signer preload. For effect
 dispatch this includes an interpretation of the method slots below the carried
@@ -124,20 +128,70 @@ arguments. A raise inside the segment establishes that condition from its own
 writes.
 
 The frame memories describe every frame of the call stack: its caller, whether
-it is an effect frame, and the phase, head and local depth it saved. Raise
-writes them, and exit and resume read them back from the top frame.
-`SavedFrames` adds what memory cannot show. Every frame saved a phase that is
-not itself waiting for a handler search, a resume or a call result. An effect
-frame's caller is not a token, and its saved head and depth are still valid in
-the arena. Like `ArenaLinks`, this is an invariant of the Quint state that the
-caller supplies at entry.
+it is an effect frame, whether it is a constructor call, and the phase, head
+and local depth it saved. Raise writes them, and exit, resume, return and
+receive read them back from the top frame.
 
 A result on its way to its receiver waits in the pending-value registers. While
 a resume or a call result is pending, the relation requires that the top
-frame's expected result is that value. Between a handler's exit and the
+frame's expected result is that value. A handler exit and a return put it
+there. Between a handler's exit and the
 raiser's resume, the handler keeps the turn on both sides, as the raiser does
 during the search; resume then reads the caller from the frame and hands the
 turn back.
+
+### Well-formed Quint states
+
+`WellFormed` is what the proofs need of the Quint state that memory cannot
+show. It has seven parts:
+
+- `ArenaLinks`: the visible head and every stored parent name an allocated
+  node.
+- `LocalScopes`: outside a pending search, the head has enough ancestors to
+  account for every locally owned scope. During search, skipping a candidate
+  moves the head while preserving the raiser's depth.
+- `TokenIdle`: while a token has the turn, local depth is zero and no resume is
+  pending.
+- `SavedFrames`: every frame saved a phase that is not itself waiting for a
+  handler search, a resume, a call result or a resource handle. Its saved head
+  and depth are still valid in the arena, the depth is zero if the caller is a
+  token, and a constructor frame's caller is not the transaction root.
+- `Enabled`: every UTXO that has or can get the turn has an entry in
+  `enabled_methods`: the current coroutine, each frame's caller and each
+  scope's owner.
+- `Instances`: the instance stack has an entry for every frame that is not an
+  effect frame, and only such a frame waits for a call result.
+- `Anchored`: the effect context agrees with the call stack. While the callee
+  of a program or constructor frame runs, the head is exactly as many scopes
+  above the head the frame saved as the local depth says. Once a callee is
+  done, the context is the one its frame saved. Frames link the same way down
+  the stack, and a frame expects the unit result until its callee supplies
+  one.
+
+`Anchored` is what lets a return keep the head: Quint restores only the local
+depth, and with no scope of its own left open the callee sees the head it was
+called with. The unit-result part matches the circuit, which forces a unit
+result on a return to the root, from a constructor or from a token, where
+Quint compares against the frame's expected result. The constructor-frame part
+matches the circuit's phase selection, which treats its root and constructor
+indicators as exclusive.
+
+`Enabled` and `Instances` are about the embedding, not the circuit. Quint
+fails on a missing map key, an out-of-range list index or a slice past the
+end, where the Lean embedding returns a default. A Lean step could then exist
+where Quint has none. These are the partial operations in the imported
+actions and what makes each defined:
+
+| Operation | Where | Defined by |
+| --- | --- | --- |
+| `effect_arena[head]`, `replaceAt` at the head | pop, add, skip, enter | `ArenaLinks` |
+| `call_stack.last()`, `replaceAt` at the top, `pop_last` | skip, enter, exit, resume, receive, return | `action_allowed` requires a nonempty call stack |
+| `instance_stack.pop_last()` | receive | `Instances` |
+| `enabled_methods.get(curr)` | return by a UTXO | `Enabled` |
+
+The opcode proofs read these facts from the state before a row. They do not
+re-establish them afterwards: the row's Quint step does, by
+`wellFormedPreserved`.
 
 `representsZeroInitialized` proves the relation for a concrete boundary with
 one allocated scope, all-zero RAM and a zero-padded two-entry method ROM, so
@@ -158,6 +212,7 @@ remains separate work.
 | `EnterEffectHandler` | The candidate registers the pending effect. Its owner and frame ID come from scope RAM, and all eight argument limbs agree with the pending frame. Entry installs the parent head and resets local depth. |
 | `ExitEffectHandler` | The handler body is balanced: local depth is zero. The top frame is an effect frame, and its saved head and depth become the current ones. The result goes to the pending-value registers and into the Quint frame. |
 | `ReceiveCallResult` | The caller has the turn: the frame's caller cell equals the current coroutine. The reported result equals the pending value, which is the frame's expected result. The frame is popped and its saved phase becomes current. |
+| `Return` | The phase is `Executing`, `ConstructorExecuting` or `Registering`, the local depth is zero, and the top frame is not an effect frame. The turn goes to the frame's caller with the saved local depth, and the head is kept. A return to the transaction root pops the frame and continues in `Executing`. Any other return keeps the frame, records the result in it and in the pending value, and waits in `CallResultPending`, or `NewResourceHandlePending` for a constructor frame. The result is unit on a return to the root, from a constructor or from a token. |
 | `ResumeEffect` | The reported result equals the pending value, which is the frame's expected result. The frame is popped, and its caller and saved phase, read from frame RAM, become current. |
 
 [ExecutionRows.lean](TraceRefinement/Circuit/ExecutionRows.lean) derives selector, phase, register and

@@ -35,14 +35,6 @@ theorem representsZeroInitialized : Represents (registers witnessCarried) witnes
     obtain ⟨rfl, rfl⟩ := witnessNode lookup
     simp +decide [witnessMemory] at cell
     simp [← cell, witnessScope, headCode]
-  links := by
-    constructor
-    · intro i visible
-      have : i = 0 := (Option.some.inj visible).symm
-      subst i; decide
-    · intro node member i parent
-      have : node = witnessScope := by simpa [witnessState] using member
-      subst node; cases parent
   dispatch := by
     rw [show (registers witnessCarried).methods = 2 by decide]
     refine ⟨witnessName, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
@@ -76,17 +68,42 @@ theorem representsZeroInitialized : Represents (registers witnessCarried) witnes
         simp [witnessScope] at member
     · intro pending
       exact absurd pending (by decide)
+  frames := fun i frame lookup => by
+    rw [show witnessState.state.call_stack = [] from rfl] at lookup
+    cases lookup
+  result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
+
+theorem witnessWellFormed : WellFormed witnessState where
+  links := by
+    constructor
+    · intro i visible
+      have : i = 0 := (Option.some.inj visible).symm
+      subst i; decide
+    · intro node member i parent
+      have : node = witnessScope := by simpa [witnessState] using member
+      subst node; cases parent
   localScopes := fun _ => .push (head := 0) witnessScope rfl (.base _ _)
   token := by
     intro i token
     rw [show witnessState.state.curr = .Coord 0 from rfl] at token
     cases token
-  frames := fun i frame lookup => by
-    rw [show witnessState.state.call_stack = [] from rfl] at lookup
-    cases lookup
   saved := fun frame member => by
     rw [show witnessState.state.call_stack = [] from rfl] at member
     cases member
-  result := fun waiting => by rcases waiting with h | h <;> exact absurd h (by decide)
+  enabled := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro i h; cases h
+    · intro frame member; cases member
+    · intro node member
+      have : node = witnessScope := by simpa [witnessState] using member
+      subst node; intro i h; cases h
+  instances := ⟨Nat.zero_le _, fun h => by cases h⟩
+  anchored := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rw [show witnessState.state.call_stack = [] from rfl]
+    · exact List.isChain_nil
+    · intro _ _ top member; cases member
+    · intro _ top member; cases member
+    · intro frame member; cases member
+    · intro _ frame member; cases member
 
 end TraceRefinement.Proof

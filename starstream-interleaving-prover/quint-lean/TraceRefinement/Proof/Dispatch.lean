@@ -21,8 +21,7 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
     (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, path, tokenDepth,
-    frames, raised, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -40,8 +39,6 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
     simp only [phase] at vals
     revert vals
     cases s.state.curr_cid_phase <;> decide
-  have resting : Resting s.state.curr_cid_phase := by
-    rcases live with h | h | h <;> rw [h] <;> exact ⟨by decide, by decide, by decide⟩
   have nonToken (i : Int) (hc : s.state.curr = .Token i) : False := by
     rw [hc] at curr
     exact ExecutionRows.eventOwnerNotToken (Or.inr (Or.inl rfl)) sel satisfied i curr
@@ -63,28 +60,26 @@ theorem advanceRaise {events : EventSet} {w m f s} (sel : ExecutionRows.Selected
   · exact stable.2.trans depth
   · exact (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
   · exact parentMap
-  · exact links
   · exact .cast methods (contextRaise sel satisfied replay ctx nonToken stack)
-  · exact fun h => (h rfl).elim
-  · exact fun i hi => (nonToken i hi).elim
   · have saves := ExecutionRows.raiseSaves sel satisfied
     have address : word w FrameMemory.frame = (s.state.call_stack.length : Int) :=
       (ExecutionRows.writeFrameAddress sel satisfied).trans stack
     have writes := FrameMemory.raiseWrites sel satisfied replay
     rw [address] at writes
-    refine frames.push _ writes ⟨curr, ?_, saves.1.trans phase, saves.2.1.trans head, saves.2.2.trans depth⟩
+    have plain : word w FrameMemory.constructor = 0 :=
+      congrArg (fun x : F => (x.val : Int)) (ExecutionRows.raisePlain sel satisfied)
+    refine frames.push _ writes ⟨curr, ?_, ⟨fun on => (by rw [plain] at on; cases on), fun ctor => (by cases ctor)⟩,
+      saves.1.trans phase, saves.2.1.trans head, saves.2.2.trans depth⟩
     have flag : word w FrameMemory.isEffect = 1 :=
       congrArg (fun x : F => (x.val : Int)) (ExecutionRows.effectFrame (Or.inl rfl) sel satisfied)
     exact ⟨fun _ => rfl, fun _ => flag⟩
-  · exact raised.raise _ resting ⟨fun i hi => nonToken i hi, links.visible, path resting.1⟩
   · exact fun h => by rcases h with h | h <;> cases h
 
 theorem advanceSearch {events : EventSet} {op w m f s}
     (which : op = .skipEffectHandler ∨ op = .enterEffectHandler) (sel : ExecutionRows.Selected op w)
-    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w) :
+    (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, _, tokenDepth,
-    frames, raised, _⟩ := rep
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -136,7 +131,7 @@ theorem advanceSearch {events : EventSet} {op w m f s}
   | none => simp [visible, headCode] at candidate
   | some i =>
     rw [visible] at readParent readReg
-    obtain ⟨lo, bound⟩ := links.visible i visible
+    obtain ⟨lo, bound⟩ := wf.links.visible i visible
     let j := i.toNat
     have ji : (j : Int) = i := Int.toNat_of_nonneg lo
     have small : j < s.state.effect_arena.length := by omega
@@ -149,8 +144,6 @@ theorem advanceSearch {events : EventSet} {op w m f s}
     have parent : word w (CircuitRow.column "COL_EFFECT_HEAD_AFTER") =
         headCode (Quint.List.nth s.state.effect_arena i).parent := by
       rw [nth]; exact parentMap j node atNode _ (by simpa [ji, headCode] using readParent)
-    have linksOut : ArenaLinks s.state.effect_arena (Quint.List.nth s.state.effect_arena i).parent := by
-      rw [nth]; exact links.parent atNode
     have member := tables.registration j (EffectDictionary.slot w) _ slotIn.1 slotIn.2
       (by simpa [ji, headCode] using readReg)
     simp only [registeredAt, atNode, Option.some.injEq, exists_eq_left', nameEq] at member
@@ -171,13 +164,9 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact (ExecutionRows.skipDepth sel satisfied).trans depth
       · exact arena
       · exact parentMap
-      · exact linksOut
       · exact .cast methods ⟨name, dictOut, tablesOut, fun _ => ⟨nonToken, EffectDictionary.slot w, limbs,
           EffectFrame.keep (by decide) sel replay stored, kind, nameEq ▸ identity, arguments⟩⟩
-      · exact fun h => (h pending).elim
-      · exact tokenDepth
       · exact framesOut
-      · exact raised
       · exact fun h => by rcases h with h | h <;> exact absurd (pending.symm.trans h) (by decide)
     · have allowed : Allowed s .EnterEffectHandler := by
         cases hc : s.state.curr <;> simp_all [Allowed, action_allowed, FieldRepresentation.get, getFrom]
@@ -214,12 +203,8 @@ theorem advanceSearch {events : EventSet} {op w m f s}
       · exact congrArg (fun x : F => (x.val : Int)) (ExecutionRows.enterScope sel satisfied).2.2.2.2
       · exact arena
       · exact parentMap
-      · exact linksOut
       · exact .cast methods ⟨name, dictOut, tablesOut, fun h => by cases h⟩
-      · exact fun _ => LocalScopes.base _ _
-      · exact fun _ _ => ⟨rfl, fun h => by cases h⟩
       · exact framesOut
-      · exact raised
       · exact fun h => by rcases h with h | h <;> cases h
 
 end TraceRefinement.Proof

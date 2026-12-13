@@ -15,6 +15,7 @@ private def push := column "COL_CALL_STACK_PUSH"
 private def pop := column "COL_CALL_STACK_POP"
 def callTarget := column "COL_CALL_TARGET"
 def isEffect := column "COL_CALL_FRAME_IS_EFFECT"
+def constructor := column "COL_CALL_FRAME_CONSTRUCTOR"
 def savedPhase := column "COL_CALL_FRAME_SAVED_PHASE"
 def savedHead := column "COL_CALL_FRAME_SAVED_EFFECT_HEAD"
 def savedDepth := column "COL_CALL_FRAME_SAVED_EFFECT_DEPTH"
@@ -27,11 +28,13 @@ theorem raiseWrites {w m f} (sel : Selected .raiseEffect w) (sat : circuit.Sat w
     (replay : Replay m (circuit.events w) f) (a : Address) :
     (f CallStackMemory.caller a = if a = [word w frame] then some (word w (column "COL_CURR_BEFORE")) else m CallStackMemory.caller a) ∧
     (f CallStackMemory.isEffect a = if a = [word w frame] then some (word w isEffect) else m CallStackMemory.isEffect a) ∧
+    (f CallStackMemory.constructor a = if a = [word w frame] then some (word w constructor) else m CallStackMemory.constructor a) ∧
     (f CallStackMemory.savedPhase a = if a = [word w frame] then some (word w savedPhase) else m CallStackMemory.savedPhase a) ∧
     (f CallStackMemory.savedHead a = if a = [word w frame] then some (word w savedHead) else m CallStackMemory.savedHead a) ∧
     (f CallStackMemory.savedDepth a = if a = [word w frame] then some (word w savedDepth) else m CallStackMemory.savedDepth a) := by
   have on : EffectPorts.gate w push := gateOf (stackGates sel sat).1
   exact ⟨EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
+    EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
     EffectPorts.written (cs := [frame]) replay (by decide) (by decide) on a,
@@ -47,12 +50,13 @@ private theorem pushOff {op w} (other : op ≠ .raiseEffect) (sel : Selected op 
 theorem stable {op w m f} (other : op ≠ .raiseEffect) (sel : Selected op w) (sat : circuit.Sat w)
     (replay : Replay m (circuit.events w) f) :
     f CallStackMemory.caller = m CallStackMemory.caller ∧ f CallStackMemory.isEffect = m CallStackMemory.isEffect ∧
+    f CallStackMemory.constructor = m CallStackMemory.constructor ∧
     f CallStackMemory.savedPhase = m CallStackMemory.savedPhase ∧ f CallStackMemory.savedHead = m CallStackMemory.savedHead ∧
     f CallStackMemory.savedDepth = m CallStackMemory.savedDepth := by
   have off := pushOff other sel sat
   exact ⟨(EffectPorts.noWrite replay _ push off (by decide)).1, (EffectPorts.noWrite replay _ push off (by decide)).1,
     (EffectPorts.noWrite replay _ push off (by decide)).1, (EffectPorts.noWrite replay _ push off (by decide)).1,
-    (EffectPorts.noWrite replay _ push off (by decide)).1⟩
+    (EffectPorts.noWrite replay _ push off (by decide)).1, (EffectPorts.noWrite replay _ push off (by decide)).1⟩
 
 /-- Handler exit reads the effect flag and the saved effect context of the top frame. -/
 theorem exitReads {w m f} (sel : Selected .exitEffectHandler w) (sat : circuit.Sat w)
@@ -100,5 +104,24 @@ theorem receiveReads {w m f} (sel : Selected .receiveCallResult w) (sat : circui
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.caller [frame] callTarget pop = true) popOn)
   · exact (EffectPorts.noWrite replay CallStackMemory.savedPhase push off (by decide)).2 _ _
       (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedPhase [frame] savedPhase Opcode.receiveCallResult.selector = true) on)
+
+/-- A return reads the caller, both frame flags and the saved local depth of the top frame. -/
+theorem returnReads {w m f} (sel : Selected .returnCall w) (sat : circuit.Sat w)
+    (replay : Replay m (circuit.events w) f) :
+    m CallStackMemory.caller [word w frame] = some (word w callTarget) ∧
+    m CallStackMemory.isEffect [word w frame] = some (word w isEffect) ∧
+    m CallStackMemory.constructor [word w frame] = some (word w constructor) ∧
+    m CallStackMemory.savedDepth [word w frame] = some (word w savedDepth) := by
+  have off := pushOff (by decide) sel sat
+  have on := EffectPorts.on sel
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (EffectPorts.noWrite replay CallStackMemory.caller push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.caller [frame] callTarget Opcode.returnCall.selector = true) on)
+  · exact (EffectPorts.noWrite replay CallStackMemory.isEffect push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.isEffect [frame] isEffect Opcode.returnCall.selector = true) on)
+  · exact (EffectPorts.noWrite replay CallStackMemory.constructor push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.constructor [frame] constructor Opcode.returnCall.selector = true) on)
+  · exact (EffectPorts.noWrite replay CallStackMemory.savedDepth push off (by decide)).2 _ _
+      (EffectPorts.readEvent (cs := [frame]) (by decide : EffectPorts.hasRead CallStackMemory.savedDepth [frame] savedDepth Opcode.returnCall.selector = true) on)
 
 end FrameMemory

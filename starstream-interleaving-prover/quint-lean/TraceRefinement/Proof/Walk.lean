@@ -1,6 +1,7 @@
 import TraceRefinement.Proof.Guest
 import TraceRefinement.Proof.Dispatch
 import TraceRefinement.Proof.Resume
+import TraceRefinement.Proof.Return
 
 /-! The dispatch over all supported opcodes and the induction over rows. -/
 
@@ -19,20 +20,21 @@ set_option maxRecDepth 8192
 private theorem advanceCovered {events : EventSet} {w m f s} (op : ExecutionRows.Opcode)
     (sel : ExecutionRows.Selected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
     (member : circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers) :
     ∃ t, MatchingStep events w s t ∧ Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
   cases op with
-  | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep available (fun _ => member sel.active)
-  | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep available (by simp)
-  | pushEffectHandlerFrame => exact advance (op := .pushEffectHandlerFrame) sel satisfied replay rep available (by simp)
-  | addEffectHandler => exact advance (op := .addEffectHandler) sel satisfied replay rep available (by simp)
-  | skipEffectHandler => exact advanceSearch (Or.inl rfl) sel satisfied replay rep available
-  | enterEffectHandler => exact advanceSearch (Or.inr rfl) sel satisfied replay rep available
+  | assertSignedBy => exact advance (op := .assertSignedBy) sel satisfied replay rep wf available (fun _ => member sel.active)
+  | popEffectHandlerFrame => exact advance (op := .popEffectHandlerFrame) sel satisfied replay rep wf available (by simp)
+  | pushEffectHandlerFrame => exact advance (op := .pushEffectHandlerFrame) sel satisfied replay rep wf available (by simp)
+  | addEffectHandler => exact advance (op := .addEffectHandler) sel satisfied replay rep wf available (by simp)
+  | skipEffectHandler => exact advanceSearch (Or.inl rfl) sel satisfied replay rep wf available
+  | enterEffectHandler => exact advanceSearch (Or.inr rfl) sel satisfied replay rep wf available
   | raiseEffect => exact advanceRaise sel satisfied replay rep available
   | exitEffectHandler => exact advanceExit sel satisfied replay rep available
-  | resumeEffect => exact advanceResume sel satisfied replay rep available
-  | receiveCallResult => exact advanceReceive sel satisfied replay rep available
+  | resumeEffect => exact advanceResume sel satisfied replay rep wf available
+  | receiveCallResult => exact advanceReceive sel satisfied replay rep wf available
+  | returnCall => exact advanceReturn sel satisfied replay rep wf available
 
 theorem walk {events : EventSet} (rows : List circuit.Assignment)
     {input output : List F} {m final : MemoryState} {s : SpecState}
@@ -44,8 +46,9 @@ theorem walk {events : EventSet} (rows : List circuit.Assignment)
     (supported : ∀ w ∈ rows, Supported w)
     (available : ∀ w ∈ rows, RowAvailable events w)
     (members : ∀ w ∈ rows, circuit.env w assertSignedBySelector = 1 → requestedSigner w ∈ s.state.tx_signers)
-    (rep : Represents (registers input) m s) :
-    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents (registers output) final t ∧ t.state.tx_signers = s.state.tx_signers := by
+    (rep : Represents (registers input) m s) (wf : WellFormed s) :
+    ∃ t, Steps (MatchingStep events) s rows t ∧ Represents (registers output) final t ∧ WellFormed t ∧
+      t.state.tx_signers = s.state.tx_signers := by
   induction rows generalizing input m s with
   | nil => simp at firstRow
   | cons w ws ih =>
@@ -55,21 +58,24 @@ theorem walk {events : EventSet} (rows : List circuit.Assignment)
     have satRow := satisfied w List.mem_cons_self
     have sel := ExecutionRows.selectedOfActive (op := op) satRow active
     obtain ⟨mid, replayRow, replayTail⟩ := BoundaryReplay.split (xs := circuit.events w) replay
-    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op sel satRow replayRow rep (available w List.mem_cons_self) (members w List.mem_cons_self)
+    obtain ⟨t, step, repOut, signers⟩ := advanceCovered op sel satRow replayRow rep wf (available w List.mem_cons_self) (members w List.mem_cons_self)
+    have wfOut : WellFormed t := by
+      obtain ⟨branch, taken⟩ := step.2.2
+      exact wf.step taken
     cases ws with
     | nil =>
       simp at lastRow
       subst output
       cases replayTail
-      exact ⟨t, .cons step (.nil t), repOut, signers⟩
+      exact ⟨t, .cons step (.nil t), repOut, wfOut, signers⟩
     | cons next tail =>
       have link : circuit.stateOut w = circuit.stateIn next := (List.isChain_cons_cons.mp chain).1
-      obtain ⟨u, steps, finalRep, finalSigners⟩ := ih (input := circuit.stateIn next) rfl
+      obtain ⟨u, steps, finalRep, finalWf, finalSigners⟩ := ih (input := circuit.stateIn next) rfl
         (by simpa using lastRow) (List.isChain_cons_cons.mp chain).2 replayTail
         (fun z hz => satisfied z (List.mem_cons_of_mem _ hz))
         (fun z hz => supported z (List.mem_cons_of_mem _ hz))
         (fun z hz => available z (List.mem_cons_of_mem _ hz))
-        (fun z hz active => signers ▸ members z (List.mem_cons_of_mem _ hz) active) (link ▸ repOut)
-      exact ⟨u, .cons step steps, finalRep, finalSigners.trans signers⟩
+        (fun z hz active => signers ▸ members z (List.mem_cons_of_mem _ hz) active) (link ▸ repOut) wfOut
+      exact ⟨u, .cons step steps, finalRep, finalWf, finalSigners.trans signers⟩
 
 end TraceRefinement.Proof

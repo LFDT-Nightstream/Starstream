@@ -12,6 +12,7 @@ module lean_bridge {
     | ExitEffectHandlerEvent(StarstreamValue)
     | ResumeEffectEvent(StarstreamValue)
     | ReceiveCallResultEvent(StarstreamValue)
+    | ReturnEvent(StarstreamValue)
 
   // The circuit trace supplies one set of events for the entire replay.
   const events: Set[Event]
@@ -32,6 +33,7 @@ module lean_bridge {
       | ExitEffectHandlerEvent(result) => exit_effect_handler({ value: result })
       | ResumeEffectEvent(result) => resume_effect({ value: result })
       | ReceiveCallResultEvent(result) => receive_call_result({ value: result })
+      | ReturnEvent(result) => return({ value: result })
     },
     last_event' = event,
   }

@@ -926,7 +926,11 @@ fn visit_return(b: &mut TaggedR1csBuilder<'_, ConstraintScope>) {
     let constructor_phase =
         F::new(crate::ivc_state::CurrPhase::NewResourceHandlePending.value() as u64);
     // Start with the method receive phase, then select the root or constructor
-    // phase using their mutually exclusive indicators.
+    // phase using their mutually exclusive indicators. No constraint makes them
+    // exclusive: a constructor frame whose caller is Coord(0) would get phase 1
+    // here where the spec says Executing. The Lean refinement assumes the spec
+    // never builds such a frame (`SavedContext.called`), which the opcodes that
+    // push constructor frames have to prove.
     b.push_gated_linear_zero(
         Opcode::Return.selector(),
         [

@@ -68,6 +68,47 @@ theorem LocalScopes.register {s : SpecState} (i : Nat) (effect : String)
     LocalScopes (afterAdd s i effect).state.effect_arena s.state.effect_head s.state.effect_local_depth :=
   path.transport (addKeeps s i effect)
 
+/-- `head` sits exactly `n` allocated scopes above `base`. -/
+inductive Above (arena : List EffectScope) (base : Option Int) : Option Int → Int → Prop
+  | here : Above arena base base 0
+  | push {head : Nat} {n : Int} (scope : EffectScope) (atHead : arena[head]? = some scope) (nonneg : 0 ≤ n)
+      (rest : Above arena base scope.parent n) : Above arena base (some (head : Int)) (n+1)
+
+theorem Above.nonneg {arena base head n} (path : Above arena base head n) : 0 ≤ n := by
+  cases path <;> omega
+
+/-- With no scope of its own open, an invocation sees the head it started with. -/
+theorem Above.grounded {arena base head n} (path : Above arena base head n) (zero : n = 0) : head = base := by
+  cases path with
+  | here => rfl
+  | push _ _ nonneg _ => omega
+
+theorem Above.pop {arena base i n} (path : Above arena base (some i) n) (positive : 0 < n) :
+    Above arena base (Quint.List.nth arena i).parent (n-1) := by
+  cases path with
+  | here => omega
+  | @push j k scope atHead nonneg rest =>
+    simpa [Quint.List.nth, List.getD, atHead, show ¬(j : Int) < 0 by omega] using rest
+
+theorem Above.transport {a b : List EffectScope} {base head n} (path : Above a base head n)
+    (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
+    Above b base head n := by
+  induction path with
+  | here => exact .here
+  | push node lookup nonneg _ ih =>
+    obtain ⟨node', h, parent⟩ := same _ _ lookup
+    exact .push node' h nonneg (parent ▸ ih)
+
+theorem Above.allocate {s : SpecState} {base} (id : Int)
+    (path : Above s.state.effect_arena base s.state.effect_head s.state.effect_local_depth) :
+    Above (afterPush s id).state.effect_arena base (afterPush s id).state.effect_head
+      (afterPush s id).state.effect_local_depth := by
+  apply Above.push (head := s.state.effect_arena.length) (scope := {
+    parent := s.state.effect_head, owner := s.state.curr, frame_id := id, effects := Quint.Set.ofList [] })
+  · simp [afterPush]
+  · exact path.nonneg
+  · exact path.transport (pushKeeps s id)
+
 /-- The visible head and every stored parent link name an allocated node. This is an
 invariant of the abstract arena alone: memory cannot supply it, because a readable cell
 need not belong to an allocated scope.
@@ -128,32 +169,40 @@ theorem ArenaLinks.register {s : SpecState} (i : Nat) (effect : String)
         simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup
       exact links.stored node (List.mem_of_getElem? unchanged) j parent
 
+/-- The callee of the top frame is done and its result waits for the caller. -/
+def Returned (phase : CurrPhase) : Prop :=
+  phase = .EffectResumePending ∨ phase = .CallResultPending ∨ phase = .NewResourceHandlePending
+
 /-- A phase a frame may have saved: its caller was not itself waiting for a handler search, a
 resume or a call result. -/
 def Resting (phase : CurrPhase) : Prop :=
-  phase ≠ .EffectHandlerPending ∧ phase ≠ .EffectResumePending ∧ phase ≠ .CallResultPending
+  phase ≠ .EffectHandlerPending ∧ phase ≠ .EffectResumePending ∧ phase ≠ .CallResultPending ∧
+    phase ≠ .NewResourceHandlePending
 
-/-- What an effect frame saved when it was raised: a caller that is not a token, and an effect
-context that is still valid in the arena. -/
+theorem Resting.running {phase : CurrPhase} (resting : Resting phase) : ¬Returned phase :=
+  fun returned => returned.elim resting.2.1 fun h => h.elim resting.2.2.1 resting.2.2.2
+
+/-- What a frame saved when it was pushed: an effect context that is still valid in the arena,
+with no local scopes if the caller is a token. The transaction root calls only the entry
+script, never a constructor. -/
 structure SavedContext (arena : List EffectScope) (frame : CallFrame) : Prop where
-  caller : ∀ i, frame.caller ≠ .Token i
+  called : frame.kind = .ConstructorCall → frame.caller ≠ .Coord 0
+  idle : ∀ i, frame.caller = .Token i → frame.saved_effect_depth = 0
   head : ∀ i, frame.saved_effect_head = some i → 0 ≤ i ∧ i < (arena.length : Int)
   scopes : LocalScopes arena frame.saved_effect_head frame.saved_effect_depth
 
-/-- Every frame on the call stack saved a resting phase, and every effect frame holds a valid
-saved context. Like `ArenaLinks`, this is an invariant of the abstract state alone and belongs
-with it (see the TODO there). -/
+/-- Every frame on the call stack saved a resting phase and a valid context. -/
 def SavedFrames (arena : List EffectScope) (stack : List CallFrame) : Prop :=
-  ∀ frame ∈ stack, Resting frame.saved_phase ∧ (frame.kind = .EffectCall → SavedContext arena frame)
+  ∀ frame ∈ stack, Resting frame.saved_phase ∧ SavedContext arena frame
 
 theorem SavedFrames.transport {a b : List EffectScope} {stack} (saved : SavedFrames a stack)
     (grows : a.length ≤ b.length)
     (same : ∀ (i : Nat) (node : EffectScope), a[i]? = some node → ∃ node' : EffectScope, b[i]? = some node' ∧ node'.parent = node.parent) :
     SavedFrames b stack := by
   intro frame member
-  refine ⟨(saved frame member).1, fun effect => ?_⟩
-  obtain ⟨caller, head, scopes⟩ := (saved frame member).2 effect
-  exact ⟨caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
+  refine ⟨(saved frame member).1, ?_⟩
+  obtain ⟨called, caller, head, scopes⟩ := (saved frame member).2
+  exact ⟨called, caller, fun i hi => ⟨(head i hi).1, by have := (head i hi).2; omega⟩, scopes.transport same⟩
 
 theorem SavedFrames.allocate {s : SpecState} (id : Int)
     (saved : SavedFrames s.state.effect_arena s.state.call_stack) :
@@ -171,6 +220,6 @@ theorem SavedFrames.raise {arena stack} (saved : SavedFrames arena stack) (frame
   intro f member
   rcases List.mem_append.mp member with old | new
   · exact saved f old
-  · rw [List.mem_singleton.mp new]; exact ⟨resting, fun _ => context⟩
+  · rw [List.mem_singleton.mp new]; exact ⟨resting, context⟩
 
 end TraceRefinement

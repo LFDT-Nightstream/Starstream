@@ -59,7 +59,7 @@ private def quintOpcode : ExecutionRows.GuestOpcode → Opcode
   | .addEffectHandler => .AddEffectHandler
 
 private theorem guardOfBoundary {w op m s} (sel : ExecutionRows.GuestSelected op w)
-    (satisfied : circuit.Sat w) (rep : Represents (registers (circuit.stateIn w)) m s) :
+    (satisfied : circuit.Sat w) (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) :
     Allowed s (quintOpcode op) := by
   have tx := rep.txPhase
   have stack := rep.stack
@@ -86,14 +86,14 @@ private theorem guardOfBoundary {w op m s} (sel : ExecutionRows.GuestSelected op
     rw [registersIn] at depth
     change word w effectDepthBefore = _ at depth
     have positive : 0 < s.state.effect_local_depth := depth ▸ ExecutionRows.popDepthPositive sel satisfied
-    exact (ne_of_gt positive) (rep.token _ hc).1
+    exact (ne_of_gt positive) (wf.token _ hc).1
   have addClass : op = .addEffectHandler → ∀ i, s.state.curr ≠ .Token i := by
     rintro rfl i hc
     have depth := rep.depth
     rw [registersIn] at depth
     have positive := (ExecutionRows.addScope sel satisfied).1
     change word w effectDepthBefore = _ at depth
-    exact (ne_of_gt (depth ▸ positive : 0 < s.state.effect_local_depth)) (rep.token _ hc).1
+    exact (ne_of_gt (depth ▸ positive : 0 < s.state.effect_local_depth)) (wf.token _ hc).1
   have pushClass : op = .pushEffectHandlerFrame → ∀ i, s.state.curr ≠ .Token i := by
     rintro rfl i hc
     have encoded := rep.curr
@@ -106,13 +106,12 @@ private theorem guardOfBoundary {w op m s} (sel : ExecutionRows.GuestSelected op
 /-- One accepted row constructs its abstract successor from its input boundary. -/
 theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelected op w)
     (satisfied : circuit.Sat w) (replay : Replay m (circuit.events w) f)
-    (rep : Represents (registers (circuit.stateIn w)) m s) (available : RowAvailable events w)
+    (rep : Represents (registers (circuit.stateIn w)) m s) (wf : WellFormed s) (available : RowAvailable events w)
     (membership : op = .assertSignedBy → requestedSigner w ∈ s.state.tx_signers) :
     ∃ t : SpecState, MatchingStep events w s t ∧
       Represents (registers (circuit.stateOut w)) f t ∧ t.state.tx_signers = s.state.tx_signers := by
-  have allowed := guardOfBoundary sel satisfied rep
-  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, links, ctx, localScopes, tokenDepth,
-    frames, raised, _⟩ := rep
+  have allowed := guardOfBoundary sel satisfied rep wf
+  obtain ⟨tx, curr, phase, stack, head, depth, arenaLength, parentMap, ctx, frames, _⟩ := rep
   rw [registersIn] at tx curr phase stack head depth arenaLength ctx
   replace ctx : DispatchContext (EffectDictionary.length w) m s := ctx
   have methods := EffectDictionary.lengthPreserved satisfied
@@ -122,7 +121,7 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     have bound := ExecutionRows.guestPhase sel satisfied
     change word w (CircuitRow.column "COL_CURR_PHASE_BEFORE") = _ at phase
     rw [phase] at bound
-    refine ⟨?_, ?_, ?_⟩ <;> intro pending <;> rw [pending] at bound <;> contradiction
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> intro pending <;> rw [pending] at bound <;> contradiction
   have guest := live.1
   have hc : (rowRegisters w "_AFTER").curr = coroutineCode s.state.curr :=
     (ExecutionRows.currPreserved sel satisfied).trans curr
@@ -132,8 +131,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     frames.keep (FrameMemory.stable other sel satisfied replay)
   have idle {t : SpecState} (same : t.state.curr_cid_phase = s.state.curr_cid_phase)
       (waiting : t.state.curr_cid_phase = .EffectResumePending ∨ t.state.curr_cid_phase = .CallResultPending) : False :=
-    waiting.elim (fun h => live.2.1 (same ▸ h)) (fun h => live.2.2 (same ▸ h))
-  have path := localScopes guest
+    waiting.elim (fun h => live.2.1 (same ▸ h)) (fun h => live.2.2.1 (same ▸ h))
+  have path := wf.localScopes guest
   cases op with
   | assertSignedBy =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
@@ -143,9 +142,9 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
         (assertSignedByStep s allowed (membership rfl) (available _ sel.active)), ?_, rfl⟩
     constructor <;> try first | rw [registersOut] | rw [parents]
     exacts [ht, hc, hp, hs, (ExecutionRows.signerHead sel satisfied).trans head,
-      (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap, links,
-      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest), localScopes, tokenDepth,
-      framesOut (by decide), raised, fun h => (idle rfl h).elim]
+      (ExecutionRows.signerDepth sel satisfied).trans depth, arena, parentMap,
+      .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
+      framesOut (by decide), fun h => (idle rfl h).elim]
   | popEffectHandlerFrame =>
     have parents := BoundaryReplay.parentPreserved sel (by decide) replay
     have arena := (ExecutionRows.arenaStable (by decide) sel satisfied).trans arenaLength
@@ -168,16 +167,10 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
       rw [nth]; exact parentMap n node atNode _ read
     refine ⟨afterPop w s i, matchingStepOfBranch .popEffectHandlerFrame sel.active rfl
         (popEffectHandlerFrameStep w satisfied sel.active s allowed i he pos depth.symm (available _ sel.active)), ?_, rfl⟩
-    have rest := LocalScopes.pop (he ▸ path) pos
-    have stepDepth := PopEffectHandlerFrame.depthDecrement w satisfied sel.active positive
-    rw [depth] at stepDepth
-    have linksOut : ArenaLinks s.state.effect_arena (Quint.List.nth s.state.effect_arena i).parent := by
-      rw [nth]; exact links.parent atNode
     constructor <;> try first | rw [registersOut] | rw [parents]
-    exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap, linksOut,
+    exacts [ht, hc, hp, hs, parent, rfl, arena, parentMap,
       .cast methods (contextKeepGuest (by decide) (by decide) sel replay ctx rfl guest),
-      fun _ => by simpa only [afterPop, stepDepth] using rest, fun j hj => False.elim
-        ((ne_of_gt pos) (tokenDepth j hj).1), framesOut (by decide), raised, fun h => (idle rfl h).elim]
+      framesOut (by decide), fun h => (idle rfl h).elim]
   | pushEffectHandlerFrame =>
     let id := EffectOperands.frameId w
     have bound := ExecutionRows.frameBound satisfied
@@ -194,9 +187,6 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
     change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
     simp only [alloc, head] at written
     have len : 0 ≤ Quint.List.length s.state.effect_arena := by simp [Quint.List.length]
-    have nonToken (i : Int) (isToken : s.state.curr = .Token i) : False := by
-      rw [isToken] at curr
-      exact ExecutionRows.eventOwnerNotToken (Or.inl rfl) sel satisfied i curr
     refine ⟨afterPush s id, matchingStepOfBranch .pushEffectHandlerFrame sel.active rfl
         (pushStep s id allowed range (available _ sel.active)), ?_, rfl⟩
     constructor <;> try rw [registersOut]
@@ -230,12 +220,8 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
         simp only [Quint.List.length, ↓reduceIte] at hv
         rw [new]
         exact (Option.some.inj hv).symm
-    · exact links.allocate id
     · exact .cast methods (contextPush sel replay ctx guest alloc curr)
-    · exact fun _ => path.allocate id
-    · exact fun i hi => False.elim (nonToken i hi)
     · exact framesOut (by decide)
-    · exact raised.allocate id
     · exact fun h => (idle rfl h).elim
   | addEffectHandler =>
     have facts := ExecutionRows.addScope sel satisfied
@@ -270,13 +256,9 @@ theorem advance {events : EventSet} {w op m f s} (sel : ExecutionRows.GuestSelec
         exact parentMap i _ (List.getElem?_eq_getElem valid) v hv
       · exact parentMap j node (by
           simpa [afterAdd, Quint.List.replaceAt, List.getElem?_set, same, Ne.symm same] using lookup) v hv
-    · exact links.register i effect
     · change word w (CircuitRow.column "COL_EFFECT_HEAD_BEFORE") = _ at head
       exact .cast methods (contextAdd sel satisfied replay ctx guest i valid (by simpa only [hi, headCode] using head))
-    · exact fun _ => path.register i effect
-    · exact tokenDepth
     · exact framesOut (by decide)
-    · exact raised.register i effect
     · exact fun h => (idle rfl h).elim
 
 end TraceRefinement.Proof

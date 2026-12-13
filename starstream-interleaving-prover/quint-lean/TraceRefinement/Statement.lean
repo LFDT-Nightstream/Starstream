@@ -1,14 +1,15 @@
 import StarstreamCircuit.Encoding
 import TraceRefinement.Spec.EffectActions
 import TraceRefinement.Spec.EffectPath
+import TraceRefinement.Spec.Invariant
 import TraceRefinement.Bridge.SignerBridge
 import TraceRefinement.Bridge.DispatchContext
 import TraceRefinement.Bridge.CallFrames
 import TraceRefinement.Bridge.Encoding
 
 /-! The definitions the public theorems in `TraceRefinement.lean` are stated with. No proofs.
-`Represents` also refers to `DispatchContext`, `CallFrames`, `ArenaLinks`, `LocalScopes`,
-`SavedFrames`, `TokenIdle` and `Preloaded`, which are defined next to their lemmas under `Bridge/` and `Spec/`. -/
+`Represents` also refers to `DispatchContext`, `CallFrames` and `Preloaded`, which are defined next
+to their lemmas under `Bridge/`. `WellFormed` is in `Spec/Invariant.lean`. -/
 
 open Veil StarstreamCircuit lean_bridge
 open NightstreamFPrime.Spec.Nebula.MemoryTrace (MemoryState Replay)
@@ -40,6 +41,7 @@ def rowEvent (w : circuit.Assignment) : ExecutionRows.Opcode → lean_bridge.Eve
   | .exitEffectHandler => .ExitEffectHandlerEvent (EffectOperands.result w)
   | .resumeEffect => .ResumeEffectEvent (EffectOperands.result w)
   | .receiveCallResult => .ReceiveCallResultEvent (EffectOperands.result w)
+  | .returnCall => .ReturnEvent (EffectOperands.result w)
 
 def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
   ∃ op : ExecutionRows.Opcode, circuit.env w op.selector = 1 ∧ rowEvent w op = event
@@ -47,7 +49,7 @@ def MatchesEvent (w : circuit.Assignment) (event : lean_bridge.Event) : Prop :=
 private def supportedOpcodes : List ExecutionRows.Opcode :=
   [.assertSignedBy, .popEffectHandlerFrame, .pushEffectHandlerFrame, .addEffectHandler,
    .raiseEffect, .skipEffectHandler, .enterEffectHandler, .exitEffectHandler, .resumeEffect,
-   .receiveCallResult]
+   .receiveCallResult, .returnCall]
 
 /-- The finite alphabet supplied once to the Quint module for the entire segment. -/
 def traceEvents (rows : List circuit.Assignment) : EventSet :=
@@ -79,6 +81,7 @@ def Takes {events : EventSet} : Label events → lean_bridge.Event → Prop
   | .take_exit_effect_handler, .ExitEffectHandlerEvent _ => True
   | .take_resume_effect, .ResumeEffectEvent _ => True
   | .take_receive_call_result, .ReceiveCallResultEvent _ => True
+  | .take_return_, .ReturnEvent _ => True
   | _, _ => False
 
 def MatchingStep (events : EventSet) (w : circuit.Assignment) (s t : SpecState) : Prop :=
@@ -107,14 +110,14 @@ def registers (carried : List F) : Registers :=
    read "COL_METHOD_DICTIONARY_LEN_BEFORE", (List.range 4).map (readAt "COL_PENDING_VALUE_BEFORE")⟩
 
 /-- Relates a circuit boundary to a Quint state for signer checks, scope mutations and effect
-dispatch, from raise to resume, and for receiving a call result.
+dispatch, from raise to resume, and for returning and receiving a call result.
 
 Scope metadata describes allocated nodes. For each valid method slot, registration agrees with
 set membership, including at future node IDs where the effect is still unregistered. The frame
 memories describe every frame of the call stack.
 
 A result on its way to its receiver waits in the pending-value registers, which is what
-`result` records: a handler's result until the raiser resumes, a call's until the caller
+`result` records: a handler's result until the raiser resumes, a returned call's until the caller
 receives it. -/
 structure Represents (registers : Registers) (memory : MemoryState) (s : SpecState) : Prop where
   txPhase : registers.txPhase = txPhaseCode s.state.tx_phase
@@ -126,12 +129,8 @@ structure Represents (registers : Registers) (memory : MemoryState) (s : SpecSta
   arenaLength : registers.arenaLength = Quint.List.length s.state.effect_arena
   parents : ∀ (i : Nat) (node : EffectScope), s.state.effect_arena[i]? = some node →
     ∀ v, memory ScopeMemory.parent [(i : Int)+1] = some v → v = headCode node.parent
-  links : ArenaLinks s.state.effect_arena s.state.effect_head
   dispatch : DispatchContext registers.methods memory s
-  localScopes : s.state.curr_cid_phase ≠ .EffectHandlerPending → LocalScopes s.state.effect_arena s.state.effect_head s.state.effect_local_depth
-  token : TokenIdle s
   frames : CallFrames memory s.state.call_stack
-  saved : SavedFrames s.state.effect_arena s.state.call_stack
   result : s.state.curr_cid_phase = .EffectResumePending ∨ s.state.curr_cid_phase = .CallResultPending →
     («utils::last» s.state.call_stack).expected_result = registers.pending.map EffectOperands.centered
 

@@ -75,5 +75,8 @@ theorem branchRecordsEvent {events : EventSet} {s t : SpecState} {branch : Label
   case take_receive_call_result =>
     simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_receive_call_result.ext.derived_eq, take_receive_call_result.ext.tr] at h
     recorded h t
+  case take_return_ =>
+    simp only [BridgeStep, relationalTransitionSystem, Next, NextAct, take_return_.ext.derived_eq, take_return_.ext.tr] at h
+    recorded h t
 
 end TraceRefinement.Proof
