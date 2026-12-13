@@ -1979,12 +1979,16 @@ open = [
   "rule:crate::annotations::source_empty_generic_annotation",
   "rule:crate::annotations::structural_aggregate_field_annotation",
   "rule:crate::annotations::tuple_annotation",
+  "rule:crate::artifact::captured_assignment",
+  "rule:crate::artifact::captured_data",
+  "rule:crate::artifact::captured_mutable_data",
   "rule:crate::artifact::concrete_token_argument",
   "rule:crate::artifact::enum_payload_record_coverage_unavailable",
   "rule:crate::artifact::ignore_lexical_payload_slot",
   "rule:crate::artifact::ignore_projected_literal_constraint",
   "rule:crate::artifact::ignore_projected_variant_constraint",
   "rule:crate::artifact::missing_artifact_form",
+  "rule:crate::artifact::number_after_capture_write",
   "rule:crate::artifact::number_annotated_initializer",
   "rule:crate::artifact::number_nested_public_value",
   "rule:crate::artifact::token_abi_binding",
@@ -1992,7 +1996,19 @@ open = [
   "rule:crate::artifact::unrepresentable_result",
   "rule:crate::calls::event_with_public_parameters_name",
   "rule:crate::calls::other_resource_type",
-  "rule:crate::calls::skip_nonlocal_callable",
+  "rule:crate::capture::argument_source",
+  "rule:crate::capture::inherited_place_source",
+  "rule:crate::capture::inherited_source",
+  "rule:crate::capture::local_source",
+  "rule:crate::capture::mutable_local_source",
+  "rule:crate::capture::mutable_public_local_source",
+  "rule:crate::capture::next_argument_ordinal",
+  "rule:crate::capture::own_argument_ordinal",
+  "rule:crate::capture::public_argument_source",
+  "rule:crate::capture::public_local_source",
+  "rule:crate::capture::publish_next_use",
+  "rule:crate::capture::same_handler",
+  "rule:crate::capture::same_mutable_handler",
   "rule:crate::control::always_traps",
   "rule:crate::control::annotated_empty_record",
   "rule:crate::control::bare_variant_continuation",
@@ -2029,6 +2045,7 @@ open = [
   "rule:crate::declaration::unsupported_test",
   "rule:crate::effects::already_captured",
   "rule:crate::effects::captured_aggregate_element",
+  "rule:crate::effects::captured_scalars",
   "rule:crate::effects::captured_storage",
   "rule:crate::effects::reject_handler",
   "rule:crate::effects::tuple_constructor_handler",
@@ -2087,7 +2104,6 @@ open = [
   "rule:crate::link::named_token_and_value",
   "rule:crate::link::named_utxo_and_callable",
   "rule:crate::link::namespace_missing_edge",
-  "rule:crate::link::omit_non_callable",
   "rule:crate::link::prior_wit_namespace_error",
   "rule:crate::link::prior_wit_package_error",
   "rule:crate::link::unavailable_module",
@@ -2182,8 +2198,10 @@ open = [
   "rule:crate::record_coverage::unrepresentable_record_field",
   "rule:crate::record_coverage::unsupported_projected_tuple_test",
   "rule:crate::resource_flow::absent_utxo",
+  "rule:crate::resource_flow::alias",
   "rule:crate::resource_flow::consumed_receiver",
-  "rule:crate::resource_flow::imported_parts",
+  "rule:crate::resource_flow::local",
+  "rule:crate::resource_flow::other_method_identity",
   "rule:crate::resource_flow::reused_in_discard",
   "rule:crate::resource_scope::after_constructor_signature_failure",
   "rule:crate::resource_scope::after_mint_signature_failure",
@@ -2364,6 +2382,10 @@ open = [
   "requirement:crate::calls::local_token:refuted",
   "requirement:crate::calls::local_utxo:refuted",
   "requirement:crate::calls::owned_abi_export:refuted",
+  "requirement:crate::capture::next_argument_ordinal:held",
+  "requirement:crate::capture::next_argument_ordinal:refuted",
+  "requirement:crate::capture::own_argument_ordinal:held",
+  "requirement:crate::capture::own_argument_ordinal:refuted",
   "requirement:crate::control::check_projected_record_coverage_1:refuted",
   "requirement:crate::control::check_projected_record_coverage_2:held",
   "requirement:crate::control::decimal_pattern:refuted",
@@ -2384,10 +2406,12 @@ open = [
   "requirement:crate::declaration::failure_outcome_2:held",
   "requirement:crate::declaration::publish_aggregate_1:refuted",
   "requirement:crate::declaration::publish_aggregate_2:held",
+  "requirement:crate::effects::captured_scalars:held",
   "requirement:crate::effects::remaining_parameters:refuted",
   "requirement:crate::effects::trailing_parameter:refuted",
   "requirement:crate::host::available_named_wit_item:map::in_keys(WitItem(interface, imported), catalog):false",
   "requirement:crate::host::duplicate_wit_package_alias:held",
+  "requirement:crate::host::interface_member:set::contains(key, DeclaredWitMembers:false",
   "requirement:crate::host::known_named_wit_interface:KnownWitPackage(package):false",
   "requirement:crate::host::missing_named_wit_interface:KnownWitPackage(package):false",
   "requirement:crate::host::missing_named_wit_package:held",
@@ -2469,6 +2493,8 @@ open = [
   "requirement:crate::record_coverage::structural_enum_tag_column_names:refuted",
   "requirement:crate::record_coverage::structural_enum_tag_column_names:index >= 0:false",
   "requirement:crate::record_coverage::structural_enum_tag_column_names:index < list::size(variants):false",
+  "requirement:crate::resource_flow::alias:held",
+  "requirement:crate::resource_flow::known_alias:refuted",
   "requirement:crate::resource_flow::matching_utxo:refuted",
   "requirement:crate::resource_scope::callable_constructor:refuted",
   "requirement:crate::resource_scope::callable_mint:refuted",
@@ -2543,9 +2569,17 @@ waived = [
 
 [coverage.syntax]
 open = [
+  "syntax:starstream_typed_ast::Body::AssignCapture",
   "syntax:starstream_typed_ast::Body::Call",
   "syntax:starstream_typed_ast::call::Callee::Script",
+  "syntax:starstream_typed_ast::effect::Capture::Argument",
+  "syntax:starstream_typed_ast::effect::Capture::Inherited",
+  "syntax:starstream_typed_ast::effect::Capture::InheritedPlace",
+  "syntax:starstream_typed_ast::effect::Capture::Local",
+  "syntax:starstream_typed_ast::effect::Capture::LocalPlace",
   "syntax:starstream_typed_ast::call::DeclId::EmbeddedTest",
+  "syntax:starstream_typed_ast::Expr::CaptureRead",
+  "syntax:starstream_typed_ast::effect::Handler::CapturingClause",
   "syntax:starstream_syntax::Expr::QualifiedEmitNoArguments",
   "syntax:starstream_syntax::utxo::Member::EmptyStorage",
   "syntax:starstream_syntax::imports::ModuleDeclaration::ImportWitInterfaceDependency",
@@ -2776,15 +2810,6 @@ status = "distinguished"
 killer = "refused/checker-graph-prelude-annotations__bare-result-formal.toml"
 
 [[coverage.flip]]
-id = "flip--publish_valid_body--SupportsResult"
-negates = "SupportsResult(result)"
-rules = [
-  "rule:crate::artifact::publish_valid_body",
-]
-status = "distinguished"
-killer = "cases/checked-facts__wasm-original-graph__empty.toml"
-
-[[coverage.flip]]
 id = "flip--checked_payload_binding--HasVariantPayloadTests"
 negates = "HasVariantPayloadTests(arm)"
 rules = [
@@ -2792,6 +2817,15 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/qualified-tuple-constructor-reference__tier-one-third-followup-d9cd916f.toml"
+
+[[coverage.flip]]
+id = "flip--publish_valid_body--SupportsResult"
+negates = "SupportsResult(result)"
+rules = [
+  "rule:crate::artifact::publish_valid_body",
+]
+status = "distinguished"
+killer = "cases/checked-facts__wasm-original-graph__empty.toml"
 
 [[coverage.flip]]
 id = "flip--short_circuit_expression_1+short_circuit_expression_2--conjunction"
@@ -2904,7 +2938,7 @@ rules = [
   "rule:crate::capture::append_capture_1",
   "rule:crate::capture::append_capture_2",
 ]
-status = "unknown"
+status = "undistinguished"
 
 [[coverage.flip]]
 id = "flip--check_later_capture+origin_present--KEqualEq"
@@ -2913,8 +2947,7 @@ rules = [
   "rule:crate::capture::check_later_capture",
   "rule:crate::capture::origin_present",
 ]
-status = "distinguished"
-killer = "cases/handler-capture__coverage-witnesses__repeated-first.toml"
+status = "undistinguished"
 
 [[coverage.flip]]
 id = "flip--next_argument_ordinal+own_argument_ordinal--KEqualEq"
@@ -2923,8 +2956,7 @@ rules = [
   "rule:crate::capture::next_argument_ordinal",
   "rule:crate::capture::own_argument_ordinal",
 ]
-status = "distinguished"
-killer = "cases/checker-graph-public-capture-frontier__public-argument-and-local.toml"
+status = "unreached"
 
 [[coverage.flip]]
 id = "flip--alternate_written_record_constructor+specialized_record_constructor--StringNotEqual"
@@ -3227,6 +3259,15 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/checker-graph-module-declarations__standard-package.toml"
+
+[[coverage.flip]]
+id = "flip--interface_member--atom"
+negates = "set::contains(key, DeclaredWitMembers"
+rules = [
+  "rule:crate::host::interface_member",
+]
+status = "distinguished"
+killer = "refused/checker-graph-wit-interface-namespace__enum_cannot_collide_with_namespac.toml"
 
 [[coverage.flip]]
 id = "flip--known_named_wit_interface+missing_named_wit_interface+missing_named_wit_package--KnownWitPackage"
@@ -4399,6 +4440,16 @@ rules = [
 ]
 status = "distinguished"
 killer = "refused/definite-resource-reuse__resume-before-same-binding.toml"
+
+[[coverage.flip]]
+id = "flip--alias+known_alias--atom"
+negates = "map::in_keys(original, starts)"
+rules = [
+  "rule:crate::resource_flow::alias",
+  "rule:crate::resource_flow::known_alias",
+]
+status = "distinguished"
+killer = "refused/allocation-alias-after.toml"
 
 [[coverage.flip]]
 id = "flip--callable_constructor+callable_mint+duplicate_constructor--atom"

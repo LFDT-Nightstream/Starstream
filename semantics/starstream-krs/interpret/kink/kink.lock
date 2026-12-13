@@ -2965,6 +2965,9 @@ open = [
   "requirement:crate::integer::wrapping_result:refuted",
   "requirement:crate::lower_utxo::candidate_implementation:refuted",
   "requirement:crate::prepare::skip_unsupported_linked:held",
+  "requirement:crate::prepare::skip_unsupported_linked:DefinitionsContain(definitions, Probe::FunctionValue:true",
+  "requirement:crate::prepare::skip_unsupported_linked:DefinitionsContain(definitions, Probe::ClauseYield:true",
+  "requirement:crate::prepare::skip_unsupported_source:DefinitionsContain(definitions, Probe::ClauseYield:true",
   "requirement:crate::runtime::snapshot::both_paths:held",
   "requirement:crate::runtime::snapshot::one_path:refuted",
   "requirement:crate::runtime::token::body::available_burn_1:HasDeclaration(image, target):false",
@@ -3029,6 +3032,16 @@ waived = [
 run = true
 
 [[coverage.flip]]
+id = "flip--enter_clause_1+enter_clause_2--FunctionValue"
+negates = "kequal::eq(query, Probe::FunctionValue"
+rules = [
+  "rule:crate::capability::enter_clause_1",
+  "rule:crate::capability::enter_clause_2",
+]
+status = "distinguished"
+killer = "refused/handler-clause-single.toml"
+
+[[coverage.flip]]
 id = "flip--deliver_reply+refuse_mismatched_reply--ReplyId"
 negates = "id == ReplyId(reply)"
 rules = [
@@ -3047,6 +3060,16 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/abi/borrowed-abi-absent.toml"
+
+[[coverage.flip]]
+id = "flip--invoke_script+refuse_invalid_script--ValidInvocation"
+negates = "ValidInvocation(LinkedEntry::Code(parameters, body), arguments, instances, tokens)"
+rules = [
+  "rule:crate::configuration::invoke_script",
+  "rule:crate::configuration::refuse_invalid_script",
+]
+status = "distinguished"
+killer = "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml"
 
 [[coverage.flip]]
 id = "flip--invoke_selected_export+refuse_invalid_invocation--ValidInvocation"
@@ -3079,6 +3102,16 @@ status = "distinguished"
 killer = "cases/tokens/host-burn-receivers-imported-token.toml"
 
 [[coverage.flip]]
+id = "flip--observe_script_result+refuse_unreadable_script_result--ReadableResult"
+negates = "ReadableResult(ty)"
+rules = [
+  "rule:crate::configuration::observe_script_result",
+  "rule:crate::configuration::refuse_unreadable_script_result",
+]
+status = "distinguished"
+killer = "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml"
+
+[[coverage.flip]]
 id = "flip--prepare_export_call+refuse_missing_export--HasExport"
 negates = "HasExport(image, name)"
 rules = [
@@ -3087,6 +3120,16 @@ rules = [
 ]
 status = "distinguished"
 killer = "refused/unit-host-argument-missing.toml"
+
+[[coverage.flip]]
+id = "flip--prepare_script+refuse_missing_script--HasExport"
+negates = "HasExport(image, name)"
+rules = [
+  "rule:crate::configuration::prepare_script",
+  "rule:crate::configuration::refuse_missing_script",
+]
+status = "distinguished"
+killer = "refused/script-unknown.toml"
 
 [[coverage.flip]]
 id = "flip--prepare_test+refuse_missing_test--HasDeclaration"
@@ -3280,8 +3323,7 @@ rules = [
   "rule:crate::image::named_entry",
   "rule:crate::image::other_entry",
 ]
-status = "distinguished"
-killer = "cases/graph/source-execution-scalar-match-unit.toml"
+status = "unknown"
 
 [[coverage.flip]]
 id = "flip--owned_abi_member--atom"
@@ -3491,35 +3533,58 @@ status = "distinguished"
 killer = "refused/entry-selection-dependency-is-not-an-entry.toml"
 
 [[coverage.flip]]
-id = "flip--link_available_modules_1+link_available_modules_2--ModulesNeedFunctionValues"
-negates = "ModulesNeedFunctionValues(available)"
+id = "flip--link_available_modules_1+link_available_modules_2+link_available_modules_3--ModulesContain"
+negates = "ModulesContain(available, Probe::FunctionValue"
 rules = [
   "rule:crate::prepare::link_available_modules_1",
   "rule:crate::prepare::link_available_modules_2",
+  "rule:crate::prepare::link_available_modules_3",
+]
+status = "distinguished"
+killer = "refused/handler-clause-graph.toml"
+
+[[coverage.flip]]
+id = "flip--link_available_modules_2+link_available_modules_3--ModulesContain"
+negates = "ModulesContain(available, Probe::ClauseYield"
+rules = [
+  "rule:crate::prepare::link_available_modules_2",
+  "rule:crate::prepare::link_available_modules_3",
 ]
 status = "distinguished"
 killer = "refused/unit-host-argument-missing.toml"
 
 [[coverage.flip]]
-id = "flip--named_entry_needs_graph+single_program+standalone_function_values--StringNotEqual"
+id = "flip--named_entry_needs_graph+3--StringNotEqual"
 negates = 'string::ne(entry, "")'
 rules = [
   "rule:crate::prepare::named_entry_needs_graph",
   "rule:crate::prepare::single_program",
+  "rule:crate::prepare::standalone_clause_yield",
   "rule:crate::prepare::standalone_function_values",
 ]
 status = "distinguished"
-killer = "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml"
+killer = "refused/checked-function-capability-standalone-named-entry.toml"
 
 [[coverage.flip]]
-id = "flip--single_program+standalone_function_values--DefinitionsNeedFunctionValues"
-negates = "DefinitionsNeedFunctionValues(definitions)"
+id = "flip--single_program+standalone_clause_yield+standalone_function_values--DefinitionsContain"
+negates = "DefinitionsContain(definitions, Probe::FunctionValue"
 rules = [
   "rule:crate::prepare::single_program",
+  "rule:crate::prepare::standalone_clause_yield",
   "rule:crate::prepare::standalone_function_values",
 ]
 status = "distinguished"
-killer = "cases/scripts/script-readings-empty-typed-tuple-empty-tuple.toml"
+killer = "refused/handler-clause-single.toml"
+
+[[coverage.flip]]
+id = "flip--single_program+standalone_clause_yield--DefinitionsContain"
+negates = "DefinitionsContain(definitions, Probe::ClauseYield"
+rules = [
+  "rule:crate::prepare::single_program",
+  "rule:crate::prepare::standalone_clause_yield",
+]
+status = "distinguished"
+killer = "refused/script-unknown.toml"
 
 [[coverage.flip]]
 id = "flip--skip_unsupported_linked--atom"
@@ -3531,8 +3596,16 @@ status = "distinguished"
 killer = "refused/checked-function-capability-enum-constructor-ingress-bare-inferred-local.toml"
 
 [[coverage.flip]]
-id = "flip--skip_unsupported_linked--DefinitionsNeedFunctionValues"
-negates = "DefinitionsNeedFunctionValues(definitions)"
+id = "flip--skip_unsupported_linked--DefinitionsContain"
+negates = "DefinitionsContain(definitions, Probe::FunctionValue"
+rules = [
+  "rule:crate::prepare::skip_unsupported_linked",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_linked--DefinitionsContain-2"
+negates = "DefinitionsContain(definitions, Probe::ClauseYield"
 rules = [
   "rule:crate::prepare::skip_unsupported_linked",
 ]
@@ -3548,13 +3621,22 @@ status = "distinguished"
 killer = "cases/graph/checked-function-capability-graph-disjoint.toml"
 
 [[coverage.flip]]
-id = "flip--skip_unsupported_source--DefinitionsNeedFunctionValues"
-negates = "DefinitionsNeedFunctionValues(definitions)"
+id = "flip--skip_unsupported_source--DefinitionsContain"
+negates = "DefinitionsContain(definitions, Probe::FunctionValue"
 rules = [
   "rule:crate::prepare::skip_unsupported_source",
 ]
 status = "distinguished"
 killer = "cases/graph/checked-function-capability-graph-disjoint.toml"
+
+[[coverage.flip]]
+id = "flip--skip_unsupported_source--DefinitionsContain-2"
+negates = "DefinitionsContain(definitions, Probe::ClauseYield"
+rules = [
+  "rule:crate::prepare::skip_unsupported_source",
+]
+status = "distinguished"
+killer = "cases/effects/cross-component-structural-effect-match.toml"
 
 [[coverage.flip]]
 id = "flip--assign_local+assign_promoted_local--IsPlaceReference"

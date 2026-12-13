@@ -253,6 +253,7 @@ open = [
   "syntax:crate::snapshot::Global::I32",
   "syntax:crate::snapshot::Global::I64",
   "syntax:crate::snapshot::Global::V128",
+  "syntax:crate::Identity::Id",
   "syntax:crate::snapshot::Method::Hash",
   "syntax:crate::rpc_interface::Resource::Imported",
   "syntax:crate::rpc_interface::Resource::Instance",

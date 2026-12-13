@@ -285,6 +285,7 @@ outcome = "admitted"
 # by its symbol, with the reason as written: every verdict above may rest on each.
 "isValidKebabRest" = "called only with 0 <= idx <= end <= string::length(s); 1-char substr has length 1"
 "isValidKebabSlice" = "called only with 0 <= start <= end <= string::length(s); 1-char substr always has length 1"
+"versionPart" = "index is within the decoded name or at its end"
 "encodeLEBytes" = "width is positive and v is normalized"
 "isValidUtf8At" = "idx strictly increases toward len"
 "isValidUtf8Byte" = "bytes::get bounds guarded by idx + k <= len"
@@ -313,6 +314,10 @@ parser_productions = true
 # cannot decide.
 [coverage.rules]
 open = [
+  "rule:crate::fie_export_nested",
+  "rule:crate::fie_named_export_nested",
+  "rule:crate::nested_other",
+  "rule:crate::version_char_9",
   "rule:wasm_krs::semantics::assert_trap_did_not_trap",
   "rule:wasm_krs::semantics::component::bind_comp_alias_c",
   "rule:wasm_krs::semantics::component::bind_comp_alias_ce",
@@ -554,6 +559,7 @@ open = [
   "rule:wasm_krs::semantics::component::comp_field_core_type",
   "rule:wasm_krs::semantics::component::comp_field_core_type_named",
   "rule:wasm_krs::semantics::component::comp_field_import_stub_resource",
+  "rule:wasm_krs::semantics::component::comp_field_inst_empty_args",
   "rule:wasm_krs::semantics::component::comp_field_inst_export",
   "rule:wasm_krs::semantics::component::comp_field_inst_export_empty",
   "rule:wasm_krs::semantics::component::comp_field_inst_from_exports_export",
@@ -706,6 +712,7 @@ open = [
   "rule:wasm_krs::semantics::core::finish_elem_active_ok",
   "rule:wasm_krs::semantics::core::finish_elem_active_oob",
   "rule:wasm_krs::semantics::core::finish_elem_item",
+  "rule:wasm_krs::semantics::core::incompatible_import",
   "rule:wasm_krs::semantics::core::inst_datas_active",
   "rule:wasm_krs::semantics::core::inst_datas_passive",
   "rule:wasm_krs::semantics::core::inst_elems_active",
@@ -720,16 +727,22 @@ open = [
   "rule:wasm_krs::semantics::core::inst_import_table_stub",
   "rule:wasm_krs::semantics::core::inst_mems_step",
   "rule:wasm_krs::semantics::core::inst_tables_step",
+  "rule:wasm_krs::semantics::core::invalid_module_literal",
   "rule:wasm_krs::semantics::core::invoke_core_export",
   "rule:wasm_krs::semantics::core::invoke_core_export_missing",
   "rule:wasm_krs::semantics::core::label_normal_exit",
+  "rule:wasm_krs::semantics::component::missing_component_import",
+  "rule:wasm_krs::semantics::core::missing_function_type",
   "rule:wasm_krs::semantics::core::ret_hit_frame",
   "rule:wasm_krs::semantics::core::ret_unwind_instrs",
   "rule:wasm_krs::semantics::core::ret_unwind_label",
   "rule:wasm_krs::semantics::script_assert_return_empty",
+  "rule:wasm_krs::semantics::script_assert_return_out_of_range",
   "rule:wasm_krs::semantics::script_assert_trap_msg",
+  "rule:wasm_krs::semantics::script_invoke_args_out_of_range",
   "rule:wasm_krs::semantics::script_invoke_named",
   "rule:wasm_krs::semantics::script_invoke_named_args",
+  "rule:wasm_krs::semantics::script_invoke_named_args_out_of_range",
   "rule:wasm_krs::semantics::script_register_named",
   "rule:wasm_krs::semantics::core::tc_hit_frame_wasm",
   "rule:wasm_krs::semantics::core::tc_unwind_instrs",
@@ -742,9 +755,10 @@ open = [
   "rule:wasm_krs::semantics::canon_abi::acfvl_cons",
   "rule:wasm_krs::semantics::canon_abi::acfvl_nil",
   "rule:wasm_krs::semantics::canon_abi::acvl_cons",
-  "rule:wasm_krs::semantics::canon_abi::ah",
   "rule:wasm_krs::semantics::canon_abi::align_to_1",
   "rule:wasm_krs::semantics::canon_abi::align_to_2",
+  "rule:wasm_krs::semantics::canon_abi::borrow_delta_1",
+  "rule:wasm_krs::semantics::canon_abi::borrow_delta_2",
   "rule:wasm_krs::semantics::canon_abi::canon_lower_core_base_params_2",
   "rule:wasm_krs::semantics::canon_abi::canon_lower_core_func_type_of_2",
   "rule:wasm_krs::semantics::canon_abi::canon_lower_core_param_types_of_1",
@@ -860,15 +874,13 @@ open = [
   "rule:wasm_krs::semantics::canon_abi::fnctl_nil",
   "rule:wasm_krs::semantics::canon_abi::foct_none",
   "rule:wasm_krs::semantics::canon_abi::foct_some",
+  "rule:wasm_krs::semantics::canon_abi::free_handle",
+  "rule:wasm_krs::semantics::canon_abi::fresh_handle",
   "rule:wasm_krs::semantics::canon_abi::ftnv_i64",
   "rule:wasm_krs::semantics::canon_abi::fvp_cons",
   "rule:wasm_krs::semantics::canon_abi::fvp_nil",
   "rule:wasm_krs::semantics::canon_abi::hai",
   "rule:wasm_krs::semantics::canon_abi::haidx",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3",
   "rule:wasm_krs::semantics::canon_abi::heio",
   "rule:wasm_krs::semantics::canon_abi::helc",
   "rule:wasm_krs::semantics::canon_abi::her",
@@ -931,6 +943,7 @@ open = [
   "rule:wasm_krs::semantics::canon_abi::nctlma_nil",
   "rule:wasm_krs::semantics::canon_abi::nctls_cons",
   "rule:wasm_krs::semantics::canon_abi::nctls_nil",
+  "rule:wasm_krs::semantics::canon_abi::no_slot_to_release",
   "rule:wasm_krs::semantics::canon_abi::noctll_cons",
   "rule:wasm_krs::semantics::canon_abi::noctll_nil",
   "rule:wasm_krs::semantics::canon_abi::noctlma_cons",
@@ -954,6 +967,7 @@ open = [
   "rule:wasm_krs::semantics::canon_abi::release_lends_in_map_2",
   "rule:wasm_krs::semantics::canon_abi::repeat_flat_i32_1",
   "rule:wasm_krs::semantics::canon_abi::repeat_flat_i32_2",
+  "rule:wasm_krs::semantics::canon_abi::reuse_handle",
   "rule:wasm_krs::semantics::canon_abi::rid",
   "rule:wasm_krs::semantics::canon_abi::rio",
   "rule:wasm_krs::semantics::canon_abi::rll_cons_hit",
@@ -1246,9 +1260,13 @@ open = [
   "rule:wasm_krs::semantics::component::woe_fallback",
   "rule:wasm_krs::semantics::component::woe_step",
   "rule:wasm_krs::semantics::component::woe_zero",
+  "rule:wasm_krs::semantics::core::check_global",
+  "rule:wasm_krs::semantics::core::check_mem",
+  "rule:wasm_krs::semantics::core::check_table",
   "rule:wasm_krs::semantics::core::clz_loop_1",
   "rule:wasm_krs::semantics::core::clz_loop_2",
   "rule:wasm_krs::semantics::core::clz_loop_3",
+  "rule:wasm_krs::semantics::core::const64",
   "rule:wasm_krs::semantics::core::copy_table_elems",
   "rule:wasm_krs::semantics::core::copy_table_elems_fwd_1",
   "rule:wasm_krs::semantics::core::copy_table_elems_fwd_2",
@@ -1256,6 +1274,7 @@ open = [
   "rule:wasm_krs::semantics::core::ctz_loop_2",
   "rule:wasm_krs::semantics::core::ctz_loop_3",
   "rule:wasm_krs::semantics::core::db_get",
+  "rule:wasm_krs::semantics::core::declarative_elements",
   "rule:wasm_krs::semantics::core::dlb_i32",
   "rule:wasm_krs::semantics::core::dlb_i32_8s",
   "rule:wasm_krs::semantics::core::dlb_i32_8u",
@@ -1355,7 +1374,6 @@ open = [
   "rule:wasm_krs::semantics::core::eva_t",
   "rule:wasm_krs::semantics::core::fill_table_elems_1",
   "rule:wasm_krs::semantics::core::fill_table_elems_2",
-  "rule:wasm_krs::semantics::core::fit_cl",
   "rule:wasm_krs::semantics::core::fit_rd",
   "rule:wasm_krs::semantics::core::fit_rn",
   "rule:wasm_krs::semantics::core::fit_rr",
@@ -1369,6 +1387,18 @@ open = [
   "rule:wasm_krs::semantics::core::fpc_w",
   "rule:wasm_krs::semantics::core::ftps",
   "rule:wasm_krs::semantics::core::ftrs",
+  "rule:wasm_krs::semantics::core::global_type",
+  "rule:wasm_krs::semantics::core::if_constants",
+  "rule:wasm_krs::semantics::core::import_externref",
+  "rule:wasm_krs::semantics::core::import_funcref",
+  "rule:wasm_krs::semantics::core::import_global",
+  "rule:wasm_krs::semantics::core::import_i32",
+  "rule:wasm_krs::semantics::core::import_i64",
+  "rule:wasm_krs::semantics::core::import_limits_match",
+  "rule:wasm_krs::semantics::core::import_memory",
+  "rule:wasm_krs::semantics::core::import_table",
+  "rule:wasm_krs::semantics::core::incompatible_kind",
+  "rule:wasm_krs::semantics::core::incompatible_value",
   "rule:wasm_krs::semantics::core::init_table_from_val_list_1",
   "rule:wasm_krs::semantics::core::init_table_from_val_list_2",
   "rule:wasm_krs::semantics::core::lbt_neg",
@@ -1378,6 +1408,7 @@ open = [
   "rule:wasm_krs::semantics::core::leimi_miss",
   "rule:wasm_krs::semantics::core::lim_named",
   "rule:wasm_krs::semantics::core::lme_miss",
+  "rule:wasm_krs::semantics::core::loop_constants",
   "rule:wasm_krs::semantics::core::lw_1",
   "rule:wasm_krs::semantics::core::lw_2",
   "rule:wasm_krs::semantics::core::lw_3",
@@ -1400,6 +1431,7 @@ open = [
   "rule:wasm_krs::semantics::core::mda_miss",
   "rule:wasm_krs::semantics::core::mea_hit",
   "rule:wasm_krs::semantics::core::mea_miss",
+  "rule:wasm_krs::semantics::core::memory_limits",
   "rule:wasm_krs::semantics::core::mfa_miss",
   "rule:wasm_krs::semantics::core::mfr",
   "rule:wasm_krs::semantics::core::mft_miss",
@@ -1417,6 +1449,12 @@ open = [
   "rule:wasm_krs::semantics::core::mta_miss",
   "rule:wasm_krs::semantics::core::mws",
   "rule:wasm_krs::semantics::core::mws_empty",
+  "rule:wasm_krs::semantics::core::normdatalist_next",
+  "rule:wasm_krs::semantics::core::normelemlist_next",
+  "rule:wasm_krs::semantics::core::norminstrlist_end",
+  "rule:wasm_krs::semantics::core::norminstrlist_next",
+  "rule:wasm_krs::semantics::core::passive_data",
+  "rule:wasm_krs::semantics::core::passive_elements",
   "rule:wasm_krs::semantics::core::popcnt_loop_1",
   "rule:wasm_krs::semantics::core::popcnt_loop_2",
   "rule:wasm_krs::semantics::core::ritca_core",
@@ -1446,6 +1484,7 @@ open = [
   "rule:wasm_krs::semantics::core::t64_no",
   "rule:wasm_krs::semantics::core::t64_rems",
   "rule:wasm_krs::semantics::core::t64_remu",
+  "rule:wasm_krs::semantics::core::table_limits",
   "rule:wasm_krs::semantics::core::tcf",
   "rule:wasm_krs::semantics::core::tcg",
   "rule:wasm_krs::semantics::core::tea_hit",
@@ -1503,6 +1542,7 @@ open = [
   "rule:wasm_krs::semantics::elaborate::app_ntbl_cons",
   "rule:wasm_krs::semantics::elaborate::app_ntbl_nil",
   "rule:wasm_krs::semantics::elaborate::app_nvt_cons",
+  "rule:wasm_krs::semantics::elaborate::arm_no_types",
   "rule:wasm_krs::semantics::elaborate::bfp_other",
   "rule:wasm_krs::semantics::elaborate::bgsf_imp",
   "rule:wasm_krs::semantics::elaborate::bidma",
@@ -1514,6 +1554,9 @@ open = [
   "rule:wasm_krs::semantics::elaborate::biffi_tu",
   "rule:wasm_krs::semantics::elaborate::bim",
   "rule:wasm_krs::semantics::elaborate::bit",
+  "rule:wasm_krs::semantics::elaborate::block_body_no_types",
+  "rule:wasm_krs::semantics::elaborate::block_tail_no_types",
+  "rule:wasm_krs::semantics::elaborate::block_types",
   "rule:wasm_krs::semantics::elaborate::bmsf_def",
   "rule:wasm_krs::semantics::elaborate::bmsf_id",
   "rule:wasm_krs::semantics::elaborate::bmsf_id_e",
@@ -1579,6 +1622,7 @@ open = [
   "rule:wasm_krs::semantics::elaborate::bof_start",
   "rule:wasm_krs::semantics::elaborate::bof_tbl",
   "rule:wasm_krs::semantics::elaborate::bof_tbln",
+  "rule:wasm_krs::semantics::elaborate::both_arm_types",
   "rule:wasm_krs::semantics::elaborate::btsf_def",
   "rule:wasm_krs::semantics::elaborate::btsf_ie",
   "rule:wasm_krs::semantics::elaborate::btsf_ie_e",
@@ -1791,6 +1835,8 @@ open = [
   "rule:wasm_krs::semantics::elaborate::eit_body",
   "rule:wasm_krs::semantics::elaborate::eit_end_only",
   "rule:wasm_krs::semantics::elaborate::eit_other",
+  "rule:wasm_krs::semantics::elaborate::else_no_types",
+  "rule:wasm_krs::semantics::elaborate::else_types",
   "rule:wasm_krs::semantics::elaborate::em_bin",
   "rule:wasm_krs::semantics::elaborate::em_binn",
   "rule:wasm_krs::semantics::elaborate::em_empty",
@@ -1800,7 +1846,14 @@ open = [
   "rule:wasm_krs::semantics::elaborate::em_textn",
   "rule:wasm_krs::semantics::elaborate::emie_es",
   "rule:wasm_krs::semantics::elaborate::emie_none",
+  "rule:wasm_krs::semantics::elaborate::empty_block_types",
+  "rule:wasm_krs::semantics::elaborate::empty_indirect_types",
   "rule:wasm_krs::semantics::elaborate::empty_norm_module",
+  "rule:wasm_krs::semantics::elaborate::empty_table_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::empty_tail_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::empty_tail_table_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_1",
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_2",
   "rule:wasm_krs::semantics::elaborate::env_ensure_empty_func_type",
   "rule:wasm_krs::semantics::elaborate::eoe_explicit",
   "rule:wasm_krs::semantics::elaborate::eoe_folded",
@@ -1917,7 +1970,6 @@ open = [
   "rule:wasm_krs::semantics::elaborate::epi_tsize",
   "rule:wasm_krs::semantics::elaborate::epi_tsize_d",
   "rule:wasm_krs::semantics::elaborate::epi_typed_sel",
-  "rule:wasm_krs::semantics::elaborate::epi_unreach",
   "rule:wasm_krs::semantics::elaborate::epi_wrap",
   "rule:wasm_krs::semantics::elaborate::etie_es",
   "rule:wasm_krs::semantics::elaborate::etie_none",
@@ -1927,8 +1979,21 @@ open = [
   "rule:wasm_krs::semantics::elaborate::find_matching_type_2_1_2",
   "rule:wasm_krs::semantics::elaborate::find_matching_type_2_2",
   "rule:wasm_krs::semantics::elaborate::find_matching_type_3",
+  "rule:wasm_krs::semantics::elaborate::folded_else_no_types",
+  "rule:wasm_krs::semantics::elaborate::folded_else_types",
+  "rule:wasm_krs::semantics::elaborate::folded_if_types",
+  "rule:wasm_krs::semantics::elaborate::folded_loop_types",
+  "rule:wasm_krs::semantics::elaborate::folded_named_block_types",
+  "rule:wasm_krs::semantics::elaborate::folded_named_if_types",
+  "rule:wasm_krs::semantics::elaborate::folded_named_loop_types",
+  "rule:wasm_krs::semantics::elaborate::folded_named_prefix_types",
+  "rule:wasm_krs::semantics::elaborate::folded_no_types",
+  "rule:wasm_krs::semantics::elaborate::folded_prefix_types",
+  "rule:wasm_krs::semantics::elaborate::function_body_no_types",
   "rule:wasm_krs::semantics::elaborate::gvt_const",
   "rule:wasm_krs::semantics::elaborate::gvt_other",
+  "rule:wasm_krs::semantics::elaborate::if_tail_no_types",
+  "rule:wasm_krs::semantics::elaborate::if_types",
   "rule:wasm_krs::semantics::elaborate::ifii_no",
   "rule:wasm_krs::semantics::elaborate::ifsi_1",
   "rule:wasm_krs::semantics::elaborate::ifsi_2",
@@ -1964,6 +2029,8 @@ open = [
   "rule:wasm_krs::semantics::elaborate::imiid_no",
   "rule:wasm_krs::semantics::elaborate::imiid_s1",
   "rule:wasm_krs::semantics::elaborate::imiid_s2",
+  "rule:wasm_krs::semantics::elaborate::indirect_types",
+  "rule:wasm_krs::semantics::elaborate::instruction_no_types",
   "rule:wasm_krs::semantics::elaborate::itii_es",
   "rule:wasm_krs::semantics::elaborate::itii_no",
   "rule:wasm_krs::semantics::elaborate::itii_s",
@@ -1973,25 +2040,49 @@ open = [
   "rule:wasm_krs::semantics::elaborate::itiie_s1",
   "rule:wasm_krs::semantics::elaborate::itiie_s2",
   "rule:wasm_krs::semantics::elaborate::letu_missing",
+  "rule:wasm_krs::semantics::elaborate::linear_body_types",
+  "rule:wasm_krs::semantics::elaborate::linear_if_types",
+  "rule:wasm_krs::semantics::elaborate::locals_body_types",
   "rule:wasm_krs::semantics::elaborate::lookup_id_missing",
+  "rule:wasm_krs::semantics::elaborate::loop_types",
   "rule:wasm_krs::semantics::elaborate::ltnm",
   "rule:wasm_krs::semantics::elaborate::ltnt",
   "rule:wasm_krs::semantics::elaborate::make_block_or_loop_2",
   "rule:wasm_krs::semantics::elaborate::make_mem_instr_1",
   "rule:wasm_krs::semantics::elaborate::make_mem_instr_2",
   "rule:wasm_krs::semantics::elaborate::mao_get",
+  "rule:wasm_krs::semantics::elaborate::named_block_types",
+  "rule:wasm_krs::semantics::elaborate::named_else_types",
+  "rule:wasm_krs::semantics::elaborate::named_if_types",
+  "rule:wasm_krs::semantics::elaborate::named_loop_types",
   "rule:wasm_krs::semantics::elaborate::nil_len_cons",
   "rule:wasm_krs::semantics::elaborate::nil_len_nil",
+  "rule:wasm_krs::semantics::elaborate::only_condition_types",
+  "rule:wasm_krs::semantics::elaborate::only_else_types",
+  "rule:wasm_krs::semantics::elaborate::only_signature_types",
+  "rule:wasm_krs::semantics::elaborate::operand_no_types",
+  "rule:wasm_krs::semantics::elaborate::plain_types",
+  "rule:wasm_krs::semantics::elaborate::prefix_no_types",
   "rule:wasm_krs::semantics::elaborate::push_lbl_some",
   "rule:wasm_krs::semantics::elaborate::rbt_cons",
   "rule:wasm_krs::semantics::elaborate::rbt_one",
   "rule:wasm_krs::semantics::elaborate::rbt_other",
   "rule:wasm_krs::semantics::elaborate::res_lbl_id",
+  "rule:wasm_krs::semantics::elaborate::single_arm_types",
+  "rule:wasm_krs::semantics::elaborate::single_instruction_no_types",
+  "rule:wasm_krs::semantics::elaborate::table_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::tail_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::tail_table_indirect_types",
+  "rule:wasm_krs::semantics::elaborate::then_no_types",
+  "rule:wasm_krs::semantics::elaborate::then_types",
   "rule:wasm_krs::semantics::elaborate::tupa",
   "rule:wasm_krs::semantics::elaborate::tura",
+  "rule:wasm_krs::semantics::elaborate::typed_body_types",
+  "rule:wasm_krs::semantics::elaborate::typed_condition_types",
   "rule:wasm_krs::semantics::elaborate::ugs_es",
   "rule:wasm_krs::semantics::elaborate::ums_es",
   "rule:wasm_krs::semantics::elaborate::ums_s",
+  "rule:wasm_krs::semantics::elaborate::untyped_function_body",
   "rule:wasm_krs::semantics::elaborate::uts_es",
   "rule:wasm_krs::semantics::elaborate::uts_s",
   "rule:wasm_krs::semantics::esv_i32",
@@ -2008,6 +2099,9 @@ open = [
   "rule:wasm_krs::semantics::eval_svs_other",
   "rule:wasm_krs::semantics::extract_cv_comp",
   "rule:wasm_krs::semantics::extract_cv_other",
+  "rule:wasm_krs::semantics::fits64",
+  "rule:wasm_krs::semantics::literal32",
+  "rule:wasm_krs::semantics::literal64",
   "rule:wasm_krs::semantics::mri_any_extern",
   "rule:wasm_krs::semantics::mri_any_func",
   "rule:wasm_krs::semantics::mrl_ne",
@@ -2017,6 +2111,7 @@ open = [
   "rule:wasm_krs::semantics::normalize_ref_addr_1",
   "rule:wasm_krs::semantics::normalize_ref_addr_2",
   "rule:wasm_krs::semantics::nri_core",
+  "rule:wasm_krs::semantics::other_literals",
   "rule:wasm_krs::semantics::res_to_cvl_other",
   "rule:wasm_krs::semantics::res_to_vl_core",
   "rule:wasm_krs::semantics::res_to_vl_nil",
@@ -2075,6 +2170,55 @@ waived = [
 
 [coverage.requirements]
 open = [
+  "requirement:crate::is_valid_kebab_start_1:first >= 65:false",
+  "requirement:crate::is_valid_kebab_start_2:first >= 65:false",
+  "requirement:crate::is_valid_kebab_step_4:letter >= 97:true",
+  "requirement:crate::is_valid_kebab_step_4:letter <= 122:true",
+  "requirement:crate::is_valid_kebab_step_4:letter <= 122:false",
+  "requirement:crate::is_valid_kebab_step_5:letter >= 97:true",
+  "requirement:crate::is_valid_kebab_step_5:letter <= 122:true",
+  "requirement:crate::is_valid_kebab_step_5:letter <= 122:false",
+  "requirement:crate::version_char_3:ch == 45:true",
+  "requirement:crate::version_char_3:ch <= 90:true",
+  "requirement:crate::version_char_3:ch <= 122:false",
+  "requirement:crate::version_char_4:ch == 45:true",
+  "requirement:crate::version_char_4:ch <= 90:true",
+  "requirement:crate::version_char_4:ch <= 122:false",
+  "requirement:crate::version_char_4:size > 1:true",
+  "requirement:crate::version_char_5:ch == 45:true",
+  "requirement:crate::version_char_5:ch <= 90:true",
+  "requirement:crate::version_char_5:ch <= 122:false",
+  "requirement:crate::version_char_5:size > 1:true",
+  "requirement:crate::version_char_6:ch == 45:true",
+  "requirement:crate::version_char_6:ch <= 90:true",
+  "requirement:crate::version_char_6:ch <= 122:false",
+  "requirement:crate::version_char_6:size > 1:true",
+  "requirement:crate::version_char_6:part >= 3@0.6:false",
+  "requirement:crate::version_char_7:ch == 45@0.2.0.1.0:true",
+  "requirement:crate::version_char_7:ch <= 90:true",
+  "requirement:crate::version_char_7:ch <= 122:false",
+  "requirement:crate::version_char_7:size > 1:true",
+  "requirement:crate::version_char_7:part >= 3@0.5.0.1:false",
+  "requirement:crate::version_char_7:part == 2:false",
+  "requirement:crate::version_char_8:ch == 45@0.2.0.1.0:true",
+  "requirement:crate::version_char_8:ch <= 90:true",
+  "requirement:crate::version_char_8:ch <= 122:false",
+  "requirement:crate::version_char_8:size > 1:true",
+  "requirement:crate::version_char_8:part >= 3@0.5.0.1:false",
+  "requirement:crate::version_char_8:part == 2@0.6.0.1:false",
+  "requirement:crate::version_char_8:ch == 43:false",
+  "requirement:crate::version_char_8:part == 2@0.8.0:true",
+  "requirement:crate::version_char_8:part == 3:false",
+  "requirement:crate::version_char_9:held",
+  "requirement:crate::version_char_9:ch == 45@0.2.0.1.0:true",
+  "requirement:crate::version_char_9:ch <= 90:true",
+  "requirement:crate::version_char_9:ch <= 122:false",
+  "requirement:crate::version_char_9:size > 1:true",
+  "requirement:crate::version_char_9:part >= 3@0.5.0.1:false",
+  "requirement:crate::version_char_9:part == 2@0.6.0.1:false",
+  "requirement:crate::version_char_9:ch == 43:false",
+  "requirement:crate::version_char_9:part == 2@0.7.0.1.0:true",
+  "requirement:crate::version_char_9:part == 3:false",
   "requirement:wasm_krs::semantics::core::br_skip_label:held",
   "requirement:wasm_krs::semantics::core::br_skip_label:refuted",
   "requirement:wasm_krs::semantics::canon_abi::cabi_alloc_done_ok:held",
@@ -2250,6 +2394,8 @@ open = [
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_s64:MemFitsRange(map::get(mems, OptsMemAddr(opts)), ptr, 8):false",
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_string:held",
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_string:refuted",
+  "requirement:wasm_krs::semantics::canon_abi::cabi_load_tuple:held",
+  "requirement:wasm_krs::semantics::canon_abi::cabi_load_tuple:refuted",
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_u8:held",
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_u8:refuted",
   "requirement:wasm_krs::semantics::canon_abi::cabi_load_u8:map::in_keys(OptsMemAddr(opts), mems):true",
@@ -2465,6 +2611,8 @@ open = [
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_string_cont:MemFitsRange(map::get(mems, OptsMemAddr(opts)), ptr, 8):true",
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_string_cont:MemFitsRange(map::get(mems, OptsMemAddr(opts)), ptr, 8):false",
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_string_cont:MemFitsRange(map::get(mems, OptsMemAddr(opts)), str_ptr, bytes::length(bs)):false",
+  "requirement:wasm_krs::semantics::canon_abi::cabi_store_tuple:held",
+  "requirement:wasm_krs::semantics::canon_abi::cabi_store_tuple:refuted",
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_u8:held",
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_u8:refuted",
   "requirement:wasm_krs::semantics::canon_abi::cabi_store_u8:map::in_keys(OptsMemAddr(opts), mems):true",
@@ -2577,6 +2725,7 @@ open = [
   "requirement:wasm_krs::semantics::component::comp_field_export_named:map::in_keys(cid, cis):false",
   "requirement:wasm_krs::semantics::component::comp_field_export_named:k::is!(CompInst, map::get(cis, cid)):false",
   "requirement:wasm_krs::semantics::component::comp_field_import_stub_resource:held",
+  "requirement:wasm_krs::semantics::component::comp_field_import_stub_resource:LookupCompImport(DecodeCompExternName(name), imports, use_named, named):true",
   "requirement:wasm_krs::semantics::component::comp_field_type_named_regular:refuted",
   "requirement:wasm_krs::semantics::component::comp_field_type_named_resource:held",
   "requirement:wasm_krs::semantics::component::comp_field_type_regular:refuted",
@@ -2912,6 +3061,13 @@ open = [
   "requirement:wasm_krs::semantics::core::finish_global_init:refuted",
   "requirement:wasm_krs::semantics::core::finish_global_init:map::in_keys(addr, gs):false",
   "requirement:wasm_krs::semantics::core::finish_global_init:k::is!(GlobalInst, map::get(gs, addr)):false",
+  "requirement:wasm_krs::semantics::core::incompatible_import:held",
+  "requirement:wasm_krs::semantics::core::incompatible_import:ModuleConstantsFit(fns, glbs, elms, dats):false",
+  "requirement:wasm_krs::semantics::core::incompatible_import:FunctionTypesExist(fns, types):false",
+  "requirement:wasm_krs::semantics::core::inst_core_mod_start:refuted",
+  "requirement:wasm_krs::semantics::core::inst_core_mod_start:ModuleConstantsFit(fns, glbs, elms, dats):false",
+  "requirement:wasm_krs::semantics::core::inst_core_mod_start:FunctionTypesExist(fns, types):false",
+  "requirement:wasm_krs::semantics::core::inst_core_mod_start:CoreImportsMatch(imps, imp_map, use_named, named, ms, types, fs, ts, memories, gs):false",
   "requirement:wasm_krs::semantics::core::inst_datas_active:held",
   "requirement:wasm_krs::semantics::core::inst_datas_active:refuted",
   "requirement:wasm_krs::semantics::core::inst_datas_active:map::in_keys(mid, ms):true",
@@ -3034,6 +3190,7 @@ open = [
   "requirement:wasm_krs::semantics::core::inst_tables_step:map::in_keys(mid, ms):true",
   "requirement:wasm_krs::semantics::core::inst_tables_step:map::in_keys(mid, ms):false",
   "requirement:wasm_krs::semantics::core::inst_tables_step:k::is!(ModInst, map::get(ms, mid)):false",
+  "requirement:wasm_krs::semantics::core::invalid_module_literal:held",
   "requirement:wasm_krs::semantics::core::invoke_core_export:held",
   "requirement:wasm_krs::semantics::core::invoke_core_export:refuted",
   "requirement:wasm_krs::semantics::core::invoke_core_export:ExternValAddr(LookupModExport(mid, name, ms)) >= 0:true",
@@ -3043,6 +3200,13 @@ open = [
   "requirement:wasm_krs::semantics::core::invoke_core_export:k::is!(FuncInst, map::get(fs, ExternValAddr(LookupModExport(mid, name, ms)))):false",
   "requirement:wasm_krs::semantics::core::invoke_core_export_missing:held",
   "requirement:wasm_krs::semantics::core::invoke_core_export_missing:refuted",
+  "requirement:wasm_krs::semantics::component::missing_component_import:held",
+  "requirement:wasm_krs::semantics::core::missing_function_type:held",
+  "requirement:wasm_krs::semantics::core::missing_function_type:ModuleConstantsFit(fns, glbs, elms, dats):false",
+  "requirement:wasm_krs::semantics::script_assert_return:refuted",
+  "requirement:wasm_krs::semantics::script_assert_return_out_of_range:held",
+  "requirement:wasm_krs::semantics::script_invoke_args:refuted",
+  "requirement:wasm_krs::semantics::script_invoke_args_out_of_range:held",
   "requirement:wasm_krs::semantics::script_invoke_named:held",
   "requirement:wasm_krs::semantics::script_invoke_named:refuted",
   "requirement:wasm_krs::semantics::script_invoke_named:map::in_keys(IdToString(id), named):true",
@@ -3050,9 +3214,13 @@ open = [
   "requirement:wasm_krs::semantics::script_invoke_named:k::is!(RegInst, map::get(named, IdToString(id))):false",
   "requirement:wasm_krs::semantics::script_invoke_named_args:held",
   "requirement:wasm_krs::semantics::script_invoke_named_args:refuted",
+  "requirement:wasm_krs::semantics::script_invoke_named_args:ScriptLiteralsFit(args):true",
+  "requirement:wasm_krs::semantics::script_invoke_named_args:ScriptLiteralsFit(args):false",
   "requirement:wasm_krs::semantics::script_invoke_named_args:map::in_keys(IdToString(id), named):true",
   "requirement:wasm_krs::semantics::script_invoke_named_args:map::in_keys(IdToString(id), named):false",
   "requirement:wasm_krs::semantics::script_invoke_named_args:k::is!(RegInst, map::get(named, IdToString(id))):false",
+  "requirement:wasm_krs::semantics::script_invoke_named_args_out_of_range:held",
+  "requirement:wasm_krs::semantics::script_invoke_named_args_out_of_range:refuted",
   "requirement:wasm_krs::semantics::script_register_named:held",
   "requirement:wasm_krs::semantics::script_register_named:refuted",
   "requirement:wasm_krs::semantics::script_register_named:map::in_keys(IdToString(id), named):true",
@@ -3072,6 +3240,10 @@ open = [
   "requirement:wasm_krs::semantics::canon_abi::align_to_1:refuted",
   "requirement:wasm_krs::semantics::canon_abi::align_to_2:held",
   "requirement:wasm_krs::semantics::canon_abi::align_to_2:refuted",
+  "requirement:wasm_krs::semantics::canon_abi::borrow_delta_1:held",
+  "requirement:wasm_krs::semantics::canon_abi::borrow_delta_1:refuted",
+  "requirement:wasm_krs::semantics::canon_abi::borrow_delta_2:held",
+  "requirement:wasm_krs::semantics::canon_abi::borrow_delta_2:refuted",
   "requirement:wasm_krs::semantics::canon_abi::canon_lower_core_base_params_1:refuted",
   "requirement:wasm_krs::semantics::canon_abi::canon_lower_core_base_params_2:held",
   "requirement:wasm_krs::semantics::canon_abi::canon_lower_core_func_type_of_1:refuted",
@@ -3085,6 +3257,11 @@ open = [
   "requirement:wasm_krs::semantics::canon_abi::cigh:map::in_keys(h, hs):true",
   "requirement:wasm_krs::semantics::canon_abi::cigh:map::in_keys(h, hs):false",
   "requirement:wasm_krs::semantics::canon_abi::cigh:k::is!(HandleEntry, map::get(hs, h)):false",
+  "requirement:wasm_krs::semantics::canon_abi::cirh:held",
+  "requirement:wasm_krs::semantics::canon_abi::cirh:refuted",
+  "requirement:wasm_krs::semantics::canon_abi::cirh:map::in_keys(h, hs):true",
+  "requirement:wasm_krs::semantics::canon_abi::cirh:map::in_keys(h, hs):false",
+  "requirement:wasm_krs::semantics::canon_abi::cirh:k::is!(HandleEntry, map::get(hs, h)):false",
   "requirement:wasm_krs::semantics::canon_abi::dec_lend_count_1:held",
   "requirement:wasm_krs::semantics::canon_abi::dec_lend_count_1:refuted",
   "requirement:wasm_krs::semantics::canon_abi::dec_lend_count_2:held",
@@ -3138,29 +3315,6 @@ open = [
   "requirement:wasm_krs::semantics::canon_abi::flags_byte_size_4:num_flags <= 8:true",
   "requirement:wasm_krs::semantics::canon_abi::flags_byte_size_4:num_flags <= 8:false",
   "requirement:wasm_krs::semantics::canon_abi::flags_byte_size_4:num_flags <= 16:true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_1:refuted",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:held",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:h >= nh:false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:map::in_keys(h, hs):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:map::in_keys(h, hs):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:k::is!(HandleEntry, map::get(hs, h)):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:k::is!(HandleEntry, map::get(hs, h)):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1:HandleEntryIsOwn(map::get(hs, h)):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:held",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:h >= nh:false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:map::in_keys(h, hs):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:map::in_keys(h, hs):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:k::is!(HandleEntry, map::get(hs, h)):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:k::is!(HandleEntry, map::get(hs, h)):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2:HandleEntryIsOwn(map::get(hs, h)):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2:held",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2:h >= nh:false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2:map::in_keys(h, hs):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2:map::in_keys(h, hs):false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2:k::is!(HandleEntry, map::get(hs, h)):true",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3:held",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3:h >= nh:false",
-  "requirement:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3:map::in_keys(h, hs):true",
   "requirement:wasm_krs::semantics::canon_abi::is_valid_utf8_at_1:held",
   "requirement:wasm_krs::semantics::canon_abi::is_valid_utf8_at_1:refuted",
   "requirement:wasm_krs::semantics::canon_abi::is_valid_utf8_at_2:held",
@@ -3958,6 +4112,26 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::core::fill_table_elems_1:refuted",
   "requirement:wasm_krs::semantics::core::fill_table_elems_2:held",
   "requirement:wasm_krs::semantics::core::fill_table_elems_2:refuted",
+  "requirement:wasm_krs::semantics::core::import_func:refuted",
+  "requirement:wasm_krs::semantics::core::import_func:map::in_keys(idx, types):false",
+  "requirement:wasm_krs::semantics::core::import_func:k::is!(NormFuncType, map::get(types, idx)):false",
+  "requirement:wasm_krs::semantics::core::import_func:map::in_keys(addr, fs):false",
+  "requirement:wasm_krs::semantics::core::import_func:k::is!(FuncInst, map::get(fs, addr)):false",
+  "requirement:wasm_krs::semantics::core::import_global:held",
+  "requirement:wasm_krs::semantics::core::import_global:refuted",
+  "requirement:wasm_krs::semantics::core::import_global:map::in_keys(addr, gs):true",
+  "requirement:wasm_krs::semantics::core::import_global:map::in_keys(addr, gs):false",
+  "requirement:wasm_krs::semantics::core::import_global:k::is!(GlobalInst, map::get(gs, addr)):false",
+  "requirement:wasm_krs::semantics::core::import_memory:held",
+  "requirement:wasm_krs::semantics::core::import_memory:refuted",
+  "requirement:wasm_krs::semantics::core::import_memory:map::in_keys(addr, ms):true",
+  "requirement:wasm_krs::semantics::core::import_memory:map::in_keys(addr, ms):false",
+  "requirement:wasm_krs::semantics::core::import_memory:k::is!(MemInst, map::get(ms, addr)):false",
+  "requirement:wasm_krs::semantics::core::import_table:held",
+  "requirement:wasm_krs::semantics::core::import_table:refuted",
+  "requirement:wasm_krs::semantics::core::import_table:map::in_keys(addr, ts):true",
+  "requirement:wasm_krs::semantics::core::import_table:map::in_keys(addr, ts):false",
+  "requirement:wasm_krs::semantics::core::import_table:k::is!(TableInst, map::get(ts, addr)):false",
   "requirement:wasm_krs::semantics::core::init_table_from_val_list_1:held",
   "requirement:wasm_krs::semantics::core::init_table_from_val_list_1:refuted",
   "requirement:wasm_krs::semantics::core::init_table_from_val_list_2:held",
@@ -3969,11 +4143,8 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::core::leimi_hit:refuted",
   "requirement:wasm_krs::semantics::core::leimi_hit:map::in_keys(name, exps):false",
   "requirement:wasm_krs::semantics::core::leimi_hit:k::is!(ExternVal, map::get(exps, name)):false",
-  "requirement:wasm_krs::semantics::core::lim_explicit:k::is!(Int, map::get(imp, m)):false",
   "requirement:wasm_krs::semantics::core::lim_named:held",
-  "requirement:wasm_krs::semantics::core::lim_named:use_named:false",
-  "requirement:wasm_krs::semantics::core::lim_named:map::in_keys(m, named):true",
-  "requirement:wasm_krs::semantics::core::lim_named:k::is!(RegInst, map::get(named, m)):false",
+  "requirement:wasm_krs::semantics::core::lim_named:refuted",
   "requirement:wasm_krs::semantics::core::lme_mod:refuted",
   "requirement:wasm_krs::semantics::core::lme_mod:map::in_keys(mid, mods):false",
   "requirement:wasm_krs::semantics::core::lme_mod:k::is!(ModInst, map::get(mods, mid)):false",
@@ -4096,6 +4267,7 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::elaborate::bnfwi_ins:refuted",
   "requirement:wasm_krs::semantics::elaborate::bnfwi_l:held",
   "requirement:wasm_krs::semantics::elaborate::bnfwi_l:refuted",
+  "requirement:wasm_krs::semantics::elaborate::body_instruction_types:refuted",
   "requirement:wasm_krs::semantics::elaborate::bof_f_def:refuted",
   "requirement:wasm_krs::semantics::elaborate::bof_f_imp:held",
   "requirement:wasm_krs::semantics::elaborate::bof_fn_def:held",
@@ -4223,6 +4395,18 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::elaborate::eis_one:refuted",
   "requirement:wasm_krs::semantics::elaborate::eit_end_only:held",
   "requirement:wasm_krs::semantics::elaborate::eit_end_only:refuted",
+  "requirement:wasm_krs::semantics::elaborate::empty_block_types:held",
+  "requirement:wasm_krs::semantics::elaborate::empty_block_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_1:held",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_1:refuted",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_1:TypeUseParamArity(DecodeTypeUse(tu, env)) > 0:true",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_1:TypeUseParamArity(DecodeTypeUse(tu, env)) > 0:false",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_1:TypeUseResultArity(DecodeTypeUse(tu, env)) > 1:true",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_2:held",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_2:refuted",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_2:TypeUseParamArity(DecodeTypeUse(tu, env)) > 0:true",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_2:TypeUseParamArity(DecodeTypeUse(tu, env)) > 0:false",
+  "requirement:wasm_krs::semantics::elaborate::ensure_block_signature_2:TypeUseResultArity(DecodeTypeUse(tu, env)) > 1:true",
   "requirement:wasm_krs::semantics::elaborate::eoe_folded:held",
   "requirement:wasm_krs::semantics::elaborate::eoe_folded:refuted",
   "requirement:wasm_krs::semantics::elaborate::find_lbl_hit:held",
@@ -4236,9 +4420,13 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::elaborate::find_matching_type_2_2:held",
   "requirement:wasm_krs::semantics::elaborate::find_matching_type_2_2:map::in_keys(i, types):false",
   "requirement:wasm_krs::semantics::elaborate::find_matching_type_3:held",
+  "requirement:wasm_krs::semantics::elaborate::folded_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::function_body_types:refuted",
   "requirement:wasm_krs::semantics::elaborate::gvt_const:held",
   "requirement:wasm_krs::semantics::elaborate::gvt_const:refuted",
   "requirement:wasm_krs::semantics::elaborate::ifii_s:refuted",
+  "requirement:wasm_krs::semantics::elaborate::last_instruction_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::last_operand_types:refuted",
   "requirement:wasm_krs::semantics::elaborate::letu_found:refuted",
   "requirement:wasm_krs::semantics::elaborate::letu_found:map::in_keys(idx, types):false",
   "requirement:wasm_krs::semantics::elaborate::letu_found:k::is!(NormFuncType, map::get(types, idx)):false",
@@ -4251,8 +4439,20 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::elaborate::make_mem_instr_1:refuted",
   "requirement:wasm_krs::semantics::elaborate::make_mem_instr_2:held",
   "requirement:wasm_krs::semantics::elaborate::make_mem_instr_2:refuted",
+  "requirement:wasm_krs::semantics::elaborate::only_condition_types:held",
+  "requirement:wasm_krs::semantics::elaborate::only_condition_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::only_else_types:held",
+  "requirement:wasm_krs::semantics::elaborate::only_else_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::only_signature_types:held",
+  "requirement:wasm_krs::semantics::elaborate::only_signature_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::plain_types:held",
+  "requirement:wasm_krs::semantics::elaborate::plain_types:refuted",
   "requirement:wasm_krs::semantics::elaborate::rbt_one:held",
   "requirement:wasm_krs::semantics::elaborate::rbt_one:refuted",
+  "requirement:wasm_krs::semantics::elaborate::single_arm_types:held",
+  "requirement:wasm_krs::semantics::elaborate::single_arm_types:refuted",
+  "requirement:wasm_krs::semantics::elaborate::untyped_function_body:held",
+  "requirement:wasm_krs::semantics::elaborate::untyped_function_body:refuted",
   "requirement:wasm_krs::semantics::eval_srf_one:held",
   "requirement:wasm_krs::semantics::eval_srf_one:refuted",
   "requirement:wasm_krs::semantics::eval_svs_one:refuted",
@@ -4260,6 +4460,7 @@ requirement:wasm_krs::semantics::canon_abi::safe_mem_valid_list_at_1_1_1_2:int::
   "requirement:wasm_krs::semantics::normalize_ref_addr_1:refuted",
   "requirement:wasm_krs::semantics::normalize_ref_addr_2:held",
   "requirement:wasm_krs::semantics::normalize_ref_addr_2:refuted",
+  "requirement:wasm_krs::semantics::one_literal:refuted",
   "requirement:wasm_krs::semantics::signed32_1:held",
   "requirement:wasm_krs::semantics::signed32_1:refuted",
   "requirement:wasm_krs::semantics::signed32_2:held",
@@ -4624,7 +4825,6 @@ open = [
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::InstanceInstantiateNamedExport",
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::InstanceNamedEmpty",
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::InstanceNamedExportEmpty",
-  "syntax:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponent",
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentBinary",
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentBinaryNamed",
   "syntax:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentEmpty",
@@ -4910,7 +5110,6 @@ open = [
   "syntax:wasm_krs::core::mvp::MvpInstr::Nop",
   "syntax:wasm_krs::core::mvp::MvpInstr::Return",
   "syntax:wasm_krs::core::mvp::MvpInstr::Select",
-  "syntax:wasm_krs::core::mvp::MvpInstr::Unreachable",
   "syntax:wasm_krs::core::mvp::MvpModule::Binary",
   "syntax:wasm_krs::core::mvp::MvpModule::BinaryNamed",
   "syntax:wasm_krs::core::mvp::MvpModule::Empty",
@@ -5272,7 +5471,6 @@ open = [
   "syntax:wasm_krs::semantics::elaborate::NormInstrCtor::NTableInit",
   "syntax:wasm_krs::semantics::elaborate::NormInstrCtor::NTableSet",
   "syntax:wasm_krs::semantics::elaborate::NormInstrCtor::NTableSize",
-  "syntax:wasm_krs::semantics::elaborate::NormInstrCtor::NUnreachable",
   "syntax:wasm_krs::semantics::elaborate::NormInstrListCtor::Cons",
   "syntax:wasm_krs::semantics::elaborate::NormInstrListCtor::Nil",
   "syntax:wasm_krs::semantics::elaborate::NormMemCtor::Mem",
@@ -5466,7 +5664,6 @@ open = [
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::InstanceInstantiateNamedExport",
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::InstanceNamedEmpty",
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::InstanceNamedExportEmpty",
-  "parser:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponent",
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentBinary",
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentBinaryNamed",
   "parser:wasm_krs::component::structure::ComponentFieldSyntax::NestedComponentEmpty",
@@ -5761,7 +5958,6 @@ open = [
   "parser:wasm_krs::core::mvp::MvpInstr::Nop",
   "parser:wasm_krs::core::mvp::MvpInstr::Return",
   "parser:wasm_krs::core::mvp::MvpInstr::Select",
-  "parser:wasm_krs::core::mvp::MvpInstr::Unreachable",
   "parser:wasm_krs::core::mvp::MvpModule::Binary",
   "parser:wasm_krs::core::mvp::MvpModule::BinaryNamed",
   "parser:wasm_krs::core::mvp::MvpModule::Empty",
@@ -6035,6 +6231,26 @@ status = "distinguished"
 killer = "refused/14_implements_tilde_start_primary_name.wast"
 
 [[coverage.flip]]
+id = "flip--is_valid_kebab_start_1+is_valid_kebab_start_2--IntGreaterEqual-2"
+negates = "first >= 65"
+rules = [
+  "rule:crate::is_valid_kebab_start_1",
+  "rule:crate::is_valid_kebab_start_2",
+]
+status = "distinguished"
+killer = "exec/uppercase-primary.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_start_1+is_valid_kebab_start_2--IntLessEqual-2"
+negates = "first <= 90"
+rules = [
+  "rule:crate::is_valid_kebab_start_1",
+  "rule:crate::is_valid_kebab_start_2",
+]
+status = "distinguished"
+killer = "refused/14_implements_tilde_start_primary_name.wast"
+
+[[coverage.flip]]
 id = "flip--is_valid_kebab_start_1+is_valid_kebab_start_2--IntNotEqual"
 negates = "last != 45"
 rules = [
@@ -6045,13 +6261,15 @@ status = "distinguished"
 killer = "refused/15_implements_trailing_dash_primary_name.wast"
 
 [[coverage.flip]]
-id = "flip--is_valid_kebab_step_1_1+3--IntEqual"
+id = "flip--is_valid_kebab_step_1_1+5--IntEqual"
 negates = "ch == 45"
 rules = [
   "rule:crate::is_valid_kebab_step_1_1",
   "rule:crate::is_valid_kebab_step_1_2",
   "rule:crate::is_valid_kebab_step_2",
   "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
 ]
 status = "distinguished"
 killer = "refused/17_implements_bang_char_primary_name.wast"
@@ -6067,44 +6285,394 @@ status = "distinguished"
 killer = "exec/04_implements_types_and_ascription.wast"
 
 [[coverage.flip]]
-id = "flip--is_valid_kebab_step_2+is_valid_kebab_step_3--IntGreaterEqual"
-negates = "ch >= 97"
-rules = [
-  "rule:crate::is_valid_kebab_step_2",
-  "rule:crate::is_valid_kebab_step_3",
-]
-status = "distinguished"
-killer = "refused/17_implements_bang_char_primary_name.wast"
-
-[[coverage.flip]]
-id = "flip--is_valid_kebab_step_2+is_valid_kebab_step_3--IntLessEqual"
-negates = "ch <= 122"
-rules = [
-  "rule:crate::is_valid_kebab_step_2",
-  "rule:crate::is_valid_kebab_step_3",
-]
-status = "distinguished"
-killer = "refused/16_implements_tilde_char_primary_name.wast"
-
-[[coverage.flip]]
-id = "flip--is_valid_kebab_step_2+is_valid_kebab_step_3--IntGreaterEqual-2"
+id = "flip--is_valid_kebab_step_2+3--IntGreaterEqual"
 negates = "ch >= 48"
 rules = [
   "rule:crate::is_valid_kebab_step_2",
   "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
 ]
 status = "distinguished"
 killer = "refused/17_implements_bang_char_primary_name.wast"
 
 [[coverage.flip]]
-id = "flip--is_valid_kebab_step_2+is_valid_kebab_step_3--IntLessEqual-2"
+id = "flip--is_valid_kebab_step_2+3--IntLessEqual"
 negates = "ch <= 57"
 rules = [
   "rule:crate::is_valid_kebab_step_2",
   "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
 ]
 status = "distinguished"
 killer = "refused/16_implements_tilde_char_primary_name.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_3+is_valid_kebab_step_4+is_valid_kebab_step_5--IntGreaterEqual"
+negates = "ch >= 97"
+rules = [
+  "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "refused/17_implements_bang_char_primary_name.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_3+is_valid_kebab_step_4+is_valid_kebab_step_5--IntLessEqual"
+negates = "ch <= 122"
+rules = [
+  "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "refused/16_implements_tilde_char_primary_name.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_3+is_valid_kebab_step_4+is_valid_kebab_step_5--IntGreaterEqual-2"
+negates = "letter >= 65"
+rules = [
+  "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "exec/04_implements_types_and_ascription.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_3+is_valid_kebab_step_4+is_valid_kebab_step_5--IntLessEqual-2"
+negates = "letter <= 90"
+rules = [
+  "rule:crate::is_valid_kebab_step_3",
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "refused/10_implements_missing_slash_target.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_4+is_valid_kebab_step_5--IntGreaterEqual"
+negates = "ch >= 65"
+rules = [
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "exec/uppercase-primary.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_4+is_valid_kebab_step_5--IntLessEqual"
+negates = "ch <= 90"
+rules = [
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "exec/uppercase-primary.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_4+is_valid_kebab_step_5--IntGreaterEqual-2"
+negates = "letter >= 97"
+rules = [
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "distinguished"
+killer = "exec/uppercase-primary.wast"
+
+[[coverage.flip]]
+id = "flip--is_valid_kebab_step_4+is_valid_kebab_step_5--IntLessEqual-2"
+negates = "letter <= 122"
+rules = [
+  "rule:crate::is_valid_kebab_step_4",
+  "rule:crate::is_valid_kebab_step_5",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--version_char_1+version_char_2--IntLess"
+negates = "part < 3"
+rules = [
+  "rule:crate::version_char_1",
+  "rule:crate::version_char_2",
+]
+status = "distinguished"
+killer = "refused/version-major.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_3+6--IntLess"
+negates = "part < 3"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_1+8--IntGreaterEqual"
+negates = "ch >= 48"
+rules = [
+  "rule:crate::version_char_1",
+  "rule:crate::version_char_2",
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_1+8--IntLessEqual"
+negates = "ch <= 57"
+rules = [
+  "rule:crate::version_char_1",
+  "rule:crate::version_char_2",
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_1+version_char_2--IntGreater"
+negates = "value * 10 + ch - 48 > 18446744073709551615"
+rules = [
+  "rule:crate::version_char_1",
+  "rule:crate::version_char_2",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_3+6--IntEqual"
+negates = "ch == 45"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_3+5--IntGreaterEqual"
+negates = "ch >= 65"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--version_char_3+5--IntLessEqual"
+negates = "ch <= 90"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--version_char_3+5--IntGreaterEqual-2"
+negates = "ch >= 97"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_3+5--IntLessEqual-2"
+negates = "ch <= 122"
+rules = [
+  "rule:crate::version_char_3",
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_4+5--IntEqual"
+negates = "size == 0"
+rules = [
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_4+5--IntLess"
+negates = "part < 4"
+rules = [
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--version_char_4+5--numeric"
+negates = "numeric"
+rules = [
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--version_char_4+5--zero"
+negates = "zero"
+rules = [
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/version-identifier.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_4+5--IntGreater"
+negates = "size > 1"
+rules = [
+  "rule:crate::version_char_4",
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_5+4--IntEqual"
+negates = "ch == 46"
+rules = [
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_5+4--IntLess"
+negates = "part < 2"
+rules = [
+  "rule:crate::version_char_5",
+  "rule:crate::version_char_6",
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_7+version_char_8+version_char_9--IntEqual"
+negates = "part == 2"
+rules = [
+  "rule:crate::version_char_7",
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_8+version_char_9--IntEqual"
+negates = "ch == 43"
+rules = [
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_char_8+version_char_9--IntEqual-2"
+negates = "part == 3"
+rules = [
+  "rule:crate::version_char_8",
+  "rule:crate::version_char_9",
+]
+status = "distinguished"
+killer = "exec/valid-prerelease.wast"
+
+[[coverage.flip]]
+id = "flip--version_digit_value_1+version_digit_value_2--IntLess"
+negates = "part < 3"
+rules = [
+  "rule:crate::version_digit_value_1",
+  "rule:crate::version_digit_value_2",
+]
+status = "distinguished"
+killer = "refused/version-major.wast"
+
+[[coverage.flip]]
+id = "flip--version_part_1+version_part_2--IntGreaterEqual"
+negates = "index >= len"
+rules = [
+  "rule:crate::version_part_1",
+  "rule:crate::version_part_2",
+]
+status = "distinguished"
+killer = "exec/uppercase-interface.wast"
 
 [[coverage.flip]]
 id = "flip--bool_to_i32_1+bool_to_i32_2--b"
@@ -6168,6 +6736,15 @@ status = "distinguished"
 killer = "exec/01_component_implements.wast"
 
 [[coverage.flip]]
+id = "flip--one_literal--atom"
+negates = "k::is!(ScriptVal, v)"
+rules = [
+  "rule:wasm_krs::semantics::one_literal",
+]
+status = "distinguished"
+killer = "exec/01_component_implements.wast"
+
+[[coverage.flip]]
 id = "flip--normalize_ref_addr_1+normalize_ref_addr_2--IntGreaterEqual"
 negates = "a >= 0"
 rules = [
@@ -6177,10 +6754,39 @@ rules = [
 status = "unreached"
 
 [[coverage.flip]]
+id = "flip--script_assert_return+script_assert_return_out_of_range--ScriptLiteralsFit"
+negates = "ScriptLiteralsFit(expected)"
+rules = [
+  "rule:wasm_krs::semantics::script_assert_return",
+  "rule:wasm_krs::semantics::script_assert_return_out_of_range",
+]
+status = "distinguished"
+killer = "exec/01_component_implements.wast"
+
+[[coverage.flip]]
+id = "flip--script_invoke_args+script_invoke_args_out_of_range--ScriptLiteralsFit"
+negates = "ScriptLiteralsFit(args)"
+rules = [
+  "rule:wasm_krs::semantics::script_invoke_args",
+  "rule:wasm_krs::semantics::script_invoke_args_out_of_range",
+]
+status = "distinguished"
+killer = "exec/01_component_implements.wast"
+
+[[coverage.flip]]
 id = "flip--script_invoke_named--atom"
 negates = "k::is!(RegInst, map::get(named, IdToString(id)))"
 rules = [
   "rule:wasm_krs::semantics::script_invoke_named",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--script_invoke_named_args+script_invoke_named_args_out_of_range--ScriptLiteralsFit"
+negates = "ScriptLiteralsFit(args)"
+rules = [
+  "rule:wasm_krs::semantics::script_invoke_named_args",
+  "rule:wasm_krs::semantics::script_invoke_named_args_out_of_range",
 ]
 status = "unreached"
 
@@ -6243,6 +6849,15 @@ negates = "alignment <= 1"
 rules = [
   "rule:wasm_krs::semantics::canon_abi::align_to_1",
   "rule:wasm_krs::semantics::canon_abi::align_to_2",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--borrow_delta_1+borrow_delta_2--own"
+negates = "own"
+rules = [
+  "rule:wasm_krs::semantics::canon_abi::borrow_delta_1",
+  "rule:wasm_krs::semantics::canon_abi::borrow_delta_2",
 ]
 status = "unreached"
 
@@ -6595,6 +7210,14 @@ id = "flip--cabi_load_string--SafeMemValidStrAt"
 negates = "SafeMemValidStrAt(mems, OptsMemAddr(opts), ptr)"
 rules = [
   "rule:wasm_krs::semantics::canon_abi::cabi_load_string",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--cabi_load_tuple--SafeMemFits"
+negates = "SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys)))"
+rules = [
+  "rule:wasm_krs::semantics::canon_abi::cabi_load_tuple",
 ]
 status = "unreached"
 
@@ -6970,6 +7593,14 @@ rules = [
 status = "unreached"
 
 [[coverage.flip]]
+id = "flip--cabi_store_tuple--SafeMemFits"
+negates = "SafeMemFits(mems, OptsMemAddr(opts), ptr, CompTypeSize(CTTuple(etys)))"
+rules = [
+  "rule:wasm_krs::semantics::canon_abi::cabi_store_tuple",
+]
+status = "unreached"
+
+[[coverage.flip]]
 id = "flip--cabi_store_u16--MemFitsRange"
 negates = "MemFitsRange(map::get(mems, OptsMemAddr(opts)), ptr, 2)"
 rules = [
@@ -7158,6 +7789,14 @@ rules = [
 status = "unreached"
 
 [[coverage.flip]]
+id = "flip--cirh--atom"
+negates = "k::is!(HandleEntry, map::get(hs, h))"
+rules = [
+  "rule:wasm_krs::semantics::canon_abi::cirh",
+]
+status = "unreached"
+
+[[coverage.flip]]
 id = "flip--dec_lend_count_1+dec_lend_count_2--IntGreater"
 negates = "lc > 0"
 rules = [
@@ -7240,48 +7879,6 @@ negates = "num_flags <= 16"
 rules = [
   "rule:wasm_krs::semantics::canon_abi::flags_byte_size_3",
   "rule:wasm_krs::semantics::canon_abi::flags_byte_size_4",
-]
-status = "unreached"
-
-[[coverage.flip]]
-id = "flip--has_borrowed_handles_loop_1+4--IntGreaterEqual"
-negates = "h >= nh"
-rules = [
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3",
-]
-status = "unknown"
-
-[[coverage.flip]]
-id = "flip--has_borrowed_handles_loop_2_1_1+3--atom"
-negates = "map::in_keys(h, hs)"
-rules = [
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_3",
-]
-status = "unreached"
-
-[[coverage.flip]]
-id = "flip--has_borrowed_handles_loop_2_1_1+has_borrowed_handles_loop_2_1_2+has_borrowed_handles_loop_2_2--atom"
-negates = "k::is!(HandleEntry, map::get(hs, h))"
-rules = [
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_2",
-]
-status = "unreached"
-
-[[coverage.flip]]
-id = "flip--has_borrowed_handles_loop_2_1_1+has_borrowed_handles_loop_2_1_2--HandleEntryIsOwn"
-negates = "HandleEntryIsOwn(map::get(hs, h))"
-rules = [
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_1",
-  "rule:wasm_krs::semantics::canon_abi::has_borrowed_handles_loop_2_1_2",
 ]
 status = "unreached"
 
@@ -8301,11 +8898,12 @@ status = "distinguished"
 killer = "cases/01_extern_name_qualifiers.wat"
 
 [[coverage.flip]]
-id = "flip--comp_field_import_resolved+comp_field_import_stub_resource--LookupCompImport"
+id = "flip--comp_field_import_resolved+comp_field_import_stub_resource+missing_component_import--LookupCompImport"
 negates = "LookupCompImport(DecodeCompExternName(name), imports, use_named, named)"
 rules = [
   "rule:wasm_krs::semantics::component::comp_field_import_resolved",
   "rule:wasm_krs::semantics::component::comp_field_import_stub_resource",
+  "rule:wasm_krs::semantics::component::missing_component_import",
 ]
 status = "distinguished"
 killer = "cases/01_extern_name_qualifiers.wat"
@@ -8521,7 +9119,7 @@ rules = [
   "rule:wasm_krs::semantics::component::lcd_hit",
 ]
 status = "distinguished"
-killer = "refused/02_implements_on_func_import.wast"
+killer = "exec/01_component_implements.wast"
 
 [[coverage.flip]]
 id = "flip--lcef_hit--atom"
@@ -9459,6 +10057,91 @@ status = "distinguished"
 killer = "exec/01_component_implements.wast"
 
 [[coverage.flip]]
+id = "flip--import_func--atom"
+negates = "k::is!(NormFuncType, map::get(types, idx))"
+rules = [
+  "rule:wasm_krs::semantics::core::import_func",
+]
+status = "distinguished"
+killer = "exec/03_external_id_and_register.wast"
+
+[[coverage.flip]]
+id = "flip--import_func--atom-2"
+negates = "k::is!(FuncInst, map::get(fs, addr))"
+rules = [
+  "rule:wasm_krs::semantics::core::import_func",
+]
+status = "distinguished"
+killer = "exec/03_external_id_and_register.wast"
+
+[[coverage.flip]]
+id = "flip--import_global--atom"
+negates = "k::is!(GlobalInst, map::get(gs, addr))"
+rules = [
+  "rule:wasm_krs::semantics::core::import_global",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--import_memory--atom"
+negates = "k::is!(MemInst, map::get(ms, addr))"
+rules = [
+  "rule:wasm_krs::semantics::core::import_memory",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--import_table--atom"
+negates = "k::is!(TableInst, map::get(ts, addr))"
+rules = [
+  "rule:wasm_krs::semantics::core::import_table",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--incompatible_import+3--ModuleConstantsFit"
+negates = "ModuleConstantsFit(fns, glbs, elms, dats)"
+rules = [
+  "rule:wasm_krs::semantics::core::incompatible_import",
+  "rule:wasm_krs::semantics::core::inst_core_mod_start",
+  "rule:wasm_krs::semantics::core::invalid_module_literal",
+  "rule:wasm_krs::semantics::core::missing_function_type",
+]
+status = "distinguished"
+killer = "refused/03_implements_on_inline_instance_func.wast"
+
+[[coverage.flip]]
+id = "flip--incompatible_import+inst_core_mod_start+missing_function_type--FunctionTypesExist"
+negates = "FunctionTypesExist(fns, types)"
+rules = [
+  "rule:wasm_krs::semantics::core::incompatible_import",
+  "rule:wasm_krs::semantics::core::inst_core_mod_start",
+  "rule:wasm_krs::semantics::core::missing_function_type",
+]
+status = "distinguished"
+killer = "refused/03_implements_on_inline_instance_func.wast"
+
+[[coverage.flip]]
+id = "flip--incompatible_import+inst_core_mod_start--stubs"
+negates = "stubs"
+rules = [
+  "rule:wasm_krs::semantics::core::incompatible_import",
+  "rule:wasm_krs::semantics::core::inst_core_mod_start",
+]
+status = "distinguished"
+killer = "cases/02_starstream_real_snapshot.wat"
+
+[[coverage.flip]]
+id = "flip--incompatible_import+inst_core_mod_start--CoreImportsMatch"
+negates = "CoreImportsMatch(imps, imp_map, use_named, named, ms, types, fs, ts, memories, gs)"
+rules = [
+  "rule:wasm_krs::semantics::core::incompatible_import",
+  "rule:wasm_krs::semantics::core::inst_core_mod_start",
+]
+status = "distinguished"
+killer = "refused/03_implements_on_inline_instance_func.wast"
+
+[[coverage.flip]]
 id = "flip--init_table_from_val_list_1+init_table_from_val_list_2--IntLessEqual"
 negates = "n <= 0"
 rules = [
@@ -9831,41 +10514,6 @@ rules = [
 status = "unknown"
 
 [[coverage.flip]]
-id = "flip--lim_explicit+lim_named--atom"
-negates = "map::in_keys(m, imp)"
-rules = [
-  "rule:wasm_krs::semantics::core::lim_explicit",
-  "rule:wasm_krs::semantics::core::lim_named",
-]
-status = "distinguished"
-killer = "exec/03_external_id_and_register.wast"
-
-[[coverage.flip]]
-id = "flip--lim_explicit--atom"
-negates = "k::is!(Int, map::get(imp, m))"
-rules = [
-  "rule:wasm_krs::semantics::core::lim_explicit",
-]
-status = "distinguished"
-killer = "exec/03_external_id_and_register.wast"
-
-[[coverage.flip]]
-id = "flip--lim_named--use_named"
-negates = "use_named"
-rules = [
-  "rule:wasm_krs::semantics::core::lim_named",
-]
-status = "undistinguished"
-
-[[coverage.flip]]
-id = "flip--lim_named--atom"
-negates = "k::is!(RegInst, map::get(named, m))"
-rules = [
-  "rule:wasm_krs::semantics::core::lim_named",
-]
-status = "unreached"
-
-[[coverage.flip]]
 id = "flip--lme_mod--atom"
 negates = "k::is!(ModInst, map::get(mods, mid))"
 rules = [
@@ -10117,6 +10765,22 @@ rules = [
 status = "undistinguished"
 
 [[coverage.flip]]
+id = "flip--folded_types--atom"
+negates = "k::is!(FoldedInstr, f)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::folded_types",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--plain_types--atom"
+negates = "k::is!(PlainInstr, i)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::plain_types",
+]
+status = "unreached"
+
+[[coverage.flip]]
 id = "flip--bnfc_body--atom"
 negates = "k::is!(FuncBody, body)"
 rules = [
@@ -10168,6 +10832,22 @@ rules = [
 status = "unreached"
 
 [[coverage.flip]]
+id = "flip--body_instruction_types--atom"
+negates = "k::is!(Instrs, ins)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::body_instruction_types",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--empty_block_types--atom"
+negates = "k::is!(TypeUse, tu)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::empty_block_types",
+]
+status = "unreached"
+
+[[coverage.flip]]
 id = "flip--bof_f_def+bof_f_imp--IsFuncInnerImport"
 negates = "IsFuncInnerImport(inner)"
 rules = [
@@ -10183,6 +10863,14 @@ negates = "IsFuncInnerImport(inner)"
 rules = [
   "rule:wasm_krs::semantics::elaborate::bof_fn_def",
   "rule:wasm_krs::semantics::elaborate::bof_fn_imp",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--single_arm_types--atom"
+negates = "k::is!(FoldedThen, th)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::single_arm_types",
 ]
 status = "unreached"
 
@@ -10652,6 +11340,14 @@ rules = [
 status = "unreached"
 
 [[coverage.flip]]
+id = "flip--untyped_function_body--atom"
+negates = "k::is!(FuncBody, body)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::untyped_function_body",
+]
+status = "unreached"
+
+[[coverage.flip]]
 id = "flip--eft_exists--FindMatchingType"
 negates = "FindMatchingType(ft, types, 0, n_types) >= 0"
 rules = [
@@ -10707,6 +11403,24 @@ id = "flip--eit_end_only--atom"
 negates = "k::is!(IfEnd, end)"
 rules = [
   "rule:wasm_krs::semantics::elaborate::eit_end_only",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--ensure_block_signature_1+ensure_block_signature_2--TypeUseParamArity"
+negates = "TypeUseParamArity(DecodeTypeUse(tu, env)) > 0"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_1",
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_2",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--ensure_block_signature_1+ensure_block_signature_2--TypeUseResultArity"
+negates = "TypeUseResultArity(DecodeTypeUse(tu, env)) > 1"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_1",
+  "rule:wasm_krs::semantics::elaborate::ensure_block_signature_2",
 ]
 status = "unreached"
 
@@ -10781,6 +11495,14 @@ status = "distinguished"
 killer = "refused/03_implements_on_inline_instance_func.wast"
 
 [[coverage.flip]]
+id = "flip--function_body_types--atom"
+negates = "k::is!(Instrs, ins)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::function_body_types",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
 id = "flip--gvt_const--atom"
 negates = "k::is!(ValType, ty)"
 rules = [
@@ -10797,12 +11519,36 @@ rules = [
 status = "undistinguished"
 
 [[coverage.flip]]
+id = "flip--last_instruction_types--atom"
+negates = "k::is!(Instr, i)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::last_instruction_types",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--last_operand_types--atom"
+negates = "k::is!(FoldedInstr, f)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::last_operand_types",
+]
+status = "undistinguished"
+
+[[coverage.flip]]
 id = "flip--letu_found--atom"
 negates = "k::is!(NormFuncType, map::get(types, idx))"
 rules = [
   "rule:wasm_krs::semantics::elaborate::letu_found",
 ]
 status = "undistinguished"
+
+[[coverage.flip]]
+id = "flip--only_else_types--atom"
+negates = "k::is!(IfEnd, end)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::only_else_types",
+]
+status = "unreached"
 
 [[coverage.flip]]
 id = "flip--lookup_id_found--atom"
@@ -10829,6 +11575,22 @@ negates = "IsLoadOp(op)"
 rules = [
   "rule:wasm_krs::semantics::elaborate::make_mem_instr_1",
   "rule:wasm_krs::semantics::elaborate::make_mem_instr_2",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--only_condition_types--atom"
+negates = "k::is!(FoldedInstrs, cond)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::only_condition_types",
+]
+status = "unreached"
+
+[[coverage.flip]]
+id = "flip--only_signature_types--atom"
+negates = "k::is!(TypeUse, tu)"
+rules = [
+  "rule:wasm_krs::semantics::elaborate::only_signature_types",
 ]
 status = "unreached"
 

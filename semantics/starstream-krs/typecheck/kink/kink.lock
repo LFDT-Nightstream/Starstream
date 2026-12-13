@@ -1398,11 +1398,15 @@ open = [
   "rule:crate::artifact::call_returned_record",
   "rule:crate::artifact::call_returned_tuple",
   "rule:crate::artifact::call_returned_utxo",
+  "rule:crate::artifact::captured_assignment",
+  "rule:crate::artifact::captured_data",
+  "rule:crate::artifact::captured_mutable_data",
   "rule:crate::artifact::concrete_token_argument",
   "rule:crate::artifact::enum_payload_record_coverage_unavailable",
   "rule:crate::artifact::ignore_lexical_payload_slot",
   "rule:crate::artifact::ignore_projected_literal_constraint",
   "rule:crate::artifact::ignore_projected_variant_constraint",
+  "rule:crate::artifact::number_after_capture_write",
   "rule:crate::artifact::number_annotated_initializer",
   "rule:crate::artifact::number_nested_public_value",
   "rule:crate::artifact::token_abi_binding",
@@ -1412,6 +1416,19 @@ open = [
   "rule:crate::calls::duplicate_callable_signature",
   "rule:crate::calls::event_with_public_parameters_name",
   "rule:crate::calls::unresolved_script_binding",
+  "rule:crate::capture::argument_source",
+  "rule:crate::capture::inherited_place_source",
+  "rule:crate::capture::inherited_source",
+  "rule:crate::capture::local_source",
+  "rule:crate::capture::mutable_local_source",
+  "rule:crate::capture::mutable_public_local_source",
+  "rule:crate::capture::next_argument_ordinal",
+  "rule:crate::capture::own_argument_ordinal",
+  "rule:crate::capture::public_argument_source",
+  "rule:crate::capture::public_local_source",
+  "rule:crate::capture::publish_next_use",
+  "rule:crate::capture::same_handler",
+  "rule:crate::capture::same_mutable_handler",
   "rule:crate::control::after_variant_let_else",
   "rule:crate::control::always_traps",
   "rule:crate::control::annotated_empty_record",
@@ -1444,6 +1461,7 @@ open = [
   "rule:crate::declaration::wit_namespace_definition",
   "rule:crate::effects::already_captured",
   "rule:crate::effects::captured_aggregate_element",
+  "rule:crate::effects::captured_scalars",
   "rule:crate::effects::captured_storage",
   "rule:crate::effects::reject_handler",
   "rule:crate::effects::tuple_constructor_handler",
@@ -1579,8 +1597,10 @@ open = [
   "rule:crate::record_coverage::unrepresentable_record_field",
   "rule:crate::record_coverage::unsupported_projected_tuple_test",
   "rule:crate::resource_flow::absent_utxo",
+  "rule:crate::resource_flow::alias",
   "rule:crate::resource_flow::consumed_receiver",
   "rule:crate::resource_flow::imported_parts",
+  "rule:crate::resource_flow::other_method_identity",
   "rule:crate::resource_flow::reused_in_discard",
   "rule:crate::resource_scope::after_mint_signature_failure",
   "rule:crate::resource_scope::result_with_formals",
@@ -1732,6 +1752,10 @@ open = [
   "requirement:crate::calls::coordinator_target_2:refuted",
   "requirement:crate::calls::duplicate_callable_signature:held",
   "requirement:crate::calls::new_callable_signature:refuted",
+  "requirement:crate::capture::next_argument_ordinal:held",
+  "requirement:crate::capture::next_argument_ordinal:refuted",
+  "requirement:crate::capture::own_argument_ordinal:held",
+  "requirement:crate::capture::own_argument_ordinal:refuted",
   "requirement:crate::control::check_projected_record_coverage_1:refuted",
   "requirement:crate::control::check_projected_record_coverage_2:held",
   "requirement:crate::control::decimal_pattern:refuted",
@@ -1749,11 +1773,13 @@ open = [
   "requirement:crate::declaration::failure_outcome_2:held",
   "requirement:crate::declaration::publish_aggregate_1:refuted",
   "requirement:crate::declaration::publish_aggregate_2:held",
+  "requirement:crate::effects::captured_scalars:held",
   "requirement:crate::effects::remaining_parameters:refuted",
   "requirement:crate::effects::trailing_parameter:refuted",
   "requirement:crate::host::bind_available_wit_name_1:held",
   "requirement:crate::host::bind_available_wit_name_2:refuted",
   "requirement:crate::host::duplicate_wit_package_alias:held",
+  "requirement:crate::host::interface_member:set::contains(key, DeclaredWitMembers:false",
   "requirement:crate::invoke::last_argument:refuted",
   "requirement:crate::invoke::next_argument:refuted",
   "requirement:crate::invoke::ordinary_emit_target:refuted",
@@ -1796,6 +1822,8 @@ open = [
   "requirement:crate::record_coverage::structural_enum_tag_column_names:refuted",
   "requirement:crate::record_coverage::structural_enum_tag_column_names:index >= 0:false",
   "requirement:crate::record_coverage::structural_enum_tag_column_names:index < list::size(variants):false",
+  "requirement:crate::resource_flow::alias:held",
+  "requirement:crate::resource_flow::known_alias:refuted",
   "requirement:crate::resource_flow::matching_utxo:refuted",
   "requirement:crate::resource_scope::callable_mint:refuted",
   "requirement:crate::schemes::instantiate_active_declaration:refuted",
@@ -1853,14 +1881,22 @@ waived = [
 
 [coverage.syntax]
 open = [
+  "syntax:starstream_typed_ast::Body::AssignCapture",
   "syntax:starstream_typed_ast::call::Callee::Coordinator",
   "syntax:starstream_typed_ast::call::Callee::EnumVariantConstructor",
   "syntax:starstream_typed_ast::call::Callee::Wasm",
+  "syntax:starstream_typed_ast::effect::Capture::Argument",
+  "syntax:starstream_typed_ast::effect::Capture::Inherited",
+  "syntax:starstream_typed_ast::effect::Capture::InheritedPlace",
+  "syntax:starstream_typed_ast::effect::Capture::Local",
+  "syntax:starstream_typed_ast::effect::Capture::LocalPlace",
   "syntax:starstream_typed_ast::module_graph::Graph::Modules",
   "syntax:starstream_typed_ast::module_graph::Module::Module",
   "syntax:starstream_typed_ast::module_graph::Module::Wasm",
   "syntax:starstream_typed_ast::call::DeclId::EmbeddedTest",
   "syntax:starstream_typed_ast::Definition::PathDependency",
+  "syntax:starstream_typed_ast::Expr::CaptureRead",
+  "syntax:starstream_typed_ast::effect::Handler::CapturingClause",
   "syntax:starstream_typed_ast::module_graph::Import::Binding",
   "syntax:starstream_typed_ast::module_graph::Module::Linked",
   "syntax:starstream_typed_ast::call::Origin::Span",
@@ -2195,15 +2231,6 @@ status = "distinguished"
 killer = "toml-cases/constructor-script-call__bare-callable-admission__called.toml"
 
 [[coverage.flip]]
-id = "flip--publish_valid_body--SupportsResult"
-negates = "SupportsResult(result)"
-rules = [
-  "rule:crate::artifact::publish_valid_body",
-]
-status = "distinguished"
-killer = "toml-cases/checker-standalone-path-imports__source-without-import.toml"
-
-[[coverage.flip]]
 id = "flip--checked_payload_binding--HasVariantPayloadTests"
 negates = "HasVariantPayloadTests(arm)"
 rules = [
@@ -2211,6 +2238,15 @@ rules = [
 ]
 status = "distinguished"
 killer = "catalog-cases/nested-record-wit-catalog__fixed-variant-binding__irrefutable-fixed-vari.star"
+
+[[coverage.flip]]
+id = "flip--publish_valid_body--SupportsResult"
+negates = "SupportsResult(result)"
+rules = [
+  "rule:crate::artifact::publish_valid_body",
+]
+status = "distinguished"
+killer = "toml-cases/checker-standalone-path-imports__source-without-import.toml"
 
 [[coverage.flip]]
 id = "flip--short_circuit_expression_1+short_circuit_expression_2--conjunction"
@@ -2268,7 +2304,7 @@ rules = [
   "rule:crate::capture::append_capture_1",
   "rule:crate::capture::append_capture_2",
 ]
-status = "unknown"
+status = "undistinguished"
 
 [[coverage.flip]]
 id = "flip--check_later_capture+origin_present--KEqualEq"
@@ -2277,8 +2313,7 @@ rules = [
   "rule:crate::capture::check_later_capture",
   "rule:crate::capture::origin_present",
 ]
-status = "distinguished"
-killer = "cases/handler-capture__capture-public-read-warning.star"
+status = "undistinguished"
 
 [[coverage.flip]]
 id = "flip--next_argument_ordinal+own_argument_ordinal--KEqualEq"
@@ -2287,8 +2322,7 @@ rules = [
   "rule:crate::capture::next_argument_ordinal",
   "rule:crate::capture::own_argument_ordinal",
 ]
-status = "distinguished"
-killer = "cases/checker-graph-public-capture-frontier__public-argument-and-local.star"
+status = "unreached"
 
 [[coverage.flip]]
 id = "flip--finish_failed_program+finish_program+reject_resource_reuse--StringNotEqual"
@@ -2620,6 +2654,15 @@ rules = [
 ]
 status = "distinguished"
 killer = "cases/checker-graph-qualified-host-value__host-called.star"
+
+[[coverage.flip]]
+id = "flip--interface_member--atom"
+negates = "set::contains(key, DeclaredWitMembers"
+rules = [
+  "rule:crate::host::interface_member",
+]
+status = "distinguished"
+killer = "catalog-cases/wit-interface-token-namespace-collision.star"
 
 [[coverage.flip]]
 id = "flip--known_named_wit_interface+missing_named_wit_interface+missing_named_wit_package--KnownWitPackage"
@@ -3557,6 +3600,16 @@ status = "distinguished"
 killer = "cases/definite-resource-reuse__resume-before-same-binding.star"
 
 [[coverage.flip]]
+id = "flip--alias+known_alias--atom"
+negates = "map::in_keys(original, starts)"
+rules = [
+  "rule:crate::resource_flow::alias",
+  "rule:crate::resource_flow::known_alias",
+]
+status = "distinguished"
+killer = "refused/allocation-alias-after.star"
+
+[[coverage.flip]]
 id = "flip--callable_constructor+callable_mint+duplicate_constructor--atom"
 negates = "map::in_keys(IdentifierText(name), scope)"
 rules = [
@@ -4327,6 +4380,15 @@ request_sha256 = "486a4a2c38e066ab09559dde013648fb95e7003ce1b271449da373e924a16e
 
 [[compare.verdict]]
 implementation = "native-starstream-typed-ast"
+program = "cases/allocation-distinct.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "95784e916c72af63db2e1dcbec3880381f220893496f72a35338e9b3380dca41"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
 program = "cases/annotated-conditional-chain__annotated-conditional-chain.star"
 view = "typed-program"
 required = false
@@ -4384,8 +4446,9 @@ implementation = "native-starstream-typed-ast"
 program = "cases/binder-order__returns-later-bool.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
 request_sha256 = "1d9f816b315542bd67052a52844f9bcbcb0c85263e1877a44f60a86b8bde39a6"
 
 [[compare.verdict]]
@@ -4528,8 +4591,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__bool-value-and-annotation.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "12b38c378f184fbe6fb760241478445d44299cb457666434213c7cec23a38bff"
 
 [[compare.verdict]]
@@ -4537,8 +4600,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__contract-and-event-local-n.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "53d85313f95ad22f45ea388b2e25361330c865fd689ecb0a45f5a763e0335659"
 
 [[compare.verdict]]
@@ -4546,8 +4609,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__indexed-formal-name.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "2c240312923f2decb31b9fd8884ecfc98b580430db5858a8bcb8cf882830dc6e"
 
 [[compare.verdict]]
@@ -4555,8 +4618,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__script-and-effect-local-na.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "51b7b5676ef230546eb6a14d68bb3becb05117af6f0574609ea0faf206a9b004"
 
 [[compare.verdict]]
@@ -4564,8 +4627,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__signed-width-local-names.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "781610a0a22d9e03e47c97003f7e843a3ba947a5a4337c455b1889c00fa59787"
 
 [[compare.verdict]]
@@ -4573,8 +4636,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__storage-and-impl-local-nam.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "82418c28ea10a4fffab9c9d874d9aeb478616d775adcec6da9d8f0ad1e0e2e6b"
 
 [[compare.verdict]]
@@ -4582,8 +4645,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-contextual-identifier-residual__unsigned-width-formal-name.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "2ac65b5bcdc280332cc2bd3d8c919ee11668369d85fa0b3026d7e7fff520ebb5"
 
 [[compare.verdict]]
@@ -4600,8 +4663,9 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-duplicate-formal-frontier__duplicate-empty.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
 request_sha256 = "2d60283458477a6197621c9f3c78ab13584d77791afb89329c394c73bc87c502"
 
 [[compare.verdict]]
@@ -4609,8 +4673,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-graph-empty-declarations__explicit-unit-results.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "d9c839f25dc516d4a44ab8e8cad20d659682e045481f2420629b1fc9be855f84"
 
 [[compare.verdict]]
@@ -4852,8 +4916,9 @@ implementation = "native-starstream-typed-ast"
 program = "cases/checker-return-suffix-native__boolean-expression-statement.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"Discard":{"next":{"Tail":{"value":"Unit"}},"value":{"Boolean":{"value":true}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "5c4e5d246922591c1822877d5458291ea1875a7cf35f786b1d8bbc85423289c2"
 
 [[compare.verdict]]
@@ -5446,8 +5511,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/hill-climb__literal-context.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "312b2a5c48a9c986c15a5cf9dda8ae9be5fab3441aa21d113914d8373668adf1"
 
 [[compare.verdict]]
@@ -6103,8 +6168,8 @@ implementation = "native-starstream-typed-ast"
 program = "cases/member-warnings__test-ownership.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "93e96a9e493f751eca4a84b814e0b95b2c68343b9d6d4a7bfc9948db772b5c83"
 
 [[compare.verdict]]
@@ -6575,6 +6640,15 @@ required = false
 verdict = "could-not-apply"
 outcome = "could-not-apply"
 request_sha256 = "19e413b90497d80f5903a9e7726d0cc370234f41c752df54a2c463e93b591ef6"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "cases/records__independent-fifth-field.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "f58ed89b6b9b2d969ae7a0831688c2c599aeb77a0dfbfa22776f13963d503f5e"
 
 [[compare.verdict]]
 implementation = "native-starstream-typed-ast"
@@ -7167,8 +7241,9 @@ implementation = "native-starstream-typed-ast"
 program = "cases/written-tail__conditional-both-branches-return.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"If":{"condition":{"Argument":{"slot":0,"ty":"Bool"}},"no":{"Return":{"value":{"Integer":{"ty":"I64","value":8}}}},"yes":{"Return":{"value":{"Integer":{"ty":"I64","value":7}}}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "30842a78f9accc94082a61faab2bf26a280b136f8d5d43540edc34b37d4fe381"
 
 [[compare.verdict]]
@@ -7176,8 +7251,9 @@ implementation = "native-starstream-typed-ast"
 program = "cases/written-tail__conditional-discarded.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"IfThen":{"condition":{"Argument":{"slot":0,"ty":"Bool"}},"next":{"Tail":{"value":"Unit"}},"no":{"Discard":{"next":{"Tail":{"value":"Unit"}},"value":{"Boolean":{"value":false}}}},"yes":{"Discard":{"next":{"Tail":{"value":"Unit"}},"value":{"Boolean":{"value":true}}}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "3fd45e49c94bff7c06801659724dfe133bcc84f21125ab6efdcaaee11b41a1d1"
 
 [[compare.verdict]]
@@ -7215,6 +7291,42 @@ required = false
 verdict = "equal"
 outcome = "rejected"
 request_sha256 = "64b5834608dbae35146eb5f75b092f569123580cd232479147f11b2e6dde3d7a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "refused/allocation-alias-after.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "eebf4a67810f8476a81f6159b1212bab446e62976b026b1cd72f1fe3c76a5bdf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "refused/allocation-alias-before.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "92b3daf7f6c1dbc62030019fa2f0e2bb23742bd5334edf92dac84f02abdf5967"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "refused/allocation-scalar-before.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "2d6225d71c0b14d2200198e327f2c5f9aa07b2094f76fac5f71d6802d326ca8c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typed-ast"
+program = "refused/allocation-scalar-between.star"
+view = "typed-program"
+required = false
+verdict = "could-not-apply"
+outcome = "could-not-apply"
+request_sha256 = "b25b89a1c010a8eefada0dc45a65f38cf4e77bb49483d9d243fb6a06abdd9a0d"
 
 [[compare.verdict]]
 implementation = "native-starstream-typed-ast"
@@ -11579,8 +11691,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/1__a.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "9016ede1304a10dfab374f5e05e88a20de64c763f1c51ca687b69d557e31f835"
 
 [[compare.verdict]]
@@ -11588,8 +11700,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/1__b.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "a833279e29e9cc9891df2c6e85c5b0d783e2f64bdf35074b30069d3de00045a4"
 
 [[compare.verdict]]
@@ -11615,8 +11727,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/2__helper.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "b067bc77763756d4d3d43ed0719691c2ad063078773b0c8333e58bbe2b51876b"
 
 [[compare.verdict]]
@@ -11624,8 +11736,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/2__leaf.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "c70130f2b909f2f8852b1bfa59d77f0f1d060522446a6ad6f873faa22a8ae194"
 
 [[compare.verdict]]
@@ -11921,8 +12033,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__binary_add_traces.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "b4bdf0aa2550220082ed8dee36bedb2a03fb0b3c90d3d5ba3a56c52266c08bc8"
 
 [[compare.verdict]]
@@ -11957,8 +12069,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__disclose_private_value_does_not_warn.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "9b152650ab239a687c1804622923aef2c4b39c2bf6b91232af3c3a00d6a0276f"
 
 [[compare.verdict]]
@@ -11975,8 +12087,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__integer_literal_radixes_infer.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "32ffd6a34569e73986b1dfdae5ac3ed403ec6e9360043c4e597b48421a19bca0"
 
 [[compare.verdict]]
@@ -11984,8 +12096,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__let_binding_traces.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "0b0967a5813b84827b6b9a07171a715ccc7a3b7fe80d1ab1e823426a193034b9"
 
 [[compare.verdict]]
@@ -11993,8 +12105,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__local_assignment_without_disclose_ok.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "e9bc29f2194de0b6c2de2b8ea9443d138b9aee3f7e677e77198e8732e5ad1b0f"
 
 [[compare.verdict]]
@@ -12002,8 +12114,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checked-facts__negative_literal_minimums_fit.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "9318fe3833a0329c9b158cca198604d2b70aacb4bfe0d7d7363b00b6e84ae770"
 
 [[compare.verdict]]
@@ -12389,8 +12501,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checker-return-suffix-native__baseline.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "136ba95ce4cf0327072c69e828fee6e8820adedee8c78952ebad14559c190207"
 
 [[compare.verdict]]
@@ -12398,8 +12510,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/checker-return-suffix-native__valid-let.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"Let":{"mutable":false,"name":"after","next":{"Tail":{"value":"Unit"}},"slot":0,"ty":"I64","value":{"Integer":{"ty":"I64","value":7}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "137cea5ec2086b58bf56481ada04cf484ff08fc1d5f69c1dc92ab3f4c11c0e7a"
 
 [[compare.verdict]]
@@ -12407,8 +12520,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/codegen-entry-abi-parameter-limit.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "25e12ee5f90f5e2764ee13974db2912130235f6dd7d0f222c63566424b642bee"
 
 [[compare.verdict]]
@@ -13118,8 +13231,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/effect-formal-visibility__public-ordinary-formal.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "43de23772a16420a72035096bac88eac649318140628ad6f455988f76bdd7e42"
 
 [[compare.verdict]]
@@ -13199,8 +13312,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/enum-namespace-recovery__shade-successful-publication-has-variant-namesp.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "a1caccbfef6022cc381ae635f3c6a19a77e999664db35625cb97a2db038e4813"
 
 [[compare.verdict]]
@@ -13217,8 +13330,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/enum-pattern-name-scope__bare-prelude-binding.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "b3dae4f01c94587d2ba029c8373d6720642aa6837ca470823f3478d2e04bd678"
 
 [[compare.verdict]]
@@ -13964,8 +14077,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/generalization__unit-helper-selected.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "630a10af6ff174919dcd030b69074ceee7c697711afd94392ec963fb9308434a"
 
 [[compare.verdict]]
@@ -14090,8 +14203,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/import-local-callable-publication__provider-named-later-export.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "e74ba7b5a4be34a5ce8c024c39290db99e47bf0f65d5bf7572466fcc094e1900"
 
 [[compare.verdict]]
@@ -14261,8 +14374,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/inputs-multiple_functions.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "a81936f9a057e8be15c5309f7f19ae0751888cda307c5642331aa22855b3aa57"
 
 [[compare.verdict]]
@@ -14423,8 +14536,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/interface-plan__unique-coordinator-exports.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "0e03bed168b230cbcdb2202a41452f65f3b1c74e2f34f6f096670fa485f5ddc6"
 
 [[compare.verdict]]
@@ -15080,8 +15193,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/match-record-join-origin__if-all-divergent.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "8883aceec21a59b604812a1bf3e891814bd7a2863d351f092e6207e6f82bd7c4"
 
 [[compare.verdict]]
@@ -15251,8 +15364,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/member-signature-recovery__valid.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "b4bd37602c265c96bc6de03ea6c9a7b2b2a91f23a1a55667ac2af72887e2006d"
 
 [[compare.verdict]]
@@ -15260,8 +15373,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/member-warnings__dep.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "4407268a9b37ded032dbcf242a89c6b11c01ae6514217799bee3a643cf3cd78e"
 
 [[compare.verdict]]
@@ -15296,8 +15409,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/mixed__provider.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "f521be69a04047f5f9e75821158e2abfe8d22fd9aeb978eafa97177ec7051401"
 
 [[compare.verdict]]
@@ -15341,8 +15454,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/module-recovery__healthy-helper.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "cc002d76737a189beb5092c0ff2685e2fbab694c815ce4fe471809dd8715330c"
 
 [[compare.verdict]]
@@ -15350,8 +15463,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/module-signatures__accepted-helper.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "84e76a04a627218b6aabf95b32b3b4c4283bc2b9cec7794a82aa0f1204ab8b0e"
 
 [[compare.verdict]]
@@ -15413,8 +15526,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/name-resolution__a.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "d6969c026a4f4cb4f83ff61ce6894acd6b1abfa41a216162edc59946f82d8309"
 
 [[compare.verdict]]
@@ -15422,8 +15535,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/name-resolution__b.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "4d0dbd9fc5a7589c5c79d0f4a06c82966102eabd543e022dea6fc97e53f109cb"
 
 [[compare.verdict]]
@@ -15440,8 +15553,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/named-enum-values__defs.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "1e55a1c91bbc507242b938ce484866599a42df8a91363977dbd558d8e72b0764"
 
 [[compare.verdict]]
@@ -15917,8 +16030,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/ordinary-wildcard-bindings__anUnderscorePrefixStillBinds.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "af5638d50137f915aaf228b7196856d6face9fcb0ab8afb3e397bd6c5cdd9613"
 
 [[compare.verdict]]
@@ -16178,8 +16291,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/path-namespace__north.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "954fc73a5b6a32fae0ef3c0dc86b7bf56628e786402d02c9eac9a953ea99a728"
 
 [[compare.verdict]]
@@ -16187,8 +16300,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/path-namespace__south.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "23d887d130703dc461fbdb64645e004d68e0c3a4cb4c0540648f7e4625dcdd41"
 
 [[compare.verdict]]
@@ -16196,8 +16309,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/pattern-lookup__module-helper-shadow-expression.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "de70ebe0575cc9067f0520c1fa1a71dc15dd74b28fcea14c06bbae5ac84176c3"
 
 [[compare.verdict]]
@@ -16304,8 +16417,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/postfix-forms__defs.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "fb30f71838d727666984f11831d9c4f0c6de0a943805e8fceaefe029f90c6208"
 
 [[compare.verdict]]
@@ -17195,8 +17308,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/resource-namespace-collisions__functions-resource-then-namespace.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "f4061c968b2d9e7d8c63496c09335423dd395e4b4b35f844c08243f6beec3e13"
 
 [[compare.verdict]]
@@ -17294,8 +17407,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/return-path-order__unit-without-else.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "a5792744fe68e91ed431f6a96a31112e96ae5a19371b778f29eebc2fe43ffdcd"
 
 [[compare.verdict]]
@@ -18239,8 +18352,8 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/variant-binding__bare-qualified__plain-name-neighbor.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "equal"
+outcome = "final"
 request_sha256 = "0dc607e89b777af77b17431ddf8020877b48dc23b570fddeebcefce50552293d"
 
 [[compare.verdict]]
@@ -18329,8 +18442,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-block-result__diverging-block-boolean-tail.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"UnreachableSuffix":{"suffix":{"Tail":{"value":{"Boolean":{"value":true}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"U8","value":7}}}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"U8","value":1}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"U8","value":1}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "ca3615924ea01f98ee78374f9a3305d837c1d92e2d85537d93e5d006b6c022e0"
 
 [[compare.verdict]]
@@ -18338,8 +18452,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-block-result__nested-u8-value.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"Tail":{"value":{"Integer":{"ty":"U8","value":255}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"U8","value":1}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"U8","value":1}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "a1a3184b3b52dbc03e09d5b5c76ea19e1d9aae72f89163baa466058efd8357a7"
 
 [[compare.verdict]]
@@ -18347,8 +18462,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-tail__conditional-correct-tail.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"If":{"condition":{"Argument":{"slot":0,"ty":"Bool"}},"no":{"Tail":{"value":{"Integer":{"ty":"I64","value":8}}}},"yes":{"Tail":{"value":{"Integer":{"ty":"I64","value":7}}}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "2cb5cdd32a425c8db78a775307be159a430d3bbe348192c2f3b0fcab9d936a89"
 
 [[compare.verdict]]
@@ -18356,8 +18472,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-tail__conditional-missing-else-discarded.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"IfThen":{"condition":{"Argument":{"slot":0,"ty":"Bool"}},"next":{"Tail":{"value":"Unit"}},"no":{"Tail":{"value":"Unit"}},"yes":{"Return":{"value":{"Integer":{"ty":"I64","value":7}}}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "cb6f6c0d50493266eb447eeb9681b4e89c4e0c3c373c15e076feaa9116155274"
 
 [[compare.verdict]]
@@ -18365,8 +18482,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-tail__nested-correct-tail.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"Tail":{"value":{"Integer":{"ty":"I64","value":7}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "438491d93c40efbd94f29c43107107c5d9970021faf7d2aa1cd8bd8b274c022a"
 
 [[compare.verdict]]
@@ -18374,8 +18492,9 @@ implementation = "native-starstream-typed-ast"
 program = "compare/cases/written-tail__nested-discarded.star"
 view = "typed-program"
 required = false
-verdict = "could-not-apply"
-outcome = "could-not-apply"
+verdict = "different"
+difference = '{"also_differ":[],"at":"cell","cell":"typed_program","compared":["outcome","typed_program"],"format":"krs-difference/3","left":{"complete":true,"ends":1,"name":"definition","value":{"document":{"UnreachableSuffix":{"suffix":{"Discard":{"next":{"Tail":{"value":"Unit"}},"value":{"Block":{"body":{"Tail":{"value":{"Boolean":{"value":true}}}},"ty":"Bool"}}}},"terminal":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}}}},"offset":0,"rendering":"document","truncated":false}},"not_compared":["k","abis","callable_bindings","wit_bindings","reason","warnings"],"outside":"implementation","path":"typed_program.Definitions.definitions[0].Helper.body","right":{"complete":true,"ends":1,"name":"implementation","value":{"document":{"Return":{"value":{"Integer":{"ty":"I64","value":42}}}},"offset":0,"rendering":"document","truncated":false}},"segments":[".Definitions.definitions","[0]",".Helper.body"],"views":{}}'
+outcome = "final"
 request_sha256 = "31e843967cd2688e97852f9cb71a648eb5daa3bd7e2cd1992388bf7d4af70a51"
 
 [[compare.verdict]]
@@ -18392,8 +18511,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/1__helper-dae13f46.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "ef1ff1082ac74824715e4b91f3ec4225404f677ccab1a4824a827b825f563435"
 
@@ -18960,8 +19078,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/checker-graph-fixed-scalar-residuals__named-host-bare.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "98ca3276f6bfcb579e2b17242f5c40d9f5a6a9a57bcd2b0074ace22eb8352197"
 
@@ -19078,8 +19195,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/checker-graph-qualified-host-value__host-bare.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "97a91df9a75e74af9b809c8d6c0a38c732bac05bf355f52ad7264c47e5f0a26a"
 
@@ -19223,8 +19339,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/checker-graph-wit-variant-selector__wire-empty.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "d9c9446c5ebdfe592ce4b9e926cb03c04659e542297f64ce48e824453534ee6c"
 
@@ -20853,8 +20968,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/fixed-prelude-matrix-column__complete.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "db47e84e34835bce75ba2bd242d7fb72dd2e9ea56fc6e545fd1f026ce826cbec"
 
@@ -20863,8 +20977,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/fixed-prelude-matrix-column__missing-false.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "0308e52b24501f68c284664b97b3250bc6dacb6ff5ee3b905267649d23064a3a"
 
@@ -20945,8 +21058,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/fixed-variant-binding__irrefutable.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "2989c3211d07398a100d8643cdb4782eee71eeb43e4e99558801cb149474a00c"
 
@@ -20955,8 +21067,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/fixed-variant-binding__refutable.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "ac0aa1806d05e3739e858ad41e9121f7d427da379784c0c5d6c4a672e121cad9"
 
@@ -21514,8 +21625,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__boolean-field.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "8a19cd3a387b2ccb6c39d5cc7d51d54b44a62621ea5b952d99ee0287dee68eed"
 
@@ -21524,8 +21634,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__boolean-key.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "f1032562af32b07fc10a897bace020bf91e444e25f14f138ef84cee64bd1e33a"
 
@@ -21534,8 +21643,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__duplicate-field.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "4ebcdf81816c46da67db25eb2c2ea4e02d9c695f3c475531bb939b02a9682a2b"
 
@@ -21544,8 +21652,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__missing-field.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "8b7a14d8acf1cddd4d3796c3233420ab45349d02f0979edc9bb13bc40e1d2363"
 
@@ -21554,8 +21661,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__missing-key.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "15f10f321b69801824890397f619ad7d5c79908a6fb61b92eb50569b070d5cb3"
 
@@ -21564,8 +21670,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__unknown-constructor.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "4946e590074ba9dfc5f55a79b18576c657f0d1e5876ec3368519b1524c477964"
 
@@ -21574,8 +21679,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/ledger-runtime__unknown-field.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "99f2fbe8cd5880413f7a595a2bca18461eb1b556bbca45dfe2a7142a4406832d"
 
@@ -22882,8 +22986,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-custom-enum-root-missing.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "d266244d8662e263360ba7dd78302cb82646ba32411202eeb48bc68ba5521e52"
 
@@ -22892,8 +22995,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-custom-enum-root.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "91acac2d27ecf03e3c2ca5b1fed1ffad9d60864e7424a4f568521907fd8c3061"
 
@@ -22902,8 +23004,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-custom-variant-in-result-missing.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "cb55853fcdf57140c690b8a4fd2a2b6d34d81e00bca80a0658762888c310390e"
 
@@ -22912,8 +23013,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-custom-variant-in-result.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "5cc527faf87a375c948c57a5686452331c869264e830304f38582815946ab721"
 
@@ -22922,8 +23022,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-option-in-result-missing.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "f93c9b022cc4aa8ed250edb236cb47e740b344dbe774ad855b8fea6226ed6d3d"
 
@@ -22932,8 +23031,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-option-in-result.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "35b5549710dddc67d1cf43477b3c088f2bf32b0a509958bfc3f713195fcdbc43"
 
@@ -22942,8 +23040,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-outer-option.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "56a25f546b24075f36bef88b406d8ba934effcf4fbeffbebd5e05de47aae3431"
 
@@ -22952,8 +23049,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-outer-plain-binding.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "c898a3255de7200fdf238175873663f3a6614eb57fede68c7bd5693d22631991"
 
@@ -22962,8 +23058,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-outer-result.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "10fa1616504920a5727a4cb4d63175fa47f9c7074533591d2e0a0717b348f3fb"
 
@@ -22972,8 +23067,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-result-shaped-variant-missing.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "af11842c55fc71ab5bc565f115ad99d2f83fa67d071493b43824a458c55960d9"
 
@@ -22982,8 +23076,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-result-shaped-variant.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "e05006064273f90dce3e46389c51fd8153149040725f04d5c2f0c65968c7eca8"
 
@@ -22992,8 +23085,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__fixed-tuple.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "56bc0a5f44b310355f5b7a70a04f72ae4c37c2248ba8e50938869d76daa76b02"
 
@@ -23002,8 +23094,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__missing-record-origin.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "2b52e2bd3df71daf38ff71ab031e97c2754ef62efdfa0d4ee0c97dd7f785e041"
 
@@ -23012,8 +23103,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__plain-nested-structural-record.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "0c4f0cfaeb4b1737034d43d350c8abc23a557f676acdb3944552d02d55294461"
 
@@ -23022,8 +23112,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__plain-structural-record.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "9dcaf9d863dd627c7f9958e2353f9b5f7cccc8407237cd5c0bb1a77e27fd9ecc"
 
@@ -23032,8 +23121,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__structural-named-payload-missing.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "1585b871c97c4e23e7c00250808573b95be84c9c2167563e7a3c2f778dc98872"
 
@@ -23042,8 +23130,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/nested-record-wit-catalog__structural-named-payload.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "b36ec20cbfbe08aec9fdafbbee23a0abf3a01e09b4b375b3ac359a346a7231c7"
 
@@ -23412,8 +23499,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/parity__runtime-too-many-arguments.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "3f240901b18f94cc54a812aaf1364ca28e61aa05fd92535fe9c5fa5d1503cc9d"
 
@@ -24403,8 +24489,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/selected-list__duplicate-before-unknown.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "130b1bb59392b31045f30ddb42907e4acc271ee770c2aa298d92b8678d8a5a2e"
 
@@ -24413,8 +24498,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/selected-list__unknown-before-duplicate.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "8b208969a4fc52194c864d79a20be1a7f0148b21a30636c0fff648c7df1dddc6"
 
@@ -25143,8 +25227,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__duplicate_namespace_import_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "efe6371995c0a2cee488ff0f2a36aee93969f99d55600bbf4abb8c0ce0a88acd"
 
@@ -25153,8 +25236,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__enum_cannot_collide_with_namespace_import_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "171bf2b4c502cc7b320170d4dcf7dcb13e065d8a7f9abca501b4c04c222d225f"
 
@@ -25163,8 +25245,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__namespace_import_cannot_shadow_prelude_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "cd824d6586b4d1f03de331b67a3963da7c555aab1135509a5ef68d0b31a96838"
 
@@ -25173,8 +25254,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__namespace_import_without_runtime_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "67c4e4ba48e5b09bdd71112e3bb3a9dc58ad90083e529f4e8aeaae9032342ca0"
 
@@ -25183,8 +25263,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__namespace_unknown_function_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "fc59ee366b23343ad7e878770cc91f5d4c0b4f0e0ea4cc5ddbac65df038cde4f"
 
@@ -25193,8 +25272,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/upstream__runtime_without_keyword_error.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "41b2b2047808a9f4a7a0c10b0ce848f1f401e665671b0bc21e4aa145ce8ecd13"
 
@@ -25752,8 +25830,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/wit-record-origins__wit-record-canonical.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "1339dd0b8292ffc5f9d8cedd522c0bdbb2ee674630660f8e5a1a82b72b78560e"
 
@@ -25762,8 +25839,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/wit-record-origins__wit-record-field-tuple.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "af1b8540ccb70f6e8af28d6777984a53a756eeb6d04d468cf5e22dad3cbb3ac9"
 
@@ -25772,8 +25848,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/wit-record-origins__wit-record-field.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "e52dedb815ca8e6b5051d50e6672e31701681ef3c5f58dd1d24a5b250b01e549"
 
@@ -25782,8 +25857,7 @@ implementation = "native-starstream-typed-ast"
 program = "compare/refused/wit-record-origins__wit-record-foreign.star"
 view = "typed-program"
 required = false
-verdict = "different"
-difference = '{"at":"end","definition":"final","format":"kink-end/1","implementation":"rejected"}'
+verdict = "equal"
 outcome = "rejected"
 request_sha256 = "6178cddd6b0cf6a7ba84d2ce56dd98f99fbf439c6bfa434878d5bf8169514e10"
 
@@ -26590,6 +26664,15 @@ request_sha256 = "486a4a2c38e066ab09559dde013648fb95e7003ce1b271449da373e924a16e
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
+program = "cases/allocation-distinct.star"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "95784e916c72af63db2e1dcbec3880381f220893496f72a35338e9b3380dca41"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
 program = "cases/annotated-conditional-chain__annotated-conditional-chain.star"
 view = "accepts"
 required = false
@@ -26883,7 +26966,8 @@ implementation = "native-starstream-typechecker"
 program = "cases/checker-graph-handler-fallback-frontier__handler-return-after-captured-w.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "3afd1f88c534469722cfb24f11da97f1e9353c5f9e1623c0fe9db1b34a656baf"
 
@@ -26973,7 +27057,8 @@ implementation = "native-starstream-typechecker"
 program = "cases/checker-graph-public-capture-frontier__public-argument-and-local.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "18c45576014bdbec59977084f6a58f48d07de611d727b2400e3e6ad53f6c2ee9"
 
@@ -27687,7 +27772,8 @@ implementation = "native-starstream-typechecker"
 program = "cases/handler-capture__capture-public-read-warning.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "478aa940d9bcc273c8d947360f08879046732b0f7ac53606e9b0046fb9122309"
 
@@ -27706,7 +27792,8 @@ implementation = "native-starstream-typechecker"
 program = "cases/handler-capture__nested-captures.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "7b4178d18845afc9ef25ac9c22bf64b7f9b9c831e9a67d977d629b15f64eb561"
 
@@ -28554,7 +28641,8 @@ implementation = "native-starstream-typechecker"
 program = "cases/nested.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "62f9cb4d2de1c8cfcd7a00360c9e3e16ff20f8fceeee9686632748c8ace77a32"
 
@@ -28854,6 +28942,15 @@ required = false
 verdict = "equal"
 outcome = "final"
 request_sha256 = "19e413b90497d80f5903a9e7726d0cc370234f41c752df54a2c463e93b591ef6"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "cases/records__independent-fifth-field.star"
+view = "accepts"
+required = false
+verdict = "equal"
+outcome = "final"
+request_sha256 = "f58ed89b6b9b2d969ae7a0831688c2c599aeb77a0dfbfa22776f13963d503f5e"
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
@@ -29495,6 +29592,46 @@ required = false
 verdict = "equal"
 outcome = "rejected"
 request_sha256 = "64b5834608dbae35146eb5f75b092f569123580cd232479147f11b2e6dde3d7a"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "refused/allocation-alias-after.star"
+view = "accepts"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "eebf4a67810f8476a81f6159b1212bab446e62976b026b1cd72f1fe3c76a5bdf"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "refused/allocation-alias-before.star"
+view = "accepts"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "92b3daf7f6c1dbc62030019fa2f0e2bb23742bd5334edf92dac84f02abdf5967"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "refused/allocation-scalar-before.star"
+view = "accepts"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "2d6225d71c0b14d2200198e327f2c5f9aa07b2094f76fac5f71d6802d326ca8c"
+
+[[compare.verdict]]
+implementation = "native-starstream-typechecker"
+program = "refused/allocation-scalar-between.star"
+view = "accepts"
+required = false
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
+outcome = "final"
+request_sha256 = "b25b89a1c010a8eefada0dc45a65f38cf4e77bb49483d9d243fb6a06abdd9a0d"
 
 [[compare.verdict]]
 implementation = "native-starstream-typechecker"
@@ -34592,7 +34729,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/checker-graph-public-capture-frontier__public-mutable-place.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "a5381640d5ca18fe0e8132e6c776a8bb2e2f8a4d429ea904b0bd76b3ac1ed7f1"
 
@@ -35088,7 +35226,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/coverage-witnesses__repeated-first.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "c1d1213061b275c1b3e12f3fc66cefcab3ac916cdf2492d33cb0866c9363c03f"
 
@@ -35097,7 +35236,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/coverage-witnesses__repeated-second.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "b32448f7e259cff256caa393ba8e4fa2bb78421d3c3b45105996ff4a59f7ae96"
 
@@ -35160,7 +35300,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/definite-resource-reuse__resume-before-alias.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "8e30d10edd22b3332699c7fa92afc8ec0bcf092a4a87b81037960c875a758b5e"
 
@@ -36276,7 +36417,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/handler-capture__assignment-unknown-name.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "9ecfd92f2ff0538b4684bbcf0b6865cf821a760053b9b1b29ef805a1a42360e0"
 
@@ -36285,7 +36427,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/handler-capture__handler-outer-read.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "1725cea998969cf6d6c2144ebea8b1acae42c5c7e9c8d27e14ee621d3b9a6783"
 
@@ -36312,7 +36455,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/handler-capture__read-after-subject-mutation.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "6e3d9185c8818fbc07ee42782626badae8eeee97c2a200fabe89fbffb3fc1118"
 
@@ -36321,7 +36465,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/handler-capture__tuple-pattern-capture.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "e82604316a597b41795620b289fb4ef2354618cf698005d04987a740aee6ddf7"
 
@@ -37681,7 +37826,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/mutable-graph-continuity__nested-mutable-record-observe-write.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "6fc29c7b79e64f20b67714a6a4e2abde605b108ad68d718b6f43b740033532c4"
 
@@ -37690,7 +37836,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/mutable-graph-continuity__nested-mutable-record.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "6817af0c23300616db2454b5c47185b075385ed8f4ef6734a137f461fc903204"
 
@@ -39844,7 +39991,8 @@ implementation = "native-starstream-typechecker"
 program = "compare/cases/shared-mutable-place.star"
 view = "accepts"
 required = false
-verdict = "equal"
+verdict = "different"
+difference = '{"definition":"rejects","format":"kink-accepts/1","implementation":"accepts"}'
 outcome = "final"
 request_sha256 = "dbdf9d4afd1c7263e019e38bf65336d9a1be202b350f0a4f91d8f6ba4dd483be"
 
@@ -48894,6 +49042,21 @@ classes = [["specification", "native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
+program = "cases/allocation-distinct.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "cases/allocation-distinct.star"
+required = false
+verdict = "holds"
+classes = [["specification", "native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
 program = "cases/annotated-conditional-chain__annotated-conditional-chain.star"
 required = false
 verdict = "inconclusive"
@@ -48986,9 +49149,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/binder-order__returns-later-bool.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49226,9 +49388,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__bool-value-and-annotation.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49241,9 +49402,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__contract-and-event-local-n.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49256,9 +49416,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__indexed-formal-name.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49271,9 +49430,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__script-and-effect-local-na.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49286,9 +49444,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__signed-width-local-names.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49301,9 +49458,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__storage-and-impl-local-nam.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49316,9 +49472,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-contextual-identifier-residual__unsigned-width-formal-name.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49346,9 +49501,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-duplicate-formal-frontier__duplicate-empty.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49361,9 +49515,8 @@ classes = [["specification"], ["native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-graph-empty-declarations__explicit-unit-results.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -49384,8 +49537,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "cases/checker-graph-handler-fallback-frontier__handler-return-after-captured-w.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -49533,8 +49686,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "cases/checker-graph-public-capture-frontier__public-argument-and-local.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -49763,9 +49916,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/checker-return-suffix-native__boolean-expression-statement.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -50698,8 +50850,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "cases/handler-capture__capture-public-read-warning.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -50728,8 +50880,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "cases/handler-capture__nested-captures.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -50750,9 +50902,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/hill-climb__literal-context.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -51844,9 +51995,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/member-warnings__test-ownership.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -52136,8 +52286,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "cases/nested.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -52629,6 +52779,21 @@ reason = "too-few-answers"
 [[compare.check]]
 check = "source-acceptance"
 program = "cases/record-tuple__record-declared-tuple.star"
+required = false
+verdict = "holds"
+classes = [["specification", "native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "cases/records__independent-fifth-field.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "cases/records__independent-fifth-field.star"
 required = false
 verdict = "holds"
 classes = [["specification", "native-starstream-typechecker"]]
@@ -53594,9 +53759,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/written-tail__conditional-both-branches-return.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -53609,9 +53773,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "cases/written-tail__conditional-discarded.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -53677,6 +53840,66 @@ program = "refused/algorithm-upstream__nonexistent-package.star"
 required = false
 verdict = "holds"
 classes = [["specification", "native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "refused/allocation-alias-after.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "refused/allocation-alias-after.star"
+required = false
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "refused/allocation-alias-before.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "refused/allocation-alias-before.star"
+required = false
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "refused/allocation-scalar-before.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "refused/allocation-scalar-before.star"
+required = false
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
+
+[[compare.check]]
+check = "checked-artifact"
+program = "refused/allocation-scalar-between.star"
+required = false
+verdict = "inconclusive"
+classes = [["specification"]]
+reason = "too-few-answers"
+
+[[compare.check]]
+check = "source-acceptance"
+program = "refused/allocation-scalar-between.star"
+required = false
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -60444,9 +60667,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/1__a.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -60459,9 +60681,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/1__b.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -60503,9 +60724,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/2__helper.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -60518,9 +60738,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/2__leaf.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61008,9 +61227,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__binary_add_traces.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61068,9 +61286,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__disclose_private_value_does_not_warn.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61098,9 +61315,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__integer_literal_radixes_infer.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61113,9 +61329,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__let_binding_traces.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61128,9 +61343,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__local_assignment_without_disclose_ok.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61143,9 +61357,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checked-facts__negative_literal_minimums_fit.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61655,8 +61868,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/checker-graph-public-capture-frontier__public-mutable-place.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -61780,9 +61993,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checker-return-suffix-native__baseline.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61795,9 +62007,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/checker-return-suffix-native__valid-let.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -61810,9 +62021,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/codegen-entry-abi-parameter-limit.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -62474,8 +62684,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/coverage-witnesses__repeated-first.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -62489,8 +62699,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/coverage-witnesses__repeated-second.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -62592,8 +62802,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/definite-resource-reuse__resume-before-alias.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -62983,9 +63193,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/effect-formal-visibility__public-ordinary-formal.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -63117,9 +63326,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/enum-namespace-recovery__shade-successful-publication-has-variant-namesp.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -63147,9 +63355,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/enum-pattern-name-scope__bare-prelude-binding.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -64389,9 +64596,8 @@ classes = [["specification"], ["native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/generalization__unit-helper-selected.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -64427,8 +64633,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/handler-capture__assignment-unknown-name.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -64442,8 +64648,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/handler-capture__handler-outer-read.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -64487,8 +64693,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/handler-capture__read-after-subject-mutation.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -64502,8 +64708,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/handler-capture__tuple-pattern-capture.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -64596,9 +64802,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/import-local-callable-publication__provider-named-later-export.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -64876,9 +65081,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/inputs-multiple_functions.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -65136,9 +65340,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/interface-plan__unique-coordinator-exports.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66228,9 +66431,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/match-record-join-origin__if-all-divergent.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66512,9 +66714,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/member-signature-recovery__valid.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66527,9 +66728,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/member-warnings__dep.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66586,9 +66786,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/mixed__provider.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66659,9 +66858,8 @@ classes = [["specification"], ["native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/module-recovery__healthy-helper.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66674,9 +66872,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/module-signatures__accepted-helper.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66726,8 +66923,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/mutable-graph-continuity__nested-mutable-record-observe-write.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -66741,8 +66938,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/mutable-graph-continuity__nested-mutable-record.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -66777,9 +66974,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/name-resolution__a.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66792,9 +66988,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/name-resolution__b.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -66822,9 +67017,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/named-enum-values__defs.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -67608,9 +67802,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/ordinary-wildcard-bindings__anUnderscorePrefixStillBinds.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -68043,9 +68236,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/path-namespace__north.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -68058,9 +68250,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/path-namespace__south.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -68073,9 +68264,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/pattern-lookup__module-helper-shadow-expression.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -68253,9 +68443,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/postfix-forms__defs.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -69736,9 +69925,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/resource-namespace-collisions__functions-resource-then-namespace.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -69897,9 +70085,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/return-path-order__unit-without-else.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -70308,8 +70495,8 @@ reason = "too-few-answers"
 check = "source-acceptance"
 program = "compare/cases/shared-mutable-place.star"
 required = false
-verdict = "holds"
-classes = [["specification", "native-starstream-typechecker"]]
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typechecker"]]
 
 [[compare.check]]
 check = "checked-artifact"
@@ -71448,9 +71635,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/variant-binding__bare-qualified__plain-name-neighbor.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "holds"
+classes = [["specification", "native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71598,9 +71784,8 @@ classes = [["specification"], ["native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-block-result__diverging-block-boolean-tail.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71613,9 +71798,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-block-result__nested-u8-value.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71628,9 +71812,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-tail__conditional-correct-tail.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71643,9 +71826,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-tail__conditional-missing-else-discarded.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71658,9 +71840,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-tail__nested-correct-tail.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -71673,9 +71854,8 @@ classes = [["specification", "native-starstream-typechecker"]]
 check = "checked-artifact"
 program = "compare/cases/written-tail__nested-discarded.star"
 required = false
-verdict = "inconclusive"
-classes = [["specification"]]
-reason = "too-few-answers"
+verdict = "does-not-hold"
+classes = [["specification"], ["native-starstream-typed-ast"]]
 
 [[compare.check]]
 check = "source-acceptance"
@@ -84434,15 +84614,15 @@ reason = "too-few-answers"
 implementation = "native-starstream-typed-ast"
 view = "typed-program"
 required = false
-compared = 2467
-agreeing = 1393
+compared = 2473
+agreeing = 1484
 
 [[compare.view]]
 implementation = "native-starstream-typechecker"
 view = "accepts"
 required = false
-compared = 2467
-agreeing = 2345
+compared = 2473
+agreeing = 2331
 
 [query]
 # The obligations of kink's `query` command (`krs kink query`, `kink-flow query`): the next
